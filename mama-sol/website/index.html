@@ -483,6 +483,32 @@ section[id]{scroll-margin-top:100px}
 .founder{aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--sand)}.founder img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
 .rel{display:grid;grid-template-columns:150px 1fr;gap:26px;align-items:center;background:var(--sand);border-radius:22px;padding:26px;margin:26px 0}.rel-win{width:150px;aspect-ratio:1;background:#fff}.rel-win img{object-fit:contain!important;padding:12px}.rel h3{margin:8px 0 2px}.rel .btn{margin-top:10px}
 @media(max-width:600px){.rel{grid-template-columns:1fr}.rel-win{width:120px}}
+/* ===== v6: inner page visuals ===== */
+.bs-hd{display:grid;grid-template-columns:1.4fr 1fr;gap:50px;align-items:center}.bs-win{width:min(400px,100%);aspect-ratio:1;justify-self:center}
+@media(max-width:900px){.bs-hd{grid-template-columns:1fr;gap:28px}.bs-win{width:240px;order:-1}}
+.bs-lay{background:var(--sand)}.bs-lay-in{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center}
+@media(max-width:900px){.bs-lay-in{grid-template-columns:1fr}}
+.ico-list{list-style:none;padding:0;margin:24px 0 28px;display:grid;gap:20px}
+.ico-list li{display:grid;grid-template-columns:60px 1fr;gap:16px;align-items:start}.ico-list b{font-family:var(--serif);font-weight:400;font-size:24px}.ico-list p{margin:2px 0 0;color:var(--mid);font-size:15px}
+.ic{width:60px;height:60px;border-radius:50%;background:var(--gold);display:grid;place-items:center;color:var(--ink);box-shadow:inset 3px 4px 8px rgba(92,58,8,.3);flex:none}.ic svg{width:30px;height:30px}
+.icards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:22px}
+.icard{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px;display:flex;flex-direction:column;gap:6px}
+.icard .ic{margin-bottom:10px}.icard h3,.icard h4{margin:0;font-size:22px;font-family:var(--serif);font-weight:400}.icard p{margin:0;color:var(--mid)}
+.icard.sm{padding:22px}.icard.sm .ic{width:46px;height:46px}.icard.sm .ic svg{width:22px;height:22px}
+@media(max-width:900px){.icards{grid-template-columns:1fr 1fr}}@media(max-width:560px){.icards{grid-template-columns:1fr}}
+.stat.numwin{width:64px;height:64px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:24px!important;color:var(--ink);box-shadow:inset 3px 4px 8px rgba(92,58,8,.3)}
+ul.badges{list-style:none;padding:0;display:grid;gap:12px}
+ul.badges li{display:flex;gap:14px;align-items:center;background:#fff;border-radius:14px;padding:14px 16px;font-size:15px}
+ul.badges li::before{content:"";width:28px;height:28px;flex:none;border-radius:50%;background:var(--gold);box-shadow:inset 2px 3px 5px rgba(92,58,8,.3)}
+.tline{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;position:relative}
+.tline::before{content:"";position:absolute;left:14px;right:14px;top:14px;height:2px;background:#e7cfa6}
+.tline li{position:relative}.tline .dot{display:block;width:30px;height:30px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 6px var(--fill),inset 2px 3px 6px rgba(92,58,8,.3);margin-bottom:16px;position:relative}
+.tline b{font-family:var(--serif);font-weight:400;font-size:28px;display:block}.tline p{margin:4px 0 0;color:var(--mid);font-size:15px}
+@media(max-width:800px){.tline{grid-template-columns:1fr}.tline::before{left:14px;right:auto;top:14px;bottom:14px;width:2px;height:auto}.tline li{padding-left:50px}.tline .dot{position:absolute;left:0;top:0}}
+.story-film{background:var(--ink);color:#fff}.story-film h2{color:#fff}.story-film .lede{color:rgba(255,255,255,.8)}.story-film .eyebrow{color:var(--sun)}
+.sf-in{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;align-items:center}.sf-win{width:min(420px,100%);aspect-ratio:1;justify-self:center}
+@media(max-width:900px){.sf-in{grid-template-columns:1fr}.sf-win{width:260px}}
+.story-film .btn{background:#fff;color:var(--ink)}
 </style>
 <script>
 (function(){const Q=[];let act=0;const MAX=3;
@@ -806,11 +832,18 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 </div>
 <div class="page" id="p-biological-suncare">
 <div class="wrap bc"><a href="#home">Home</a> / Biological Suncare™</div>
-<section><div class="wrap">
+<section><div class="wrap bs-hd"><div class="bs-tx">
 <span class="eyebrow">Category definition</span>
 <h1>What is Biological Suncare™?</h1>
 <div class="answer"><b class="k">Definition</b>Biological Suncare™ is a category of proactive suncare that pairs broad-spectrum mineral SPF, which protects the skin's surface, with carefully selected skincare ingredients designed to support the living layers of the epidermis. It was introduced by Mama Sol, the first and only Biological Suncare™ brand, in December 2026.</div>
 <div class="byline"><div class="ph cut"><img alt="" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Sheri-full.png"/></div>By <b> <a href="#dr-rowen">Sheri Rowen, MD, FACS</a> </b> · Updated Dec 1, 2026</div>
+</div><span aria-hidden="true" class="win bs-win"><video autoplay="" loop="" muted="" playsinline="" poster="assets/img/s26-face-profile-cream.jpg" preload="metadata"><source src="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY_VIDEO/MAMASOL-LIP-004-SLOW.mp4?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" type="video/mp4"/></video></span></div></section><section class="bs-lay"><div class="wrap bs-lay-in">
+<div><span class="eyebrow">Two jobs, two places</span><h2>Protects on top. <i>Supports underneath.</i></h2>
+<ul class="ico-list"><li><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><circle cx="16" cy="16" r="5"></circle><path d="M16 4v4M16 24v4M4 16h4M24 16h4M7.5 7.5l2.8 2.8M21.7 21.7l2.8 2.8M7.5 24.5l2.8-2.8M21.7 10.3l2.8-2.8"></path></svg></span><div><b>On top</b><p>Non-nano zinc oxide sits on the skin's surface and blocks UV. That is where a mineral filter belongs.</p></div></li>
+<li><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><path d="M16 4s-8 9-8 15a8 8 0 0016 0c0-6-8-15-8-15z"></path><path d="M12 19a4 4 0 004 4"></path></svg></span><div><b>Underneath</b><p>Carefully selected skincare ingredients are chosen to support the living layers of the skin.</p></div></li>
+<li><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><rect height="24" rx="3" width="18" x="7" y="4"></rect><path d="M11 10h10M11 14h10M11 18h6"></path></svg></span><div><b>SPF stays honest</b><p>Sun protection comes only from zinc oxide, exactly as the Drug Facts label says.</p></div></li></ul>
+<a class="btn ol" href="#ch-1">Read the science, chapter by chapter</a></div>
+<div class="lay-slot" data-cap="The surface and the living layers beneath it." data-on="0,1"></div>
 </div></section>
 <section style="border:0"><div class="wrap">
 <h2>The evolution of suncare</h2>
@@ -837,9 +870,9 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <span class="eyebrow">The Biological Suncare™ Standard</span>
 <h2>Every formula has to meet three principles.</h2>
 <div class="grid g3" style="margin-top:20px">
-<div class="card"><div class="stat">01</div><h3 style="margin-top:10px">Proactive, not just protective.</h3><p class="small">Sun protection is the starting line, not the finish line.</p></div>
-<div class="card"><div class="stat">02</div><h3 style="margin-top:10px">Protects on top. Supports underneath.</h3><p class="small">Mineral SPF guards the surface while skincare ingredients support the skin beneath it.</p></div>
-<div class="card"><div class="stat">03</div><h3 style="margin-top:10px">A ritual, not a chore.</h3><p class="small">Made to feel like luxury skincare, so daily use is something to look forward to.</p></div>
+<div class="card"><div class="stat numwin">01</div><h3 style="margin-top:10px">Proactive, not just protective.</h3><p class="small">Sun protection is the starting line, not the finish line.</p></div>
+<div class="card"><div class="stat numwin">02</div><h3 style="margin-top:10px">Protects on top. Supports underneath.</h3><p class="small">Mineral SPF guards the surface while skincare ingredients support the skin beneath it.</p></div>
+<div class="card"><div class="stat numwin">03</div><h3 style="margin-top:10px">A ritual, not a chore.</h3><p class="small">Made to feel like luxury skincare, so daily use is something to look forward to.</p></div>
 </div>
 <p class="small" style="margin-top:14px">Plus the testing every formula passes before it earns the name: <a href="#trust">see our testing standard</a>.</p>
 </div></section>
@@ -990,14 +1023,14 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <section style="background:var(--fill)"><div class="wrap">
 <h2>Training and credentials</h2>
 <div class="grid g4">
-<div class="card"><h4>Medical degree</h4><p>University of Maryland School of Medicine, 1982</p></div>
-<div class="card"><h4>Surgical internship</h4><p>Johns Hopkins Hospital</p></div>
-<div class="card"><h4>Research fellowship</h4><p>Johns Hopkins Wilmer Eye Institute</p></div>
-<div class="card"><h4>Board certified</h4><p>American Board of Ophthalmology. Fellow, American Academy of Ophthalmology and American College of Surgeons (FACS)</p></div>
-<div class="card"><h4>Faculty</h4><p>Assistant Clinical Professor, University of Maryland School of Medicine, since 1990</p></div>
-<div class="card"><h4>Licensed</h4><p>California, Colorado, Florida, Maryland and New York</p></div>
-<div class="card"><h4>Clinical research</h4><p>Investigator on four FDA clinical trials</p></div>
-<div class="card"><h4>Published</h4><p>Peer-reviewed author since 1985, starting in <i>Archives of Ophthalmology</i></p></div>
+<div class="icard sm"><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><path d="M16 3l10 4v8c0 7-4.5 11.5-10 14C10.5 26.5 6 22 6 15V7l10-4z"></path><path d="M11.5 15.5l3 3 6-6"></path></svg></span><h4>Medical degree</h4><p>University of Maryland School of Medicine, 1982</p></div>
+<div class="icard sm"><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><path d="M16 3l10 4v8c0 7-4.5 11.5-10 14C10.5 26.5 6 22 6 15V7l10-4z"></path><path d="M11.5 15.5l3 3 6-6"></path></svg></span><h4>Surgical internship</h4><p>Johns Hopkins Hospital</p></div>
+<div class="icard sm"><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><path d="M20 5l7 7-14 14H6v-7z"></path><path d="M17 8l7 7"></path></svg></span><h4>Research fellowship</h4><p>Johns Hopkins Wilmer Eye Institute</p></div>
+<div class="icard sm"><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><path d="M16 3l10 4v8c0 7-4.5 11.5-10 14C10.5 26.5 6 22 6 15V7l10-4z"></path><path d="M11.5 15.5l3 3 6-6"></path></svg></span><h4>Board certified</h4><p>American Board of Ophthalmology. Fellow, American Academy of Ophthalmology and American College of Surgeons (FACS)</p></div>
+<div class="icard sm"><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><path d="M16 3l10 4v8c0 7-4.5 11.5-10 14C10.5 26.5 6 22 6 15V7l10-4z"></path><path d="M11.5 15.5l3 3 6-6"></path></svg></span><h4>Faculty</h4><p>Assistant Clinical Professor, University of Maryland School of Medicine, since 1990</p></div>
+<div class="icard sm"><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><path d="M16 3l10 4v8c0 7-4.5 11.5-10 14C10.5 26.5 6 22 6 15V7l10-4z"></path><path d="M11.5 15.5l3 3 6-6"></path></svg></span><h4>Licensed</h4><p>California, Colorado, Florida, Maryland and New York</p></div>
+<div class="icard sm"><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><path d="M20 5l7 7-14 14H6v-7z"></path><path d="M17 8l7 7"></path></svg></span><h4>Clinical research</h4><p>Investigator on four FDA clinical trials</p></div>
+<div class="icard sm"><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><path d="M16 3l10 4v8c0 7-4.5 11.5-10 14C10.5 26.5 6 22 6 15V7l10-4z"></path><path d="M11.5 15.5l3 3 6-6"></path></svg></span><h4>Published</h4><p>Peer-reviewed author since 1985, starting in <i>Archives of Ophthalmology</i></p></div>
 </div>
 <h3 style="margin-top:28px">Verify her credentials</h3>
 <p class="small"><span class="pill">NPI Registry</span><span class="pill">Medical Board of California</span><span class="pill">Maryland Board of Physicians</span><span class="pill">ACS member directory</span><span class="pill">PubMed author page</span><span class="pill">The Ophthalmologist Power List 2021</span><span class="pill">Doximity</span><span class="pill">LinkedIn</span></p>
@@ -1019,7 +1052,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <section style="background:var(--fill)"><div class="wrap grid g2">
 <div>
 <h2>Honors</h2>
-<ul class="small">
+<ul class="badges">
 <li>The Ophthalmologist Power List, 2021</li>
 <li>Outstanding Female Leader, Millennial Eye, 2016</li>
 <li>Lifetime Achievement Award, American Academy of Ophthalmology</li><li>20-year service award, American Academy of Ophthalmology</li>
@@ -1030,7 +1063,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 </div>
 <div>
 <h2>Leadership</h2>
-<ul class="small">
+<ul class="badges">
 <li>Vice President, International Association of Women Eye Surgeons</li>
 <li>Founder and President Emeritus, Cedars Aspens Ophthalmological Society</li>
 <li>Editorial Board, <i>Cataract &amp; Refractive Surgery Today</i></li>
@@ -1063,35 +1096,23 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <!-- ================= TRUST ================= -->
 <div class="page" id="p-trust">
 <div class="wrap bc"><a href="#home">Home</a> / Safety, Licenses and Testing</div>
-<section><div class="wrap">
+<section><div class="wrap bs-hd"><div class="bs-tx">
 <span class="eyebrow">Verify us</span>
 <h1>Safety, licenses and testing</h1>
 <p class="lede">Sunscreen is regulated as an over-the-counter drug in the US. Here is every registration, listing and test behind our products, with links to the public records.</p>
-</div></section>
-<section style="background:var(--fill)"><div class="wrap">
-<h2>Regulatory records</h2>
-<table style="background:#fff">
-<tr><th>Record</th><th>Details</th><th>Public source</th></tr>
-<tr><td>FDA drug listing (each sunscreen)</td><td>NDC numbers for FACEBRELLA™, TINTS, EYEBRELLA™, LIPBRELLA™</td><td>DailyMed / FDA NDC Directory</td></tr>
-<tr><td>FDA establishment registration</td><td>Manufacturing facility FEI number</td><td>FDA registration database</td></tr>
-<tr><td>Sunscreen monograph</td><td>Active ingredient: zinc oxide, used within FDA monograph limits</td><td>FDA OTC Monographs</td></tr>
-<tr><td>Trademarks</td><td>Biological Suncare™, FACEBRELLA™, EYEBRELLA™, LIPBRELLA™, FaceSOL Complex™</td><td>USPTO TSDR</td></tr>
-<tr><td>Business entity</td><td>Legal name, state of formation, registered address</td><td>Secretary of State record</td></tr>
-<tr><td>Certifications</td><td>Cruelty-free / vegan certifications </td><td>Certifier's directory</td></tr>
-<tr><td>Adverse event reporting</td><td>Phone and email listed on every Drug Facts label</td><td>This page + label</td></tr>
-</table>
-</div></section>
+</div><span class="win bs-win"><img alt="The Mama Sol collection" src="assets/img/p-full-line.jpg"/></span></div></section>
+<section style="background:var(--fill)"><div class="wrap"><h2>How sunscreen is regulated</h2><div class="icards"><div class="icard"><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><path d="M16 3l10 4v8c0 7-4.5 11.5-10 14C10.5 26.5 6 22 6 15V7l10-4z"></path><path d="M11.5 15.5l3 3 6-6"></path></svg></span><h3>An over-the-counter drug</h3><p class="small">In the US, sunscreen is regulated by the FDA as an over-the-counter drug.</p></div><div class="icard"><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><circle cx="16" cy="16" r="5"></circle><path d="M16 4v4M16 24v4M4 16h4M24 16h4M7.5 7.5l2.8 2.8M21.7 21.7l2.8 2.8M7.5 24.5l2.8-2.8M21.7 10.3l2.8-2.8"></path></svg></span><h3>One active ingredient</h3><p class="small">Zinc oxide, non-nano. Every SPF claim comes from it alone.</p></div><div class="icard"><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><rect height="24" rx="3" width="18" x="7" y="4"></rect><path d="M11 10h10M11 14h10M11 18h6"></path></svg></span><h3>Drug Facts on every carton</h3><p class="small">Directions, warnings and ingredients printed on each product.</p></div><div class="icard"><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><circle cx="16" cy="16" r="12"></circle><path d="M10 13h6M13 13v8M18 21v-8l2.5 4 2.5-4v8"></path></svg></span><h3>Our trademarks</h3><p class="small">Biological Suncare™, FACEBRELLA™, EYEBRELLA™, LIPBRELLA™ and FaceSOL Complex™.</p></div></div></div></section>
 <section><div class="wrap">
 <h2>Our testing standard</h2>
 <div class="grid g4">
-<div class="card f"><h3>SPF</h3><p class="small">Tested to the FDA sunscreen monograph method.</p></div>
-<div class="card f"><h3>Broad spectrum</h3><p class="small">FDA critical wavelength test.</p></div>
-<div class="card f"><h3>Skin safety</h3><p class="small">Clinical studies of 50 to 100+ people per product, half with self-reported sensitive skin.</p></div>
-<div class="card f"><h3>Every batch, checked</h3><p class="small">Microbial safety and active-ingredient level tested before release.</p></div>
+<div class="icard"><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><circle cx="16" cy="16" r="6"></circle><path d="M16 3v3M16 26v3M3 16h3M26 16h3"></path></svg></span><h3>SPF</h3><p class="small">Tested to the FDA sunscreen monograph method.</p></div>
+<div class="icard"><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><circle cx="16" cy="16" r="5"></circle><path d="M16 4v4M16 24v4M4 16h4M24 16h4M7.5 7.5l2.8 2.8M21.7 21.7l2.8 2.8M7.5 24.5l2.8-2.8M21.7 10.3l2.8-2.8"></path></svg></span><h3>Broad spectrum</h3><p class="small">FDA critical wavelength test.</p></div>
+<div class="icard"><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><path d="M12 4h8M13 4v8L6 25a2 2 0 002 3h16a2 2 0 002-3l-7-13V4"></path><path d="M9 20h14"></path></svg></span><h3>Skin safety</h3><p class="small">Clinical studies of 50 to 100+ people per product, half with self-reported sensitive skin.</p></div>
+<div class="icard"><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><rect height="16" rx="3" width="22" x="5" y="9"></rect><path d="M10 9V6h12v3M11 17l3 3 7-7"></path></svg></span><h3>Every batch, checked</h3><p class="small">Microbial safety and active-ingredient level tested before release.</p></div>
 </div>
 </div></section>
 <section style="background:var(--fill)"><div class="wrap grid g2">
-<div><h2>Authorship policy</h2><p class="small">Every science article and answer page is written by Sheri Rowen, MD, FACS with our editorial team. She approves each piece before it publishes and updates it at least every 12 months. The update date is shown on every page.</p></div>
+<div><h2>Authorship policy</h2><p class="small">Every science article and answer page is written by Sheri Rowen, MD, FACS with our editorial team, and she approves each piece before it publishes.</p></div>
 <div><h2>Editorial policy</h2><p class="small">We cite primary research, separate ingredient research from product testing, and never claim results our products have not shown. Corrections: <a href="mailto:support@shopmamasol.com">support@shopmamasol.com</a></p></div>
 </div></section>
 </div>
@@ -1246,11 +1267,11 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 </div></section>
 <section style="background:var(--fill)"><div class="wrap">
 <h2>The founders</h2>
-<div class="grid g3"><div><div class="ph cut" style="aspect-ratio:1"><img alt="" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Arielle.png"/></div><h3 style="margin-top:10px">Arielle Moody</h3><p class="small">CEO and Co-Founder. 20 years in the beauty industry.</p></div><div><div class="ph cut" style="aspect-ratio:1"><img alt="" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Sheri-full.png"/></div><h3 style="margin-top:10px">Sheri Rowen, MD, FACS</h3><p class="small">Co-Founder and Chief Medical Advisor. <a href="#dr-rowen">Full bio</a></p></div><div><div class="ph cut" style="aspect-ratio:1"><img alt="" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Thalia.png"/></div><h3 style="margin-top:10px">Tahlia Disisto</h3><p class="small">COO and Co-Founder.</p></div></div>
+<div class="grid g3"><div><div class="founder" style="aspect-ratio:1"><img alt="" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Arielle.png"/></div><h3 style="margin-top:10px">Arielle Moody</h3><p class="small">CEO and Co-Founder. 20 years in the beauty industry.</p></div><div><div class="founder" style="aspect-ratio:1"><img alt="" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Sheri-full.png"/></div><h3 style="margin-top:10px">Sheri Rowen, MD, FACS</h3><p class="small">Co-Founder and Chief Medical Advisor. <a href="#dr-rowen">Full bio</a></p></div><div><div class="founder" style="aspect-ratio:1"><img alt="" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Thalia.png"/></div><h3 style="margin-top:10px">Tahlia Disisto</h3><p class="small">COO and Co-Founder.</p></div></div>
 <h2 style="margin-top:36px">Timeline</h2>
-<table style="background:#fff"><tr><td>2017</td><td>Arielle Moody, Dr. Sheri Rowen and Tahlia Disisto found Mama Sol</td></tr><tr><td>2023</td><td>Mama Sol launches with FACEBRELLA™</td></tr><tr><td>Nov 2026</td><td>Mama Sol publishes its white paper, <a href="#white-paper">Protection on Top, Support Underneath</a></td></tr><tr><td>Dec 1, 2026</td><td>Biological Suncare™ introduced. Mama Sol becomes the first and only Biological Suncare™ brand.</td></tr></table>
+<ol class="tline"><li><span class="dot"></span><b>2017</b><p>Arielle Moody, Dr. Sheri Rowen and Tahlia Disisto found Mama Sol</p></li><li><span class="dot"></span><b>2023</b><p>Mama Sol launches with FACEBRELLA™</p></li><li><span class="dot"></span><b>Nov 2026</b><p>Mama Sol publishes its white paper, <a href="#white-paper">Protection on Top, Support Underneath</a></p></li><li><span class="dot"></span><b>Dec 1, 2026</b><p>Biological Suncare™ introduced. Mama Sol becomes the first and only Biological Suncare™ brand.</p></li></ol>
 </div></section>
-</div>
+<section class="story-film"><div class="wrap sf-in"><span class="win sf-win"><video autoplay="" loop="" muted="" playsinline="" poster="assets/img/s26-group-0402.jpg" preload="metadata"><source src="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY_VIDEO/MAMASOL-BODY-002.mp4?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" type="video/mp4"/></video></span><div><span class="eyebrow">For all mamas, Mother Earth included</span><h2>Made for the life you actually live.</h2><p class="lede">Beach days, school runs, tennis, the commute. Suncare that feels like skincare, so you reach for it every day.</p><a class="btn" href="#shop">Shop the collection</a></div></div></section></div>
 <!-- ================= CONTACT ================= -->
 <div class="page" id="p-contact"><div class="wrap bc"><a href="#home">Home</a> / Contact</div>
 <section class="ct"><div class="wrap ct-in">
@@ -1291,9 +1312,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <div><div class="founder" style="aspect-ratio:1"><img alt="Arielle Moody" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Arielle.png"/></div><h3 style="margin-top:10px">Arielle Moody</h3><p class="small">CEO and Co-Founder</p></div>
 <div><div class="founder" style="aspect-ratio:1"><img alt="Sheri Rowen, MD, FACS" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Sheri-full.png"/></div><h3 style="margin-top:10px">Sheri Rowen, MD, FACS</h3><p class="small">Co-Founder and Chief Medical Advisor</p></div>
 <div><div class="founder" style="aspect-ratio:1"><img alt="Tahlia Disisto" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Thalia.png"/></div><h3 style="margin-top:10px">Tahlia Disisto</h3><p class="small">COO and Co-Founder</p></div>
-
 </div>
-
 <div class="grid g4" style="margin-top:36px">
 <a class="card" href="#story" style="text-decoration:none"><b>Our story →</b></a><a class="card" href="#contact" style="text-decoration:none"><b>Careers →</b></a><a class="card" href="#press" style="text-decoration:none"><b>Newsroom →</b></a><a class="card" href="#story" style="text-decoration:none"><b>Impact →</b></a>
 </div>
@@ -1317,7 +1336,6 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <div class="wrap bc"><a href="#home">Home</a> / Help Center</div>
 <section><div class="wrap">
 <h1>Help Center</h1>
-
 <div class="grid g3" id="helpGrid" style="margin-top:20px"></div><div class="card f" style="margin-top:20px;max-width:420px"><h3>Still need help?</h3><p class="small">Email <a href="mailto:support@shopmamasol.com">support@shopmamasol.com</a> and our team will get back to you.</p><a class="btn" href="#contact">Contact us</a></div>
 </div></section>
 </div>
@@ -1595,6 +1613,7 @@ CH.forEach((c,i)=>addPage('ch-'+(i+1),`<div class="wrap bc"><a href="#home">Home
 <section class="chap"><div class="wrap chap-hd"><div><span class="tag">White paper &middot; Chapter ${i+1} of 7</span><h1>${c[0]}</h1><p class="lede">${c[2]}</p><p class="tiny">From <i>Protection on Top, Support Underneath</i>, by Arielle Moody and Sheri Rowen, MD, FACS. Mama Sol Scientific Department, November 2026.</p></div><span class="win chap-win"><img src="assets/img/${c[1]}.jpg" alt=""></span></div></section>
 <section style="padding-top:0"><div class="wrap chap-bd"><div class="chap-tx">${c[3]}<div class="limit"><b>What this does not show</b><p>${c[6]}</p></div></div>${LAY(c[4],c[5])}</div>
 <div class="wrap chap-nav">${i?`<a class="btn ol" href="#ch-${i}">&larr; Chapter ${i}</a>`:'<a class="btn ol" href="#white-paper">&larr; White paper</a>'}${i<6?`<a class="btn" href="#ch-${i+2}">Chapter ${i+2}: ${CH[i+1][0]} &rarr;</a>`:'<a class="btn" href="assets/biological-suncare-white-paper.pdf" target="_blank" rel="noopener">Read the full white paper (PDF)</a>'}</div></section>`));
+document.querySelectorAll('.lay-slot').forEach(s=>s.outerHTML=LAY(s.dataset.on.split(',').map(Number),s.dataset.cap));
 
 
 const HC={'Orders and shipping':[['Where is my order?','You’ll get a tracking link by email when it ships. Or check your account.'],['How long does shipping take?','See our <a href="#shipping">Shipping Policy</a>.'],['Do you ship internationally?','See our <a href="#shipping">Shipping Policy</a> for where we ship.'],['Can I change or cancel my order?','Email <a href="mailto:support@shopmamasol.com">support@shopmamasol.com</a> as soon as you can and we will do our best to help.']],
