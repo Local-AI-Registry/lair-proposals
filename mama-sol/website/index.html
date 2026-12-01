@@ -509,6 +509,24 @@ ul.badges li::before{content:"";width:28px;height:28px;flex:none;border-radius:5
 .sf-in{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;align-items:center}.sf-win{width:min(420px,100%);aspect-ratio:1;justify-self:center}
 @media(max-width:900px){.sf-in{grid-template-columns:1fr}.sf-win{width:260px}}
 .story-film .btn{background:#fff;color:var(--ink)}
+/* ===== v7: self-hosted film + reels ===== */
+.motion{background:var(--deep);color:#fff;padding:110px 0;overflow:hidden}
+.mo-in{display:grid;grid-template-columns:auto 1fr;gap:80px;align-items:center}
+.mo-frame{position:relative;width:min(380px,80vw);aspect-ratio:9/16;border-radius:200px 200px 28px 28px;overflow:visible}
+.mo-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:200px 200px 28px 28px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.mo-ring{position:absolute;left:50%;top:-40px;width:140px;height:140px;margin-left:-70px;border-radius:50%;background:var(--gold);box-shadow:inset 8px 10px 16px rgba(92,58,8,.4);z-index:0;animation:sunup 2.4s cubic-bezier(.2,.7,.2,1) both}
+.mo-frame video{z-index:1}
+.mo-tx h2{color:#fff;font-size:clamp(42px,5vw,76px)}.mo-tx .lede{color:rgba(255,255,255,.8);max-width:520px}.mo-tx .eyebrow{color:var(--sun)}
+.mo-tx .btn{background:#fff;color:var(--ink)}.mo-tx .btn.ol{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+@media(max-width:900px){.motion{padding:90px 0 70px}.mo-in{grid-template-columns:1fr;gap:40px;justify-items:center;text-align:center}.mo-frame{width:min(300px,78vw)}.mo-tx .lede{margin-left:auto;margin-right:auto}}
+.reels{padding:90px 0}
+.reel-row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:30px}
+.reel{position:relative;aspect-ratio:9/16;border-radius:24px;overflow:hidden;text-decoration:none;color:#fff;background:#2a2230}
+.reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s}.reel:hover video{transform:scale(1.04)}
+.reel::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(30,24,35,.75),transparent 45%)}
+.reel .rl{position:absolute;left:18px;right:18px;bottom:18px;z-index:2}.reel b{font-weight:600;letter-spacing:.06em;font-size:14px;display:block}.reel small{opacity:.85;font-size:13px}
+@media(max-width:900px){.reel-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.reel{flex:0 0 58%;scroll-snap-align:start}}
+.win video{transform:none!important}
 </style>
 <script>
 (function(){const Q=[];let act=0;const MAX=3;
@@ -577,8 +595,8 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 </div>
 <div aria-hidden="true" class="fo-vis reveal">
 <div class="orbit"><span class="o1"></span><span class="o2"></span></div>
-<span class="win big"><video autoplay="" loop="" muted="" playsinline="" poster="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY/LIP/WEB/20240307_MAMASOL_LIP-BODY_BEAUTY_JAZZ-LIP_0290_1600px.jpg?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" preload="metadata"><source src="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY_VIDEO/MAMASOL-LIP-004-SLOW.mp4?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" type="video/mp4"/></video></span>
-<span class="win sm s1"><video autoplay="" loop="" muted="" playsinline="" poster="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY/BODY/WEB/20240307_MAMASOL_LIP-BODY_BEAUTY_JAZZ-BODY_1040_1600px.jpg?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" preload="metadata"><source src="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY_VIDEO/MAMASOL-BODY-002.mp4?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" type="video/mp4"/></video></span>
+<span class="win big"><video autoplay="" loop="" muted="" playsinline="" poster="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY/LIP/WEB/20240307_MAMASOL_LIP-BODY_BEAUTY_JAZZ-LIP_0290_1600px.jpg?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" preload="metadata"><source src="assets/video/v-lip-004-slow.mp4" type="video/mp4"/></video></span>
+<span class="win sm s1"><video autoplay="" loop="" muted="" playsinline="" poster="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY/BODY/WEB/20240307_MAMASOL_LIP-BODY_BEAUTY_JAZZ-BODY_1040_1600px.jpg?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" preload="metadata"><source src="assets/video/v-body-002.mp4" type="video/mp4"/></video></span>
 <span class="win sm s2"><img alt="" src="assets/tints-mob.jpg"/></span>
 </div>
 </div>
@@ -621,9 +639,16 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 </div>
 </section>
 <!-- texture film (chuvision "Power of Clear Vision") -->
-<section class="film" style="padding:0">
-<div class="box"><div class="tri"><div class="vcol"><video autoplay="" loop="" muted="" playsinline="" poster="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY/BODY/WEB/20240307_MAMASOL_LIP-BODY_BEAUTY_GROUP_0921_1600px.jpg?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" preload="metadata"><source src="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY_VIDEO/MAMASOL-BODY-003.mp4?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" type="video/mp4"/></video></div><div class="vcol"><img alt="" data-src="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY/BODY/WEB/20240307_MAMASOL_LIP-BODY_BEAUTY_GORDANA-BODY_1101_1600px.jpg?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"/></div><div class="vcol"><video autoplay="" loop="" muted="" playsinline="" poster="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY/BODY/WEB/20240307_MAMASOL_LIP-BODY_BEAUTY_JAZZ-BODY_0946_1600px.jpg?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" preload="metadata"><source src="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY_VIDEO/MAMASOL-BODY-001.mp4?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" type="video/mp4"/></video></div></div>
-<div class="t"><h2>Protects on top. <i>Supports underneath.</i></h2><a href="#biological-suncare"><i></i>How it works</a></div></div>
+<section class="motion">
+<div class="wrap mo-in">
+<div class="mo-frame reveal"><span class="mo-ring"></span><video autoplay="" loop="" muted="" playsinline="" poster="assets/video/v-film.jpg" preload="metadata"><source src="assets/video/v-film.mp4" type="video/mp4"/></video></div>
+<div class="mo-tx reveal">
+<span class="eyebrow">Biological Suncare™, in motion</span>
+<h2>Suncare that feels like <i>skincare.</i></h2>
+<p class="lede">Lightweight, glowing, made to wear every day. Protects on top. Supports underneath.</p>
+<div class="cta"><a class="btn" href="#biological-suncare">How it works</a><a class="btn ol" href="#shop">Shop the collection</a></div>
+</div>
+</div>
 </section>
 <!-- 4 TWO JOBS -->
 <section>
@@ -734,9 +759,11 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 </div>
 </div>
 </section>
-<section class="film dark" style="padding:0 0 90px">
-<div class="box"><div class="tri"><div class="vcol"><video autoplay="" loop="" muted="" playsinline="" poster="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY/LIP/WEB/20240307_MAMASOL_LIP-BODY_BEAUTY_MONICA-LIP_0615_1600px.jpg?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" preload="metadata"><source src="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY_VIDEO/MAMASOL-LIP-002.mp4?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" type="video/mp4"/></video></div><div class="vcol"><img alt="" data-src="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY/LIP/WEB/20240307_MAMASOL_LIP-BODY_BEAUTY_MONICA-LIP_0615_1600px.jpg?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"/></div><div class="vcol"><video autoplay="" loop="" muted="" playsinline="" poster="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY/LIP/WEB/20240307_MAMASOL_LIP-BODY_BEAUTY_GROUP_0573_rvs1_1600px.jpg?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" preload="metadata"><source src="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY_VIDEO/MAMASOL-LIP-006.mp4?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" type="video/mp4"/></video></div></div>
-<div class="t"><h2>Made for the life <i>you love living.</i></h2><a href="#lipbrella"><i></i>Meet LIPBRELLA™</a></div></div>
+<section class="reels dark">
+<div class="wrap">
+<div class="head2"><div><span class="eyebrow" style="color:var(--sun)">Real skin, real light</span><h2 style="color:#fff">Made for the life <i>you love living.</i></h2></div><a class="btn" href="#shop" style="background:#fff;color:var(--ink)">Shop all</a></div>
+<div class="reel-row"><a class="reel" href="#lipbrella"><video autoplay="" loop="" muted="" playsinline="" poster="assets/video/v-lip-002.jpg" preload="metadata"><source src="assets/video/v-lip-002.mp4" type="video/mp4"/></video><span class="rl"><b>LIPBRELLA™</b><small>Tinted lip oil, SPF 20</small></span></a><a class="reel" href="#bodybrella"><video autoplay="" loop="" muted="" playsinline="" poster="assets/video/v-body-001.jpg" preload="metadata"><source src="assets/video/v-body-001.mp4" type="video/mp4"/></video><span class="rl"><b>BODYBRELLA™</b><small>Hydrating milk, SPF 40</small></span></a><a class="reel" href="#lipbrella"><video autoplay="" loop="" muted="" playsinline="" poster="assets/video/v-lip-006.jpg" preload="metadata"><source src="assets/video/v-lip-006.mp4" type="video/mp4"/></video><span class="rl"><b>LIPBRELLA™</b><small>A glide of color and shine</small></span></a><a class="reel" href="#bodybrella"><video autoplay="" loop="" muted="" playsinline="" poster="assets/video/v-body-003.jpg" preload="metadata"><source src="assets/video/v-body-003.mp4" type="video/mp4"/></video><span class="rl"><b>BODYBRELLA™</b><small>Shoulders, arms, everywhere</small></span></a></div>
+</div>
 </section>
 <!-- 10 COMMUNITY MOSAIC -->
 <section>
@@ -837,7 +864,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <h1>What is Biological Suncare™?</h1>
 <div class="answer"><b class="k">Definition</b>Biological Suncare™ is a category of proactive suncare that pairs broad-spectrum mineral SPF, which protects the skin's surface, with carefully selected skincare ingredients designed to support the living layers of the epidermis. It was introduced by Mama Sol, the first and only Biological Suncare™ brand, in December 2026.</div>
 <div class="byline"><div class="ph cut"><img alt="" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Sheri-full.png"/></div>By <b> <a href="#dr-rowen">Sheri Rowen, MD, FACS</a> </b> · Updated Dec 1, 2026</div>
-</div><span aria-hidden="true" class="win bs-win"><video autoplay="" loop="" muted="" playsinline="" poster="assets/img/s26-face-profile-cream.jpg" preload="metadata"><source src="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY_VIDEO/MAMASOL-LIP-004-SLOW.mp4?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" type="video/mp4"/></video></span></div></section><section class="bs-lay"><div class="wrap bs-lay-in">
+</div><span aria-hidden="true" class="win bs-win"><video autoplay="" loop="" muted="" playsinline="" poster="assets/img/s26-face-profile-cream.jpg" preload="metadata"><source src="assets/video/v-lip-004-slow.mp4" type="video/mp4"/></video></span></div></section><section class="bs-lay"><div class="wrap bs-lay-in">
 <div><span class="eyebrow">Two jobs, two places</span><h2>Protects on top. <i>Supports underneath.</i></h2>
 <ul class="ico-list"><li><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><circle cx="16" cy="16" r="5"></circle><path d="M16 4v4M16 24v4M4 16h4M24 16h4M7.5 7.5l2.8 2.8M21.7 21.7l2.8 2.8M7.5 24.5l2.8-2.8M21.7 10.3l2.8-2.8"></path></svg></span><div><b>On top</b><p>Non-nano zinc oxide sits on the skin's surface and blocks UV. That is where a mineral filter belongs.</p></div></li>
 <li><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><path d="M16 4s-8 9-8 15a8 8 0 0016 0c0-6-8-15-8-15z"></path><path d="M12 19a4 4 0 004 4"></path></svg></span><div><b>Underneath</b><p>Carefully selected skincare ingredients are chosen to support the living layers of the skin.</p></div></li>
@@ -1271,7 +1298,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <h2 style="margin-top:36px">Timeline</h2>
 <ol class="tline"><li><span class="dot"></span><b>2017</b><p>Arielle Moody, Dr. Sheri Rowen and Tahlia Disisto found Mama Sol</p></li><li><span class="dot"></span><b>2023</b><p>Mama Sol launches with FACEBRELLA™</p></li><li><span class="dot"></span><b>Nov 2026</b><p>Mama Sol publishes its white paper, <a href="#white-paper">Protection on Top, Support Underneath</a></p></li><li><span class="dot"></span><b>Dec 1, 2026</b><p>Biological Suncare™ introduced. Mama Sol becomes the first and only Biological Suncare™ brand.</p></li></ol>
 </div></section>
-<section class="story-film"><div class="wrap sf-in"><span class="win sf-win"><video autoplay="" loop="" muted="" playsinline="" poster="assets/img/s26-group-0402.jpg" preload="metadata"><source src="https://www.dropbox.com/scl/fo/60280llbe1ej09mquntat/h/20240307_MAMASOL_LIP-BODY_BEAUTY_VIDEO/MAMASOL-BODY-002.mp4?rlkey=7e8cg6zfpisplnu5759076937&amp;raw=1" type="video/mp4"/></video></span><div><span class="eyebrow">For all mamas, Mother Earth included</span><h2>Made for the life you actually live.</h2><p class="lede">Beach days, school runs, tennis, the commute. Suncare that feels like skincare, so you reach for it every day.</p><a class="btn" href="#shop">Shop the collection</a></div></div></section></div>
+<section class="story-film"><div class="wrap sf-in"><span class="win sf-win"><video autoplay="" loop="" muted="" playsinline="" poster="assets/img/s26-group-0402.jpg" preload="metadata"><source src="assets/video/v-body-002.mp4" type="video/mp4"/></video></span><div><span class="eyebrow">For all mamas, Mother Earth included</span><h2>Made for the life you actually live.</h2><p class="lede">Beach days, school runs, tennis, the commute. Suncare that feels like skincare, so you reach for it every day.</p><a class="btn" href="#shop">Shop the collection</a></div></div></section></div>
 <!-- ================= CONTACT ================= -->
 <div class="page" id="p-contact"><div class="wrap bc"><a href="#home">Home</a> / Contact</div>
 <section class="ct"><div class="wrap ct-in">
