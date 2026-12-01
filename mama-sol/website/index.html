@@ -372,6 +372,11 @@ pre{background:var(--sand);border-radius:12px;padding:14px;font-size:11.5px;over
 .meet .portrait .cap span.who{font-size:14px;color:var(--mid);line-height:1.5}
 section[id]{scroll-margin-top:100px}
 @media(max-width:640px){.meet .portrait img{position:relative;width:100%;height:340px;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}.meet .portrait .cap{transform:none;top:auto;max-width:none;left:auto}}
+/* meet portrait v3: head and shoulders, blended into white card */
+.meet .portrait{background:#fff}
+.meet .portrait img{width:44%;right:3%;object-position:50% 6%;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(180deg,#000 82%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(180deg,#000 82%,transparent);mask-composite:intersect}
+.meet .portrait .cap{max-width:50%}
+@media(max-width:640px){.meet .portrait img{width:100%;right:auto;height:340px;object-position:50% 4%;-webkit-mask-image:linear-gradient(180deg,#000 75%,transparent);mask-image:linear-gradient(180deg,#000 75%,transparent)}.meet .portrait .cap{max-width:none}}
 </style>
 <script>
 (function(){const Q=[];let act=0;const MAX=3;
