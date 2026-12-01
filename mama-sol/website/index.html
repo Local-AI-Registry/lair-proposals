@@ -361,6 +361,7 @@ pre{background:var(--sand);border-radius:12px;padding:14px;font-size:11.5px;over
 
 @media(max-width:900px){#ages{grid-template-columns:1fr!important}#ages a,#ages a.on{aspect-ratio:4/3;grid-column:auto}#ages a .tx p{display:block!important}#ages a .tx{text-align:left!important}#ages a .tx b{font-size:34px!important}}
 .adv>img[src^="data:"]{opacity:0}
+@media(max-width:900px){.meet .portrait{order:5}}
 </style>
 <script>
 (function(){const Q=[];let act=0;const MAX=3;
@@ -1680,7 +1681,7 @@ const PD=[
  {id:'eyebrella',n:'EYEBRELLA™ 100% Mineral Under-Eye Brightener and Corrector SPF 45 / PA+++',c:'EyeSOL Complex™',p:'$36',a:'[active % from label]',s:'Fair, Light, Medium, Dark',st:'Clinically tested on 104 people, 50% with self-reported sensitive skin. No clinically significant irritation or reactions.',aw:"Featured in TODAY, Bobbie's Bests",url:'/products/eyebrella-under-eye-mineral-spf-45'},
  {id:'lipbrella',n:'LIPBRELLA™ 100% Mineral Tinted Lip Oil SPF 20',c:'LipSOL Complex™',p:'$34',a:'[active % from label]',s:'Rise, Shine',st:'Clinically tested on 53 people, 50% with self-reported sensitive skin. No clinically significant irritation or reactions.',aw:'Shop TODAY Beauty Awards 2025 winner &middot; NewBeauty Award &middot; LAFM Beauty Awards 2025',url:'/products/lipbrella-mineral-spf-lip-oil'},
  {id:'bodybrella',n:'BODYBRELLA™ 100% Mineral Hydrating Milk SPF 40',c:'BodySOL Complex™',p:'$44',a:'[active % from label]',s:'One shade',st:'Clinically tested on 100+ people <span class="tbd">[final count TBD]</span>, 50% with self-reported sensitive skin. No clinically significant irritation or reactions.',aw:'SHAPE Skin Awards 2025',url:'/products/bodybrella-mineral-hydrating-milk-spf-40',bnote:''}];
-PD.forEach(x=>addPage(x.id,`<div class="wrap bc"><a href="#home">Home</a> / <a href="#shop">Shop</a> / ${x.n.split(' ')[0]}</div>
+PD.forEach(x=>addPage(x.id,`<div class="wrap bc"><a href="#home">Home</a> / <a href="#shop">Shop</a> / ${x.n.split(' ').slice(0,x.id==='tints'?2:1).join(' ')}</div>
 <section><div class="wrap pdp"><div>${gal(x)}</div>
 <div>${x.bnote||''}<span class="tag">Biological Suncare™</span><span class="tag s">${x.c}</span><h1 style="font-size:32px">${x.n}</h1>
 <p><b>&#9733;&#9733;&#9733;&#9733;&#9733;</b> ${RC[x.id]} &middot; <span class="small">${x.aw}</span></p>
