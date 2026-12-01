@@ -120,13 +120,13 @@ The Hollywood Reporter, 2026
 
 ### The 49 Best Cosmetic Doctors in America
 
-Named to The Hollywood Reporter's 2026 list of the best cosmetic doctors and aesthetic gurus in America.16
+Named to The Hollywood Reporter's 2026 list of the best cosmetic doctors and aesthetic gurus in America.17
 
 The Hollywood Reporter
 
 ### Top Cosmetic Doctors in L.A. and N.Y.C.
 
-Named to The Hollywood Reporter's list of top cosmetic doctors.17
+Named to The Hollywood Reporter's list of top cosmetic doctors.18
 
 On Air
 
@@ -136,9 +136,13 @@ Dr. Tess stars in her own reality show, _All in the Family with Dr. Tess_ , now 
 
 ### In the press
 
-[Entertainment TonightLook like your best self, not someone elseRead the feature](https://www.etonline.com/celebrity-dermatologist-dr-tess-mauricio-wants-you-to-look-like-your-best-self-not-someone-else)[PBL Magazine * UK * 2026From Hollywood to Harley StreetRead the article](https://www.pblmagazine.co.uk/news/from-hollywood-to-harley-street-the-us-skincare-trends-uk-clinics-should-watch-out-for)[The Hollywood Reporter * 2026The 49 Best Cosmetic Doctors in AmericaRead the list](https://www.hollywoodreporter.com/lists/best-cosmetic-doctors-and-aesthetic-gurus-in-america-2026/)[NewBeautyThe treatments behind looking 50 at 70Read the feature](https://www.newbeauty.com/view/anti-aging-treatments-at-70)[The Hollywood Reporter * A-List AestheticsDr. Tess talks anti-aging on the red carpetWatch the interview](https://www.youtube.com/watch?v=ComIC1-QFxg)
+[Entertainment TonightLook like your best self, not someone elseRead the feature](https://www.etonline.com/celebrity-dermatologist-dr-tess-mauricio-wants-you-to-look-like-your-best-self-not-someone-else)[PBL Magazine * UK * 2026From Hollywood to Harley StreetRead the article](https://www.pblmagazine.co.uk/news/from-hollywood-to-harley-street-the-us-skincare-trends-uk-clinics-should-watch-out-for)[The Hollywood Reporter * 2026The 49 Best Cosmetic Doctors in AmericaRead the list](https://www.hollywoodreporter.com/lists/best-cosmetic-doctors-and-aesthetic-gurus-in-america-2026/)[NewBeautyThe treatments behind looking 50 at 70Read the feature](https://www.newbeauty.com/view/anti-aging-treatments-at-70)[The Hollywood Reporter * A-List AestheticsDr. Tess talks anti-aging on the red carpetWatch the interview](https://www.youtube.com/watch?v=ComIC1-QFxg)[KTLAHow to winterize your skinWatch the segment](https://www.youtube.com/watch?v=saIW-0vUvbk)
 
 [Watch more TV appearances on Dr. Tess's YouTube channel](https://www.youtube.com/@drtessmbeauty)
+
+### Dr. Tess with the stars
+
+Cardi BPaula Abdul, Hollywood Reporter A-List Aestheticsapl.de.ap of the Black Eyed PeasWanya Morris of Boyz II MenMarla MaplesLeonardo NamTracie ThomsPaula Abdul, Daytime Beauty Awards
 
 Dr. Tess on stage, teaching as a thought leader in aesthetic medicine.
 
@@ -168,6 +172,7 @@ Every claim on this page links to a public source or to M Beauty Clinic's own pu
   12. [eMedEvents, speaker profile of Tess Mauricio, MD, FAAD](https://www.emedevents.com/speaker-profile/tess-mauricio)
   13. [NewBeauty, "The Treatments I've Had for Decades to Look 50 at 70," February 24, 2025](https://www.newbeauty.com/view/anti-aging-treatments-at-70)
   14. [The Hollywood Reporter A-List Aesthetics Event, "Dr. Tess Talks Anti-Aging" (video)](https://www.youtube.com/watch?v=ComIC1-QFxg)
-  15. [PBL Magazine, "From Hollywood to Harley Street, the US Skincare Trends UK Clinics Should Watch Out For," November 25, 2026](https://www.pblmagazine.co.uk/news/from-hollywood-to-harley-street-the-us-skincare-trends-uk-clinics-should-watch-out-for)
-  16. [The Hollywood Reporter, "The 49 Best Cosmetic Doctors and Aesthetic Gurus in America," 2026](https://www.hollywoodreporter.com/lists/best-cosmetic-doctors-and-aesthetic-gurus-in-america-2026/)
-  17. [The Hollywood Reporter, "The Top Cosmetic Doctors in L.A. and N.Y.C."](https://www.hollywoodreporter.com/lists/best-plastic-surgeons-cosmetic-doctors-los-angeles-new-york/)
+  15. [KTLA, "Winterize Your Skin" with Dr. Tess Mauricio (video)](https://www.youtube.com/watch?v=saIW-0vUvbk)
+  16. [PBL Magazine, "From Hollywood to Harley Street, the US Skincare Trends UK Clinics Should Watch Out For," November 25, 2026](https://www.pblmagazine.co.uk/news/from-hollywood-to-harley-street-the-us-skincare-trends-uk-clinics-should-watch-out-for)
+  17. [The Hollywood Reporter, "The 49 Best Cosmetic Doctors and Aesthetic Gurus in America," 2026](https://www.hollywoodreporter.com/lists/best-cosmetic-doctors-and-aesthetic-gurus-in-america-2026/)
+  18. [The Hollywood Reporter, "The Top Cosmetic Doctors in L.A. and N.Y.C."](https://www.hollywoodreporter.com/lists/best-plastic-surgeons-cosmetic-doctors-los-angeles-new-york/)
