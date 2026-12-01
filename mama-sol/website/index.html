@@ -362,6 +362,16 @@ pre{background:var(--sand);border-radius:12px;padding:14px;font-size:11.5px;over
 @media(max-width:900px){#ages{grid-template-columns:1fr!important}#ages a,#ages a.on{aspect-ratio:4/3;grid-column:auto}#ages a .tx p{display:block!important}#ages a .tx{text-align:left!important}#ages a .tx b{font-size:34px!important}}
 .adv>img[src^="data:"]{opacity:0}
 @media(max-width:900px){.meet .portrait{order:5}}
+/* meet section fix */
+.meet .mc{justify-content:center}
+.meet .portrait{min-height:400px;background:#fff}
+.meet .portrait img{right:0;bottom:0;height:100%;width:58%;object-fit:cover;object-position:50% 12%;mix-blend-mode:normal;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%);mask-image:linear-gradient(90deg,transparent 0,#000 38%)}
+.meet .portrait .cap{left:40px;top:50%;bottom:auto;transform:translateY(-50%);max-width:48%}
+.meet .portrait .cap .q{display:block;font-family:var(--serif);font-size:clamp(26px,2.3vw,34px);line-height:1.15;color:var(--ink);margin-bottom:16px}
+.meet .portrait .cap .ey{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);margin-bottom:12px;font-weight:600}
+.meet .portrait .cap span.who{font-size:14px;color:var(--mid);line-height:1.5}
+section[id]{scroll-margin-top:100px}
+@media(max-width:640px){.meet .portrait img{position:relative;width:100%;height:340px;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}.meet .portrait .cap{transform:none;top:auto;max-width:none;left:auto}}
 </style>
 <script>
 (function(){const Q=[];let act=0;const MAX=3;
@@ -572,7 +582,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
       <div class="mc reveal"><h3>Co-founded by<br><i>a physician.</i></h3><p>Dr. Rowen co-founded Mama Sol and reviews every formula.</p></div>
       <div class="mc reveal"><h3>Johns Hopkins<br><i>trained.</i></h3><p>Board-certified surgeon with more than 40 years in practice.</p></div>
       <div class="mc reveal"><h3>A laser skin<br><i>pioneer.</i></h3><p>A pioneer of cosmetic laser skin resurfacing.</p></div>
-      <div class="portrait reveal"><img src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Sheri-full.png" alt="Sheri Rowen, MD, FACS" loading="lazy"><div class="cap"><b>&ldquo;Sunscreen has always played defense. This plays offense.&rdquo;</b><span>Sheri Rowen, MD, FACS<br>Co-Founder and Chief Medical Advisor</span></div></div>
+      <div class="portrait reveal"><img src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Sheri-full.png" alt="Sheri Rowen, MD, FACS" loading="lazy"><div class="cap"><span class="ey">In her words</span><span class="q">&ldquo;Sunscreen has always played defense. <i>This plays offense.</i>&rdquo;</span><span class="who">Sheri Rowen, MD, FACS<br>Co-Founder and Chief Medical Advisor</span></div></div>
       <div class="mc reveal"><h3>Lifetime<br><i>Achievement Award.</i></h3><p>Honored by the American Academy of Ophthalmology.</p></div>
     </div>
   </div>
