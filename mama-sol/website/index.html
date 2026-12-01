@@ -381,16 +381,17 @@ section[id]{scroll-margin-top:100px}
 /* hero v3: real campaign banner, text in the open space */
 .h-hero.h3{background:#5a3a26;justify-content:flex-start;text-align:left;height:min(100vh,860px)}
 .h3 .hbg,.h3 .hbg img{position:absolute;inset:0;width:100%;height:100%}
-.h3 .hbg img{object-fit:cover;object-position:72% 60%;animation:h3zoom 22s ease-out both}
+.h3 .hbg img{object-fit:cover;object-position:92% 60%;animation:h3zoom 22s ease-out both}
 @keyframes h3zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
 .h3 .in{max-width:620px;margin-left:clamp(24px,6vw,110px);padding:0}
 .h3 h1{line-height:.98;text-shadow:0 2px 30px rgba(40,24,14,.25)}
 .h3 .kick{letter-spacing:.02em}
 .h3 .btn.ol{color:#fff;border-color:rgba(255,255,255,.75)}
-@media(max-width:1100px){.h3 .hbg img{object-position:78% 60%}.h3 .in{max-width:46%}}
-@media(max-width:700px){.h-hero.h3{display:block;height:auto;min-height:0;background:#7a5038;padding-top:64px}
-.h3 .hbg{position:relative;display:block;aspect-ratio:4/3}.h3 .hbg img{object-position:50% 50%}
+@media(max-width:1024px){.h-hero.h3{display:block;height:auto;min-height:0;background:#7a5038;padding-top:64px}
+.h3 .hbg{position:relative;display:block;aspect-ratio:4/3}.h3 .hbg img{object-position:50% 50%;animation:none}
 .h3 .in{max-width:none;margin:0;padding:30px 22px 40px;text-align:left}.h3 h1{font-size:52px}.h3 .kick{font-size:13px;margin-bottom:16px}}
+
+@media(min-width:701px) and (max-width:1024px){.h3 .in{padding:44px 48px 56px}.h3 h1{font-size:72px}}
 </style>
 <script>
 (function(){const Q=[];let act=0;const MAX=3;
@@ -487,7 +488,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 
 <!-- 0 HERO FILM -->
 <section class="h-hero h3" style="padding:0">
-  <picture class="hbg"><source media="(max-width:700px)" srcset="assets/lineup-mob.jpg"><img src="assets/lineup-desk.jpg" alt="The new Mama Sol Biological Suncare collection: Eyebrella, Lipbrella, Facebrella Tints, Facebrella and Bodybrella"></picture>
+  <picture class="hbg"><source media="(max-width:1024px)" srcset="assets/lineup-mob.jpg"><img src="assets/lineup-desk.jpg" alt="The new Mama Sol Biological Suncare collection: Eyebrella, Lipbrella, Facebrella Tints, Facebrella and Bodybrella"></picture>
   <div class="in">
     <p class="kick">100% mineral sunscreen &middot; Co-founded by a physician</p>
     <h1>Biological<br>Suncare&trade;</h1>
