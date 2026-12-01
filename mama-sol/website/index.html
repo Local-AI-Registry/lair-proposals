@@ -562,6 +562,10 @@ ul.badges li::before{content:"";width:28px;height:28px;flex:none;border-radius:5
 @media(max-width:700px){.legal-hd{height:150px}.legal-win{width:110px;height:110px;right:16px;top:20px}}
 .rw-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 16%;transform:scale(1.55);transform-origin:50% 22%}
 .rw-big{justify-self:center;align-self:center}.rw-big .rw-win{width:clamp(240px,28vw,400px)}
+/* hero video */
+.h3 .hbg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:88% 55%}
+.h3 .hv-m{display:none}
+@media(max-width:1024px){.h3 .hbg{aspect-ratio:4/5!important;max-height:78vh;width:100%}.h3 .hv-d{display:none}.h3 .hv-m{display:block;object-position:50% 30%}}
 </style>
 <script>
 (function(){const Q=[];let act=0;const MAX=3;
@@ -591,7 +595,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <div class="page" id="p-home">
 <!-- 0 HERO FILM -->
 <section class="h-hero h3" style="padding:0">
-<picture class="hbg"><source media="(max-width:1024px)" srcset="assets/lineup-mob.jpg"/><img alt="The new Mama Sol Biological Suncare collection: Eyebrella, Lipbrella, Facebrella Tints, Facebrella and Bodybrella" src="assets/lineup-desk.jpg"/></picture>
+<div class="hbg"><video aria-label="Biological Suncare by Mama Sol" autoplay="" class="hv-d" loop="" muted="" playsinline="" poster="assets/video/v-hero.jpg" preload="auto"><source src="assets/video/v-hero.mp4" type="video/mp4"/></video><video autoplay="" class="hv-m" loop="" muted="" playsinline="" poster="assets/video/v-film.jpg" preload="none"><source src="assets/video/v-film.mp4" type="video/mp4"/></video></div><script>(function(){var m=matchMedia('(max-width:1024px)').matches,k=document.querySelector(m?'.hv-d':'.hv-m');k&&k.remove();var v=document.querySelector(m?'.hv-m':'.hv-d');if(v){v.preload='auto';v.load();v.play&&v.play().catch(function(){})}})();</script>
 <div class="in">
 <p class="kick">100% mineral sunscreen · Co-founded by a physician</p>
 <h1>Biological<br/>Suncare™</h1>
