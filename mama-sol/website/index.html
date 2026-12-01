@@ -313,6 +313,8 @@ pre{background:var(--sand);border-radius:12px;padding:14px;font-size:11.5px;over
 .pghero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pghero::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(30,24,35,.78),rgba(30,24,35,.15) 65%);z-index:1}
 .pghero .wrap{position:relative;z-index:2;padding-bottom:60px;padding-top:140px;width:100%}.pghero h1{color:#fff;max-width:880px}
+
+.ph.era1>img,.ph.era2>img{filter:grayscale(1) contrast(.92) brightness(1.04)}
 </style>
 </head>
 <body>
@@ -1541,8 +1543,8 @@ PD.forEach(x=>addPage(x.id,`<div class="wrap bc"><a href="#home">Home</a> / <a h
 <div class="rowen-strip" style="margin-top:14px"><div class="ph  cut"><img src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Sheri-full.png" alt="" loading="lazy"><span>Dr. R</span></div><div class="small"><b>Reviewed by Sheri Rowen, MD, FACS.</b> ${x.st}</div></div>
 <p class="small" style="margin-top:12px">NDC <span class="tbd">[xxxxx-xxx]</span> &middot; <a href="#certificate">How we test</a> &middot; <a href="#trust">Drug Facts and records</a></p>
 </div></div></section>
-<section><div class="wrap"><h2>Complete your routine</h2><p class="small">Recommends the other products and every set that includes this one, like the current site. <a href="#sets">See all sets</a></p></div></section>
-<section style="background:var(--fill)"><div class="wrap"><h2>Protects on top. Supports underneath.</h2><p class="small">Same modules as FACEBRELLA™: how it works, ingredients traced, Drug Facts as text, reviews, FAQ. <a href="#facebrella">See the full product template</a></p></div></section>`));
+<section><div class="wrap"><h2>Complete <i>your routine</i></h2><div class="grid g4" style="margin-top:24px">${P.filter(p=>p.id!==x.id).map(card).join("")}</div><p style="margin-top:22px"><a class="btn ol" href="#sets">See every set</a></p></div></section>
+<section style="background:var(--fill)"><div class="wrap"><h2>Protects on top. <i>Supports underneath.</i></h2><div class="grid g2" style="margin-top:24px"><div class="card"><span class="tag">On top</span><h3>Non-nano zinc oxide</h3><p class="small">Active: ${x.a}. A mineral UV filter that stays on the surface of your skin.</p><a class="link" href="#a-what-does-non-nano-zinc-oxide-mean">What non-nano means</a></div><div class="card"><span class="tag">Underneath</span><h3>${x.c}</h3><p class="small">Carefully selected skincare ingredients designed to support the living layers of the epidermis.</p><a class="link" href="#ingredients">Every ingredient, traced</a></div></div></div></section>`));
 
 const SA={'Can I use sunscreen while breastfeeding?':'Yes. Daily sun protection remains important while breastfeeding, and mineral sunscreens are a great option for nursing mothers. Mama Sol uses non-nano zinc oxide, a mineral UV filter that the FDA has proposed as generally recognized as safe and effective (GRASE). Founded during pregnancy, Mama Sol was specifically developed with pregnant and nursing mothers and sensitive skin in mind.',
 'Does sunscreen help with dark spots during pregnancy?':'Hormone changes in pregnancy can make skin more prone to dark patches, and sun exposure can make them more visible. Daily broad-spectrum sunscreen is part of a routine your doctor may suggest; ask them about your skin.',
