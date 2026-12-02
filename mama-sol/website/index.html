@@ -588,12 +588,12 @@ ul.badges li::before{content:"";width:28px;height:28px;flex:none;border-radius:5
 .ba-h::after{content:"\2194";position:absolute;top:50%;left:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:var(--gold);display:grid;place-items:center;color:var(--ink);font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .ba-l,.ba-r{position:absolute;top:18px;z-index:2;background:rgba(255,255,255,.92);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;pointer-events:none}.ba-l{left:18px}.ba-r{right:18px}
 @media(max-width:900px){.proof{padding:70px 0}.proof-in{grid-template-columns:1fr;gap:30px}.ba{order:-1}.proof-stats b{font-size:30px}}
-.box{padding:20px 0 90px;background:#fff}
+.boxsec{padding:20px 0 90px;background:#fff}
 .box-in{position:relative;border-radius:32px;overflow:hidden}
 .box-in>img{width:100%;height:clamp(420px,46vw,680px);object-fit:cover;object-position:88% 60%;display:block}
 .box-tx{position:absolute;left:clamp(30px,5vw,80px);top:50%;transform:translateY(-50%);color:#fff;max-width:44%}
 .box-tx .bsl{color:#fff;font-size:22px;margin-bottom:20px}.box-tx h2{color:#fff;font-size:clamp(34px,4vw,60px);margin:0 0 14px}.box-tx p{color:rgba(255,255,255,.85);margin:0 0 22px;font-size:17px}.box-tx .btn{background:#fff;color:var(--ink)}
-@media(max-width:900px){.box{padding:0 0 60px}.box-in>img{height:auto;aspect-ratio:4/3;object-position:50% 50%;content:url(assets/lineup-mob.jpg)}.box-tx{position:static;transform:none;max-width:none;background:#6e4630;padding:30px 24px 36px}.box-in{background:#6e4630}}
+@media(max-width:900px){.boxsec{padding:0 0 60px}.box-in>img{height:auto;aspect-ratio:4/3;object-position:50% 50%;content:url(assets/lineup-mob.jpg)}.box-tx{position:static;transform:none;max-width:none;background:#6e4630;padding:30px 24px 36px}.box-in{background:#6e4630}}
 .trust1{background:#fbf8f4;padding:70px 0 60px;text-align:center}
 .t1-h{font-family:var(--serif);font-size:clamp(22px,2.2vw,30px);margin:0 0 24px}
 .t1-row{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:clamp(28px,5vw,70px);margin-bottom:12px}
@@ -621,9 +621,12 @@ ul.badges li::before{content:"";width:28px;height:28px;flex:none;border-radius:5
  .diag-note{display:block;font-size:13px;color:var(--mid);margin:8px 0 0}
  section{padding-top:56px;padding-bottom:56px}
  .h3 .in{padding:26px 22px 30px!important}
- .proof{padding:30px 0 50px}.box{padding:0 0 40px}.trust1{padding:44px 0 40px}.t1-cap{margin-bottom:28px}.t1-split{margin-bottom:28px;padding:24px 0 18px}
+ .proof{padding:30px 0 50px}.boxsec{padding:0 0 40px}.trust1{padding:44px 0 40px}.t1-cap{margin-bottom:28px}.t1-split{margin-bottom:28px;padding:24px 0 18px}
  .evo{margin-top:20px!important}
 }
+@media(max-width:640px){.meet .grid4{grid-template-columns:1fr 1fr!important;gap:10px!important}.meet .mc{padding:18px!important;min-height:0!important}.meet .mc h3{font-size:20px!important;margin-bottom:6px!important}.meet .mc p{font-size:13px!important}.meet .portrait{grid-column:1/-1!important;order:-1!important}.meet .award{grid-column:1/-1}.meet .award .aw-ic{width:44px;height:44px;margin-bottom:8px}.meet .head{margin-bottom:18px}}
+.diag svg line[x1="390"],.diag svg line[x1="392"]{}
+@media(max-width:700px){#homeProducts{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:8px}#homeProducts .pcard{flex:0 0 64%;scroll-snap-align:start}}
 </style>
 <script>
 (function(){const Q=[];let act=0;const MAX=3;
@@ -677,7 +680,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 </section>
 <script>(()=>{const B={fair:['assets/img/ba-fair-before.jpg','assets/img/ba-fair-after.jpg'],light:['assets/img/ba-light-before.jpg','assets/img/ba-light-after.jpg'],medium:['assets/img/ba-medium-before.jpg','assets/img/ba-medium-after.jpg'],dark:['assets/img/ba-dark-before.jpg','assets/img/ba-dark-after.jpg']};const ba=document.getElementById('ba');if(!ba)return;const r=ba.querySelector('input'),b=ba.querySelector('.ba-b'),h=ba.querySelector('.ba-h');const set=v=>{b.style.clipPath='inset(0 '+(100-v)+'% 0 0)';h.style.left=v+'%'};r.oninput=e=>set(e.target.value);set(50);document.querySelectorAll('.ba-tabs button').forEach(x=>x.onclick=()=>{document.querySelectorAll('.ba-tabs button').forEach(y=>y.classList.toggle('on',y===x));ba.querySelector('.ba-a').src=B[x.dataset.t][1];b.querySelector('img').src=B[x.dataset.t][0]})})();</script>
 <!-- 3 THE BOX: category claim -->
-<section class="box">
+<section class="boxsec">
 <div class="wrap"><div class="box-in reveal">
 <img alt="The Mama Sol collection: EYEBRELLA, LIPBRELLA, FACEBRELLA TINTS, FACEBRELLA and BODYBRELLA" loading="lazy" src="assets/lineup-desk.jpg"/>
 <div class="box-tx">
@@ -744,7 +747,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 </g>
 <text fill="#6f6672" font-size="12" x="10" y="356">Illustration. Sun protection comes only from zinc oxide.</text>
 </svg>
-<ul class="diag-key"><li><i style="background:#2a2230"></i><b>On top</b>Non-nano zinc oxide</li><li><i style="background:#f6d6ab"></i><b>Outer barrier</b></li><li><i style="background:#e3a98d"></i><b>Underneath</b>Living layers, supported by ectoin and FaceSOL Complex™</li></ul><p class="diag-note">Illustration. Sun protection comes only from zinc oxide.</p></div><script>(()=>{if(!matchMedia("(max-width:700px)").matches)return;const v=document.querySelector(".diag svg");if(!v)return;v.setAttribute("viewBox","0 0 400 340");v.querySelectorAll("text").forEach(t=>{if(t.textContent.trim()!=="UV")t.style.display="none"})})();</script>
+<ul class="diag-key"><li><i style="background:#2a2230"></i><b>On top</b>Non-nano zinc oxide</li><li><i style="background:#f6d6ab"></i><b>Outer barrier</b></li><li><i style="background:#e3a98d"></i><b>Underneath</b>Living layers, supported by ectoin and FaceSOL Complex™</li></ul><p class="diag-note">Illustration. Sun protection comes only from zinc oxide.</p></div><script>(()=>{if(!matchMedia("(max-width:700px)").matches)return;const v=document.querySelector(".diag svg");if(!v)return;v.setAttribute("viewBox","0 0 400 340");v.querySelectorAll("text").forEach(t=>{if(t.textContent.trim()!=="UV")t.style.display="none"});v.querySelectorAll("line").forEach(l=>{if(+l.getAttribute("x1")>=380)l.style.display="none"})})();</script>
 <div>
 <span class="eyebrow">How it works</span>
 <h2>Two jobs. <i>One step.</i></h2>
