@@ -627,6 +627,29 @@ ul.badges li::before{content:"";width:28px;height:28px;flex:none;border-radius:5
 @media(max-width:640px){.meet .grid4{grid-template-columns:1fr 1fr!important;gap:10px!important}.meet .mc{padding:18px!important;min-height:0!important}.meet .mc h3{font-size:20px!important;margin-bottom:6px!important}.meet .mc p{font-size:13px!important}.meet .portrait{grid-column:1/-1!important;order:-1!important}.meet .award{grid-column:1/-1}.meet .award .aw-ic{width:44px;height:44px;margin-bottom:8px}.meet .head{margin-bottom:18px}}
 .diag svg line[x1="390"],.diag svg line[x1="392"]{}
 @media(max-width:700px){#homeProducts{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:8px}#homeProducts .pcard{flex:0 0 64%;scroll-snap-align:start}}
+
+/* v10: icons + mobile scrub */
+.aic{width:46px;height:46px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;margin-bottom:14px;box-shadow:inset 3px 4px 8px rgba(92,58,8,.25);flex:none}
+.card.has-aic h3,.card.has-aic h4{margin-top:0}
+.grid > .card{padding:24px}
+@media(max-width:700px){
+ .grid > .card{padding:18px 18px 20px;min-height:0!important}
+ .card.has-aic{display:grid;grid-template-columns:46px 1fr;column-gap:14px;align-items:start}
+ .card.has-aic > .aic{grid-row:1/span 3;margin:0}
+ .card.has-aic > :not(.aic){grid-column:2}
+ .grid{gap:12px!important}
+ section{padding-top:44px!important;padding-bottom:44px!important}
+ .split{gap:22px!important}
+ .split > .ph,.split > .media,.split > figure{order:-1}
+ .split > .ph,.split > .media{height:300px!important;min-height:0!important;aspect-ratio:auto!important}
+ .split > .ph img,.split > .media img,.split > .ph video,.split > .media video{width:100%;height:100%!important;object-fit:cover!important}
+ img[style*="contain"]{object-fit:cover!important}
+ .gal{display:flex!important;overflow-x:auto;gap:8px;scroll-snap-type:x mandatory;padding-bottom:6px}
+ .gal img,.gal img:first-child{flex:0 0 72%;height:300px;aspect-ratio:auto!important;scroll-snap-align:start}
+ .bleed{height:260px!important;margin:16px 0!important}
+ .wtb-logos > *, .logos > *{min-height:0!important;padding:14px!important}
+ .boxsec img{height:auto!important}
+}
 </style>
 <script>
 (function(){const Q=[];let act=0;const MAX=3;
@@ -804,12 +827,6 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <a class="btn" href="#shop" style="width:100%;justify-content:center;margin:0">Start my 30-day trial</a>
 <p class="tiny" style="margin:8px 0 0"><a href="#try-before-you-buy">Terms &amp; Conditions apply.</a></p>
 </div>
-</div>
-</section>
-<section class="reels dark">
-<div class="wrap">
-<div class="head2"><div><span class="eyebrow" style="color:var(--sun)">In motion</span><h2 style="color:#fff">See it on <i>real skin.</i></h2></div><a class="btn" href="#shop" style="background:#fff;color:var(--ink)">Shop all</a></div>
-<div class="reel-row"><a class="reel" href="#lipbrella"><video data-io loop="" muted="" playsinline="" poster="assets/video/v-lip-002.jpg" preload="none"><source src="assets/video/v-lip-002.mp4" type="video/mp4"/></video><span class="rl"><b>LIPBRELLA™</b><small>Tinted lip oil, SPF 20</small></span></a><a class="reel" href="#bodybrella"><video data-io loop="" muted="" playsinline="" poster="assets/video/v-body-001.jpg" preload="none"><source src="assets/video/v-body-001.mp4" type="video/mp4"/></video><span class="rl"><b>BODYBRELLA™</b><small>Hydrating milk, SPF 40</small></span></a><a class="reel" href="#lipbrella"><video data-io loop="" muted="" playsinline="" poster="assets/video/v-lip-003.jpg" preload="none"><source src="assets/video/v-lip-003.mp4" type="video/mp4"/></video><span class="rl"><b>LIPBRELLA™</b><small>Color, shine and SPF 20</small></span></a><a class="reel" href="#bodybrella"><video data-io loop="" muted="" playsinline="" poster="assets/video/v-body-003.jpg" preload="none"><source src="assets/video/v-body-003.mp4" type="video/mp4"/></video><span class="rl"><b>BODYBRELLA™</b><small>Shoulders, arms, everywhere</small></span></a></div>
 </div>
 </section>
 <!-- 15 REVIEWS (chuvision carousel) + closing -->
@@ -1691,5 +1708,34 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'home';docume
 const V={lipbrella:['v-lip-002','v-lip-006','v-lip-004-slow'],bodybrella:['v-body-001','v-body-003','v-body-002']};
 Object.keys({...G,...V}).forEach(id=>{const p=document.getElementById('p-'+id);if(!p||p.querySelector('.pdp-real'))return;const have=new Set([...p.querySelectorAll('img,video')].map(e=>((e.getAttribute('data-src')||e.getAttribute('src')||e.getAttribute('poster')||'').split('/').pop().split('.')[0])));if(G[id])G[id]=G[id].filter(x=>!have.has(x[0]));if(V[id])V[id]=V[id].filter(x=>!have.has(x));if((G[id]||V[id]).length<2)return;const sec=document.createElement('section');sec.className='strip pdp-real';
  sec.innerHTML='<div class="wrap"><span class="eyebrow">On real skin</span><h2>See it <i>in real light.</i></h2><div class="strip-row">'+(G[id]?G[id].map(x=>`<figure><img src="assets/img/${x[0]}.jpg" alt="${x[1]}" loading="lazy"><figcaption>${x[1]}</figcaption></figure>`).join(''):V[id].map(v=>`<figure class="vid"><video data-io muted loop playsinline preload="none" poster="assets/video/${v}.jpg"><source src="assets/video/${v}.mp4" type="video/mp4"></video></figure>`).join(''))+'</div></div>';
- const first=p.querySelector('section');first&&first.after(sec)})})();</script><script>(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(v.preload==="none")v.preload="auto";const p=v.play();p&&p.catch(()=>{})}else v.pause()}),{threshold:.25});const scan=()=>document.querySelectorAll("video[data-io]").forEach(v=>{if(!v.__io){v.__io=1;v.muted=true;io.observe(v)}});scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();</script></body>
+ const first=p.querySelector('section');first&&first.after(sec)})})();</script><script>(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(v.preload==="none")v.preload="auto";const p=v.play();p&&p.catch(()=>{})}else v.pause()}),{threshold:.25});const scan=()=>document.querySelectorAll("video[data-io]").forEach(v=>{if(!v.__io){v.__io=1;v.muted=true;io.observe(v)}});scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();</script><script>(function(){
+var P={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+drop:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+flask:'<path d="M9 3h6M10 3v6L4 20h16l-6-11V3"/><path d="M7 15h10"/>',
+doc:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/>',
+leaf:'<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z"/><path d="M5 19l8-8"/>',
+heart:'<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>',
+check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+truck:'<path d="M2 6h12v10H2zM14 10h4l4 3v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+ret:'<path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5L4 9l4 4"/>',
+q:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
+eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+lip:'<path d="M3 12c3-4 6-4 9-2 3-2 6-2 9 2-3 5-15 5-18 0z"/><path d="M3 12h18"/>',
+star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+mail:'<path d="M3 5h18v14H3z"/><path d="M3 6l9 7 9-7"/>',
+link:'<circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M10 12h4"/>'};
+var K=[[/sun|uv|light|spf|filter|photo/i,'sun'],[/compartment|layer|domain|deep|skin model|four/i,'layers'],[/protect|shield|mineral|zinc|safe|reef/i,'shield'],[/antioxid|vitamin|free radical|mismatch|ingredient|formula|hypothes|clinic|study|test|lab/i,'flask'],[/hydrat|moist|water|oil|serum|drop/i,'drop'],[/paper|cite|research|evidence|grade|review|read/i,'doc'],[/plant|botan|clean|natural|vegan|leaf/i,'leaf'],[/ship|deliver|order/i,'truck'],[/return|refund|exchange|guarantee/i,'ret'],[/eye/i,'eye'],[/lip/i,'lip'],[/award|rating|review|star|best/i,'star'],[/founder|doctor|physician|md|team|who|mother|community/i,'user'],[/contact|email|press|write/i,'mail'],[/partner|spa|retail|wholesale|stock/i,'link'],[/love|care|feel|gentle|sensitive/i,'heart'],[/\?|how|what|why|when/i,'q']];
+function pick(t){for(var i=0;i<K.length;i++)if(K[i][0].test(t))return K[i][1];return 'check'}
+function run(){document.querySelectorAll('.grid > .card, .grid > .icard').forEach(function(c){
+ if(c.querySelector('img,svg,video,.ic,.aic,.stat,.numwin,input,form,table,.pcard'))return;
+ var h=c.querySelector('h3,h4,h5,b,strong');if(!h)return;
+ var d=document.createElement('span');d.className='aic';d.setAttribute('aria-hidden','true');
+ d.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+P[pick(h.textContent+' '+c.textContent.slice(0,80))]+'</svg>';
+ c.insertBefore(d,c.firstChild);c.classList.add('has-aic')})}
+if(document.readyState!='loading')run();else document.addEventListener('DOMContentLoaded',run);
+})();</script>
+</body>
 </html>
