@@ -650,6 +650,17 @@ ul.badges li::before{content:"";width:28px;height:28px;flex:none;border-radius:5
  .wtb-logos > *, .logos > *{min-height:0!important;padding:14px!important}
  .boxsec img{height:auto!important}
 }
+@media(max-width:700px){
+ .split > .rw-ring,.split > .win{order:-1}
+ .split > .diag{order:2}
+ .grid > .card > p:last-child,.grid > .card > .small:last-child{margin-bottom:0}
+}
+@media(max-width:700px){
+ .grid > div:has(> .founder){display:grid;grid-template-columns:110px 1fr;column-gap:16px;align-items:center}
+ .grid > div:has(> .founder) > .founder{grid-row:1/span 4;width:110px!important;height:110px!important;margin:0!important}
+ .grid > div:has(> .founder) > .founder img{width:110px!important;height:110px!important}
+ .grid > div:has(> .founder) > :not(.founder){grid-column:2;margin:0 0 4px}
+}
 </style>
 <script>
 (function(){const Q=[];let act=0;const MAX=3;
