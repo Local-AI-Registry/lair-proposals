@@ -667,6 +667,11 @@ ul.badges li::before{content:"";width:28px;height:28px;flex:none;border-radius:5
  .grid.pol > :first-child:not(:only-child){position:static!important}
  .gal{max-width:100%}
 }
+@media(max-width:700px){
+ .wtb-logos{display:flex!important;flex-wrap:wrap;gap:18px 26px;align-items:center}
+ .wtb-logos img{height:30px!important;width:auto!important;max-width:44%;padding:0!important;object-fit:contain}
+ .grid.pol p,.grid.pol a,.grid.pol li{overflow-wrap:anywhere}
+}
 </style>
 <script>
 (function(){const Q=[];let act=0;const MAX=3;
