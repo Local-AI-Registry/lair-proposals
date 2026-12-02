@@ -602,6 +602,14 @@ ul.badges li::before{content:"";width:28px;height:28px;flex:none;border-radius:5
 .t1-cap{font-size:13px;color:var(--mid);letter-spacing:.04em;margin:0 0 46px}
 .t1-split{border-top:1px solid #ecdcc0;border-bottom:1px solid #ecdcc0;padding:34px 0 26px;margin:0 auto 40px;max-width:900px}
 @media(max-width:700px){.t1-row img{height:28px}.t1-row.sm img{height:24px}.bv-tr img{height:46px}}
+.trust1 .t1-row:not(.sm) img{height:76px;max-width:170px}.trust1 .t1-row:not(.sm) img[alt="Who What Wear"]{height:96px}
+@media(max-width:700px){.trust1 .t1-row:not(.sm) img{height:50px}.trust1 .t1-row:not(.sm) img[alt="Who What Wear"]{height:62px}}
+/* TBYB: card to the side, faces stay visible */
+.cand{justify-content:flex-end;text-align:left;border-radius:0}
+.cand img{object-position:30% 25%}
+.cand::after{background:linear-gradient(90deg,rgba(30,24,35,0) 35%,rgba(30,24,35,.55))}
+.cand .in{align-items:flex-start;max-width:520px;margin-right:clamp(20px,6vw,100px);padding:80px 0}
+@media(max-width:900px){.cand{flex-direction:column;justify-content:flex-end;min-height:0}.cand img{position:relative;height:56vh;object-position:40% 25%}.cand::after{display:none}.cand .in{margin:0;max-width:none;padding:26px 20px 40px;background:var(--deep);width:100%}}
 </style>
 <script>
 (function(){const Q=[];let act=0;const MAX=3;
@@ -683,7 +691,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <span class="eyebrow center">The evolution of suncare</span>
 <h2 class="center reveal">From one job <i>to two</i></h2>
 <div class="evo" style="margin-top:30px">
-<div class="ph era1"><img alt="" loading="lazy" src="assets/img/s26-face-light-0653.jpg"/><div class="cap"><b>Era 1</b>Chemical sunscreen<small>Absorbs UV</small></div></div>
+<div class="ph era1"><img alt="" loading="lazy" src="assets/img/s26-face-profile-dark.jpg"/><div class="cap"><b>Era 1</b>Chemical sunscreen<small>Absorbs UV</small></div></div>
 <div class="ph era2"><img alt="" loading="lazy" src="assets/img/s26-face-fair-0568.jpg"/><div class="cap"><b>Era 2</b>Mineral sunscreen<small>Blocks UV on the surface</small></div></div>
 <div class="ph era3"><img alt="FACEBRELLA on glowing skin" loading="lazy" src="assets/img/s26-face-medium-0058.jpg"/><div class="cap"><b>Era 3 · Now</b>Biological Suncare™<small>Protects on top. Supports underneath.</small></div></div>
 </div>
