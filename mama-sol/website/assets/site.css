@@ -695,3 +695,15 @@ ul.badges li::before{content:"";width:28px;height:28px;flex:none;border-radius:5
 @media(max-width:700px){.h-hero.h3 .sig{font-size:20px!important}.h-hero.h3 .sig i{margin:0 .15em}}
 
 @view-transition{navigation:auto}
+
+/* v12: UX scan fixes */
+h1,h2,h3,h4,.cap,.lede,blockquote,.sig,.kick{text-wrap:balance}
+p,li,small,figcaption{text-wrap:pretty}
+.evo{max-width:100%;min-width:0}
+.evo + p.center,.evo + .center{margin-top:32px!important}
+.h-hero.h3 .sig span{white-space:nowrap}
+@media(max-width:700px){
+ .h-hero.h3 .sig i{display:none}
+ .h-hero.h3 .sig span{display:block;line-height:1.35}
+ .btn + .btn{margin-top:12px}
+}
