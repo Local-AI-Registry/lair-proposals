@@ -428,13 +428,20 @@ table.cmp5 tr.last td.us{background:var(--blue)}
 @keyframes jit{0%,100%{transform:none;opacity:1}20%{transform:translate(3px,-1px);opacity:.6}24%{transform:translate(-3px,1px);opacity:1}60%{transform:translate(2px,2px);opacity:.75}64%{transform:none}}
 @media (max-width:860px){.moatbig .seal{max-width:200px}.moatbig .stack{max-width:340px}}
 @media (max-width:480px){.shero{grid-template-columns:minmax(0,1fr)}.simg{display:none}.snav span{display:none}.moatbig{padding:22px 20px;margin-top:32px}.mh{font-size:28px}}
+.timer{max-width:520px;margin:32px auto 0;border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:20px 16px}
+.timer .tl{display:block;font:700 12px/1.2 var(--head);letter-spacing:.14em;text-transform:uppercase;color:#FF8A70}
+.timer .tl2{display:block;margin-top:12px;font-size:14px;color:#AEB8CB}
+.tb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.tb div{background:rgba(255,255,255,.07);border-radius:14px;padding:14px 4px}
+.tb b{display:block;font:700 clamp(30px,8vw,44px)/1 var(--head);color:#fff;font-variant-numeric:tabular-nums}
+.tb small{display:block;margin-top:6px;font-size:12px;color:#AEB8CB;text-transform:uppercase;letter-spacing:.1em}
 @media (max-width:760px){.tiles.three{grid-template-columns:minmax(0,1fr);max-width:420px}}
 @media (max-width:700px){.opts,.vsrow{grid-template-columns:minmax(0,1fr);max-width:520px}}
 </style>
 </head>
 <body>
 
-<div class="bar"><b>7 DAYS</b>Your $4,500 rate holds through December&nbsp;16.</div>
+<div class="bar"><b>7 DAYS</b>Your spot and $4,500 rate are held through December&nbsp;8.</div>
 <div class="nav">
   <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 21h-6.2L12 13.6 8.2 21H2z" fill="#1F4FE0"/><path d="M12 2l2.7 5.1H9.3z" fill="#FF5A3C"/></svg>Local AI Registry</span>
 </div>
@@ -824,16 +831,17 @@ table.cmp5 tr.last td.us{background:var(--blue)}
 <section class="close" id="next">
   <div class="wrap">
     <div class="t rv">
-      <h2><span class="g">The deepest we can go.</span> Held 7&nbsp;days.</h2>
+      <h2><span class="g">One spot per area.</span> Held 7&nbsp;days.</h2>
       <div class="price"><s>$5,000</s><b>$4,500</b><span>a month</span></div>
-      <p class="sub">Sorry, that's as low as it gets. We work with one refractive practice per area, and there are others near you we may work with. So we can hold this through December&nbsp;16.</p>
-      <div class="guar">
-        <span class="seal"><svg width="18" height="18" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <p>90-day guarantee.</p>
+      <p class="sub">We work with one refractive practice per area. To be transparent, we're also talking with other eye surgeons near you. Your spot is held until the timer runs out. Then it opens to&nbsp;them.</p>
+      <div class="timer" id="timer" aria-live="polite">
+        <span class="tl">Your spot is held for</span>
+        <div class="tb"><div><b id="t-d">7</b><small>days</small></div><div><b id="t-h">00</b><small>hours</small></div><div><b id="t-m">00</b><small>min</small></div><div><b id="t-s">00</b><small>sec</small></div></div>
+        <span class="tl2">Ends December 8 at midnight&nbsp;Pacific</span>
       </div>
       <div class="code">Code <b>LAIR500OFF</b><button type="button" class="copy" data-copy="LAIR500OFF">Copy</button></div>
       <div class="ctas">
-        <a class="btn" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03" target="_blank" rel="noopener">Let's get going</a>
+        <a class="btn" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03" target="_blank" rel="noopener">Claim your spot</a>
         <a class="btn gh" href="tel:+15614360607">Call Bridgette</a>
       </div>
       <p class="sub" style="margin-top:34px">See you Wednesday, December 9 at 10:30 AM&nbsp;Pacific.</p>
@@ -1006,6 +1014,11 @@ document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{
  }
  frame();
 })();
+</script>
+<script>
+(function(){const end=Date.UTC(2026,11,9,8,0,0),start=Date.UTC(2026,11,2,8,0,0),z=n=>String(n).padStart(2,'0'),$=i=>document.getElementById(i);
+function tick(){let ms=Math.min(end-Date.now(),end-start);if(ms<=0){$('timer').innerHTML='<span class="tl">This spot is now open to other practices.</span>';return}
+const s=Math.floor(ms/1000);$('t-d').textContent=Math.floor(s/86400);$('t-h').textContent=z(Math.floor(s%86400/3600));$('t-m').textContent=z(Math.floor(s%3600/60));$('t-s').textContent=z(s%60);setTimeout(tick,1000)}tick()})();
 </script>
 </body>
 </html>
