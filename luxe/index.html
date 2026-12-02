@@ -252,6 +252,22 @@ details p{margin:0 0 10px}
   .it{font-size:24px}
 }
 @media (prefers-reduced-motion:reduce){.js .dw{stroke-dashoffset:0}.js .pile>g,.js .gem,.js .trip figure,.js .tl,.js .lk{opacity:1;transform:none}}
+
+.then{max-width:820px;margin:24px auto 0;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px clamp(18px,3vw,30px);box-shadow:var(--shadow);text-align:left}
+.then h3{font:700 19px/1.25 var(--head);color:var(--ink)}
+.cap2{font-size:13.5px;color:var(--mute);margin-top:4px}
+.then ul{list-style:none;margin:14px 0 0;padding:0}
+.then li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid var(--line);font-size:16px;color:var(--ink)}
+.tn{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tn s{text-decoration:none;font:600 15px/1 var(--head);color:var(--soft);min-width:22px;text-align:right}
+.tn i{font-style:normal;color:var(--soft)}
+.tn b{font:700 15px/1 var(--head);color:#fff;background:var(--blue);border-radius:8px;padding:7px 10px;min-width:42px;text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:960px;margin:40px auto 0}
+.tile{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+.tile b{display:block;font:700 clamp(38px,4.5vw,48px)/1 var(--head);color:var(--ink);letter-spacing:-.02em}
+.tile span{display:block;font-size:15.5px;line-height:1.5;margin-top:10px;color:var(--mute)}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:18px}}
+@media (max-width:420px){.then li{font-size:15px}.tile span{font-size:14px}}
 </style>
 </head>
 <body>
@@ -437,8 +453,9 @@ details p{margin:0 0 10px}
 <section class="sec">
   <div class="wrap">
     <div class="t rv">
-      <span class="eye">Now look at yours</span>
-      <h2><span class="g">Your line.</span> Going the other&nbsp;way.</h2>
+      <span class="eye">Your first 90 days</span>
+      <h2><span class="g">Look how far</span> you've&nbsp;come.</h2>
+      <p class="sub">When we first talked on August 21, AI wasn't mentioning LuXe at all. Here's where things stand 90 days&nbsp;later.</p>
     </div>
     <div class="win rv">
       <div>
@@ -451,6 +468,12 @@ details p{margin:0 0 10px}
         <div><b>20</b><i style="height:59%;background:#8FA9F0"></i><span>Month 2</span></div>
         <div><b>34</b><i style="height:100%"></i><span>Month 3</span></div>
       </div>
+    </div>
+    <div class="then rv">
+      <h3>Your numbers, then and now</h3>
+      <p class="cap2">August 21 (our first call) compared with November 19 (day&nbsp;90)</p>
+      <ul><li><span>Times AI mentioned you</span><span class="tn"><s>0</s><i>&rarr;</i><b>34</b></span></li><li><span>AI Score, out of 100</span><span class="tn"><s>26</s><i>&rarr;</i><b>36</b></span></li><li><span>Spots on Google's first&nbsp;page</span><span class="tn"><s>0</s><i>&rarr;</i><b>10+</b></span></li><li><span>People asking for&nbsp;directions</span><span class="tn"><s>36</s><i>&rarr;</i><b>56</b></span></li><li><span>Calls from Google</span><span class="tn"><s>4</s><i>&rarr;</i><b>10</b></span></li></ul>
+      <p class="cap2" style="margin-top:14px">For directions and calls, we're comparing your first month with your third. And yes, we kept the page-one promise we made you for your first 90&nbsp;days.</p>
     </div>
     <div class="fig rv" style="margin-top:28px">
       <div class="mock">
@@ -466,6 +489,18 @@ details p{margin:0 0 10px}
     </div>
   </div>
 </section>
+<!-- DONE -->
+<section class="sec panel">
+  <div class="wrap">
+    <div class="t rv">
+      <span class="eye">The work behind it</span>
+      <h2><span class="g">Everything we've done</span> for you so&nbsp;far.</h2>
+      <p class="sub">A lot of this happens quietly in the background, so here it is in one&nbsp;place.</p>
+    </div>
+    <div class="tiles"><div class="tile rv"><b>172</b><span>Pieces of work in just your first two&nbsp;months.</span></div><div class="tile rv"><b>104</b><span>Review replies, all written to sound like&nbsp;you.</span></div><div class="tile rv"><b>101</b><span>New photos added to your Google&nbsp;listing.</span></div><div class="tile rv"><b>20+</b><span>Google posts in month three alone, each one about something patients actually search&nbsp;for.</span></div><div class="tile rv"><b>25</b><span>Directory listings now live with your correct info. We submitted&nbsp;33.</span></div><div class="tile rv"><b>2</b><span>Boost campaigns to get your Google listing in front of more&nbsp;people.</span></div></div>
+  </div>
+</section>
+
 <!-- NOT MISSING -->
 <section class="sec rule">
   <div class="wrap">
@@ -509,7 +544,7 @@ details p{margin:0 0 10px}
       </div>
       <details>
         <summary>Where these numbers come from</summary>
-        <p>HelloNation offer: Tyler Fenti's email to Deborah, $18,000 for the year, paid monthly at $1,500. Perplexity answer: live test on Dec 1, 2026, shortened. Client traffic: Ahrefs organic estimates, monthly, Dec 2025 to Nov 2026; modeled, not the businesses' own analytics. Clients: DataForSEO backlink data showing HelloNation footer links, each checked on the live site Dec 1, 2026. Patient chart: an illustration, not a real patient. LuXe results: your Aug 21 intake audit and monthly reports through Nov 19, 2026.</p>
+        <p>HelloNation offer: Tyler Fenti's email to Deborah, $18,000 for the year, paid monthly at $1,500. Perplexity answer: live test on Dec 1, 2026, shortened. Client traffic: Ahrefs organic estimates, monthly, Dec 2025 to Nov 2026; modeled, not the businesses' own analytics. Clients: DataForSEO backlink data showing HelloNation footer links, each checked on the live site Dec 1, 2026. Patient chart: an illustration, not a real patient. LuXe results and work counts: your Aug 21 intake audit, monthly reports through Nov 19, 2026, and the Nov 29 weekly summary.</p>
         <p>AI is evolving every day, and Local AI Registry's dedicated local AI research team is always figuring out the best approach.</p>
       </details>
     </div>
