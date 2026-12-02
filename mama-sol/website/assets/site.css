@@ -750,5 +750,33 @@ ul.badges.bx li::before{display:none!important}
 .ans-sci b{display:block;font-weight:600;font-size:15px}
 .ans-sci small{display:block;color:var(--mid);font-size:13px;margin-top:2px}
 .founder img{transform:scale(1.5) translateY(-9%)!important;transform-origin:50% 50%!important;object-position:50% 50%!important}
+/* v14: PDP ingredients */
+.ingx{background:var(--fill,#f7f3ec)}
+.ingx .wrap{max-width:1080px}
+.ingx h2{margin:6px 0 10px}
+.ingx-intro{max-width:640px;margin:0 0 26px;font-size:17px;line-height:1.55;color:#444}
+.ingx-grid{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ingx-grid.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ingx-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.05),0 10px 30px -18px rgba(0,0,0,.25);display:flex;flex-direction:column}
+.ingx-ph{aspect-ratio:4/3;background:#efe7da;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ingx-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ingx-ic{color:#b8913a;display:flex;width:72px;height:72px;border-radius:50%;background:#fff;align-items:center;justify-content:center}
+.ingx-card h3{font-size:18px;margin:16px 18px 6px;line-height:1.25}
+.ingx-card p{font-size:15px;line-height:1.5;margin:0 18px 20px;color:#555;text-wrap:pretty}
+.ingx-active{margin:28px 0 8px;background:#fff;border-radius:14px;padding:18px 22px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;border-left:4px solid #e8b94a}
+.ingx-lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#777;font-weight:700}
+.ingx-active b{font-size:20px}
+.ingx-note{font-size:14px;color:#666}
+.ingx-d{background:#fff;border-radius:14px;padding:4px 22px;margin-top:12px}
+.ingx-d summary{cursor:pointer;font-weight:700;padding:14px 0;font-size:16px}
+.ingx-list{font-size:14px;line-height:1.7;color:#444;margin:0 0 14px}
+.ingx-d .tiny{margin:0 0 14px}
+.ingx-how{margin:0 0 16px;padding-left:20px;font-size:15px;line-height:1.6}
+.ingx-how li{margin-bottom:8px}
+@media(max-width:900px){.ingx-grid.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.ingx-grid,.ingx-grid.n4{grid-template-columns:minmax(0,1fr);gap:14px}
+ .ingx-card{flex-direction:row;align-items:stretch}.ingx-ph{aspect-ratio:auto;width:110px;flex:none}
+ .ingx-card h3{margin:14px 14px 4px;font-size:16px}.ingx-card p{margin:0 14px 14px;font-size:14px}
+ .ingx-d{padding:2px 16px}.ingx-active{padding:16px}.ingx-intro{font-size:16px}}
 
 @view-transition{navigation:auto}
