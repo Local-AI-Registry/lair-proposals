@@ -319,3 +319,46 @@ if(document.readyState!='loading')run();else document.addEventListener('DOMConte
 document.querySelectorAll('p.tiny').forEach(function(p){if(/to be confirmed/i.test(p.textContent))p.remove()});
 document.querySelectorAll('.cap b').forEach(function(b){if(/Dec 2026/.test(b.textContent))b.textContent=b.textContent.replace('Dec 2026','Now')})}
 fix();document.addEventListener('DOMContentLoaded',fix);new MutationObserver(function(){if(document.querySelector('img[data-src]:not(.hbg img)'))fix()}).observe(document.documentElement,{childList:true,subtree:true})})();
+;(function(){
+var R=window.ROUTE||'';
+function el(h){var d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild}
+var PX=function(id,w){return 'https://images.pexels.com/photos/'+id+'/pexels-photo-'+id+'.jpeg?auto=compress&cs=tinysrgb&w='+(w||700)};
+var SV={
+ laurel:'<path d="M12 21c-4-2-7-6-7-11M12 21c4-2 7-6 7-11"/><path d="M5 10c1 0 2-1 2-2M5 14c1.4 0 2.6-.8 3-2M19 10c-1 0-2-1-2-2M19 14c-1.4 0-2.6-.8-3-2"/><circle cx="12" cy="8" r="3"/>',
+ pillar:'<path d="M3 21h18M5 21V10M19 21V10M9.5 21V10M14.5 21V10M2 10l10-6 10 6z"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ doc:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/>',
+ out:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>'};
+function svg(n,s){return '<svg viewBox="0 0 24 24" width="'+(s||22)+'" height="'+(s||22)+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+SV[n]+'</svg>'}
+function run(){
+ // 1. Ingredient photos
+ var ING=[['Zinc Oxide',36346846],['Ectoin',7717461],['Camellia',6870854],['Terminalia',12695145],['Ascorbate',5689628],['Hyaluronate',785695],['Squalane',14437061],['Rosa Gallica',5658424],['Rubus',33928758],['Rhododendron',9567693],['Tocopher',7780068],['Punica',6630111],['Euterpe',6741479],['Rosa Canina',36599502],['Calophyllum',8490100],['Glycyrrhiza',29387140],['Nelumbo',33059564],['Aloe',4299556]];
+ document.querySelectorAll('.card.ing').forEach(function(c){
+  if(c.querySelector('.ing-ph'))return;var t=c.textContent;
+  for(var i=0;i<ING.length;i++)if(t.indexOf(ING[i][0])>-1){var h=c.querySelector('h3');
+   c.insertBefore(el('<div class="ing-ph"><img loading="lazy" decoding="async" alt="'+(h?h.textContent:'')+'" src="'+PX(ING[i][1])+'"></div>'),c.firstChild);c.classList.add('has-ph');break}});
+ // 2. Credentials as real links
+ var CR={'NPI Registry':'https://npiregistry.cms.hhs.gov/provider-view/1548203904','Medical Board of California':'https://search.dca.ca.gov/','Maryland Board of Physicians':'https://www.mbp.state.md.us/bpqapp/','PubMed author page':'https://pubmed.ncbi.nlm.nih.gov/?term=Rowen+SL%5BAuthor%5D','The Ophthalmologist Power List 2021':'https://theophthalmologist.com/power-list/2021/honorees/sheri-rowen/','Doximity':'https://www.doximity.com/pub/sheri-rowen-md','AMA Find a Doctor':'https://find-doctor.ama-assn.org/doctor/sheri-lynn-rowen-md/4793785'};
+ var SUB={'NPI Registry':'NPI 1548203904','Medical Board of California':'License lookup','Maryland Board of Physicians':'License lookup','PubMed author page':'Published research','The Ophthalmologist Power List 2021':'Honoree profile','Doximity':'Physician profile','AMA Find a Doctor':'AMA physician record'};
+ document.querySelectorAll('h3').forEach(function(h){if(!/Verify her credentials/.test(h.textContent))return;var p=h.nextElementSibling;if(!p||p.classList.contains('cred-grid'))return;
+  var names=Object.keys(CR);var g='<div class="cred-grid">'+names.map(function(n){return '<a class="cred" href="'+CR[n]+'" target="_blank" rel="noopener"><span class="cred-ic">'+svg(/PubMed|Power/.test(n)?'doc':'shield',20)+'</span><span><b>'+n+'</b><small>'+SUB[n]+'</small></span><span class="cred-go">'+svg('out',16)+'</span></a>'}).join('')+'</div>';
+  p.replaceWith(el(g))});
+ // 3. Honors and leadership as designed cards
+ document.querySelectorAll('ul.badges').forEach(function(u){if(u.classList.contains('bx'))return;u.classList.add('bx');
+  var sec=(u.previousElementSibling&&u.previousElementSibling.textContent)||'';var ic=/Leader/i.test(sec)?'pillar':'laurel';
+  u.querySelectorAll('li').forEach(function(li){var t=li.innerHTML.trim();var yr='';var m=t.match(/,\s*((?:19|20)\d\d)\s*$/);if(m){yr=m[1];t=t.slice(0,m.index)}
+   var i=t.indexOf(',');var a=i>0?t.slice(0,i):t,b=i>0?t.slice(i+1).trim():'';
+   li.innerHTML='<span class="bx-ic">'+svg(ic,20)+'</span><span class="bx-tx"><b>'+a+'</b>'+(b?'<small>'+b+'</small>':'')+'</span>'+(yr?'<span class="bx-yr">'+yr+'</span>':'')})});
+ // 4. Answer pages: topic photo, more answers, science link
+ if(/^a-|^answer-/.test(R)&&!document.querySelector('.ans-more')){
+  var A={"answer-pregnancy":"Is mineral sunscreen safe during pregnancy?","a-can-i-use-sunscreen-while-breastfeeding":"Can I use sunscreen while breastfeeding?","a-does-sunscreen-help-with-dark-spots-during-pregnancy":"Does sunscreen help with dark spots during pregnancy?","a-mineral-vs-chemical-sunscreen-what-s-the-difference":"Mineral vs chemical sunscreen: what’s the difference?","a-what-does-non-nano-zinc-oxide-mean":"What does non-nano zinc oxide mean?","a-is-zinc-oxide-safe":"Is zinc oxide safe?","a-is-there-benzene-in-mineral-sunscreen":"Is there benzene in mineral sunscreen?","a-what-does-pa-mean":"What does PA++++ mean?","a-is-mama-sol-reef-safe":"Is Mama Sol reef safe?","a-do-antioxidants-in-sunscreen-boost-spf":"Do antioxidants in sunscreen boost SPF?","a-how-deep-do-skincare-ingredients-go":"How deep do skincare ingredients go?","a-what-is-ectoin":"What is ectoin?","a-what-s-the-best-sunscreen-for-sensitive-skin":"What’s the best sunscreen for sensitive skin?","a-can-i-wear-sunscreen-under-makeup":"Can I wear sunscreen under makeup?","a-do-i-need-sunscreen-under-my-eyes":"Do I need sunscreen under my eyes?","a-do-lips-need-spf":"Do lips need SPF?","a-sunscreen-after-botox-or-laser-what-to-know":"Sunscreen after Botox or laser: what to know"};
+  function img(id){var s=id;if(/pregnan|breastfeed/.test(s))return 's26-group-0402';if(/lip/.test(s))return 'vf-lip002-4';if(/eye/.test(s))return 's26-eye-light-0888';if(/makeup/.test(s))return 'p-tints-light';if(/sensitive/.test(s))return 's26-face-light-0665';if(/reef/.test(s))return 's26-group-0864';if(/botox|laser/.test(s))return 's26-face-dark-1148';if(/ectoin|antioxid|deep/.test(s))return 's26-face-medium-0058';if(/zinc|nano|benzene|mineral|pa-mean/.test(s))return 'p-facebrella';return 's26-face-fair-0568'}
+  var ans=document.querySelector('.page.on .answer');
+  if(ans){ans.parentNode.insertBefore(el('<figure class="ans-hero"><img alt="" decoding="async" src="assets/img/'+img(R)+'.webp"></figure>'),ans)}
+  var keys=Object.keys(A).filter(function(k){return k!==R});var start=Math.abs(R.length*7)%keys.length;var pick=[0,1,2].map(function(i){return keys[(start+i*5)%keys.length]});
+  var more='<div class="ans-more"><span class="eyebrow">More answers from Dr. Rowen</span><div class="ans-grid">'+pick.map(function(k){return '<a class="ans-card" href="'+k+'"><span class="ans-ph"><img loading="lazy" alt="" src="assets/img/'+img(k)+'.webp"></span><b>'+A[k]+'</b><small>Read the answer →</small></a>'}).join('')+'</div>'+
+   '<a class="ans-sci" href="white-paper"><span class="cred-ic">'+svg('doc',20)+'</span><span><b>Go deeper: the Biological Suncare™ white paper</b><small>79 published sources, explained in plain language</small></span><span class="cred-go">'+svg('out',16)+'</span></a></div>';
+  var w=document.querySelector('.page.on section .wrap');var last=w&&w.querySelector('p.tiny');if(last)last.parentNode.insertBefore(el(more),last);else if(w)w.appendChild(el(more))}
+}
+if(document.readyState!=='loading')run();else document.addEventListener('DOMContentLoaded',run);
+})();
