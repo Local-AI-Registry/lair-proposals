@@ -315,3 +315,7 @@ function run(){document.querySelectorAll('.grid > .card, .grid > .icard').forEac
  c.insertBefore(d,c.firstChild);c.classList.add('has-aic')})}
 if(document.readyState!='loading')run();else document.addEventListener('DOMContentLoaded',run);
 })();
+;(function(){function fix(){document.querySelectorAll('img[data-src],source[data-src]').forEach(function(e){if(e.closest('.hbg'))return;e.src=e.getAttribute('data-src');e.removeAttribute('data-src');var v=e.closest('video');if(v&&e.tagName==='SOURCE')v.load()});
+document.querySelectorAll('p.tiny').forEach(function(p){if(/to be confirmed/i.test(p.textContent))p.remove()});
+document.querySelectorAll('.cap b').forEach(function(b){if(/Dec 2026/.test(b.textContent))b.textContent=b.textContent.replace('Dec 2026','Now')})}
+fix();document.addEventListener('DOMContentLoaded',fix);new MutationObserver(function(){if(document.querySelector('img[data-src]:not(.hbg img)'))fix()}).observe(document.documentElement,{childList:true,subtree:true})})();
