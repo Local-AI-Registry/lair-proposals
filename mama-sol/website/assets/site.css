@@ -692,5 +692,6 @@ ul.badges li::before{content:"";width:28px;height:28px;flex:none;border-radius:5
 }
 @media(min-width:701px){.h-hero.h3 .hbg video{object-position:50% 30%!important}
  .h-hero.h3 .hbg::after{background:radial-gradient(ellipse 55% 50% at 50% 58%,rgba(40,26,18,.55),rgba(40,26,18,.18) 75%),linear-gradient(180deg,rgba(30,20,14,0) 40%,rgba(30,20,14,.35))!important}}
+@media(max-width:700px){.h-hero.h3 .sig{font-size:20px!important}.h-hero.h3 .sig i{margin:0 .15em}}
 
 @view-transition{navigation:auto}
