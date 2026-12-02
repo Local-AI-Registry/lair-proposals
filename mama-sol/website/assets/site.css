@@ -751,3 +751,5 @@ ul.badges.bx li::before{display:none!important}
 .ans-sci{display:grid;grid-template-columns:42px 1fr 20px;gap:12px;align-items:center;background:var(--fill);border-radius:16px;padding:16px 18px;text-decoration:none;color:var(--ink)}
 .ans-sci b{display:block;font-weight:600;font-size:15px}
 .ans-sci small{display:block;color:var(--mid);font-size:13px;margin-top:2px}
+
+.founder img{transform:scale(1.5) translateY(-9%)!important;transform-origin:50% 50%!important;object-position:50% 50%!important}
