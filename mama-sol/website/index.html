@@ -661,6 +661,12 @@ ul.badges li::before{content:"";width:28px;height:28px;flex:none;border-radius:5
  .grid > div:has(> .founder) > .founder img{width:110px!important;height:110px!important}
  .grid > div:has(> .founder) > :not(.founder){grid-column:2;margin:0 0 4px}
 }
+@media(max-width:700px){
+ .pdp,.grid.pol{grid-template-columns:minmax(0,1fr)!important}
+ .pdp > *,.grid > *,.split > *,.grid.pol > *{min-width:0}
+ .grid.pol > :first-child:not(:only-child){position:static!important}
+ .gal{max-width:100%}
+}
 </style>
 <script>
 (function(){const Q=[];let act=0;const MAX=3;
@@ -1343,7 +1349,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <div class="wrap bc"><a href="#home">Home</a> / About</div>
 <section><div class="wrap">
 <span class="eyebrow">About Mama Sol</span>
-<h1>Mama Sol is the first and only <span style="white-space:nowrap">Biological Suncare™ brand.</span></h1>
+<h1>Mama Sol is the first and only Biological <span style="white-space:nowrap">Suncare™ brand.</span></h1>
 <p class="lede">We make luxury 100% mineral suncare that protects on top and supports the skin underneath. Founded by a beauty industry veteran and a physician, mother and daughter.</p>
 <div class="bleed" style="height:60vh;margin:24px 0"><div class="media"><img alt="The Mama Sol community" src="assets/img/s26-group-0402.jpg" style="width:100%;height:100%;object-fit:cover"/></div></div>
 <div class="grid g4 center" style="margin:30px 0"><div class="card"><div class="stat numwin">5</div><span class="small">Biological Suncare™ formulas</span></div><div class="card"><div class="stat">100%</div><span class="small">Mineral sun protection</span></div><div class="card"><div class="stat">4.98</div><span class="small">Average rating from 63 reviews</span></div><div class="card"><div class="stat">MD</div><span class="small">Physician co-founded</span></div></div>
