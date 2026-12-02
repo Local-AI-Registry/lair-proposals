@@ -574,6 +574,34 @@ ul.badges li::before{content:"";width:28px;height:28px;flex:none;border-radius:5
 @media(max-width:700px){.shop-hero img{height:300px;object-position:80% 60%}.sh-tx{top:auto;bottom:22px;transform:none;left:22px;max-width:60%}.sh-tx h2{font-size:26px}}
 .card .more{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;color:var(--ink)}
 @media(max-width:1024px){.h3 .hv-m{object-position:50% 8%!important}}
+/* ===== v9: journey rebuild ===== */
+.proof{background:#fff;padding:100px 0}
+.proof-in{display:grid;grid-template-columns:1fr 1.1fr;gap:64px;align-items:center}
+.proof h2{font-size:clamp(40px,4.6vw,66px)}
+.ba-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 26px}.ba-tabs button{font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border-radius:30px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}.ba-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.proof-stats{list-style:none;padding:0;margin:0 0 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.proof-stats li{border-top:2px solid var(--sun);padding-top:12px}.proof-stats b{font-family:var(--serif);font-weight:400;font-size:40px;display:block;line-height:1}.proof-stats span{font-size:13px;color:var(--mid)}
+.ba{position:relative;aspect-ratio:4/5;border-radius:28px;overflow:hidden;background:var(--sand);user-select:none}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.ba-b{position:absolute;inset:0}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.ba-h{position:absolute;top:0;bottom:0;width:2px;background:#fff;transform:translateX(-1px);pointer-events:none}
+.ba-h::after{content:"\2194";position:absolute;top:50%;left:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:var(--gold);display:grid;place-items:center;color:var(--ink);font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.ba-l,.ba-r{position:absolute;top:18px;z-index:2;background:rgba(255,255,255,.92);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;pointer-events:none}.ba-l{left:18px}.ba-r{right:18px}
+@media(max-width:900px){.proof{padding:70px 0}.proof-in{grid-template-columns:1fr;gap:30px}.ba{order:-1}.proof-stats b{font-size:30px}}
+.box{padding:20px 0 90px;background:#fff}
+.box-in{position:relative;border-radius:32px;overflow:hidden}
+.box-in>img{width:100%;height:clamp(420px,46vw,680px);object-fit:cover;object-position:88% 60%;display:block}
+.box-tx{position:absolute;left:clamp(30px,5vw,80px);top:50%;transform:translateY(-50%);color:#fff;max-width:44%}
+.box-tx .bsl{color:#fff;font-size:22px;margin-bottom:20px}.box-tx h2{color:#fff;font-size:clamp(34px,4vw,60px);margin:0 0 14px}.box-tx p{color:rgba(255,255,255,.85);margin:0 0 22px;font-size:17px}.box-tx .btn{background:#fff;color:var(--ink)}
+@media(max-width:900px){.box{padding:0 0 60px}.box-in>img{height:auto;aspect-ratio:4/3;object-position:50% 50%;content:url(assets/lineup-mob.jpg)}.box-tx{position:static;transform:none;max-width:none;background:#6e4630;padding:30px 24px 36px}.box-in{background:#6e4630}}
+.trust1{background:#fbf8f4;padding:70px 0 60px;text-align:center}
+.t1-h{font-family:var(--serif);font-size:clamp(22px,2.2vw,30px);margin:0 0 24px}
+.t1-row{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:clamp(28px,5vw,70px);margin-bottom:12px}
+.t1-row img,.bv-tr img{height:40px;width:auto;max-width:200px;object-fit:contain;filter:grayscale(1) contrast(1.05);opacity:.8;mix-blend-mode:multiply}
+.t1-row.sm img{height:34px}.bv-tr img{height:64px}
+.t1-cap{font-size:13px;color:var(--mid);letter-spacing:.04em;margin:0 0 46px}
+.t1-split{border-top:1px solid #ecdcc0;border-bottom:1px solid #ecdcc0;padding:34px 0 26px;margin:0 auto 40px;max-width:900px}
+@media(max-width:700px){.t1-row img{height:28px}.t1-row.sm img{height:24px}.bv-tr img{height:46px}}
 </style>
 <script>
 (function(){const Q=[];let act=0;const MAX=3;
@@ -605,58 +633,49 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <section class="h-hero h3" style="padding:0">
 <div class="hbg"><video aria-label="Biological Suncare by Mama Sol" autoplay="" class="hv-d" loop="" muted="" playsinline="" poster="assets/video/v-hero.jpg" preload="auto"><source src="assets/video/v-hero.mp4" type="video/mp4"/></video><video autoplay="" class="hv-m" loop="" muted="" playsinline="" poster="assets/video/v-film.jpg" preload="none"><source src="assets/video/v-film.mp4" type="video/mp4"/></video></div><script>(function(){var m=matchMedia('(max-width:1024px)').matches,k=document.querySelector(m?'.hv-d':'.hv-m');k&&k.remove();var v=document.querySelector(m?'.hv-m':'.hv-d');if(v){v.preload='auto';v.load();v.play&&v.play().catch(function(){})}})();</script>
 <div class="in">
-<p class="kick">100% mineral sunscreen · Co-founded by a physician</p>
+<p class="kick">Protects on top. Supports underneath.</p>
 <h1>Biological<br/>Suncare™</h1>
 <p class="sig">by Mama Sol</p>
 <div class="cta"><a class="btn o" href="#biological-suncare">Discover</a><a class="btn ol" href="#shop">Shop the collection</a></div>
 </div>
 </section>
-<!-- product wheel (chuvision procedure wheel) -->
-<div class="dark">
-<section class="wheel">
+<!-- 2 PROOF: clinical before and after -->
+<section class="proof">
+<div class="wrap proof-in">
+<div class="proof-tx reveal">
+<span class="eyebrow">See the difference</span>
+<h2>Before and after. <i>Real skin.</i></h2>
+<p class="lede">Drag to compare. Four skin tones, one step.</p>
+<div class="ba-tabs" role="tablist"><button class="on" data-t="fair">Fair</button><button class="" data-t="light">Light</button><button class="" data-t="medium">Medium</button><button class="" data-t="dark">Dark</button></div>
+<ul class="proof-stats"><li><b>104</b><span>people in the FACEBRELLA™ clinical study</span></li><li><b>50%</b><span>with self-reported sensitive skin</span></li><li><b>0</b><span>clinically significant irritation</span></li></ul>
+<a class="link" href="#studies">See the clinical studies</a>
+</div>
+<div class="ba reveal" id="ba"><img alt="After" class="ba-a" src="assets/img/s26-face-fair-after.jpg"/><div class="ba-b"><img alt="Before" src="assets/img/s26-face-fair-before.jpg"/></div><span class="ba-l">Before</span><span class="ba-r">After</span><input aria-label="Compare before and after" max="100" min="0" type="range" value="50"/><span class="ba-h"></span></div>
+</div>
+</section>
+<script>(()=>{const B={fair:['assets/img/s26-face-fair-before.jpg','assets/img/s26-face-fair-after.jpg'],light:['assets/img/s26-face-light-before.jpg','assets/img/s26-face-light-after.jpg'],medium:['assets/img/s26-face-medium-before-rvs1.jpg','assets/img/s26-face-medium-after-rvs1.jpg'],dark:['assets/img/s26-face-dark-before.jpg','assets/img/s26-face-dark-after.jpg']};const ba=document.getElementById('ba');if(!ba)return;const r=ba.querySelector('input'),b=ba.querySelector('.ba-b'),h=ba.querySelector('.ba-h');const set=v=>{b.style.clipPath='inset(0 '+(100-v)+'% 0 0)';h.style.left=v+'%'};r.oninput=e=>set(e.target.value);set(50);document.querySelectorAll('.ba-tabs button').forEach(x=>x.onclick=()=>{document.querySelectorAll('.ba-tabs button').forEach(y=>y.classList.toggle('on',y===x));ba.querySelector('.ba-a').src=B[x.dataset.t][1];b.querySelector('img').src=B[x.dataset.t][0]})})();</script>
+<!-- 3 THE BOX: category claim -->
+<section class="box">
+<div class="wrap"><div class="box-in reveal">
+<img alt="The Mama Sol collection: EYEBRELLA, LIPBRELLA, FACEBRELLA TINTS, FACEBRELLA and BODYBRELLA" loading="lazy" src="assets/lineup-desk.jpg"/>
+<div class="box-tx">
+<span aria-label="Biological Suncare" class="bsl left" role="img"><span class="arc"><span class="sun"></span></span><span class="r1">Biological</span><span class="r2">Suncare<span class="tm">™</span></span></span>
+<h2>The first and only<br/>Biological Suncare™ brand.</h2>
+<p>Five formulas. 100% mineral. Physician co-founded.</p>
+<a class="btn" href="#shop">Shop the collection</a>
+</div>
+</div></div>
+</section>
+<!-- 4 TRUST: every logo, once -->
+<section class="trust1">
 <div class="wrap">
-<p class="lead">Protects on top.<br/><i>Supports underneath.</i></p>
-<ul aria-label="The Biological Suncare collection"><div class="hl"></div><div class="track">
-<li><a href="#facebrella">FACEBRELLA™</a></li><li><a href="#tints">FACEBRELLA™ TINTS</a></li><li><a href="#eyebrella">EYEBRELLA™</a></li><li><a href="#lipbrella">LIPBRELLA™</a></li><li><a href="#bodybrella">BODYBRELLA™</a></li>
-<li><a href="#facebrella">FACEBRELLA™</a></li><li><a href="#tints">FACEBRELLA™ TINTS</a></li><li><a href="#eyebrella">EYEBRELLA™</a></li>
-</div></ul>
+<p class="t1-h">As seen in and award-winning</p>
+<div class="t1-row"><img alt="TODAY" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/LifestyleToday-SizeCorrected.png"/><img alt="SHAPE" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/shape.webp"/><img alt="NewBeauty" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/NewBeauty-SoftBlack-SizeCorrected.png"/><img alt="Who What Wear" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/www-logo.webp"/></div>
+<p class="t1-cap">Shop TODAY Beauty Awards 2025 · SHAPE Skin Awards 2025 · NewBeauty Award</p>
+<div class="t1-split"><div><p class="t1-h">Find us at</p><div class="t1-row sm"><img alt="QVC" loading="lazy" src="https://cdn.shopify.com/s/files/1/0721/7623/8885/files/QVC_logo_2019.svg"/><img alt="Bloomingdale's" loading="lazy" src="https://cdn.shopify.com/s/files/1/0721/7623/8885/files/Bloomingdale_s_Logo_svg.webp"/><img alt="Grove Collaborative" loading="lazy" src="https://cdn.shopify.com/s/files/1/0721/7623/8885/files/grove_collaborative_logo.webp"/></div></div></div>
+<p class="t1-h">Trusted by the world’s most luxurious spas and resorts</p>
 </div>
-</section>
-<!-- 1 AS SEEN IN -->
-<section class="press" style="padding-top:10px">
-<div class="wrap"><p class="center small" style="margin-bottom:22px">As seen in</p><div class="logos"><a class="logo-ph" href="https://www.today.com/shop/bobbies-bests-beauty-favorites-rcna267443" rel="noopener" target="_blank">TODAY</a><a class="logo-ph" href="https://www.harpersbazaar.com/beauty/skin-care/g65322604/best-sunscreen-sensitive-skin/" rel="noopener" target="_blank">Harper's BAZAAR</a><a class="logo-ph" href="https://www.womenshealthmag.com/beauty/g43351365/best-zinc-oxide-sunscreen/" rel="noopener" target="_blank">Women's Health</a><a class="logo-ph" href="https://www.shape.com/shape-skin-awards-2025-11732904" rel="noopener" target="_blank">SHAPE</a><a class="logo-ph" href="https://www.newbeauty.com/awards/lipbrella-100-mineral-tinted-lip-oil-spf-20/" rel="noopener" target="_blank">NewBeauty</a><a class="logo-ph" href="https://www.yahoo.com/lifestyle/Article/9-best-sunscreens-sensitive-skin-204000989.html" rel="noopener" target="_blank">Yahoo</a><a class="logo-ph" href="https://www.whowhatwear.com/beauty/skin/winter-beauty-essentials-in-my-bag" rel="noopener" target="_blank">Who What Wear</a><a class="logo-ph" href="https://fashionista.com/2026/07/how-to-scale-beauty-brands" rel="noopener" target="_blank">Fashionista</a><a class="logo-ph" href="https://okmagazine.com/p/holiday-gift-guide-2025-season-favorite-finds-presents-christmas/" rel="noopener" target="_blank">OK!</a><a class="logo-ph" href="https://www.buzzfeed.com/gabrielamanjarrez/sun-frenemy-products-complicated-bff" rel="noopener" target="_blank">BuzzFeed</a></div></div>
-</section>
-</div>
-<!-- FIRST AND ONLY -->
-<section class="fo">
-<div class="wrap fo-in">
-<div class="fo-tx reveal">
-<span aria-label="Biological Suncare" class="bsl left fo-lock" role="img"><span class="arc"><span class="sun"></span></span><span class="r1">Biological</span><span class="r2">Suncare<span class="tm">™</span></span></span>
-<h2>Mama Sol is the <i>first and only</i><br/>Biological Suncare™ brand.</h2>
-<p class="lede">Sunscreen has always done one job. Biological Suncare™ does two.</p>
-<ul class="fo-pts">
-<li><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><path d="M16 3l10 4v8c0 7-4.5 11.5-10 14C10.5 26.5 6 22 6 15V7l10-4z"></path><circle cx="16" cy="14" r="3.2"></circle><path d="M16 7.8v1.4M16 18.8v1.4M10.8 14h1.4M19.8 14h1.4"></path></svg></span><b>Protects on top</b><small>100% mineral, non-nano zinc oxide</small></li>
-<li><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><path d="M11 5l5 3v6l-5 3-5-3V8z"></path><path d="M21 13l5 3v6l-5 3-5-3v-6z"></path><path d="M11 19l4 2.4v4.8L11 28.6 7 26.2v-4.8z"></path></svg></span><b>Supports underneath</b><small>SOL Complex™ in every formula</small></li>
-<li><span class="ic"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 32 32"><path d="M9 4v8a7 7 0 0014 0V4"></path><path d="M16 19v3a5 5 0 0010 0v-2"></path><circle cx="26" cy="18" r="2.2"></circle></svg></span><b>Physician co-founded</b><small>Formulas reviewed by Dr. Rowen</small></li>
-</ul>
-</div>
-<div aria-hidden="true" class="fo-vis reveal">
-<div class="orbit"><span class="o1"></span><span class="o2"></span></div>
-<span class="win big"><img alt="The new Mama Sol collection" src="assets/lineup-mob.jpg" style="object-position:50% 60%;transform:scale(1.15)"/></span>
-<span class="win sm s1"><video autoplay="" loop="" muted="" playsinline="" poster="assets/img/vf-body001-4.jpg" preload="metadata"><source src="assets/video/v-body-002.mp4" type="video/mp4"/></video></span>
-<span class="win sm s2"><img alt="" src="assets/img/s26-group-face.jpg" style="object-position:50% 50%"/></span>
-</div>
-</div>
-</section>
-<!-- BRAND VALIDATION -->
-<section class="bv">
-<div class="wrap">
-<p class="bv-h">Find us at</p>
-<div class="bv-ret"><img alt="QVC" src="https://cdn.shopify.com/s/files/1/0721/7623/8885/files/QVC_logo_2019.svg"/><img alt="Bloomingdale's" src="https://cdn.shopify.com/s/files/1/0721/7623/8885/files/Bloomingdale_s_Logo_svg.webp"/><img alt="Grove Collaborative" src="https://cdn.shopify.com/s/files/1/0721/7623/8885/files/grove_collaborative_logo.webp"/></div>
-<div class="bv-sun"><span></span></div>
-<p class="bv-h">Trusted by the world’s most luxurious spas and resorts</p>
-</div>
-<div class="bv-mq"><div class="bv-tr"><img alt="Faena Hotel Miami Beach" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/faena_b4c7d652-eb4f-433d-9999-bd7a8ed940f9.webp"/><img alt="Ocean Reef Club" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/ocean-reef-logo-300x300.png"/><img alt="Auberge Resorts Collection" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/Auberge_Resorts_Logo.png"/><img alt="Four Seasons" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/Four-Seasons-Logo.png"/><img alt="Carmel Valley Ranch" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/cvr-logo-4x-1.webp"/><img alt="Mandarin Oriental" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/Mandarin_Oriental_Hotel_Group_logo.webp"/><img alt="Canyon Ranch" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/canyon_ranch_logo.webp"/><img alt="Faena Hotel Miami Beach" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/faena_b4c7d652-eb4f-433d-9999-bd7a8ed940f9.webp"/><img alt="Ocean Reef Club" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/ocean-reef-logo-300x300.png"/><img alt="Auberge Resorts Collection" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/Auberge_Resorts_Logo.png"/><img alt="Four Seasons" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/Four-Seasons-Logo.png"/><img alt="Carmel Valley Ranch" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/cvr-logo-4x-1.webp"/><img alt="Mandarin Oriental" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/Mandarin_Oriental_Hotel_Group_logo.webp"/><img alt="Canyon Ranch" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/canyon_ranch_logo.webp"/></div></div>
+<div class="bv-mq"><div class="bv-tr"><img alt="Four Seasons" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/Four-Seasons-Logo.png"/><img alt="Faena Hotel Miami Beach" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/faena_b4c7d652-eb4f-433d-9999-bd7a8ed940f9.webp"/><img alt="Auberge Resorts Collection" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/Auberge_Resorts_Logo.png"/><img alt="Mandarin Oriental" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/Mandarin_Oriental_Hotel_Group_logo.webp"/><img alt="Ocean Reef Club" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/ocean-reef-logo-300x300.png"/><img alt="Carmel Valley Ranch" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/cvr-logo-4x-1.webp"/><img alt="Canyon Ranch" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/canyon_ranch_logo.webp"/><img alt="Four Seasons" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/Four-Seasons-Logo.png"/><img alt="Faena Hotel Miami Beach" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/faena_b4c7d652-eb4f-433d-9999-bd7a8ed940f9.webp"/><img alt="Auberge Resorts Collection" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/Auberge_Resorts_Logo.png"/><img alt="Mandarin Oriental" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/Mandarin_Oriental_Hotel_Group_logo.webp"/><img alt="Ocean Reef Club" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/ocean-reef-logo-300x300.png"/><img alt="Carmel Valley Ranch" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/cvr-logo-4x-1.webp"/><img alt="Canyon Ranch" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/canyon_ranch_logo.webp"/></div></div>
 </section>
 <!-- 2 EVOLUTION -->
 <section style="padding-bottom:40px">
@@ -664,37 +683,11 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <span class="eyebrow center">The evolution of suncare</span>
 <h2 class="center reveal">From one job <i>to two</i></h2>
 <div class="evo" style="margin-top:30px">
-<div class="ph era1"><img alt="" data-src="assets/img/vf-body002-3.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/><div class="cap"><b>Era 1</b>Chemical sunscreen<small>Absorbs UV</small></div></div>
-<div class="ph era2"><img alt="" data-src="assets/img/vf-body003-6.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/><div class="cap"><b>Era 2</b>Mineral sunscreen<small>Blocks UV on the surface</small></div></div>
+<div class="ph era1"><img alt="" loading="lazy" src="assets/img/s26-face-light-0653.jpg"/><div class="cap"><b>Era 1</b>Chemical sunscreen<small>Absorbs UV</small></div></div>
+<div class="ph era2"><img alt="" loading="lazy" src="assets/img/s26-face-fair-0568.jpg"/><div class="cap"><b>Era 2</b>Mineral sunscreen<small>Blocks UV on the surface</small></div></div>
 <div class="ph era3"><img alt="FACEBRELLA on glowing skin" loading="lazy" src="assets/img/s26-face-medium-0058.jpg"/><div class="cap"><b>Era 3 · Now</b>Biological Suncare™<small>Protects on top. Supports underneath.</small></div></div>
 </div>
-<p class="center" style="margin-top:26px;font-size:18px"><b>Mama Sol is the first and only <span style="white-space:nowrap">Biological Suncare™ brand.</span></b></p>
 <p class="center"><a class="link" href="#biological-suncare">See the full evolution</a></p>
-</div>
-</section>
-<!-- 3 COMPARISON TABLE -->
-<section style="background:var(--sand)">
-<div class="wrap" style="max-width:980px">
-<span class="eyebrow center">How it compares</span>
-<h2 class="center reveal">Not all sunscreen is <i style="white-space:nowrap">created equal.</i></h2>
-<div class="tblcard"><table class="cmp">
-<tr><th></th><th class="c">Chemical<span class="hide-m"> sunscreen</span></th><th class="c">Mineral<span class="hide-m"> sunscreen</span></th><th class="c bs">Biological Suncare™<br/><small>Mama Sol</small></th></tr>
-<tr><td>Proactive: protects on top and supports underneath</td><td class="c"><span class="no">✕</span></td><td class="c"><span class="no">✕</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Skin support designed in from day one, not added later</td><td class="c"><span class="no">✕</span></td><td class="c"><span class="var">Varies</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Proprietary SOL Complex™ of antioxidant-rich botanicals</td><td class="c"><span class="no">✕</span></td><td class="c"><span class="no">✕</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Non-nano zinc oxide only</td><td class="c"><span class="no">✕</span></td><td class="c"><span class="var">Varies</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Multitasking: SPF and skincare in one step</td><td class="c"><span class="var">Varies</span></td><td class="c"><span class="var">Varies</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Luxury skincare feel</td><td class="c"><span class="var">Varies</span></td><td class="c"><span class="var">Varies</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Co-founded by a physician who reviews every formula</td><td class="c"><span class="var">Varies</span></td><td class="c"><span class="var">Varies</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Clinically tested on sensitive skin</td><td class="c"><span class="var">Varies</span></td><td class="c"><span class="var">Varies</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Every ingredient explained: what it is and why it's there</td><td class="c"><span class="var">Varies</span></td><td class="c"><span class="var">Varies</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Backed by a physician co-authored white paper</td><td class="c"><span class="var">Varies</span></td><td class="c"><span class="var">Varies</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Meets the Biological Suncare™ Standard</td><td class="c"><span class="no">✕</span></td><td class="c"><span class="no">✕</span></td><td class="c bs"><span class="yes">✓</span></td></tr>
-</table></div>
-<p class="tiny" style="margin-top:12px">Compares sunscreen categories, not specific brands. "Varies" means some products in that category do this and many don't. All sunscreen protection claims follow each product's Drug Facts label.</p>
-<p class="center" style="margin-top:20px"><a class="btn" href="#shop">Shop the collection</a></p>
-</div>
-</section>
-<!-- texture film (chuvision "Power of Clear Vision") -->
-<section class="motion">
-<div class="wrap mo-in">
-<div class="mo-frame reveal"><span class="mo-ring"></span><video autoplay="" loop="" muted="" playsinline="" poster="assets/video/v-film.jpg" preload="metadata"><source src="assets/video/v-film.mp4" type="video/mp4"/></video></div>
-<div class="mo-tx reveal">
-<span class="eyebrow">Biological Suncare™, in motion</span>
-<h2>Suncare that feels like <i>skincare.</i></h2>
-<p class="lede">Lightweight, glowing, made to wear every day.<br/>Protects on top. Supports underneath.</p>
-<div class="cta"><a class="btn" href="#biological-suncare">How it works</a><a class="btn ol" href="#shop">Shop the collection</a></div>
-</div>
 </div>
 </section>
 <!-- 4 TWO JOBS -->
@@ -739,6 +732,19 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 </div>
 </div>
 </section>
+<!-- 3 COMPARISON TABLE -->
+<section style="background:var(--sand)">
+<div class="wrap" style="max-width:980px">
+<span class="eyebrow center">How it compares</span>
+<h2 class="center reveal">Not all sunscreen is <i style="white-space:nowrap">created equal.</i></h2>
+<div class="tblcard"><table class="cmp">
+<tr><th></th><th class="c">Chemical<span class="hide-m"> sunscreen</span></th><th class="c">Mineral<span class="hide-m"> sunscreen</span></th><th class="c bs">Biological Suncare™<br/><small>Mama Sol</small></th></tr>
+<tr><td>Proactive: protects on top and supports underneath</td><td class="c"><span class="no">✕</span></td><td class="c"><span class="no">✕</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Skin support designed in from day one, not added later</td><td class="c"><span class="no">✕</span></td><td class="c"><span class="var">Varies</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Proprietary SOL Complex™ of antioxidant-rich botanicals</td><td class="c"><span class="no">✕</span></td><td class="c"><span class="no">✕</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Non-nano zinc oxide only</td><td class="c"><span class="no">✕</span></td><td class="c"><span class="var">Varies</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Multitasking: SPF and skincare in one step</td><td class="c"><span class="var">Varies</span></td><td class="c"><span class="var">Varies</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Luxury skincare feel</td><td class="c"><span class="var">Varies</span></td><td class="c"><span class="var">Varies</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Co-founded by a physician who reviews every formula</td><td class="c"><span class="var">Varies</span></td><td class="c"><span class="var">Varies</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Clinically tested on sensitive skin</td><td class="c"><span class="var">Varies</span></td><td class="c"><span class="var">Varies</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Every ingredient explained: what it is and why it's there</td><td class="c"><span class="var">Varies</span></td><td class="c"><span class="var">Varies</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Backed by a physician co-authored white paper</td><td class="c"><span class="var">Varies</span></td><td class="c"><span class="var">Varies</span></td><td class="c bs"><span class="yes">✓</span></td></tr><tr><td>Meets the Biological Suncare™ Standard</td><td class="c"><span class="no">✕</span></td><td class="c"><span class="no">✕</span></td><td class="c bs"><span class="yes">✓</span></td></tr>
+</table></div>
+<p class="tiny" style="margin-top:12px">Compares sunscreen categories, not specific brands. "Varies" means some products in that category do this and many don't. All sunscreen protection claims follow each product's Drug Facts label.</p>
+<p class="center" style="margin-top:20px"><a class="btn" href="#shop">Shop the collection</a></p>
+</div>
+</section>
 <!-- 5 DR. ROWEN (chuvision meet your surgeon) -->
 <div class="dark">
 <section class="meet" id="meet-rowen" style="padding-top:90px">
@@ -775,92 +781,21 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 </div>
 </div>
 </section>
-<!-- quiz -->
-<section class="dark" style="margin-top:-28px;padding-top:120px">
-<div class="wrap">
-<div class="quiz" id="quiz"><span class="ct" id="qCt">1 out of 3</span><div id="qBody"></div><div class="res" id="qRes"></div></div>
-</div>
-</section>
-<!-- 8 AWARDS (chuvision 5 dark cards) -->
-<section>
-<div class="wrap">
-<span class="eyebrow">Award-winning</span>
-<div class="trust5" style="margin-top:14px">
-<div class="reveal photo"><img alt="LIPBRELLA" data-src="assets/img/vf-lip004-3.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/><b style="font-family:var(--serif);font-size:30px;font-weight:400;line-height:1.1">Loved by<br/>beauty editors.</b></div>
-<div class="reveal aw"><div class="aw-top"><img alt="TODAY" class="aw-logo" src="https://www.shopmamasol.com/cdn/shop/files/LifestyleToday-SizeCorrected.png"/></div><span class="aw-seal"><span class="win aw-win"><img alt="LIPBRELLA™" src="assets/img/p-lipbrella-rise.jpg"/></span><span class="aw-rib">2025 winner</span></span><b>Shop TODAY Beauty Awards</b><p>LIPBRELLA™</p></div><div class="reveal aw"><div class="aw-top"><img alt="SHAPE" class="aw-logo" src="https://www.shopmamasol.com/cdn/shop/files/shape.webp"/></div><span class="aw-seal"><span class="win aw-win"><img alt="BODYBRELLA™" src="assets/img/p-bodybrella.jpg"/></span><span class="aw-rib">2025 winner</span></span><b>SHAPE Skin Awards</b><p>BODYBRELLA™</p></div><div class="reveal aw"><div class="aw-top"><span class="aw-txt">LAFM</span></div><span class="aw-seal"><span class="win aw-win"><img alt="LIPBRELLA™" src="assets/img/p-lipbrella-shine.jpg"/></span><span class="aw-rib">2025 winner</span></span><b>LAFM Beauty Awards</b><p>LIPBRELLA™</p></div><div class="reveal aw"><div class="aw-top"><img alt="NewBeauty" class="aw-logo" src="https://www.shopmamasol.com/cdn/shop/files/NewBeauty-SoftBlack-SizeCorrected.png"/></div><span class="aw-seal"><span class="win aw-win"><img alt="LIPBRELLA™" src="assets/img/p-lip-duo.jpg"/></span><span class="aw-rib">Award winner</span></span><b>NewBeauty Award</b><p>LIPBRELLA™</p></div>
-</div>
-</div>
-</section>
-<!-- 9 WHY (chuvision expanding age cards) + lifestyle film -->
-<section class="dark" style="border-radius:28px 28px 0 0">
-<div class="wrap">
-<span class="eyebrow">Why it works for real life</span>
-<h2 style="margin-bottom:30px">Made for the life <i>you love living</i></h2>
-<div class="ages" id="ages" style="grid-template-columns:2.2fr 1fr 1fr">
-<a class="on" href="#facebrella"><img alt="" data-src="assets/img/s26-eye-medium-1231.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/><div class="tx"><b>Fewer steps</b><p>SPF and skincare in one step.</p><span class="btn o">Shop FACEBRELLA™</span></div></a>
-<a href="#tints"><img alt="" loading="lazy" src="assets/img/s26-face-fair-0465.jpg"/><div class="tx"><b>Feels like skincare</b><p>Blends in clear.</p><span class="btn o">Shop the collection</span></div></a>
-<a href="#help"><img alt="Facebrella Tints and Eyebrella" loading="lazy" src="assets/tints-desk.jpg" style="object-position:85% 50%"/><div class="tx"><b>Easy reorder</b><p>Subscribe and save 15%.</p><span class="btn o">How it works</span></div></a>
-</div>
-</div>
-</section>
 <section class="reels dark">
 <div class="wrap">
 <div class="head2"><div><span class="eyebrow" style="color:var(--sun)">In motion</span><h2 style="color:#fff">See it on <i>real skin.</i></h2></div><a class="btn" href="#shop" style="background:#fff;color:var(--ink)">Shop all</a></div>
-<div class="reel-row"><a class="reel" href="#lipbrella"><video autoplay="" loop="" muted="" playsinline="" poster="assets/video/v-lip-002.jpg" preload="metadata"><source src="assets/video/v-lip-002.mp4" type="video/mp4"/></video><span class="rl"><b>LIPBRELLA™</b><small>Tinted lip oil, SPF 20</small></span></a><a class="reel" href="#bodybrella"><video autoplay="" loop="" muted="" playsinline="" poster="assets/video/v-body-001.jpg" preload="metadata"><source src="assets/video/v-body-001.mp4" type="video/mp4"/></video><span class="rl"><b>BODYBRELLA™</b><small>Hydrating milk, SPF 40</small></span></a><a class="reel" href="#lipbrella"><video autoplay="" loop="" muted="" playsinline="" poster="assets/video/v-lip-006.jpg" preload="metadata"><source src="assets/video/v-lip-006.mp4" type="video/mp4"/></video><span class="rl"><b>LIPBRELLA™</b><small>A glide of color and shine</small></span></a><a class="reel" href="#bodybrella"><video autoplay="" loop="" muted="" playsinline="" poster="assets/video/v-body-003.jpg" preload="metadata"><source src="assets/video/v-body-003.mp4" type="video/mp4"/></video><span class="rl"><b>BODYBRELLA™</b><small>Shoulders, arms, everywhere</small></span></a></div>
+<div class="reel-row"><a class="reel" href="#lipbrella"><video autoplay="" loop="" muted="" playsinline="" poster="assets/video/v-lip-002.jpg" preload="metadata"><source src="assets/video/v-lip-002.mp4" type="video/mp4"/></video><span class="rl"><b>LIPBRELLA™</b><small>Tinted lip oil, SPF 20</small></span></a><a class="reel" href="#bodybrella"><video autoplay="" loop="" muted="" playsinline="" poster="assets/video/v-body-001.jpg" preload="metadata"><source src="assets/video/v-body-001.mp4" type="video/mp4"/></video><span class="rl"><b>BODYBRELLA™</b><small>Hydrating milk, SPF 40</small></span></a><a class="reel" href="#lipbrella"><video autoplay="" loop="" muted="" playsinline="" poster="assets/video/v-lip-003.jpg" preload="metadata"><source src="assets/video/v-lip-003.mp4" type="video/mp4"/></video><span class="rl"><b>LIPBRELLA™</b><small>Color, shine and SPF 20</small></span></a><a class="reel" href="#bodybrella"><video autoplay="" loop="" muted="" playsinline="" poster="assets/video/v-body-003.jpg" preload="metadata"><source src="assets/video/v-body-003.mp4" type="video/mp4"/></video><span class="rl"><b>BODYBRELLA™</b><small>Shoulders, arms, everywhere</small></span></a></div>
 </div>
 </section>
-<!-- 10 COMMUNITY MOSAIC -->
-<section>
-<div class="wrap">
-<span class="eyebrow center">#BiologicalSuncare</span>
-<h2 class="center reveal">Your skin, <i>every day</i></h2>
-<div class="mosaic" style="margin-top:28px">
-<div class="ph t"><img alt="" loading="lazy" src="assets/img/s26-eye-light-0918.jpg"/></div>
-<div class="ph"><img alt="" data-src="assets/img/s26-eye-light-0888.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/></div>
-<div class="ph"><img alt="" data-src="assets/img/vf-lip001-5.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/></div>
-<div class="ph w"><img alt="" loading="lazy" src="assets/img/s26-group-0710.jpg"/></div>
-<div class="ph"><img alt="" data-src="assets/img/vf-body001-4.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/></div>
-<div class="ph"><img alt="" loading="lazy" src="assets/img/s26-face-dark-1148.jpg"/></div>
-</div>
-<p class="center small" style="margin-top:16px">Follow us on Instagram <a class="link" href="https://www.instagram.com/shopmamasol" rel="noopener" target="_blank">@shopmamasol</a></p>
-</div>
-</section>
-<!-- 11 DR. ROWEN EXPLAINS (chuvision patient video cards) -->
+<!-- 15 REVIEWS (chuvision carousel) + closing -->
 <div class="dark">
-<section>
-<div class="wrap">
-<span class="eyebrow">Dr. Rowen explains</span>
-<h2 class="reveal">The science, <i>in plain words</i></h2>
-<div class="cards5" style="margin-top:28px">
-<a href="#biological-suncare"><img alt="" loading="lazy" src="assets/img/s26-face-profile-cream.jpg"/><div class="tx"><b>What is Biological Suncare™?</b><span>The category, explained</span></div></a>
-<a href="#a-what-does-non-nano-zinc-oxide-mean"><img alt="" data-src="assets/img/s26-group-face.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/><div class="tx"><b>Why mineral, why non-nano</b><span>Mineral, made simple</span></div></a>
-<a href="#biological-suncare"><img alt="" data-src="assets/img/s26-eye-medium-1285.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/><div class="tx"><b>What “underneath” means</b><span>The skin, layer by layer</span></div></a>
-<a href="#answer-pregnancy"><img alt="" loading="lazy" src="assets/img/s26-face-light-0994.jpg"/><div class="tx"><b>Safe in pregnancy?</b><span>Founded during pregnancy</span></div></a>
-<a href="#studies"><img alt="" loading="lazy" src="assets/img/s26-face-dark-1117.jpg"/><div class="tx"><b>Good for sensitive skin?</b><span>The clinical studies</span></div></a>
-</div>
-</div>
+<section class="revs">
+<div class="qm">“</div>
+<div class="row" id="revRow"><div class="q">“So many sunscreens irritate my skin or make me break out, but Facebrella hasn’t!”<small>Katie M. · Verified buyer · FACEBRELLA™</small></div><div class="q">“I love the light texture and the light scent. It doesn’t leave a white cast.”<small>Elena S. · Verified buyer · FACEBRELLA™</small></div><div class="q">“This smells amazing and leaves no white cast. Best sunscreen on the market!”<small>Erika P. · Verified buyer · BODYBRELLA™</small></div><div class="q">“Protection, shine and color all in one.”<small>MaKenzie J. · Verified buyer · LIPBRELLA™</small></div><div class="q">“Moisturizing and lovely sheer finish!”<small>Helen D. · Verified buyer · FACEBRELLA™</small></div><div class="q">“Subtle beautiful colors and lasts SO long.”<small>Kris M. · Verified buyer · LIPBRELLA™</small></div><div class="q">“Not sticky at all. I love it for myself and my kids!”<small>Katy P. · Verified buyer · BODYBRELLA™</small></div><div class="q">“Lightweight, moisturizing and amazing coverage. Also great knowing it’s clean.”<small>Galit P. · Verified buyer · FACEBRELLA™</small></div></div>
+<div class="ctl"><button aria-label="Previous" class="circ" id="revPrev">←</button><a class="btn o" href="#shop" style="margin:0">Shop the reviews</a><button aria-label="Next" class="circ" id="revNext">→</button></div>
+<p class="tiny center" style="margin-top:18px">Real customer reviews from shopmamasol.com. 63 reviews, 4.98 average out of 5.</p>
 </section>
 </div>
-<!-- 12 PROOF (chuvision three cards) -->
-<section>
-<div class="three">
-<a href="#white-paper"><img alt="" data-src="assets/img/s26-eye-fair-0633.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/><div class="tx"><b>The White Paper</b><span>Protection on top, support underneath. Co-authored by Dr. Rowen, with 79 sources.</span></div></a>
-<a href="#studies"><img alt="" loading="lazy" src="assets/img/s26-face-light-ba.jpg"/><div class="tx"><b>Clinically Tested</b><span>Under dermatological supervision.</span></div></a>
-<a href="#ingredients"><img alt="" data-src="assets/img/s26-eye-medium-1259.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/><div class="tx"><b>Ingredients, Traced</b><span>What each one is and why it is there.</span></div></a>
-</div>
-</section>
-<!-- 13 TRUST STRIP -->
-<section style="padding:0 0 60px">
-<div class="wrap">
-<div class="trustrow">
-<div><span class="ic">✓</span>FDA-listed OTC sunscreen</div>
-<div><span class="ic">✓</span>100% mineral, non-nano zinc oxide</div>
-<div><span class="ic">✓</span>Clinically tested under dermatological supervision</div>
-<div><span class="ic">✓</span>Award-winning: Shop TODAY, SHAPE, LAFM, NewBeauty</div>
-</div>
-<p class="center small" style="margin-top:14px"><a class="link" href="#trust">Verify us</a></p>
-</div>
-</section>
 <!-- 14 FAQ -->
 <section style="background:var(--sand)">
 <div class="wrap faqw">
@@ -874,21 +809,6 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 </div>
 </div>
 </section>
-<!-- 15 REVIEWS (chuvision carousel) + closing -->
-<div class="dark">
-<section class="revs">
-<div class="qm">“</div>
-<div class="row" id="revRow"><div class="q">“So many sunscreens irritate my skin or make me break out, but Facebrella hasn’t!”<small>Katie M. · Verified buyer · FACEBRELLA™</small></div><div class="q">“I love the light texture and the light scent. It doesn’t leave a white cast.”<small>Elena S. · Verified buyer · FACEBRELLA™</small></div><div class="q">“This smells amazing and leaves no white cast. Best sunscreen on the market!”<small>Erika P. · Verified buyer · BODYBRELLA™</small></div><div class="q">“Protection, shine and color all in one.”<small>MaKenzie J. · Verified buyer · LIPBRELLA™</small></div><div class="q">“Moisturizing and lovely sheer finish!”<small>Helen D. · Verified buyer · FACEBRELLA™</small></div><div class="q">“Subtle beautiful colors and lasts SO long.”<small>Kris M. · Verified buyer · LIPBRELLA™</small></div><div class="q">“Not sticky at all. I love it for myself and my kids!”<small>Katy P. · Verified buyer · BODYBRELLA™</small></div><div class="q">“Lightweight, moisturizing and amazing coverage. Also great knowing it’s clean.”<small>Galit P. · Verified buyer · FACEBRELLA™</small></div></div>
-<div class="ctl"><button aria-label="Previous" class="circ" id="revPrev">←</button><a class="btn o" href="#shop" style="margin:0">Shop the reviews</a><button aria-label="Next" class="circ" id="revNext">→</button></div>
-<p class="tiny center" style="margin-top:18px">Real customer reviews from shopmamasol.com. 63 reviews, 4.98 average out of 5.</p>
-</section>
-<section>
-<div class="wrap team">
-<div><span class="eyebrow">Our story</span><h2>Born from a<br/><i>mother’s question.</i></h2><p class="small" style="max-width:440px">Two mamas, Arielle Moody and Tahlia Disisto, started Mama Sol in 2017 because they couldn’t find a natural sunscreen they trusted. Arielle’s mother, Sheri Rowen, MD, co-founded the brand as Chief Medical Advisor.</p><a class="btn o" href="#story">Our story</a></div>
-<div class="circle"><img alt="Arielle Moody, CEO and Co-Founder" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Arielle.png"/></div>
-</div>
-</section>
-</div>
 <!-- 16 FORM -->
 <section style="padding-top:70px">
 <div class="formbox dark">
@@ -919,8 +839,8 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <section style="border:0"><div class="wrap">
 <h2>The evolution of suncare</h2>
 <div class="evo">
-<div class="ph era1"><img alt="" data-src="assets/img/vf-body002-3.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/><div class="cap"><b>Era 1</b>Chemical sunscreen<small>Organic filters absorb UV. One job.</small></div></div>
-<div class="ph era2"><img alt="" data-src="assets/img/vf-body003-6.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/><div class="cap"><b>Era 2</b>Mineral sunscreen<small>Zinc oxide on the surface. Gentler, still one job.</small></div></div>
+<div class="ph era1"><img alt="" data-src="assets/img/vf-body001-4.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/><div class="cap"><b>Era 1</b>Chemical sunscreen<small>Organic filters absorb UV. One job.</small></div></div>
+<div class="ph era2"><img alt="" data-src="assets/img/vf-body002-3.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/><div class="cap"><b>Era 2</b>Mineral sunscreen<small>Zinc oxide on the surface. Gentler, still one job.</small></div></div>
 <div class="ph era3"><img alt="" loading="lazy" src="assets/img/s26-group-0419.jpg"/><div class="cap"><b>Era 3 · Dec 2026</b>Biological Suncare™<small>Mineral SPF on top plus skincare that supports the living layers of the epidermis.</small></div></div>
 </div>
 <p class="tiny" style="margin-top:10px">Era dates and milestones to be confirmed with sources before publishing.</p>
@@ -979,7 +899,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <div class="byline"><div class="ph cut"><img alt="" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Sheri-full.png"/></div><div>Arielle Moody and <a href="#dr-rowen">Sheri Rowen, MD, FACS</a><br/><span class="tiny">Mama Sol Scientific Department · Final version, November 20, 2026</span></div></div>
 <p class="tiny" style="margin-top:8px">Full title: <i>Protection on Top, Support Underneath: Mineral Filters and Topical Antioxidants in Daily Sunscreen. Complementary-Domain Photoprotection and the Cutaneous-to-Systemic Axis: A Narrative Review and Proposed Framework.</i></p>
 </div>
-<div class="ph" style="aspect-ratio:3/4"><img alt="" data-src="assets/img/s26-eye-fair-0633.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/></div>
+<div class="ph" style="aspect-ratio:3/4"><img alt="" data-src="assets/img/s26-eye-medium-1231.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/></div>
 </div></section>
 <section id="wp-summary" style="background:var(--fill)"><div class="wrap">
 <span class="eyebrow">The 2-minute summary</span>
@@ -1105,7 +1025,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 </div>
 <h3 style="margin-top:28px">Verify her credentials</h3>
 <p class="small"><span class="pill">NPI Registry</span><span class="pill">Medical Board of California</span><span class="pill">Maryland Board of Physicians</span><span class="pill">ACS member directory</span><span class="pill">PubMed author page</span><span class="pill">The Ophthalmologist Power List 2021</span><span class="pill">Doximity</span><span class="pill">LinkedIn</span></p>
-</div></section><section class="band"><div class="wrap"><div class="band-in"><img alt="" loading="lazy" src="assets/img/s26-eye-light-0918.jpg" style="object-position:50% 30%"/><div class="band-tx"><span class="eyebrow">Developed with an ophthalmologist</span><h2>EYEBRELLA™ is made for <i>the most delicate skin.</i></h2><a class="btn" href="#eyebrella">Meet EYEBRELLA™</a></div></div></div></section>
+</div></section>
 <section><div class="wrap split">
 <div>
 <span class="eyebrow">Why a surgeon makes suncare</span>
@@ -1118,7 +1038,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <li>Years of published work on dry eye and the delicate tissue around the eye, the thinking behind EYEBRELLA™.</li>
 </ul>
 </div>
-<span class="rw-ring rw-big"><span class="rw-win"><img alt="Sheri Rowen, MD, FACS" class="rw-img" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Sheri-full.png"/></span></span>
+<span class="win bs-win"><img alt="EYEBRELLA, developed with an ophthalmologist" loading="lazy" src="assets/img/s26-eye-light-0918.jpg"/></span>
 </div></section>
 <section style="background:var(--fill)"><div class="wrap grid g2">
 <div>
@@ -1209,7 +1129,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <div class="card"><img alt="The Glow &amp; Go Duo set" data-src="assets/img/p-tint-lip.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" style="width:100%;aspect-ratio:1;object-fit:cover;background:#f6f3ee;display:block"/><h3 style="margin-top:12px">The Glow &amp; Go Duo</h3><p class="small">Tints and LIPBRELLA™</p><p><b>$73</b> <s class="small">$82</s></p></div>
 <div class="card"><img alt="The Glow &amp; Blend Duo set" data-src="assets/img/p-tint-brush.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" style="width:100%;aspect-ratio:1;object-fit:cover;background:#f6f3ee;display:block"/><h3 style="margin-top:12px">The Glow &amp; Blend Duo</h3><p class="small">Tints and the Buff &amp; Blur Brush</p><p><b>$64</b> <s class="small">$72</s></p></div>
 <div class="card"><img alt="The Lip Duo set" data-src="assets/img/p-lip-duo.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" style="width:100%;aspect-ratio:1;object-fit:cover;background:#f6f3ee;display:block"/><h3 style="margin-top:12px">The Lip Duo</h3><p class="small">Two LIPBRELLA™</p><p><b>$60</b> <s class="small">$68</s></p></div>
-<div class="card"><div class="ph" style="aspect-ratio:1"><img alt="" data-src="assets/img/s26-eye-medium-1231.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/></div><h3 style="margin-top:12px">Buff &amp; Blur Double-Ended Complexion Brush</h3><p><b>$24</b></p></div>
+<div class="card"><div class="ph" style="aspect-ratio:1"><img alt="" data-src="assets/img/s26-eye-light-0888.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/></div><h3 style="margin-top:12px">Buff &amp; Blur Double-Ended Complexion Brush</h3><p><b>$24</b></p></div>
 <div class="card" id="gift-cards"><div class="ph cut" style="aspect-ratio:1"><img alt="" loading="lazy" src="assets/img/t-full-line.webp"/></div><h3 style="margin-top:12px">Gift card</h3><p class="small">$25 to $200</p></div>
 <div class="card"><div class="ph" style="aspect-ratio:1"><img alt="" loading="lazy" src="assets/img/s26-group-0402.jpg"/></div><h3 style="margin-top:12px">Gift for Good</h3><p class="small">Add a donation to your order</p><p><b>$1</b></p></div>
 </div>
@@ -1220,7 +1140,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <div class="page" id="p-facebrella">
 <div class="wrap bc"><a href="#home">Home</a> / <a href="#shop">Shop</a> / FACEBRELLA™</div>
 <section><div class="wrap pdp">
-<div><div class="gal"><img alt="FACEBRELLA" loading="lazy" src="assets/img/p-facebrella.jpg"/><img alt="FACEBRELLA" loading="lazy" src="assets/img/s26-face-light-0665.jpg"/><img alt="FACEBRELLA" data-src="assets/img/s26-group-face.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/><img alt="FACEBRELLA" data-src="assets/img/p-facebrella.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/><img alt="FACEBRELLA" loading="lazy" src="assets/img/s26-face-medium-0144.jpg"/></div></div>
+<div><div class="gal"><img alt="FACEBRELLA" loading="lazy" src="assets/img/p-facebrella.jpg"/><img alt="FACEBRELLA" loading="lazy" src="assets/img/s26-face-light-0665.jpg"/><img alt="FACEBRELLA" loading="lazy" src="assets/img/s26-face-medium-0058.jpg"/><img alt="FACEBRELLA" loading="lazy" src="assets/img/s26-face-dark-1148.jpg"/><img alt="FACEBRELLA" loading="lazy" src="assets/img/s26-face-medium-0144.jpg"/></div></div>
 <div>
 <span class="tag">Biological Suncare™</span><span class="tag s">FaceSOL Complex™</span>
 <h1 style="font-size:34px">FACEBRELLA™ 100% Mineral Moisturizing Sunscreen SPF 30</h1>
@@ -1246,7 +1166,7 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <div class="card"><img alt="FACEBRELLA™ TINTS SPF 45" data-src="assets/img/p-tints-light.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" style="width:100%;aspect-ratio:1;object-fit:cover;background:#f6f3ee;display:block"/><h3 style="margin-top:10px">FACEBRELLA™ TINTS SPF 45</h3><p><b>$48</b></p><a class="btn o" data-cart="TINTS" href="https://www.shopmamasol.com/collections/all">Add to bag</a></div>
 <div class="card"><img alt="EYEBRELLA™ SPF 45" data-src="assets/img/p-eyebrella-light.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" style="width:100%;aspect-ratio:1;object-fit:cover;background:#f6f3ee;display:block"/><h3 style="margin-top:10px">EYEBRELLA™ SPF 45</h3><p><b>$36</b></p><a class="btn o" data-cart="EYEBRELLA" href="https://www.shopmamasol.com/collections/all">Add to bag</a></div>
 <div class="card"><img alt="LIPBRELLA™ SPF 20" data-src="assets/img/p-lipbrella-rise.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" style="width:100%;aspect-ratio:1;object-fit:cover;background:#f6f3ee;display:block"/><h3 style="margin-top:10px">LIPBRELLA™ SPF 20</h3><p><b>$34</b></p><a class="btn o" data-cart="LIPBRELLA" href="https://www.shopmamasol.com/collections/all">Add to bag</a></div>
-<div class="card"><div class="ph" style="aspect-ratio:1"><img alt="" data-src="assets/img/s26-eye-medium-1231.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/></div><h3 style="margin-top:10px">Buff &amp; Blur Brush</h3><p><b>$24</b></p><a class="btn o" data-cart="Brush" href="https://www.shopmamasol.com/collections/all">Add to bag</a></div>
+<div class="card"><div class="ph" style="aspect-ratio:1"><img alt="" data-src="assets/img/s26-eye-light-0888.jpg" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/></div><h3 style="margin-top:10px">Buff &amp; Blur Brush</h3><p><b>$24</b></p><a class="btn o" data-cart="Brush" href="https://www.shopmamasol.com/collections/all">Add to bag</a></div>
 </div>
 <h3 style="margin-top:24px">Save with a set</h3>
 <div class="grid g3">
@@ -1334,8 +1254,8 @@ window.__scanImgs=scan;document.addEventListener('DOMContentLoaded',()=>{scan();
 <p class="lede">"When I was pregnant with my first child, I started questioning everything I was putting on my skin. I was reading every label, trying to understand what was actually in my products. I wanted a sunscreen with clean ingredients that I could feel good about using, but I didn't want to sacrifice how it looked or felt on my skin. And I kept coming back to one question: why does sunscreen only protect? Why can't it give something back?"</p>
 <p><b>Arielle Moody</b>, CEO and Co-Founder</p>
 </div>
-<div class="ph cut" style="aspect-ratio:4/5"><img alt="" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Arielle.png"/></div>
-</div></section><section class="band"><div class="wrap"><div class="band-in"><img alt="" loading="lazy" src="assets/img/s26-face-profile-cream.jpg" style="object-position:50% 50%"/><div class="band-tx"><span class="eyebrow">Every skin, every shade</span><h2>Made for <i>all mamas.</i></h2></div></div></div></section>
+<div class="ph cut" style="aspect-ratio:4/5"><img alt="Mama Sol, made for every skin tone" loading="lazy" src="assets/img/s26-face-profile-cream.jpg"/></div>
+</div></section><section class="band"><div class="wrap"><div class="band-in"><img alt="" loading="lazy" src="assets/img/s26-group-0419.jpg" style="object-position:50% 50%"/><div class="band-tx"><span class="eyebrow">Every skin, every shade</span><h2>Made for <i>all mamas.</i></h2></div></div></div></section>
 <section style="background:var(--fill)"><div class="wrap">
 <h2>The founders</h2>
 <div class="grid g3"><div><div class="founder" style="aspect-ratio:1"><img alt="" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Arielle.png"/></div><h3 style="margin-top:10px">Arielle Moody</h3><p class="small">CEO and Co-Founder. 20 years in the beauty industry.</p></div><div><div class="founder" style="aspect-ratio:1"><img alt="" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Sheri-full.png"/></div><h3 style="margin-top:10px">Sheri Rowen, MD, FACS</h3><p class="small">Co-Founder and Chief Medical Advisor. <a href="#dr-rowen">Full bio</a></p></div><div><div class="founder" style="aspect-ratio:1"><img alt="" loading="lazy" src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Thalia.png"/></div><h3 style="margin-top:10px">Tahlia Disisto</h3><p class="small">COO and Co-Founder.</p></div></div>
@@ -1499,7 +1419,7 @@ eyebrella:_sv('<path d="M3 16s5-8 13-8 13 8 13 8-5 8-13 8S3 16 3 16z"/><circle c
 lipbrella:_sv('<path d="M3 16c3.5-5 7-6.5 10-4.5 1.2.8 1.8.8 3 0 1.2.8 1.8.8 3 0 3-2 6.5-.5 10 4.5-3.5 5-8 7.5-13 7.5S6.5 21 3 16z"/><path d="M3 16h26"/>'),
 bodybrella:_sv('<circle cx="16" cy="6" r="3"/><path d="M16 9.5v9M10 13l6-1.5 6 1.5M16 18.5l-4 10M16 18.5l4 10"/>')};
 const ZON={facebrella:'Face',tints:'Face + glow',eyebrella:'Under-eye',lipbrella:'Lips',bodybrella:'Body'};
-const GAL={"facebrella": ["assets/img/p-facebrella.jpg", "assets/img/s26-face-light-0665.jpg", "assets/img/s26-group-face.jpg", "assets/img/p-facebrella.jpg", "assets/img/s26-face-medium-0144.jpg"], "tints": ["assets/img/p-tints-light.jpg", "assets/img/s26-eye-light-0888.jpg", "assets/img/s26-face-dark-1174.jpg", "assets/img/s26-face-fair-ba.jpg", "assets/img/s26-group-face.jpg"], "eyebrella": ["assets/img/p-eyebrella-light.jpg", "assets/img/s26-eye-light-0918.jpg", "assets/img/s26-eye-medium-1259.jpg", "assets/img/s26-face-light-ba.jpg", "assets/img/s26-group-eye.jpg"], "lipbrella": ["assets/img/p-lipbrella-rise.jpg", "assets/img/vf-lip002-4.jpg", "assets/img/vf-lip005-9.jpg", "assets/img/p-lipbrella-shine.jpg", "assets/img/vf-lip006-2.jpg"], "bodybrella": ["assets/img/p-bodybrella.jpg", "assets/img/vf-body001-20.jpg", "assets/img/vf-body002-3.jpg", "assets/img/vf-body003-14.jpg", "assets/img/vf-body001-28.jpg"]};const HOV={"facebrella": "assets/img/s26-face-light-0665.jpg", "tints": "assets/img/s26-face-dark-1174.jpg", "eyebrella": "assets/img/s26-eye-medium-1209.jpg", "lipbrella": "assets/img/vf-lip002-4.jpg", "bodybrella": "assets/img/vf-body001-20.jpg"};const JIMG=["assets/img/s26-face-fair-0465.jpg", "assets/img/s26-eye-medium-1285.jpg", "assets/img/vf-body001-4.jpg", "assets/img/s26-eye-fair-0613.jpg", "assets/img/vf-lip003-3.jpg", "assets/img/s26-eye-fair-0633.jpg", "assets/img/s26-face-medium-0268.jpg", "assets/img/vf-body001-4.jpg", "assets/img/s26-group-0710.jpg", "assets/img/s26-eye-fair-0633.jpg", "assets/img/vf-body002-3.jpg", "assets/img/s26-face-dark-1117.jpg"];
+const GAL={"facebrella": ["assets/img/p-facebrella.jpg", "assets/img/s26-face-light-0665.jpg", "assets/img/s26-face-medium-0058.jpg", "assets/img/s26-face-dark-1148.jpg", "assets/img/s26-face-medium-0144.jpg"], "tints": ["assets/img/p-tints-light.jpg", "assets/img/s26-eye-medium-1285.jpg", "assets/img/s26-face-dark-1174.jpg", "assets/img/s26-face-fair-ba.jpg", "assets/img/s26-group-face.jpg"], "eyebrella": ["assets/img/p-eyebrella-light.jpg", "assets/img/s26-eye-light-0918.jpg", "assets/img/s26-eye-fair-0633.jpg", "assets/img/s26-face-light-ba.jpg", "assets/img/s26-group-eye.jpg"], "lipbrella": ["assets/img/p-lipbrella-rise.jpg", "assets/img/vf-lip004-3.jpg", "assets/img/vf-lip001-5.jpg", "assets/img/p-lipbrella-shine.jpg", "assets/img/vf-lip002-4.jpg"], "bodybrella": ["assets/img/p-bodybrella.jpg", "assets/img/vf-body003-6.jpg", "assets/img/vf-body001-4.jpg", "assets/img/vf-body001-20.jpg", "assets/img/vf-body003-14.jpg"]};const HOV={"facebrella": "assets/img/s26-face-light-0665.jpg", "tints": "assets/img/s26-face-dark-1174.jpg", "eyebrella": "assets/img/s26-eye-medium-1209.jpg", "lipbrella": "assets/img/vf-lip004-3.jpg", "bodybrella": "assets/img/vf-body003-6.jpg"};const JIMG=["assets/img/s26-face-fair-0465.jpg", "assets/img/s26-eye-medium-1259.jpg", "assets/img/vf-body001-28.jpg", "assets/img/s26-eye-fair-0613.jpg", "assets/img/vf-lip005-9.jpg", "assets/img/s26-eye-medium-1231.jpg", "assets/img/s26-face-medium-0268.jpg", "assets/img/vf-body001-4.jpg", "assets/img/s26-group-0710.jpg", "assets/img/s26-eye-medium-1231.jpg", "assets/img/vf-body002-3.jpg", "assets/img/s26-face-dark-1117.jpg"];
 const RC={facebrella:"38 reviews",tints:"2 reviews",eyebrella:"1 review",lipbrella:"12 reviews",bodybrella:"9 reviews"};const gal=x=>`<div class="gal">${GAL[x.id].map((u,i)=>`<img src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-src="${u}" alt="${x.n.split(" ")[0]}${i?" photo":" carton"}" loading="${i?"lazy":"eager"}">`).join("")}</div>`;
 const card=x=>`<a class="pcard" href="#${x.id}"><div class="im"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-src="${GAL[x.id][0]}" alt="${x.n}"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" data-src="${HOV[x.id]}" alt=""><span class="zone">${ICO[x.id]}<b>${ZON[x.id]}</b></span></div><div class="tx"><span class="tag">Biological Suncare™</span><h3>${x.n}</h3><p class="d">${x.d}</p><div class="pr">${x.p}<span>${x.c}</span></div></div></a>`;
 $('homeProducts').innerHTML=P.map(card).join('');$('shopProducts').innerHTML=P.map(card).join('');
@@ -1744,7 +1664,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'home';docume
 </script>
 <script>(()=>{const I={top:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="16" cy="16" r="5"/><path d="M16 4v4M16 24v4M4 16h4M24 16h4M7.5 7.5l2.8 2.8M21.7 21.7l2.8 2.8M7.5 24.5l2.8-2.8M21.7 10.3l2.8-2.8"/></svg>',under:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M16 4s-8 9-8 15a8 8 0 0016 0c0-6-8-15-8-15z"/><path d="M12 19a4 4 0 004 4"/></svg>',feel:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 20c4-8 16-8 20 0"/><path d="M9 24h14"/><circle cx="16" cy="11" r="3"/></svg>'};document.querySelectorAll('.card.ing').forEach(c=>{if(c.querySelector('.ing-ic'))return;const s=document.createElement('span');s.className='ic ing-ic';s.innerHTML=I[c.dataset.j]||I.under;c.prepend(s)})})();</script><script>(()=>{const G={facebrella:[['s26-face-light-0653','Light'],['s26-face-medium-0058','Medium'],['s26-face-dark-1148','Dark']],tints:[['s26-face-medium-0144','Medium'],['s26-face-fair-0465','Fair'],['s26-face-dark-1117','Dark'],['s26-group-face','All four shades']],eyebrella:[['s26-eye-medium-1231','Medium'],['s26-eye-fair-0633','Fair'],['s26-eye-light-0918','Light'],['s26-group-eye','All four shades']]};
 const V={lipbrella:['v-lip-002','v-lip-006','v-lip-004-slow'],bodybrella:['v-body-001','v-body-003','v-body-002']};
-Object.keys({...G,...V}).forEach(id=>{const p=document.getElementById('p-'+id);if(!p||p.querySelector('.pdp-real'))return;const sec=document.createElement('section');sec.className='strip pdp-real';
+Object.keys({...G,...V}).forEach(id=>{const p=document.getElementById('p-'+id);if(!p||p.querySelector('.pdp-real'))return;const have=new Set([...p.querySelectorAll('img,video')].map(e=>((e.getAttribute('data-src')||e.getAttribute('src')||e.getAttribute('poster')||'').split('/').pop().split('.')[0])));if(G[id])G[id]=G[id].filter(x=>!have.has(x[0]));if(V[id])V[id]=V[id].filter(x=>!have.has(x));if((G[id]||V[id]).length<2)return;const sec=document.createElement('section');sec.className='strip pdp-real';
  sec.innerHTML='<div class="wrap"><span class="eyebrow">On real skin</span><h2>See it <i>in real light.</i></h2><div class="strip-row">'+(G[id]?G[id].map(x=>`<figure><img src="assets/img/${x[0]}.jpg" alt="${x[1]}" loading="lazy"><figcaption>${x[1]}</figcaption></figure>`).join(''):V[id].map(v=>`<figure class="vid"><video autoplay muted loop playsinline preload="metadata" poster="assets/video/${v}.jpg"><source src="assets/video/${v}.mp4" type="video/mp4"></video></figure>`).join(''))+'</div></div>';
  const first=p.querySelector('section');first&&first.after(sec)})})();</script></body>
 </html>
