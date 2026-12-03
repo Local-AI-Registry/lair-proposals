@@ -365,6 +365,43 @@ details p{margin:0 0 10px}
 .qt{margin-top:auto;padding-top:16px;font:700 11.5px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
 .js .qa .dw{stroke-dasharray:1;stroke-dashoffset:1}
 .js .qa.in .dw{animation:draw 1.4s cubic-bezier(.4,0,.2,1) .2s forwards}
+/* equal option cards in hero */
+.opts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:900px;margin:40px auto 0}
+.o3{display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px 16px 22px;box-shadow:var(--shadow);text-decoration:none;color:var(--mute);transition:transform .2s}
+.o3:hover{transform:translateY(-3px)}
+.o3 svg{width:120px;height:90px;margin:14px 0 10px;overflow:visible}
+.o3 b{font:700 17px/1.25 var(--head);color:var(--ink)}
+.o3 span:last-child{font-size:14.5px;line-height:1.45;margin-top:6px}
+@media (max-width:700px){.opts3{grid-template-columns:minmax(0,1fr);max-width:420px}.o3{display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-areas:"r r" "s b" "s t";text-align:left;align-items:center;column-gap:14px}.o3 .rec{grid-area:r;justify-self:start}.o3 svg{grid-area:s;width:96px;height:72px;margin:8px 0 0}.o3 b{grid-area:b;align-self:end}.o3 span:last-child{grid-area:t;align-self:start}}
+.ballp{animation:bp 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bp{50%{transform:scale(1.35)}}
+/* recommendation chips */
+.rec{display:inline-block;font:700 11px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;padding:7px 10px;border-radius:8px;margin-bottom:14px}
+.rec.r1{background:var(--blue);color:#fff}.rec.r2{background:var(--blueT);color:var(--blue)}.rec.r3{background:#F1F2F5;color:var(--mute)}
+.t .rec{display:table;margin:0 auto 14px}
+/* pro and con */
+.pc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:680px;margin:30px auto 0}
+.pc div{border-radius:16px;padding:16px 18px;text-align:left}
+.pc .pro{background:#E6F4EE}.pc .con{background:#F1F2F5}
+.pc b{display:block;font:700 12px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.pc .pro b{color:var(--green)}.pc .con b{color:var(--mute)}
+.pc span{font-size:15.5px;line-height:1.45;color:var(--ink)}
+@media (max-width:560px){.pc{grid-template-columns:minmax(0,1fr)}}
+/* blueprint table */
+.bpw{max-width:860px}
+.bph,.bpr{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,.9fr) minmax(0,1.5fr) 104px;gap:10px;align-items:center;padding:11px 20px}
+.bph{font:700 10.5px/1.2 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--soft);border-bottom:1px solid var(--line)}
+.bpr{border-top:1px solid var(--line);font-size:14.5px;color:var(--ink)}
+.bpr:first-child{border-top:0}
+.bpn{font:700 12px/1 var(--head);color:var(--soft)}
+.bpr b{font-weight:600}
+.bpt{color:var(--mute);font-size:13.5px}
+.bpp{text-align:right;font:700 14px/1.2 var(--head);white-space:nowrap}
+.bpr.keep{background:#FAFAF8}.bpr.keep b,.bpr.keep .bpo{color:var(--mute)}.bpr.keep .bpp{color:var(--soft)}
+.bph span:last-child{text-align:right}
+@media (max-width:640px){.bph{display:none}.bpr{grid-template-columns:28px minmax(0,1fr) auto;grid-template-areas:"n b p" "n o o" "n t t";row-gap:3px;padding:12px 16px}.bpn{grid-area:n;align-self:start;margin-top:2px}.bpr b{grid-area:b}.bpp{grid-area:p}.bpo{grid-area:o;font-size:14px}.bpt{grid-area:t}.bpt::before{content:"Today: "}}
+.pitch{max-width:620px}
+@media (prefers-reduced-motion:reduce){.ballp{animation:none}}
 </style>
 <script>
 window.LAIR_PROPOSAL = {
@@ -393,28 +430,14 @@ window.LAIR_PROPOSAL = {
     <div class="t rv">
       <span class="pill"><i><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>For Jeanne Cunningham, U.S. Dermatology&nbsp;Partners</span>
       <h1 style="margin-top:22px"><span class="g">Hey Jeanne.</span> Three ways to work&nbsp;together.</h1>
-      <p class="sub">Each one stands on its own. Pick the one that fits how you like to&nbsp;buy.</p>
+      <p class="sub">Three options with three different goals. Each one stands on its&nbsp;own.</p>
     </div>
-    <div class="ill rv">
-      <svg viewBox="0 0 560 250" role="img" aria-label="Three steps: a pilot at three locations, the whole brand linked together, and a data and strategy partnership.">
-        <ellipse cx="280" cy="232" rx="230" ry="10" fill="#ECE6D6"/>
-        <path class="dw" pathLength="1" d="M70 226H490" stroke="#0B1A2E" stroke-width="1.6" fill="none"/>
-        <g class="step s1"><rect x="88" y="160" width="112" height="66" rx="10" fill="#fff" stroke="#0B1A2E" stroke-width="1.6"/>
-          <circle class="pu p1" cx="118" cy="193" r="6" fill="#1F4FE0"/><circle class="pu p2" cx="144" cy="193" r="6" fill="#1F4FE0"/><circle class="pu p3" cx="170" cy="193" r="6" fill="#1F4FE0"/></g>
-        <g class="step s2"><rect x="224" y="110" width="112" height="116" rx="10" fill="#E7EDFC" stroke="#0B1A2E" stroke-width="1.6"/>
-          <g stroke="#1F4FE0" stroke-width="1.2" fill="none"><path class="dw d2" pathLength="1" d="M280 150L248 190"/><path class="dw d2" pathLength="1" d="M280 150L264 200"/><path class="dw d2" pathLength="1" d="M280 150L296 200"/><path class="dw d2" pathLength="1" d="M280 150L312 190"/><path class="dw d2" pathLength="1" d="M280 150L246 160"/><path class="dw d2" pathLength="1" d="M280 150L314 160"/></g>
-          <circle cx="280" cy="150" r="9" fill="#1F4FE0"/>
-          <g fill="#fff" stroke="#1F4FE0" stroke-width="1.4"><circle cx="248" cy="190" r="4.5"/><circle cx="264" cy="200" r="4.5"/><circle cx="296" cy="200" r="4.5"/><circle cx="312" cy="190" r="4.5"/><circle cx="246" cy="160" r="4.5"/><circle cx="314" cy="160" r="4.5"/></g></g>
-        <g class="step s3"><rect x="360" y="60" width="112" height="166" rx="10" fill="#fff" stroke="#0B1A2E" stroke-width="1.6"/>
-          <g class="grow" stroke="#1F4FE0" stroke-width="9" stroke-linecap="round"><path d="M380 196V170"/><path d="M398 196V150"/><path d="M416 196V160"/><path d="M434 196V128"/><path d="M452 196V112"/></g>
-          <g class="lens"><circle cx="416" cy="92" r="13" fill="none" stroke="#0B1A2E" stroke-width="1.6"/><path d="M425 101l10 10" stroke="#0B1A2E" stroke-width="2.2" stroke-linecap="round"/></g>
-          <path class="spark" d="M466 52l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FF5A3C"/></g>
-        <text x="144" y="150" text-anchor="middle" class="it">1 &middot; pilot</text>
-        <text x="280" y="100" text-anchor="middle" class="it">2 &middot; the brand</text>
-        <text x="416" y="46" text-anchor="middle" class="it" fill="#1F4FE0">3 &middot; data partner</text>
-      </svg>
+    <div class="opts3 rv">
+      <a class="o3" href="#partner"><span class="rec r1">Recommended</span><svg viewBox="0 0 120 90" aria-hidden="true"><path class="dw" pathLength="1" d="M14 60L38 30L62 62L86 28L106 46" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-dasharray="4 5"/><g fill="#fff" stroke="#1F4FE0" stroke-width="2"><circle cx="14" cy="60" r="7"/><circle cx="38" cy="30" r="7"/><circle cx="62" cy="62" r="7"/><circle cx="86" cy="28" r="7"/></g><circle class="ballp" cx="106" cy="46" r="6" fill="#FF5A3C"/></svg><b>1 &middot; Data partner</b><span>Map the whole patient journey. Show value&nbsp;fast.</span></a>
+      <a class="o3" href="#brand"><span class="rec r2">Second choice</span><svg viewBox="0 0 120 90" aria-hidden="true"><g stroke="#1F4FE0" stroke-width="1.6" fill="none"><path class="dw d2" pathLength="1" d="M60 45L24 20M60 45L96 20M60 45L20 66M60 45L100 66M60 45L60 82M60 45L60 8"/></g><circle class="pu" cx="60" cy="45" r="10" fill="#1F4FE0"/><g fill="#fff" stroke="#1F4FE0" stroke-width="1.8"><circle cx="24" cy="20" r="5"/><circle cx="96" cy="20" r="5"/><circle cx="20" cy="66" r="5"/><circle cx="100" cy="66" r="5"/><circle cx="60" cy="82" r="5"/><circle cx="60" cy="8" r="5"/></g></svg><b>2 &middot; The brand</b><span>Lift all 146 locations at&nbsp;once.</span></a>
+      <a class="o3" href="#pilot"><span class="rec r3">Lowest risk</span><svg viewBox="0 0 120 90" aria-hidden="true"><g class="pin pinA"><path d="M30 70s-14-14-14-25a14 14 0 0 1 28 0c0 11-14 25-14 25z" class="pf" stroke="#0B1A2E" stroke-width="1.6"/></g><g class="pin pinB"><path d="M60 62s-14-14-14-25a14 14 0 0 1 28 0c0 11-14 25-14 25z" class="pf" stroke="#0B1A2E" stroke-width="1.6"/></g><g class="pin pinC"><path d="M90 70s-14-14-14-25a14 14 0 0 1 28 0c0 11-14 25-14 25z" class="pf" stroke="#0B1A2E" stroke-width="1.6"/></g><path d="M10 80h100" stroke="#E1D9C7" stroke-width="2"/></svg><b>3 &middot; One practice at a time</b><span>Prove it on three practices&nbsp;first.</span></a>
     </div>
-    <p class="quote rv" style="margin-top:8px">Start where it makes sense. <span>Grow from&nbsp;proof.</span></p>
+    <p class="quote rv" style="margin-top:34px">Different goals. <span>Your&nbsp;call.</span></p>
   </div>
 </section>
 
@@ -478,15 +501,15 @@ window.LAIR_PROPOSAL = {
     </div>
     <div class="qas">
       <article class="qa rv"><svg class="qi" viewBox="0 0 48 48" aria-hidden="true"><path class="dw" pathLength="1" d="M6 18l12-12h14v14L20 32z" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="12" r="2.5" fill="#FF5A3C"/><path class="dw" pathLength="1" d="M24 40h18M33 31v18" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <p class="qq">&ldquo;Our co-branded names. Is that confusing&nbsp;AI?&rdquo;</p><p class="qa2">Yes, today it is. Every name on the door can stay. We tie each one to the family in code, and DermCare's brands plug in the same&nbsp;way.</p><span class="qt">Options 2 and&nbsp;3</span></article>
+        <p class="qq">&ldquo;Our co-branded names. Is that confusing&nbsp;AI?&rdquo;</p><p class="qa2">Yes, today it is. Every name on the door can stay. We tie each one to the family in code, and DermCare's brands plug in the same&nbsp;way.</p><span class="qt">Options 1 and&nbsp;2</span></article>
       <article class="qa rv"><svg class="qi" viewBox="0 0 48 48" aria-hidden="true"><rect class="dw" pathLength="1" x="5" y="8" width="38" height="30" rx="5" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="dw" pathLength="1" d="M5 16h38M12 24h14M12 30h10" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="28" r="4" fill="#FF5A3C"/></svg>
         <p class="qq">&ldquo;Our website is overdue. Can you rebuild&nbsp;it?&rdquo;</p><p class="qa2">Yes. Location pages that AI and patients can tell apart, built from what already works in your SEM landing&nbsp;pages.</p><span class="qt">Option&nbsp;2</span></article>
       <article class="qa rv"><svg class="qi" viewBox="0 0 48 48" aria-hidden="true"><path class="dw" pathLength="1" d="M24 5l5.6 11.4 12.4 1.8-9 8.8 2.1 12.4L24 33.6 12.9 39.4 15 27l-9-8.8 12.4-1.8z" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 40l14-14" stroke="#FF5A3C" stroke-width="3" stroke-linecap="round"/></svg>
-        <p class="qq">&ldquo;Google won't remove reviews that aren't even&nbsp;ours.&rdquo;</p><p class="qa2">We don't stop at one flag. Reviews that break Google's rules, like ones meant for another practice, get documented and escalated until Google acts. You see each one in your weekly&nbsp;report.</p><span class="qt">Options 1 and&nbsp;2</span></article>
+        <p class="qq">&ldquo;Google won't remove reviews that aren't even&nbsp;ours.&rdquo;</p><p class="qa2">We don't stop at one flag. Reviews that break Google's rules, like ones meant for another practice, get documented and escalated until Google acts. You see each one in your weekly&nbsp;report.</p><span class="qt">Options 2 and&nbsp;3</span></article>
       <article class="qa rv"><svg class="qi" viewBox="0 0 48 48" aria-hidden="true"><path class="dw" pathLength="1" d="M24 44s-14-13-14-24a14 14 0 0 1 28 0c0 11-14 24-14 24z" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 14v12M18 20h12" stroke="#FF5A3C" stroke-width="2.6" stroke-linecap="round"/></svg>
-        <p class="qq">&ldquo;Where should we grow&nbsp;next?&rdquo;</p><p class="qa2">A map of cities with demand and no practice yet. And an AI check on any practice before you buy it, including which agency it's locked&nbsp;into.</p><span class="qt">Option&nbsp;3</span></article>
+        <p class="qq">&ldquo;Where should we grow&nbsp;next?&rdquo;</p><p class="qa2">A map of cities with demand and no practice yet. And an AI check on any practice before you buy it, including which agency it's locked&nbsp;into.</p><span class="qt">Option&nbsp;1</span></article>
       <article class="qa rv"><svg class="qi" viewBox="0 0 48 48" aria-hidden="true"><path class="dw" pathLength="1" d="M8 42C16 30 10 22 20 16S36 12 40 6" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 26h40" stroke="#FF5A3C" stroke-width="2.4" stroke-dasharray="3 4" stroke-linecap="round"/><circle cx="8" cy="42" r="3" fill="#1F4FE0"/><circle cx="40" cy="6" r="3" fill="#1F4FE0"/></svg>
-        <p class="qq">&ldquo;People won't cross certain highways. Do you account for&nbsp;that?&rdquo;</p><p class="qa2">Yes. We use your Salesforce patient data, under a HIPAA BAA, to see where patients really come from. Not circles on a&nbsp;map.</p><span class="qt">Option&nbsp;3</span></article>
+        <p class="qq">&ldquo;People won't cross certain highways. Do you account for&nbsp;that?&rdquo;</p><p class="qa2">Yes. We use your Salesforce patient data, under a HIPAA BAA, to see where patients really come from. Not circles on a&nbsp;map.</p><span class="qt">Option&nbsp;1</span></article>
       <article class="qa rv"><svg class="qi" viewBox="0 0 48 48" aria-hidden="true"><rect class="dw" pathLength="1" x="10" y="20" width="28" height="22" rx="5" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="dw" pathLength="1" d="M16 20v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="31" r="3" fill="#FF5A3C"/></svg>
         <p class="qq">&ldquo;Will you do this for our&nbsp;competitors?&rdquo;</p><p class="qa2">No. You get exclusivity in your markets. We sign your BAA and NDA, and your data stays&nbsp;yours.</p><span class="qt">Every&nbsp;option</span></article>
     </div>
@@ -496,12 +519,169 @@ window.LAIR_PROPOSAL = {
 </section>
 
 <!-- OPTION 1 -->
-<section data-section="option-1-pilot" class="sec" id="pilot">
+<section data-section="option-1-partner" class="sec" id="partner">
   <div class="wrap">
     <div class="t rv">
-      <span class="eye">Option 1 &middot; Pilot</span>
-      <h2><span class="g">Three locations.</span> Ninety days.&nbsp;Proof.</h2>
-      <p class="sub">Three of your practices that run their own websites. That lets us show every lever at once, the website&nbsp;included.</p>
+      <span class="rec r1">Recommended</span>
+      <span class="eye">Option 1 &middot; Data and strategy partner</span>
+      <h2><span class="g">Marketing is</span> a soccer game&nbsp;now.</h2>
+      <p class="sub">Whoever kicks first rarely scores. A patient sees an ad, searches Google, asks AI, reads reviews, then books. We map every pass across your whole patient base, and find the ones that actually&nbsp;score.</p>
+    </div>
+    <div class="ill rv">
+      <svg class="pitch" viewBox="0 0 560 260" role="img" aria-label="A soccer pitch. The ball passes from an ad, to a Google search, to an AI answer, to reviews, to Instagram, and into the goal: a booked visit. No single kick scores on its own.">
+        <rect x="10" y="10" width="540" height="240" rx="18" fill="#F4F1EA" stroke="#0B1A2E" stroke-width="1.4"/>
+        <path d="M280 10V250" stroke="#E1D9C7" stroke-width="1.4"/><circle cx="280" cy="130" r="36" fill="none" stroke="#E1D9C7" stroke-width="1.4"/>
+        <path d="M10 80h50v100H10M550 80h-50v100h50" fill="none" stroke="#E1D9C7" stroke-width="1.4"/>
+        <rect x="536" y="104" width="14" height="52" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/>
+        <path id="play" class="dw" pathLength="1" d="M70 130L150 70L240 170L330 80L420 180L520 130" fill="none" stroke="#1F4FE0" stroke-width="1.6" stroke-dasharray="5 6" opacity=".55"/>
+        <g font-family="Hanken Grotesk,Arial" font-size="12.5" fill="#0B1A2E" text-anchor="middle">
+          <g class="pl"><circle cx="70" cy="130" r="13" fill="#fff" stroke="#1F4FE0" stroke-width="1.8"/><text x="70" y="160">An ad</text></g>
+          <g class="pl"><circle cx="150" cy="70" r="13" fill="#fff" stroke="#1F4FE0" stroke-width="1.8"/><text x="150" y="46">Google</text></g>
+          <g class="pl"><circle cx="240" cy="170" r="13" fill="#fff" stroke="#1F4FE0" stroke-width="1.8"/><text x="240" y="200">AI answer</text></g>
+          <g class="pl"><circle cx="330" cy="80" r="13" fill="#fff" stroke="#1F4FE0" stroke-width="1.8"/><text x="330" y="56">Reviews</text></g>
+          <g class="pl"><circle cx="420" cy="180" r="13" fill="#fff" stroke="#1F4FE0" stroke-width="1.8"/><text x="420" y="210">Instagram</text></g>
+          <text x="512" y="96" font-weight="700" fill="#1F4FE0">Booked</text>
+        </g>
+        <circle r="7" fill="#FF5A3C" stroke="#fff" stroke-width="2"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.85;1" calcMode="linear"><mpath href="#play"/></animateMotion></circle>
+      </svg>
+      <p class="note">No single kick scores. The team does. We map every&nbsp;pass.</p>
+    </div>
+    <div class="pc rv"><div class="pro"><b>Why pick it</b><span>Easiest to start. Nothing changes hands, and you stay flexible. We can build the strategy and show value&nbsp;fast.</span></div><div class="con"><b>The trade-off</b><span>It's advisory. Your team and vendors carry out the&nbsp;work.</span></div></div>
+
+    <div class="fig rv">
+      <div class="mock">
+        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Monthly AI scorecard<span class="tag">Dec 2 scan</span></div>
+        <div class="mbody">
+          <p class="mcap">Share of AI answers naming one of your practices, all 146&nbsp;locations</p>
+          <div class="hb">
+            <div><span>Gemini</span><i style="--w:80%"></i><b>80%</b></div>
+            <div><span>Perplexity</span><i style="--w:72%"></i><b>72%</b></div>
+            <div><span>Claude</span><i style="--w:66%"></i><b>66%</b></div>
+            <div><span>ChatGPT</span><i class="lo" style="--w:56%"></i><b>56%</b></div>
+          </div>
+          <p class="mcap" style="margin-top:14px">ChatGPT names you least. That's where we'd point your team&nbsp;first.</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card rv">
+      <ul>
+        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>The whole patient&nbsp;journey</b><span>From first search to booked visit, medical and cosmetic, across your whole patient&nbsp;base.</span></div></li>
+        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Which dollar moves&nbsp;patients</b><span>SEM, AI, reviews, social and referrals, compared market by market. Like the launch analysis we showed&nbsp;you.</span></div></li>
+        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Monthly AI&nbsp;scorecard</b><span>Every location, plus DermCare, against its top local&nbsp;rival.</span></div></li>
+        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Growth map and acquisition&nbsp;checks</b><span>Where demand waits, and how AI sees a practice before you&nbsp;buy.</span></div></li>
+        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>A playbook for every&nbsp;vendor</b><span>Clear specs for SOCi, Birdeye, your PR agency and your web&nbsp;team.</span></div></li>
+        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Monthly strategy&nbsp;session</b><span>With Steve and Aneesh, using your data and&nbsp;ours.</span></div></li>
+      </ul>
+    </div>
+    <div class="fig rv">
+      <div class="mock">
+        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Option 1 pricing<span class="tag">Your team does the work</span></div>
+        <div class="line"><span>Data and strategy partner, monthly</span><span>$15,000</span></div>
+        <div class="line"><span>First term</span><span>3 months, then month to month</span></div>
+        <div class="total"><span>First three months</span><b>$45,000</b></div>
+      </div>
+      <div class="qbox"><span class="q">=</span><span>Pays for itself at 60 new patients a month across your whole network, at $250&nbsp;each.</span></div>
+    </div>
+    <p class="quote rv">Not one kick. <span>The whole&nbsp;play.</span></p>
+  </div>
+</section>
+
+<!-- OPTION 2 -->
+<section data-section="option-2-brand" class="sec panel" id="brand">
+  <div class="wrap">
+    <div class="t rv">
+      <span class="rec r2">Second choice</span>
+      <span class="eye">Option 2 &middot; The brand</span>
+      <h2><span class="g">Fix it once.</span> Lift all&nbsp;146.</h2>
+      <p class="sub">Almost every practice lives on usdermatologypartners.com. We run the Local AI Blueprint across the whole network, and keep what already works for&nbsp;you.</p>
+    </div>
+    <div class="ill rv">
+      <svg viewBox="0 0 560 250" role="img" aria-label="Practices under different names drift in from all sides and lock into one linked family around U.S. Dermatology Partners. Local names stay.">
+        <g class="net" stroke="#1F4FE0" stroke-width="1.3" fill="none">
+          <path class="dw d3" pathLength="1" d="M280 125L170 60"/><path class="dw d3" pathLength="1" d="M280 125L280 36"/><path class="dw d3" pathLength="1" d="M280 125L390 60"/><path class="dw d3" pathLength="1" d="M280 125L150 140"/><path class="dw d3" pathLength="1" d="M280 125L410 140"/><path class="dw d3" pathLength="1" d="M280 125L190 210"/><path class="dw d3" pathLength="1" d="M280 125L280 222"/><path class="dw d3" pathLength="1" d="M280 125L370 210"/>
+          <path class="dw d4" pathLength="1" d="M170 60L280 36L390 60L410 140L370 210L280 222L190 210L150 140Z" stroke-opacity=".3"/>
+        </g>
+        <g fill="#fff" stroke="#1F4FE0" stroke-width="1.6">
+          <circle class="mv" style="--x:-120px;--y:-30px" cx="170" cy="60" r="10"/>
+          <rect class="mv" style="--x:20px;--y:-40px" x="270" y="26" width="20" height="20" rx="5"/>
+          <circle class="mv" style="--x:130px;--y:-20px" cx="390" cy="60" r="10"/>
+          <path class="mv" style="--x:-110px;--y:10px" d="M150 130l11 19h-22z"/>
+          <circle class="mv" style="--x:120px;--y:30px" cx="410" cy="140" r="10"/>
+          <rect class="mv" style="--x:-130px;--y:30px" x="180" y="200" width="20" height="20" rx="5"/>
+          <circle class="mv" style="--x:-10px;--y:40px" cx="280" cy="222" r="10"/>
+          <path class="mv" style="--x:140px;--y:20px" d="M370 200l11 19h-22z"/>
+        </g>
+        <circle class="hub" cx="280" cy="125" r="24" fill="#1F4FE0"/>
+        <path class="hubc" d="M269 125.5l8 8 15-16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p class="note">12 brand names today. One family underneath. The name on the door can&nbsp;stay.</p>
+    </div>
+    <div class="pc rv"><div class="pro"><b>Why pick it</b><span>Biggest return. We're hands on, and every location lifts at&nbsp;once.</span></div><div class="con"><b>The trade-off</b><span>We work beside SOCi, Birdeye, your PR agency and your team. That takes some coordination up&nbsp;front.</span></div></div>
+
+    <div class="trip rv">
+      <figure><svg viewBox="0 0 200 150" aria-hidden="true">
+          <g class="chl" fill="none" stroke-width="5" stroke-linecap="round"><rect x="40" y="60" width="54" height="30" rx="15" class="lk1"/><rect x="106" y="60" width="54" height="30" rx="15" class="lk2"/></g>
+          <path class="spk" d="M100 46v-12M86 50l-7-9M114 50l7-9" stroke="#FF5A3C" stroke-width="2.4" stroke-linecap="round"/>
+          <text x="100" y="128" text-anchor="middle" class="it" style="font-size:18px">16,729 links</text></svg>
+        <figcaption><b>Fix the site</b>A new site built for AI, and every dead link pointed back to&nbsp;you.</figcaption></figure>
+      <figure><svg viewBox="0 0 200 150" aria-hidden="true">
+          <g stroke="#1F4FE0" stroke-width="1.4" fill="none"><path class="dw d2" pathLength="1" d="M100 70L50 40M100 70L150 40M100 70L44 104M100 70L156 104M100 70L100 124"/></g>
+          <circle cx="100" cy="70" r="13" fill="#1F4FE0"/>
+          <g fill="#fff" stroke="#1F4FE0" stroke-width="1.6"><circle cx="50" cy="40" r="7"/><circle cx="150" cy="40" r="7"/><circle cx="44" cy="104" r="7"/><circle cx="156" cy="104" r="7"/><circle cx="100" cy="124" r="7"/></g></svg>
+        <figcaption><b>Tie the family</b>All 22 older-name locations linked to U.S. Dermatology Partners in&nbsp;code.</figcaption></figure>
+      <figure><svg viewBox="0 0 200 150" aria-hidden="true">
+          <rect x="20" y="26" width="160" height="34" rx="17" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/>
+          <circle cx="40" cy="43" r="6" fill="none" stroke="#8C94A3" stroke-width="1.6"/><path d="M44.5 47.5l4 4" stroke="#8C94A3" stroke-width="1.6" stroke-linecap="round"/>
+          <text x="58" y="48" class="typ" font-family="Hanken Grotesk,Arial" font-size="14" fill="#0B1A2E">Botox near me</text>
+          <path class="flow" d="M100 64V92" stroke="#1F4FE0" stroke-width="1.6" fill="none"/>
+          <g class="pop"><rect x="24" y="94" width="152" height="40" rx="12" fill="#1F4FE0"/><text x="100" y="119" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="13.5" font-weight="600" fill="#fff">Your dermatologist</text></g></svg>
+        <figcaption><b>Open the cosmetic lane</b>Treatment pages and prices, so Botox searches find your&nbsp;doctors.</figcaption></figure>
+    </div>
+    <div class="fig rv bpw">
+      <div class="mock">
+        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>The Local AI&nbsp;Blueprint<span class="tag">Monthly, low end</span></div>
+        <div class="bph"><span></span><span>Part</span><span>Today</span><span>Our plan</span><span>Typical price</span></div>
+        <div class="seq"><div class="bpr"><span class="bpn">01</span><b>AI monitoring</b><span class="bpt">Nothing yet</span><span class="bpo">We run it for all 146</span><span class="bpp">from $8,000</span></div>
+<div class="bpr keep"><span class="bpn">02</span><b>Google profiles</b><span class="bpt">Your team</span><span class="bpo">Keep yours. We give the&nbsp;playbook</span><span class="bpp">&mdash;</span></div>
+<div class="bpr keep"><span class="bpn">03</span><b>Reviews</b><span class="bpt">Birdeye</span><span class="bpo">Keep Birdeye. We keep replies AI&#8209;ready</span><span class="bpp">&mdash;</span></div>
+<div class="bpr keep"><span class="bpn">04</span><b>Directory listings</b><span class="bpt">SOCi</span><span class="bpo">Keep SOCi. We keep every source&nbsp;matched</span><span class="bpp">&mdash;</span></div>
+<div class="bpr"><span class="bpn">05</span><b>Photos</b><span class="bpt">Your team</span><span class="bpo">We add the code behind each&nbsp;image</span><span class="bpp">included</span></div>
+<div class="bpr"><span class="bpn">06</span><b>Press releases</b><span class="bpt">PR Newswire</span><span class="bpo">We take your location&nbsp;news</span><span class="bpp">from $4,000</span></div>
+<div class="bpr"><span class="bpn">07</span><b>SEO</b><span class="bpt">Web agency</span><span class="bpo">Schema, broken links, location&nbsp;pages</span><span class="bpp">from $25,500</span></div>
+<div class="bpr"><span class="bpn">08</span><b>Website</b><span class="bpt">Web agency</span><span class="bpo">Rebuild, then manage&nbsp;it</span><span class="bpp">from $5,000</span></div>
+<div class="bpr"><span class="bpn">09</span><b>Video</b><span class="bpt">Your team</span><span class="bpo">Scripts and descriptions for&nbsp;AI</span><span class="bpp">from $2,000</span></div>
+<div class="bpr"><span class="bpn">10</span><b>Outside articles</b><span class="bpt">Your PR agency</span><span class="bpo">Placements AI reads, beside your&nbsp;agency</span><span class="bpp">from $2,500</span></div>
+<div class="bpr"><span class="bpn">11</span><b>Best-of guides</b><span class="bpt">Nothing yet</span><span class="bpo">We get your practices on&nbsp;them</span><span class="bpp">from $1,000</span></div>
+</div>
+        <div class="line"><span>The parts we'd take on, bought&nbsp;separately</span><span>from $48,000 a month, plus a rebuild</span></div>
+        <div class="total"><span>Brand program, everything above</span><b>$45,000</b></div>
+      </div>
+      <p class="note">Typical prices are conservative low-end estimates for a group your size. Grey rows stay with your team and current&nbsp;vendors.</p>
+    </div>
+    <div class="fig rv">
+      <div class="mock">
+        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Option 2 pricing<span class="tag">All 146 locations</span></div>
+        <div class="line"><span>Brand program, monthly</span><span>$45,000</span></div>
+        <div class="line"><span>Per location</span><span>about $308 a month</span></div>
+        <div class="line"><span>Website rebuild</span><span>included</span></div>
+        <div class="line"><span>First term</span><span>6 months, then month to month</span></div>
+        <div class="total"><span>First six months</span><b>$270,000</b></div>
+      </div>
+      <div class="qbox"><span class="q">=</span><span>Pays for itself at just over 1 new patient a month per location, at $250&nbsp;each.</span></div>
+    </div>
+    <p class="quote rv">One site. One family. <span>Every location&nbsp;lifts.</span></p>
+  </div>
+</section>
+
+<!-- OPTION 3 -->
+<section data-section="option-3-pilot" class="sec" id="pilot">
+  <div class="wrap">
+    <div class="t rv">
+      <span class="rec r3">Lowest risk</span>
+      <span class="eye">Option 3 &middot; One practice at a time</span>
+      <h2><span class="g">Three practices.</span> Ninety days.&nbsp;Proof.</h2>
+      <p class="sub">Three of your practices that run their own websites. A proof of concept you can see before anything&nbsp;bigger.</p>
     </div>
     <div class="ill rv">
       <svg viewBox="0 0 560 230" role="img" aria-label="Three pilot locations start unnamed. AI scans the area, and one by one each location gets named, while a rival loses its spot.">
@@ -515,6 +695,8 @@ window.LAIR_PROPOSAL = {
         <text x="470" y="112" text-anchor="middle" class="it" style="font-size:17px">a rival</text>
       </svg>
     </div>
+    <div class="pc rv"><div class="pro"><b>Why pick it</b><span>Lowest risk. See our work on three practices&nbsp;first.</span></div><div class="con"><b>The trade-off</b><span>Each practice works in isolation, so it's the smallest impact and the lowest&nbsp;return.</span></div></div>
+
     <div class="fig rv">
       <div class="mock">
         <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>The three pilot practices<span class="tag">Our picks</span></div>
@@ -538,142 +720,15 @@ window.LAIR_PROPOSAL = {
     </div>
     <div class="fig rv">
       <div class="mock">
-        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Option 1 pricing<span class="tag">3 locations</span></div>
-        <div class="line"><span>Per location, per month</span><span>$5,000</span></div>
+        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Option 3 pricing<span class="tag">3 practices</span></div>
+        <div class="line"><span>Per practice, per month</span><span>$5,000</span></div>
         <div class="line"><span>Monthly, all three</span><span>$15,000</span></div>
         <div class="line"><span>After 90 days</span><span>Month to month</span></div>
         <div class="total"><span>The 90-day pilot</span><b>$45,000</b></div>
       </div>
-      <div class="qbox"><span class="q">=</span><span>Pays for itself at 20 new patients a month per location, at $250&nbsp;each.</span></div>
+      <div class="qbox"><span class="q">=</span><span>Pays for itself at 20 new patients a month per practice, at $250&nbsp;each.</span></div>
     </div>
     <p class="quote rv">Small test. <span>Clear&nbsp;answer.</span></p>
-  </div>
-</section>
-
-<!-- OPTION 2 -->
-<section data-section="option-2-brand" class="sec panel" id="brand">
-  <div class="wrap">
-    <div class="t rv">
-      <span class="eye">Option 2 &middot; The brand &middot; Our&nbsp;pick</span>
-      <h2><span class="g">Fix it once.</span> Lift all&nbsp;146.</h2>
-      <p class="sub">Almost every practice lives on usdermatologypartners.com. Fix the site and tie the family together, and every location gets the lift at&nbsp;once.</p>
-    </div>
-    <div class="ill rv">
-      <svg viewBox="0 0 560 250" role="img" aria-label="Practices under different names drift in from all sides and lock into one linked family around U.S. Dermatology Partners. Local names stay.">
-        <g class="net" stroke="#1F4FE0" stroke-width="1.3" fill="none">
-          <path class="dw d3" pathLength="1" d="M280 125L170 60"/><path class="dw d3" pathLength="1" d="M280 125L280 36"/><path class="dw d3" pathLength="1" d="M280 125L390 60"/><path class="dw d3" pathLength="1" d="M280 125L150 140"/><path class="dw d3" pathLength="1" d="M280 125L410 140"/><path class="dw d3" pathLength="1" d="M280 125L190 210"/><path class="dw d3" pathLength="1" d="M280 125L280 222"/><path class="dw d3" pathLength="1" d="M280 125L370 210"/>
-          <path class="dw d4" pathLength="1" d="M170 60L280 36L390 60L410 140L370 210L280 222L190 210L150 140Z" stroke-opacity=".3"/>
-        </g>
-        <g fill="#fff" stroke="#1F4FE0" stroke-width="1.6">
-          <circle class="mv" style="--x:-120px;--y:-30px" cx="170" cy="60" r="10"/>
-          <rect class="mv" style="--x:20px;--y:-40px" x="270" y="26" width="20" height="20" rx="5"/>
-          <circle class="mv" style="--x:130px;--y:-20px" cx="390" cy="60" r="10"/>
-          <path class="mv" style="--x:-110px;--y:10px" d="M150 130l11 19h-22z"/>
-          <circle class="mv" style="--x:120px;--y:30px" cx="410" cy="140" r="10"/>
-          <rect class="mv" style="--x:-130px;--y:30px" x="180" y="200" width="20" height="20" rx="5"/>
-          <circle class="mv" style="--x:-10px;--y:40px" cx="280" cy="222" r="10"/>
-          <path class="mv" style="--x:140px;--y:20px" d="M370 200l11 19h-22z"/>
-        </g>
-        <circle class="hub" cx="280" cy="125" r="24" fill="#1F4FE0"/>
-        <path class="hubc" d="M269 125.5l8 8 15-16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <p class="note">12 brand names today. One family underneath. The name on the door can&nbsp;stay.</p>
-    </div>
-    <div class="trip rv">
-      <figure><svg viewBox="0 0 200 150" aria-hidden="true">
-          <g class="chl" fill="none" stroke-width="5" stroke-linecap="round"><rect x="40" y="60" width="54" height="30" rx="15" class="lk1"/><rect x="106" y="60" width="54" height="30" rx="15" class="lk2"/></g>
-          <path class="spk" d="M100 46v-12M86 50l-7-9M114 50l7-9" stroke="#FF5A3C" stroke-width="2.4" stroke-linecap="round"/>
-          <text x="100" y="128" text-anchor="middle" class="it" style="font-size:18px">16,729 links</text></svg>
-        <figcaption><b>Fix the site</b>A new site built for AI, and every dead link pointed back to&nbsp;you.</figcaption></figure>
-      <figure><svg viewBox="0 0 200 150" aria-hidden="true">
-          <g stroke="#1F4FE0" stroke-width="1.4" fill="none"><path class="dw d2" pathLength="1" d="M100 70L50 40M100 70L150 40M100 70L44 104M100 70L156 104M100 70L100 124"/></g>
-          <circle cx="100" cy="70" r="13" fill="#1F4FE0"/>
-          <g fill="#fff" stroke="#1F4FE0" stroke-width="1.6"><circle cx="50" cy="40" r="7"/><circle cx="150" cy="40" r="7"/><circle cx="44" cy="104" r="7"/><circle cx="156" cy="104" r="7"/><circle cx="100" cy="124" r="7"/></g></svg>
-        <figcaption><b>Tie the family</b>All 22 older-name locations linked to U.S. Dermatology Partners in&nbsp;code.</figcaption></figure>
-      <figure><svg viewBox="0 0 200 150" aria-hidden="true">
-          <rect x="20" y="26" width="160" height="34" rx="17" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/>
-          <circle cx="40" cy="43" r="6" fill="none" stroke="#8C94A3" stroke-width="1.6"/><path d="M44.5 47.5l4 4" stroke="#8C94A3" stroke-width="1.6" stroke-linecap="round"/>
-          <text x="58" y="48" class="typ" font-family="Hanken Grotesk,Arial" font-size="14" fill="#0B1A2E">Botox near me</text>
-          <path class="flow" d="M100 64V92" stroke="#1F4FE0" stroke-width="1.6" fill="none"/>
-          <g class="pop"><rect x="24" y="94" width="152" height="40" rx="12" fill="#1F4FE0"/><text x="100" y="119" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="13.5" font-weight="600" fill="#fff">Your dermatologist</text></g></svg>
-        <figcaption><b>Open the cosmetic lane</b>Treatment pages and prices, so Botox searches find your&nbsp;doctors.</figcaption></figure>
-    </div>
-    <div class="card rv">
-      <ul>
-        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Website rebuild&nbsp;included</b><span>WordPress, easy for your team to edit, location pages AI can tell&nbsp;apart.</span></div></li>
-        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Press and video AI&nbsp;reads</b><span>Location news on wires AI crawls, and scripts for your video&nbsp;team.</span></div></li>
-        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Works with SOCi and&nbsp;Birdeye</b><span>Keep your tools. We make every source say the same&nbsp;thing.</span></div></li>
-        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>New practices start&nbsp;ahead</b><span>DermCare and every new partner join the network on day&nbsp;one.</span></div></li>
-      </ul>
-    </div>
-    <div class="fig rv">
-      <div class="mock">
-        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Option 2 pricing<span class="tag">All 146 locations</span></div>
-        <div class="line"><span>Brand program, monthly</span><span>$45,000</span></div>
-        <div class="line"><span>Per location</span><span>about $308 a month</span></div>
-        <div class="line"><span>Website rebuild</span><span>included</span></div>
-        <div class="line"><span>First term</span><span>6 months, then month to month</span></div>
-        <div class="total"><span>First six months</span><b>$270,000</b></div>
-      </div>
-      <div class="qbox"><span class="q">=</span><span>Pays for itself at just over 1 new patient a month per location, at $250&nbsp;each.</span></div>
-    </div>
-    <p class="quote rv">One site. One family. <span>Every location&nbsp;lifts.</span></p>
-  </div>
-</section>
-
-<!-- OPTION 3 -->
-<section data-section="option-3-partner" class="sec" id="partner">
-  <div class="wrap">
-    <div class="t rv">
-      <span class="eye">Option 3 &middot; Data and strategy partner</span>
-      <h2><span class="g">Your team.</span> Our&nbsp;data. One&nbsp;plan.</h2>
-      <p class="sub">You keep your team and your vendors. We bring the AI data and the research, and tell everyone exactly what to do&nbsp;next.</p>
-    </div>
-    <div class="ill rv">
-      <svg viewBox="0 0 560 250" role="img" aria-label="A map of your practices. A lens sweeps across it and finds cities with patient demand but no practice yet, which pulse in coral.">
-        <path d="M60 70C120 30 220 40 300 34C390 28 470 50 506 96C530 130 512 182 460 204C380 236 250 228 160 214C90 204 40 170 38 126C37 102 44 82 60 70Z" fill="#F4F1EA" stroke="#0B1A2E" stroke-width="1.4"/>
-        <g fill="#1F4FE0"><circle cx="120" cy="96" r="5"/><circle cx="150" cy="140" r="5"/><circle cx="196" cy="110" r="5"/><circle cx="230" cy="170" r="5"/><circle cx="262" cy="92" r="5"/><circle cx="300" cy="140" r="5"/><circle cx="336" cy="186" r="5"/><circle cx="360" cy="100" r="5"/><circle cx="410" cy="150" r="5"/><circle cx="452" cy="116" r="5"/><circle cx="178" cy="186" r="5"/><circle cx="96" cy="150" r="5"/></g>
-        <g class="gap"><circle class="rg" cx="214" cy="64" r="16" fill="none" stroke="#FF5A3C" stroke-width="1.8"/><circle cx="214" cy="64" r="4" fill="#FF5A3C"/></g>
-        <g class="gap g2"><circle class="rg" cx="390" cy="200" r="16" fill="none" stroke="#FF5A3C" stroke-width="1.8"/><circle cx="390" cy="200" r="4" fill="#FF5A3C"/></g>
-        <g class="gap g3"><circle class="rg" cx="470" cy="160" r="16" fill="none" stroke="#FF5A3C" stroke-width="1.8"/><circle cx="470" cy="160" r="4" fill="#FF5A3C"/></g>
-        <g class="sweep"><circle cx="0" cy="0" r="30" fill="rgba(31,79,224,.08)" stroke="#0B1A2E" stroke-width="1.8"/><path d="M21 21l20 20" stroke="#0B1A2E" stroke-width="3" stroke-linecap="round"/></g>
-      </svg>
-      <div class="legend" style="justify-content:center"><span><i style="background:#1F4FE0;border-radius:50%"></i>Your practices</span><span><i style="background:#FF5A3C;border-radius:50%"></i>Demand, no practice yet</span></div>
-    </div>
-    <div class="fig rv">
-      <div class="mock">
-        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Monthly AI scorecard<span class="tag">Dec 2 scan</span></div>
-        <div class="mbody">
-          <p class="mcap">Share of AI answers naming one of your practices, all 146&nbsp;locations</p>
-          <div class="hb">
-            <div><span>Gemini</span><i style="--w:80%"></i><b>80%</b></div>
-            <div><span>Perplexity</span><i style="--w:72%"></i><b>72%</b></div>
-            <div><span>Claude</span><i style="--w:66%"></i><b>66%</b></div>
-            <div><span>ChatGPT</span><i class="lo" style="--w:56%"></i><b>56%</b></div>
-          </div>
-          <p class="mcap" style="margin-top:14px">ChatGPT names you least. That's where we'd point your team&nbsp;first.</p>
-        </div>
-      </div>
-    </div>
-    <div class="card rv">
-      <ul>
-        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Monthly AI&nbsp;scorecard</b><span>Every location, plus DermCare, against its top local&nbsp;rival.</span></div></li>
-        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Growth map and acquisition&nbsp;checks</b><span>Where demand waits, and how AI sees a practice before you&nbsp;buy.</span></div></li>
-        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>A playbook for every&nbsp;vendor</b><span>Clear specs for SOCi, Birdeye, your PR agency and your web&nbsp;team.</span></div></li>
-        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Research and strategy with&nbsp;you</b><span>Data for your white paper, and a monthly session with Steve and&nbsp;Aneesh.</span></div></li>
-      </ul>
-    </div>
-    <div class="fig rv">
-      <div class="mock">
-        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Option 3 pricing<span class="tag">Your team does the work</span></div>
-        <div class="line"><span>Data and strategy partner, monthly</span><span>$15,000</span></div>
-        <div class="line"><span>First term</span><span>3 months, then month to month</span></div>
-        <div class="total"><span>First three months</span><b>$45,000</b></div>
-      </div>
-      <div class="qbox"><span class="q">=</span><span>Pays for itself at 60 new patients a month across your whole network, at $250&nbsp;each.</span></div>
-      <p class="note">Your team does the work here, so the 90-day guarantee applies to Options 1 and&nbsp;2.</p>
-    </div>
-    <p class="quote rv">Your team stays. <span>Now it has a&nbsp;map.</span></p>
   </div>
 </section>
 
@@ -686,7 +741,7 @@ window.LAIR_PROPOSAL = {
       <p class="sub">Pick the option that fits. Send us your three pilot locations, or a time to talk it&nbsp;through.</p>
       <div class="guar">
         <span class="seal"><svg width="18" height="18" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <p>Every location we work on gets named by AI within 90 days, or our team keeps working for free until it&nbsp;does.<small>Options 1 and 2. Exclusive in your markets. HIPAA BAA and NDA signed. You own your site and&nbsp;content.</small></p>
+        <p>Every location we work on gets named by AI within 90 days, or our team keeps working for free until it&nbsp;does.<small>Options 2 and 3, where our team does the work. Exclusive in your markets. HIPAA BAA and NDA signed. You own your site and&nbsp;content.</small></p>
       </div>
       <div class="cd" data-countdown="offer" aria-live="polite">
         <p class="cdl">These prices hold&nbsp;for</p>
@@ -713,6 +768,7 @@ window.LAIR_PROPOSAL = {
 <script>
 {
 document.documentElement.classList.add('js');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('svg').forEach(s=>s.pauseAnimations&&s.pauseAnimations());
 const els=document.querySelectorAll('.rv');
 if('IntersectionObserver' in window){
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'});
