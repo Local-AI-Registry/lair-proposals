@@ -1,0 +1,39 @@
+# Proposal tracking, phone gate and countdowns
+
+Every proposal can get: a text-code gate (name + mobile, Twilio Verify), read tracking, Slack pings, visit recaps, a daily digest, follow-up drafts held for approval, and countdowns enforced by the server. The team watches it all at proposals.localairegistry.com/dashboard/.
+
+## One-time setup (about 30 minutes)
+
+1. **Supabase.** Create a project. Run `supabase/schema.sql` in the SQL editor.
+2. **Twilio.** Create a Verify service (for codes) and buy one SMS number (for follow-ups). Register the number for A2P 10DLC before texting prospects.
+3. **Slack.** Create an incoming webhook for the sales channel.
+4. **Email.** Create a Resend key and verify localairegistry.com as a sending domain.
+5. **PostHog** (optional, for session replay). Create a project and copy the project key.
+6. **Deploy the function:**
+   ```
+   supabase functions deploy lair --no-verify-jwt
+   supabase secrets set TWILIO_SID=... TWILIO_TOKEN=... TWILIO_VERIFY_SID=... TWILIO_FROM=+1... \
+     SLACK_WEBHOOK=... RESEND_KEY=... MAIL_FROM="Steve Lee <steve@localairegistry.com>" \
+     DASH_KEY=<team passcode> CRON_KEY=<random> FN_URL=https://<project>.supabase.co/functions/v1/lair \
+     POSTHOG_PROJECT_URL=https://us.posthog.com/project/<id>
+   ```
+7. **Schedule the automations.** Uncomment the `cron.schedule` block at the bottom of `schema.sql`, fill in the URL and `CRON_KEY`, and run it.
+8. **Point the pages at it.** Set `API` at the top of `dashboard/index.html`, and `api` in each proposal's config block, to `https://<project>.supabase.co/functions/v1/lair`.
+
+## Add tracking to a new proposal (5 minutes)
+
+1. Add a row to `proposals` (slug, company, rep, deadlines, contact name and email).
+2. In the proposal's `<head>`, paste the config block from `usdp/index.html` and change the slug, company, rep and deadlines. Keep the `<script src="../shared/lair-track.js" defer>` line.
+3. Add `data-section="..."` to each `<section>`. Section names containing `option` or `pricing` count as pricing in the heat score.
+4. Add follow-up answers for those section names in `supabase/functions/lair/config.ts` (`FAQ`).
+5. For a countdown, add the `data-countdown="offer"` block from `usdp/index.html`. It reads the deadline from the server and never resets on refresh or a new device.
+
+## Safety rules built in
+
+- Automations start in approval mode: each draft goes to Slack with Approve and Skip links. `AUTO_SEND` in `config.ts` turns that off later.
+- At most one automated message per viewer per 24 hours. Texts go only to people who checked the consent box, and every text ends with "Reply STOP to opt out." (Twilio handles STOP.)
+- Everything stops once a proposal's `status` is set to `won` or `lost`.
+- Deadlines only change by editing the `proposals` row. Log the change in `deadline_log`. Never auto-extend.
+- Test mode: add `?lair_test=1` to a proposal URL. Events are flagged as test, and approved messages go to the rep only.
+- `?lair_off=1` turns tracking off for your own visits.
+- No screenshot detection. Session replay masks all inputs.

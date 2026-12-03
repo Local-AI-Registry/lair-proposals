@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Proposal Tracker | Local AI Registry</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Cormorant:ital,wght@1,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a sales desk. Who opened it, what they read, who to call.
+   IDEA: the proposal's own receipt of attention.
+   PICTURE: a heat gauge and a section-by-section reading bar.
+   COLOUR and TYPE: LAIR system. White, Paper, Registry Blue, Ink, Coral for hot and for problems only.
+   LAYOUT: one column on phones, two on desktop. Light mode only. */
+:root{--paper:#F4F1EA;--sand:#E4DCCB;--ink:#0B1A2E;--body:#46526A;--mute:#5a6474;--soft:#8C94A3;--blue:#1F4FE0;--blueT:#E7EDFC;--coral:#FF5A3C;--coralT:#FFE9E4;--green:#2F9E6E;--line:rgba(11,26,46,.1);--shadow:0 1px 1px rgba(11,26,46,.04),0 8px 28px rgba(11,26,46,.10);--head:"Bricolage Grotesque",system-ui,sans-serif;--text:"Hanken Grotesk",system-ui,sans-serif;--disp:"Cormorant",Georgia,serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--mute);font:16px/1.5 var(--text);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1{font:400 clamp(30px,4vw,42px)/1.12 var(--text);letter-spacing:-.025em;color:var(--ink);text-wrap:balance}
+h1 .g{color:var(--soft)}
+h2{font:700 13px/1.2 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px;margin-bottom:14px}
+h2::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 4px rgba(255,90,60,.16)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;max-width:1120px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:8px;font:700 17px/1 var(--head);color:var(--ink)}
+.logo svg{width:22px;height:22px}
+.navr{font:700 11px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.banner{max-width:1080px;margin:10px auto 0;border-radius:14px;padding:12px 16px;font-size:14.5px;display:flex;gap:10px;align-items:flex-start}
+.banner.sample{background:var(--coralT);color:#8E2A14}
+.banner.live{background:#E6F4EE;color:#1E6B49}
+.banner b{font-weight:700}
+.top{padding:28px 0 10px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between}
+.top p{margin-top:8px;font-size:15.5px}
+select,input,button{font:15px var(--text);min-height:44px;border-radius:12px;border:1px solid rgba(11,26,46,.18);padding:0 14px;background:#fff;color:var(--ink)}
+button{background:var(--blue);color:#fff;border:0;font:700 14px var(--head);cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1px solid rgba(11,26,46,.18)}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;margin:18px 0 60px}
+@media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.panel{background:var(--paper);border-color:transparent;box-shadow:none}
+.span2{grid-column:1/-1}
+.hero{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;align-items:center}
+@media (max-width:560px){.hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+.gauge{width:200px;height:auto}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kp div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.kp b{display:block;font:700 26px/1 var(--head);color:var(--ink);letter-spacing:-.01em}
+.kp span{display:block;font-size:12.5px;margin-top:6px;line-height:1.3}
+.status{display:inline-flex;align-items:center;gap:8px;font:700 12px/1 var(--head);letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border-radius:8px;margin-bottom:12px}
+.status.hot{background:var(--coralT);color:#C2361A}.status.warm{background:var(--blueT);color:var(--blue)}.status.cold{background:#F1F2F5;color:var(--mute)}
+.call{margin-top:14px;font-size:15px;color:var(--ink)}
+.cd{display:flex;gap:8px;align-items:baseline;font-size:14px;margin-top:10px}
+.cd b{font:700 20px/1 var(--head);color:var(--ink)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px}
+.bar span{color:var(--ink)}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--blueT);position:relative;overflow:hidden}
+.bar i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--blue);border-radius:7px}
+.bar.pr i::after{background:var(--coral)}
+.bar b{font:700 13.5px/1 var(--head);color:var(--ink);text-align:right;white-space:nowrap}
+@media (max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 62px}.bar i{grid-column:1/-1;order:3}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:700 11px/1.2 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--soft);padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:11px 6px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top}
+td small{display:block;color:var(--mute);font-size:12.5px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font:700 11px/1 var(--head);padding:5px 7px;border-radius:7px;background:var(--blueT);color:var(--blue);white-space:nowrap}
+.pill.c{background:var(--coralT);color:#C2361A}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--soft);font-size:12.5px}}
+.feed{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto}
+.feed li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;color:var(--ink)}
+.feed li:first-child{border-top:0}
+.feed time{font:700 11.5px/1.4 var(--head);color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.feed q{display:block;color:var(--mute);font-style:italic;margin-top:2px}
+.msg{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+.msg:first-of-type{margin-top:0}
+.msg p{font-size:14.5px;color:var(--ink);white-space:pre-wrap}
+.msg .meta{font-size:12.5px;color:var(--soft);margin-bottom:6px}
+.msg .act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.msg .act a{font:700 13px/1 var(--head);text-decoration:none;padding:10px 12px;border-radius:10px;background:var(--blue);color:#fff}
+.msg .act a.sk{background:#fff;color:var(--ink);border:1px solid rgba(11,26,46,.18)}
+.empty{font-size:14.5px;color:var(--soft)}
+.login{max-width:440px;margin:40px auto;background:var(--paper);border-radius:22px;padding:26px}
+.login label{display:block;font-size:13.5px;font-weight:600;color:var(--ink);margin:14px 0 6px}
+.login input{width:100%}
+.login .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.foot{font-size:12.5px;color:var(--soft);text-align:center;padding:0 20px 40px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="nav"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 21h-6.2L12 13.6 8.2 21H2z" fill="#1F4FE0"/><path d="M12 2l2.7 5.1H9.3z" fill="#FF5A3C"/></svg>Local AI Registry</span><span class="navr">Proposal tracker</span></div>
+<div id="banner"></div>
+<main class="wrap" id="app"><p class="empty" style="padding:40px 0">Loading&hellip;</p></main>
+<p class="foot">Internal only. Viewer phone numbers are personal data: don't share this&nbsp;page.</p>
+<script>
+{
+/* Set this once the Supabase function is deployed. Empty means sample mode. */
+const API = '';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+const app = document.getElementById('app'), banner = document.getElementById('banner');
+const hash = () => (location.hash || '#usdp').slice(1);
+const NAMES = {'intro':'Intro','how-ai-picks':'How AI picks','option-1-pilot':'Option 1 · Pilot','option-2-brand':'Option 2 · Brand','option-3-partner':'Option 3 · Partner','close':'Close and guarantee'};
+const ORDER = Object.keys(NAMES);
+const fmtMin = s => s < 60 ? s + 's' : (Math.round(s / 6) / 10) + ' min';
+const when = iso => { if (!iso) return 'never'; const d = new Date(iso), m = (Date.now() - d) / 60000; if (m < 1) return 'just now'; if (m < 60) return Math.round(m) + ' min ago'; if (m < 1440) return Math.round(m / 60) + ' hr ago'; return d.toLocaleDateString('en-US', {month:'short', day:'numeric'}); };
+
+/* Sample data so the layout can be reviewed before the backend is live. Not real activity. */
+function sample() {
+  const now = Date.now(), t = m => new Date(now - m * 60000).toISOString();
+  const sec = {'intro':41,'how-ai-picks':96,'option-1-pilot':212,'option-2-brand':388,'option-3-partner':74,'close':58};
+  return { now: new Date(now).toISOString(), proposals: [{
+    proposal: { slug:'usdp', company:'U.S. Dermatology Partners', status:'open', rep_name:'Steve Lee', contact_name:'Sample Viewer', offer_at:'2027-01-31T23:59:00-08:00', offer_text:'These prices hold through January 31, 2027' },
+    heat: 74,
+    totals: { visits:3, active:869, copies:1, clicks:2, backs:2, pricingBacks:2, forwards:1, sec },
+    viewers: [
+      { name:'Sample Viewer A', phone:'+1 214 555 0142', is_forward:false, visits:3, active:742, heat:71, last:t(18) },
+      { name:'Sample Viewer B', phone:'+1 469 555 0187', is_forward:true, visits:1, active:127, heat:23, last:t(95) }
+    ],
+    devices: [{kind:'desktop', os:'macOS', city:'Dallas'},{kind:'phone', os:'iOS', city:'Dallas'}],
+    recent: [
+      {type:'click', at:t(19), data:{label:'See the brand plan', section:'option-2-brand'}},
+      {type:'scroll_back', at:t(21), data:{to:'option-2-brand'}},
+      {type:'copy', at:t(24), data:{text:'Website rebuild included', section:'option-2-brand'}},
+      {type:'section_view', at:t(26), data:{section:'option-2-brand', ms:212000}},
+      {type:'page_open', at:t(31), data:{device:'desktop', os:'macOS', visit:3}},
+      {type:'forwarded', at:t(96), data:{name:'Sample Viewer B'}},
+      {type:'page_open', at:t(97), data:{device:'phone', os:'iOS', visit:1}}
+    ],
+    messages: [{ kind:'paused_option-2-brand', channel:'sms', status:'draft', created_at:t(12), body:'Hi, Steve here. On the brand plan: the website rebuild is included, your team keeps SOCi and Birdeye, and the first term is six months. Want to talk it through?', approve_key:'' }]
+  }]};
+}
+
+function gauge(h) {
+  const a = Math.PI * (1 - h / 100), x = 100 + 80 * Math.cos(a), y = 100 - 80 * Math.sin(a);
+  const col = h >= 70 ? '#FF5A3C' : h >= 35 ? '#1F4FE0' : '#8C94A3';
+  return `<svg class="gauge" viewBox="0 0 200 120" role="img" aria-label="Heat score ${h} out of 100">
+<path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="#E7EDFC" stroke-width="16" stroke-linecap="round"/>
+<path d="M20 100A80 80 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="16" stroke-linecap="round"/>
+<text x="100" y="94" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="40" fill="#0B1A2E">${h}</text>
+<text x="100" y="116" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="12" fill="#5a6474">heat score</text></svg>`;
+}
+function feedLine(e, viewers) {
+  const d = e.data || {}, s = NAMES[d.section] || d.section || '';
+  const map = {
+    page_open: `Opened on ${esc(d.device || 'a device')}${d.os ? ', ' + esc(d.os) : ''}. Visit ${esc(d.visit || 1)}.`,
+    return_visit: `Came back. Visit ${esc(d.visit)}.`,
+    new_device: `New device: ${esc(d.device || '')} ${esc(d.os || '')}.`,
+    section_view: `Read ${esc(s)} for ${fmtMin(Math.round((d.ms || 0) / 1000))}.`,
+    scroll_back: `Scrolled back up to ${esc(NAMES[d.to] || d.to || 'an earlier section')}.`,
+    skim: `Skimmed ${esc(s)}.`,
+    scroll: `Reached ${esc(d.depth)}% of the page.`,
+    copy: `Copied text from ${esc(s)}<q>${esc(d.text)}</q>`,
+    click: `Clicked "${esc(d.label)}"${s ? ' in ' + esc(s) : ''}.`,
+    forwarded: `Forwarded to ${esc(d.name || 'someone new')}.`
+  };
+  return map[e.type] || esc(e.type);
+}
+function render(data, mode) {
+  const list = data.proposals || [];
+  const cur = list.find(x => x.proposal.slug === hash()) || list[0];
+  if (!cur) { app.innerHTML = '<p class="empty" style="padding:40px 0">No proposals yet.</p>'; return; }
+  const p = cur.proposal, T = cur.totals, h = cur.heat;
+  const status = p.status !== 'open' ? `<span class="status cold">${esc(p.status)}</span>` : h >= 70 ? '<span class="status hot">Hot · call now</span>' : h >= 35 ? '<span class="status warm">Warm</span>' : '<span class="status cold">Cold</span>';
+  const top = cur.viewers.slice().sort((a,b) => b.heat - a.heat)[0];
+  const left = p.offer_at ? Math.max(0, new Date(p.offer_at) - Date.now()) : 0;
+  const dd = Math.floor(left / 864e5), hh = Math.floor(left % 864e5 / 36e5);
+  const maxS = Math.max(1, ...Object.values(T.sec || {}));
+  const secs = ORDER.filter(k => k in (T.sec || {})).concat(Object.keys(T.sec || {}).filter(k => !ORDER.includes(k)));
+  const opts = list.map(x => `<option value="${esc(x.proposal.slug)}"${x === cur ? ' selected' : ''}>${esc(x.proposal.company)}</option>`).join('');
+  app.innerHTML = `
+<div class="top"><div><h1><span class="g">${esc(p.company)}.</span> Who's&nbsp;reading?</h1>
+<p>Proposal at proposals.localairegistry.com/${esc(p.slug)}/</p></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">${list.length > 1 ? `<select id="pick" aria-label="Proposal">${opts}</select>` : ''}<button class="ghost" id="refresh">Refresh</button></div></div>
+<div class="grid">
+  <section class="card panel span2"><div class="hero">${gauge(h)}<div>${status}
+    <div class="kp"><div><b>${T.visits}</b><span>visits</span></div><div><b>${fmtMin(T.active)}</b><span>real reading time</span></div><div><b>${cur.viewers.length}</b><span>verified viewers</span></div>
+    <div><b>${T.forwards}</b><span>forwards</span></div><div><b>${T.pricingBacks}</b><span>trips back to pricing</span></div><div><b>${T.copies}</b><span>copies</span></div></div>
+    ${top ? `<p class="call">Call <b>${esc(top.name)}</b> at ${esc(top.phone)}. Last active ${when(top.last)}.</p>` : '<p class="call">Nobody has opened it yet.</p>'}
+    ${p.offer_at ? `<div class="cd">Deadline in <b>${dd}</b>days <b>${hh}</b>hours</div>` : ''}</div></div></section>
+  <section class="card"><h2>Time per section</h2><div class="bars">${secs.length ? secs.map(k => `<div class="bar${/option/.test(k) ? ' pr' : ''}"><span>${esc(NAMES[k] || k)}</span><i style="--w:${Math.round(T.sec[k] / maxS * 100)}%"></i><b>${fmtMin(T.sec[k])}</b></div>`).join('') : '<p class="empty">No reading yet.</p>'}</div>
+    <p class="empty" style="margin-top:12px">Coral rows are the three options and their pricing.</p></section>
+  <section class="card"><h2>Viewers</h2>${cur.viewers.length ? `<table class="stack"><thead><tr><th>Who</th><th>Visits</th><th>Reading</th><th>Heat</th><th>Last</th></tr></thead><tbody>${cur.viewers.map(v => `<tr><td data-l="Who">${esc(v.name)}${v.is_forward ? ' <span class="pill">forwarded</span>' : ''}<small>${esc(v.phone)}</small></td><td class="n" data-l="Visits">${v.visits}</td><td class="n" data-l="Reading">${fmtMin(v.active)}</td><td class="n" data-l="Heat"><span class="pill${v.heat >= 70 ? ' c' : ''}">${v.heat}</span></td><td class="n" data-l="Last">${when(v.last)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">No verified viewers yet.</p>'}
+    <p class="empty" style="margin-top:12px">Devices: ${(cur.devices || []).map(d => esc([d.kind, d.os, d.city].filter(Boolean).join(', '))).join(' · ') || 'none yet'}</p></section>
+  <section class="card"><h2>Waiting on you</h2>${(cur.messages || []).filter(m => m.status === 'draft').map(m => `<div class="msg"><div class="meta">${esc(m.channel.toUpperCase())} draft · ${esc(m.kind.replace(/_/g,' '))} · ${when(m.created_at)}</div><p>${esc(m.body)}</p>${m.approve_key && API ? `<div class="act"><a href="${API}/approve?key=${encodeURIComponent(m.approve_key)}&do=approve" target="_blank" rel="noopener">Approve and send</a><a class="sk" href="${API}/approve?key=${encodeURIComponent(m.approve_key)}&do=skip" target="_blank" rel="noopener">Skip</a></div>` : ''}</div>`).join('') || '<p class="empty">No drafts waiting. Automations post here and in Slack first.</p>'}</section>
+  <section class="card"><h2>What they did</h2><ul class="feed">${(cur.recent || []).map(e => `<li><time>${when(e.at)}</time><span>${feedLine(e)}</span></li>`).join('') || '<li><span class="empty">Nothing yet.</span></li>'}</ul></section>
+</div>`;
+  const pick = document.getElementById('pick'); if (pick) pick.onchange = () => { location.hash = pick.value; };
+  document.getElementById('refresh').onclick = load;
+  banner.innerHTML = mode === 'sample'
+    ? '<div class="banner sample"><span><b>Sample data.</b> The tracking backend isn\'t connected yet, so nothing here is real activity. Once it\'s live, this page shows who opened each proposal, what they read and who to&nbsp;call.</span></div>'
+    : `<div class="banner live"><span><b>Live.</b> Updated ${new Date(data.now).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}. Refreshes every minute.</span></div>`;
+}
+function login(msg) {
+  banner.innerHTML = '';
+  app.innerHTML = `<form class="login" id="lf"><h1><span class="g">Proposal tracker.</span> Team&nbsp;only.</h1><label for="pk">Passcode</label><input id="pk" type="password" autocomplete="current-password" required><p class="empty" style="margin-top:8px">${esc(msg || '')}</p><div class="row"><button type="submit">Open</button></div></form>`;
+  document.getElementById('lf').onsubmit = e => { e.preventDefault(); ls.set('lair_dash_key', document.getElementById('pk').value); load(); };
+}
+let timer;
+async function load() {
+  clearTimeout(timer);
+  if (!API) { render(sample(), 'sample'); return; }
+  const key = ls.get('lair_dash_key'); if (!key) return login();
+  try {
+    const r = await fetch(API + '/dashboard', { headers: { 'x-dash-key': key } });
+    if (r.status === 401) return login('That passcode did not work.');
+    render(await r.json(), 'live');
+  } catch (e) { app.innerHTML = '<p class="empty" style="padding:40px 0">Could not reach the tracker. Try Refresh.</p>'; }
+  timer = setTimeout(load, 60000);
+}
+addEventListener('hashchange', load);
+load();
+}
+</script>
+</body>
+</html>
