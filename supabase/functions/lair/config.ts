@@ -31,7 +31,7 @@ export const MAX_ONE_PER_HOURS = 24;
 // Answers to the top questions for each section, used in paused-section follow-ups.
 // Keys match data-section names on the page. The team can edit freely.
 export const FAQ: Record<string, string> = {
-  "option-1-pilot": "On the pilot: you pick the three locations, we do all the work, and you see weekly screenshots of where AI names each one. If any of the three isn't named by AI within 90 days, we keep working for free. After 90 days it's month to month.",
+  "option-1-pilot": "On the pilot: three of your practices in Denver, Dallas and Houston, we do all the work (press, video, Google profiles, directories and each page), and you see weekly screenshots of where AI names each one. If any of the three isn't named by AI within 90 days, we keep working for free. After 90 days it's month to month.",
   "option-2-brand": "On the brand plan: the website rebuild is included, your team keeps SOCi and Birdeye, and the first term is six months because that covers the rebuild. After that it's month to month. The 90-day guarantee starts with the six locations AI never names today.",
   "option-3-partner": "On the data and strategy partnership: your team and vendors keep doing the work, and we bring the monthly AI scorecard, growth map, vendor playbooks and a monthly session with Steve and Aneesh. Three months to start, then month to month.",
   "how-ai-picks": "On how AI picks: it checks your website, Google profiles, directories and the news, and names the practice whose facts agree everywhere. That's why the older brand names matter so much.",
