@@ -1206,6 +1206,12 @@ details p{margin:0 0 10px}
 .qck input:checked+.bx3::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
 .qck input:focus-visible+.bx3{outline:3px solid var(--coral);outline-offset:2px}
 @media(max-width:760px){.qck .bx3{width:20px;height:20px;border-radius:6px}}
+.qfx{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.qfx>div{padding:16px 20px;border-left:1px solid var(--line)}
+.qfx>div:first-child{border-left:0}
+.qfx span{display:block;font:600 11.5px/1.3 var(--head);text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+.qfx b{display:block;margin-top:4px;font:700 15px/1.3 var(--head);color:var(--ink)}
+@media(max-width:560px){.qfx{grid-template-columns:1fr}.qfx>div{border-left:0;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 16px}.qfx>div:first-child{border-top:0}.qfx b{margin-top:0;text-align:right;font-size:14px}}
 </style>
 <script>
 window.LAIR_PROPOSAL = {
@@ -1587,7 +1593,7 @@ window.LAIR_PROPOSAL = {
           <div class="t5ll"><span id="t5Y">&nbsp;</span></div>
           <div class="t5sav"><span id="t5S">&nbsp;</span></div>
         </div>
-        <div class="subs"><span>Review removals</span><span>built in</span><span>Website rebuild</span><span>included in the monthly</span><span>First term</span><span>6 months, then monthly</span></div>
+        <div class="qfx"><div><span>Review removals</span><b>Built&nbsp;in</b></div><div><span>Website rebuild</span><b>Included in the&nbsp;monthly</b></div><div><span>First term</span><b>6 months, then&nbsp;monthly</b></div></div>
       </div>
       <p class="note">All 11 parts are ticked. Untick a part to keep it with your team or current vendor. Removals, rebuild and syndication are built into our price. Every number is an estimate, kept&nbsp;conservative.</p>
           <div class="qbox"><span class="q">=</span><span>Pays for itself at about 1 to 2 new patients a month per location, at $250&nbsp;each.</span></div>
