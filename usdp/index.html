@@ -1048,6 +1048,42 @@ details p{margin:0 0 10px}
 @keyframes gpsl{to{left:var(--gs)}}
 @media (max-width:560px){.gpw{padding:8px 14px}.gp{grid-template-columns:minmax(0,1fr) 56px;grid-template-areas:"l v" "t t";row-gap:4px}.gpl{grid-area:l}.gpv{grid-area:v}.gpt{grid-area:t}}
 @media (prefers-reduced-motion:reduce){.js .gpg{transform:none}.js .gps{left:var(--gs)}}
+
+/* v12 layered blueprint table */
+.bh5,.bt5{display:grid;grid-template-columns:44px minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1.5fr);gap:14px;align-items:center;padding:13px 18px}
+.bh5{font:700 10px/1.25 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--soft);border-bottom:1px solid var(--line)}
+.bh5 span:last-child{color:var(--blue)}
+.bt5{border-top:1px solid var(--line);font-size:14px;color:var(--ink);cursor:pointer;position:relative}
+.bpl3 .bt5:first-child{border-top:0}
+.bt5 input{position:absolute;opacity:0;width:1px;height:1px}
+.bt5 input:checked+.bx3{background:var(--blue);border-color:var(--blue)}
+.bt5 input:checked+.bx3::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.bt5 input:focus-visible+.bx3{outline:3px solid var(--coral);outline-offset:2px}
+.b5p b{display:block;font:700 15px/1.25 var(--head);margin-top:5px}
+.b5c,.b5o{display:block;border-radius:12px;padding:10px 12px;line-height:1.35}
+.b5c{background:#F7F8FA}
+.b5o{background:#F3F6FE;box-shadow:inset 0 0 0 1.5px rgba(31,79,224,.3)}
+.b5w{display:block;font-weight:700;font-size:13px;color:var(--mute)}
+.b5d{display:block;font-size:13px;color:var(--mute)}
+.b5o .b5d{color:var(--ink);font-weight:600}
+.b5c em,.b5o em{display:block;font-style:normal;font:700 13.5px/1.3 var(--head);margin-top:4px}
+.b5c em{color:var(--ink)}
+.b5o em{color:var(--blue)}
+.bt5:has(input:not(:checked)){background:#FAFAF8}
+.bt5:has(input:not(:checked)) .b5o{opacity:.45}
+.tot5{border-top:1px solid var(--line)}
+.tot5>div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 20px;border-top:1px dashed var(--sand)}
+.tot5>div:first-child{border-top:0}
+.tot5 span{font-size:15px;color:var(--ink)}
+.tot5 small{display:block;font-size:12.5px;color:var(--soft);margin-top:2px}
+.tot5 b{font:700 18px/1 var(--head);color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot5 .t5big b{font-size:26px}
+.tot5 .strk{color:var(--soft);text-decoration:line-through;text-decoration-thickness:1.5px}
+.tot5 .t5win{background:var(--paper);border-top:0;padding:18px 20px}
+.tot5 .t5win b{font-size:30px;color:var(--blue)}
+.tot5 .t5sav{border-top:0;padding:10px 20px 14px;background:var(--paper)}
+.tot5 .t5sav span{font-weight:700;color:var(--green);font-size:14.5px}
+@media (max-width:760px){.bh5{display:none}.bt5{grid-template-columns:34px minmax(0,1fr);grid-template-areas:"x p" "x c" "x o";row-gap:8px;padding:14px 14px;align-items:start}.bt5 .bx3{grid-area:x;margin-top:4px}.b5p{grid-area:p}.b5c{grid-area:c}.b5o{grid-area:o}.b5p b{display:inline;margin:0 0 0 6px}.tot5 b{font-size:16px}.tot5 .t5big b{font-size:20px}.tot5 .t5win b{font-size:22px}}
 </style>
 <script>
 window.LAIR_PROPOSAL = {
@@ -1395,28 +1431,28 @@ window.LAIR_PROPOSAL = {
     <div class="fig rv bpw">
       <div class="mock">
         <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>The Local AI&nbsp;Blueprint<span class="tag">146 locations</span></div>
-        <div class="bh4"><span>Include</span><span>Part</span><span>Competitor and cost</span><span>Today and est. cost</span><span>Ours, one location</span><span>Ours, all 146</span></div><div class="bpl3"><label class="bt4"><input type="checkbox" checked data-c="43800" data-t="0" data-i="400" data-o="2500"><span class="bx3" aria-hidden="true"></span><span class="bp3"><b><span class="pnum">01</span>AI Monitoring</b><span>Location-level AI rankings, monitored</span></span><span class="bc3"><span class="mlb">Competitor</span>Salesforce Palmata<em>$43,800 / mo</em></span><span class="bw3"><span class="mlb">Today</span>Nothing<em>$0</em></span><span class="bi3"><span class="mlb">One location</span>$400</span><span class="bo3"><span class="mlb">All 146</span>~$2,500 / mo</span></label>
-<label class="bt4"><input type="checkbox" checked data-c="54750" data-t="10000" data-i="600" data-o="43800"><span class="bx3" aria-hidden="true"></span><span class="bp3"><b><span class="pnum">02</span>Google Profile</b><span>Optimize GMB and posts</span></span><span class="bc3"><span class="mlb">Competitor</span>Birdeye<em>~$375 / loc / mo</em></span><span class="bw3"><span class="mlb">Today</span>USDP staff<em>~$10,000 / mo (staff est.)</em></span><span class="bi3"><span class="mlb">One location</span>$600</span><span class="bo3"><span class="mlb">All 146</span>~$300 / loc / mo</span></label>
-<label class="bt4"><input type="checkbox" checked data-c="150" data-t="0" data-i="500" data-o="500"><span class="bx3" aria-hidden="true"></span><span class="bp3"><b><span class="pnum">03</span>Reviews</b><span>AI-friendly replies, plus 1-2 star removals</span></span><span class="bc3"><span class="mlb">Competitor</span>Birdeye Reviews AI + removal agencies<em>~$150 / mo + ~$1,000 / case</em></span><span class="bw3"><span class="mlb">Today</span>Birdeye replies only<em>$0 extra</em></span><span class="bi3"><span class="mlb">One location</span>$500</span><span class="bo3"><span class="mlb">All 146</span>~$500 / mo + ~$1,000 / case</span></label>
-<label class="bt4"><input type="checkbox" checked data-c="400" data-t="0" data-i="300" data-o="750"><span class="bx3" aria-hidden="true"></span><span class="bp3"><b><span class="pnum">04</span>Directory Sync</b><span>Two-way sync of every directory</span></span><span class="bc3"><span class="mlb">Competitor</span>Yext / BrightLocal<em>~$400 / mo</em></span><span class="bw3"><span class="mlb">Today</span>SOCi / Birdeye (one way)<em>$0 extra</em></span><span class="bi3"><span class="mlb">One location</span>$300</span><span class="bo3"><span class="mlb">All 146</span>~$750 / mo</span></label>
-<label class="bt4"><input type="checkbox" checked data-c="1200" data-t="0" data-i="200" data-o="1200"><span class="bx3" aria-hidden="true"></span><span class="bp3"><b><span class="pnum">05</span>Photos</b><span>Code behind photos that AI can read</span></span><span class="bc3"><span class="mlb">Competitor</span>Technical SEO / GEO agencies<em>~$1,200 / mo</em></span><span class="bw3"><span class="mlb">Today</span>None<em>$0</em></span><span class="bi3"><span class="mlb">One location</span>$200</span><span class="bo3"><span class="mlb">All 146</span>~$1,200 / mo</span></label>
-<label class="bt4"><input type="checkbox" checked data-c="550" data-t="550" data-i="600" data-o="550"><span class="bx3" aria-hidden="true"></span><span class="bp3"><b><span class="pnum">06</span>Press Releases</b><span>One a quarter, pushed to MSN, USA Today and more</span></span><span class="bc3"><span class="mlb">Competitor</span>PR Newswire + wire syndication<em>~$1,650 / release</em></span><span class="bw3"><span class="mlb">Today</span>PR agency<em>~$550 / mo</em></span><span class="bi3"><span class="mlb">One location</span>$600</span><span class="bo3"><span class="mlb">All 146</span>~$1,650 / release</span></label>
-<label class="bt4"><input type="checkbox" checked data-c="5000" data-t="5000" data-i="1000" data-o="5000"><span class="bx3" aria-hidden="true"></span><span class="bp3"><b><span class="pnum">07</span>SEO</b><span>Topical map, backlinks, cannibalization, technical work, crawl budget</span></span><span class="bc3"><span class="mlb">Competitor</span>Agency<em>~$5,000 / mo</em></span><span class="bw3"><span class="mlb">Today</span>Agency<em>~$5,000 / mo</em></span><span class="bi3"><span class="mlb">One location</span>$1,000</span><span class="bo3"><span class="mlb">All 146</span>~$5,000 / mo</span></label>
-<label class="bt4"><input type="checkbox" checked data-c="3000" data-t="3000" data-i="700" data-o="3000"><span class="bx3" aria-hidden="true"></span><span class="bp3"><b><span class="pnum">08</span>Website</b><span>Rebuild included, then management, security, speed and mobile</span></span><span class="bc3"><span class="mlb">Competitor</span>Agency<em>~$3,000 / mo</em></span><span class="bw3"><span class="mlb">Today</span>Agency<em>~$3,000 / mo</em></span><span class="bi3"><span class="mlb">One location</span>$700</span><span class="bo3"><span class="mlb">All 146</span>~$3,000 / mo</span></label>
-<label class="bt4"><input type="checkbox" checked data-c="2000" data-t="2000" data-i="300" data-o="2000"><span class="bx3" aria-hidden="true"></span><span class="bp3"><b><span class="pnum">09</span>Video</b><span>2 YouTube videos a month</span></span><span class="bc3"><span class="mlb">Competitor</span>Video agency<em>~$2,000 / mo</em></span><span class="bw3"><span class="mlb">Today</span>Internal staff<em>~$2,000 / mo (staff est.)</em></span><span class="bi3"><span class="mlb">One location</span>$300</span><span class="bo3"><span class="mlb">All 146</span>~$2,000 / mo</span></label>
-<label class="bt4"><input type="checkbox" checked data-c="2500" data-t="2500" data-i="300" data-o="2500"><span class="bx3" aria-hidden="true"></span><span class="bp3"><b><span class="pnum">10</span>Outside Articles</b><span>1 editorial article a month</span></span><span class="bc3"><span class="mlb">Competitor</span>Agency / digital PR<em>~$2,500 / mo</em></span><span class="bw3"><span class="mlb">Today</span>PR agency<em>~$2,500 / mo</em></span><span class="bi3"><span class="mlb">One location</span>$300</span><span class="bo3"><span class="mlb">All 146</span>~$2,500 / mo</span></label>
-<label class="bt4"><input type="checkbox" checked data-c="1000" data-t="0" data-i="100" data-o="1000"><span class="bx3" aria-hidden="true"></span><span class="bp3"><b><span class="pnum">11</span>Best-of Guides</b><span>1 best-of guide listing a month</span></span><span class="bc3"><span class="mlb">Competitor</span>Agency / listicle outreach<em>~$1,000 / mo</em></span><span class="bw3"><span class="mlb">Today</span>None<em>$0</em></span><span class="bi3"><span class="mlb">One location</span>$100</span><span class="bo3"><span class="mlb">All 146</span>~$1,000 / mo</span></label>
+        <div class="bh5"><span>Include</span><span>Part</span><span>What others sell, and their&nbsp;price</span><span>What we do, and our&nbsp;price</span></div><div class="bpl3"><label class="bt5"><input type="checkbox" checked data-c="43800" data-t="0" data-i="400" data-o="2500"><span class="bx3" aria-hidden="true"></span><span class="b5p"><span class="pnum">01</span><b>AI Monitoring</b></span><span class="b5c"><span class="mlb">Others</span><span class="b5w">Salesforce Palmata</span><span class="b5d">Dashboards across AI tools</span><em>$43,800 / mo</em></span><span class="b5o"><span class="mlb">Ours</span><span class="b5d">Every location, every week, with the fixes&nbsp;done</span><em>$2,500 / mo</em></span></label>
+<label class="bt5"><input type="checkbox" checked data-c="54750" data-t="8000" data-i="600" data-o="43800"><span class="bx3" aria-hidden="true"></span><span class="b5p"><span class="pnum">02</span><b>Google Profile</b></span><span class="b5c"><span class="mlb">Others</span><span class="b5w">Birdeye</span><span class="b5d">Profile updates and posts</span><em>~$375 / location = $54,750 / mo</em></span><span class="b5o"><span class="mlb">Ours</span><span class="b5d">Written so AI reads every line, updated&nbsp;weekly</span><em>$300 / location = $43,800 / mo</em></span></label>
+<label class="bt5"><input type="checkbox" checked data-c="5150" data-t="0" data-i="500" data-o="2500"><span class="bx3" aria-hidden="true"></span><span class="b5p"><span class="pnum">03</span><b>Reviews</b></span><span class="b5c"><span class="mlb">Others</span><span class="b5w">Birdeye Reviews AI + removal agencies</span><span class="b5d">Template AI replies, removals billed per review (~5 a&nbsp;month)</span><em>~$150 / mo + ~$5,000 / mo</em></span><span class="b5o"><span class="mlb">Ours</span><span class="b5d">HIPAA-safe replies written for AI, removals built&nbsp;in</span><em>$2,500 / mo</em></span></label>
+<label class="bt5"><input type="checkbox" checked data-c="6000" data-t="54750" data-i="300" data-o="750"><span class="bx3" aria-hidden="true"></span><span class="b5p"><span class="pnum">04</span><b>Directory Sync</b></span><span class="b5c"><span class="mlb">Others</span><span class="b5w">Yext</span><span class="b5d">One-way push to directories</span><em>~$500 / location a year = ~$6,000 / mo</em></span><span class="b5o"><span class="mlb">Ours</span><span class="b5d">Two-way sync, duplicates cleaned&nbsp;up</span><em>$750 / mo</em></span></label>
+<label class="bt5"><input type="checkbox" checked data-c="1200" data-t="0" data-i="200" data-o="1200"><span class="bx3" aria-hidden="true"></span><span class="b5p"><span class="pnum">05</span><b>Photos</b></span><span class="b5c"><span class="mlb">Others</span><span class="b5w">GEO agency</span><span class="b5d">Photo tagging</span><em>~$1,200 / mo</em></span><span class="b5o"><span class="mlb">Ours</span><span class="b5d">Code behind every photo AI can&nbsp;read</span><em>$1,200 / mo</em></span></label>
+<label class="bt5"><input type="checkbox" checked data-c="1850" data-t="283" data-i="600" data-o="1500"><span class="bx3" aria-hidden="true"></span><span class="b5p"><span class="pnum">06</span><b>Press Releases</b></span><span class="b5c"><span class="mlb">Others</span><span class="b5w">PR Newswire</span><span class="b5d">National release ~$850 + premium syndication ~$1,000, monthly</span><em>~$1,850 / mo</em></span><span class="b5o"><span class="mlb">Ours</span><span class="b5d">Written for AI, sent to Fortune, Reuters, AP, USA Today and&nbsp;MSN</span><em>$1,500 / mo</em></span></label>
+<label class="bt5"><input type="checkbox" checked data-c="5000" data-t="5000" data-i="1000" data-o="5000"><span class="bx3" aria-hidden="true"></span><span class="b5p"><span class="pnum">07</span><b>SEO</b></span><span class="b5c"><span class="mlb">Others</span><span class="b5w">SEO agency</span><span class="b5d">Keyword rankings and backlinks</span><em>~$5,000 / mo</em></span><span class="b5o"><span class="mlb">Ours</span><span class="b5d">Semantic SEO, topical maps, crawl&nbsp;budget</span><em>$5,000 / mo</em></span></label>
+<label class="bt5"><input type="checkbox" checked data-c="3000" data-t="3000" data-i="700" data-o="3000"><span class="bx3" aria-hidden="true"></span><span class="b5p"><span class="pnum">08</span><b>Website</b></span><span class="b5c"><span class="mlb">Others</span><span class="b5w">Web agency</span><span class="b5d">Management only, rebuild billed&nbsp;extra</span><em>~$3,000 / mo</em></span><span class="b5o"><span class="mlb">Ours</span><span class="b5d">Rebuild included, 24-hour&nbsp;changes</span><em>$3,000 / mo</em></span></label>
+<label class="bt5"><input type="checkbox" checked data-c="2000" data-t="2000" data-i="300" data-o="2000"><span class="bx3" aria-hidden="true"></span><span class="b5p"><span class="pnum">09</span><b>Video</b></span><span class="b5c"><span class="mlb">Others</span><span class="b5w">Video agency</span><span class="b5d">2 videos a month</span><em>~$2,000 / mo</em></span><span class="b5o"><span class="mlb">Ours</span><span class="b5d">2 videos a month, scripted for AI</span><em>$2,000 / mo</em></span></label>
+<label class="bt5"><input type="checkbox" checked data-c="2500" data-t="0" data-i="300" data-o="2500"><span class="bx3" aria-hidden="true"></span><span class="b5p"><span class="pnum">10</span><b>Outside Articles</b></span><span class="b5c"><span class="mlb">Others</span><span class="b5w">Digital PR agency</span><span class="b5d">1 article a month</span><em>~$2,500 / mo</em></span><span class="b5o"><span class="mlb">Ours</span><span class="b5d">1 article a month, placed where AI&nbsp;looks</span><em>$2,500 / mo</em></span></label>
+<label class="bt5"><input type="checkbox" checked data-c="1000" data-t="0" data-i="100" data-o="1000"><span class="bx3" aria-hidden="true"></span><span class="b5p"><span class="pnum">11</span><b>Best-of Guides</b></span><span class="b5c"><span class="mlb">Others</span><span class="b5w">Listicle outreach</span><span class="b5d">1 listing a month</span><em>~$1,000 / mo</em></span><span class="b5o"><span class="mlb">Ours</span><span class="b5d">On the local lists AI&nbsp;quotes</span><em>$1,000 / mo</em></span></label>
 </div>
-        <div class="tot4">
-          <div><span>What you pay today for these parts<small>Our estimate, including staff time</small></span><b id="t4T">&nbsp;</b></div>
-          <div><span>The same work from competitors<small>Typical list prices</small></span><b id="t4C">&nbsp;</b></div>
-          <div><span>Ours, if each location bought on its own<small>$5,000 per location, per month</small></span><b id="t4I">&nbsp;</b></div>
-          <div class="win4"><span>Ours, all 146 as one brand<small id="t4L">&nbsp;</small></span><b id="t4O">&nbsp;</b></div>
+        <div class="tot5">
+          <div class="t5big"><span>All 11 from other vendors<small>Typical prices for a group your size</small></span><b id="t5C">&nbsp;</b></div>
+          <div><span>What you pay today<small>Our estimate: your SOCi / Birdeye platform, agencies and team time</small></span><b id="t5T">&nbsp;</b></div>
+          <div><span>Our list price<small>$5,000 per location &times; 146</small></span><b id="t5I" class="strk">&nbsp;</b></div>
+          <div class="t5win"><span>Your price, all 146 as one brand<small id="t5L">&nbsp;</small></span><b id="t5O">&nbsp;</b></div>
+          <div class="t5sav"><span id="t5S">&nbsp;</span></div>
         </div>
-        <p class="keep4">Kept either way: Birdeye review replies and SOCi listings stay with your current&nbsp;vendors.</p>
-        <div class="subs"><span>Review removals</span><span>~$1,000 a case, as needed</span><span>Website rebuild</span><span>included in the monthly</span><span>First term</span><span>6 months, then monthly</span></div>
+        <div class="subs"><span>Review removals</span><span>built in</span><span>Website rebuild</span><span>included in the monthly</span><span>First term</span><span>6 months, then monthly</span></div>
       </div>
-      <p class="note">All 11 parts are ticked. Untick a part to keep it with your team or current vendor. Press releases are counted at one a quarter. Every number is an estimate, kept&nbsp;conservative.</p>
+      <p class="note">All 11 parts are ticked. Untick a part to keep it with your team or current vendor. Removals, rebuild and syndication are built into our price. Every number is an estimate, kept&nbsp;conservative.</p>
           <div class="qbox"><span class="q">=</span><span>Pays for itself at about 2 new patients a month per location, at $250&nbsp;each.</span></div>
       <div class="qbox qask"><span class="q">?</span><span>Share your current contracts and their end dates, and we&rsquo;ll tighten these ranges and show exactly what to swap in or&nbsp;out.</span></div>
     </div>
@@ -1428,8 +1464,9 @@ window.LAIR_PROPOSAL = {
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 function upd(){let c=0,t=0,i=0,o=0,n=0;document.querySelectorAll('.bpl3 input').forEach(x=>{if(x.checked){c+=+x.dataset.c;t+=+x.dataset.t;i+=+x.dataset.i;o+=+x.dataset.o;n++}});
 const g=id=>document.getElementById(id);
-g('t4T').textContent='~'+fmt(t)+' / mo';g('t4C').textContent='~'+fmt(c)+' / mo';g('t4I').textContent=fmt(i*146)+' / mo';g('t4O').textContent='~'+fmt(o)+' / mo';
-g('t4L').textContent=n+' of 11 parts \u00b7 about '+fmt(o/146)+' per location';}
+g('t5C').textContent='~'+fmt(c)+' / mo';g('t5T').textContent='~'+fmt(t)+' / mo';g('t5I').textContent=fmt(i*146)+' / mo';g('t5O').textContent=fmt(o)+' / mo';
+g('t5L').textContent=n+' of 11 parts \u00b7 about '+fmt(o/146)+' per location';
+g('t5S').textContent=c>o?'That\u2019s about '+fmt(c-o)+' a month less than buying the same parts from other vendors.':'';}
 document.querySelectorAll('.bpl3 input').forEach(x=>x.addEventListener('change',upd));upd();
 }
 </script>
