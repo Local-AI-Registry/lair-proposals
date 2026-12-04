@@ -1126,6 +1126,8 @@ details p{margin:0 0 10px}
 .v3b{height:210px!important;padding:0!important}
 .av2{width:24px;height:24px;font:700 8px/20px var(--head)}
 @media (max-width:760px){.vxb{height:auto;min-height:190px}.v3b{height:200px!important}}
+.tot5 .t5ask b{font:700 13px/1 var(--head);color:var(--blue);background:var(--blueT);border-radius:8px;padding:8px 10px}
+@media (max-width:560px){.tot5>div{flex-wrap:wrap;gap:6px 10px}.tot5>div>span{flex:1 1 100%}.tot5>div>b{margin-left:auto}}
 </style>
 <script>
 window.LAIR_PROPOSAL = {
@@ -1487,7 +1489,7 @@ window.LAIR_PROPOSAL = {
 </div>
         <div class="tot5">
           <div class="t5big"><span>All 11 from other vendors<small>Typical prices for a group your size</small></span><b id="t5C">&nbsp;</b></div>
-          <div><span>What you pay today<small>Our estimate: SOCi, your agencies and your team&rsquo;s time</small></span><b id="t5T">&nbsp;</b></div>
+          <div class="t5ask"><span>What you pay today<small>Share your SOCi, agency and team costs, and we&rsquo;ll show the side-by-side</small></span><b>Your&nbsp;number</b></div>
           <div><span>Our list price<small>$5,000 per location &times; 146</small></span><b id="t5I" class="strk">&nbsp;</b></div>
           <div class="t5win"><span>Your price, all 146 as one brand<small id="t5L">&nbsp;</small></span><b id="t5O">&nbsp;</b></div>
           <div class="t5sav"><span id="t5S">&nbsp;</span></div>
@@ -1506,7 +1508,7 @@ window.LAIR_PROPOSAL = {
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 function upd(){let c=0,t=0,i=0,o=0,n=0;document.querySelectorAll('.bpl3 input').forEach(x=>{if(x.checked){c+=+x.dataset.c;t+=+x.dataset.t;i+=+x.dataset.i;o+=+x.dataset.o;n++}});
 const g=id=>document.getElementById(id);
-g('t5C').textContent='~'+fmt(c)+' / mo';g('t5T').textContent='~'+fmt(t)+' / mo';g('t5I').textContent=fmt(i*146)+' / mo';g('t5O').textContent=fmt(o)+' / mo';
+g('t5C').textContent='~'+fmt(Math.round(c/1000)*1000)+' / mo';g('t5I').textContent=fmt(i*146)+' / mo';g('t5O').textContent=fmt(o)+' / mo';
 g('t5L').textContent=n+' of 11 parts \u00b7 about '+fmt(o/146)+' per location';
 g('t5S').textContent=c>o?'That\u2019s about '+fmt(c-o)+' a month less than buying the same parts from other vendors.':'';}
 document.querySelectorAll('.bpl3 input').forEach(x=>x.addEventListener('change',upd));upd();
