@@ -1077,6 +1077,21 @@ details p{margin:0 0 10px}
 .bt5:has(input:not(:checked)){background:#FAFAF8}
 .bt5:has(input:not(:checked)) .b5o{opacity:.45}
 .tot5{border-top:1px solid var(--line)}
+.tot5>.t3w{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:18px 20px;background:var(--paper)}
+.t3c{position:relative;display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:14px;padding:16px 16px 14px;box-shadow:inset 0 0 0 1px var(--line)}
+.t3c.t3u{box-shadow:inset 0 0 0 2px var(--blue)}
+.tot5 .t3l span{font-size:inherit;color:inherit;font-weight:inherit}
+.tot5 .t3n{position:absolute;top:12px;right:14px;width:22px;height:22px;border-radius:50%;background:#EEF0F4;color:var(--mute);font:700 12px/22px var(--head);text-align:center}
+.t3u .t3n{background:var(--blue);color:#fff}
+.tot5 .t3l{font-size:13.5px;font-weight:600;color:var(--mute);padding-right:26px}
+.tot5 .t3c b{font:700 26px/1.1 var(--head);color:var(--ink)}
+.tot5 .t3u b{color:var(--blue)}
+.tot5 .t3c small{margin:0}
+.t3b{display:block;height:8px;border-radius:99px;background:#EEF0F4;margin-top:auto;overflow:hidden}
+.t3b i{display:block;height:100%;width:0;border-radius:99px;background:#9AA3B2;transition:width .6s ease}
+.t3t .t3b i{background:#5B6B85}
+.t3u .t3b i{background:var(--blue)}
+@media(max-width:760px){.tot5>.t3w{grid-template-columns:1fr;padding:14px}.tot5 .t3c b{font-size:24px}}
 .tot5>div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 20px;border-top:1px dashed var(--sand)}
 .tot5>div:first-child{border-top:0}
 .tot5 span{font-size:15px;color:var(--ink)}
@@ -1497,8 +1512,12 @@ window.LAIR_PROPOSAL = {
 <label class="bt5"><input type="checkbox" checked data-c="1000" data-t="0" data-i="100" data-o="1000"><span class="bx3" aria-hidden="true"></span><span class="b5p"><span class="pnum">11</span><b>Best-of Guides</b></span><span class="b5c"><span class="mlb">Others</span><span class="b5w">Listicle outreach</span><span class="b5d">1 listing a month</span><em>~$1,000 / mo</em></span><span class="b5o"><span class="mlb">Ours</span><span class="b5d">On the local lists AI&nbsp;quotes</span><em>$1,000 / mo</em></span></label>
 </div>
         <div class="tot5">
-          <div class="t5big"><span><span id="t5N">All 11</span> from other vendors<small>Typical prices for a group your size</small></span><b id="t5C">&nbsp;</b></div>
-          <div class="t5td"><span>What you pay for today&rsquo;s work&nbsp;(estimate)<small>Vendors you named on our call, at published&nbsp;rates</small></span><b>~$28,900 / mo</b></div>
+          <div class="t3w">
+            <div class="t3c t3o"><span class="t3n">1</span><span class="t3l"><span id="t5N">All 11</span> from other&nbsp;vendors</span><b id="t5C">&nbsp;</b><small>Typical prices for a group your&nbsp;size</small><i class="t3b"><i id="t3bC"></i></i></div>
+            <div class="t3c t3t"><span class="t3n">2</span><span class="t3l">What you pay today&nbsp;(estimate)</span><b>~$28,900 / mo</b><small>Only 4 of the 11 parts. No&nbsp;AI.</small><i class="t3b"><i id="t3bT"></i></i></div>
+            <div class="t3c t3u"><span class="t3n">3</span><span class="t3l">Ours, all 146 as one&nbsp;brand</span><b id="t5O">&nbsp;</b><small id="t5L">&nbsp;</small><i class="t3b"><i id="t3bO"></i></i></div>
+          </div>
+          <div class="t5td"><span>How we estimated today&rsquo;s&nbsp;spend<small>Vendors you named on our call, at published&nbsp;rates</small></span></div>
           <ul class="t5br">
             <li><span>SOCi listings, 146 locations <em class="src">$30 per location, SOCi&rsquo;s published&nbsp;rate</em></span><span>~$4,400</span></li>
             <li><span>Birdeye reviews <em class="src">list price starts at $299 per location; ~$125 with volume&nbsp;pricing</em></span><span>~$18,300</span></li>
@@ -1508,7 +1527,6 @@ window.LAIR_PROPOSAL = {
             <li class="nc"><span>Not counted: your team&rsquo;s time on SEO, profiles, press, video and blogs. We take that work off their&nbsp;plate.</span><span>+</span></li>
           </ul>
           <div><span>Our list price<small>$5,000 per location &times; 146</small></span><b id="t5I" class="strk">&nbsp;</b></div>
-          <div class="t5win"><span>Your price, all 146 as one brand<small id="t5L">&nbsp;</small></span><b id="t5O">&nbsp;</b></div>
           <div class="t5ll"><span id="t5Y">&nbsp;</span></div>
           <div class="t5sav"><span id="t5S">&nbsp;</span></div>
         </div>
@@ -1530,6 +1548,7 @@ g('t5C').textContent='~'+fmt(Math.round(c/1000)*1000)+' / mo';g('t5I').textConte
 g('t5N').textContent=n===11?'All 11':(n+(n>1?' parts':' part'));g('t5L').textContent=n+' of 11 parts \u00b7 about '+fmt(o/146)+' per location';
 let yo=0,yt=0,yn=0;document.querySelectorAll('.bpl3 input[data-y]').forEach(x=>{if(x.checked){yo+=+x.dataset.o;yt+=+x.dataset.y;yn++}});
 g('t5Y').innerHTML=yn?'<b>The '+yn+' part'+(yn>1?'s':'')+' you buy today:</b> ours '+fmt(yo)+' vs about '+fmt(Math.round(yt/100)*100)+'&nbsp;now.'+(n>yn?' The other '+(n-yn)+', including AI, are new for&nbsp;you.':''):'';
+{const mx=Math.max(c,28930,o);g('t3bC').style.width=(c/mx*100)+'%';g('t3bT').style.width=(28930/mx*100)+'%';g('t3bO').style.width=(o/mx*100)+'%';}
 g('t5S').textContent=c>o?'That\u2019s about '+fmt(c-o)+' a month less than buying the same parts from other vendors.':'';}
 document.querySelectorAll('.bpl3 input').forEach(x=>x.addEventListener('change',()=>{document.querySelectorAll('.b5pre button').forEach(b=>b.classList.remove('on'));upd()}));
 document.querySelectorAll('.b5pre button').forEach(b=>b.addEventListener('click',()=>{const y=b.dataset.p==='y';document.querySelectorAll('.bpl3 input').forEach(x=>x.checked=y?x.hasAttribute('data-y'):true);document.querySelectorAll('.b5pre button').forEach(z=>z.classList.toggle('on',z===b));upd()}));upd();
