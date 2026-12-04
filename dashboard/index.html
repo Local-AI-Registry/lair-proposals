@@ -103,7 +103,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const ls = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
 const app = document.getElementById('app'), banner = document.getElementById('banner');
 const hash = () => (location.hash || '#usdp').slice(1);
-const NAMES = {'intro':'Intro','how-ai-picks':'How AI picks','your-questions':'Your questions','option-1-partner':'Option 1 · Data partner','option-2-brand':'Option 2 · Brand','option-3-pilot':'Option 3 · Pilot','close':'Close and guarantee'};
+const NAMES = {'intro':'Intro','your-questions':'Your questions','option-1-partner':'Option 1 · Strategy partner','option-2-brand':'Option 2 · Brand','option-3-pilot':'Option 3 · Local practice focus','close':'Close and guarantee'};
 const ORDER = Object.keys(NAMES);
 const fmtMin = s => s < 60 ? s + 's' : (Math.round(s / 6) / 10) + ' min';
 const when = iso => { if (!iso) return 'never'; const d = new Date(iso), m = (Date.now() - d) / 60000; if (m < 1) return 'just now'; if (m < 60) return Math.round(m) + ' min ago'; if (m < 1440) return Math.round(m / 60) + ' hr ago'; return d.toLocaleDateString('en-US', {month:'short', day:'numeric'}); };
@@ -111,7 +111,7 @@ const when = iso => { if (!iso) return 'never'; const d = new Date(iso), m = (Da
 /* Sample data so the layout can be reviewed before the backend is live. Not real activity. */
 function sample() {
   const now = Date.now(), t = m => new Date(now - m * 60000).toISOString();
-  const sec = {'intro':41,'how-ai-picks':96,'your-questions':130,'option-1-partner':212,'option-2-brand':388,'option-3-pilot':74,'close':58};
+  const sec = {'intro':41,'your-questions':130,'option-1-partner':212,'option-2-brand':388,'option-3-pilot':74,'close':58};
   return { now: new Date(now).toISOString(), proposals: [{
     proposal: { slug:'usdp', company:'U.S. Dermatology Partners', status:'open', rep_name:'Steve Lee', contact_name:'Sample Viewer', offer_at:'2027-01-31T23:59:00-08:00', offer_text:'These prices hold through January 31, 2027' },
     heat: 74,
@@ -130,7 +130,7 @@ function sample() {
       {type:'forwarded', at:t(96), data:{name:'Sample Viewer B'}},
       {type:'page_open', at:t(97), data:{device:'phone', os:'iOS', visit:1}}
     ],
-    messages: [{ kind:'paused_option-2-brand', channel:'sms', status:'draft', created_at:t(12), body:'Hi, Steve here. On the brand plan: the website rebuild is included, your team keeps SOCi and Birdeye, and the first term is six months. Want to talk it through?', approve_key:'' }]
+    messages: [{ kind:'paused_option-2-brand', channel:'sms', status:'draft', created_at:t(12), body:'Hi, Steve here. On the brand plan: the website rebuild is included, you pick the parts you need, and the first term is six months. Want to talk it through?', approve_key:'' }]
   }]};
 }
 
