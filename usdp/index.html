@@ -87,6 +87,14 @@ h2{font-size:clamp(32px,4vw,46px);line-height:1.14}
 .total{display:flex;justify-content:space-between;align-items:baseline;padding:16px 20px;background:var(--paper);font-size:15px;color:var(--ink)}
 .total b{font:700 26px/1 var(--head);letter-spacing:-.01em}
 .qbox{margin:22px auto 0;max-width:620px;display:flex;gap:14px;align-items:center;background:var(--ink);color:#fff;border-radius:18px;padding:18px 20px;text-align:left;font-size:17px;line-height:1.45}
+.qbox+.qbox{margin-top:12px}
+.subs{display:grid;grid-template-columns:auto auto;column-gap:0;width:max-content;max-width:100%;margin-left:auto;padding:6px 20px 14px;font-size:14px;color:var(--ink)}
+.subs span{padding:9px 0;border-top:1px dashed var(--sand)}
+.subs span:nth-child(-n+2){border-top:0}
+.subs span:nth-child(even){text-align:right;color:#5B6474;padding-left:28px}
+@media (max-width:560px){.subs{width:auto;margin-left:0}}
+.qbox.qask{background:#fff;color:var(--ink);border:1.5px dashed #B9C3D3}
+.qbox.qask .q{background:var(--ink);color:#fff}
 .qbox .q{flex:none;width:40px;height:40px;border-radius:50%;background:var(--coral);display:grid;place-items:center;font:700 20px/1 var(--head)}
 
 /* sources */
@@ -488,7 +496,7 @@ details p{margin:0 0 10px}
 .strat li{margin-top:6px}
 .callout{animation:none}
 /* rising tide */
-.tide{max-width:620px}
+.tide{max-width:760px}
 .water{animation:rise 6s ease-in-out infinite}
 @keyframes rise{0%,10%{transform:translateY(160px)}45%,80%{transform:translateY(80px)}100%{transform:translateY(160px)}}
 .wv{animation:wave 3s linear infinite}.w2{animation-duration:4.5s;animation-direction:reverse}
@@ -497,6 +505,7 @@ details p{margin:0 0 10px}
 @keyframes bobb{50%{transform:translateY(-4px) rotate(-2deg)}}
 .boat{transform-box:fill-box;transform-origin:center}
 .fleet{transform:translateY(-2px)}
+.bt{font:800 9px/1 "Hanken Grotesk",Arial,sans-serif;fill:#0B1A2E;letter-spacing:.04em}
 /* checkbox blueprint */
 .bph2,.bpr2{display:grid;grid-template-columns:46px minmax(0,1.1fr) minmax(0,1fr) 108px 96px;gap:10px;align-items:center;padding:11px 20px}
 .bph2{font:700 10.5px/1.2 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--soft);border-bottom:1px solid var(--line)}
@@ -738,13 +747,14 @@ window.LAIR_PROPOSAL = {
       <h2><span class="g">A rising tide</span> lifts every&nbsp;practice.</h2>
       <p class="sub">Almost every practice lives on usdermatologypartners.com. We run the Local AI Blueprint across the whole network, and keep what already works for&nbsp;you.</p>
     </div>
-    <div class="ill rv">
-      <svg class="tide" viewBox="0 0 560 260" role="img" aria-label="Eight boats, one for each kind of practice, rise together as the water level rises. One fix lifts every practice at once.">
-        <path d="M0 250H560" stroke="#E1D9C7"/>
-        <g class="lvl"><text x="552" y="150" text-anchor="end" class="ml" fill="#8C94A3">today</text><path d="M470 156H560" stroke="#8C94A3" stroke-dasharray="3 4"/></g>
-        <g class="water"><path class="wv" d="M-60 0Q-30 -10 0 0T60 0T120 0T180 0T240 0T300 0T360 0T420 0T480 0T540 0T600 0T660 0V200H-60Z" fill="#1F4FE0" fill-opacity=".16"/><path class="wv w2" d="M-60 6Q-30 -4 0 6T60 6T120 6T180 6T240 6T300 6T360 6T420 6T480 6T540 6T600 6T660 6V200H-60Z" fill="#1F4FE0" fill-opacity=".22"/>
-          <g class="fleet"><g transform="translate(36 0)"><g class="boat" style="animation-delay:0.00s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/></g></g><g transform="translate(94 0)"><g class="boat" style="animation-delay:0.18s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/></g></g><g transform="translate(152 0)"><g class="boat" style="animation-delay:0.36s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/></g></g><g transform="translate(210 0)"><g class="boat" style="animation-delay:0.54s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/></g></g><g transform="translate(268 0)"><g class="boat" style="animation-delay:0.72s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/></g></g><g transform="translate(326 0)"><g class="boat" style="animation-delay:0.90s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/></g></g><g transform="translate(384 0)"><g class="boat" style="animation-delay:1.08s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/></g></g><g transform="translate(442 0)"><g class="boat" style="animation-delay:1.26s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/></g></g></g></g>
-        <g class="lvl2"><path d="M470 76H560" stroke="#1F4FE0" stroke-dasharray="3 4"/><text x="552" y="70" text-anchor="end" class="ml" fill="#1F4FE0" font-weight="700">with the brand plan</text></g>
+    <div class="ill wide rv">
+      <svg class="tide" viewBox="0 0 660 260" role="img" aria-label="Nine boats, one for each state where U.S. Dermatology Partners has locations (Arizona, Colorado, Texas, Oklahoma, Kansas, Arkansas, Missouri, Virginia and Maryland), rise together as the sea rises from today's level to the brand plan level.">
+        <defs><clipPath id="seaclip"><rect x="0" y="0" width="480" height="250"/></clipPath></defs>
+        <path d="M0 250H480" stroke="#E1D9C7"/>
+        <g class="lvl"><text x="656" y="154" text-anchor="end" class="ml" fill="#8C94A3">today</text><path d="M480 160H660" stroke="#8C94A3" stroke-dasharray="3 4"/></g>
+        <g class="lvl2"><path d="M480 80H660" stroke="#1F4FE0" stroke-dasharray="3 4"/><text x="656" y="74" text-anchor="end" class="ml" fill="#1F4FE0" font-weight="700">with the brand plan</text></g>
+        <g clip-path="url(#seaclip)"><g class="water"><path class="wv" d="M-60 0Q-30 -10 0 0T60 0T120 0T180 0T240 0T300 0T360 0T420 0T480 0T540 0T600 0T660 0V200H-60Z" fill="#1F4FE0" fill-opacity=".18"/><path class="wv w2" d="M-60 6Q-30 -4 0 6T60 6T120 6T180 6T240 6T300 6T360 6T420 6T480 6T540 6T600 6T660 6V200H-60Z" fill="#1F4FE0" fill-opacity=".24"/></g></g>
+        <g class="water"><g class="fleet"><g transform="translate(45 0) scale(.8)"><g class="boat" style="animation-delay:0.00s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.6"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/><text x="0" y="9.5" text-anchor="middle" class="bt">AZ</text></g></g><g transform="translate(93.75 0) scale(.8)"><g class="boat" style="animation-delay:0.16s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.6"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/><text x="0" y="9.5" text-anchor="middle" class="bt">CO</text></g></g><g transform="translate(142.5 0) scale(.8)"><g class="boat" style="animation-delay:0.32s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.6"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/><text x="0" y="9.5" text-anchor="middle" class="bt">TX</text></g></g><g transform="translate(191.25 0) scale(.8)"><g class="boat" style="animation-delay:0.48s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.6"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/><text x="0" y="9.5" text-anchor="middle" class="bt">OK</text></g></g><g transform="translate(240 0) scale(.8)"><g class="boat" style="animation-delay:0.64s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.6"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/><text x="0" y="9.5" text-anchor="middle" class="bt">KS</text></g></g><g transform="translate(288.75 0) scale(.8)"><g class="boat" style="animation-delay:0.80s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.6"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/><text x="0" y="9.5" text-anchor="middle" class="bt">AR</text></g></g><g transform="translate(337.5 0) scale(.8)"><g class="boat" style="animation-delay:0.96s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.6"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/><text x="0" y="9.5" text-anchor="middle" class="bt">MO</text></g></g><g transform="translate(386.25 0) scale(.8)"><g class="boat" style="animation-delay:1.12s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.6"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/><text x="0" y="9.5" text-anchor="middle" class="bt">VA</text></g></g><g transform="translate(435 0) scale(.8)"><g class="boat" style="animation-delay:1.28s"><path d="M-20 0h40l-8 12h-24z" fill="#fff" stroke="#0B1A2E" stroke-width="1.6"/><path d="M0 0V-26l14 20H0" fill="#1F4FE0"/><path d="M0-26l-10 20H0" fill="#E7EDFC" stroke="#1F4FE0" stroke-width="1"/><text x="0" y="9.5" text-anchor="middle" class="bt">MD</text></g></g></g></g>
       </svg>
       <p class="note">Fix the shared site and the family ties, and every practice rises with&nbsp;it.</p>
     </div>
@@ -768,9 +778,27 @@ window.LAIR_PROPOSAL = {
           <g class="pop"><rect x="24" y="94" width="152" height="40" rx="12" fill="#1F4FE0"/><text x="100" y="119" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="13.5" font-weight="600" fill="#fff">Your dermatologist</text></g></svg>
         <figcaption><b>Open the cosmetic lane</b>Treatment pages and prices, so Botox searches find your&nbsp;doctors.</figcaption></figure>
     </div>
+    <div class="cs rv">
+      <p class="csh">What this work has done for practices like&nbsp;yours</p>
+      <div class="csg">
+        <div class="cc"><b class="cn">LUXURGERY</b><span class="cw">Plastic surgery &middot; New York</span>
+          <div class="cb"><s>~1,000</s><i>&rarr;</i><strong>~3,450</strong></div><span class="cl">Google visits a month, over the last&nbsp;year</span>
+          <div class="cbar"><i style="--w:29%"></i><i class="up" style="--w:100%"></i></div>
+          <p>AI visibility score from 34 to 71. At 2.3% booking and $250 a patient, the added visits are worth about $14,000 a&nbsp;month.</p></div>
+        <div class="cc"><b class="cn">Define Clinic</b><span class="cw">Dr. Benji Dhillon &middot; London</span>
+          <div class="cb"><s>1,710</s><i>&rarr;</i><strong>6,701</strong></div><span class="cl">Google visits a month, after the site&nbsp;rebuild</span>
+          <div class="cbar"><i style="--w:26%"></i><i class="up" style="--w:100%"></i></div>
+          <p>Nearly four times the starting point. Same math: about $28,000 a month in new&nbsp;patients.</p></div>
+        <div class="cc"><b class="cn">A dermatology practice</b><span class="cw">Cosmetic &middot; Delray Beach, FL</span>
+          <div class="cb"><s>825</s><i>&rarr;</i><strong>14,162</strong></div><span class="cl">Google visits a month, over five&nbsp;months</span>
+          <div class="cbar"><i style="--w:6%"></i><i class="up" style="--w:100%"></i></div>
+          <p>Seventeen times the starting point. Same math: about $77,000 a month in new&nbsp;patients.</p></div>
+      </div>
+      <p class="note">Visits are Semrush organic estimates, not the clinics' own analytics. Dollar figures are our math on added visits, using the same $250 a patient as the lines&nbsp;below.</p>
+    </div>
     <div class="fig rv bpw">
       <div class="mock">
-        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>The Local AI&nbsp;Blueprint<span class="tag">Monthly</span></div>
+        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>The Local AI&nbsp;Blueprint<span class="tag">146 locations</span></div>
         <div class="bph2"><span>We take it</span><span>Part</span><span>Today</span><span>Typical price</span><span>Ours</span></div>
         <div class="bpl"><label class="bpr2"><input type="checkbox" data-tl="6000" data-th="8000" data-ol="4000" data-oh="5000" checked><span class="bx" aria-hidden="true"></span><b>AI monitoring</b><span class="bpt">Nothing yet</span><span class="bpp">$6k&ndash;$8k</span><span class="bpo">$4k&ndash;$5k</span></label>
 <label class="bpr2"><input type="checkbox" data-tl="7000" data-th="15000" data-ol="5000" data-oh="7000"><span class="bx" aria-hidden="true"></span><b>Google profiles</b><span class="bpt">Your team</span><span class="bpp">$7k&ndash;$15k</span><span class="bpo">$5k&ndash;$7k</span></label>
@@ -784,39 +812,13 @@ window.LAIR_PROPOSAL = {
 <label class="bpr2"><input type="checkbox" data-tl="2500" data-th="5000" data-ol="2000" data-oh="3000" checked><span class="bx" aria-hidden="true"></span><b>Outside articles</b><span class="bpt">Your PR agency</span><span class="bpp">$2.5k&ndash;$5k</span><span class="bpo">$2k&ndash;$3k</span></label>
 <label class="bpr2"><input type="checkbox" data-tl="1000" data-th="2000" data-ol="1000" data-oh="2000" checked><span class="bx" aria-hidden="true"></span><b>Best-of guides</b><span class="bpt">Nothing yet</span><span class="bpp">$1k&ndash;$2k</span><span class="bpo">$1k&ndash;$2k</span></label>
 </div>
-        <div class="line"><span>Checked parts, bought&nbsp;separately</span><span id="bpT">&nbsp;</span></div>
-        <div class="total"><span>Checked parts, with&nbsp;us</span><b id="bpO">&nbsp;</b></div>
+        <div class="line"><span>Checked parts, bought separately, per&nbsp;month</span><span id="bpT">&nbsp;</span></div>
+        <div class="total"><span>Checked parts, with us, per&nbsp;month</span><b id="bpO">&nbsp;</b></div>
+        <div class="subs"><span>Per location, per month</span><span id="bpL">&nbsp;</span><span>Website rebuild</span><span>included</span><span>First term</span><span>6 months, then monthly</span></div>
       </div>
       <p class="note">Tick a part to hand it to us. Untick it to keep it with your team or current vendor. Prices are our best guesses for a group your size, kept&nbsp;conservative.</p>
-      <div class="qbox"><span class="q">?</span><span>Share your current contracts and their end dates, and we&rsquo;ll tighten these ranges and show exactly what to swap in or&nbsp;out.</span></div>
-    </div>
-    <div class="cs rv">
-      <p class="csh">What this work has done for practices like&nbsp;yours</p>
-      <div class="csg">
-        <div class="cc"><b class="cn">LUXURGERY</b><span class="cw">Plastic surgery &middot; New York</span>
-          <div class="cb"><s>~1,000</s><i>&rarr;</i><strong>~3,450</strong></div><span class="cl">Google visits a month, over the last&nbsp;year</span>
-          <div class="cbar"><i style="--w:29%"></i><i class="up" style="--w:100%"></i></div>
-          <p>AI visibility score from 34 to 71. At 2.3% booking and $250 a patient, the added visits are worth about $14,000 a&nbsp;month.</p></div>
-        <div class="cc"><b class="cn">Define Clinic</b><span class="cw">Dr. Benji Dhillon &middot; London</span>
-          <div class="cb"><s>1,710</s><i>&rarr;</i><strong>6,701</strong></div><span class="cl">Google visits a month, after the site&nbsp;rebuild</span>
-          <div class="cbar"><i style="--w:26%"></i><i class="up" style="--w:100%"></i></div>
-          <p>Nearly four times the starting point. Same math: about $28,000 a month in new&nbsp;patients.</p></div>
-        <div class="cc"><b class="cn">A South Florida med spa</b><span class="cw">Single location &middot; 90 days</span>
-          <div class="cb"><s>4</s><i>&rarr;</i><strong>10</strong></div><span class="cl">Calls from Google a month, month one to month&nbsp;three</span>
-          <div class="cbar"><i style="--w:40%"></i><i class="up" style="--w:100%"></i></div>
-          <p>AI went from never naming it to naming it 34 times. Direction requests rose from 36 to&nbsp;56.</p></div>
-      </div>
-      <p class="note">Visits are Semrush organic estimates, not the clinics' own analytics. Dollar figures are our math on added visits, using the same $250 a patient as the lines&nbsp;below.</p>
-    </div>
-    <div class="fig rv">
-      <div class="mock">
-        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Option 2 pricing<span class="tag">All 146 locations</span></div>
-        <div class="line"><span>Brand program, monthly</span><span id="bpR">&nbsp;</span></div>
-        <div class="line"><span>Per location</span><span id="bpL">&nbsp;</span></div>
-        <div class="line"><span>Website rebuild</span><span>included</span></div>
-        <div class="line"><span>First term</span><span>6 months, then month to month</span></div>
-      </div>
-      <div class="qbox"><span class="q">=</span><span>Pays for itself at about 1 new patient a month per location, at $250&nbsp;each.</span></div>
+          <div class="qbox"><span class="q">=</span><span>Pays for itself at about 1 new patient a month per location, at $250&nbsp;each.</span></div>
+      <div class="qbox qask"><span class="q">?</span><span>Share your current contracts and their end dates, and we&rsquo;ll tighten these ranges and show exactly what to swap in or&nbsp;out.</span></div>
     </div>
     <p class="quote rv">One site. One family. <span>Every location&nbsp;lifts.</span></p>
   </div>
@@ -903,10 +905,6 @@ document.querySelectorAll('.bpl input').forEach(i=>i.addEventListener('change',u
         <div><b>One group per&nbsp;market</b><span>Markets are first come, first&nbsp;served.</span></div>
         <div><b>Starts the day you&nbsp;sign</b><span>On every option, the pilot&nbsp;included.</span></div>
         <div><b>Grows with&nbsp;you</b><span>New practices you add are covered&nbsp;too.</span></div>
-      </div>
-      <div class="guar">
-        <span class="seal"><svg width="18" height="18" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <p>Every location we work on gets named by AI within 90 days, or our team keeps working for free until it&nbsp;does.<small>Options 2 and 3, where our team does the work. HIPAA BAA and NDA signed. You own your site and&nbsp;content.</small></p>
       </div>
       <p class="hold">Prices hold through January 31,&nbsp;2027.</p>
       <div class="who2">
