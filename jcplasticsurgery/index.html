@@ -1449,6 +1449,7 @@ window.LAIR_PROPOSAL = {
       <div id="mapfb" hidden></div>
       <div class="lg"><span><i class="lr"></i>You</span><span><i class="lb"></i>Named by AI</span><span><i class="lgr"></i>Not&nbsp;named</span></div>
       <div class="mcap" id="mcap"></div>
+      <p class="pn">The 7 practices in 1310 W Stewart Dr are fanned out around it so you can see each one. Review counts: ChatGPT, Dec 5, 2026, or Google data from DataForSEO, fall&nbsp;2026.</p>
     </div>
     <div class="pc rv">
       <div class="con2"><b>The hard truth</b><span>Three practices in your own building get named before you. One of them is a med&nbsp;spa.</span></div>
@@ -1746,20 +1747,20 @@ const PR=[
  {n:'My Youth Bank',sub:'Med spa · 132 reviews',lat:33.788,lng:-117.854,r:132,bx:5}
 ];
 /* same building: ring around 1310 W Stewart Dr */
-PR.forEach(p=>{if(p.c!==undefined){if(p.c===0){p.lat=33.782;p.lng=-117.866}else{const a=(p.c-1)/6*Math.PI*2;p.lat=33.782+0.00055*Math.sin(a);p.lng=-117.866+0.00066*Math.cos(a)}}});
+PR.forEach(p=>{if(p.c!==undefined){if(p.c===0){p.lat=33.782;p.lng=-117.866}else{const a=(p.c-1)/6*Math.PI*2;p.lat=33.782+0.0024*Math.sin(a);p.lng=-117.866+0.0029*Math.cos(a)}}});
 const CAP={ps:'<b>You&rsquo;re #5 of 5.</b> Two of the four named ahead of you work in your own&nbsp;building.',
            bx:'<b>You&rsquo;re not named.</b> Spa Aesthetica, in your building, is AI&rsquo;s first pick for&nbsp;Botox.'};
 let mode='ps',grow=0,map=null,markers=[];
 const col=p=>p.you?(mode==='ps'?'#E5432A':'#E5432A'):(p[mode]?'#1F4FE0':'#C9CED8');
 const cap=document.getElementById('mcap');
-function sq(p,h){const d=0.00011,e=0.00013;return{type:'Feature',properties:{h:h,c:col(p)},geometry:{type:'Polygon',coordinates:[[[p.lng-e,p.lat-d],[p.lng+e,p.lat-d],[p.lng+e,p.lat+d],[p.lng-e,p.lat+d],[p.lng-e,p.lat-d]]]}}}
+function sq(p,h){const d=0.00045,e=0.00054;return{type:'Feature',properties:{h:h,c:col(p)},geometry:{type:'Polygon',coordinates:[[[p.lng-e,p.lat-d],[p.lng+e,p.lat-d],[p.lng+e,p.lat+d],[p.lng-e,p.lat+d],[p.lng-e,p.lat-d]]]}}}
 function fc(){return{type:'FeatureCollection',features:PR.map(p=>sq(p,Math.max(p.r,12)*2.2*grow))}}
 function labels(){
   markers.forEach(m=>m.remove());markers=[];
   PR.forEach(p=>{if(!(p.you||p[mode]))return;
     const el=document.createElement('div');el.className='jlab '+(p.you?'you':'ai');
     el.innerHTML=(p.you?'':'#'+p[mode]+' ')+p.n+(p.you&&!p[mode]?' · not named':p.you?' · #'+p[mode]:'')+'<small>'+p.sub+'</small>';
-    const off={0:[0,0],1:[70,-30],2:[60,40],3:[-70,-30]}[p.c]||[0,0];
+    const off=[0,0];
     markers.push(new maplibregl.Marker({element:el,anchor:'bottom',offset:off}).setLngLat([p.lng,p.lat]).addTo(map));
   });
 }
@@ -1784,9 +1785,9 @@ function init(){
   if(!window.maplibregl){fallback();return}
   try{
     const narrow=innerWidth<640;
-    map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/positron',center:[-117.857,33.791],zoom:narrow?12.4:13.25,pitch:60,bearing:-24,maxPitch:70,attributionControl:{compact:true},cooperativeGestures:true});
+    map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/positron',center:[-117.857,33.791],zoom:narrow?12.6:13.5,pitch:62,bearing:-24,maxPitch:70,attributionControl:{compact:true},cooperativeGestures:true});
     map.on('error',e=>{if(!map.loaded()&&!map.__ok){fallback()}});
-    map.on('load',()=>{map.__ok=1;
+    map.on('load',()=>{map.__ok=1;window.__jmap=map;
       map.addSource('pr',{type:'geojson',data:fc()});
       map.addLayer({id:'pr3d',type:'fill-extrusion',source:'pr',paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-opacity':.92}});
       labels();
