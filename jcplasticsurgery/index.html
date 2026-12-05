@@ -1907,19 +1907,20 @@ function build(){arcs=[];T[mode].forEach((t,j)=>SRC.forEach(s=>arcs.push({p:arc(
 function lines(){return{type:'FeatureCollection',features:arcs.map(a=>({type:'Feature',properties:{y:a.you?1:0},geometry:{type:'LineString',coordinates:a.p}}))}}
 function pts(){return{type:'FeatureCollection',features:dots.map(d=>{const a=arcs[d.a].p,f=d.t*40,i=Math.min(39,Math.floor(f)),r=f-i;return{type:'Feature',properties:{y:arcs[d.a].you?1:0},geometry:{type:'Point',coordinates:[a[i][0]+(a[i+1][0]-a[i][0])*r,a[i][1]+(a[i+1][1]-a[i][1])*r]}}})}}
 function tgt(){return{type:'FeatureCollection',features:T[mode].map(t=>sqf(t[1][1],t[1][0],0.00045,{c:t[3]?'#0B1A2E':'#E5432A'}))}}
-function marks(){mks.forEach(m=>m.remove());mks=T[mode].map(t=>lab(map,t[1][0],t[1][1],(t[3]?'You':t[0])+'<small>'+t[2]+'</small>',t[3]?'ink':'you'))}
+function marks(){mks.forEach(m=>m.remove());mks=T[mode].map(t=>lab(map,t[1][0],t[1][1],(t[3]?'You':t[0])+'<small>'+t[2]+'</small>',t[3]?'ink':'you'));if(map){const z=map.getZoom()>12.8;mks.forEach(k=>k.getElement().style.opacity=z?1:0)}}
 function set(m){mode=m;document.getElementById('fcap').innerHTML=CAPF[m];document.querySelectorAll('.fqt button').forEach(b=>b.classList.toggle('on',b.dataset.f===m));
   if(map){build();map.getSource('arcs').setData(lines());map.getSource('tg').setData(tgt());marks()}}
 document.querySelectorAll('.fqt button').forEach(b=>b.addEventListener('click',()=>set(b.dataset.f)));
 document.getElementById('fcap').innerHTML=CAPF.ps;
 mk('flowmap',{center:[-117.87,33.785],zoom:narrow?9.9:10.6,pitch:50,bearing:-10},m=>{map=m;build();
   m.addSource('arcs',{type:'geojson',data:lines()});
-  m.addLayer({id:'arcs',type:'line',source:'arcs',paint:{'line-color':['case',['==',['get','y'],1],'#2F9E6E','#E5432A'],'line-width':1.4,'line-opacity':.35}});
+  m.addLayer({id:'arcs',type:'line',source:'arcs',paint:{'line-color':['case',['==',['get','y'],1],'#2F9E6E','#E5432A'],'line-width':2,'line-opacity':.55}});
   m.addSource('tg',{type:'geojson',data:tgt()});
   m.addLayer({id:'tg',type:'fill-extrusion',source:'tg',paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-height':260,'fill-extrusion-opacity':.95}});
   m.addSource('d',{type:'geojson',data:pts()});
-  m.addLayer({id:'d',type:'circle',source:'d',paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,3,15,5],'circle-color':['case',['==',['get','y'],1],'#2F9E6E','#E5432A'],'circle-stroke-color':'#fff','circle-stroke-width':1}});
+  m.addLayer({id:'d',type:'circle',source:'d',paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,4.5,15,6],'circle-color':['case',['==',['get','y'],1],'#2F9E6E','#E5432A'],'circle-stroke-color':'#fff','circle-stroke-width':1}});
   CITY.forEach(c=>lab(m,c[2],c[1],c[0],'ink'));marks();
+  const vis=()=>{const z=m.getZoom()>12.8;mks.forEach(k=>k.getElement().style.opacity=z?1:0)};m.on('zoom',vis);vis();
   (function tick(){dots.forEach(d=>{d.t+=RM?d.v:0;if(d.t>1)d.t=0});try{m.getSource('d').setData(pts())}catch(e){}requestAnimationFrame(tick)})();
   if(RM){let on=true,wide=true;['mousedown','touchstart','wheel'].forEach(ev=>m.on(ev,()=>on=false));
     (function cam(){if(!on)return;wide=!wide;m.easeTo(wide?{center:[-117.87,33.785],zoom:narrow?9.9:10.6,pitch:50,bearing:-10,duration:3500}:{center:[-117.866,33.7825],zoom:narrow?14.4:15.2,pitch:62,bearing:25,duration:3500});setTimeout(cam,wide?7000:8000)})()}
