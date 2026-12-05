@@ -1251,7 +1251,9 @@ details p{margin:0 0 10px}
 .jfl span{display:block;font-size:14.5px;color:var(--mute);margin-top:3px;text-wrap:pretty}
 /* 3D map */
 .map3{max-width:980px;margin:40px auto 0;background:#fff;border-radius:22px;border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden;position:relative;text-align:left}
-#map{height:clamp(380px,58vw,560px);background:#EEF0F3}
+.rmap{height:clamp(380px,58vw,560px);background:#EEF0F3}.rmap.sm{height:clamp(340px,46vw,460px)}
+[data-map] .fbk{display:none}[data-map].nomap .fbk{display:block}[data-map].nomap>.rmap,[data-map].nomap .rmap{display:none}
+.jlab.ink{background:#0B1A2E;color:#fff}
 .jqt{position:absolute;z-index:5;top:56px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);padding:5px;border-radius:999px;box-shadow:var(--shadow)}
 .jqt button,.tb button,.chips button{font:600 14px/1 var(--text);border:0;background:transparent;color:var(--mute);padding:10px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .jqt button.on,.tb button.on,.chips button.on{background:var(--ink);color:#fff}
@@ -1345,7 +1347,7 @@ details p{margin:0 0 10px}
 .guar2{max-width:620px;margin:16px auto 0;border:1px solid var(--line);border-radius:18px;padding:18px 20px;text-align:left;background:var(--paper)}
 .guar2 b{color:var(--ink);font-size:16px}.guar2 p{font-size:15px;margin-top:6px}
 .close .who2{justify-content:center}
-.mkey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 20px 16px}.mkey span{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;color:var(--ink);font-weight:600}.mkey b{font:700 12px/1 var(--head);color:var(--blue);margin-bottom:4px}.mkey em{font-style:normal;font-weight:400;font-size:12.5px;color:var(--soft)}.mkey .y{background:#FFF3F0;border-color:#F5C7BC}.mkey .y b{color:#C2361A}@media (max-width:600px){.mkey{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mkey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 20px 16px}.mkey span{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;color:var(--ink);font-weight:600}.mkey b{font:700 12px/1 var(--head);color:var(--blue);margin-bottom:4px}.mkey em{font-style:normal;font-weight:400;font-size:12.5px;color:var(--soft)}.mkey .y{background:#FFF3F0;border-color:#F5C7BC}.mkey .y b{color:#C2361A}@media (max-width:600px){.mkey{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script>
 window.LAIR_PROPOSAL = {
@@ -1438,16 +1440,17 @@ window.LAIR_PROPOSAL = {
     <div class="t rv">
       <span class="eye">Your neighborhood in 3D</span>
       <h2><span class="g">Same building.</span> Different&nbsp;results.</h2>
-      <p class="sub">Each tower is a practice. Taller means more Google reviews. Blue means AI named it. Red is you. Tap a question to see who AI&nbsp;picks.</p>
+      <p class="sub">Each tower is a practice. Taller means more Google reviews. Blue means AI named it. Red is you. Tap a question to see who AI picks, or see everyone you compete&nbsp;with.</p>
     </div>
-    <div class="map3 rv">
+    <div class="map3 rv" data-map>
       <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Orange, CA<span class="tag">Live map</span></div>
       <div class="jqt" role="tablist">
         <button class="on" data-q="ps" role="tab" aria-selected="true">"Best plastic&nbsp;surgeon"</button>
         <button data-q="bx" role="tab" aria-selected="false">"Where to get&nbsp;Botox"</button>
+        <button data-q="all" role="tab" aria-selected="false">Everyone&nbsp;nearby</button>
       </div>
-      <div id="map" aria-label="3D map of practices near 1310 W Stewart Dr, Orange, CA"></div>
-      <div id="mapfb" hidden></div>
+      <div id="map" class="rmap" aria-label="3D map of practices near 1310 W Stewart Dr, Orange, CA"></div>
+      <div id="mapfb" class="fbk"></div>
       <div class="lg"><span><i class="lr"></i>You</span><span><i class="lb"></i>Named by AI</span><span><i class="lgr"></i>Not&nbsp;named</span></div>
       <div class="mcap" id="mcap"></div>
       <div class="mkey" id="mkey"></div>
@@ -1458,6 +1461,29 @@ window.LAIR_PROPOSAL = {
       <div class="pro"><b>The good news</b><span>Reviews are the hardest part. You already won that. The rest is&nbsp;fixable.</span></div>
     </div>
     <p class="quote rv">Reviews get you in the room. <span>AI picks who&nbsp;speaks.</span></p>
+  </div>
+</section>
+
+
+<!-- FREEWAYS -->
+<section data-section="freeways" class="sec rule">
+  <div class="wrap">
+    <div class="t rv">
+      <span class="eye">Your location</span>
+      <h2><span class="g">Three freeways.</span> One mile&nbsp;away.</h2>
+      <p class="sub">Your office sits about a mile from the Orange Crush, where I&#8209;5, SR&#8209;22 and SR&#8209;57 meet. Patients from across the county can reach you fast. Right now, AI sends them somewhere&nbsp;else.</p>
+    </div>
+    <div class="map3 rv" data-map>
+      <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Orange Crush &middot; Orange, CA<span class="tag">Live map</span></div>
+      <div id="fwmap" class="rmap" aria-label="3D map of your office near the I-5, SR-22 and SR-57 interchange"></div>
+      <div class="fbk pn">The live map didn't load here. Open this page on another browser to see it.</div>
+      <div class="mkey">
+        <span><b>I&#8209;5</b>Santa Ana Freeway<em>North to LA, south to Irvine</em></span>
+        <span><b>SR&#8209;22</b>Garden Grove Freeway<em>West to Garden Grove and Long Beach</em></span>
+        <span><b>SR&#8209;57</b>Orange Freeway<em>North to Anaheim and Fullerton</em></span>
+      </div>
+    </div>
+    <p class="quote rv">Easy to reach. <span>Hard to&nbsp;find.</span></p>
   </div>
 </section>
 
@@ -1478,8 +1504,8 @@ window.LAIR_PROPOSAL = {
       <div class="pane on" data-p="0">
         <div class="mock">
           <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Monthly searches near you<span class="tag">Google</span></div>
-          <svg viewBox="0 0 660 470" role="img" aria-label="Map of cities around your office, with bubbles sized by monthly searches. Irvine 860, Anaheim 720, Santa Ana 430, Garden Grove 240, Fullerton 220, Tustin 150, Yorba Linda 120."><defs><pattern id="gr" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#E9E6DE" stroke-width="1"/></pattern></defs><rect width="660" height="470" fill="url(#gr)"/><circle class="jring" cx="330" cy="235" r="130" fill="rgba(31,79,224,.05)" stroke="#1F4FE0" stroke-width="1.4"/><text x="330" y="383" text-anchor="middle" class="ax">5 miles · about 15 min</text><g class="" data-ch="post pr ai"><circle class="bub" style="animation-delay:0.15s" cx="258" cy="137" r="42" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="258" y="134" text-anchor="middle" class="cl">Anaheim</text><text x="258" y="150" text-anchor="middle" class="cv">720</text></g><g class="" data-ch="pr ai vid"><circle class="bub" style="animation-delay:0.30s" cx="389" cy="410" r="45" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="389" y="407" text-anchor="middle" class="cl">Irvine</text><text x="389" y="423" text-anchor="middle" class="cv">860</text></g><g class="" data-ch="post ai"><circle class="bub" style="animation-delay:0.45s" cx="327" cy="300" r="32" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="327" y="297" text-anchor="middle" class="cl">Santa Ana</text><text x="327" y="313" text-anchor="middle" class="cv">430</text></g><g class="" data-ch="post ai"><circle class="bub" style="animation-delay:0.60s" cx="390" cy="300" r="19" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="390" y="297" text-anchor="middle" class="cl">Tustin</text><text x="390" y="313" text-anchor="middle" class="cv">150</text></g><g class="" data-ch="pr ai"><circle class="bub" style="animation-delay:0.75s" cx="243" cy="76" r="23" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="243" y="73" text-anchor="middle" class="cl">Fullerton</text><text x="243" y="89" text-anchor="middle" class="cv">220</text></g><g class="" data-ch="post ai"><circle class="bub" style="animation-delay:0.90s" cx="222" cy="249" r="24" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="222" y="246" text-anchor="middle" class="cl">Garden Grove</text><text x="222" y="262" text-anchor="middle" class="cv">240</text></g><g class="" data-ch="pr ai"><circle class="bub" style="animation-delay:1.05s" cx="409" cy="44" r="17" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="409" y="41" text-anchor="middle" class="cl">Yorba Linda</text><text x="409" y="57" text-anchor="middle" class="cv">120</text></g><g class="" data-ch="post vid"><circle class="pulse" cx="330" cy="235" r="16" fill="#FF5A3C" opacity=".4"/><circle cx="330" cy="235" r="8" fill="#FF5A3C" stroke="#fff" stroke-width="2.5"/><rect x="344" y="223" width="82" height="24" rx="7" fill="#0B1A2E"/><text x="385" y="239" text-anchor="middle" class="cl" style="fill:#fff">You · Orange</text></g></svg>
-          <p class="pn">Bubble size = searches a month for Botox, med spas, plastic surgeons and eyelid surgery in each city. The ring is about 5 miles, roughly 15 minutes by&nbsp;car.</p>
+          <div data-map><div id="dmap3" class="rmap sm" aria-label="3D map of monthly searches by city around your office"></div><div class="fbk"><svg viewBox="0 0 660 470" role="img" aria-label="Map of cities around your office, with bubbles sized by monthly searches. Irvine 860, Anaheim 720, Santa Ana 430, Garden Grove 240, Fullerton 220, Tustin 150, Yorba Linda 120."><defs><pattern id="gr" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#E9E6DE" stroke-width="1"/></pattern></defs><rect width="660" height="470" fill="url(#gr)"/><circle class="jring" cx="330" cy="235" r="130" fill="rgba(31,79,224,.05)" stroke="#1F4FE0" stroke-width="1.4"/><text x="330" y="383" text-anchor="middle" class="ax">5 miles · about 15 min</text><g class="" data-ch="post pr ai"><circle class="bub" style="animation-delay:0.15s" cx="258" cy="137" r="42" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="258" y="134" text-anchor="middle" class="cl">Anaheim</text><text x="258" y="150" text-anchor="middle" class="cv">720</text></g><g class="" data-ch="pr ai vid"><circle class="bub" style="animation-delay:0.30s" cx="389" cy="410" r="45" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="389" y="407" text-anchor="middle" class="cl">Irvine</text><text x="389" y="423" text-anchor="middle" class="cv">860</text></g><g class="" data-ch="post ai"><circle class="bub" style="animation-delay:0.45s" cx="327" cy="300" r="32" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="327" y="297" text-anchor="middle" class="cl">Santa Ana</text><text x="327" y="313" text-anchor="middle" class="cv">430</text></g><g class="" data-ch="post ai"><circle class="bub" style="animation-delay:0.60s" cx="390" cy="300" r="19" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="390" y="297" text-anchor="middle" class="cl">Tustin</text><text x="390" y="313" text-anchor="middle" class="cv">150</text></g><g class="" data-ch="pr ai"><circle class="bub" style="animation-delay:0.75s" cx="243" cy="76" r="23" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="243" y="73" text-anchor="middle" class="cl">Fullerton</text><text x="243" y="89" text-anchor="middle" class="cv">220</text></g><g class="" data-ch="post ai"><circle class="bub" style="animation-delay:0.90s" cx="222" cy="249" r="24" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="222" y="246" text-anchor="middle" class="cl">Garden Grove</text><text x="222" y="262" text-anchor="middle" class="cv">240</text></g><g class="" data-ch="pr ai"><circle class="bub" style="animation-delay:1.05s" cx="409" cy="44" r="17" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="409" y="41" text-anchor="middle" class="cl">Yorba Linda</text><text x="409" y="57" text-anchor="middle" class="cv">120</text></g><g class="" data-ch="post vid"><circle class="pulse" cx="330" cy="235" r="16" fill="#FF5A3C" opacity=".4"/><circle cx="330" cy="235" r="8" fill="#FF5A3C" stroke="#fff" stroke-width="2.5"/><rect x="344" y="223" width="82" height="24" rx="7" fill="#0B1A2E"/><text x="385" y="239" text-anchor="middle" class="cl" style="fill:#fff">You · Orange</text></g></svg></div></div>
+          <p class="pn">Tower height and bubble size = searches a month for Botox, med spas, plastic surgeons and eyelid surgery in each city. The ring is about 5 miles, roughly 15 minutes by&nbsp;car.</p>
         </div>
       </div>
       <div class="pane" data-p="1">
@@ -1561,7 +1587,7 @@ window.LAIR_PROPOSAL = {
         <button data-c="vid">Video</button>
       </div>
       <div class="dgrid">
-        <div class="dmap"><svg viewBox="0 0 660 470" role="img" aria-label="Map of cities around your office, with bubbles sized by monthly searches. Irvine 860, Anaheim 720, Santa Ana 430, Garden Grove 240, Fullerton 220, Tustin 150, Yorba Linda 120."><defs><pattern id="grd" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#E9E6DE" stroke-width="1"/></pattern></defs><rect width="660" height="470" fill="url(#grd)"/><circle class="jring" cx="330" cy="235" r="130" fill="rgba(31,79,224,.05)" stroke="#1F4FE0" stroke-width="1.4"/><text x="330" y="383" text-anchor="middle" class="ax">5 miles · about 15 min</text><g class="dpt" data-ch="post pr ai"><circle class="bub" style="animation-delay:0.15s" cx="258" cy="137" r="42" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="258" y="134" text-anchor="middle" class="cl">Anaheim</text><text x="258" y="150" text-anchor="middle" class="cv">720</text></g><g class="dpt" data-ch="pr ai vid"><circle class="bub" style="animation-delay:0.30s" cx="389" cy="410" r="45" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="389" y="407" text-anchor="middle" class="cl">Irvine</text><text x="389" y="423" text-anchor="middle" class="cv">860</text></g><g class="dpt" data-ch="post ai"><circle class="bub" style="animation-delay:0.45s" cx="327" cy="300" r="32" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="327" y="297" text-anchor="middle" class="cl">Santa Ana</text><text x="327" y="313" text-anchor="middle" class="cv">430</text></g><g class="dpt" data-ch="post ai"><circle class="bub" style="animation-delay:0.60s" cx="390" cy="300" r="19" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="390" y="297" text-anchor="middle" class="cl">Tustin</text><text x="390" y="313" text-anchor="middle" class="cv">150</text></g><g class="dpt" data-ch="pr ai"><circle class="bub" style="animation-delay:0.75s" cx="243" cy="76" r="23" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="243" y="73" text-anchor="middle" class="cl">Fullerton</text><text x="243" y="89" text-anchor="middle" class="cv">220</text></g><g class="dpt" data-ch="post ai"><circle class="bub" style="animation-delay:0.90s" cx="222" cy="249" r="24" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="222" y="246" text-anchor="middle" class="cl">Garden Grove</text><text x="222" y="262" text-anchor="middle" class="cv">240</text></g><g class="dpt" data-ch="pr ai"><circle class="bub" style="animation-delay:1.05s" cx="409" cy="44" r="17" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="409" y="41" text-anchor="middle" class="cl">Yorba Linda</text><text x="409" y="57" text-anchor="middle" class="cv">120</text></g><g class="dpt" data-ch="post vid"><circle class="pulse" cx="330" cy="235" r="16" fill="#FF5A3C" opacity=".4"/><circle cx="330" cy="235" r="8" fill="#FF5A3C" stroke="#fff" stroke-width="2.5"/><rect x="344" y="223" width="82" height="24" rx="7" fill="#0B1A2E"/><text x="385" y="239" text-anchor="middle" class="cl" style="fill:#fff">You · Orange</text></g></svg></div>
+        <div class="dmap" data-map><div id="gpmap" class="rmap sm" aria-label="3D map of where each channel runs"></div><div class="fbk"><svg viewBox="0 0 660 470" role="img" aria-label="Map of cities around your office, with bubbles sized by monthly searches. Irvine 860, Anaheim 720, Santa Ana 430, Garden Grove 240, Fullerton 220, Tustin 150, Yorba Linda 120."><defs><pattern id="grd" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#E9E6DE" stroke-width="1"/></pattern></defs><rect width="660" height="470" fill="url(#grd)"/><circle class="jring" cx="330" cy="235" r="130" fill="rgba(31,79,224,.05)" stroke="#1F4FE0" stroke-width="1.4"/><text x="330" y="383" text-anchor="middle" class="ax">5 miles · about 15 min</text><g class="dpt" data-ch="post pr ai"><circle class="bub" style="animation-delay:0.15s" cx="258" cy="137" r="42" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="258" y="134" text-anchor="middle" class="cl">Anaheim</text><text x="258" y="150" text-anchor="middle" class="cv">720</text></g><g class="dpt" data-ch="pr ai vid"><circle class="bub" style="animation-delay:0.30s" cx="389" cy="410" r="45" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="389" y="407" text-anchor="middle" class="cl">Irvine</text><text x="389" y="423" text-anchor="middle" class="cv">860</text></g><g class="dpt" data-ch="post ai"><circle class="bub" style="animation-delay:0.45s" cx="327" cy="300" r="32" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="327" y="297" text-anchor="middle" class="cl">Santa Ana</text><text x="327" y="313" text-anchor="middle" class="cv">430</text></g><g class="dpt" data-ch="post ai"><circle class="bub" style="animation-delay:0.60s" cx="390" cy="300" r="19" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="390" y="297" text-anchor="middle" class="cl">Tustin</text><text x="390" y="313" text-anchor="middle" class="cv">150</text></g><g class="dpt" data-ch="pr ai"><circle class="bub" style="animation-delay:0.75s" cx="243" cy="76" r="23" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="243" y="73" text-anchor="middle" class="cl">Fullerton</text><text x="243" y="89" text-anchor="middle" class="cv">220</text></g><g class="dpt" data-ch="post ai"><circle class="bub" style="animation-delay:0.90s" cx="222" cy="249" r="24" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="222" y="246" text-anchor="middle" class="cl">Garden Grove</text><text x="222" y="262" text-anchor="middle" class="cv">240</text></g><g class="dpt" data-ch="pr ai"><circle class="bub" style="animation-delay:1.05s" cx="409" cy="44" r="17" fill="rgba(31,79,224,.16)" stroke="#1F4FE0" stroke-width="1.4"/><text x="409" y="41" text-anchor="middle" class="cl">Yorba Linda</text><text x="409" y="57" text-anchor="middle" class="cv">120</text></g><g class="dpt" data-ch="post vid"><circle class="pulse" cx="330" cy="235" r="16" fill="#FF5A3C" opacity=".4"/><circle cx="330" cy="235" r="8" fill="#FF5A3C" stroke="#fff" stroke-width="2.5"/><rect x="344" y="223" width="82" height="24" rx="7" fill="#0B1A2E"/><text x="385" y="239" text-anchor="middle" class="cl" style="fill:#fff">You · Orange</text></g></svg></div></div>
         <div class="dlist" id="dlist"></div>
       </div>
     </div>
@@ -1709,6 +1735,7 @@ window.LAIR_PROPOSAL = {
         <p>Google search: DataForSEO, December 2026. Estimated about 71 visits a month, 7 keywords in Google's top 10, #3 for "dr joon choi" and #12 for "plastic surgery orange county." 119 linking sites, spam score 30.</p>
         <p>Google profile: DataForSEO business data, last refreshed by them in late September 2026. Website link and photo count from that record. The joonchoimd.com link returns a 302 (temporary) redirect to jcplasticsurgery.com, checked December 5, 2026.</p>
         <p>Website: home page reviewed December 5, 2026.</p>
+        <p>Maps: OpenStreetMap data via OpenFreeMap. Practice locations from Google business data via DataForSEO. The Orange Crush interchange of I-5, SR-22 and SR-57 sits at 33.7801, -117.8792, about three quarters of a mile from your office. The orange dashes animate freeway traffic flow and are illustrative.</p>
         <p>Searches: Google Ads monthly averages via DataForSEO, November 2025 to October 2026, for Orange County and each city. Google doesn't report the City of Orange on its own.</p>
         <p>Fees: ASPS 2024 average surgeon/physician fee ranges, low end. Surgeon fee only. Botox price is an example you can&nbsp;change.</p>
         <p>AI is evolving every day, and Local AI Registry's dedicated local AI research team is always figuring out the best approach.</p>
@@ -1731,79 +1758,130 @@ if('IntersectionObserver' in window){
 }
 </script>
 <script>window.addEventListener("DOMContentLoaded",function(){
-/* ---------- 3D map ---------- */
+
+/* ---------- shared real-map helper ---------- */
+const ST='https://tiles.openfreemap.org/styles/liberty';
+const RM=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tame(m){(m.getStyle().layers||[]).forEach(l=>{const id=l.id;try{
+  if(/building|poi|housenumber|aeroway/.test(id)){m.setLayoutProperty(id,'visibility','none');return}
+  if(l.type==='line'&&/motorway/.test(id)&&!/casing|link/.test(id)){m.setPaintProperty(id,'line-color','#0B1A2E')}
+  else if(l.type==='line'&&/motorway/.test(id)&&/link/.test(id)&&!/casing/.test(id)){m.setPaintProperty(id,'line-color','#46526A')}
+  else if(l.type==='line'&&/trunk|primary/.test(id)&&!/casing/.test(id)){m.setPaintProperty(id,'line-color','#D5D9E0')}
+  if(l.type==='fill'&&/park|wood|grass|landcover|landuse/.test(id)){m.setPaintProperty(id,'fill-opacity',0.35)}
+}catch(e){}})}
+function lazy(el,fn){if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();fn()}},{rootMargin:'300px'});io.observe(el)}else fn()}
+function mk(id,opt,onload){const el=document.getElementById(id);if(!el)return;const wrap=el.closest('[data-map]');
+  const fail=()=>{if(wrap)wrap.classList.add('nomap')};
+  lazy(el,()=>{if(!window.maplibregl){fail();return}
+    let m;try{m=new maplibregl.Map(Object.assign({container:el,style:ST,attributionControl:{compact:true},cooperativeGestures:true,maxPitch:70},opt))}catch(e){fail();return}
+    const t=setTimeout(()=>{if(!m.__ok){try{m.remove()}catch(e){};fail()}},15000);
+    m.on('load',()=>{m.__ok=1;clearTimeout(t);tame(m);if(wrap)wrap.classList.add('hasmap');onload(m)});
+  });}
+function circ(lat,lng,mi,n){n=n||72;const c=[];for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;c.push([lng+mi/57.5*Math.cos(a),lat+mi/69*Math.sin(a)])}return c}
+function sqf(lat,lng,d,props){const e=d*1.2;return{type:'Feature',properties:props,geometry:{type:'Polygon',coordinates:[[[lng-e,lat-d],[lng+e,lat-d],[lng+e,lat+d],[lng-e,lat+d],[lng-e,lat-d]]]}}}
+function spin(m,deg){if(!RM)return;let on=true;['mousedown','touchstart','wheel'].forEach(ev=>m.on(ev,()=>on=false));(function r(){if(!on)return;m.easeTo({bearing:m.getBearing()+deg,duration:4000,easing:x=>x});setTimeout(r,4000)})()}
+function lab(m,lng,lat,html,cls,anchor){const el=document.createElement('div');el.className='jlab '+(cls||'');el.innerHTML=html;return new maplibregl.Marker({element:el,anchor:anchor||'bottom'}).setLngLat([lng,lat]).addTo(m)}
+window.addEventListener('load',()=>{if(!window.maplibregl)document.querySelectorAll('[data-map]').forEach(w=>w.classList.add('nomap'))});
+const HOME=[-117.866,33.782];
+const narrow=innerWidth<640;
+
+/* ---------- 3D map: who AI names ---------- */
 (function(){
 const PR=[
- {n:'JC Plastic Surgery',sub:'You · 134 reviews',lat:33.782,lng:-117.866,r:134,you:1,ps:5,bx:0,c:0},
+ {n:'JC Plastic Surgery',sub:'You · 134 reviews',r:134,you:1,ps:5,bx:0,c:0},
  {n:'Daniel Reichner, MD',sub:'117 reviews',r:117,ps:1,bx:0,c:1},
- {n:'Spa Aesthetica',sub:'Med spa · 174 reviews',r:174,ps:0,bx:1,c:2},
+ {n:'Spa Aesthetica',sub:'Med spa · 174 reviews',r:174,ps:0,bx:1,c:2,m:1},
  {n:'Hoang Bui, MD',sub:'57 reviews',r:57,ps:4,bx:0,c:3},
  {n:'Pink Plastic Surgery',sub:'52 reviews',r:52,c:4},
  {n:'Linda Zeineh, MD',sub:'37 reviews',r:37,c:5},
  {n:'Ivan Turpin, MD',sub:'9 reviews',r:9,c:6},
  {n:'Finesse (Dr. West)',sub:'98 reviews',lat:33.7853,lng:-117.8675,r:98,ps:3},
  {n:'UCI Health (Dr. Vyas)',sub:'Hospital',lat:33.788,lng:-117.894,r:20,ps:2},
- {n:'DermFx',sub:'Med spa · 370 reviews',lat:33.788,lng:-117.817,r:370,bx:3},
- {n:'Sand Dermatology',sub:'91 reviews',lat:33.8106,lng:-117.8355,r:91,bx:2},
- {n:'Onsite Wellness Now',sub:'Med spa · 12 reviews',lat:33.787,lng:-117.848,r:12,bx:4},
- {n:'My Youth Bank',sub:'Med spa · 132 reviews',lat:33.788,lng:-117.854,r:132,bx:5}
+ {n:'DermFx',sub:'Med spa · 370 reviews',lat:33.788,lng:-117.817,r:370,bx:3,m:1},
+ {n:'Sand Dermatology',sub:'91 reviews',lat:33.8106,lng:-117.8355,r:91,bx:2,m:1},
+ {n:'Onsite Wellness Now',sub:'Med spa · 12 reviews',lat:33.787,lng:-117.848,r:12,bx:4,m:1},
+ {n:'My Youth Bank',sub:'Med spa · 132 reviews',lat:33.788,lng:-117.854,r:132,bx:5,m:1}
 ];
-/* same building: ring around 1310 W Stewart Dr */
 PR.forEach(p=>{if(p.c!==undefined){if(p.c===0){p.lat=33.782;p.lng=-117.866}else{const a=(p.c-1)/6*Math.PI*2;p.lat=33.782+0.0024*Math.sin(a);p.lng=-117.866+0.0029*Math.cos(a)}}});
+const ALL=[["Mira Aesthetic Cosmetic Surgery Ce", 33.678, -117.875, 215, "s", 7.2], ["Intimate Health Center", 33.78, -117.863, 161, "s", 0.2], ["Skinzone Laser & Cosmetic Surgery", 33.702, -117.886, 110, "s", 5.6], ["Dr. Michael Jazayeri", 33.745, -117.839, 87, "s", 3.0], ["Advanced ENT and Facial Plastic Su", 33.78, -117.863, 85, "s", 0.2], ["Sono Bello Anaheim", 33.787, -117.894, 81, "s", 1.6], ["Dr. Wendy Ng Plastic Surgery", 33.782, -117.868, 76, "s", 0.1], ["Dr. James F. Coleman, MD", 33.752, -117.809, 55, "s", 3.9], ["Andres Taleisnik, MD", 33.782, -117.867, 40, "s", 0.1], ["Daniel Urias, M.D.", 33.809, -117.838, 35, "s", 2.5], ["European Outpatient Surgery Center", 33.714, -117.937, 32, "s", 6.2], ["Wang Plastic Surgery & Med Spa", 33.76, -117.876, 29, "s", 1.6], ["Ghada Y. Afifi, MD", 33.752, -117.835, 27, "s", 2.7], ["Alan T. Tran, M.D.", 33.703, -117.937, 21, "s", 6.8], ["Skin Totale Med Spa", 33.81, -117.851, 299, "m", 2.1], ["LaserAway Orange", 33.778, -117.867, 193, "m", 0.3], ["Total Woman Healthcare", 33.745, -117.839, 92, "m", 3.0]].map(x=>({n:x[0],lat:x[1],lng:x[2],r:x[3],m:x[4]==='m',sub:(x[4]==='m'?'Med spa · ':'')+x[3]+' reviews',x:1}));
 const CAP={ps:'<b>You&rsquo;re #5 of 5.</b> Two of the four named ahead of you work in your own&nbsp;building.',
-           bx:'<b>You&rsquo;re not named.</b> Spa Aesthetica, in your building, is AI&rsquo;s first pick for&nbsp;Botox.'};
-let mode='ps',grow=0,map=null,markers=[];
-const col=p=>p.you?(mode==='ps'?'#E5432A':'#E5432A'):(p[mode]?'#1F4FE0':'#C9CED8');
-const cap=document.getElementById('mcap');
-function sq(p,h){const d=0.00045,e=0.00054;return{type:'Feature',properties:{h:h,c:col(p)},geometry:{type:'Polygon',coordinates:[[[p.lng-e,p.lat-d],[p.lng+e,p.lat-d],[p.lng+e,p.lat+d],[p.lng-e,p.lat+d],[p.lng-e,p.lat-d]]]}}}
-function fc(){return{type:'FeatureCollection',features:PR.map(p=>sq(p,Math.max(p.r,12)*7*grow))}}
-function labels(){
-  markers.forEach(m=>m.remove());markers=[];
-  PR.forEach(p=>{if(!(p.you||p[mode]))return;
-    const el=document.createElement('div');el.className='jlab '+(p.you?'you':'ai');
-    el.innerHTML=p.you?('You'+(p[mode]?' · #'+p[mode]:' · not named')):('#'+p[mode]);el.title=p.n+' · '+p.sub;
-    const off=[0,0];
-    markers.push(new maplibregl.Marker({element:el,anchor:'bottom',offset:off}).setLngLat([p.lng,p.lat]).addTo(map));
-  });
-}
-function key(){const k=document.getElementById('mkey');if(!k)return;k.innerHTML=PR.filter(p=>p[mode]).sort((a,b)=>a[mode]-b[mode]).map(p=>`<span class="${p.you?'y':''}"><b>#${p[mode]}</b>${p.n}<em>${p.sub}</em></span>`).join('')+(PR[0][mode]?'':'<span class="y"><b>&ndash;</b>JC Plastic Surgery<em>You &middot; not named</em></span>')}
-function setMode(m){mode=m;cap.innerHTML=CAP[m];key();
+           bx:'<b>You&rsquo;re not named.</b> Spa Aesthetica, in your building, is AI&rsquo;s first pick for&nbsp;Botox.',
+           all:'<b>'+(PR.length+ALL.length)+' practices on one map.</b> Surgeons and med spas fishing in the same&nbsp;pond.'};
+const LG={ps:'<span><i class="lr"></i>You</span><span><i class="lb"></i>Named by AI</span><span><i class="lgr"></i>Not&nbsp;named</span>',
+          all:'<span><i class="lr"></i>You</span><span><i style="background:#46526A"></i>Plastic surgeon</span><span><i style="background:#9DB0E8"></i>Med spa</span>'};
+let mode='ps',grow=0,map=null,mk2=[];
+const list=()=>mode==='all'?PR.concat(ALL):PR;
+const col=p=>p.you?'#E5432A':mode==='all'?(p.m?'#9DB0E8':'#46526A'):(p[mode]?'#1F4FE0':'#C9CED8');
+const cap=document.getElementById('mcap'),lg=document.querySelector('.map3 .lg');
+function fc(){return{type:'FeatureCollection',features:list().map(p=>sqf(p.lat,p.lng,p.x?0.00035:0.00045,{h:Math.max(p.r,12)*7*grow,c:col(p)}))}}
+function labels(){mk2.forEach(m=>m.remove());mk2=[];
+  list().forEach(p=>{if(!(p.you||(mode!=='all'&&p[mode])))return;
+    mk2.push(lab(map,p.lng,p.lat,p.you?('You'+(mode==='all'?'':p[mode]?' · #'+p[mode]:' · not named')):('#'+p[mode]),p.you?'you':'ai'))})}
+function key(){const k=document.getElementById('mkey');if(!k)return;
+  if(mode==='all'){const s=list().filter(p=>!p.m&&!p.you).length,md=list().filter(p=>p.m).length;
+    k.innerHTML=`<span><b>${s}</b>Plastic surgeons<em>On this map</em></span><span><b>${md}</b>Med spas<em>On this map</em></span><span class="y"><b>1</b>You<em>134 reviews</em></span>`;return}
+  k.innerHTML=PR.filter(p=>p[mode]).sort((a,b)=>a[mode]-b[mode]).map(p=>`<span class="${p.you?'y':''}"><b>#${p[mode]}</b>${p.n}<em>${p.sub}</em></span>`).join('')+(PR[0][mode]?'':'<span class="y"><b>&ndash;</b>JC Plastic Surgery<em>You &middot; not named</em></span>')}
+function setMode(m){mode=m;cap.innerHTML=CAP[m];lg.innerHTML=LG[m==='all'?'all':'ps'];key();
   document.querySelectorAll('.jqt button').forEach(b=>{const on=b.dataset.q===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
-  if(map&&map.getSource('pr')){map.getSource('pr').setData(fc());labels()}else drawFB();}
+  if(map){map.getSource('pr').setData(fc());labels();if(m==='all')map.easeTo({zoom:narrow?11.4:12.2,duration:1200});else map.easeTo({zoom:narrow?12.7:13.7,duration:1200})}else drawFB();}
 document.querySelectorAll('.jqt button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.q)));
 cap.innerHTML=CAP.ps;key();
-
-/* fallback: isometric towers in SVG */
-function drawFB(){
-  const fb=document.getElementById('mapfb');if(fb.hidden)return;
-  const list=PR.slice().sort((a,b)=>b.r-a.r);const W=760,H=420,base=360;let g='';
-  list.forEach((p,i)=>{const x=40+i*55,h=Math.max(p.r,12)*0.8,c=col(p);
-    g+=`<g><path d="M${x} ${base}l22 -11l22 11v${-h}l-22 -11l-22 11z" fill="${c}" opacity=".95"/><path d="M${x+22} ${base+11}l22 -11v${-h}l-22 11z" fill="#000" opacity=".18"/><path d="M${x} ${base-h}l22 -11l22 11l-22 11z" fill="#fff" opacity=".35"/>`+
-       `<text x="${x+22}" y="${base+32}" text-anchor="middle" class="ax" transform="rotate(35 ${x+22} ${base+32})">${p.n.split(' (')[0]}</text></g>`});
-  fb.innerHTML=`<svg viewBox="0 0 ${W} ${H+60}" role="img" aria-label="Practices near you as towers. Taller means more reviews.">${g}</svg>`;
-}
-function fallback(){document.getElementById('map').hidden=true;const fb=document.getElementById('mapfb');fb.hidden=false;grow=1;drawFB()}
-
-function init(){
-  if(!window.maplibregl){fallback();return}
-  try{
-    const narrow=innerWidth<640;
-    map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/positron',center:[-117.858,33.79],zoom:narrow?12.7:13.7,pitch:62,bearing:-24,maxPitch:70,attributionControl:{compact:true},cooperativeGestures:true});
-    map.on('error',e=>{if(!map.loaded()&&!map.__ok){fallback()}});
-    map.on('load',()=>{map.__ok=1;window.__jmap=map;
-      map.addSource('pr',{type:'geojson',data:fc()});
-      map.addLayer({id:'pr3d',type:'fill-extrusion',source:'pr',paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-opacity':.92}});
-      labels();
-      const t0=performance.now();(function st(t){grow=Math.min(1,(t-t0)/1600);grow=1-Math.pow(1-grow,3);map.getSource('pr').setData(fc());if(grow<1)requestAnimationFrame(st)})(t0);
-      if(!matchMedia('(prefers-reduced-motion:reduce)').matches){let spin=true;map.on('mousedown',()=>spin=false);map.on('touchstart',()=>spin=false);
-        (function rot(){if(!spin)return;map.easeTo({bearing:map.getBearing()+8,duration:4000,easing:x=>x});setTimeout(rot,4000)})();}
-    });
-  }catch(e){fallback()}
-}
-const el=document.getElementById('map');
-if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();init()}},{rootMargin:'200px'});io.observe(el)}else init();
-setTimeout(()=>{if(!map||!map.__ok){if(map)try{map.remove()}catch(e){};fallback()}},12000);
+function drawFB(){const fb=document.getElementById('mapfb');if(!fb)return;
+  const L=list().slice().sort((a,b)=>b.r-a.r).slice(0,14),base=360;let g='';
+  L.forEach((p,i)=>{const x=40+i*52,h=Math.max(p.r,12)*0.8,c=col(p);
+    g+=`<g><path d="M${x} ${base}l22 -11l22 11v${-h}l-22 -11l-22 11z" fill="${c}"/><path d="M${x+22} ${base+11}l22 -11v${-h}l-22 11z" fill="#000" opacity=".18"/><path d="M${x} ${base-h}l22 -11l22 11l-22 11z" fill="#fff" opacity=".35"/><text x="${x+22}" y="${base+32}" class="ax" transform="rotate(35 ${x+22} ${base+32})">${p.n.split(' (')[0]}</text></g>`});
+  fb.innerHTML=`<svg viewBox="0 0 760 480" role="img" aria-label="Practices near you as towers. Taller means more reviews.">${g}</svg>`}
+drawFB();
+mk('map',{center:[-117.858,33.79],zoom:narrow?12.7:13.7,pitch:62,bearing:-24},m=>{map=m;window.__jmap=m;
+  m.addSource('pr',{type:'geojson',data:fc()});
+  m.addLayer({id:'pr3d',type:'fill-extrusion',source:'pr',paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.93}});
+  labels();const t0=performance.now();(function st(t){grow=Math.min(1,(t-t0)/1600);grow=1-Math.pow(1-grow,3);m.getSource('pr').setData(fc());if(grow<1)requestAnimationFrame(st)})(t0);spin(m,8)});
 })();
+
+/* ---------- freeway map ---------- */
+mk('fwmap',{center:[-117.872,33.781],zoom:narrow?12.6:13.4,pitch:55,bearing:20},m=>{
+  m.addSource('ring',{type:'geojson',data:{type:'Feature',geometry:{type:'Polygon',coordinates:[circ(33.782,-117.866,1)]}}});
+  m.addLayer({id:'ring1',type:'line',source:'ring',paint:{'line-color':'#1F4FE0','line-width':1.5,'line-dasharray':[2,2]}});
+  const src=Object.keys(m.getStyle().sources).find(k=>m.getStyle().sources[k].type==='vector');
+  const dash=[[0,4,3],[0.5,4,2.5],[1,4,2],[1.5,4,1.5],[2,4,1],[2.5,4,0.5],[3,4,0],[0,0.5,3,3.5],[0,1,3,3],[0,1.5,3,2.5],[0,2,3,2],[0,2.5,3,1.5],[0,3,3,1],[0,3.5,3,0.5]];
+  if(src){m.addLayer({id:'flow',type:'line',source:src,'source-layer':'transportation',filter:['==',['get','class'],'motorway'],paint:{'line-color':'#FF5A3C','line-width':3.2,'line-dasharray':dash[0]}});
+    if(RM){let i=0;setInterval(()=>{i=(i+1)%dash.length;try{m.setPaintProperty('flow','line-dasharray',dash[i])}catch(e){}},90)}}
+  lab(m,-117.8792,33.7801,'The Orange Crush<small>I-5 · SR-22 · SR-57</small>','ink');
+  lab(m,HOME[0],HOME[1],'You<small>1310 W Stewart Dr</small>','you');
+  m.addSource('home',{type:'geojson',data:{type:'FeatureCollection',features:[sqf(33.782,-117.866,0.0006,{})]}});
+  m.addLayer({id:'home3d',type:'fill-extrusion',source:'home',paint:{'fill-extrusion-color':'#E5432A','fill-extrusion-height':420,'fill-extrusion-opacity':.95}});
+  spin(m,6);
+});
+
+/* ---------- demand map ---------- */
+const CITY=[['Irvine',33.6846,-117.8265,860],['Anaheim',33.8366,-117.9143,720],['Santa Ana',33.7455,-117.8677,430],['Garden Grove',33.7743,-117.938,240],['Fullerton',33.8704,-117.9242,220],['Tustin',33.7458,-117.8261,150],['Yorba Linda',33.8886,-117.8131,120]];
+mk('dmap3',{center:[-117.87,33.785],zoom:narrow?9.9:10.6,pitch:58,bearing:-18},m=>{
+  let g=0;const fc=()=>({type:'FeatureCollection',features:CITY.map(c=>sqf(c[1],c[2],0.006,{h:c[3]*9*g}))});
+  m.addSource('ring',{type:'geojson',data:{type:'Feature',geometry:{type:'Polygon',coordinates:[circ(33.782,-117.866,5)]}}});
+  m.addLayer({id:'ringf',type:'fill',source:'ring',paint:{'fill-color':'#1F4FE0','fill-opacity':.06}});
+  m.addLayer({id:'ringl',type:'line',source:'ring',paint:{'line-color':'#1F4FE0','line-width':1.6,'line-dasharray':[2,2]}});
+  m.addSource('c',{type:'geojson',data:fc()});
+  m.addLayer({id:'c3',type:'fill-extrusion',source:'c',paint:{'fill-extrusion-color':'#1F4FE0','fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.85}});
+  CITY.forEach(c=>lab(m,c[2],c[1],c[0]+'<small>'+c[3]+' a month</small>','ai'));
+  lab(m,HOME[0],HOME[1],'You','you');
+  const t0=performance.now();(function st(t){g=Math.min(1,(t-t0)/1600);g=1-Math.pow(1-g,3);m.getSource('c').setData(fc());if(g<1)requestAnimationFrame(st)})(t0);spin(m,6);
+});
+
+/* ---------- game plan map ---------- */
+window.__gp=null;
+const GP={'Orange':[33.7879,-117.8531,['post','vid']],'Santa Ana':[33.7455,-117.8677,['post','ai']],'Tustin':[33.7458,-117.8261,['post','ai']],'Garden Grove':[33.7743,-117.938,['post','ai']],'Anaheim':[33.8366,-117.9143,['post','pr','ai']],'Fullerton':[33.8704,-117.9242,['pr','ai']],'Irvine':[33.6846,-117.8265,['pr','ai','vid']],'Yorba Linda':[33.8886,-117.8131,['pr','ai']]};
+const CHC={all:'#1F4FE0',post:'#1F4FE0',pr:'#163BAF',ai:'#4F74EA',vid:'#7C98EE'};
+function gpData(k){return{type:'FeatureCollection',features:Object.entries(GP).map(([n,v])=>{const on=k==='all'||v[2].includes(k);return{type:'Feature',properties:{c:on?CHC[k]:'#D5D9E0',h:on?900:60},geometry:{type:'Polygon',coordinates:[circ(v[0],v[1],0.9,40)]}}})}}
+mk('gpmap',{center:[-117.87,33.787],zoom:narrow?9.9:10.5,pitch:50,bearing:-12},m=>{window.__gp=m;
+  m.addSource('ring',{type:'geojson',data:{type:'Feature',geometry:{type:'Polygon',coordinates:[circ(33.782,-117.866,5)]}}});
+  m.addLayer({id:'ringf',type:'fill',source:'ring',paint:{'fill-color':'#FF5A3C','fill-opacity':0}});
+  m.addLayer({id:'ringl',type:'line',source:'ring',paint:{'line-color':'#1F4FE0','line-width':1.6,'line-dasharray':[2,2]}});
+  m.addSource('gp',{type:'geojson',data:gpData('all')});
+  m.addLayer({id:'gp3',type:'fill-extrusion',source:'gp',paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.85,'fill-extrusion-height-transition':{duration:600}}});
+  Object.entries(GP).forEach(([n,v])=>lab(m,v[1],v[0],n,'ink'));
+  lab(m,HOME[0],HOME[1],'You','you');
+});
+
 
 /* ---------- tabs ---------- */
 document.querySelectorAll('.tb button').forEach(b=>b.addEventListener('click',()=>{
@@ -1840,6 +1918,7 @@ document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click'
   const k=b.dataset.c;document.querySelectorAll('.chips button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.dc').forEach(d=>{const has=k==='all'||d.dataset.ch.split(' ').includes(k);d.classList.toggle('dim',!has);d.classList.toggle('hi',has&&k!=='all');d.querySelectorAll('.ch i').forEach(i=>i.classList.toggle('on',i.dataset.x===k))});
   document.querySelectorAll('.dpt').forEach(d=>{const has=k==='all'||d.dataset.ch.split(' ').includes(k);d.classList.toggle('dim',!has)});
+  const m=window.__gp;if(m){m.getSource('gp').setData(gpData(k));m.setPaintProperty('ringf','fill-opacity',k==='post'?.12:0)}
 }));
 })();
 
