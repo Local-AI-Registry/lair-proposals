@@ -1855,8 +1855,8 @@ mk('fwmap',{center:[-117.872,33.781],zoom:narrow?12.6:13.4,pitch:55,bearing:20},
 
 /* ---------- demand map ---------- */
 const CITY=[['Irvine',33.6846,-117.8265,860],['Anaheim',33.8366,-117.9143,720],['Santa Ana',33.7455,-117.8677,430],['Garden Grove',33.7743,-117.938,240],['Fullerton',33.8704,-117.9242,220],['Tustin',33.7458,-117.8261,150],['Yorba Linda',33.8886,-117.8131,120]];
-mk('dmap3',{center:[-117.87,33.785],zoom:narrow?9.9:10.6,pitch:58,bearing:-18},m=>{
-  let g=0;const fc=()=>({type:'FeatureCollection',features:CITY.map(c=>sqf(c[1],c[2],0.006,{h:c[3]*9*g}))});
+mk('dmap3',{center:[-117.87,33.785],zoom:narrow?9.8:10.4,pitch:55,bearing:-18},m=>{
+  let g=0;const fc=()=>({type:'FeatureCollection',features:CITY.map(c=>sqf(c[1],c[2],0.006,{h:c[3]*6*g}))});
   m.addSource('ring',{type:'geojson',data:{type:'Feature',geometry:{type:'Polygon',coordinates:[circ(33.782,-117.866,5)]}}});
   m.addLayer({id:'ringf',type:'fill',source:'ring',paint:{'fill-color':'#1F4FE0','fill-opacity':.06}});
   m.addLayer({id:'ringl',type:'line',source:'ring',paint:{'line-color':'#1F4FE0','line-width':1.6,'line-dasharray':[2,2]}});
