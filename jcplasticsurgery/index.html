@@ -1255,7 +1255,7 @@ details p{margin:0 0 10px}
 .jqt{position:absolute;z-index:5;top:56px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);padding:5px;border-radius:999px;box-shadow:var(--shadow)}
 .jqt button,.tb button,.chips button{font:600 14px/1 var(--text);border:0;background:transparent;color:var(--mute);padding:10px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .jqt button.on,.tb button.on,.chips button.on{background:var(--ink);color:#fff}
-.lg{position:absolute;z-index:5;left:14px;bottom:62px;display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.92);padding:10px 12px;border-radius:12px;font-size:13px;color:var(--ink)}
+.lg{position:absolute;z-index:5;left:14px;top:110px;display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.92);padding:10px 12px;border-radius:12px;font-size:13px;color:var(--ink)}
 .lg span{display:flex;align-items:center;gap:8px}.lg i{width:12px;height:12px;border-radius:3px}
 .lr{background:#E5432A}.lb{background:#1F4FE0}.lgr{background:#C9CED8}
 .mcap{padding:14px 20px;border-top:1px solid var(--line);font-size:15px;color:var(--ink);min-height:50px}
@@ -1266,7 +1266,7 @@ details p{margin:0 0 10px}
 .jlab small{display:block;font-weight:400;opacity:.85;font-size:11px}
 #mapfb svg{display:block;width:100%;height:auto}
 .pc .con2{background:#FDECE8}.pc .con2 b{color:#C2361A}
-@media (max-width:600px){.jqt{top:52px;width:calc(100% - 24px);justify-content:center}.jqt button{padding:9px 10px;font-size:13px}.lg{bottom:70px}}
+@media (max-width:600px){.jqt{top:52px;width:calc(100% - 24px);justify-content:center}.jqt button{padding:9px 10px;font-size:13px}.lg{top:auto;bottom:auto;top:104px;font-size:12px}}
 /* tabs */
 .tabs3{max-width:820px;margin:36px auto 0}
 .tb{display:flex;justify-content:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px;width:max-content;max-width:100%;margin:0 auto 18px;overflow-x:auto}
@@ -1345,6 +1345,7 @@ details p{margin:0 0 10px}
 .guar2{max-width:620px;margin:16px auto 0;border:1px solid var(--line);border-radius:18px;padding:18px 20px;text-align:left;background:var(--paper)}
 .guar2 b{color:var(--ink);font-size:16px}.guar2 p{font-size:15px;margin-top:6px}
 .close .who2{justify-content:center}
+.mkey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 20px 16px}.mkey span{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;color:var(--ink);font-weight:600}.mkey b{font:700 12px/1 var(--head);color:var(--blue);margin-bottom:4px}.mkey em{font-style:normal;font-weight:400;font-size:12.5px;color:var(--soft)}.mkey .y{background:#FFF3F0;border-color:#F5C7BC}.mkey .y b{color:#C2361A}@media (max-width:600px){.mkey{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script>
 window.LAIR_PROPOSAL = {
@@ -1449,6 +1450,7 @@ window.LAIR_PROPOSAL = {
       <div id="mapfb" hidden></div>
       <div class="lg"><span><i class="lr"></i>You</span><span><i class="lb"></i>Named by AI</span><span><i class="lgr"></i>Not&nbsp;named</span></div>
       <div class="mcap" id="mcap"></div>
+      <div class="mkey" id="mkey"></div>
       <p class="pn">The 7 practices in 1310 W Stewart Dr are fanned out around it so you can see each one. Review counts: ChatGPT, Dec 5, 2026, or Google data from DataForSEO, fall&nbsp;2026.</p>
     </div>
     <div class="pc rv">
@@ -1754,21 +1756,22 @@ let mode='ps',grow=0,map=null,markers=[];
 const col=p=>p.you?(mode==='ps'?'#E5432A':'#E5432A'):(p[mode]?'#1F4FE0':'#C9CED8');
 const cap=document.getElementById('mcap');
 function sq(p,h){const d=0.00045,e=0.00054;return{type:'Feature',properties:{h:h,c:col(p)},geometry:{type:'Polygon',coordinates:[[[p.lng-e,p.lat-d],[p.lng+e,p.lat-d],[p.lng+e,p.lat+d],[p.lng-e,p.lat+d],[p.lng-e,p.lat-d]]]}}}
-function fc(){return{type:'FeatureCollection',features:PR.map(p=>sq(p,Math.max(p.r,12)*2.2*grow))}}
+function fc(){return{type:'FeatureCollection',features:PR.map(p=>sq(p,Math.max(p.r,12)*7*grow))}}
 function labels(){
   markers.forEach(m=>m.remove());markers=[];
   PR.forEach(p=>{if(!(p.you||p[mode]))return;
     const el=document.createElement('div');el.className='jlab '+(p.you?'you':'ai');
-    el.innerHTML=(p.you?'':'#'+p[mode]+' ')+p.n+(p.you&&!p[mode]?' · not named':p.you?' · #'+p[mode]:'')+'<small>'+p.sub+'</small>';
+    el.innerHTML=p.you?('You'+(p[mode]?' · #'+p[mode]:' · not named')):('#'+p[mode]);el.title=p.n+' · '+p.sub;
     const off=[0,0];
     markers.push(new maplibregl.Marker({element:el,anchor:'bottom',offset:off}).setLngLat([p.lng,p.lat]).addTo(map));
   });
 }
-function setMode(m){mode=m;cap.innerHTML=CAP[m];
+function key(){const k=document.getElementById('mkey');if(!k)return;k.innerHTML=PR.filter(p=>p[mode]).sort((a,b)=>a[mode]-b[mode]).map(p=>`<span class="${p.you?'y':''}"><b>#${p[mode]}</b>${p.n}<em>${p.sub}</em></span>`).join('')+(PR[0][mode]?'':'<span class="y"><b>&ndash;</b>JC Plastic Surgery<em>You &middot; not named</em></span>')}
+function setMode(m){mode=m;cap.innerHTML=CAP[m];key();
   document.querySelectorAll('.jqt button').forEach(b=>{const on=b.dataset.q===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
   if(map&&map.getSource('pr')){map.getSource('pr').setData(fc());labels()}else drawFB();}
 document.querySelectorAll('.jqt button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.q)));
-cap.innerHTML=CAP.ps;
+cap.innerHTML=CAP.ps;key();
 
 /* fallback: isometric towers in SVG */
 function drawFB(){
@@ -1785,7 +1788,7 @@ function init(){
   if(!window.maplibregl){fallback();return}
   try{
     const narrow=innerWidth<640;
-    map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/positron',center:[-117.857,33.791],zoom:narrow?12.6:13.5,pitch:62,bearing:-24,maxPitch:70,attributionControl:{compact:true},cooperativeGestures:true});
+    map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/positron',center:[-117.858,33.79],zoom:narrow?12.7:13.7,pitch:62,bearing:-24,maxPitch:70,attributionControl:{compact:true},cooperativeGestures:true});
     map.on('error',e=>{if(!map.loaded()&&!map.__ok){fallback()}});
     map.on('load',()=>{map.__ok=1;window.__jmap=map;
       map.addSource('pr',{type:'geojson',data:fc()});
