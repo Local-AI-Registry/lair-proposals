@@ -1348,6 +1348,7 @@ details p{margin:0 0 10px}
 .guar2 b{color:var(--ink);font-size:16px}.guar2 p{font-size:15px;margin-top:6px}
 .close .who2{justify-content:center}
 .mkey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 20px 16px}.mkey span{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;color:var(--ink);font-weight:600}.mkey b{font:700 12px/1 var(--head);color:var(--blue);margin-bottom:4px}.mkey em{font-style:normal;font-weight:400;font-size:12.5px;color:var(--soft)}.mkey .y{background:#FFF3F0;border-color:#F5C7BC}.mkey .y b{color:#C2361A}@media (max-width:600px){.mkey{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lg2{display:flex;gap:16px;flex-wrap:wrap;padding:12px 20px 0;font-size:13px;color:var(--ink)}.lg2 span{display:flex;align-items:center;gap:8px}.lg2 i{width:12px;height:12px;border-radius:50%}
 </style>
 <script>
 window.LAIR_PROPOSAL = {
@@ -1464,6 +1465,30 @@ window.LAIR_PROPOSAL = {
   </div>
 </section>
 
+
+<!-- FLOW -->
+<section data-section="patient-flow" class="sec panel">
+  <div class="wrap">
+    <div class="t rv">
+      <span class="eye">Where your patients go</span>
+      <h2><span class="g">Watch who</span> gets your&nbsp;patients.</h2>
+      <p class="sub">Each dot is someone nearby asking AI. AI sends them to the practices it names. Red lines go to a competitor. Green lines come to&nbsp;you.</p>
+    </div>
+    <div class="map3 rv" data-map>
+      <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Orange County &middot; patients asking&nbsp;AI<span class="tag">Live map</span></div>
+      <div class="jqt fqt" role="tablist">
+        <button class="on" data-f="ps">"Best plastic&nbsp;surgeon"</button>
+        <button data-f="bx">"Where to get&nbsp;Botox"</button>
+      </div>
+      <div id="flowmap" class="rmap" aria-label="Map of patients from nearby cities flowing to the practices AI names"></div>
+      <div class="fbk pn">The live map didn't load here. Open this page on another browser to see it.</div>
+      <div class="lg2"><span><i style="background:#E5432A"></i>Goes to a competitor</span><span><i style="background:#2F9E6E"></i>Comes to&nbsp;you</span></div>
+      <div class="mcap" id="fcap"></div>
+      <p class="pn">Illustrative. Dots are split evenly across the practices ChatGPT named on Dec 5, 2026, from 8 nearby cities. The map zooms into your building, where your neighbors are fanned out so you can see&nbsp;each.</p>
+    </div>
+    <p class="quote rv">Same building. <span>Their&nbsp;patients.</span></p>
+  </div>
+</section>
 
 <!-- FREEWAYS -->
 <section data-section="freeways" class="sec rule">
@@ -1866,6 +1891,40 @@ mk('dmap3',{center:[-117.87,33.785],zoom:narrow?9.8:10.4,pitch:55,bearing:-18},m
   lab(m,HOME[0],HOME[1],'You','you');
   const t0=performance.now();(function st(t){g=Math.min(1,(t-t0)/1600);g=1-Math.pow(1-g,3);m.getSource('c').setData(fc());if(g<1)requestAnimationFrame(st)})(t0);spin(m,6);
 });
+
+
+/* ---------- patient flow map ---------- */
+(function(){
+const fan=c=>{if(c===0)return[-117.866,33.782];const a=(c-1)/6*Math.PI*2;return[-117.866+0.0029*Math.cos(a),33.782+0.0024*Math.sin(a)]};
+const T={ps:[['Daniel Reichner, MD',fan(1),'#1 · your building'],['UCI Health (Dr. Vyas)',[-117.894,33.788],'#2'],['Finesse (Dr. West)',[-117.8675,33.7853],'#3'],['Hoang Bui, MD',fan(3),'#4 · your building'],['You',fan(0),'#5',1]],
+         bx:[['Spa Aesthetica',fan(2),'#1 · your building'],['Sand Dermatology',[-117.8355,33.8106],'#2'],['DermFx',[-117.817,33.788],'#3'],['Onsite Wellness Now',[-117.848,33.787],'#4'],['My Youth Bank',[-117.854,33.788],'#5']]};
+const SRC=CITY.map(c=>[c[2],c[1]]).concat([[-117.8531,33.7879]]);
+const CAPF={ps:'<b>4 of 5 lines go to someone else.</b> Two of them stop in your own building, a few floors&nbsp;away.',bx:'<b>Every line goes to someone else.</b> The first stop is the med spa in your&nbsp;building.'};
+let mode='ps',map=null,arcs=[],dots=[],mks=[];
+function arc(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],cx=(a[0]+b[0])/2-dy*.25,cy=(a[1]+b[1])/2+dx*.25,p=[];for(let i=0;i<=40;i++){const t=i/40,u=1-t;p.push([u*u*a[0]+2*u*t*cx+t*t*b[0],u*u*a[1]+2*u*t*cy+t*t*b[1]])}return p}
+function build(){arcs=[];T[mode].forEach((t,j)=>SRC.forEach(s=>arcs.push({p:arc(s,t[1]),you:!!t[3]})));
+  dots=[];arcs.forEach((a,i)=>{for(let k=0;k<2;k++)dots.push({a:i,t:Math.random(),v:.0025+Math.random()*.002})})}
+function lines(){return{type:'FeatureCollection',features:arcs.map(a=>({type:'Feature',properties:{y:a.you?1:0},geometry:{type:'LineString',coordinates:a.p}}))}}
+function pts(){return{type:'FeatureCollection',features:dots.map(d=>{const a=arcs[d.a].p,f=d.t*40,i=Math.min(39,Math.floor(f)),r=f-i;return{type:'Feature',properties:{y:arcs[d.a].you?1:0},geometry:{type:'Point',coordinates:[a[i][0]+(a[i+1][0]-a[i][0])*r,a[i][1]+(a[i+1][1]-a[i][1])*r]}}})}}
+function tgt(){return{type:'FeatureCollection',features:T[mode].map(t=>sqf(t[1][1],t[1][0],0.00045,{c:t[3]?'#0B1A2E':'#E5432A'}))}}
+function marks(){mks.forEach(m=>m.remove());mks=T[mode].map(t=>lab(map,t[1][0],t[1][1],(t[3]?'You':t[0])+'<small>'+t[2]+'</small>',t[3]?'ink':'you'))}
+function set(m){mode=m;document.getElementById('fcap').innerHTML=CAPF[m];document.querySelectorAll('.fqt button').forEach(b=>b.classList.toggle('on',b.dataset.f===m));
+  if(map){build();map.getSource('arcs').setData(lines());map.getSource('tg').setData(tgt());marks()}}
+document.querySelectorAll('.fqt button').forEach(b=>b.addEventListener('click',()=>set(b.dataset.f)));
+document.getElementById('fcap').innerHTML=CAPF.ps;
+mk('flowmap',{center:[-117.87,33.785],zoom:narrow?9.9:10.6,pitch:50,bearing:-10},m=>{map=m;build();
+  m.addSource('arcs',{type:'geojson',data:lines()});
+  m.addLayer({id:'arcs',type:'line',source:'arcs',paint:{'line-color':['case',['==',['get','y'],1],'#2F9E6E','#E5432A'],'line-width':1.4,'line-opacity':.35}});
+  m.addSource('tg',{type:'geojson',data:tgt()});
+  m.addLayer({id:'tg',type:'fill-extrusion',source:'tg',paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-height':260,'fill-extrusion-opacity':.95}});
+  m.addSource('d',{type:'geojson',data:pts()});
+  m.addLayer({id:'d',type:'circle',source:'d',paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,3,15,5],'circle-color':['case',['==',['get','y'],1],'#2F9E6E','#E5432A'],'circle-stroke-color':'#fff','circle-stroke-width':1}});
+  CITY.forEach(c=>lab(m,c[2],c[1],c[0],'ink'));marks();
+  (function tick(){dots.forEach(d=>{d.t+=RM?d.v:0;if(d.t>1)d.t=0});try{m.getSource('d').setData(pts())}catch(e){}requestAnimationFrame(tick)})();
+  if(RM){let on=true,wide=true;['mousedown','touchstart','wheel'].forEach(ev=>m.on(ev,()=>on=false));
+    (function cam(){if(!on)return;wide=!wide;m.easeTo(wide?{center:[-117.87,33.785],zoom:narrow?9.9:10.6,pitch:50,bearing:-10,duration:3500}:{center:[-117.866,33.7825],zoom:narrow?14.4:15.2,pitch:62,bearing:25,duration:3500});setTimeout(cam,wide?7000:8000)})()}
+});
+})();
 
 /* ---------- game plan map ---------- */
 window.__gp=null;
