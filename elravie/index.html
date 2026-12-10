@@ -228,6 +228,32 @@ tr.off td{color:#A3ABB6}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;line-height:1.45;padding:10px 12px;border-radius:10px;z-index:80;max-width:280px;opacity:0;transition:opacity .12s}
 .tip b{font-family:"Bricolage Grotesque"}
 footer{background:var(--white);border-top:1px solid var(--line);color:var(--muted);margin-top:40px;padding:30px 0;font-size:14px}
+/* LAIR:connect */
+#connect{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.cis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+.cis>div{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+.cis>div.cia{background:var(--ink);border-color:var(--ink)}
+.cis h4{font:700 11.5px/1.2 "Bricolage Grotesque";letter-spacing:.07em;text-transform:uppercase;margin:0 0 6px;color:var(--blue)}
+.cis .cia h4{color:#FF9B85}
+.cis p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}.cis .cia p{color:#E3E7EF}
+.cig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ci{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.ci.wide{grid-column:1/-1}
+.cik{font:700 11.5px/1 "Bricolage Grotesque";letter-spacing:.07em;text-transform:uppercase;color:#B5341A;display:flex;align-items:center;gap:8px}
+.cin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--ink);color:#fff;font-size:10.5px}
+.cig .ci h3{font:700 20px/1.2 "Bricolage Grotesque";margin:0;color:var(--ink)}
+.cist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cist div{background:var(--tint);border-radius:12px;padding:10px 10px 9px}
+.cist b{display:block;font:800 21px/1.05 "Bricolage Grotesque";color:#163BAF}
+.cist span{display:block;margin-top:4px;font-size:11.5px;line-height:1.3;color:var(--muted)}
+.cig .ci p{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.cig .ci .cip,.cig .ci .ciy{display:grid;grid-template-columns:88px 1fr;gap:8px;align-items:baseline}
+.cig .ci p b{font:700 11px/1 "Bricolage Grotesque";letter-spacing:.06em;text-transform:uppercase}
+.cig .ci .ciy{color:#7A2E1C}.cig .ci .ciy b{color:#B5341A}
+.cig .ci .cil{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-top:auto}
+.cq{font:italic 500 clamp(24px,3.2vw,34px)/1.2 "Cormorant Garamond",Georgia,serif;text-align:center;margin:34px auto 0;max-width:20em;color:var(--ink)}.cq span{color:var(--blue)}
+@media(max-width:760px){.cis,.cig{grid-template-columns:1fr}.cig .ci .cip,.cig .ci .ciy{grid-template-columns:1fr;gap:4px}}
+/* /LAIR:connect */
 </style>
 </head>
 <body>
@@ -253,7 +279,7 @@ footer{background:var(--white);border-top:1px solid var(--line);color:var(--mute
 
 <header class="top"><div class="wrap">
   <a class="brand" href="https://localairegistry.com"><svg viewBox="0 0 100 100" width="26" height="26" aria-hidden="true"><path d="M50 10 L92 86 L64 86 L50 58 L36 86 L8 86 Z" fill="#1F4FE0"/><path d="M50 10 L61 30 L39 30 Z" fill="#FF5A3C"/></svg>Local AI Registry</a>
-  <nav><a href="#before">Before you spend</a><a href="#rec">The recommendation</a><a href="#plays">City plays</a><a href="#kols">Who to call</a><a href="#people">Where to put people</a><a href="#money">Where to put money</a></nav>
+  <nav><a href="#before">Before you spend</a><a href="#rec">The recommendation</a><a href="#plays">City plays</a><a href="#kols">Who to call</a><a href="#people">Where to put people</a><a href="#connect">Connected insights</a><a href="#money">Where to put money</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -352,6 +378,21 @@ footer{background:var(--white);border-top:1px solid var(--line);color:var(--mute
     </div>
   </div>
 </section>
+
+
+
+<!-- LAIR:connect -->
+<section id="connect">
+  <div class="case-head">
+    <div><div class="case-num">Connected insights</div><h2>Six findings no single dataset shows</h2></div>
+    <p class="sub" style="max-width:440px;margin:0">Each comes from joining two or three public datasets city by city. Add your data and each becomes an account&nbsp;list.</p>
+  </div>
+  <div class="cis"><div><h4>We joined, all public</h4><p>Skin-quality searches &middot; Korean-booster (Rejuran) searches &middot; <span class="pname">Re2O</span> searches &middot; Med spa counts &middot; Click prices &middot; Named doctors &middot; Clinic treatment pages</p></div>
+  <div class="cia"><h4>Your data adds</h4><p>Global sales by clinic &middot; Your US partner&rsquo;s account list &middot; Shipment records &middot; Injector training rosters &middot; Booking and reorder data &middot; Korean faculty contacts</p></div></div>
+  <div class="cig"><div class="ci"><div class="cik"><span class="cin">01</span>San Francisco Bay</div><h3>Most Korean-booster demand per clinic in the&nbsp;US.</h3><div class="cist"><div><b>215%</b><span>of the US Korean-booster rate, the highest</span></div><div><b>10.6</b><span>searches per med spa, vs a median of 3.5</span></div><div><b>683</b><span>med spas, fewest of the big five</span></div></div><p class="cip"><b>Play</b><span>A handful of trained accounts can own the Bay. Make them exclusive launch&nbsp;partners.</span></p><p class="ciy"><b>+ Your data</b><span>Your global account data: what share of clinics carry a Korean booster&nbsp;today.</span></p><p class="cil">Joins Skin-quality searches &middot; Korean-booster pull &middot; Med spa counts</p></div><div class="ci"><div class="cik"><span class="cin">02</span>Seattle and Las Vegas</div><h3>Seed-now demand with nobody to train&nbsp;injectors.</h3><div class="cist"><div><b>145%</b><span>Seattle&rsquo;s Korean-booster rate</span></div><div><b>144%</b><span>Las Vegas</span></div><div><b>0</b><span>named doctors in either</span></div></div><p class="cip"><b>Play</b><span>Recruit a trainer in Seattle before placing a rep. The demand is there; the voice isn&rsquo;t.</span></p><p class="ciy"><b>+ Your data</b><span>Your partner&rsquo;s injector training list in the Pacific&nbsp;Northwest.</span></p><p class="cil">Joins Korean-booster pull &middot; KOL map &middot; Click prices</p></div><div class="ci"><div class="cik"><span class="cin">03</span>Unverified pages</div><h3>The early listings sit where the first searches&nbsp;are.</h3><div class="cist"><div><b>3</b><span>clinics already list Re2O</span></div><div><b>59%</b><span>of US Re2O searches: NY, LA, Bay Area</span></div><div><b>164%</b><span>LA&rsquo;s Korean-booster rate</span></div></div><p class="cip"><b>Play</b><span>Verify Manhattan and Koreatown pages first: they answer the curious searcher before you&nbsp;can.</span></p><p class="ciy"><b>+ Your data</b><span>Your shipment records: which US clinics actually received&nbsp;product.</span></p><p class="cil">Joins Clinic Re2O pages &middot; Re2O searches &middot; Korean-booster pull</p></div><div class="ci"><div class="cik"><span class="cin">04</span>Cheap clicks, warm crowd</div><h3>Los Angeles pairs the warmest big crowd with cheap&nbsp;clicks.</h3><div class="cist"><div><b>$5.01</b><span>LA cost per click</span></div><div><b>$7.86</b><span>New York</span></div><div><b>164%</b><span>LA&rsquo;s Korean-booster rate</span></div></div><p class="cip"><b>Play</b><span>Put year-one search money in Los Angeles first. Each dollar buys more clicks from people already&nbsp;interested.</span></p><p class="ciy"><b>+ Your data</b><span>Clinic booking data: what a click turns into at your first&nbsp;accounts.</span></p><p class="cil">Joins Click prices &middot; Korean-booster pull &middot; Skin-quality searches</p></div><div class="ci"><div class="cik"><span class="cin">05</span>Crowded and costly</div><h3>Miami and Phoenix: lots of clinics, little Korean-booster&nbsp;pull.</h3><div class="cist"><div><b>2.1</b><span>searches per med spa in Miami</span></div><div><b>$10.72</b><span>Phoenix cost per click, the highest</span></div><div><b>62%</b><span>Phoenix Korean-booster rate</span></div></div><p class="cip"><b>Play</b><span>No paid search here in year one. Enter later through clinic co-op once the category is&nbsp;known.</span></p><p class="ciy"><b>+ Your data</b><span>Distributor reach: which of these clinics your partner already&nbsp;sells.</span></p><p class="cil">Joins Med spa counts &middot; Click prices &middot; Korean-booster pull</p></div><div class="ci"><div class="cik"><span class="cin">06</span>Big crowd, no voice</div><h3>7 large cities have no doctor talking about the&nbsp;category.</h3><div class="cist"><div><b>25,880</b><span>skin-quality searches a month</span></div><div><b>7</b><span>cities: Dallas, Miami, Houston, Boston, DC, Philadelphia, Atlanta</span></div><div><b>0</b><span>named KOLs</span></div></div><p class="cip"><b>Play</b><span>Educate-first cities need a local trainer more than a rep. Pick from the busiest, best-reviewed clinics in&nbsp;each.</span></p><p class="ciy"><b>+ Your data</b><span>Your KOL CRM and Korean faculty contacts, matched to these&nbsp;cities.</span></p><p class="cil">Joins Skin-quality searches &middot; KOL map &middot; Med spa counts</p></div></div>
+  <p class="cq">Public data finds the pattern. <span>Your data turns it into an account&nbsp;list.</span></p>
+</section>
+<!-- /LAIR:connect -->
 
 <!-- EVIDENCE: 3D -->
 <section id="skyline">
