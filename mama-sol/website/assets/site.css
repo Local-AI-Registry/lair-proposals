@@ -925,5 +925,6 @@ ul.badges.bx li::before{display:none!important}
  .h-hero.h3 h1{font-size:min(10.4vw,44px)!important}
  .formbox.wp-light{gap:18px!important;padding:0 18px!important}}
 @media(max-width:800px){.bs-ect-img.noimg{display:none}}
+.bv-mq{overflow:hidden!important;max-width:100%}.trust1,.evo2{overflow-x:clip}
 
 @view-transition{navigation:auto}
