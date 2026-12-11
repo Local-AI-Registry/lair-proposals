@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kirzner Law: AI visibility audit and proposal | Local AI Registry</title>
+<script>(function(){try{if(sessionStorage.getItem('kz_ok')!=='1'){document.documentElement.className+=' locked';}}catch(e){document.documentElement.className+=' locked';}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;1,500;1,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:#3B4759;font-family:"Hanken Grotesk",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:18px;line-height:1.6}
+img,svg{max-width:100%}
+a{color:#1F4FE0}
+a:focus,button:focus,summary:focus,input:focus{outline:3px solid #FF5A3C;outline-offset:2px}
+h1,h2,h3{font-weight:600;color:#0B1A2E;margin:0;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+h1{font-size:44px}
+h2{font-size:36px}
+h3{font-size:22px;letter-spacing:-.01em}
+h1 em,h2 em{font-family:Cormorant,Georgia,serif;font-style:italic;font-weight:500;color:#1F4FE0;letter-spacing:0;font-size:1.08em}
+p{margin:0 0 14px;text-wrap:pretty}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.narrow{max-width:720px}
+.cap{display:block;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#556070;font-weight:600;margin-bottom:14px}
+.lead{font-size:20px;color:#3B4759}
+.note{font-size:15px;color:#556070}
+.row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -12px}
+.col{-webkit-box-flex:1;-webkit-flex:1 1 300px;flex:1 1 300px;padding:0 12px}
+section{padding:72px 0}
+.paper{background:#F4F1EA}
+.ink{background:#0B1A2E;color:#C9D2E3}
+.ink h2,.ink h3{color:#fff}
+.ink h2 em{color:#9FBAFF}
+.ink .note,.ink .cap{color:#9FB0CC}
+.btn{display:inline-block;background:#1F4FE0;color:#fff;text-decoration:none;font-weight:600;font-size:18px;padding:15px 30px;min-height:52px;border-radius:40px;border:0;cursor:pointer;font-family:inherit;text-align:center}
+.btn:hover{background:#163BAF}
+.btn.ghost{background:#fff;color:#0B1A2E;border:1.5px solid #0B1A2E}
+.good{color:#1F7A53}.bad{color:#C2361A}
+.dotg,.dotb{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px;position:relative;top:-1px}
+.dotg{background:#1F7A53}.dotb{background:#C2361A}
+
+/* gate */
+#gate{display:none}
+.locked #gate{display:-webkit-box;display:-webkit-flex;display:flex;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;background:#0B1A2E;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;padding:20px}
+.locked body{overflow:hidden}
+#gate .box{background:#fff;padding:40px 28px;max-width:420px;width:100%;text-align:center;border-radius:18px}
+#gate h2{font-size:30px}
+#gate input{width:100%;font:inherit;font-size:18px;padding:12px 16px;border:1px solid #CBD2DC;background:#fff;margin:14px 0 8px;min-height:50px;border-radius:30px;text-align:center}
+#gate .err{color:#C2361A;font-size:15px;min-height:22px;margin:0 0 8px}
+#gate .btn{width:100%}
+
+/* top */
+.promo{background:#0B1A2E;color:#DCE5FF;text-align:center;font-size:15px;padding:10px 16px}
+.promo b{color:#fff}
+.bar{background:#fff;border-bottom:1px solid #E6E8EC}
+.bar .wrap{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;padding-top:12px;padding-bottom:12px}
+.logo{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;color:#0B1A2E;font-weight:700;font-size:17px}
+.logo svg{width:24px;height:24px;margin-right:8px}
+.bar a.link{font-weight:600;text-decoration:none;border-bottom:2px solid #1F4FE0;padding:10px 0;color:#0B1A2E}
+
+/* hero */
+.hero{padding:48px 0 64px}
+.hero .row{-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+.tldr{list-style:none;padding:0;margin:24px 0 0}
+.tldr li{padding:12px 0;border-top:1px solid #E6E8EC;font-size:18px;color:#0B1A2E}
+.tldr li:last-child{border-bottom:1px solid #E6E8EC}
+.tldr b{font-weight:600}
+.heroart{max-width:400px;margin:0 auto;display:block}
+
+/* chat cards */
+.chat{background:#fff;border-radius:22px;padding:22px 22px 18px;box-shadow:0 10px 30px rgba(11,26,46,.08);margin-bottom:24px}
+.chat .q{background:#E7EDFC;border-radius:16px 16px 4px 16px;padding:12px 16px;margin:0 0 16px 30px;font-size:17px;color:#0B1A2E}
+.chat .who{font-size:13px;color:#556070;margin-bottom:6px;letter-spacing:.08em;font-weight:600}
+.chat ol{margin:0;padding-left:22px}
+.chat li{padding:4px 0;font-size:17px;color:#0B1A2E}
+.chat li.me{color:#1F7A53;font-weight:700}
+.chat .miss{margin-top:12px;padding:10px 14px;border-radius:12px;background:#FFE7E1;color:#8E2410;font-size:16px}
+.chat .hit{margin-top:12px;padding:10px 14px;border-radius:12px;background:#E3F4EC;color:#165C3E;font-size:16px}
+
+/* tiles */
+.tiles{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:24px -8px 0}
+.tile{-webkit-box-flex:1;-webkit-flex:1 1 220px;flex:1 1 220px;margin:8px;background:#fff;border-radius:18px;padding:22px}
+.tile .n{font-size:42px;line-height:1;margin-bottom:8px;color:#0B1A2E;font-weight:600;letter-spacing:-.02em}
+.tile p{margin:0;font-size:17px}
+.tag{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+.tag.g{background:#E3F4EC;color:#1F7A53}.tag.m{background:#FFF3D6;color:#8A5A00}.tag.b{background:#FFE7E1;color:#C2361A}
+
+/* quote */
+.qt{background:#F4F1EA;border-radius:18px;padding:24px;margin-bottom:16px}
+.qt blockquote{margin:0 0 12px;font-family:Cormorant,Georgia,serif;font-style:italic;font-size:30px;line-height:1.2;color:#0B1A2E}
+.qt .by{font-size:14px;color:#556070;margin-bottom:10px}
+.we{list-style:none;padding:0;margin:0}
+.we li{font-size:17px;border-top:1px solid #E4DCCB;padding:12px 0;color:#0B1A2E}
+.we b{color:#1F4FE0;font-weight:700}
+
+/* map list */
+.maplist{list-style:none;margin:0;padding:0;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(11,26,46,.08)}
+.maplist li{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:14px 18px;border-top:1px solid #EEF0F3;font-size:17px;color:#0B1A2E}
+.maplist li:first-child{border-top:0}
+.maplist .pin{-webkit-flex:none;flex:none;width:30px;height:30px;border-radius:50%;background:#0B1A2E;color:#fff;text-align:center;line-height:30px;font-weight:700;font-size:15px;margin-right:12px}
+.maplist .w{-webkit-box-flex:1;-webkit-flex:1;flex:1}
+.maplist small{display:block;color:#556070;font-size:14px}
+.maplist li.you{background:#FFF6F3}
+.maplist li.you .pin{background:#fff;border:2px dashed #C2361A;color:#C2361A;line-height:26px}
+
+/* calc */
+.calc{background:#13284A;border-radius:22px;padding:28px}
+.big{font-size:56px;line-height:1;color:#fff;font-weight:600;letter-spacing:-.02em}
+.calc input[type=range]{width:100%;margin:12px 0 4px;accent-color:#9FBAFF;min-height:40px}
+.presets{margin:6px 0 18px}
+.presets button{font:inherit;font-size:16px;background:transparent;color:#DCE5FF;border:1px solid #4A5E80;border-radius:30px;padding:10px 16px;margin:4px 6px 4px 0;min-height:44px;cursor:pointer}
+.presets button.on{background:#1F4FE0;color:#fff;border-color:#1F4FE0}
+.split{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-top:18px}
+.split div{-webkit-box-flex:1;-webkit-flex:1 1 160px;flex:1 1 160px;padding:12px 0;border-top:1px solid #2E4366;margin-right:14px}
+.split b{display:block;font-weight:600;font-size:30px;color:#fff}
+
+/* season chart */
+.season{background:#fff;border-radius:22px;padding:22px;box-shadow:0 10px 30px rgba(11,26,46,.08)}
+
+/* wheel */
+.wheel{max-width:560px;margin:0 auto}
+.wheel svg{width:100%;height:auto}
+.svc{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;list-style:none;padding:0;margin:8px -6px 0}
+.svc li{-webkit-box-flex:1;-webkit-flex:1 1 300px;flex:1 1 300px;margin:6px;background:#fff;border-radius:14px;padding:14px 16px;font-size:17px;color:#0B1A2E}
+.svc b{font-weight:700;color:#1F4FE0;margin-right:8px}
+
+/* price */
+.plans{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:24px -10px 0}
+.plan{-webkit-box-flex:1;-webkit-flex:1 1 320px;flex:1 1 320px;margin:10px;background:#fff;border-radius:22px;padding:28px;border:1px solid #E4DCCB}
+.plan.rec{border:2px solid #1F4FE0;box-shadow:0 18px 50px rgba(31,79,224,.16)}
+.plan .badge{display:inline-block;background:#1F4FE0;color:#fff;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:20px;margin-bottom:14px;font-weight:700}
+.plan .badge.lt{background:#F4F1EA;color:#0B1A2E}
+.price{font-size:46px;line-height:1.05;margin:6px 0;color:#0B1A2E;font-weight:600;letter-spacing:-.02em}
+.price s{font-size:24px;color:#8A93A3;margin-right:8px;font-weight:500}
+.price small{font-size:18px;color:#556070;font-weight:400;letter-spacing:0}
+.eq{background:#F4F1EA;border-radius:14px;padding:14px 16px;margin:16px 0;font-size:17px;color:#0B1A2E}
+.eq div{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;padding:3px 0}
+.eq .t{border-top:1px solid #E0D4C2;margin-top:6px;padding-top:8px;font-weight:700}
+.plan ul{padding-left:20px;margin:12px 0 0}
+.plan li{padding:3px 0;font-size:17px}
+.code{font-weight:700;background:#E7EDFC;padding:2px 8px;border-radius:6px;letter-spacing:.04em;color:#0B1A2E}
+.perks{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:28px -8px 0}
+.perks div{-webkit-box-flex:1;-webkit-flex:1 1 220px;flex:1 1 220px;margin:8px;padding:18px 0 0;border-top:3px solid #1F4FE0}
+.perks b{display:block;font-weight:700;font-size:19px;margin-bottom:4px;color:#0B1A2E}
+.perks p{font-size:16px;margin:0}
+
+details{background:#fff;border-radius:14px;margin-top:18px;border:1px solid #E6E8EC}
+summary{cursor:pointer;padding:16px 20px;font-weight:600;min-height:48px;list-style:none;color:#1F4FE0}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;font-size:22px;line-height:1}
+details[open] summary:after{content:"\2212"}
+details .in-d{padding:0 20px 18px;font-size:16px}
+.ink details{background:#13284A;border-color:#2E4366}
+.ink summary{color:#fff}
+.ink details .in-d{color:#C9D2E3}
+.src{font-size:14px;word-break:break-word}
+
+.sign{font-family:Cormorant,Georgia,serif;font-style:italic;font-size:28px;margin-top:22px;color:#fff}
+.sticky{display:none}
+@media (max-width:760px){
+  h1{font-size:36px}h2{font-size:30px}
+  section{padding:56px 0}
+  .big{font-size:46px}
+  .sticky{display:-webkit-box;display:-webkit-flex;display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid #E6E8EC;padding:10px 14px;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;font-size:15px;color:#0B1A2E;font-weight:600}
+  .sticky .btn{padding:12px 22px;font-size:16px;min-height:48px}
+  body{padding-bottom:70px}
+  .wheel{display:none}
+}
+
+/* motion (JS only; page is complete without it) */
+.js .rv{opacity:0;-webkit-transform:translateY(18px);transform:translateY(18px);-webkit-transition:opacity .6s cubic-bezier(.2,.7,.2,1),-webkit-transform .6s cubic-bezier(.2,.7,.2,1);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;-webkit-transform:none;transform:none}
+.js .rv .pop{opacity:0;-webkit-transition:opacity .45s ease-out;transition:opacity .45s ease-out}
+.js .rv.in .pop{opacity:1}
+.js .draw .ln{stroke-dasharray:1200;stroke-dashoffset:1200;-webkit-transition:stroke-dashoffset 1.8s cubic-bezier(.2,.7,.2,1);transition:stroke-dashoffset 1.8s cubic-bezier(.2,.7,.2,1)}
+.js .draw.in .ln{stroke-dashoffset:0}
+.js .draw .late{-webkit-transition-delay:.5s;transition-delay:.5s}
+.js .bars rect.b{-webkit-transform:scaleY(0);transform:scaleY(0);-webkit-transform-origin:50% 100%;transform-origin:50% 100%;transform-box:fill-box;-webkit-transition:-webkit-transform .8s cubic-bezier(.2,.7,.2,1);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.js .bars.in rect.b{-webkit-transform:none;transform:none}
+.js .wheel .nd{opacity:0;-webkit-transition:opacity .5s ease-out;transition:opacity .5s ease-out}
+.js .wheel.in .nd{opacity:1}
+@media (prefers-reduced-motion:reduce){.js .rv,.js .rv .pop,.js .wheel .nd{opacity:1;-webkit-transform:none;transform:none;-webkit-transition:none;transition:none}.js .draw .ln{stroke-dasharray:none;stroke-dashoffset:0;-webkit-transition:none;transition:none}.js .bars rect.b{-webkit-transform:none;transform:none;-webkit-transition:none;transition:none}}
+</style>
+</head>
+<body>
+
+<div id="gate" role="dialog" aria-labelledby="gT">
+  <form class="box" id="gform">
+    <h2 id="gT">Hi Kim. <em>This one's just for&nbsp;you.</em></h2>
+    <p class="note" style="margin-top:12px">Enter the password from Bridgette's text or&nbsp;email.</p>
+    <label for="pw" style="position:absolute;left:-999px">Password</label>
+    <input id="pw" type="password" autocomplete="off" placeholder="Password">
+    <p class="err" id="perr" aria-live="polite"></p>
+    <button class="btn" type="submit">Open my proposal</button>
+  </form>
+</div>
+
+<div class="promo"><b>Start by Friday, December 18:</b> your new website is free. A $15,000&nbsp;value.</div>
+
+<header class="bar">
+  <div class="wrap">
+    <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 21h-6.2L12 13.6 8.2 21H2z" fill="#1F4FE0"/><path d="M12 2l2.7 5.1H9.3z" fill="#FF5A3C"/></svg>Local AI Registry</span>
+    <a class="link" href="#start">Next step</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="row">
+      <div class="col" style="-webkit-flex:1.3 1 360px;flex:1.3 1 360px">
+        <span class="cap">For Kim Kirzner, R.N., Esq. &middot; Kirzner Law, Merrick</span>
+        <h1>Hey Kim. Doctors are asking AI. <em>It names other&nbsp;lawyers.</em></h1>
+        <p class="lead" style="margin-top:20px">We checked what a doctor sees when they look for help with a contract. The 20-second&nbsp;version:</p>
+        <ul class="tldr">
+          <li><span class="dotg"></span><b>Ask ChatGPT for a nurse-attorney,</b> and it names you. Your R.N. is&nbsp;working.</li>
+          <li><span class="dotg"></span><b>About 120 New Yorkers a month</b> search for your exact service. That could double your 30&nbsp;clients.</li>
+          <li><span class="dotb"></span><b>A Long Island doctor asks for a contract lawyer.</b> ChatGPT names 6. None are&nbsp;you.</li>
+          <li><span class="dotb"></span><b>No Google listing, no reviews, no phone number</b> on your site. Google's map can't show&nbsp;you.</li>
+        </ul>
+        <p style="margin-top:22px"><a class="btn" href="#see">See what doctors see</a></p>
+      </div>
+      <div class="col">
+        <div class="rv">
+          <svg class="heroart" viewBox="0 0 400 470" role="img" aria-labelledby="hT hD">
+            <title id="hT">A doctor asks ChatGPT for a contract lawyer on Long Island</title>
+            <desc id="hD">The answer lists six law firms. Kirzner Law's spot is empty.</desc>
+            <rect x="0" y="10" width="400" height="450" rx="34" fill="#F4F1EA"/>
+            <rect x="80" y="30" width="240" height="420" rx="32" fill="#0B1A2E"/>
+            <rect x="92" y="44" width="216" height="392" rx="22" fill="#fff"/>
+            <rect x="170" y="52" width="60" height="8" rx="4" fill="#0B1A2E"/>
+            <rect x="122" y="76" width="174" height="56" rx="16" fill="#1F4FE0"/>
+            <text x="136" y="100" font-family="Hanken Grotesk,Arial" font-size="16" fill="#fff">Contract lawyer for</text>
+            <text x="136" y="121" font-family="Hanken Grotesk,Arial" font-size="16" fill="#fff">a doctor, Long Island?</text>
+            <text x="106" y="160" font-family="Hanken Grotesk,Arial" font-size="15" font-weight="600" fill="#556070">ChatGPT names:</text>
+            <g class="pop" style="transition-delay:.2s"><rect x="104" y="172" width="192" height="30" rx="8" fill="#F4F1EA"/><text x="116" y="193" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">1 &#8202;Abrams Fensterman</text></g>
+            <g class="pop" style="transition-delay:.35s"><rect x="104" y="208" width="192" height="30" rx="8" fill="#F4F1EA"/><text x="116" y="229" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">2 &#8202;Clemenza Law</text></g>
+            <g class="pop" style="transition-delay:.5s"><rect x="104" y="244" width="192" height="30" rx="8" fill="#F4F1EA"/><text x="116" y="265" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">3 &#8202;Romanowsky Law</text></g>
+            <g class="pop" style="transition-delay:.65s"><rect x="104" y="280" width="192" height="30" rx="8" fill="#F4F1EA"/><text x="116" y="301" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">4 &#8202;MontanaroLaw</text></g>
+            <g class="pop" style="transition-delay:.8s"><rect x="104" y="316" width="192" height="30" rx="8" fill="#F4F1EA"/><text x="116" y="337" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">5 &#8202;Steven M. Sack</text></g>
+            <g class="pop" style="transition-delay:.95s"><rect x="104" y="352" width="192" height="30" rx="8" fill="#F4F1EA"/><text x="116" y="373" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">6 &#8202;Blitman &amp; King</text></g>
+            <g class="pop" style="transition-delay:1.3s"><rect x="104" y="390" width="192" height="36" rx="8" fill="#fff" stroke="#C2361A" stroke-width="2.5" stroke-dasharray="6 5"/><text x="200" y="414" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#C2361A">Kirzner Law: not named</text></g>
+          </svg>
+          <p class="note" style="text-align:center;margin-top:8px">ChatGPT (GPT-5.5, web search), asked December 11,&nbsp;2026.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT DOCTORS SEE -->
+<section class="paper" id="see">
+  <div class="wrap">
+    <div class="narrow">
+      <span class="cap">What AI says today</span>
+      <h2>Two questions. <em>Two very different&nbsp;answers.</em></h2>
+      <p class="lead" style="margin-top:16px">Same state, same day, same lawyer. The only difference is how the doctor&nbsp;asks.</p>
+    </div>
+    <div class="row" style="margin-top:26px">
+      <div class="col rv">
+        <div class="chat">
+          <div class="who">A DOCTOR ASKS CHATGPT</div>
+          <p class="q">Is there an attorney who's also a registered nurse that reviews physician and NP contracts in New&nbsp;York?</p>
+          <div class="who">CHATGPT NAMES</div>
+          <ol>
+            <li>Kathleen M. Moffit</li>
+            <li class="me">Kirzner Law</li>
+            <li>Kathleen M. Gialanella</li>
+          </ol>
+          <p class="hit">You're named. But ChatGPT adds: "confirm the attorney's full name and NY admission." Your site doesn't say&nbsp;them.</p>
+        </div>
+      </div>
+      <div class="col rv">
+        <div class="chat">
+          <div class="who">A DOCTOR ASKS CHATGPT</div>
+          <p class="q">I'm a physician on Long Island about to sign a new employment contract. Who's a good attorney to review&nbsp;it?</p>
+          <div class="who">CHATGPT NAMES</div>
+          <ol>
+            <li>Abrams Fensterman (Ayman Soliman)</li>
+            <li>Clemenza Law</li>
+            <li>Romanowsky Law</li>
+            <li>MontanaroLaw</li>
+            <li>Steven Mitchell Sack</li>
+            <li>Blitman &amp; King</li>
+          </ol>
+          <p class="miss">Six names. Kirzner Law isn't one. This is how most doctors&nbsp;ask.</p>
+        </div>
+      </div>
+    </div>
+    <div class="narrow">
+      <p style="margin-top:4px">You know this from the floor. AI works like triage. It reads each chart fast and sends the doctor to the one that's complete. Yours has a great history, R.N. and Esq. It's missing the vitals: a phone number, an address, your bar admission, reviews. So AI sends them to a chart it can&nbsp;trust.</p>
+    </div>
+
+    <div class="tiles">
+      <div class="tile rv"><span class="tag m">Half there</span><div class="n">1 of 3</div><p>AI answers name you. Only when the doctor asks for a nurse-attorney.</p></div>
+      <div class="tile rv"><span class="tag b">Fix</span><div class="n">0</div><p>Google listing or reviews. Rivals on the map have up to&nbsp;467.</p></div>
+      <div class="tile rv"><span class="tag b">Fix</span><div class="n">0</div><p>Google searches where your site shows up today. We found&nbsp;none.</p></div>
+      <div class="tile rv"><span class="tag b">Fix</span><div class="n">6 of 6</div><p>Menu links on your site go back to the homepage. Your social icons link to&nbsp;Wix.</p></div>
+      <div class="tile rv"><span class="tag b">Fix</span><div class="n">62</div><p>Spam score, out of 100, on the 89 sites that link to you. Most look like&nbsp;junk.</p></div>
+      <div class="tile rv"><span class="tag g">Strong</span><div class="n">93</div><p>Speed score, out of 100. Google's basic checks pass. Good&nbsp;bones.</p></div>
+    </div>
+    <details>
+      <summary>How we measured this</summary>
+      <div class="in-d">
+        <p>AI answers: ChatGPT (GPT-5.5, web search on), two doctor-style questions, and Perplexity (Sonar, web search on), one nurse practitioner question ("I'm a nurse practitioner in New York with a job offer. Which lawyer should I hire?"). Perplexity named Kathleen Moffit, Clemenza Law, Kelso Health Law, Chelle Law and Lengea Law. All asked December 11, 2026. AI answers change by person, place and wording, so we re-check them every month.</p>
+        <p>Google listing: we searched Google Maps data for "Kirzner" around Long Island. We found doctors named Kirzner but no listing for Kirzner Law, which matches what you told us. Google searches: DataForSEO found no Google searches where kirznerlaw.com ranks. Links: 89 sites link to you, spam score 62 (DataForSEO backlinks). Speed: Google Lighthouse, desktop, performance 93, SEO checks 100. Site check of kirznerlaw.com: no phone, no address, no bar admission listed, menu links all point to the homepage, LinkedIn and Twitter icons link to Wix's own accounts, no blog.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- WHAT YOU TOLD US -->
+<section>
+  <div class="wrap">
+    <div class="row">
+      <div class="col">
+        <span class="cap">What you told us</span>
+        <h2>Your goal. <em>Our&nbsp;plan.</em></h2>
+        <p class="lead" style="margin-top:16px">You came to us through Deborah at LuXe. Here's what you shared with&nbsp;us.</p>
+        <div class="tiles" style="margin-top:10px">
+          <div class="tile rv" style="background:#F4F1EA"><div class="n">30</div><p>Clients this&nbsp;year</p></div>
+          <div class="tile rv" style="background:#F4F1EA"><div class="n">60&ndash;90</div><p>Clients a year to call it a&nbsp;win</p></div>
+          <div class="tile rv" style="background:#F4F1EA"><div class="n">$2,000</div><p>Your fee going forward, up from&nbsp;$1,800</p></div>
+        </div>
+      </div>
+      <div class="col" style="-webkit-flex:1.2 1 360px;flex:1.2 1 360px">
+        <div class="qt rv">
+          <blockquote>"Increase&nbsp;clients."</blockquote>
+          <p class="by">Your note when you booked, December 9, 2026. The numbers are from our call on December&nbsp;11.</p>
+          <ul class="we">
+            <li><b>So we'll</b> put you on the Google map, with your address hidden if you work from&nbsp;home.</li>
+            <li><b>So we'll</b> make your R.N. the headline everywhere AI reads, not just your&nbsp;site.</li>
+            <li><b>So we'll</b> be ready for March, when residents and fellows sign their&nbsp;contracts.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORTH -->
+<section class="ink" id="worth">
+  <div class="wrap">
+    <div class="row">
+      <div class="col">
+        <span class="cap">What getting picked is worth</span>
+        <h2>About 1,440 New Yorkers a year <em>search for what you&nbsp;do.</em></h2>
+        <p style="margin-top:16px;color:#DCE5FF">That's about 120 a month. Doctors, NPs and PAs looking for a contract lawyer. Only a few ever hire. We use 2.3%, a careful&nbsp;rate.</p>
+        <p style="color:#DCE5FF">That's about 33 new clients a year. Add them to your 30, and you land at 63. Inside your goal, from Google&nbsp;alone.</p>
+        <div class="goal bars rv" style="margin-top:18px">
+          <svg viewBox="0 0 460 250" role="img" aria-labelledby="gT2 gD2" style="width:100%;height:auto"><title id="gT2">From 30 clients to about 63</title><desc id="gD2">This year 30 clients. With the searches you're missing, about 63. Your goal is 60 to 90.</desc>
+            <rect x="0" y="40" width="460" height="54" rx="10" fill="#13284A"/>
+            <rect x="190" y="40" width="95" height="54" rx="10" fill="#1F7A53" opacity=".45"/>
+            <text x="237" y="28" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="22" font-weight="600" fill="#9FE0BF">Your goal: 60 to 90</text>
+            <rect class="b" x="0" y="116" width="95" height="50" rx="8" fill="#9FB0CC"/>
+            <text x="10" y="149" font-family="Hanken Grotesk,Arial" font-size="22" font-weight="700" fill="#0B1A2E">30 now</text>
+            <rect class="b" x="0" y="180" width="200" height="50" rx="8" fill="#1F4FE0"/>
+            <text x="10" y="213" font-family="Hanken Grotesk,Arial" font-size="22" font-weight="700" fill="#fff">63 with us</text>
+            <line x1="190" y1="40" x2="190" y2="238" stroke="#9FE0BF" stroke-width="2" stroke-dasharray="4 5"/>
+          </svg>
+          <p class="note" style="margin:4px 0 0">Scale: 0 to 145 clients a year. Estimate, not a&nbsp;promise.</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="calc">
+          <label for="fee" class="note">Your fee per contract: <b id="feev" style="color:#fff">$2,000</b></label>
+          <input id="fee" type="range" min="1500" max="2500" step="50" value="2000">
+          <div class="presets" id="presets">
+            <button type="button" data-v="1800">This year $1,800</button><button type="button" data-v="2000" class="on">Going forward $2,000</button><button type="button" data-v="2200">$2,200</button>
+          </div>
+          <div class="note">New revenue from those searches, each year</div>
+          <div class="big" id="yr">$66,240</div>
+          <div class="split">
+            <div><span class="note">Each month</span><b id="tot">$5,520</b></div>
+            <div><span class="note">New clients a year</span><b>About 33</b></div>
+          </div>
+          <div class="split" style="margin-top:4px">
+            <div><span class="note">Reach 90 a year: 60 more clients</span><b id="goal">$120,000</b></div>
+          </div>
+        </div>
+        <p class="note" style="margin-top:14px">Each month you wait is about <b id="wait" style="color:#fff">$5,520</b> in contracts going to the six firms ChatGPT&nbsp;names.</p>
+      </div>
+    </div>
+    <details>
+      <summary>The math</summary>
+      <div class="in-d">
+        <p>120 monthly Google searches in New York State across 7 terms: physician contract lawyer or attorney (50, Google counts these as one), physician contract review (20), physician employment contract attorney (10), physician contract review attorney (10), nurse practitioner contract review (10), physician assistant contract review (10), doctor contract lawyer (10). Source: Google Ads data via DataForSEO, December 11, 2026. Booking rate 2.3% (Ruler Analytics). 120 &times; 12 &times; 2.3% is about 33 new clients a year. At $2,000 each, about $66,240.</p>
+        <p>Not counted: doctors who ask ChatGPT instead of Google, the 210 searches a month for a medical malpractice lawyer on Long Island, referrals, and clients who come back for their next contract. Those are how you get from 63 toward 90.</p>
+        <p>Your numbers (30 clients this year, a goal of 60 to 90, a $2,000 fee) are from our call on December 11, 2026.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- GOOGLE MAP + SEASON -->
+<section>
+  <div class="wrap">
+    <div class="row">
+      <div class="col">
+        <span class="cap">On Google</span>
+        <h2>The map needs a listing. <em>You don't have one&nbsp;yet.</em></h2>
+        <p class="lead" style="margin-top:16px">We searched "physician contract review attorney New York" on a phone. These three sit on the&nbsp;map.</p>
+        <ul class="maplist rv" style="margin-top:20px">
+          <li><span class="pin">1</span><span class="w">Granovsky &amp; Sundaresh<small>4.9 stars, 467 reviews &middot; Wall St</small></span></li>
+          <li><span class="pin">2</span><span class="w">Mansell Law<small>5.0 stars, 137 reviews &middot; 8th Ave</small></span></li>
+          <li><span class="pin">3</span><span class="w">Mandelbaum Barrett<small>5.0 stars, 43 reviews &middot; Park Ave</small></span></li>
+          <li class="you"><span class="pin">?</span><span class="w"><b class="bad">Kirzner Law</b><small>No listing, so no spot to&nbsp;win</small></span></li>
+        </ul>
+        <p style="margin-top:18px">Your site doesn't show in the top 10 either. A national service called Resolve holds #1. Work from home? Google lets you list your service area and hide your&nbsp;address.</p>
+      </div>
+      <div class="col">
+        <span class="cap">When doctors search</span>
+        <div class="season bars rv">
+          <h3 style="margin-bottom:6px">Searches peak in March and&nbsp;November.</h3>
+          <p class="note" style="margin-bottom:6px">"Physician contract lawyer," New York, by&nbsp;month</p>
+          <svg viewBox="0 0 480 250" role="img" aria-labelledby="sT sD" style="width:100%;height:auto"><title id="sT">Monthly searches for physician contract lawyer in New York</title><desc id="sD">December 50, January 50, February 50, March 70, April 40, May 50, June 30, July 30, August 30, September 20, October 40, November 70.</desc>
+            <line x1="10" y1="200" x2="470" y2="200" stroke="#E1E4EA" stroke-width="2"/>
+            <rect class="b" x="18"  y="129" width="28" height="71" rx="5" fill="#B9C6E8"/>
+            <rect class="b" x="56"  y="129" width="28" height="71" rx="5" fill="#B9C6E8"/>
+            <rect class="b" x="94"  y="129" width="28" height="71" rx="5" fill="#B9C6E8"/>
+            <rect class="b" x="132" y="100" width="28" height="100" rx="5" fill="#1F4FE0"/>
+            <rect class="b" x="170" y="143" width="28" height="57" rx="5" fill="#B9C6E8"/>
+            <rect class="b" x="208" y="129" width="28" height="71" rx="5" fill="#B9C6E8"/>
+            <rect class="b" x="246" y="157" width="28" height="43" rx="5" fill="#B9C6E8"/>
+            <rect class="b" x="284" y="157" width="28" height="43" rx="5" fill="#B9C6E8"/>
+            <rect class="b" x="322" y="157" width="28" height="43" rx="5" fill="#B9C6E8"/>
+            <rect class="b" x="360" y="171" width="28" height="29" rx="5" fill="#B9C6E8"/>
+            <rect class="b" x="398" y="143" width="28" height="57" rx="5" fill="#B9C6E8"/>
+            <rect class="b" x="436" y="100" width="28" height="100" rx="5" fill="#1F4FE0"/>
+            <text x="146" y="90" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#1F4FE0">Mar</text>
+            <text x="450" y="90" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#1F4FE0">Nov</text>
+            <text x="32" y="224" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" fill="#556070">Dec</text>
+            <text x="260" y="224" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" fill="#556070">Jun</text>
+            <text x="146" y="246" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E" font-weight="600">Day 90 lands here</text>
+          </svg>
+          <p class="note" style="margin:6px 0 0">Google Ads data via DataForSEO, Dec 2025 to Nov&nbsp;2026.</p>
+        </div>
+        <p style="margin-top:16px">Start this month, and day 90 lands in mid-March. That's when new residents and fellows are reading their first contracts. Like a shift change, you want to be there before the&nbsp;handoff.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHEEL -->
+<section class="paper" id="how">
+  <div class="wrap">
+    <div class="narrow">
+      <span class="cap">How we do it</span>
+      <h2>Eleven services. <em>One complete chart of&nbsp;you.</em></h2>
+      <p class="lead" style="margin-top:16px">One team runs all 11, every month. You approve everything before it goes out. We keep it inside New York's attorney advertising&nbsp;rules.</p>
+    </div>
+    <div class="wheel rv" style="margin-top:20px">
+      <svg viewBox="-70 0 780 560" role="img" aria-labelledby="wT wD"><title id="wT">The 11 services around your record</title><desc id="wD">A circle of 11 services around Kim Kirzner's verified record: directories, press, video, SEO, website, reputation, Google profile, photos, articles, best-of guides and AI monitoring.</desc>
+        <circle cx="320" cy="280" r="190" fill="none" stroke="#9FB0CC" stroke-width="3" stroke-dasharray="4 10" stroke-linecap="round"/>
+        <circle cx="320" cy="280" r="88" fill="#0B1A2E"/>
+        <text x="320" y="274" text-anchor="middle" font-family="Cormorant,Georgia,serif" font-style="italic" font-size="26" fill="#fff">Kim Kirzner</text>
+        <text x="320" y="302" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="18" font-weight="600" fill="#9FBAFF">R.N., Esq.</text>
+        <g class="nd" style="transition-delay:0ms"><circle cx="320.0" cy="90.0" r="24" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text x="320.0" y="96.0" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">01</text><text x="320.0" y="52.0" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="18" font-weight="600" fill="#0B1A2E">Directories</text></g><g class="nd" style="transition-delay:90ms"><circle cx="422.7" cy="120.2" r="24" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text x="422.7" y="126.2" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">02</text><text x="446.5" y="89.1" text-anchor="start" font-family="Hanken Grotesk,Arial" font-size="18" font-weight="600" fill="#0B1A2E">Press</text></g><g class="nd" style="transition-delay:180ms"><circle cx="492.8" cy="201.1" r="24" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text x="492.8" y="207.1" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">03</text><text x="532.9" y="188.8" text-anchor="start" font-family="Hanken Grotesk,Arial" font-size="18" font-weight="600" fill="#0B1A2E">Video</text></g><g class="nd" style="transition-delay:270ms"><circle cx="508.1" cy="307.0" r="24" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text x="508.1" y="313.0" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">04</text><text x="551.6" y="319.3" text-anchor="start" font-family="Hanken Grotesk,Arial" font-size="18" font-weight="600" fill="#0B1A2E">SEO</text></g><g class="nd" style="transition-delay:360ms"><circle cx="463.6" cy="404.4" r="24" fill="#1F4FE0" stroke="#1F4FE0" stroke-width="3"/><text x="463.6" y="410.4" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#fff">05</text><text x="496.8" y="439.2" text-anchor="start" font-family="Hanken Grotesk,Arial" font-size="18" font-weight="600" fill="#0B1A2E">Website</text></g><g class="nd" style="transition-delay:450ms"><circle cx="373.5" cy="462.3" r="24" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text x="373.5" y="468.3" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">06</text><text x="385.9" y="510.5" text-anchor="start" font-family="Hanken Grotesk,Arial" font-size="18" font-weight="600" fill="#0B1A2E">Reputation</text></g><g class="nd" style="transition-delay:540ms"><circle cx="266.5" cy="462.3" r="24" fill="#1F4FE0" stroke="#1F4FE0" stroke-width="3"/><text x="266.5" y="468.3" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#fff">07</text><text x="254.1" y="510.5" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="18" font-weight="600" fill="#0B1A2E">Google profile</text></g><g class="nd" style="transition-delay:630ms"><circle cx="176.4" cy="404.4" r="24" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text x="176.4" y="410.4" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">08</text><text x="143.2" y="439.2" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="18" font-weight="600" fill="#0B1A2E">Photos</text></g><g class="nd" style="transition-delay:720ms"><circle cx="131.9" cy="307.0" r="24" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text x="131.9" y="313.0" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">09</text><text x="88.4" y="319.3" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="18" font-weight="600" fill="#0B1A2E">Articles</text></g><g class="nd" style="transition-delay:810ms"><circle cx="147.2" cy="201.1" r="24" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text x="147.2" y="207.1" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">10</text><text x="107.1" y="188.8" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="18" font-weight="600" fill="#0B1A2E">Best-of guides</text></g><g class="nd" style="transition-delay:900ms"><circle cx="217.3" cy="120.2" r="24" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text x="217.3" y="126.2" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">11</text><text x="193.5" y="89.1" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="18" font-weight="600" fill="#0B1A2E">AI monitoring</text></g>
+      </svg>
+    </div>
+    <ul class="svc">
+      <li><b>01</b>Directories: 40+ listings, including the lawyer ones AI reads, like Avvo, Justia and&nbsp;Martindale</li>
+      <li><b>02</b>Press: a release every quarter on the nurse-attorney who reads doctors'&nbsp;contracts</li>
+      <li><b>03</b>Video: a short explainer each month, like "5 clauses to check before you&nbsp;sign"</li>
+      <li><b>04</b>SEO: a page for each client you serve: residents, physicians, NPs and&nbsp;PAs</li>
+      <li><b>05</b>Website: a new site, free if you start by Dec 18, with your phone, bar admission and&nbsp;R.N.</li>
+      <li><b>06</b>Reputation: a simple way for past clients to leave a review, and a reply to&nbsp;each</li>
+      <li><b>07</b>Google profile: set up and verified, then three posts a&nbsp;week</li>
+      <li><b>08</b>Photos: real photos of you, labeled so Google knows who it's&nbsp;seeing</li>
+      <li><b>09</b>Articles: a few quality links each quarter, junk links&nbsp;removed</li>
+      <li><b>10</b>Best-of guides: features like "top physician contract lawyers in New&nbsp;York"</li>
+      <li><b>11</b>AI monitoring: monthly screenshots of what ChatGPT and Google&nbsp;say</li>
+    </ul>
+  </div>
+</section>
+
+<!-- WHY NOW -->
+<section>
+  <div class="wrap">
+    <div class="row">
+      <div class="col">
+        <span class="cap">Why now</span>
+        <h2>AI names a short list. <em>The spots fill&nbsp;once.</em></h2>
+        <p class="lead" style="margin-top:16px">Google gave doctors pages of links. ChatGPT gives them three to six&nbsp;names.</p>
+        <p>Think of it like seniority on a unit. Every month adds reviews, posts, press and pages to your record. A lawyer who starts next summer has to catch up on all of it. That makes you harder to move out. Never impossible, which is why the work keeps&nbsp;going.</p>
+        <p style="margin-top:20px"><b style="color:#0B1A2E">One physician-contract lawyer on Long Island.</b> We won't take on a competitor in your area. <span class="good">Long Island spot: open as of December&nbsp;11.</span></p>
+      </div>
+      <div class="col">
+        <div class="draw rv" style="background:#F4F1EA;border-radius:22px;padding:22px">
+          <svg viewBox="0 0 520 360" role="img" aria-labelledby="cT cD" style="width:100%;height:auto"><title id="cT">Your head start keeps growing</title><desc id="cD">Illustration: your record grows each month from December. A lawyer starting in June stays behind all year.</desc>
+            <line x1="50" y1="300" x2="500" y2="300" stroke="#D9CEBF" stroke-width="2"/>
+            <path class="ln" d="M50 296 C120 280 170 250 220 210 S330 120 380 95 S460 60 500 50" fill="none" stroke="#1F4FE0" stroke-width="5" stroke-linecap="round"/>
+            <path class="ln late" d="M245 298 C290 290 330 270 370 240 S450 180 500 160" fill="none" stroke="#9FB0CC" stroke-width="5" stroke-linecap="round"/>
+            <text x="500" y="34" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="18" font-weight="700" fill="#1F4FE0">You, starting now</text>
+            <text x="500" y="196" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="17" fill="#556070">Starts in June</text>
+            <text x="50" y="330" font-family="Hanken Grotesk,Arial" font-size="16" fill="#556070">Dec</text>
+            <text x="245" y="330" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" fill="#556070">June</text>
+            <text x="500" y="330" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="16" fill="#556070">Next Dec</text>
+          </svg>
+          <p class="note" style="margin:6px 0 0">Illustration of how trust builds over a year. Not a&nbsp;forecast.</p>
+        </div>
+      </div>
+    </div>
+    <details>
+      <summary>Sources for this section</summary>
+      <div class="in-d"><p>ChatGPT named 6 firms and Perplexity named 5 for contract-review questions on December 11, 2026. AI use for local search grew from 6% to about 45% (BrightLocal, 2026). ChatGPT recommends about 1.2% of local businesses (SOCi, 2026). AI lists change often: under 1% of answers repeat the exact same list (SparkToro and Gumshoe, 2026).</p></div>
+    </details>
+  </div>
+</section>
+
+<!-- PRICE -->
+<section class="paper" id="start">
+  <div class="wrap">
+    <div class="narrow">
+      <span class="cap">Your plan</span>
+      <h2>Two ways to start. <em>One clear&nbsp;favorite.</em></h2>
+      <p class="lead" style="margin-top:16px">Start by Friday, December 18, and we rebuild your website for free. That's a $15,000&nbsp;value.</p>
+    </div>
+    <div class="plans">
+      <div class="plan rec rv">
+        <span class="badge">Recommended</span>
+        <h3>Own Your Market</h3>
+        <p class="note" style="margin:6px 0 0">Everything a solo practice needs to get on the map and into AI&nbsp;answers.</p>
+        <div class="price">$3,000<small> /month</small></div>
+        <ul>
+          <li>New website, free by Dec 18</li>
+          <li>Google listing set up, then 3 posts a week</li>
+          <li>40+ directories, lawyer ones included</li>
+          <li>Review link and a reply to each review</li>
+          <li>Pages for residents, physicians, NPs and PAs</li>
+          <li>Press release every quarter</li>
+          <li>Junk links cleaned up</li>
+          <li>Monthly report with AI screenshots</li>
+        </ul>
+        <div class="eq">
+          <div><span>3 months</span><span>$9,000</span></div>
+          <div><span>New website</span><span><s style="color:#8A93A3">$15,000</s> $0</span></div>
+          <div class="t"><span>Your first 90 days</span><span>$9,000</span></div>
+        </div>
+        <p style="font-size:17px">At $2,000 a contract, 18 new clients a year cover it. The searches above point to about 33. You keep the website even if you&nbsp;stop.</p>
+        <p style="margin:20px 0 10px"><a class="btn" style="width:100%" href="https://buy.stripe.com/9B6fZhgrHesi5ia0YrejK01" target="_blank" rel="noopener">Start Own Your Market</a></p>
+        <p class="note" style="margin:0">Secure checkout by Stripe. No&nbsp;contract.</p>
+      </div>
+      <div class="plan rv">
+        <span class="badge lt">Deborah's referral rate</span>
+        <h3>Authority</h3>
+        <p class="note" style="margin:6px 0 0">Everything in Own Your Market, plus the pieces that build national&nbsp;reach.</p>
+        <div class="price"><s>$5,000</s>$4,500<small> /month</small></div>
+        <ul>
+          <li>Everything on the left, free website included</li>
+          <li>An explainer video every month</li>
+          <li>Website care: updates, security, new pages</li>
+          <li>Best-of list placements</li>
+        </ul>
+        <p style="font-size:17px;margin-top:14px">A good fit if you want to reach NPs and PAs across New York, not just Long&nbsp;Island.</p>
+        <p style="margin:20px 0 10px"><a class="btn ghost" style="width:100%" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03" target="_blank" rel="noopener">Start Authority</a></p>
+        <p class="note" style="margin:0">At checkout, enter <span class="code">LAIR500OFF</span>. $500 off every&nbsp;month.</p>
+      </div>
+    </div>
+    <div class="perks">
+      <div><b>90-day guarantee</b><p>Not named in AI answers by day 90? We keep working free until you&nbsp;are.</p></div>
+      <div><b>Month to month</b><p>No contract to review. Stop any&nbsp;month.</p></div>
+      <div><b>Long Island is yours</b><p>We won't take on a competing contract lawyer in your&nbsp;area.</p></div>
+      <div><b>You approve it all</b><p>Nothing goes out in your name without your&nbsp;OK.</p></div>
+    </div>
+    <details>
+      <summary>What the first 90 days look like</summary>
+      <div class="in-d">
+        <p><b>Week 1:</b> onboarding call. We confirm your bar admission, fees, service area and the clients you want most. Google listing request goes in.</p>
+        <p><b>Days 1 to 30:</b> new website live with your phone, R.N. and bar admission. Lawyer directories cleaned up and claimed. Review link sent to past clients.</p>
+        <p><b>Days 31 to 60:</b> pages for residents, physicians, NPs and PAs. First press release. Junk links removed. Google posts running.</p>
+        <p><b>Day 90, mid-March:</b> AI report with screenshots. Goal: Kirzner Law named when a Long Island doctor asks ChatGPT for a contract lawyer, right as signing season&nbsp;peaks.</p>
+        <p>The guarantee holds as long as your accounts stay in good standing. If Google or an AI platform suspends a listing, the 90-day clock pauses until it's restored.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="ink">
+  <div class="wrap narrow" style="text-align:center">
+    <h2>Ready when you are. <em>Just a real&nbsp;deadline.</em></h2>
+    <p style="margin:18px auto 26px;color:#DCE5FF;max-width:560px">The free website holds through Friday, December 18. After that, it's still $15,000. Questions first? Text me. I answer&nbsp;fast.</p>
+    <p><a class="btn" href="sms:+15614360607">Text Bridgette</a></p>
+    <p class="note" style="margin-top:16px">Bridgette DeBrino &middot; <a href="tel:+15614360607" style="color:#DCE5FF">(561) 436-0607</a> &middot; <a href="mailto:bridgette@localairegistry.com" style="color:#DCE5FF">bridgette@localairegistry.com</a></p>
+    <p class="sign">With you all the way, Bridgette &amp;&nbsp;Steve</p>
+    <details style="text-align:left;margin-top:34px">
+      <summary>All sources</summary>
+      <div class="in-d src">
+        <p>AI answers, December 11, 2026: ChatGPT (GPT-5.5, web search on), "I'm a physician on Long Island about to sign a new employment contract. Who's a good attorney to review and negotiate it?" and "Is there an attorney who is also a registered nurse that reviews physician and NP contracts in New York?"; Perplexity (Sonar, web search on), "I'm a nurse practitioner in New York with a job offer. Which lawyer should I hire to review my employment contract?"</p>
+        <p>Google mobile results for "physician contract review attorney new york," New York, NY, December 11, 2026 (DataForSEO). Map pack ratings as shown that day.</p>
+        <p>Search volumes: Google Ads data via DataForSEO, New York State, 12 months to November 2026. Booking rate 2.3%: Ruler Analytics. Fee reference: Clemenza Law's published New York job-offer review fee.</p>
+        <p>Site and links: kirznerlaw.com reviewed December 11, 2026; Google Lighthouse (desktop); DataForSEO backlinks and ranked keywords.</p>
+        <p>Industry: BrightLocal 2026 (AI in local search), SOCi 2026 (share of local businesses ChatGPT recommends), SparkToro and Gumshoe 2026 (answer churn).</p>
+        <p>AI is evolving every day, and Local AI Registry's dedicated local AI research team is always figuring out the best approach.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<div class="sticky" id="sticky"><span>Free website through Dec&nbsp;18</span><a class="btn" href="#start">Next step</a></div>
+
+<script>
+(function(){
+  var d=document, root=d.documentElement;
+  var PW='rnesq', SLUG='kirzner';
+  var TRACK_URL='https://script.google.com/macros/s/AKfycbxq7jo6LKMG9JS-O1EVCrNLRlaU6fvfrMOKzqLITe-DkDS6SiuR1s4ds4yB9MYYaQgQ/exec';
+
+  function track(ev){
+    try{
+      if(location.hostname.indexOf('localairegistry.com')<0) return;
+      if(location.search.indexOf('team=1')>-1){ localStorage.setItem('lair_team','1'); }
+      if(localStorage.getItem('lair_team')==='1') return;
+      var i=new Image(); i.src=TRACK_URL+'?slug='+encodeURIComponent(SLUG)+'&event='+ev+'&t='+(new Date().getTime());
+    }catch(e){}
+  }
+
+  var f=d.getElementById('gform');
+  if(f){ f.onsubmit=function(e){ if(e&&e.preventDefault) e.preventDefault();
+    var v=(d.getElementById('pw').value||'').replace(/^\s+|\s+$/g,'').toLowerCase();
+    if(v===PW){ try{sessionStorage.setItem('kz_ok','1');}catch(x){} root.className=root.className.replace(/\s*locked/g,''); track('open'); }
+    else { d.getElementById('perr').innerHTML='That password didn\'t work. Check Bridgette\'s text.'; }
+    return false; }; }
+  if(root.className.indexOf('locked')<0){ track('open'); }
+
+  /* calculator: 120 searches a month x 2.3% x fee */
+  var fee=d.getElementById('fee');
+  function money(n){ n=Math.round(n); return '$'+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+  function calc(){
+    var v=parseInt(fee.value,10), tot=120*0.023*v;
+    d.getElementById('feev').innerHTML=money(v);
+    d.getElementById('tot').innerHTML=money(tot);
+    d.getElementById('yr').innerHTML=money(tot*12);
+    d.getElementById('goal').innerHTML=money(60*v);
+    d.getElementById('wait').innerHTML=money(tot);
+    var b=d.getElementById('presets').getElementsByTagName('button');
+    for(var i=0;i<b.length;i++){ b[i].className=(parseInt(b[i].getAttribute('data-v'),10)===v)?'on':''; }
+  }
+  if(fee){
+    fee.oninput=calc; fee.onchange=calc;
+    var pb=d.getElementById('presets').getElementsByTagName('button');
+    for(var p=0;p<pb.length;p++){ pb[p].onclick=function(){ fee.value=this.getAttribute('data-v'); calc(); }; }
+    calc();
+  }
+
+  /* reveal on scroll */
+  root.className+=' js';
+  var els=d.querySelectorAll('.rv');
+  function show(el){ if(el.className.indexOf(' in')<0) el.className+=' in'; }
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(en){ for(var i=0;i<en.length;i++){ if(en[i].isIntersecting){ show(en[i].target); io.unobserve(en[i].target);} } },{rootMargin:'0px 0px -8% 0px'});
+    for(var i=0;i<els.length;i++) io.observe(els[i]);
+  } else { for(var j=0;j<els.length;j++) show(els[j]); }
+})();
+</script>
+</body>
+</html>
