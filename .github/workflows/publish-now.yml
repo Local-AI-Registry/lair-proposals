@@ -2,6 +2,7 @@ name: Publish now
 
 # On-demand site publish, outside the "Publish on every push" queue.
 # Also runs every 20 minutes so pages from Bridgette or Claude go live on their own.
+# (Re-saved Dec 10 by the LocalAIRegistry-com account so GitHub registers the schedule.)
 # Use it when a push didn't publish (pushes from outside collaborators and from
 # Claude sessions don't start Pages builds, and stuck re-runs can block the
 # other workflow's queue). Actions tab > Publish now > Run workflow.
