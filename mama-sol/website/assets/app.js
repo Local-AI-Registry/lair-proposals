@@ -143,7 +143,7 @@ PD.forEach(x=>addPage(x.id,`<div class="wrap bc"><a href="#home">Home</a> / <a h
 <p><label><input type="radio" name="b${x.id}" checked> One-time purchase</label><br><label><input type="radio" name="b${x.id}"> Subscribe and save 15%</label></p>
 <a class="btn" href="https://www.shopmamasol.com/collections/all" data-cart="${x.n.split(' ')[0]}" style="width:100%;text-align:center">Add to bag</a>
 <div class="card" style="border:2px solid var(--ink);margin-top:14px"><p class="eyebrow" style="margin:0 0 4px">Try Before You Buy</p><h3 style="margin:0 0 8px">30 days to fall in love with your suncare.</h3><ul class="small" style="margin:0 0 8px;padding-left:18px"><li>Select up to three full-size products.</li><li>Pay only $5.95 shipping today.</li><li>Experience your products for 30 days.</li><li>Love them? Keep them and pay at the end of your trial.</li><li>Not for you? Return them for free.</li></ul><p class="small" style="margin:0 0 8px"><b>No subscription. No commitment. Just better suncare.</b></p><a class="btn o" href="https://www.shopmamasol.com/collections/all" data-cart="Try Before You Buy" style="width:100%;text-align:center">Start my 30-day trial</a><p class="tiny" style="margin-top:6px"><a href="#try-before-you-buy">Terms &amp; Conditions apply.</a></p></div>
-<div class="rowen-strip" style="margin-top:14px"><div class="ph  cut"><img src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Sheri-full.png?width=1000" alt="" loading="lazy"><span>Dr. R</span></div><div class="small"><b>Reviewed by Sheri Rowen, MD, FACS.</b> ${x.st}</div></div>
+<div class="rowen-strip" style="margin-top:14px"><div class="ph  cut"><img src="assets/img/sheri-headshot.webp" alt="" loading="lazy"><span>Dr. R</span></div><div class="small"><b>Reviewed by Sheri Rowen, MD, FACS.</b> ${x.st}</div></div>
 <p class="small" style="margin-top:12px"><a href="#trust">How we test</a> &middot; <a href="#trust">Drug Facts and records</a></p>
 </div></div></section>
 <section><div class="wrap"><h2>Complete <i>your routine</i></h2><div class="grid g4" style="margin-top:24px">${P.filter(p=>p.id!==x.id).map(card).join("")}</div><p style="margin-top:22px"><a class="btn ol" href="#sets">See every set</a></p></div></section>
@@ -168,7 +168,7 @@ const SA={'Can I use sunscreen while breastfeeding?':'Yes. Daily sun protection 
 const skip={'Is mineral sunscreen safe during pregnancy?':'answer-pregnancy','What is Biological Suncare™?':'biological-suncare'};
 Object.entries(SA).forEach(([q,a])=>addPage('a-'+slug(q),`<div class="wrap bc"><a href="#home">Home</a> / <a href="#answers">Answers</a></div>
 <section><div class="wrap" style="max-width:820px"><h1>${q}</h1>
-<div class="byline"><div class="ph  cut"><img src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Sheri-full.png?width=1000" alt="" loading="lazy"><span></span></div>By <b>&nbsp;<a href="#dr-rowen">Sheri Rowen, MD, FACS</a>&nbsp;</b></div>
+<div class="byline"><div class="ph  cut"><img src="assets/img/sheri-headshot.webp" alt="" loading="lazy"><span></span></div>By <b>&nbsp;<a href="#dr-rowen">Sheri Rowen, MD, FACS</a>&nbsp;</b></div>
 <div class="answer"><b class="k">Short answer</b>${a}</div>${REL(q)}
 <p><a href="#answers">All answers</a> &middot; <a href="#biological-suncare">What is Biological Suncare™?</a></p>
 <p class="tiny">For general education, not medical advice.</p></div></section>`));
@@ -176,9 +176,9 @@ const qLink=q=>skip[q]||('a-'+slug(q));
 
 const artStub=(id,tag,t,crumb)=>addPage(id,`<div class="wrap bc"><a href="#home">Home</a> / ${crumb}</div>
 <section><div class="wrap" style="max-width:820px"><span class="tag">${tag}</span> <span class="seal" style="margin-left:6px"><i></i>By Dr. Rowen</span>
-<h1 style="margin-top:14px">${t}</h1><div class="byline"><div class="ph  cut"><img src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Sheri-full.png?width=1000" alt="" loading="lazy"><span></span></div><div>By <b><a href="#dr-rowen">Sheri Rowen, MD, FACS</a></b>, Chief Medical Advisor<br><span class="tiny">Published [date] &middot; Updated [date]</span></div></div>
+<h1 style="margin-top:14px">${t}</h1><div class="byline"><div class="ph  cut"><img src="assets/img/sheri-headshot.webp" alt="" loading="lazy"><span></span></div><div>By <b><a href="#dr-rowen">Sheri Rowen, MD, FACS</a></b>, Chief Medical Advisor<br><span class="tiny">Published [date] &middot; Updated [date]</span></div></div>
 <div class="answer"><b class="k">Key takeaways</b>[40 to 60 word answer]</div>
-<div class="ph  cut" style="height:140px;margin:16px 0"><img src="https://www.shopmamasol.com/cdn/shop/files/upscaled-4x-Sheri-full.png?width=1000" alt="" loading="lazy"><span>Question-led H2 sections, chart with data table, Dr. Rowen's take, FAQ, references</span></div>
+<div class="ph  cut" style="height:140px;margin:16px 0"><img src="assets/img/sheri-headshot.webp" alt="" loading="lazy"><span>Question-led H2 sections, chart with data table, Dr. Rowen's take, FAQ, references</span></div>
 <p class="small">Uses the full <a href="#white-paper">article template</a>.</p></div></section>`);
 const J2=[['The Science','How much UV does SPF 30 block?','article'],...J.map(x=>[x[0],x[1],'j-'+slug(x[1])])];
 
