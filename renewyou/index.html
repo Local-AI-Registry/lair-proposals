@@ -183,9 +183,92 @@ details .in-d{padding:0 20px 18px;font-size:16px;color:#4A433C}
 .js .wheel .nd{opacity:0;-webkit-transition:opacity .5s ease-out;transition:opacity .5s ease-out}
 .js .wheel.in .nd{opacity:1}
 @media (prefers-reduced-motion:reduce){.js .rv{opacity:1;-webkit-transform:none;transform:none;-webkit-transition:none;transition:none}.js .draw .ln{stroke-dasharray:none;stroke-dashoffset:0;-webkit-transition:none;transition:none}.js .wheel .nd{opacity:1;-webkit-transition:none;transition:none}}
+
+/* one plan */
+.one{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;background:#fff;border-radius:26px;margin-top:28px;overflow:hidden;box-shadow:0 18px 50px rgba(54,48,42,.12)}
+.one-l{-webkit-box-flex:1;-webkit-flex:1 1 320px;flex:1 1 320px;padding:34px;background:#2E2924;color:#F3EADB}
+.one-l .price{color:#fff}.one-l .price s{color:#9C8E80}.one-l .note{color:#C9BBA9}.one-l .code{background:#4A4038;color:#fff}
+.one-l .badge{background:#F3EADB;color:#2E2924}
+.one-l .btn{background:#F3EADB;color:#2E2924}
+.one-r{-webkit-box-flex:1.3;-webkit-flex:1.3 1 340px;flex:1.3 1 340px;padding:34px}
+.one-r h3{font-size:22px}.one-r h3 em{font-style:italic;color:#967266}
+.ticks{list-style:none;padding:0;margin:12px 0 0}
+.ticks li{position:relative;padding:7px 0 7px 32px;font-size:17px;border-top:1px solid #F0E8DB}
+.ticks li:before{content:"";position:absolute;left:4px;top:15px;width:14px;height:8px;border-left:2.5px solid #1F7A53;border-bottom:2.5px solid #1F7A53;-webkit-transform:rotate(-45deg);transform:rotate(-45deg)}
+/* photo band */
+.band{position:relative;height:520px;overflow:hidden;background:#2E2924}
+.band-img{position:absolute;left:0;top:-12%;width:100%;height:124%;-o-object-fit:cover;object-fit:cover;-o-object-position:50% 8%;object-position:50% 8%;opacity:.82;will-change:transform}
+.band:after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:-webkit-linear-gradient(left,rgba(46,41,36,.78),rgba(46,41,36,.15) 70%);background:linear-gradient(90deg,rgba(46,41,36,.78),rgba(46,41,36,.15) 70%)}
+.band-txt{position:relative;z-index:2;max-width:1080px;margin:0 auto;padding:0 22px;height:100%;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
+.band-q{font-family:"Playfair Display",Georgia,serif;font-size:54px;line-height:1.08;color:#F9F6EF;margin:0}
+.band-q em{color:#E7D3BF}
+.band-s{color:#E6DACB;font-size:20px;margin-top:14px}
+@media (max-width:760px){.band{height:420px}.band-q{font-size:38px}.one-l,.one-r{padding:26px}}
+/* progress + ambient */
+#prog{position:fixed;left:0;top:0;height:3px;width:100%;background:#967266;z-index:60;-webkit-transform-origin:0 50%;transform-origin:0 50%;-webkit-transform:scaleX(0);transform:scaleX(0)}
+.hero{position:relative;overflow:hidden}
+.orb{position:absolute;border-radius:50%;pointer-events:none;z-index:0}
+.orb1{width:520px;height:520px;right:-140px;top:-120px;background:#F1E4D2}
+.orb2{width:320px;height:320px;left:-120px;bottom:-140px;background:#F3E9DC}
+.hero .wrap{position:relative;z-index:1}
+.js .orb1{-webkit-animation:drift 18s ease-in-out infinite alternate;animation:drift 18s ease-in-out infinite alternate}
+.js .orb2{-webkit-animation:drift 22s ease-in-out infinite alternate-reverse;animation:drift 22s ease-in-out infinite alternate-reverse}
+@-webkit-keyframes drift{from{-webkit-transform:translate(0,0) scale(1)}to{-webkit-transform:translate(-40px,30px) scale(1.08)}}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-40px,30px) scale(1.08)}}
+/* hero entrance */
+.js .h-in{opacity:0;-webkit-transform:translateY(24px);transform:translateY(24px);-webkit-transition:opacity .9s cubic-bezier(.2,.7,.2,1),-webkit-transform .9s cubic-bezier(.2,.7,.2,1);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.js .go .h-in{opacity:1;-webkit-transform:none;transform:none}
+.js .arch .frame{-webkit-clip-path:inset(100% 0 0 0 round 200px 200px 18px 18px);clip-path:inset(100% 0 0 0 round 200px 200px 18px 18px);-webkit-transition:-webkit-clip-path 1.4s cubic-bezier(.2,.7,.2,1) .25s;transition:clip-path 1.4s cubic-bezier(.2,.7,.2,1) .25s}
+.js .go .arch .frame{-webkit-clip-path:inset(0 0 0 0 round 200px 200px 18px 18px);clip-path:inset(0 0 0 0 round 200px 200px 18px 18px)}
+.js .arch img{-webkit-transform:scale(1.14);transform:scale(1.14);-webkit-transition:-webkit-transform 2.6s cubic-bezier(.2,.7,.2,1) .25s;transition:transform 2.6s cubic-bezier(.2,.7,.2,1) .25s}
+.js .go .arch img{-webkit-transform:scale(1);transform:scale(1)}
+/* staggered children */
+.js .st>*{opacity:0;-webkit-transform:translateY(14px);transform:translateY(14px);-webkit-transition:opacity .55s cubic-bezier(.2,.7,.2,1),-webkit-transform .55s cubic-bezier(.2,.7,.2,1);transition:opacity .55s cubic-bezier(.2,.7,.2,1),transform .55s cubic-bezier(.2,.7,.2,1)}
+.js .st.in>*,.js .go .st>*{opacity:1;-webkit-transform:none;transform:none}
+.js .cmp.st>*{-webkit-transform:translateX(-16px);transform:translateX(-16px)}
+.js .cmp.in .yes{-webkit-animation:pop .45s cubic-bezier(.2,.7,.2,1.4) both;animation:pop .45s cubic-bezier(.2,.7,.2,1.4) both;-webkit-animation-delay:inherit;animation-delay:inherit}
+@-webkit-keyframes pop{from{-webkit-transform:scale(.4);opacity:0}to{-webkit-transform:scale(1);opacity:1}}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+/* chat typing */
+.typing{display:none}
+.js .chat .typing{display:inline-block;padding:10px 14px;background:#F3EADB;border-radius:14px;margin:0 0 8px}
+.typing i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#967266;margin:0 2px;-webkit-animation:blink 1s infinite;animation:blink 1s infinite}
+.typing i:nth-child(2){-webkit-animation-delay:.15s;animation-delay:.15s}.typing i:nth-child(3){-webkit-animation-delay:.3s;animation-delay:.3s}
+@-webkit-keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.js .chat.done .typing{display:none}
+.js .chat .ans{opacity:0;-webkit-transition:opacity .4s;transition:opacity .4s}
+.js .chat.done .ans{opacity:1}
+.js .chat.done li{-webkit-animation:slidein .5s cubic-bezier(.2,.7,.2,1) both;animation:slidein .5s cubic-bezier(.2,.7,.2,1) both}
+.js .chat.done li:nth-child(2){-webkit-animation-delay:.18s;animation-delay:.18s}.js .chat.done li:nth-child(3){-webkit-animation-delay:.36s;animation-delay:.36s}
+.js .chat.done .hit,.js .chat.done .miss{-webkit-animation:slidein .5s cubic-bezier(.2,.7,.2,1) .6s both;animation:slidein .5s cubic-bezier(.2,.7,.2,1) .6s both}
+@-webkit-keyframes slidein{from{opacity:0;-webkit-transform:translateX(-14px)}to{opacity:1;-webkit-transform:none}}
+@keyframes slidein{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+/* wheel ring spin */
+.js .ring{-webkit-transform-origin:320px 280px;transform-origin:320px 280px;-webkit-animation:spin 60s linear infinite;animation:spin 60s linear infinite}
+@-webkit-keyframes spin{to{-webkit-transform:rotate(360deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.js .wheel .core{-webkit-transform-origin:320px 280px;transform-origin:320px 280px;-webkit-animation:breathe 5s ease-in-out infinite;animation:breathe 5s ease-in-out infinite}
+@-webkit-keyframes breathe{50%{-webkit-transform:scale(1.04)}}
+@keyframes breathe{50%{transform:scale(1.04)}}
+/* heading flourish */
+h2 em{display:inline-block}
+.js h2 em{opacity:0;-webkit-transform:translateX(-14px);transform:translateX(-14px);-webkit-transition:opacity .9s cubic-bezier(.2,.7,.2,1) .3s,-webkit-transform .9s cubic-bezier(.2,.7,.2,1) .3s;transition:opacity .9s cubic-bezier(.2,.7,.2,1) .3s,transform .9s cubic-bezier(.2,.7,.2,1) .3s}
+.js .hl h2 em{opacity:1;-webkit-transform:none;transform:none}
+.js .tile:hover,.js .qt:hover{-webkit-transform:translateY(-4px);transform:translateY(-4px);box-shadow:0 14px 34px rgba(54,48,42,.1)}
+.tile,.qt{-webkit-transition:-webkit-transform .35s,box-shadow .35s;transition:transform .35s,box-shadow .35s}
+@media (prefers-reduced-motion:reduce){
+ .js .h-in,.js .st>*,.js .chat .ans{opacity:1!important;-webkit-transform:none!important;transform:none!important;-webkit-transition:none!important;transition:none!important}
+ .js .arch .frame{-webkit-clip-path:none!important;clip-path:none!important}.js .arch img{-webkit-transform:none!important;transform:none!important}
+ .js .chat .typing{display:none!important}
+ *,*:before,*:after{-webkit-animation:none!important;animation:none!important}
+ .js h2 em{opacity:1!important;-webkit-transform:none!important;transform:none!important}
+ .band-img{-webkit-transform:none!important;transform:none!important}
+}
 </style>
 </head>
 <body>
+<div id="prog" aria-hidden="true"></div>
 
 <div id="gate" role="dialog" aria-labelledby="gT">
   <form class="box" id="gform">
@@ -209,14 +292,15 @@ details .in-d{padding:0 20px 18px;font-size:16px;color:#4A433C}
 </header>
 
 <!-- HERO -->
-<section class="hero">
+<section class="hero" id="hero">
+  <span class="orb orb1" aria-hidden="true"></span><span class="orb orb2" aria-hidden="true"></span>
   <div class="wrap">
     <div class="row">
       <div class="col" style="-webkit-flex:1.3 1 360px;flex:1.3 1 360px">
-        <span class="cap">For Dr. Angela Fischer &middot; Renew You, Melbourne</span>
-        <h1>Hey Angela. Your new site is working. <em>Now let's make you unmistakable.</em></h1>
-        <p class="lead" style="margin-top:20px">Here's what we found after our call today, in 20&nbsp;seconds.</p>
-        <ul class="tldr">
+        <span class="cap h-in">For Dr. Angela Fischer &middot; Renew You, Melbourne</span>
+        <h1 class="h-in" style="transition-delay:.1s">Hey Angela. Your new site is working. <em>Now let's make you unmistakable.</em></h1>
+        <p class="lead h-in" style="margin-top:20px;transition-delay:.25s">Here's what we found after our call today, in 20&nbsp;seconds.</p>
+        <ul class="tldr st">
           <li><span class="dotg"></span><b>ChatGPT named you first</b> for natural Botox from a physician in&nbsp;Melbourne.</li>
           <li><span class="dotg"></span><b>Your AI score is 31,</b> ahead of every practice nearby. The area average is&nbsp;18.</li>
           <li><span class="dotb"></span><b>Ask about hormones,</b> and AI names 5 practices. None are&nbsp;you.</li>
@@ -225,7 +309,7 @@ details .in-d{padding:0 20px 18px;font-size:16px;color:#4A433C}
         <p style="margin-top:20px"><a class="link" style="font-weight:500;border-bottom:1px solid #967266;text-decoration:none;padding:10px 0" href="https://audit.localairegistry.com/ai-audit/?audit=M25jsGrC8Tnv" target="_blank" rel="noopener">Open your full AI audit &rarr;</a></p>
       </div>
       <div class="col">
-        <div class="arch rv">
+        <div class="arch">
           <div class="frame"><img src="img/angela.jpg" alt="Dr. Angela Fischer at Renew You Medical Spa" width="638" height="768"></div>
           <p class="plate"><b>Angela Fischer, MD</b>Physician-led, with a conservative&nbsp;hand.</p>
         </div>
@@ -247,26 +331,26 @@ details .in-d{padding:0 20px 18px;font-size:16px;color:#4A433C}
         <div class="chat">
           <div class="who">PATIENT ASKS CHATGPT</div>
           <p class="q">Who is the best med spa in Melbourne, FL for natural-looking Botox from a physician? I don't want to look&nbsp;overdone.</p>
-          <div class="who">CHATGPT NAMES</div>
+          <span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><div class="ans"><div class="who">CHATGPT NAMES</div>
           <ol>
             <li class="me">Renew You, Dr. Angela Fischer</li>
             <li>TAO Medical Spa</li>
             <li>Dr. Anita Saluja</li>
           </ol>
-          <p class="hit">You're first. Your words, "natural looking results," did the&nbsp;work.</p>
+          <p class="hit">You're first. Your words, "natural looking results," did the&nbsp;work.</p></div>
         </div>
       </div>
       <div class="col rv">
         <div class="chat">
           <div class="who">PATIENT ASKS CHATGPT</div>
           <p class="q">I'm a woman in my 40s in Melbourne looking for hormone replacement with a physician I can trust. Who should I&nbsp;see?</p>
-          <div class="who">CHATGPT NAMES</div>
+          <span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><div class="ans"><div class="who">CHATGPT NAMES</div>
           <ol>
             <li>Reflections OB/GYN (3 providers)</li>
             <li>Dr. Victor Benezra</li>
             <li>Dr. Janie Furer Geraci</li>
           </ol>
-          <p class="miss">Renew You isn't named. Hormones are where your practice is&nbsp;growing.</p>
+          <p class="miss">Renew You isn't named. Hormones are where your practice is&nbsp;growing.</p></div>
         </div>
       </div>
     </div>
@@ -274,11 +358,11 @@ details .in-d{padding:0 20px 18px;font-size:16px;color:#4A433C}
       <p style="margin-top:8px">Think of it like a patient's chart. AI already knows your injectables. It has nothing on file for your wellness work yet, so it can't recommend&nbsp;you.</p>
     </div>
 
-    <div class="tiles">
-      <div class="tile rv"><span class="tag m">Grow</span><div class="n">38</div><p>Reviews at 5.0 stars. Your closest rivals average&nbsp;250.</p></div>
-      <div class="tile rv"><span class="tag m">Half there</span><div class="n">4 of 6</div><p>Everyday searches put you on the Google map. None are for&nbsp;wellness.</p></div>
-      <div class="tile rv"><span class="tag b">Fix</span><div class="n">3 of 9</div><p>Directories show you right. Yelp has the wrong&nbsp;name.</p></div>
-      <div class="tile rv"><span class="tag b">Fix</span><div class="n">0</div><p>News stories or YouTube videos about you. AI has nothing to&nbsp;quote.</p></div>
+    <div class="tiles st">
+      <div class="tile"><span class="tag m">Grow</span><div class="n">38</div><p>Reviews at 5.0 stars. Your closest rivals average&nbsp;250.</p></div>
+      <div class="tile"><span class="tag m">Half there</span><div class="n">4 of 6</div><p>Everyday searches put you on the Google map. None are for&nbsp;wellness.</p></div>
+      <div class="tile"><span class="tag b">Fix</span><div class="n">3 of 9</div><p>Directories show you right. Yelp has the wrong&nbsp;name.</p></div>
+      <div class="tile"><span class="tag b">Fix</span><div class="n">0</div><p>News stories or YouTube videos about you. AI has nothing to&nbsp;quote.</p></div>
     </div>
     <details>
       <summary>How we measured this</summary>
@@ -315,7 +399,7 @@ details .in-d{padding:0 20px 18px;font-size:16px;color:#4A433C}
         </div>
         <div class="qt rv">
           <blockquote>"It would be nice to have everything all in&nbsp;one."</blockquote>
-          <p class="we"><b>So we'll</b> show you exactly what changes if you do. That's two sections&nbsp;down.</p>
+          <p class="we"><b>So we'll</b> take over what Jared does today, and add everything AI reads. One team, one&nbsp;bill.</p>
         </div>
         <p class="note">From our call on December 11, 2026, with you and&nbsp;Yesenia.</p>
       </div>
@@ -367,11 +451,11 @@ details .in-d{padding:0 20px 18px;font-size:16px;color:#4A433C}
       <span class="cap">You asked us to compare</span>
       <h2>Your site is the filler. <em>AI trust is the&nbsp;Sculptra.</em></h2>
       <p class="lead" style="margin-top:16px">Credit where it's due. Your site scores 97 for health and loads in under 2 seconds. Keep&nbsp;it.</p>
-      <p>Jared's work is like a beautiful filler result: you see it on day one. Being the practice AI recommends works like Sculptra. It builds over months, from many places at once: reviews, directories, press, video and Google posts. That's the part his plan doesn't&nbsp;cover.</p>
+      <p>Jared's work is like a beautiful filler result: you see it on day one. Being the practice AI recommends works like Sculptra. It builds over months, from many places at once: reviews, directories, press, video and Google posts. That's the part his plan doesn't cover. We can take over all of it, so everything stays in&nbsp;house.</p>
     </div>
     <div class="row" style="margin-top:26px">
       <div class="col" style="-webkit-flex:1.4 1 360px;flex:1.4 1 360px">
-        <ul class="cmp rv">
+        <ul class="cmp rv st">
           <li><span class="w">What's included</span><span class="c">Current</span><span class="c">LAIR</span></li>
           <li><span class="w">Website care and updates</span><span class="c yes">Yes</span><span class="c yes">Yes</span></li>
           <li><span class="w">Classic SEO and blog posts</span><span class="c yes">Yes</span><span class="c yes">Yes</span></li>
@@ -383,8 +467,6 @@ details .in-d{padding:0 20px 18px;font-size:16px;color:#4A433C}
           <li><span class="w">Explainer video every month</span><span class="c no">No</span><span class="c yes">Yes</span></li>
           <li><span class="w">Best-of lists and spam link cleanup<small>25% of your 49 linking sites look like spam</small></span><span class="c no">No</span><span class="c yes">Yes</span></li>
           <li><span class="w">90-day guarantee</span><span class="c no">No</span><span class="c yes">Yes</span></li>
-          <li><span class="w">Notice to stop<small>His contract asks for 60 days, by email</small></span><span class="c">60 days</span><span class="c">Any month</span></li>
-          <li><span class="w">Monthly cost</span><span class="c">$1,350</span><span class="c">$4,500</span></li>
         </ul>
       </div>
       <div class="col">
@@ -395,11 +477,17 @@ details .in-d{padding:0 20px 18px;font-size:16px;color:#4A433C}
       <summary>What his proposal covers, line by line</summary>
       <div class="in-d">
         <p>From the Aesthetic Conversion proposal for Renew You LLC, dated August 17, 2026: website design and build on Webflow ($2,900, one time), web management with unlimited tweaks ($550 a month), SEO ($800 a month) covering an audit, on-page fixes, keyword and blog content, technical checks, link building and monthly reports. It also includes their Aesthetic Conversion CRM. If you love the CRM, ask him if you can keep it on its own.</p>
-        <p>Worth knowing before you decide: his agreement asks for 60 days' written notice to end it (email counts). It also says your domain, logins and site files transfer to you once everything is paid. We'd make sure that handoff is clean.</p>
+        <p>Moving over is simple. Your domain, logins and site files come with you, and we'll handle the handoff so nothing on your site skips a&nbsp;beat.</p>
       </div>
     </details>
   </div>
 </section>
+
+<!-- BAND -->
+<div class="band" aria-hidden="false">
+  <img class="band-img" src="img/pampas.jpg" alt="Soft pampas and treatment chairs at Renew You" width="815" height="900">
+  <div class="band-txt"><p class="band-q">Beautifully subtle.<br><em>Unmistakably&nbsp;you.</em></p><p class="band-s">Now AI will say it&nbsp;too.</p></div>
+</div>
 
 <!-- HOW -->
 <section class="sand">
@@ -411,14 +499,14 @@ details .in-d{padding:0 20px 18px;font-size:16px;color:#4A433C}
     </div>
     <div class="wheel rv" style="margin-top:20px">
       <svg viewBox="-70 0 780 560" role="img" aria-labelledby="wT wD"><title id="wT">The 11 services around your record</title><desc id="wD">A circle of 11 services around Dr. Fischer's verified record: directories, press, video, SEO, website, reputation, Google profile, photos, articles, best-of guides and AI monitoring.</desc>
-        <circle cx="320" cy="280" r="190" fill="none" stroke="#D8BFA8" stroke-width="3" stroke-dasharray="4 10" stroke-linecap="round"/>
-        <circle cx="320" cy="280" r="84" fill="#36302A"/>
+        <circle class="ring" cx="320" cy="280" r="190" fill="none" stroke="#D8BFA8" stroke-width="3" stroke-dasharray="4 10" stroke-linecap="round"/>
+        <g class="core"><circle cx="320" cy="280" r="84" fill="#36302A"/>
         <text x="320" y="272" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-style="italic" font-size="24" fill="#F9F6EF">Unmistakably</text>
-        <text x="320" y="302" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-style="italic" font-size="24" fill="#F9F6EF">you</text>
+        <text x="320" y="302" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-style="italic" font-size="24" fill="#F9F6EF">you</text></g>
         <g class="nd" style="transition-delay:0ms"><circle cx="320.0" cy="90.0" r="24" fill="#F9F6EF" stroke="#967266" stroke-width="3"/><text x="320.0" y="96.0" text-anchor="middle" font-family="Jost,Arial" font-size="16" font-weight="600" fill="#36302A">01</text><text x="320.0" y="52.0" text-anchor="middle" font-family="Jost,Arial" font-size="18" font-weight="500" fill="#2B2622">Directories</text></g><g class="nd" style="transition-delay:90ms"><circle cx="422.7" cy="120.2" r="24" fill="#F9F6EF" stroke="#967266" stroke-width="3"/><text x="422.7" y="126.2" text-anchor="middle" font-family="Jost,Arial" font-size="16" font-weight="600" fill="#36302A">02</text><text x="446.5" y="89.1" text-anchor="start" font-family="Jost,Arial" font-size="18" font-weight="500" fill="#2B2622">Press</text></g><g class="nd" style="transition-delay:180ms"><circle cx="492.8" cy="201.1" r="24" fill="#F9F6EF" stroke="#967266" stroke-width="3"/><text x="492.8" y="207.1" text-anchor="middle" font-family="Jost,Arial" font-size="16" font-weight="600" fill="#36302A">03</text><text x="532.9" y="188.8" text-anchor="start" font-family="Jost,Arial" font-size="18" font-weight="500" fill="#2B2622">Video</text></g><g class="nd" style="transition-delay:270ms"><circle cx="508.1" cy="307.0" r="24" fill="#F9F6EF" stroke="#967266" stroke-width="3"/><text x="508.1" y="313.0" text-anchor="middle" font-family="Jost,Arial" font-size="16" font-weight="600" fill="#36302A">04</text><text x="551.6" y="319.3" text-anchor="start" font-family="Jost,Arial" font-size="18" font-weight="500" fill="#2B2622">SEO</text></g><g class="nd" style="transition-delay:360ms"><circle cx="463.6" cy="404.4" r="24" fill="#F9F6EF" stroke="#967266" stroke-width="3"/><text x="463.6" y="410.4" text-anchor="middle" font-family="Jost,Arial" font-size="16" font-weight="600" fill="#36302A">05</text><text x="496.8" y="439.2" text-anchor="start" font-family="Jost,Arial" font-size="18" font-weight="500" fill="#2B2622">Website</text></g><g class="nd" style="transition-delay:450ms"><circle cx="373.5" cy="462.3" r="24" fill="#F9F6EF" stroke="#967266" stroke-width="3"/><text x="373.5" y="468.3" text-anchor="middle" font-family="Jost,Arial" font-size="16" font-weight="600" fill="#36302A">06</text><text x="385.9" y="510.5" text-anchor="start" font-family="Jost,Arial" font-size="18" font-weight="500" fill="#2B2622">Reputation</text></g><g class="nd" style="transition-delay:540ms"><circle cx="266.5" cy="462.3" r="24" fill="#F9F6EF" stroke="#967266" stroke-width="3"/><text x="266.5" y="468.3" text-anchor="middle" font-family="Jost,Arial" font-size="16" font-weight="600" fill="#36302A">07</text><text x="254.1" y="510.5" text-anchor="end" font-family="Jost,Arial" font-size="18" font-weight="500" fill="#2B2622">Google profile</text></g><g class="nd" style="transition-delay:630ms"><circle cx="176.4" cy="404.4" r="24" fill="#F9F6EF" stroke="#967266" stroke-width="3"/><text x="176.4" y="410.4" text-anchor="middle" font-family="Jost,Arial" font-size="16" font-weight="600" fill="#36302A">08</text><text x="143.2" y="439.2" text-anchor="end" font-family="Jost,Arial" font-size="18" font-weight="500" fill="#2B2622">Photos</text></g><g class="nd" style="transition-delay:720ms"><circle cx="131.9" cy="307.0" r="24" fill="#F9F6EF" stroke="#967266" stroke-width="3"/><text x="131.9" y="313.0" text-anchor="middle" font-family="Jost,Arial" font-size="16" font-weight="600" fill="#36302A">09</text><text x="88.4" y="319.3" text-anchor="end" font-family="Jost,Arial" font-size="18" font-weight="500" fill="#2B2622">Articles</text></g><g class="nd" style="transition-delay:810ms"><circle cx="147.2" cy="201.1" r="24" fill="#F9F6EF" stroke="#967266" stroke-width="3"/><text x="147.2" y="207.1" text-anchor="middle" font-family="Jost,Arial" font-size="16" font-weight="600" fill="#36302A">10</text><text x="107.1" y="188.8" text-anchor="end" font-family="Jost,Arial" font-size="18" font-weight="500" fill="#2B2622">Best-of guides</text></g><g class="nd" style="transition-delay:900ms"><circle cx="217.3" cy="120.2" r="24" fill="#F9F6EF" stroke="#967266" stroke-width="3"/><text x="217.3" y="126.2" text-anchor="middle" font-family="Jost,Arial" font-size="16" font-weight="600" fill="#36302A">11</text><text x="193.5" y="89.1" text-anchor="end" font-family="Jost,Arial" font-size="18" font-weight="500" fill="#2B2622">AI monitoring</text></g>
       </svg>
     </div>
-    <ul class="svc">
+    <ul class="svc st">
       <li><b>01</b>Directories: 40+ listings, one name, one&nbsp;phone</li>
       <li><b>02</b>Press: a release every quarter on news sites AI&nbsp;trusts</li>
       <li><b>03</b>Video: a short explainer every month on your&nbsp;YouTube</li>
@@ -460,7 +548,6 @@ details .in-d{padding:0 20px 18px;font-size:16px;color:#4A433C}
           </svg>
           <p class="note" style="margin:6px 0 0">Illustration of how trust builds over a year. Not a&nbsp;forecast.</p>
         </div>
-        <div class="photo rv" style="margin-top:20px;max-height:300px"><img src="img/lips.jpg" alt="Renew You treatment room" width="728" height="876" style="max-height:300px"></div>
       </div>
     </div>
     <details>
@@ -475,40 +562,36 @@ details .in-d{padding:0 20px 18px;font-size:16px;color:#4A433C}
   <div class="wrap">
     <div class="narrow">
       <span class="cap">Your plan</span>
-      <h2>Two ways to start. <em>One clear&nbsp;favorite.</em></h2>
-      <p class="lead" style="margin-top:16px">Your referral rate takes $500 off every month, for as long as you stay. It's valid through Friday, December&nbsp;18.</p>
+      <h2 class="rv">One team. <em>Everything in&nbsp;house.</em></h2>
+      <p class="lead rv" style="margin-top:16px">We take over the website care and SEO you have today, and add everything AI reads. One plan, one&nbsp;bill.</p>
     </div>
-    <div class="plans">
-      <div class="plan rec rv">
-        <span class="badge">Recommended</span>
-        <h3>All in one</h3>
-        <p class="note" style="margin:6px 0 0">One team, one vision, one bill. Website care moves to&nbsp;us.</p>
-        <div class="price"><s>$5,000</s>$4,500<small> /month</small></div>
-        <div class="eq">
-          <div><span>Local AI Registry</span><span>$4,500</span></div>
-          <div><span>Drop web care and SEO overlap</span><span>&minus;$1,350</span></div>
-          <div class="t"><span>New cost to you</span><span>$3,150</span></div>
-        </div>
-        <p style="font-size:17px">Using your audit's numbers, about 5 new patients a month cover that, in&nbsp;profit.</p>
-        <p style="margin:20px 0 10px"><a class="btn" style="width:100%" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03" target="_blank" rel="noopener">Start for $4,500 a month</a></p>
-        <p class="note" style="margin:0">At checkout, enter <span class="code">LAIR500OFF</span>. Secure checkout by&nbsp;Stripe.</p>
+    <div class="one rv">
+      <div class="one-l">
+        <span class="badge">Referral rate</span>
+        <div class="price"><s id="was">$5,000</s><span id="now">$4,500</span><small> /month</small></div>
+        <p class="note" style="margin:4px 0 22px">$500 off every month, for as long as you stay. Valid through Friday, December&nbsp;18.</p>
+        <a class="btn" style="width:100%" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03" target="_blank" rel="noopener">Start for $4,500 a month</a>
+        <p class="note" style="margin:12px 0 0">At checkout, enter <span class="code">LAIR500OFF</span>. Secure checkout by&nbsp;Stripe.</p>
       </div>
-      <div class="plan rv">
-        <span class="badge lt">Also works</span>
-        <h3>Side by side</h3>
-        <p class="note" style="margin:6px 0 0">Keep Jared for the site. We handle everything AI&nbsp;reads.</p>
-        <div class="price">$4,500<small> /month</small></div>
-        <div class="eq">
-          <div><span>Local AI Registry</span><span>$4,500</span></div>
-          <div><span>Jared, as today</span><span>$1,350</span></div>
-          <div class="t"><span>Total each month</span><span>$5,850</span></div>
-        </div>
-        <p style="font-size:17px">We'd coordinate with him so nobody does the work&nbsp;twice.</p>
-        <p style="margin:20px 0 10px"><a class="btn" style="width:100%;background:#fff;color:#36302A;border:1px solid #36302A" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03" target="_blank" rel="noopener">Start side by side</a></p>
-        <p class="note" style="margin:0">Same checkout and code: <span class="code">LAIR500OFF</span>.</p>
+      <div class="one-r">
+        <h3>What you have today, <em>handled by&nbsp;us</em></h3>
+        <ul class="ticks st">
+          <li>Website care and updates</li>
+          <li>SEO and blog posts</li>
+          <li>Monthly reports, with screenshots of what AI says</li>
+        </ul>
+        <h3 style="margin-top:22px">Plus everything <em>AI&nbsp;reads</em></h3>
+        <ul class="ticks st">
+          <li>40+ directories, kept in sync</li>
+          <li>Google profile posts, 3 a week</li>
+          <li>Replies to every review, in your voice</li>
+          <li>A press release every quarter</li>
+          <li>An explainer video every month</li>
+          <li>Best-of guides, photo labels and link cleanup</li>
+        </ul>
       </div>
     </div>
-    <div class="perks">
+    <div class="perks st">
       <div><b>90-day guarantee</b><p>Not in AI answers by day 90? Billing stops, and we keep&nbsp;working.</p></div>
       <div><b>Month to month</b><p>No contract. Stop any month. Zero pressure, like your&nbsp;consults.</p></div>
       <div><b>Your price, for good</b><p>Your rate never goes up. It changes only if you add a&nbsp;service.</p></div>
@@ -593,14 +676,48 @@ details .in-d{padding:0 20px 18px;font-size:16px;color:#4A433C}
     calc();
   }
 
-  /* reveal */
+  /* motion */
   root.className+=' js';
-  var els=d.querySelectorAll('.rv');
-  function show(el){ if(el.className.indexOf(' in')<0) el.className+=' in'; }
+  var reduce=false; try{reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+  function add(el,c){ if((' '+el.className+' ').indexOf(' '+c+' ')<0) el.className+=' '+c; }
+  function q(s){ return d.querySelectorAll(s); }
+  var i,j;
+  /* stagger delays */
+  var sts=q('.st');
+  for(i=0;i<sts.length;i++){ var ch=sts[i].children; for(j=0;j<ch.length;j++){ ch[j].style.transitionDelay=(j*90)+'ms'; ch[j].style.webkitTransitionDelay=(j*90)+'ms';
+    var ys=ch[j].getElementsByClassName?ch[j].getElementsByClassName('yes'):[]; for(var y=0;y<ys.length;y++){ ys[y].style.animationDelay=(j*90+250)+'ms'; ys[y].style.webkitAnimationDelay=(j*90+250)+'ms'; } } }
+  /* hero entrance */
+  var hero=d.getElementById('hero');
+  setTimeout(function(){ add(hero,'go'); },80);
+  /* price count */
+  var nowEl=d.getElementById('now'), counted=false;
+  function countPrice(){ if(counted||!nowEl) return; counted=true; if(reduce) return;
+    var t0=null, from=5000, to=4500;
+    function step(ts){ if(!t0) t0=ts; var p=Math.min(1,(ts-t0)/1200), e=1-Math.pow(1-p,3), v=Math.round((from+(to-from)*e)/10)*10;
+      nowEl.innerHTML='$'+v.toString().replace(/\B(?=(\d{3})+(?!\d))/g,','); if(p<1) window.requestAnimationFrame(step); }
+    if(window.requestAnimationFrame) window.requestAnimationFrame(step); }
+  function reveal(el){
+    add(el,'in');
+    if(el.className.indexOf('chat')>-1){ setTimeout(function(){ add(el,'done'); }, reduce?0:1100); }
+    if(el.className.indexOf('one')>-1) countPrice();
+  }
+  var els=q('.rv,.st,.chat,.draw,.wheel'), heads=q('section h2');
   if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(en){ for(var i=0;i<en.length;i++){ if(en[i].isIntersecting){ show(en[i].target); io.unobserve(en[i].target);} } },{rootMargin:'0px 0px -8% 0px'});
-    for(var i=0;i<els.length;i++) io.observe(els[i]);
-  } else { for(var j=0;j<els.length;j++) show(els[j]); }
+    var io=new IntersectionObserver(function(en){ for(var k=0;k<en.length;k++){ if(en[k].isIntersecting){ reveal(en[k].target); io.unobserve(en[k].target);} } },{rootMargin:'0px 0px -10% 0px'});
+    for(i=0;i<els.length;i++) io.observe(els[i]);
+    var ho=new IntersectionObserver(function(en){ for(var k=0;k<en.length;k++){ if(en[k].isIntersecting){ add(en[k].target.parentNode,'hl'); ho.unobserve(en[k].target);} } },{rootMargin:'0px 0px -15% 0px'});
+    for(i=0;i<heads.length;i++) ho.observe(heads[i]);
+  } else { for(i=0;i<els.length;i++) reveal(els[i]); for(i=0;i<heads.length;i++) add(heads[i].parentNode,'hl'); }
+  /* scroll: progress bar + photo parallax */
+  var prog=d.getElementById('prog'), band=d.querySelector('.band'), bimg=d.querySelector('.band-img'), ticking=false;
+  function onScroll(){
+    var st=window.pageYOffset||d.documentElement.scrollTop, max=d.documentElement.scrollHeight-window.innerHeight;
+    var s='scaleX('+(max>0?Math.min(1,st/max):0)+')'; prog.style.transform=s; prog.style.webkitTransform=s;
+    if(band&&bimg&&!reduce){ var r=band.getBoundingClientRect(), vh=window.innerHeight;
+      if(r.bottom>0&&r.top<vh){ var p=(r.top+r.height/2-vh/2)/vh, t='translateY('+(p*-60).toFixed(1)+'px) scale(1.04)'; bimg.style.transform=t; bimg.style.webkitTransform=t; } }
+    ticking=false; }
+  window.addEventListener('scroll',function(){ if(!ticking){ ticking=true; (window.requestAnimationFrame||setTimeout)(onScroll,16); } },false);
+  onScroll();
 })();
 </script>
 </body>
