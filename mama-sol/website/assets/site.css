@@ -882,8 +882,8 @@ ul.badges.bx li::before{display:none!important}
 /* v15: Biological Suncare page */
 #p-biological-suncare>.bc{display:none}
 .bs-hero{position:relative;padding:0!important;min-height:clamp(460px,44vw,640px);display:flex;align-items:center;background:#ddd3e3;overflow:hidden}
-.bs-hero-bg{position:absolute;inset:0;background:#ddd3e3 url(img/s26-group-0419.webp) right center/auto 100% no-repeat}
-.bs-hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ddd3e3 0,#ddd3e3 38%,rgba(221,211,227,0) 62%)}
+.bs-hero-bg{position:absolute;inset:0;background:#ddd3e3 url(img/bs-banner.webp) right center/cover no-repeat}
+.bs-hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(221,211,227,.85) 0,rgba(221,211,227,.5) 40%,rgba(221,211,227,0) 60%)}
 .bs-hero .wrap{position:relative;z-index:2;width:100%}
 .bs-hero .bs-hd{display:block!important}
 .bs-hero .bs-tx{max-width:520px}
@@ -919,12 +919,17 @@ ul.badges.bx li::before{display:none!important}
 .bs-ect h2{font-size:clamp(30px,3vw,42px);margin-bottom:16px}
 .bs-ect p{font-size:15px;color:#3d3044}
 .bs-ect .btn.o{background:#fff;color:var(--ink);border-color:#fff}
-.bs-ect-img{align-self:stretch;min-height:320px;background:radial-gradient(circle at 60% 45%,#f3eef7 0,#dcd3e2 62%);border-radius:0}
+.bs-ect-img{align-self:stretch;min-height:320px;background:url(img/ectoin.webp) 72% center/cover no-repeat;border-radius:0}
 @media(max-width:800px){.bs-ect-in{grid-template-columns:1fr}.bs-ect-tx{padding:44px 0 10px}.bs-ect-img{margin:0 -20px}}
 @media(max-width:640px){.bs-cmp{overflow:visible}.bs-cmp table{min-width:0!important;font-size:12px!important}.bs-cmp thead th{font-size:9.5px;letter-spacing:.06em;padding:12px 4px}.bs-cmp tbody th{font-size:9.5px;letter-spacing:.05em;padding:12px 6px 12px 10px;white-space:normal}.bs-cmp td{padding:10px 5px}
  .h-hero.h3 h1{font-size:min(10.4vw,44px)!important}
  .formbox.wp-light{gap:18px!important;padding:0 18px!important}}
 @media(max-width:800px){.bs-ect-img.noimg{display:none}}
 .bv-mq{overflow:hidden!important;max-width:100%}.trust1,.evo2{overflow-x:clip}
+
+.bs-ect{background:#d9d0e0 url(img/ectoin.webp) 70% center/cover no-repeat!important}
+.bs-ect-img{background:none!important}
+@media(max-width:800px){.bs-ect{background:#d9d0e0!important}.bs-ect-img{display:block!important;min-height:230px;background:url(img/ectoin.webp) 75% center/cover no-repeat!important;margin:0 -20px}}
+.cand img{object-position:30% center!important}
 
 @view-transition{navigation:auto}
