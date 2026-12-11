@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prime Longevity: your AI growth roadmap | Local AI Registry</title>
+<script>
+(function(){try{if(sessionStorage.getItem('pl_ok')!=='1'){document.documentElement.className+=' locked';}}catch(e){document.documentElement.className+=' locked';}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#F3EEE4;color:#1B1814;font-family:'Hanken Grotesk',Arial,sans-serif;font-size:19px;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:#1B1814}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:64px;line-height:1.02}
+h2{font-size:48px;line-height:1.06}
+h3{font-size:28px;line-height:1.15}
+p{margin:0 0 14px;text-wrap:pretty}
+em{font-style:italic}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.cap{font-family:'Hanken Grotesk',Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#7A6431;margin:0 0 14px;display:block}
+.dark .cap{color:#BDA36A}
+.muted{color:#5A544B}
+.note{font-size:15px;color:#5A544B;line-height:1.5}
+.dark{background:#16130F;color:#F3EEE4}
+.dark a{color:#F3EEE4}
+.dark .muted,.dark .note{color:#C9C0AF}
+.rule{height:1px;background:#D9CFBC;border:0;margin:0}
+.btn{display:inline-block;background:#16130F;color:#F3EEE4 !important;text-decoration:none;font-weight:600;font-size:16px;letter-spacing:.14em;text-transform:uppercase;padding:17px 28px;border-radius:2px;min-height:48px}
+.dark .btn{background:#BDA36A;color:#16130F !important}
+.link{font-weight:600;text-decoration:none;border-bottom:1px solid #BDA36A;padding-bottom:2px}
+.row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -14px}
+.col{padding:0 14px;-webkit-box-flex:1;-webkit-flex:1 1 300px;flex:1 1 300px}
+.c4{-webkit-flex:1 1 280px;flex:1 1 280px}
+section{padding:96px 0}
+.head{max-width:760px;margin-bottom:44px}
+.lead{font-size:21px;color:#3E3933}
+.dark .lead{color:#E2DACB}
+
+/* gate */
+#gate{display:none}
+.locked #gate{display:-webkit-box;display:-webkit-flex;display:flex;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;background:#16130F;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;padding:20px}
+.locked body{overflow:hidden}
+#gate .box{background:#F3EEE4;padding:36px 28px;max-width:420px;width:100%;text-align:center}
+#gate h2{font-size:34px}
+#gate input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:1px solid #B9AD96;background:#fff;margin:12px 0;min-height:48px;border-radius:2px}
+#gate .err{color:#C2361A;font-size:15px;min-height:22px;margin:0 0 8px}
+#gate .btn{width:100%}
+
+/* promo + header */
+.promo{background:#BDA36A;color:#16130F;text-align:center;font-size:16px;padding:10px 16px;font-weight:600}
+.promo b{letter-spacing:.16em;margin-right:10px}
+header.bar{background:#16130F;color:#F3EEE4}
+header .wrap{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;padding-top:18px;padding-bottom:18px}
+.brand{font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:#E2DACB}
+.brand b{color:#BDA36A;font-weight:600}
+header .link{color:#F3EEE4;font-size:15px;letter-spacing:.14em;text-transform:uppercase}
+
+/* hero */
+.hero{padding:0;position:relative}
+.hero .wrap{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding-top:80px;padding-bottom:88px}
+.hero .txt{-webkit-flex:1 1 480px;flex:1 1 480px;padding-right:40px}
+.hero .pic{-webkit-flex:1 1 380px;flex:1 1 380px;position:relative}
+.hero .pic img{width:100%;height:520px;object-fit:cover;object-position:center}
+.hero .pic .frame{position:absolute;top:18px;left:18px;right:-18px;bottom:-18px;border:1px solid #BDA36A;pointer-events:none}
+.hero h1 em{color:#BDA36A}
+.tldr{list-style:none;padding:0;margin:30px 0 34px}
+.tldr li{display:-webkit-box;display:-webkit-flex;display:flex;padding:11px 0;border-top:1px solid #3A342C;font-size:18px}
+.tldr li:last-child{border-bottom:1px solid #3A342C}
+.dot{-webkit-flex:0 0 12px;flex:0 0 12px;width:12px;height:12px;border-radius:50%;margin:8px 16px 0 0}
+.g{background:#5BBF8E}.r{background:#E8664A}
+
+/* quotes */
+.quote{padding:28px 0;border-top:1px solid #D9CFBC}
+.quote blockquote{margin:0 0 12px;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:28px;line-height:1.25;color:#1B1814}
+.quote .then{font-size:18px}
+.quote .then b{color:#7A6431;letter-spacing:.14em;text-transform:uppercase;font-size:13px;display:block;margin-bottom:4px}
+
+/* ranking board */
+.board{background:#FAF7F1;padding:28px 26px;height:100%}
+.board h3{margin-bottom:6px}
+.rank{list-style:none;padding:0;margin:16px 0 0}
+.rank li{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:10px 0;border-top:1px solid #E6DECF;font-size:17px}
+.rank .n{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;width:38px;color:#8B826F}
+.rank .you{font-weight:700}
+.rank .you .n{color:#1B1814}
+.tag{margin-left:auto;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:2px}
+.tag.ok{background:#E3F4EC;color:#1F7A53}
+.tag.bad{background:#FFE7E1;color:#C2361A}
+.tag.meh{background:#FFF3D6;color:#8A5A00}
+.bigmiss{font-family:'Cormorant Garamond',Georgia,serif;font-size:72px;line-height:1;color:#C2361A;margin:14px 0 6px}
+
+/* method steps */
+.step{padding:34px 0;border-top:1px solid #3A342C;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.step:last-child{border-bottom:1px solid #3A342C}
+.step .num{font-family:'Cormorant Garamond',Georgia,serif;font-size:64px;line-height:1;color:#BDA36A;-webkit-flex:0 0 120px;flex:0 0 120px}
+.step .body{-webkit-flex:1 1 300px;flex:1 1 300px}
+.step .body h3{color:#F3EEE4;margin-bottom:10px}
+.step ul{margin:12px 0 0;padding-left:20px;color:#E2DACB}
+.step li{margin-bottom:6px}
+
+/* timeline */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 26px 34px;border-left:1px solid #BDA36A;margin-left:8px}
+.tl li:before{content:"";position:absolute;left:-7px;top:6px;width:13px;height:13px;border-radius:50%;background:#F3EEE4;border:2px solid #BDA36A}
+.tl li.goal:before{background:#BDA36A}
+.tl b{display:block;font-size:18px}
+.tl span{color:#5A544B;font-size:17px}
+
+/* plans */
+.plan{background:#FAF7F1;padding:36px 30px;height:100%;position:relative}
+.plan.main{background:#16130F;color:#F3EEE4}
+.plan.main .muted{color:#C9C0AF}
+.badge{display:inline-block;background:#BDA36A;color:#16130F;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;margin-bottom:18px}
+.amt{font-family:'Cormorant Garamond',Georgia,serif;font-size:64px;line-height:1;margin:14px 0 4px}
+.amt s{font-size:34px;color:#8B826F;margin-right:10px}
+.plan ul{padding-left:20px;margin:18px 0 24px}
+.plan li{margin-bottom:8px}
+.plan .btn{width:100%;text-align:center}
+.code{display:inline-block;border:1px dashed #BDA36A;padding:4px 10px;font-weight:700;letter-spacing:.12em;color:#BDA36A}
+.later .amt{font-size:52px}
+.plan.main .btn{background:#BDA36A;color:#16130F !important}
+.plan.main .note{color:#C9C0AF}
+.plan.main .cap{color:#BDA36A}
+
+.seal{width:110px;height:110px;margin:0 auto 12px}
+details{border-top:1px solid #D9CFBC;padding:16px 0}
+details:last-of-type{border-bottom:1px solid #D9CFBC}
+summary{cursor:pointer;font-weight:600;font-size:18px}
+details p,details li{font-size:16px;color:#3E3933}
+
+.cta{text-align:center;max-width:760px;margin:0 auto}
+.cta h2{font-size:56px;margin-bottom:16px}
+
+.sticky{display:none}
+@media (max-width:760px){
+  body{font-size:18px}
+  h1{font-size:42px}
+  h2{font-size:34px}
+  h3{font-size:24px}
+  section{padding:64px 0}
+  .hero .wrap{padding-top:44px;padding-bottom:56px}
+  .hero .txt{padding-right:0;margin-bottom:36px}
+  .hero .pic img{height:340px}
+  .hero .pic .frame{right:-8px;bottom:-8px;top:10px;left:10px}
+  .step .num{-webkit-flex:0 0 100%;flex:0 0 100%;font-size:48px;margin-bottom:8px}
+  .cta h2{font-size:38px}
+  .later .amt{font-size:42px}
+  .quote blockquote{font-size:24px}
+  .brand{font-size:12px;letter-spacing:.16em}
+  header .link{display:none}
+  .sticky{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#16130F;color:#F3EEE4;padding:10px 14px;font-size:15px}
+  .sticky .btn{background:#BDA36A;color:#16130F !important;padding:12px 16px;font-size:13px}
+  body{padding-bottom:70px}
+}
+
+/* motion, JS only */
+.js .rv{opacity:0;-webkit-transform:translateY(18px);transform:translateY(18px);-webkit-transition:opacity .6s cubic-bezier(.2,.7,.2,1),-webkit-transform .6s cubic-bezier(.2,.7,.2,1);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;-webkit-transform:none;transform:none}
+.js .draw path.ln{stroke-dasharray:900;stroke-dashoffset:900;-webkit-transition:stroke-dashoffset 1.6s cubic-bezier(.2,.7,.2,1);transition:stroke-dashoffset 1.6s cubic-bezier(.2,.7,.2,1)}
+.js .draw.in path.ln{stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){.js .rv{opacity:1;-webkit-transform:none;transform:none;-webkit-transition:none;transition:none}.js .draw path.ln{stroke-dasharray:none;stroke-dashoffset:0;-webkit-transition:none;transition:none}}
+</style>
+</head>
+<body>
+
+<div id="gate" role="dialog" aria-labelledby="gT">
+  <form class="box" id="gform">
+    <span class="cap" style="text-align:center">Prime Longevity &times; Local AI Registry</span>
+    <h2 id="gT">Hi Joe. <em>This one's just for you.</em></h2>
+    <p class="note" style="margin-top:10px">Enter the password from Bridgette's text or email.</p>
+    <label for="pw" style="position:absolute;left:-999px">Password</label>
+    <input id="pw" type="password" autocomplete="off" placeholder="Password">
+    <p class="err" id="perr" aria-live="polite"></p>
+    <button class="btn" type="submit">Open my roadmap</button>
+  </form>
+</div>
+
+<div class="promo"><b>7-DAY OFFER</b>Start by Friday, Dec&nbsp;18: referral rate plus a free new website, a $15,000&nbsp;value.</div>
+
+<header class="bar">
+  <div class="wrap">
+    <span class="brand"><b>Prime Longevity</b> &times; Local AI Registry</span>
+    <a class="link" href="#start">Next step</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero dark">
+  <div class="wrap">
+    <div class="txt">
+      <span class="cap">For Joe Hefley &middot; Prime Longevity, Miami Beach</span>
+      <h1>Hey Joe. <em>Rent now. Build&nbsp;later.</em></h1>
+      <p class="lead" style="margin-top:22px">Here's the roadmap from last night's call, in&nbsp;20&nbsp;seconds.</p>
+      <ul class="tldr">
+        <li><span class="dot g"></span><span><b>ChatGPT already names Prime.</b> You're #3 of 6 Miami Beach&nbsp;clinics.</span></li>
+        <li><span class="dot g"></span><span><b>Perplexity agrees.</b> #3 of 5, for testing, NAD and stem&nbsp;cells.</span></li>
+        <li><span class="dot r"></span><span><b>Google can't find you.</b> Not on page 1 for "longevity clinic Miami&nbsp;Beach."</span></li>
+        <li><span class="dot r"></span><span><b>Hall Longevity owns that page.</b> Map, reviews and AI&nbsp;summary.</span></li>
+      </ul>
+      <a class="btn" href="#start">See the plan</a>
+    </div>
+    <div class="pic">
+      <img src="https://static.wixstatic.com/media/eed18d_eb736c76359f4fd9a3377e8fed7056cc~mv2.png/v1/fill/w_980,h_653,al_c,q_85/consultation.png" alt="Prime Longevity consultation room with a reclining treatment chair" width="980" height="653" onerror="this.parentNode.style.display='none'">
+      <span class="frame" aria-hidden="true"></span>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT YOU TOLD US -->
+<section>
+  <div class="wrap">
+    <div class="head rv">
+      <span class="cap">What you told us</span>
+      <h2>You said it best. <em>Here's our answer.</em></h2>
+    </div>
+    <div class="row">
+      <div class="col">
+        <div class="quote rv">
+          <blockquote>&ldquo;SEO has not been prioritized, and I need to get it going as quickly as&nbsp;possible.&rdquo;</blockquote>
+          <p class="then"><b>So we</b>Rebuild the site off Wix in your first 30&nbsp;days.</p>
+        </div>
+        <div class="quote rv">
+          <blockquote>&ldquo;I don't believe in heavy overhead companies&nbsp;anymore.&rdquo;</blockquote>
+          <p class="then"><b>So we</b>Replace the agency stack with one team and a lot of AI&nbsp;bots.</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="quote rv">
+          <blockquote>&ldquo;Replacing marketing, replacing PR, replacing Google and SEO ad&nbsp;agencies.&rdquo;</blockquote>
+          <p class="then"><b>So we</b>Run PR, SEO, AI, video and your website under one monthly&nbsp;plan.</p>
+        </div>
+        <div class="quote rv">
+          <blockquote>&ldquo;If we're going to be a luxury clinic, I want to be cutting edge of&nbsp;tech.&rdquo;</blockquote>
+          <p class="then"><b>So we</b>Prove what works first. Then build it into something you&nbsp;own.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- MEASURE -->
+<section>
+  <div class="wrap">
+    <div class="head rv">
+      <span class="cap">Step 01 &middot; Measure</span>
+      <h2>Your baseline. <em>AI sees you. Google doesn't.</em></h2>
+      <p class="lead" style="margin-top:16px">We asked ChatGPT, Perplexity and Google what a patient would ask. Think of it as your first lab&nbsp;panel.</p>
+    </div>
+    <div class="row">
+      <div class="col c4 rv"><div class="board">
+        <h3>ChatGPT's answer</h3>
+        <p class="note">"Best longevity clinics in Miami Beach?"</p>
+        <ol class="rank">
+          <li><span class="n">1</span>Hall Longevity Clinic</li>
+          <li><span class="n">2</span>Next Health Miami Beach</li>
+          <li class="you"><span class="n">3</span>Prime Longevity<span class="tag ok">Named</span></li>
+          <li><span class="n">4</span>Evolve Longevity</li>
+          <li><span class="n">5</span>Timeless Health MD</li>
+          <li><span class="n">6</span>Longevity Institute Miami</li>
+        </ol>
+      </div></div>
+      <div class="col c4 rv"><div class="board">
+        <h3>Perplexity's answer</h3>
+        <p class="note">"Best clinic near Miami Beach for testing, NAD and stem cells?"</p>
+        <ol class="rank">
+          <li><span class="n">1</span>Evolve Longevity</li>
+          <li><span class="n">2</span>Hall Longevity Clinic</li>
+          <li class="you"><span class="n">3</span>Prime Longevity<span class="tag ok">Named</span></li>
+          <li><span class="n">4</span>SM Concierge Medicine</li>
+          <li><span class="n">5</span>Longevity Institute Miami</li>
+        </ol>
+      </div></div>
+      <div class="col c4 rv"><div class="board">
+        <h3>Google on a phone</h3>
+        <p class="note">"Longevity clinic Miami Beach," searched from Miami&nbsp;Beach</p>
+        <div class="bigmiss">0</div>
+        <p style="font-weight:700;margin-bottom:6px">Prime links on page&nbsp;1.</p>
+        <p class="muted" style="font-size:17px">Hall Longevity gets the map card, 22&nbsp;reviews and Google's AI summary. The rest are directories and Yelp&nbsp;pages.</p>
+      </div></div>
+    </div>
+    <p class="note rv" style="margin-top:22px">Measured Friday, December 11, 2026. AI answers shift run to run. Method in Sources below.</p>
+  </div>
+</section>
+
+<!-- WHY NOW -->
+<section class="dark">
+  <div class="wrap">
+    <div class="row" style="-webkit-box-align:center;-webkit-align-items:center;align-items:center">
+      <div class="col rv">
+        <span class="cap">Why now</span>
+        <h2>AI names a short list. <em>The spots fill once.</em></h2>
+        <p class="lead" style="margin-top:18px">You know models. AI picks clinics the same way: it weights the data it&nbsp;trusts.</p>
+        <p>Right now that data says Hall and Next Health. ChatGPT even told the patient to call those two&nbsp;first.</p>
+        <p>Every month of work stacks up: pages, press, reviews, listings that all agree. A clinic that starts later has to out-build all of&nbsp;it.</p>
+        <p class="muted">That makes you harder to move out. Not impossible, which is why the work keeps&nbsp;going.</p>
+        <p style="margin-top:22px"><b>One longevity clinic in Miami Beach.</b> We only take one.<br><span class="muted">Miami Beach spot: open as of December 11,&nbsp;2026.</span></p>
+      </div>
+      <div class="col rv">
+        <svg class="draw rv" viewBox="0 0 460 330" role="img" aria-labelledby="hsT hsD" style="width:100%;height:auto">
+          <title id="hsT">Your head start compounds</title>
+          <desc id="hsD">Two lines over 12 months. Prime starts now and keeps climbing. A clinic starting in month 6 stays behind.</desc>
+          <line x1="40" y1="270" x2="440" y2="270" stroke="#3A342C" stroke-width="2"/>
+          <path class="ln" d="M40 262 C120 240 170 190 240 150 S360 70 440 44" fill="none" stroke="#BDA36A" stroke-width="4" stroke-linecap="round"/>
+          <path class="ln" d="M240 266 C300 256 350 220 440 180" fill="none" stroke="#8B826F" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/>
+          <text x="440" y="26" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="22" font-weight="700" fill="#BDA36A">Prime, starting now</text>
+          <text x="440" y="160" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="20" fill="#C9C0AF">Late starter</text>
+          <text x="40" y="298" font-family="Hanken Grotesk,Arial" font-size="20" fill="#C9C0AF">Month 1</text>
+          <text x="440" y="298" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="20" fill="#C9C0AF">Month 12</text>
+        </svg>
+        <p class="note" style="margin-top:8px">Illustration, not a forecast.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PERSONALIZE: THE METHOD -->
+<section class="dark" style="padding-top:0" id="method">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="cap">The Prime Method, for growth</span>
+      <h2>Measure. Personalize. <em>Monitor.</em></h2>
+      <p class="lead" style="margin-top:16px">Your patients get a baseline, a protocol and follow-up. Your marketing gets the&nbsp;same.</p>
+    </div>
+    <div class="step rv">
+      <div class="num">01</div>
+      <div class="body">
+        <h3>Measure: we just did.</h3>
+        <p class="muted">The panel above is your baseline. We re-run it every month so you see the trend, not a&nbsp;snapshot.</p>
+      </div>
+    </div>
+    <div class="step rv">
+      <div class="num">02</div>
+      <div class="body">
+        <h3>Personalize: one record of facts, sent everywhere.</h3>
+        <ul>
+          <li>New site, built for search and AI, moved off Wix to WordPress. Easy to edit as rules and pricing&nbsp;change.</li>
+          <li>A page for each treatment: peptides, red light, MUSE cells, diagnostics,&nbsp;memberships.</li>
+          <li>Google listing managed, reviews answered in your&nbsp;voice.</li>
+          <li>Press releases on your opening and your medical&nbsp;team.</li>
+          <li>Explainer videos and blogs that answer what patients ask&nbsp;AI.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="step rv">
+      <div class="num">03</div>
+      <div class="body">
+        <h3>Monitor: a monthly report in plain words.</h3>
+        <p class="muted">Where AI names you, where Google ranks you, and what we do next. Then we&nbsp;adjust.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section>
+  <div class="wrap">
+    <div class="row">
+      <div class="col rv">
+        <span class="cap">Your first 90 days</span>
+        <h2>Live in 30 days. <em>Ranked by day&nbsp;90.</em></h2>
+        <p class="lead" style="margin-top:16px">Swipe your card, and we start the same&nbsp;week.</p>
+        <div style="margin-top:28px">
+          <img src="https://static.wixstatic.com/media/eed18d_8f8de9654f0f4ed090dd4992fe361b51~mv2.jpg/v1/fill/w_900,h_700,al_c,q_75/red-light.jpg" alt="Red light therapy at Prime Longevity" width="900" height="700" loading="lazy" style="width:100%;height:320px;object-fit:cover" onerror="this.style.display='none'">
+        </div>
+      </div>
+      <div class="col rv">
+        <ol class="tl" style="margin-top:8px">
+          <li><b>Week 1: kickoff</b><span>Steve and Bridgette map your treatments, goals and&nbsp;voice.</span></li>
+          <li><b>Days 1 to 30: new site</b><span>Built in Claude Code, moved to WordPress, live off&nbsp;Wix.</span></li>
+          <li><b>Month 2: press and pages</b><span>Opening press release. Treatment pages go&nbsp;live.</span></li>
+          <li><b>Month 3: videos and reviews</b><span>Explainers out. Review flow running at the front&nbsp;desk.</span></li>
+          <li class="goal"><b>Day 90: the goal</b><span>Page 1 on Google. Named by AI for the treatments we pick&nbsp;together.</span></li>
+          <li><b>Months 4 to 5: decide what to build</b><span>You'll know what works. Then we scope the in-house&nbsp;version.</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- PRICE -->
+<section id="start">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="cap">Your plan</span>
+      <h2>Think membership first. <em>Ownership later.</em></h2>
+      <p class="lead" style="margin-top:16px">Phase 1 is results now, no build cost. Phase 2 is the custom protocol you&nbsp;own.</p>
+    </div>
+    <div class="row">
+      <div class="col rv"><div class="plan main">
+        <span class="badge">Referral rate &middot; through Dec 18</span>
+        <span class="cap" style="margin-bottom:0">Phase 1 &middot; Rent</span>
+        <h3 style="color:#F3EEE4">Everything, done for you</h3>
+        <div class="amt"><s>$5,000</s>$4,500</div>
+        <p class="muted">a month. Month to month, no contract.</p>
+        <ul>
+          <li><b>New website, free.</b> A $15,000 value when you start by Friday, December 18,&nbsp;2026.</li>
+          <li>PR, SEO, AI visibility and website care in one&nbsp;team</li>
+          <li>Treatment pages, blogs and explainer&nbsp;videos</li>
+          <li>Google listing and review replies&nbsp;managed</li>
+          <li>Monthly report in plain&nbsp;words</li>
+        </ul>
+        <a class="btn" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03" target="_blank" rel="noopener">Start Phase 1</a>
+        <p class="note" style="margin:14px 0 0">At checkout, enter <span class="code">LAIR500OFF</span> for your $4,500 rate. Jill sent you, so the $500 is&nbsp;yours.</p>
+      </div></div>
+      <div class="col rv"><div class="plan later">
+        <span class="cap" style="margin-bottom:0">Phase 2 &middot; Build</span>
+        <h3>Your own in-house system</h3>
+        <div class="amt">From $80,000</div>
+        <p class="muted">one time. We'll talk when you're&nbsp;ready.</p>
+        <p style="margin-top:18px">Everything from Phase 1, rebuilt as something Prime owns. Plus the pieces you&nbsp;asked&nbsp;about:</p>
+        <ul>
+          <li>A HIPAA-safe patient record with AI built&nbsp;in</li>
+          <li>A 24/7 member assistant that answers from each patient's labs and&nbsp;protocols</li>
+          <li>Retention emails, team alerts and health reports on&nbsp;autopilot</li>
+        </ul>
+        <p class="note">You said it: one data leak and you're in trouble. Until this is built, keep patient charts away from outside&nbsp;chatbots.</p>
+      </div></div>
+    </div>
+
+    <div class="row" style="margin-top:28px">
+      <div class="col rv" style="text-align:center;padding-top:20px">
+        <svg class="seal" viewBox="0 0 140 140" role="img" aria-label="90-day guarantee seal"><circle cx="70" cy="70" r="64" fill="#16130F"/><circle cx="70" cy="70" r="53" fill="none" stroke="#BDA36A" stroke-width="1.5"/><text x="70" y="74" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="44" fill="#BDA36A">90</text><text x="70" y="98" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="14" letter-spacing="3" fill="#F3EEE4">DAYS</text></svg>
+        <h3>Named by AI in 90 days, or we work&nbsp;free.*</h3>
+        <p class="muted" style="max-width:560px;margin:10px auto 0">If AI isn't naming Prime for the treatments we agree on by day 90, we keep working at no charge until it&nbsp;does.</p>
+        <p class="note" style="max-width:560px;margin:10px auto 0">*As long as your accounts stay in good standing. If Google, ChatGPT or another platform suspends a listing, the clock pauses until it's&nbsp;restored.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="dark" style="padding:72px 0">
+  <div class="wrap">
+    <div class="row">
+      <div class="col rv">
+        <span class="cap">Who you'll work with</span>
+        <p><b>Steve Lee</b> &middot; <span class="muted">Founder. Ex-Google search, Microsoft, Spotify, Chase.</span></p>
+        <p><b>Bridgette DeBrino</b> &middot; <span class="muted">Your main contact. North Palm Beach, 14 years in Boca and Delray&nbsp;practices.</span></p>
+        <p><b>Caron Cooper</b> &middot; <span class="muted">Runs the team doing the work.</span></p>
+      </div>
+      <div class="col rv">
+        <span class="cap">What we've done for others</span>
+        <p><b>Launch release on Yahoo Finance.</b> <span class="muted">For you: the Prime opening,&nbsp;announced.</span></p>
+        <p><b>#1 YouTube explainer for its topic.</b> <span class="muted">For you: peptides and MUSE cells,&nbsp;explained.</span></p>
+        <p><b>Blog post live in 5 days.</b> <span class="muted">For you: a page for every&nbsp;treatment.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section>
+  <div class="wrap">
+    <div class="cta rv">
+      <span class="cap">Your next step</span>
+      <h2>Ready? <em>Start Phase 1.</em></h2>
+      <p class="lead">Start by Friday, December 18, 2026 and the new website is free. Bridgette books your kickoff right&nbsp;after.</p>
+      <p style="margin:26px 0"><a class="btn" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03" target="_blank" rel="noopener">Start for $4,500 a month</a></p>
+      <p class="note">Use code <b>LAIR500OFF</b> at checkout. Secure checkout by Stripe. Cancel any&nbsp;month.</p>
+      <p>Questions first? Text or call Bridgette &middot; <b>(561)&nbsp;436-0607</b> &middot; <a class="link" href="mailto:bridgette@localairegistry.com?subject=Prime%20Longevity%20roadmap">bridgette@localairegistry.com</a></p>
+      <p class="note">Offer valid through Friday, December 18, 2026. After that, the website is $15,000 on its&nbsp;own.</p>
+    </div>
+
+    <div style="max-width:860px;margin:70px auto 0">
+      <details>
+        <summary>Sources and method</summary>
+        <ul>
+          <li>Our call with Joe Hefley, Steve Lee and Bridgette DeBrino, December 10, 2026. Quotes are Joe's words, lightly trimmed.</li>
+          <li>ChatGPT (gpt-5.5, web search on), asked on December 11, 2026: "What are the best longevity clinics in Miami Beach, FL? I want physician-guided diagnostics, peptides and regenerative medicine." Prime was named third of six and listed in its "top 3 to contact first."</li>
+          <li>Perplexity (sonar, web search on), December 11, 2026: "Best longevity clinic near Miami Beach for advanced testing, NAD and stem cell therapy?" Prime was named third of five.</li>
+          <li>Google mobile results for "longevity clinic miami beach," location Miami Beach, FL, December 11, 2026, via DataForSEO. Hall Longevity Clinic held the business card (4.3 stars, 22 reviews) and AI summary. getprimelongevity.com did not appear in the first page of results.</li>
+          <li>Your head-start chart is an illustration of how work compounds, not a forecast.</li>
+          <li>Phase 2 pricing is a starting point. The final scope and price depend on what you choose to build.</li>
+        </ul>
+        <p class="note">AI is evolving every day, and Local AI Registry's dedicated local AI research team is always figuring out the best approach.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<div class="sticky" id="sticky"><span>Free website through Dec 18.</span><a class="btn" href="#start">Next step</a></div>
+
+<script>
+(function(){
+  var d=document, root=d.documentElement;
+  var PW='prime', SLUG='primelongevity';
+  var TRACK_URL='https://script.google.com/macros/s/AKfycbxq7jo6LKMG9JS-O1EVCrNLRlaU6fvfrMOKzqLITe-DkDS6SiuR1s4ds4yB9MYYaQgQ/exec';
+
+  function track(ev){
+    try{
+      if(location.hostname.indexOf('localairegistry.com')<0) return;
+      if(location.search.indexOf('team=1')>-1){ localStorage.setItem('lair_team','1'); }
+      if(localStorage.getItem('lair_team')==='1') return;
+      var i=new Image(); i.src=TRACK_URL+'?slug='+encodeURIComponent(SLUG)+'&event='+ev+'&t='+(new Date().getTime());
+    }catch(e){}
+  }
+
+  var f=d.getElementById('gform');
+  if(f){ f.onsubmit=function(e){ if(e&&e.preventDefault) e.preventDefault();
+    var v=(d.getElementById('pw').value||'').replace(/^\s+|\s+$/g,'').toLowerCase();
+    if(v===PW){ try{sessionStorage.setItem('pl_ok','1');}catch(x){} root.className=root.className.replace(/\s*locked/g,''); track('open'); }
+    else { d.getElementById('perr').innerHTML='That password didn\'t work. Check Bridgette\'s text.'; }
+    return false; }; }
+  if(root.className.indexOf('locked')<0){ track('open'); }
+
+  root.className+=' js';
+  var els=d.querySelectorAll('.rv');
+  function show(el){ if(el.className.baseVal!==undefined){ if(el.className.baseVal.indexOf(' in')<0) el.className.baseVal+=' in'; } else if(el.className.indexOf(' in')<0) el.className+=' in'; }
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(en){ for(var i=0;i<en.length;i++){ if(en[i].isIntersecting){ show(en[i].target); io.unobserve(en[i].target);} } },{rootMargin:'0px 0px -8% 0px'});
+    for(var i=0;i<els.length;i++) io.observe(els[i]);
+  } else { for(var j=0;j<els.length;j++) show(els[j]); }
+})();
+</script>
+</body>
+</html>
