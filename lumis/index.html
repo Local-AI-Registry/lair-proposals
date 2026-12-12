@@ -71,6 +71,30 @@
 .lft .brand{display:flex;align-items:center;gap:8px;font:700 17px/1 "Bricolage Grotesque",sans-serif;color:#fff;text-decoration:none}.lft .brand svg{width:22px;height:22px}
 .lft nav{display:flex;gap:22px;flex-wrap:wrap}.lft nav a{color:rgba(255,255,255,.65);text-decoration:none;font-size:14px}
 .lfc{margin-top:22px;font-size:13px;color:rgba(255,255,255,.5)}
+
+.rpts{display:flex;flex-direction:column;gap:clamp(40px,6vw,80px);margin-top:clamp(36px,5vw,60px)}
+.rpt{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,4vw,56px);align-items:center}
+.rpt.flip .rshot{order:2}
+.rshot{border:1px solid #E6E3DC;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 1px 1px rgba(11,26,46,.04),0 18px 44px rgba(11,26,46,.12)}
+.rbar{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid #E6E3DC;font:600 12px/1 "Hanken Grotesk",sans-serif;color:#8C94A3}
+.rbar i{width:8px;height:8px;border-radius:50%;background:#E3E6EC}.rbar span{margin-left:8px}
+.rshot img{display:block;width:100%;height:auto}
+.x .rtx h3{font-size:clamp(24px,2.4vw,32px);line-height:1.2;font-weight:400;letter-spacing:-.02em;margin:0 0 12px}
+.rtx>p{color:#5A647A}
+.rst{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 10px;border-top:1px solid #E6E3DC;padding-top:18px}
+.rst b{display:block;font:600 clamp(22px,2.2vw,28px)/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;color:#0B1A2E}
+.rst span{display:block;font-size:13.5px;color:#5A647A;margin-top:6px;line-height:1.4}
+.sig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,24px);margin-top:44px}
+.sgc{background:#fff;border:1px solid #E6E3DC;border-radius:20px;padding:22px;box-shadow:0 1px 1px rgba(11,26,46,.04),0 8px 28px rgba(11,26,46,.08)}
+.x .sgc h3{font-size:21px;font-weight:500;margin:0 0 6px}
+.sgc .rr{display:flex;align-items:baseline;gap:10px;color:#5A647A;font-size:13px}
+.sgc .rr b{font:600 34px/1 "Bricolage Grotesque",sans-serif;color:#0B1A2E;letter-spacing:-.02em}
+.sgc svg{width:100%;height:auto;display:block;margin-top:12px;overflow:visible}
+.sgc .swhy{color:#5A647A;font-size:14px;margin-top:10px}
+.pop{opacity:0;transition:opacity .6s}.in .pop{opacity:1}
+.draw{stroke-dasharray:var(--len,600);stroke-dashoffset:var(--len,600);transition:stroke-dashoffset 2s cubic-bezier(.4,0,.2,1)}.in .draw{stroke-dashoffset:0}
+@media (max-width:860px){.rpt{grid-template-columns:1fr}.rpt.flip .rshot{order:0}.rst{grid-template-columns:1fr 1fr 1fr;gap:10px}.rst span{font-size:12.5px}.sig{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.pop{opacity:1}.draw{stroke-dashoffset:0}}
 @media (max-width:860px){
   .ls-step{align-items:flex-end;padding:90px 16px 72px}
   .ls-intro{align-items:center}
@@ -153,6 +177,19 @@
 <div><div class="sky wp"><div class="ui"><div class="q">Joined to your sales <span class="tg t-bl">The move</span></div>
 <div class="li2"><span class="nm">Store sales by ZIP code</span><span class="tg t-ok">Joined</span></div><div class="li2"><span class="nm">Phoenix: high intent, low sales</span><span class="tg t-no">Gap</span></div><div class="li2"><span class="nm">Shift spend to Phoenix</span><span class="tg t-bl">Next step</span></div><div class="li2"><span class="nm">Check the result</span><span class="tg t-gy">Next report</span></div></div></div><div class="n">03</div><h3>What to do&nbsp;next</h3><p>We join it all to your numbers, find the gap and tell you where to spend and what to&nbsp;run.</p></div></div>
 <p class="src" style="text-align:center;margin-top:22px">Sample data.</p></div></section>
+<section class="sec rule" id="reports"><div class="in">
+<div class="shead"><div><span class="eb">Reports we've delivered</span><h2 id="reports-delivered"><span class="g">Real reports.</span><br>Real&nbsp;answers.</h2></div>
+<p>Each one starts with what the brand told us, adds the public record and ends with the moves. All built from public data, before any client data was&nbsp;added.</p></div>
+<div class="rpts">
+<article class="rpt rvb"><div class="rshot"><div class="rbar"><i></i><i></i><i></i><span>Alzheimer&#8217;s drug &middot; Long-term care</span></div><img src="assets/r_zunveyl.webp" alt="A page from the report" loading="lazy"></div>
+<div class="rtx"><span class="eb">Alzheimer&#8217;s drug &middot; Long-term care</span><h3>The better drug was losing to the cheaper one. On the defaults, not the&nbsp;science.</h3><p>We traced the three defaults that decide what happens when a nursing-home patient can&#8217;t take the generic: the formulary, the AI answer and the prescriber&#8217;s&nbsp;habit.</p><div class="rst"><div><b>0 of 286</b><span>2027 Part D formularies listed the drug</span></div><div><b>0 of 20</b><span>AI answers to nursing-home questions named it</span></div><div><b>95%</b><span>of prior authorizations approved when the team works&nbsp;them</span></div></div><p class="src">Sources: CMS 2027 formulary file, company filings, AI answers via DataForSEO, December&nbsp;2026.</p></div></article>
+<article class="rpt flip rvb"><div class="rshot"><div class="rbar"><i></i><i></i><i></i><span>Dermal filler &middot; US growth</span></div><img src="assets/r_revanesse.webp" alt="A page from the report" loading="lazy"></div>
+<div class="rtx"><span class="eb">Dermal filler &middot; US growth</span><h3>It won the fridge on price. The price lane was closing from both&nbsp;sides.</h3><p>We read the market leader&#8217;s discounting, a new rival&#8217;s launch and five years of flat brand searches, then found the value story nobody was&nbsp;telling.</p><div class="rst"><div><b>1 : 25</b><span>brand searches against the category leader</span></div><div><b>0 of 4</b><span>AI tools named it for &#8220;best lip filler&#8221;</span></div><div><b>2 of 6</b><span>facial areas it was approved for</span></div></div><p class="src">Sources: Google Ads volume and Google Trends via DataForSEO, FDA approvals, competitor filings, December&nbsp;2026.</p></div></article>
+<article class="rpt rvb"><div class="rshot"><div class="rbar"><i></i><i></i><i></i><span>Specialty pharma &middot; Field force</span></div><img src="assets/r_incyte.webp" alt="A page from the report" loading="lazy"></div>
+<div class="rtx"><span class="eb">Specialty pharma &middot; Field force</span><h3>Patients were already searching. We pointed the field at&nbsp;them.</h3><p>Search, AI answers, Medicare and Medicaid scripts and Open Payments for every state, joined into one demand layer by territory, with white space and target&nbsp;lists.</p><div class="rst"><div><b>7.4&times; &rarr; 1.2&times;</b><span>brand searches per rival search, 2023 to 2026</span></div><div><b>16&times;</b><span>gap in scripts per search between a strong and a weak state</span></div><div><b>4 of 4</b><span>AI assistants named a rival first</span></div></div><p class="src">Sources: CMS Part D and Medicaid data, Open Payments, DataForSEO, company filings, December&nbsp;2026.</p></div></article>
+<article class="rpt flip rvb"><div class="rshot"><div class="rbar"><i></i><i></i><i></i><span>Toxin launch &middot; Launch playbook</span></div><img src="assets/r_letybo.webp" alt="A page from the report" loading="lazy"></div>
+<div class="rtx"><span class="eb">Toxin launch &middot; Launch playbook</span><h3>Where to put $10M, who to call, and&nbsp;why.</h3><p>Patient search demand in 18 cities, 21,940 practices and every doctor publicly tied to the brand, turned into a play for each city and a budget&nbsp;split.</p><div class="rst"><div><b>18</b><span>launch cities read</span></div><div><b>21,940</b><span>practices mapped</span></div><div><b>7 in 100</b><span>category searchers asked for the brand by&nbsp;name</span></div></div><p class="src">Sources: Google Ads volume via DataForSEO, Google Business Profiles, public KOL ties, November&nbsp;2026.</p></div></article>
+</div></div></section>
 <section class="sec rule res"><div class="in">
 <blockquote class="bigq">Sephora searches predict Jeuveau sales better than <span class="mark">Jeuveau's own&nbsp;searches.</span></blockquote>
 <div class="by"><span style="text-align:center"><b>0.71 against &minus;0.08</b>Search growth against Evolus sales growth, 15&nbsp;quarters</span></div>
@@ -166,6 +203,16 @@
 <div class="dp" role="tabpanel" data-p="2"><div class="dd">Step 3</div><h3>We join it to&nbsp;ours</h3><p>The Lumis Pulse™ matches your data to search, AI prompt and people data by place, time and&nbsp;segment.</p><div class="ui"><div><div class="li2"><span class="nm">Searches and AI prompts</span><span class="tg t-ok">Joined</span></div><div class="li2"><span class="nm">People data</span><span class="tg t-ok">Joined</span></div><div class="li2"><span class="nm">Your data</span><span class="tg t-ok">Joined</span></div><div class="li2"><span class="nm">What moves together</span><span class="tg t-bl">Testing</span></div></div></div></div>
 <div class="dp" role="tabpanel" data-p="3"><div class="dd">Step 4</div><h3>You get the&nbsp;move</h3><p>A clear report: what is happening, why, and what to do next, with the maps and the&nbsp;math.</p><div class="ui"><div><div class="li2"><span class="nm">What is happening</span><span class="tg t-ok">In the report</span></div><div class="li2"><span class="nm">Why it is happening</span><span class="tg t-ok">In the report</span></div><div class="li2"><span class="nm">What to do next</span><span class="tg t-bl">The move</span></div></div></div></div>
 </div></div></div></section>
+<section class="sec rule"><div class="in">
+<div class="shead"><div><span class="eb">What you get</span><h2 id="what-you-get"><span class="g">Not a dashboard to&nbsp;learn.</span><br>Answers you can act&nbsp;on.</h2></div>
+<p>Every engagement ends in things your teams use the same week: a map, a list and a&nbsp;brief.</p></div>
+<div class="three stagger"><div><div class="sky wp"><div class="ui"><div class="q">Demand by territory <span class="tg t-gy">Monthly</span></div>
+<div class="li2"><span class="nm">Texas</span><span class="tg t-no">Gap</span></div><div class="li2"><span class="nm">Georgia</span><span class="tg t-no">Gap</span></div><div class="li2"><span class="nm">New York</span><span class="tg t-ok">Strong</span></div><div class="li2"><span class="nm">Illinois</span><span class="tg t-gy">Average</span></div></div></div><div class="n">01</div><h3>A demand map</h3><p>Searches, AI answers and sales or scripts by state and metro. Strong, average and weak on one&nbsp;map.</p></div>
+<div><div class="sky wp"><div class="ui"><div class="q">Who to call first <span class="tg t-bl">Ranked</span></div>
+<div class="li2"><span class="nm">Clinicians writing a rival</span><span class="tg t-bl">Target</span></div><div class="li2"><span class="nm">Busy clinics, no rep yet</span><span class="tg t-bl">White space</span></div><div class="li2"><span class="nm">Accounts slipping</span><span class="tg t-no">Watch</span></div><div class="li2"><span class="nm">Strong accounts</span><span class="tg t-ok">Keep</span></div></div></div><div class="n">02</div><h3>White space and target&nbsp;lists</h3><p>Where demand outruns your sales, and who to reach first, by&nbsp;territory.</p></div>
+<div><div class="sky wp"><div class="ui"><div class="q">This month&#8217;s brief</div>
+<div class="li2"><span class="nm">What people searched</span><span class="tg t-bl">Rising</span></div><div class="li2"><span class="nm">What AI told them</span><span class="tg t-ok">Checked</span></div><div class="li2"><span class="nm">What rivals did</span><span class="tg t-no">New</span></div><div class="li2"><span class="nm">The next move</span><span class="tg t-bl">For you</span></div></div></div><div class="n">03</div><h3>A monthly&nbsp;brief</h3><p>What people and AI are saying about your brand and your rivals, turned into the next&nbsp;move.</p></div></div>
+<p class="src" style="text-align:center;margin-top:22px">Sample data.</p></div></section>
 <section class="sec rule" id="cases"><div class="in">
 <div class="shead"><div><span class="eb">Use cases</span><h2 id="intelligence-in-action"><span class="g">Real studies.</span> Clear&nbsp;moves.</h2></div><p>Each one starts with a business question and ends with a&nbsp;decision.</p></div>
 <div class="car"><div class="cc a"><div><div class="big">18 <s>cities</s></div><div class="cap">read for one toxin launch, with 21,940 practices</div></div>
@@ -177,15 +224,17 @@
 <div class="cc a"><div><div class="big">0.81</div><div class="cap">med spa searches match the Pilates map, across 49 states</div></div>
 <blockquote>Target the lifestyle, not just the age range. Men search for surgery, but rarely for&nbsp;upkeep.</blockquote><div class="ft"><div class="wh"><span><b>Consumer segmentation</b>Public study, November 15, 2026</span></div></div></div></div>
 <div class="nav2"><button data-dir="-1" aria-label="Previous">&lsaquo;</button><button data-dir="1" aria-label="Next">&rsaquo;</button></div></div></section>
+<section class="sec rule" id="research"><div class="in">
+<div class="shead"><div><span class="eb">Trends and signals</span><h2 id="strange-pairs"><span class="g">Strange pairs.</span><br>Real&nbsp;data.</h2></div>
+<p>A few patterns from public search data alone. Correlation tells you where to look. Your data tells you what drives the&nbsp;sale.</p></div>
+<div class="sig">
+      <article class="sgc" id="sigA"><span class="eb">By state</span><h3>Boba girls are lip filler&nbsp;girls.</h3><div class="rr"><b>0.56</b> match across 50&nbsp;states</div><svg viewBox="0 0 360 260" id="chA"></svg><p class="swhy">States that search boba more also search lip filler more. California, Nevada and Arizona lead&nbsp;both.</p></article>
+      <article class="sgc" id="sigB"><span class="eb">Over five years</span><h3>Facelift searches rise with divorce&nbsp;searches.</h3><div class="rr"><b>0.77</b> match, month by&nbsp;month</div><svg viewBox="0 0 360 260" id="chB"></svg><p class="swhy">Both have climbed together since 2022. Each line is scaled to its own&nbsp;peak.</p></article>
+      <article class="sgc" id="sigC"><span class="eb">By state</span><h3>Sephora shoppers search&nbsp;Botox.</h3><div class="rr"><b>0.68</b> match across 50&nbsp;states</div><svg viewBox="0 0 360 260" id="chC"></svg><p class="swhy">Where Sephora gets searched most, Botox does too. New Jersey, New York and Florida sit at the top of&nbsp;both.</p></article>
+    </div>
+<p class="src" style="margin-top:22px">Source: Google search interest (Google Trends), United States. State charts cover Dec 2025 to Dec 2026, with Wyoming left out as an outlier. The line chart uses monthly averages from Dec 2021 to Nov 2026. A match is a correlation (Pearson r). Correlation, not causation. More in <a href="https://localairegistry.com/research/med-spa-search-signals">Med Spa Search&nbsp;Signals</a>.</p></div></section>
 <section class="sec ind"><div class="in"><div><span class="eb">Who it's for</span><h2 id="built-for-teams">Built for the teams who make the&nbsp;call.</h2></div>
 <div class="tiles stagger"><a class="tile t1" href="#contact"><h3>Pharma brand&nbsp;teams</h3><p>Find the people searching for answers before they reach a&nbsp;doctor.</p><span class="rm">Talk to us</span></a><a class="tile t2" href="#contact"><h3>Market access and managed&nbsp;care</h3><p>See where coverage questions stall the fill, region by&nbsp;region.</p><span class="rm">Talk to us</span></a><a class="tile t3" href="#contact"><h3>Manufacturers</h3><p>Who wants your category, where they shop and which regions to push&nbsp;next.</p><span class="rm">Talk to us</span></a><a class="tile t4" href="#contact"><h3>Research and&nbsp;agencies</h3><p>Test a hunch against real behavior. Get correlations, not&nbsp;opinions.</p><span class="rm">Talk to us</span></a></div></div></section>
-<section class="sec" id="research"><div class="in rs">
-<div><span class="eb">Research</span><h2 id="research-team"><span class="g">Search changes every day.</span><br>Our research team keeps&nbsp;up.</h2>
-<p class="sub" style="margin-top:20px">We test what moves together in public search data and publish what we find. Correlation shows where to look. Your data shows what drives the&nbsp;sale.</p>
-<div class="studies"><a href="https://localairegistry.com/research/med-spa-search-signals"><b>Med spa search signals</b><span>LAIR&#8209;R&#8209;2026&#8209;003</span></a></div></div>
-<div class="sky rsv wp"><div class="ui" style="margin:clamp(18px,3vw,34px)"><div class="q">Strange pairs <span class="tg t-gy">Public search data</span></div>
-<div class="li2"><span class="nm">Boba and lip filler searches, by state</span><span class="tg t-bl">0.56</span></div><div class="li2"><span class="nm">Facelift and divorce searches, by month</span><span class="tg t-bl">0.77</span></div><div class="li2"><span class="nm">Sephora and Botox searches, by state</span><span class="tg t-bl">0.68</span></div><div class="li2"><span class="nm">Pilates and med spa searches, by state</span><span class="tg t-bl">0.81</span></div>
-<p class="src" style="margin-top:14px">Google search interest, United States. A match is a correlation. Correlation, not&nbsp;causation.</p></div></div></div></section>
 <section class="sec rule" id="team"><div class="in">
 <div class="shead"><div><span class="eb">The team</span><h2 id="built-it-for-ourselves"><span class="g">Operators who built it</span><br>for&nbsp;ourselves.</h2></div>
 <p>We had questions about our own businesses that nobody could answer. No one had the data or the intel. So we built&nbsp;it.</p></div>
@@ -518,6 +567,40 @@ addEventListener('resize',resize);resize();requestAnimationFrame(frame);
 
 
 })();
+(()=>{const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- signal charts ---------- */
+(()=>{
+  const G={"boba":[["CA",100,71],["NM",78,58],["HI",71,49],["NV",70,63],["WA",54,53],["AZ",54,77],["TX",49,60],["OR",48,52],["AK",47,42],["CO",46,59],["UT",45,57],["IL",40,51],["MN",39,39],["FL",39,65],["NC",39,45],["KS",37,48],["ID",37,52],["GA",37,43],["VA",36,41],["OK",36,57],["WI",33,39],["MA",33,45],["MD",33,37],["IN",33,36],["NJ",32,46],["MI",32,44],["MO",32,41],["AR",31,56],["NY",31,51],["RI",31,51],["SD",30,42],["TN",30,53],["NE",30,45],["DE",30,42],["DC",30,44],["MT",29,51],["IA",29,43],["OH",29,44],["SC",29,44],["CT",28,44],["PA",28,44],["ND",28,54],["KY",28,55],["AL",28,45],["LA",28,53],["ME",26,40],["NH",25,46],["WV",24,56],["VT",24,33],["MS",21,51]],"seph":[["DC",100,83],["NJ",87,83],["NY",86,83],["CA",77,86],["HI",74,59],["FL",68,88],["NV",68,69],["MA",66,77],["CT",65,68],["RI",64,62],["IL",64,67],["TX",61,65],["AZ",60,78],["MD",60,64],["GA",58,60],["WA",55,69],["DE",55,55],["VA",54,66],["PA",53,64],["NE",50,56],["UT",50,74],["CO",50,82],["TN",48,73],["OR",48,67],["OH",47,56],["IN",47,48],["NC",47,61],["MI",46,60],["MN",45,56],["LA",45,70],["KS",44,62],["WI",43,51],["NH",43,55],["OK",42,59],["MO",42,60],["KY",42,66],["SC",41,68],["AL",40,60],["IA",39,51],["MS",39,55],["NM",38,59],["ID",36,70],["ND",36,58],["ME",35,51],["AR",34,57],["AK",33,54],["WV",32,52],["VT",32,56],["SD",31,55],["MT",27,64]],"fd":{"m":["2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11"],"a":[34.8,40.1,42.7,45.3,43.0,38.7,37.2,39.0,47.0,39.3,39.2,35.2,35.5,40.8,42.4,41.3,40.1,36.4,38.1,39.4,37.5,38.7,40.6,39.8,37.8,46.1,46.7,43.8,43.6,39.3,37.8,37.5,38.4,39.7,41.3,43.0,44.9,49.9,67.6,48.4,53.6,69.3,70.8,88.0,73.6,60.2,70.8,86.2,76.8,89.4,88.5,98.3,100.0,93.1,91.4,79.1,72.4,65.3,70.2,61.7],"b":[55.8,56.2,59.5,57.1,60.2,57.9,55.7,59.5,57.4,57.8,64.2,54.0,52.6,56.7,57.8,58.1,60.9,58.8,59.5,64.2,64.7,68.2,59.8,56.7,57.6,60.2,60.9,62.3,61.2,63.0,63.4,81.7,66.4,64.8,59.2,58.5,61.7,74.4,73.0,68.4,75.1,67.8,74.5,86.9,86.9,70.6,71.6,68.9,72.3,75.8,77.5,75.6,76.5,77.0,100.0,82.7,75.3,67.8,64.0,63.9]}};
+  const NSx='http://www.w3.org/2000/svg';
+  const mk=(t,a,p)=>{const e=document.createElementNS(NSx,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+  const tx=(p,x,y,t,o={})=>{const e=mk('text',Object.assign({x,y,fill:'#8C94A3','font-family':'Hanken Grotesk','font-size':9.5,'letter-spacing':'.6'},o),p);e.textContent=t;return e};
+  const X0=34,X1=346,Y0=228,Y1=12;
+  function scatter(id,pts,xl,yl,hot){
+    const s=document.getElementById(id);const xs=pts.map(p=>p[1]),ys=pts.map(p=>p[2]);
+    const xmin=Math.min(...xs)-2,xmax=Math.max(...xs)+2,ymin=Math.min(...ys)-2,ymax=Math.max(...ys)+2;
+    const sx=v=>X0+(v-xmin)/(xmax-xmin)*(X1-X0),sy=v=>Y0-(v-ymin)/(ymax-ymin)*(Y0-Y1);
+    mk('line',{x1:X0,x2:X1,y1:Y0,y2:Y0,stroke:'rgba(11,26,46,.15)'},s);mk('line',{x1:X0,x2:X0,y1:Y0,y2:Y1,stroke:'rgba(11,26,46,.15)'},s);
+    tx(s,X1,Y0+20,xl+' \u2192',{'text-anchor':'end'});tx(s,X0-8,Y1+4,yl+' \u2191',{transform:`rotate(-90 ${X0-14} ${Y1+4})`,'text-anchor':'end',x:X0-14});
+    const n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2}
+    const b=sxy/sxx,a=my-b*mx;const l=mk('line',{x1:sx(xmin),y1:sy(a+b*xmin),x2:sx(xmax),y2:sy(a+b*xmax),stroke:'#FF5A3C','stroke-width':1.5,'stroke-dasharray':'4 4',class:'pop'},s);l.style.transitionDelay='1.2s';
+    pts.forEach((p,i)=>{const h=hot.includes(p[0]);const c=mk('circle',{cx:sx(p[1]),cy:sy(p[2]),r:h?5:3.6,fill:h?'#1F4FE0':'rgba(31,79,224,.45)',class:'pop'},s);c.style.transitionDelay=(.1+i*.015)+'s';
+      if(h){const t=tx(s,sx(p[1])+(p[1]>xmax-8?-8:8),sy(p[2])+3,p[0],{fill:'#0B1A2E','text-anchor':p[1]>xmax-8?'end':'start',class:'pop'});t.style.transitionDelay='1s'}});
+  }
+  scatter('chA',G.boba,'BOBA','LIP FILLER',['CA','NV','AZ','NM','HI']);
+  scatter('chC',G.seph,'SEPHORA','BOTOX',['NJ','FL','CA','DC']);
+  (()=>{const s=document.getElementById('chB'),A=G.fd.a,B=G.fd.b,n=A.length;
+    const sx=i=>X0+i/(n-1)*(X1-X0-40),sy=v=>Y0-v/100*(Y0-Y1);
+    mk('line',{x1:X0,x2:X1,y1:Y0,y2:Y0,stroke:'rgba(11,26,46,.15)'},s);
+    [['2022',1],['2023',13],['2024',25],['2025',37],['2026',49]].forEach(([y,i])=>tx(s,sx(i),Y0+18,y,{'text-anchor':'middle'}));
+    const path=v=>v.map((y,i)=>(i?'L':'M')+sx(i).toFixed(1)+' '+sy(y).toFixed(1)).join(' ');
+    [[A,'#1F4FE0','FACELIFT'],[B,'#FF5A3C','DIVORCE']].forEach(([v,c,l],k)=>{const p=mk('path',{d:path(v),fill:'none',stroke:c,'stroke-width':2,'stroke-linejoin':'round',class:'draw'},s);p.style.setProperty('--len',900);p.style.transitionDelay=(k*.3)+'s';
+      const t=tx(s,sx(n-1)+6,sy(v[n-1])+(k?12:-4),l,{fill:c,class:'pop'});t.style.transitionDelay='1.6s'});
+  })();
+})();
+
+
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.2});document.querySelectorAll('.sgc').forEach(e=>io.observe(e));})();
 (()=>{const v=document.getElementById('herov');if(!v)return;v.muted=true;if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause();return}
  new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?v.play().catch(()=>{}):v.pause()),{threshold:.15}).observe(v)})();
 </script>
