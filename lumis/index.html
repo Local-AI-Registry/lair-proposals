@@ -874,7 +874,10 @@ addEventListener('resize',resize);resize();requestAnimationFrame(frame);
   document.querySelectorAll('canvas.face').forEach(cv=>{
     const bytes=Uint8Array.from(atob(F[cv.dataset.face]),c=>c.charCodeAt(0));
     const dots=[];let sd=cv.dataset.face.length*97;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-    for(let y=0;y<R;y++)for(let x=0;x<C;x++){const v=bytes[y*C+x]/255;if(v<.04)continue;dots.push({x,y,v,sx:rnd()*C*1.6-C*.3,sy:rnd()*R*1.4-R*.2,d:(y/R)*.9+rnd()*.5,ph:rnd()*6.28})}
+    // distance (in cells) from the nearest empty cell, for feathered edges
+    const D=new Float32Array(C*R).fill(1e9),q=[];for(let i=0;i<C*R;i++)if(bytes[i]/255<.04){D[i]=0;q.push(i)}
+    for(let h=0;h<q.length;h++){const i=q[h],x=i%C,y=(i/C)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=C||ny>=R)continue;const j=ny*C+nx;if(D[j]>D[i]+1){D[j]=D[i]+1;q.push(j)}}}
+    for(let y=0;y<R;y++)for(let x=0;x<C;x++){const v=bytes[y*C+x]/255;if(v<.04)continue;const ed=Math.min(1,(D[y*C+x]-1)/7),eb=Math.min(1,(R-1-y)/18),ef=Math.pow(Math.max(0,ed),1.4)*eb;if(ef<.02)continue;dots.push({x,y,v,ef,sx:rnd()*C*1.6-C*.3,sy:rnd()*R*1.4-R*.2,d:(y/R)*.9+rnd()*.5,ph:rnd()*6.28})}
     const ctx=cv.getContext('2d');let W=0,H=0,cell=1,ox=0,oy=0,start=0,run=false,mx=-1e3,my=-1e3;
     const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);cell=Math.min(W/C,H/R)*1.0;ox=(W-cell*C)/2;oy=H-cell*R};
     size();addEventListener('resize',size);
@@ -885,8 +888,8 @@ addEventListener('resize',resize);resize();requestAnimationFrame(frame);
         let x=ox+(p.sx+(p.x-p.sx)*e)*cell+cell/2,y=oy+(p.sy+(p.y-p.sy)*e)*cell+cell/2;
         const dx=x-mx,dy=y-my,dd=Math.hypot(dx,dy);if(dd<60&&!reduce){const k=(60-dd)/60*10;x+=dx/dd*k;y+=dy/dd*k}
         const br=reduce?1:1+.16*Math.sin(t*1.25-Math.hypot(p.x-C/2,p.y-R*.42)*.16)+.04*Math.sin(t*2.1+p.ph);
-        const r=cell*.56*(.1+.9*Math.pow(1-p.v,.85))*(.35+.65*e)*br;
-        ctx.fillStyle=`rgba(${FC},${.3+.65*e})`;
+        const r=cell*.56*(.1+.9*Math.pow(1-p.v,.85))*(.35+.65*e)*br*(.45+.55*p.ef);
+        ctx.fillStyle=`rgba(${FC},${(.3+.65*e)*p.ef})`;
         ctx.beginPath();ctx.arc(x,y,Math.max(.4,r),0,6.283);ctx.fill()}
       requestAnimationFrame(draw)};
     new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!run){run=true;if(!start)start=performance.now();requestAnimationFrame(draw)}else if(!v)run=false},{threshold:.15}).observe(cv);
