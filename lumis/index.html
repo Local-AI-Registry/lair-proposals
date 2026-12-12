@@ -136,7 +136,7 @@ section.z{position:relative;padding:clamp(100px,12vw,150px) clamp(20px,6vw,90px)
 .units.in .u{opacity:1;transform:none}
 
 .tm{color:var(--ink);white-space:nowrap}
-.flood{height:260vh;height:260svh;position:relative}
+.flood{height:210vh;height:210svh;position:relative}
 .flood-stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 #floodcv{width:100%;height:100%;display:block}
 .graphband{margin-top:clamp(80px,9vw,120px);border:1px solid rgba(143,163,255,.35);border-radius:22px;padding:clamp(28px,4vw,52px);background:radial-gradient(ellipse at 20% 0%,rgba(143,163,255,.14),transparent 60%),var(--panel)}
@@ -869,7 +869,7 @@ addEventListener('resize',resize);resize();requestAnimationFrame(frame);
   function apply(){
     const vh=innerHeight,top=fl.offsetTop,h=fl.offsetHeight,y=scrollY;
     const P=Math.max(0,Math.min(1,(y-top)/(h-vh)));
-    const light=P>=.5;
+    const light=P>=.68;
     let v;
     if(!light){const d=Math.max(0,Math.min(1,y/Math.max(1,top)));v={bg:mix(D0.bg,D1.bg,d),bg2:mix(D0.bg2,D1.bg2,d),panel:mix(D0.panel,D1.panel,d),...DK,la:.12}}
     else{const end=document.documentElement.scrollHeight-vh,l=Math.max(0,Math.min(1,(y-(top+h-vh))/Math.max(1,end-(top+h-vh))));v={bg:mix(L0.bg,L1.bg,l),bg2:mix(L0.bg2,L1.bg2,l),panel:mix(L0.panel,L1.panel,l),...LT,la:.13}}
@@ -889,7 +889,7 @@ addEventListener('resize',resize);resize();requestAnimationFrame(frame);
     const dpr=Math.min(devicePixelRatio||1,2),W=fc.clientWidth,H=fc.clientHeight;
     if(fc.width!==Math.round(W*dpr)){fc.width=Math.round(W*dpr);fc.height=Math.round(H*dpr)}
     fx.setTransform(dpr,0,0,dpr,0,0);
-    const white=Math.max(0,Math.min(1,(P-.62)/.3)),wq=white*white*(3-2*white);
+    const white=Math.max(0,Math.min(1,(P-.42)/.3)),wq=white*white*(3-2*white);
     fx.fillStyle=css(mix(D1.bg,L0.bg,wq));fx.fillRect(0,0,W,H);
     const sp=W<700?18:24,cx=W/2,cy=H/2,maxD=Math.hypot(cx,cy);
     for(let y=sp/2;y<H;y+=sp)for(let x=sp/2;x<W;x+=sp){
