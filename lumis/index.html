@@ -236,7 +236,7 @@ footer .mono{font-size:10.5px}
   .legend{top:72px;gap:7px}
   .legend div{font-size:9.5px}
   .step{align-items:flex-end;padding:90px 18px 96px}
-  .step .card{background:linear-gradient(rgba(18,18,17,.72),rgba(18,18,17,.92));border:1px solid var(--line);border-radius:16px;padding:22px 20px 24px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0}
+  .step .card{background:rgba(14,15,19,.9);border:1px solid var(--line);border-radius:16px;padding:22px 20px 24px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0}
   .step.active .card{opacity:1}
   .hero{align-items:center}
   .hero .card{background:none;border:0;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none;opacity:1}
@@ -588,7 +588,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* nav + menu */
 const nav=$('#nav'),ov=$('#overlay');
 const storyEl=$('#story');
-addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>storyEl.offsetTop+storyEl.offsetHeight-innerHeight-10),{passive:true});
+addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>8),{passive:true});
 $('#menuBtn').onclick=()=>ov.classList.add('open');
 $('#menuClose').onclick=()=>ov.classList.remove('open');
 ov.querySelectorAll('a').forEach(a=>a.onclick=()=>ov.classList.remove('open'));
