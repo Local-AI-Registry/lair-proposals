@@ -349,7 +349,7 @@ function P(x,y,h){
 }
 const steps=[...document.querySelectorAll('.ls-step')];
 function scrollStep(){ // continuous step index from the step whose center passes screen center
-  const c=innerHeight/2;let prev=null;
+  const c=innerWidth<860?innerHeight*.78:innerHeight/2;let prev=null;
   for(let i=0;i<steps.length;i++){const el=(innerWidth<860&&steps[i].querySelector('.ls-card'))||steps[i];const r=el.getBoundingClientRect();const m=i===steps.length-1?steps[i].getBoundingClientRect().top+innerHeight/2:r.top+r.height/2;
     if(m>c){if(i===0)return 0;const pm=prev;return (i-1)+Math.max(0,Math.min(1,(c-pm)/(m-pm)))}prev=m}
   return steps.length-1;
