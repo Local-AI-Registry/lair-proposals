@@ -739,7 +739,7 @@ function frame(now){
   let TR=null,LR=null;if(SC>.001){const cr0=cv.getBoundingClientRect(),a=heroCard.getBoundingClientRect(),b=heroLogos.getBoundingClientRect();
     TR=[a.left-cr0.left-(m?14:40),a.top-cr0.top-(m?18:30),a.right-cr0.left+(m?14:40),a.bottom-cr0.top+(m?18:30)];LR=[b.left-cr0.left,b.top-cr0.top-14,b.right-cr0.left,b.bottom-cr0.top+14]}
   const inR=(x,y,r)=>r&&x>r[0]&&x<r[2]&&y>r[1]&&y<r[3];
-  const stg=cv.parentNode;stg.classList.toggle('intro',sf<.35);stg.classList.toggle('side',!m&&sf>.5&&sf<5.5);stg.classList.toggle('side-r',!m&&sf>=5.5&&sf<6.6);
+  const stg=cv.parentNode;stg.classList.toggle('intro',sf<(m?.8:.35));stg.classList.toggle('side',!m&&sf>.5&&sf<5.5);stg.classList.toggle('side-r',!m&&sf>=5.5&&sf<6.6);
   progI.forEach((e,i)=>e.style.setProperty('--p',Math.max(0,Math.min(1,sf-i))));
 
   K=fit()*cam.z;cyw=Math.cos(cam.yw);syw=Math.sin(cam.yw);cp=Math.cos(cam.p);sp=Math.sin(cam.p);
