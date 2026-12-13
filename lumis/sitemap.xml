@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://lumiscognition.com/</loc></url>
-<url><loc>https://lumiscognition.com/platform/</loc></url>
+<url><loc>https://lumiscognition.com/products/</loc></url>
+<url><loc>https://lumiscognition.com/products/lumis-pulse/</loc></url>
+<url><loc>https://lumiscognition.com/products/local-ai-registry/</loc></url>
+<url><loc>https://lumiscognition.com/products/cliq/</loc></url>
 <url><loc>https://lumiscognition.com/capabilities/</loc></url>
 <url><loc>https://lumiscognition.com/solutions/</loc></url>
 <url><loc>https://lumiscognition.com/insights/</loc></url>
-<url><loc>https://lumiscognition.com/platform/demand/</loc></url>
-<url><loc>https://lumiscognition.com/platform/audiences/</loc></url>
-<url><loc>https://lumiscognition.com/platform/forecast/</loc></url>
-<url><loc>https://lumiscognition.com/platform/field/</loc></url>
-<url><loc>https://lumiscognition.com/platform/launch/</loc></url>
-<url><loc>https://lumiscognition.com/platform/ai-answers/</loc></url>
+<url><loc>https://lumiscognition.com/products/lumis-pulse/demand/</loc></url>
+<url><loc>https://lumiscognition.com/products/lumis-pulse/audiences/</loc></url>
+<url><loc>https://lumiscognition.com/products/lumis-pulse/forecast/</loc></url>
+<url><loc>https://lumiscognition.com/products/lumis-pulse/field/</loc></url>
+<url><loc>https://lumiscognition.com/products/lumis-pulse/launch/</loc></url>
+<url><loc>https://lumiscognition.com/products/lumis-pulse/ai-answers/</loc></url>
 <url><loc>https://lumiscognition.com/capabilities/analytics-and-ai/</loc></url>
 <url><loc>https://lumiscognition.com/capabilities/marketing/</loc></url>
 <url><loc>https://lumiscognition.com/capabilities/sales-and-field/</loc></url>
