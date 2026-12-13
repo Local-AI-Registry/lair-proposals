@@ -1,13 +1,13 @@
 ---
-title: "Your partners, found where people ask."
+title: "Guaranteed to be found where people ask."
 url: https://lumiscognition.com/products/local-ai-registry/
 publisher: Lumis Cognition
 updated: 2026-12-13
 ---
 
-Products · Local AI Registry
+Products · Local AI Registry · Guaranteed
 
-# Your partners, found where people ask.
+# Guaranteed to be found where people ask.
 
 Local AI Registry is our local execution business. It gets practices and stores named when people ask ChatGPT, Gemini and Google AI who to see or where to buy. Brands can roll it out across the partners that carry their product.
 [Visit localairegistry.com ›](https://localairegistry.com) Plan a brand rollout
@@ -45,9 +45,9 @@ Pick the practices or stores that carry your product. You fund the program, they
 
 Each partner is set up so AI assistants name it for the questions local buyers ask.
 
-### Guaranteed
+### Guaranteed in 90 days
 
-Local AI Registry guarantees AI assistants name the business within 90 days, or the team keeps working free until they do.
+Not a promise to try. AI assistants name each partner within 90 days, or the Local AI Registry team keeps working free until they do.
 
 ### Brand dashboard
 
@@ -240,7 +240,7 @@ The When
 When demand moves: week by week and month by month, often weeks or months before sales.
 
 The answer Where demand is, who is behind it and when to act.
-Our command of search and AI prompts is strong enough that our local business, Local AI Registry, guarantees AI visibility within 90 days, or keeps working free until it lands.
+Guaranteed. Our command of search and AI prompts is strong enough that Local AI Registry guarantees AI visibility within 90 days, or keeps working free until it lands. Nobody else puts that in writing.
 See Local AI Registry
 
 Key terms

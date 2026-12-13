@@ -360,9 +360,9 @@
   {
    "url": "https://lumiscognition.com/products/local-ai-registry/",
    "markdown": "https://lumiscognition.com/products/local-ai-registry/index.md",
-   "title": "Your partners, found where people ask.",
+   "title": "Guaranteed to be found where people ask.",
    "description": "Local AI Registry is our local execution business. It gets practices and stores named when people ask ChatGPT, Gemini and Google AI who to see or where to buy. Brands can roll it out across the partners that carry their product.",
-   "section": "Products · Local AI Registry",
+   "section": "Products · Local AI Registry · Guaranteed",
    "data_point": {
     "value": "246,000",
     "label": "US searches for “med spa near me” in October 2026",
@@ -452,6 +452,14 @@
     "label": "growth in US searches for “tirzepatide” in a year",
     "source": "Google Ads US search volume via DataForSEO, Dec 2026"
    }
+  },
+  {
+   "url": "https://lumiscognition.com/research/",
+   "markdown": "https://lumiscognition.com/research/index.md",
+   "title": "What search data tells us first.",
+   "description": "Lumis Cognition turns what people search and ask AI into clear decisions for pharma companies and manufacturers.",
+   "section": "Lumis Cognition",
+   "data_point": null
   },
   {
    "url": "https://lumiscognition.com/solutions/brand-teams/",

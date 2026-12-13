@@ -349,7 +349,7 @@ The When
 When demand moves: week by week and month by month, often weeks or months before sales.
 
 The answer Where demand is, who is behind it and when to act.
-Our command of search and AI prompts is strong enough that our local business, Local AI Registry, guarantees AI visibility within 90 days, or keeps working free until it lands.
+Guaranteed. Our command of search and AI prompts is strong enough that Local AI Registry guarantees AI visibility within 90 days, or keeps working free until it lands. Nobody else puts that in writing.
 See Local AI Registry
 
 Key terms
