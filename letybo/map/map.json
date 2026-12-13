@@ -1,0 +1,1016 @@
+{
+ "built": "2026-12-13",
+ "plays": {
+  "take": "Take the value lane",
+  "contest": "Head to head",
+  "open": "Unclaimed lane",
+  "later": "Build first"
+ },
+ "national": {
+  "score": {
+   "botox": 86.4,
+   "dysport": 80.4,
+   "xeomin": 76.4,
+   "jeuveau": 78.4,
+   "daxxify": 70.0,
+   "letybo": 72.0
+  },
+  "patient_gap": 16,
+  "provider_gap": 12,
+  "product_gap": 0
+ },
+ "metros": [
+  {
+   "metro": "New York",
+   "lat": 40.71,
+   "lng": -74.01,
+   "med_spas": 3165,
+   "letybo_searches": 480,
+   "pull": {
+    "botox": 1.14,
+    "dysport": 0.62,
+    "jeuveau": 0.75,
+    "letybo": 0.62
+   },
+   "local_score": {
+    "botox": 86.8,
+    "dysport": 79.0,
+    "jeuveau": 77.6,
+    "letybo": 70.6
+   },
+   "patient_gap": 18.8,
+   "play": "open",
+   "trial_sites": [
+    {
+     "program": "trenibotulinumtoxinE with Botox",
+     "sponsor": "AbbVie",
+     "phase": "Phase 2",
+     "sites": 1
+    },
+    {
+     "program": "NT 201 (Xeomin) for platysma prominence",
+     "sponsor": "Merz North America, Inc.",
+     "phase": "Phase 3",
+     "sites": 4
+    }
+   ]
+  },
+  {
+   "metro": "Los Angeles",
+   "lat": 34.05,
+   "lng": -118.24,
+   "med_spas": 2369,
+   "letybo_searches": 720,
+   "pull": {
+    "botox": 1.01,
+    "dysport": 0.82,
+    "jeuveau": 1.22,
+    "letybo": 1.22
+   },
+   "local_score": {
+    "botox": 86.4,
+    "dysport": 79.8,
+    "jeuveau": 79.0,
+    "letybo": 72.6
+   },
+   "patient_gap": 15.9,
+   "play": "contest",
+   "trial_sites": [
+    {
+     "program": "AGN-151586 with Botox",
+     "sponsor": "AbbVie",
+     "phase": "Phase 1",
+     "sites": 1
+    },
+    {
+     "program": "trenibotulinumtoxinE with Botox",
+     "sponsor": "AbbVie",
+     "phase": "Phase 2",
+     "sites": 1
+    },
+    {
+     "program": "NT 201 (Xeomin) for platysma prominence",
+     "sponsor": "Merz North America, Inc.",
+     "phase": "Phase 3",
+     "sites": 4
+    }
+   ]
+  },
+  {
+   "metro": "Dallas-Fort Worth",
+   "lat": 32.78,
+   "lng": -96.8,
+   "med_spas": 1686,
+   "letybo_searches": 320,
+   "pull": {
+    "botox": 1.01,
+    "dysport": 0.99,
+    "jeuveau": 0.82,
+    "letybo": 1.22
+   },
+   "local_score": {
+    "botox": 86.4,
+    "dysport": 80.4,
+    "jeuveau": 77.8,
+    "letybo": 72.6
+   },
+   "patient_gap": 10.2,
+   "play": "take",
+   "trial_sites": [
+    {
+     "program": "AI-09 ready-to-use toxin",
+     "sponsor": "Eirion Therapeutics Inc.",
+     "phase": "Phase 2",
+     "sites": 1
+    },
+    {
+     "program": "trenibotulinumtoxinE with Botox",
+     "sponsor": "AbbVie",
+     "phase": "Phase 2",
+     "sites": 2
+    },
+    {
+     "program": "NT 201 (Xeomin) for platysma prominence",
+     "sponsor": "Merz North America, Inc.",
+     "phase": "Phase 3",
+     "sites": 1
+    }
+   ]
+  },
+  {
+   "metro": "Chicago",
+   "lat": 41.88,
+   "lng": -87.63,
+   "med_spas": 1112,
+   "letybo_searches": 210,
+   "pull": {
+    "botox": 1.01,
+    "dysport": 0.99,
+    "jeuveau": 1.01,
+    "letybo": 0.8
+   },
+   "local_score": {
+    "botox": 86.4,
+    "dysport": 80.4,
+    "jeuveau": 78.4,
+    "letybo": 71.4
+   },
+   "patient_gap": 19.3,
+   "play": "later",
+   "trial_sites": [
+    {
+     "program": "NT 201 (Xeomin) for platysma prominence",
+     "sponsor": "Merz North America, Inc.",
+     "phase": "Phase 3",
+     "sites": 1
+    }
+   ]
+  },
+  {
+   "metro": "SF Bay Area",
+   "lat": 37.77,
+   "lng": -122.42,
+   "med_spas": 683,
+   "letybo_searches": 110,
+   "pull": {
+    "botox": 1.12,
+    "dysport": 0.74,
+    "jeuveau": 0.74,
+    "letybo": 0.46
+   },
+   "local_score": {
+    "botox": 86.7,
+    "dysport": 79.5,
+    "jeuveau": 77.5,
+    "letybo": 69.8
+   },
+   "patient_gap": 22.7,
+   "play": "open",
+   "trial_sites": []
+  },
+  {
+   "metro": "Houston",
+   "lat": 29.76,
+   "lng": -95.37,
+   "med_spas": 1555,
+   "letybo_searches": 170,
+   "pull": {
+    "botox": 1.05,
+    "dysport": 0.97,
+    "jeuveau": 0.7,
+    "letybo": 0.83
+   },
+   "local_score": {
+    "botox": 86.5,
+    "dysport": 80.3,
+    "jeuveau": 77.4,
+    "letybo": 71.4
+   },
+   "patient_gap": 13.5,
+   "play": "open",
+   "trial_sites": []
+  },
+  {
+   "metro": "Washington DC",
+   "lat": 38.91,
+   "lng": -77.04,
+   "med_spas": 1088,
+   "letybo_searches": 140,
+   "pull": {
+    "botox": 1.06,
+    "dysport": 0.87,
+    "jeuveau": 0.86,
+    "letybo": 0.69
+   },
+   "local_score": {
+    "botox": 86.6,
+    "dysport": 80.0,
+    "jeuveau": 78.0,
+    "letybo": 70.9
+   },
+   "patient_gap": 19.2,
+   "play": "later",
+   "trial_sites": [
+    {
+     "program": "trenibotulinumtoxinE with Botox",
+     "sponsor": "AbbVie",
+     "phase": "Phase 2",
+     "sites": 3
+    },
+    {
+     "program": "NT 201 (Xeomin) for platysma prominence",
+     "sponsor": "Merz North America, Inc.",
+     "phase": "Phase 3",
+     "sites": 3
+    }
+   ]
+  },
+  {
+   "metro": "Philadelphia",
+   "lat": 39.95,
+   "lng": -75.17,
+   "med_spas": 732,
+   "letybo_searches": 140,
+   "pull": {
+    "botox": 0.99,
+    "dysport": 0.99,
+    "jeuveau": 1.2,
+    "letybo": 0.79
+   },
+   "local_score": {
+    "botox": 86.4,
+    "dysport": 80.4,
+    "jeuveau": 78.9,
+    "letybo": 71.3
+   },
+   "patient_gap": 22.2,
+   "play": "later",
+   "trial_sites": [
+    {
+     "program": "NT 201 (Xeomin) for platysma prominence",
+     "sponsor": "Merz North America, Inc.",
+     "phase": "Phase 3",
+     "sites": 1
+    }
+   ]
+  },
+  {
+   "metro": "Boston",
+   "lat": 42.36,
+   "lng": -71.06,
+   "med_spas": 962,
+   "letybo_searches": 110,
+   "pull": {
+    "botox": 1.04,
+    "dysport": 1.04,
+    "jeuveau": 0.69,
+    "letybo": 0.65
+   },
+   "local_score": {
+    "botox": 86.5,
+    "dysport": 80.5,
+    "jeuveau": 77.3,
+    "letybo": 70.8
+   },
+   "patient_gap": 16.8,
+   "play": "open",
+   "trial_sites": [
+    {
+     "program": "AGN-151586 with Botox",
+     "sponsor": "AbbVie",
+     "phase": "Phase 1",
+     "sites": 1
+    },
+    {
+     "program": "trenibotulinumtoxinE with Botox",
+     "sponsor": "AbbVie",
+     "phase": "Phase 2",
+     "sites": 1
+    }
+   ]
+  },
+  {
+   "metro": "Atlanta",
+   "lat": 33.75,
+   "lng": -84.39,
+   "med_spas": 1170,
+   "letybo_searches": 110,
+   "pull": {
+    "botox": 1.03,
+    "dysport": 1.03,
+    "jeuveau": 0.83,
+    "letybo": 0.64
+   },
+   "local_score": {
+    "botox": 86.5,
+    "dysport": 80.5,
+    "jeuveau": 77.9,
+    "letybo": 70.7
+   },
+   "patient_gap": 19.8,
+   "play": "open",
+   "trial_sites": [
+    {
+     "program": "trenibotulinumtoxinE with Botox",
+     "sponsor": "AbbVie",
+     "phase": "Phase 2",
+     "sites": 2
+    },
+    {
+     "program": "NT 201 (Xeomin) for platysma prominence",
+     "sponsor": "Merz North America, Inc.",
+     "phase": "Phase 3",
+     "sites": 1
+    }
+   ]
+  },
+  {
+   "metro": "Miami-Ft. Lauderdale",
+   "lat": 25.95,
+   "lng": -80.2,
+   "med_spas": 2136,
+   "letybo_searches": 170,
+   "pull": {
+    "botox": 1.02,
+    "dysport": 1.01,
+    "jeuveau": 0.82,
+    "letybo": 0.98
+   },
+   "local_score": {
+    "botox": 86.4,
+    "dysport": 80.4,
+    "jeuveau": 77.8,
+    "letybo": 71.9
+   },
+   "patient_gap": 13.5,
+   "play": "open",
+   "trial_sites": [
+    {
+     "program": "AI-09 ready-to-use toxin",
+     "sponsor": "Eirion Therapeutics Inc.",
+     "phase": "Phase 2",
+     "sites": 1
+    },
+    {
+     "program": "NT 201 (Xeomin) for platysma prominence",
+     "sponsor": "Merz North America, Inc.",
+     "phase": "Phase 3",
+     "sites": 4
+    }
+   ]
+  },
+  {
+   "metro": "Seattle",
+   "lat": 47.61,
+   "lng": -122.33,
+   "med_spas": 611,
+   "letybo_searches": 140,
+   "pull": {
+    "botox": 1.04,
+    "dysport": 1.03,
+    "jeuveau": 0.68,
+    "letybo": 0.82
+   },
+   "local_score": {
+    "botox": 86.5,
+    "dysport": 80.5,
+    "jeuveau": 77.3,
+    "letybo": 71.4
+   },
+   "patient_gap": 13.3,
+   "play": "open",
+   "trial_sites": []
+  },
+  {
+   "metro": "Phoenix",
+   "lat": 33.45,
+   "lng": -112.07,
+   "med_spas": 1666,
+   "letybo_searches": 210,
+   "pull": {
+    "botox": 0.92,
+    "dysport": 0.93,
+    "jeuveau": 1.71,
+    "letybo": 1.36
+   },
+   "local_score": {
+    "botox": 86.2,
+    "dysport": 80.2,
+    "jeuveau": 79.9,
+    "letybo": 72.9
+   },
+   "patient_gap": 19.3,
+   "play": "contest",
+   "trial_sites": [
+    {
+     "program": "AGN-151586 with Botox",
+     "sponsor": "AbbVie",
+     "phase": "Phase 1",
+     "sites": 1
+    },
+    {
+     "program": "trenibotulinumtoxinE with Botox",
+     "sponsor": "AbbVie",
+     "phase": "Phase 2",
+     "sites": 1
+    },
+    {
+     "program": "NT 201 (Xeomin) for platysma prominence",
+     "sponsor": "Merz North America, Inc.",
+     "phase": "Phase 3",
+     "sites": 1
+    }
+   ]
+  },
+  {
+   "metro": "Tampa",
+   "lat": 27.95,
+   "lng": -82.46,
+   "med_spas": 896,
+   "letybo_searches": 210,
+   "pull": {
+    "botox": 0.97,
+    "dysport": 0.98,
+    "jeuveau": 1.18,
+    "letybo": 1.42
+   },
+   "local_score": {
+    "botox": 86.3,
+    "dysport": 80.3,
+    "jeuveau": 78.9,
+    "letybo": 73.0
+   },
+   "patient_gap": 13.3,
+   "play": "contest",
+   "trial_sites": [
+    {
+     "program": "NT 201 (Xeomin) for platysma prominence",
+     "sponsor": "Merz North America, Inc.",
+     "phase": "Phase 3",
+     "sites": 1
+    }
+   ]
+  },
+  {
+   "metro": "Denver",
+   "lat": 39.74,
+   "lng": -104.99,
+   "med_spas": 1039,
+   "letybo_searches": 170,
+   "pull": {
+    "botox": 1.01,
+    "dysport": 0.83,
+    "jeuveau": 1.23,
+    "letybo": 1.2
+   },
+   "local_score": {
+    "botox": 86.4,
+    "dysport": 79.9,
+    "jeuveau": 79.0,
+    "letybo": 72.5
+   },
+   "patient_gap": 16.4,
+   "play": "contest",
+   "trial_sites": [
+    {
+     "program": "NT 201 (Xeomin) for platysma prominence",
+     "sponsor": "Merz North America, Inc.",
+     "phase": "Phase 3",
+     "sites": 1
+    }
+   ]
+  },
+  {
+   "metro": "Orlando",
+   "lat": 28.54,
+   "lng": -81.38,
+   "med_spas": 776,
+   "letybo_searches": 140,
+   "pull": {
+    "botox": 0.98,
+    "dysport": 0.98,
+    "jeuveau": 1.19,
+    "letybo": 1.16
+   },
+   "local_score": {
+    "botox": 86.3,
+    "dysport": 80.3,
+    "jeuveau": 78.9,
+    "letybo": 72.4
+   },
+   "patient_gap": 16.3,
+   "play": "contest",
+   "trial_sites": []
+  },
+  {
+   "metro": "San Diego",
+   "lat": 32.72,
+   "lng": -117.16,
+   "med_spas": 900,
+   "letybo_searches": 140,
+   "pull": {
+    "botox": 1.03,
+    "dysport": 0.84,
+    "jeuveau": 1.01,
+    "letybo": 1.22
+   },
+   "local_score": {
+    "botox": 86.5,
+    "dysport": 79.9,
+    "jeuveau": 78.4,
+    "letybo": 72.6
+   },
+   "patient_gap": 13.3,
+   "play": "take",
+   "trial_sites": [
+    {
+     "program": "AGN-151586 with Botox",
+     "sponsor": "AbbVie",
+     "phase": "Phase 1",
+     "sites": 1
+    },
+    {
+     "program": "trenibotulinumtoxinE with Botox",
+     "sponsor": "AbbVie",
+     "phase": "Phase 2",
+     "sites": 1
+    },
+    {
+     "program": "NT 201 (Xeomin) for platysma prominence",
+     "sponsor": "Merz North America, Inc.",
+     "phase": "Phase 3",
+     "sites": 1
+    }
+   ]
+  },
+  {
+   "metro": "Las Vegas",
+   "lat": 36.17,
+   "lng": -115.14,
+   "med_spas": 565,
+   "letybo_searches": 110,
+   "pull": {
+    "botox": 0.98,
+    "dysport": 0.98,
+    "jeuveau": 0.96,
+    "letybo": 1.68
+   },
+   "local_score": {
+    "botox": 86.3,
+    "dysport": 80.3,
+    "jeuveau": 78.3,
+    "letybo": 73.5
+   },
+   "patient_gap": 7.9,
+   "play": "take",
+   "trial_sites": []
+  }
+ ],
+ "trials": [
+  {
+   "nct": "NCT07756580",
+   "program": "AGN-151586 with Botox",
+   "sponsor": "AbbVie",
+   "phase": "Phase 1",
+   "primary_completion": "2027-02",
+   "sites": [
+    {
+     "city": "Glendale",
+     "state": "Arizona",
+     "lat": 33.53865,
+     "lng": -112.18599
+    },
+    {
+     "city": "Newport Beach",
+     "state": "California",
+     "lat": 33.61891,
+     "lng": -117.92895
+    },
+    {
+     "city": "Vista",
+     "state": "California",
+     "lat": 33.20004,
+     "lng": -117.24254
+    },
+    {
+     "city": "New Orleans",
+     "state": "Louisiana",
+     "lat": 29.95465,
+     "lng": -90.07507
+    },
+    {
+     "city": "Chestnut Hill",
+     "state": "Massachusetts",
+     "lat": 42.33065,
+     "lng": -71.16616
+    },
+    {
+     "city": "Wilmington",
+     "state": "North Carolina",
+     "lat": 34.23556,
+     "lng": -77.94604
+    },
+    {
+     "city": "Nashville",
+     "state": "Tennessee",
+     "lat": 36.16589,
+     "lng": -86.78444
+    },
+    {
+     "city": "Pflugerville",
+     "state": "Texas",
+     "lat": 30.43937,
+     "lng": -97.62
+    }
+   ]
+  },
+  {
+   "nct": "NCT07321834",
+   "program": "AI-09 ready-to-use toxin",
+   "sponsor": "Eirion Therapeutics Inc.",
+   "phase": "Phase 2",
+   "primary_completion": "2026-02",
+   "sites": [
+    {
+     "city": "Aventura",
+     "state": "Florida",
+     "lat": 25.95648,
+     "lng": -80.13921
+    },
+    {
+     "city": "West Palm Beach",
+     "state": "Florida",
+     "lat": 26.71534,
+     "lng": -80.05337
+    },
+    {
+     "city": "New Orleans",
+     "state": "Louisiana",
+     "lat": 29.95465,
+     "lng": -90.07507
+    },
+    {
+     "city": "Nashville",
+     "state": "Tennessee",
+     "lat": 36.16589,
+     "lng": -86.78444
+    },
+    {
+     "city": "Plano",
+     "state": "Texas",
+     "lat": 33.01984,
+     "lng": -96.69889
+    }
+   ]
+  },
+  {
+   "nct": "NCT07871513",
+   "program": "trenibotulinumtoxinE with Botox",
+   "sponsor": "AbbVie",
+   "phase": "Phase 2",
+   "primary_completion": "2028-06",
+   "sites": [
+    {
+     "city": "Birmingham",
+     "state": "Alabama",
+     "lat": 33.52066,
+     "lng": -86.80249
+    },
+    {
+     "city": "Glendale",
+     "state": "Arizona",
+     "lat": 33.53865,
+     "lng": -112.18599
+    },
+    {
+     "city": "Newport Beach",
+     "state": "California",
+     "lat": 33.61891,
+     "lng": -117.92895
+    },
+    {
+     "city": "Vista",
+     "state": "California",
+     "lat": 33.20004,
+     "lng": -117.24254
+    },
+    {
+     "city": "Westport",
+     "state": "Connecticut",
+     "lat": 41.14149,
+     "lng": -73.3579
+    },
+    {
+     "city": "Washington D.C.",
+     "state": "District of Columbia",
+     "lat": 38.89511,
+     "lng": -77.03637
+    },
+    {
+     "city": "Atlanta",
+     "state": "Georgia",
+     "lat": 33.749,
+     "lng": -84.38798
+    },
+    {
+     "city": "Atlanta",
+     "state": "Georgia",
+     "lat": 33.749,
+     "lng": -84.38798
+    },
+    {
+     "city": "Indianapolis",
+     "state": "Indiana",
+     "lat": 39.76838,
+     "lng": -86.15804
+    },
+    {
+     "city": "Metairie",
+     "state": "Louisiana",
+     "lat": 29.98409,
+     "lng": -90.15285
+    },
+    {
+     "city": "New Orleans",
+     "state": "Louisiana",
+     "lat": 29.95465,
+     "lng": -90.07507
+    },
+    {
+     "city": "New Orleans",
+     "state": "Louisiana",
+     "lat": 29.95465,
+     "lng": -90.07507
+    },
+    {
+     "city": "Hunt Valley",
+     "state": "Maryland",
+     "lat": 39.49983,
+     "lng": -76.64108
+    },
+    {
+     "city": "Chestnut Hill",
+     "state": "Massachusetts",
+     "lat": 42.33065,
+     "lng": -71.16616
+    },
+    {
+     "city": "Clarkston",
+     "state": "Michigan",
+     "lat": 42.73586,
+     "lng": -83.41883
+    },
+    {
+     "city": "Wilmington",
+     "state": "North Carolina",
+     "lat": 34.23556,
+     "lng": -77.94604
+    },
+    {
+     "city": "Powell",
+     "state": "Ohio",
+     "lat": 40.15784,
+     "lng": -83.07519
+    },
+    {
+     "city": "Nashville",
+     "state": "Tennessee",
+     "lat": 36.16589,
+     "lng": -86.78444
+    },
+    {
+     "city": "Austin",
+     "state": "Texas",
+     "lat": 30.26715,
+     "lng": -97.74306
+    },
+    {
+     "city": "College Station",
+     "state": "Texas",
+     "lat": 30.62798,
+     "lng": -96.33441
+    },
+    {
+     "city": "Dallas",
+     "state": "Texas",
+     "lat": 32.78306,
+     "lng": -96.80667
+    },
+    {
+     "city": "Dallas",
+     "state": "Texas",
+     "lat": 32.78306,
+     "lng": -96.80667
+    },
+    {
+     "city": "Pflugerville",
+     "state": "Texas",
+     "lat": 30.43937,
+     "lng": -97.62
+    },
+    {
+     "city": "Arlington",
+     "state": "Virginia",
+     "lat": 38.88101,
+     "lng": -77.10428
+    }
+   ]
+  },
+  {
+   "nct": "NCT07122193",
+   "program": "NT 201 (Xeomin) for platysma prominence",
+   "sponsor": "Merz North America, Inc.",
+   "phase": "Phase 3",
+   "primary_completion": "2026-06-05",
+   "sites": [
+    {
+     "city": "Scottsdale",
+     "state": "Arizona",
+     "lat": 33.50921,
+     "lng": -111.89903
+    },
+    {
+     "city": "Encino",
+     "state": "California",
+     "lat": 34.15917,
+     "lng": -118.50119
+    },
+    {
+     "city": "Los Angeles",
+     "state": "California",
+     "lat": 34.05223,
+     "lng": -118.24368
+    },
+    {
+     "city": "Redondo Beach",
+     "state": "California",
+     "lat": 33.84918,
+     "lng": -118.38841
+    },
+    {
+     "city": "Santa Monica",
+     "state": "California",
+     "lat": 34.01949,
+     "lng": -118.49138
+    },
+    {
+     "city": "Vista",
+     "state": "California",
+     "lat": 33.20004,
+     "lng": -117.24254
+    },
+    {
+     "city": "Greenwood Village",
+     "state": "Colorado",
+     "lat": 39.61721,
+     "lng": -104.95081
+    },
+    {
+     "city": "Westport",
+     "state": "Connecticut",
+     "lat": 41.14149,
+     "lng": -73.3579
+    },
+    {
+     "city": "Washington D.C.",
+     "state": "District of Columbia",
+     "lat": 38.89511,
+     "lng": -77.03637
+    },
+    {
+     "city": "Aventura",
+     "state": "Florida",
+     "lat": 25.95648,
+     "lng": -80.13921
+    },
+    {
+     "city": "Boca Raton",
+     "state": "Florida",
+     "lat": 26.35869,
+     "lng": -80.0831
+    },
+    {
+     "city": "Bradenton",
+     "state": "Florida",
+     "lat": 27.49893,
+     "lng": -82.57482
+    },
+    {
+     "city": "Coral Gables",
+     "state": "Florida",
+     "lat": 25.72149,
+     "lng": -80.26838
+    },
+    {
+     "city": "Coral Gables",
+     "state": "Florida",
+     "lat": 25.72149,
+     "lng": -80.26838
+    },
+    {
+     "city": "West Palm Beach",
+     "state": "Florida",
+     "lat": 26.71534,
+     "lng": -80.05337
+    },
+    {
+     "city": "Alpharetta",
+     "state": "Georgia",
+     "lat": 34.07538,
+     "lng": -84.29409
+    },
+    {
+     "city": "Naperville",
+     "state": "Illinois",
+     "lat": 41.78586,
+     "lng": -88.14729
+    },
+    {
+     "city": "Hunt Valley",
+     "state": "Maryland",
+     "lat": 39.49983,
+     "lng": -76.64108
+    },
+    {
+     "city": "Mount Kisco",
+     "state": "New York",
+     "lat": 41.20426,
+     "lng": -73.72708
+    },
+    {
+     "city": "New York",
+     "state": "New York",
+     "lat": 40.71427,
+     "lng": -74.00597
+    },
+    {
+     "city": "New York",
+     "state": "New York",
+     "lat": 40.71427,
+     "lng": -74.00597
+    },
+    {
+     "city": "Chapel Hill",
+     "state": "North Carolina",
+     "lat": 35.9132,
+     "lng": -79.05584
+    },
+    {
+     "city": "Wilmington",
+     "state": "North Carolina",
+     "lat": 34.23556,
+     "lng": -77.94604
+    },
+    {
+     "city": "Ardmore",
+     "state": "Pennsylvania",
+     "lat": 40.00678,
+     "lng": -75.28546
+    },
+    {
+     "city": "Nashville",
+     "state": "Tennessee",
+     "lat": 36.16589,
+     "lng": -86.78444
+    },
+    {
+     "city": "Dallas",
+     "state": "Texas",
+     "lat": 32.78306,
+     "lng": -96.80667
+    },
+    {
+     "city": "Arlington",
+     "state": "Virginia",
+     "lat": 38.88101,
+     "lng": -77.10428
+    }
+   ]
+  }
+ ],
+ "sources": [
+  "DataForSEO Google Ads search volume, 12 month average Nov 2025 to Oct 2026, DMA level, pulled 2026-11-20 for the Letybo launch playbook. Med spas: claimed Google Business Profiles, medical spa category, within 50 km of the city center.",
+  "Marga Partners, Category Dossier 06: Aesthetic Neurotoxins, edition H1 2026, benchmark section. Five force scores per brand on the Marga Index scale; the composite is the mean of the five.",
+  "ClinicalTrials.gov API v2, aesthetic botulinum toxin studies that are recruiting, not yet recruiting, active or enrolling, with US sites and an industry sponsor. Pulled 2026-12-13."
+ ]
+}

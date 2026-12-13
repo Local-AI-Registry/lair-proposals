@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letybo Value Lane Map · Local AI Registry</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<style>
+:root{--blue:#1F4FE0;--ink:#0B1A2E;--coral:#FF5A3C;--paper:#F4F1EA;--white:#fff;--line:#E2DDD2;--muted:#5B6878;--tint:#EEF2FD;--soft:#FBFAF6;--good:#1E8F5A;--gold:#B8901C;
+--take:#1E8F5A;--contest:#1F4FE0;--open:#B8901C;--later:#8A94A3}
+*{box-sizing:border-box}
+html{color-scheme:light;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,li{text-wrap:pretty}h1,h2{text-wrap:balance}
+a{color:var(--blue)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.top{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+.top .wrap{display:flex;align-items:center;gap:14px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px "Bricolage Grotesque";text-decoration:none;color:var(--ink)}
+.top nav{margin-left:auto;display:flex;gap:6px}
+.top nav a{font:600 13px "Bricolage Grotesque";text-decoration:none;color:var(--ink);padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft)}
+.top nav a:hover{border-color:var(--blue);color:var(--blue)}
+@media(max-width:860px){.top nav a:not(.back){display:none}}
+.eyebrow{font:700 12px "Bricolage Grotesque";letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(36px,5vw,58px);line-height:1.04;letter-spacing:-.01em;margin:12px 0 16px;max-width:920px}
+h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(28px,3.4vw,42px);line-height:1.08;margin:4px 0 10px;max-width:860px}
+h3{font:700 18px "Bricolage Grotesque";letter-spacing:-.01em;margin:0 0 4px}
+.lead{font-size:19px;color:#2B3A4E;margin:0;max-width:720px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 18px;max-width:760px}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+section{padding:34px 0}
+.hero{padding-top:46px;padding-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{font-size:13px;font-weight:600;background:var(--white);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:22px}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+@media(max-width:860px){.g3,.g2{grid-template-columns:1fr}}
+.stat{font:800 44px/1 "Bricolage Grotesque";letter-spacing:-.02em}
+.stat small{font-size:15px;font-weight:600;color:var(--muted);margin-left:6px}
+.case-head{border-top:2px solid var(--ink);padding-top:18px;margin-bottom:18px}
+.mapbox{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;align-items:start}
+@media(max-width:960px){.mapbox{grid-template-columns:1fr}}
+#map svg{width:100%;height:auto;display:block}
+.state{fill:#E9E4D8;stroke:#fff;stroke-width:.8}
+.dot{cursor:pointer;stroke:#fff;stroke-width:1.5;transition:opacity .15s}
+.dot.dim{opacity:.18}
+.dot.sel{stroke:var(--ink);stroke-width:2.5}
+.site{pointer-events:none}
+.mlabel{font:600 10.5px "Hanken Grotesk";fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:#F4F1EA;stroke-width:3px}
+.legend{display:grid;gap:8px;margin-top:12px}
+.lg{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;border:1px solid transparent;cursor:pointer;background:none;text-align:left;font:inherit;color:inherit;width:100%}
+.lg:hover,.lg.on{border-color:var(--line);background:var(--soft)}
+.sw{width:12px;height:12px;border-radius:50%;flex:0 0 12px;margin-top:5px}
+.legend{grid-template-columns:1fr 1fr}@media(max-width:600px){.legend{grid-template-columns:1fr}}
+.lg b{font:700 14px "Bricolage Grotesque"}.lg span{display:block;font-size:13px;color:var(--muted)}
+.toggle{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:600;margin-top:10px;cursor:pointer}
+.detail h3{font-size:22px}
+.play-tag{display:inline-block;font:700 12px "Bricolage Grotesque";letter-spacing:.06em;text-transform:uppercase;color:#fff;border-radius:999px;padding:4px 10px;margin:4px 0 10px}
+.bars{display:grid;gap:7px;margin:10px 0 4px}
+.bar{display:grid;grid-template-columns:72px 1fr 40px;gap:8px;align-items:center;font-size:13px}
+.bar i{display:block;height:10px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.bar i em{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px;margin-top:10px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:700;text-align:right}
+.pipe{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}
+@media(max-width:860px){.pipe{grid-template-columns:1fr}}
+.pipe .card h3{display:flex;gap:8px;align-items:center}
+.pk{width:12px;height:12px;transform:rotate(45deg);flex:0 0 12px}
+.metros-list{font-size:14px;color:#2B3A4E;margin:8px 0 0}
+.tablewrap{overflow-x:auto;background:var(--white);border:1px solid var(--line);border-radius:18px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
+th{font:700 11.5px "Bricolage Grotesque";letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:12px 12px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;color:#fff;white-space:nowrap}
+.grip{display:grid;gap:6px}
+.grip .bar{grid-template-columns:150px 1fr 44px}
+.mid{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}
+.sources li{font-size:13.5px;color:#2B3A4E;margin-bottom:6px}
+footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:20px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="https://localairegistry.com"><svg viewBox="0 0 100 100" width="26" height="26" aria-hidden="true"><path d="M50 10 L92 86 L64 86 L50 58 L36 86 L8 86 Z" fill="#1F4FE0"/><path d="M50 10 L61 30 L39 30 Z" fill="#FF5A3C"/></svg>Local AI Registry</a>
+  <nav><a href="#map-sec">Map</a><a href="#pipeline">Pipeline</a><a href="#cities">Cities</a><a href="#method">Method</a><a class="back" href="../">Launch playbook</a></nav>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <div class="eyebrow">Letybo · Value lane map</div>
+  <h1>Letybo matches Jeuveau on product. Jeuveau wins on pull, and that changes city by city.</h1>
+  <p class="lead" id="lead">We ran Letybo and its rivals through the Marga Index™, then read the one force that varies by city: how often patients search for each brand.</p>
+  <div class="chips" id="chips"></div>
+</div>
+
+<section><div class="wrap">
+  <div class="case-head"><div class="eyebrow">What Marga sees</div>
+  <h2>Same product tier. The gap is who asks for it and who stocks it.</h2>
+  <p class="sub">Marga scores each brand nationally on five forces: Product, Patient, Provider, Price and Practice. Against Jeuveau, its direct rival in the value tier, Letybo's gaps sit in two places.</p></div>
+  <div class="grid g3" id="gaps"></div>
+  <p class="note">Provider reach is a field force question, and it moves at the national level. Patient pull moves city by city. That is what the map below reads.</p>
+</div></section>
+
+<section id="map-sec"><div class="wrap">
+  <div class="case-head"><div class="eyebrow">The map</div>
+  <h2 id="map-h">Four kinds of city, and a different play in each.</h2>
+  <p class="sub">Each dot is a metro, sized by its med spa count. The colour is the play, set by how Letybo and Jeuveau are searched there against their national share. Tap a city for its numbers.</p></div>
+  <div class="mapbox">
+    <div class="card"><div id="map"></div>
+      <label class="toggle"><input type="checkbox" id="sites-t"> Show rival pipeline trial sites</label>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="card detail" id="detail"></div>
+  </div>
+</div></section>
+
+<section id="pipeline"><div class="wrap">
+  <div class="case-head"><div class="eyebrow">What is coming</div>
+  <h2 id="pipe-h">Rivals are testing their next toxins in Letybo's best cities.</h2>
+  <p class="sub">Four industry trials of aesthetic toxins are active with US sites. The investigators running them are working with rivals' newest products right now. Where that overlaps an open lane for Letybo, reach those injectors first.</p></div>
+  <div class="pipe" id="pipe"></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="case-head"><div class="eyebrow">The incumbent</div>
+  <h2 id="grip-h">Botox's hold on patients is not even.</h2>
+  <p class="sub">Botox's share of branded toxin searching in each metro, against its national share. Above the line, patients ask for Botox by name more than usual. Below it, the default is softer and a switch is easier to start.</p></div>
+  <div class="card"><div class="grip" id="grip"></div></div>
+</div></section>
+
+<section id="cities"><div class="wrap">
+  <div class="case-head"><div class="eyebrow">Every city</div>
+  <h2>All 18 metros, sortable.</h2>
+  <p class="sub">Pull is a brand's local share of branded toxin searches divided by its national share, so 1.00 is typical. Local score is the brand's Marga composite with Patient read locally. The patient gap is Jeuveau's lead over Letybo on that force, against 16 nationally.</p></div>
+  <div class="tablewrap"><table id="tbl"><thead><tr>
+    <th data-k="metro">Metro</th><th data-k="play">Play</th><th data-k="lp" class="n">Letybo pull</th><th data-k="jp" class="n">Jeuveau pull</th>
+    <th data-k="gap" class="n">Patient gap</th><th data-k="ls" class="n">Letybo local</th><th data-k="js" class="n">Jeuveau local</th><th data-k="sites" class="n">Trial sites</th>
+  </tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="case-head"><div class="eyebrow">What the record can't show</div>
+  <h2>Nobody can see Letybo's field force from outside. Nobody can see Jeuveau's either.</h2></div>
+  <div class="card"><p style="margin:0">CMS Open Payments only covers products that Medicare or Medicaid can pay for. Botox, Dysport, Xeomin and Daxxify all have medical uses that qualify, so their makers' payments to clinicians are public. Letybo and Jeuveau are cosmetic only, so neither company's spending on injectors appears. In the value lane, rep reach has to be measured from the field, and this is where Hugel's own data closes the gap.</p></div>
+</div></section>
+
+<section id="method"><div class="wrap">
+  <div class="case-head"><div class="eyebrow">Method and sources</div>
+  <h2>How the local read works.</h2></div>
+  <div class="card">
+    <p style="margin-top:0">The Marga Index scores each brand nationally on the five P's: Product, Patient, Provider, Price and Practice. This map keeps four of them national and reads Patient locally. In each metro, a brand's share of branded toxin searches is compared with its national share, and the Patient score moves with it, within a fixed limit. A local score is a read built on the Marga Index. It is not the Marga Index itself.</p>
+    <p>Daxxify and Xeomin have national search data only, so they keep their national scores and stay off the city read. Search volumes are a twelve month average, so a single campaign month does not move a city. Plays use Letybo's and Jeuveau's pull only. Trial sites count toward a metro when they sit within 80 km of its center.</p>
+    <ul class="sources" id="sources"></ul>
+    <p class="note">Marga™ is a trademark of Marga Partners LLC and covers the product names used under it.</p>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">Local AI Registry · Manufacturer Intelligence · <span id="built"></span> · localairegistry.com</div></footer>
+
+<script>
+const COL={take:'var(--take)',contest:'var(--contest)',open:'var(--open)',later:'var(--later)'};
+const HEX={take:'#1E8F5A',contest:'#1F4FE0',open:'#B8901C',later:'#8A94A3'};
+const WHY={
+  take:"Letybo is searched more than its national share here, and Jeuveau is not. Sell now.",
+  contest:"Both brands pull above their national share. Win on price and practice terms.",
+  open:"Jeuveau is soft and Letybo is not yet known. Nobody owns value here, so educate first.",
+  later:"Jeuveau holds the lane and Letybo trails. Come back once the open cities convert."};
+const PCOL=['#FF5A3C','#7A3CFF','#0B1A2E','#13A3A3'];
+const BR={botox:'Botox',dysport:'Dysport',jeuveau:'Jeuveau',letybo:'Letybo'};
+const BC={botox:'#8A94A3',dysport:'#8A94A3',jeuveau:'#0B1A2E',letybo:'#1F4FE0'};
+const f2=n=>n.toFixed(2),f1=n=>n.toFixed(1);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+
+Promise.all([fetch('map.json').then(r=>r.json()),fetch('../states.json').then(r=>r.json())]).then(([D,US])=>{
+  const M=D.metros, N=D.national;
+  const by=k=>M.filter(m=>m.play===k);
+  const best=[...M].sort((a,b)=>a.patient_gap-b.patient_gap);
+  document.getElementById('built').textContent='Built '+new Date(D.built+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('lead').textContent+=` Nationally, Jeuveau leads Letybo by ${N.patient_gap} points on patient pull. In ${best[0].metro} the lead is ${Math.round(best[0].patient_gap)}. In ${best[1].metro}, ${Math.round(best[1].patient_gap)}.`;
+  const chips=document.getElementById('chips');
+  [`${M.length} metros`,'4 brands read locally',`${D.trials.length} rival trials with US sites`,`${by('take').length} cities to take now`].forEach(t=>chips.append(el('span','chip',t)));
+
+  const gaps=document.getElementById('gaps');
+  [[N.product_gap,'Product','Even on the product. Molecule, results and duration score alike.'],
+   [N.patient_gap,'Patient','Jeuveau is asked for by name far more often.'],
+   [N.provider_gap,'Provider','Jeuveau has more injectors trained and buying.']].forEach(([v,k,t])=>{
+    const c=el('div','card');c.innerHTML=`<div class="eyebrow" style="color:var(--muted)">${k} gap to Jeuveau</div><div class="stat">${v}<small>points</small></div><p style="margin:8px 0 0">${t}</p>`;gaps.append(c)});
+
+  // map
+  const W=900,H=560;
+  const states=topojson.feature(US,US.objects.states);
+  const lower=states.features.filter(f=>!['02','15','72','78','60','66','69'].includes(String(f.id)));
+  const proj=d3.geoAlbersUsa().fitExtent([[10,10],[W-10,H-10]],{type:'FeatureCollection',features:lower});
+  const path=d3.geoPath(proj);
+  const svg=d3.select('#map').append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label','Map of the 18 metros coloured by play');
+  svg.append('g').selectAll('path').data(lower).join('path').attr('class','state').attr('d',path);
+  const r=d3.scaleSqrt().domain([0,d3.max(M,m=>m.med_spas)]).range([0,24]);
+  const siteG=svg.append('g').style('display','none');
+  D.trials.forEach((t,i)=>t.sites.forEach(s=>{const p=proj([s.lng,s.lat]);if(!p)return;
+    siteG.append('rect').attr('class','site').attr('x',p[0]-3.5).attr('y',p[1]-3.5).attr('width',7).attr('height',7).attr('transform',`rotate(45 ${p[0]} ${p[1]})`).attr('fill',PCOL[i]).attr('opacity',.85)}));
+  const dots=svg.append('g').selectAll('circle').data([...M].sort((a,b)=>b.med_spas-a.med_spas)).join('circle')
+    .attr('class','dot').attr('cx',m=>proj([m.lng,m.lat])[0]).attr('cy',m=>proj([m.lng,m.lat])[1]).attr('r',m=>Math.max(7,r(m.med_spas)))
+    .attr('fill',m=>HEX[m.play]).attr('fill-opacity',.85).on('click',(e,m)=>show(m));
+  dots.append('title').text(m=>`${m.metro}: ${D.plays[m.play]}`);
+  svg.append('g').selectAll('text').data(M).join('text').attr('class','mlabel')
+    .attr('x',m=>proj([m.lng,m.lat])[0]+Math.max(7,r(m.med_spas))+3).attr('y',m=>proj([m.lng,m.lat])[1]+4).text(m=>m.metro.replace('Miami-Ft. Lauderdale','Miami').replace('Dallas-Fort Worth','Dallas'));
+  document.getElementById('sites-t').addEventListener('change',e=>siteG.style('display',e.target.checked?null:'none'));
+
+  const legend=document.getElementById('legend');let on=null;
+  Object.keys(D.plays).forEach(k=>{const b=el('button','lg');const n=by(k);
+    b.innerHTML=`<i class="sw" style="background:${HEX[k]}"></i><div><b>${D.plays[k]} · ${n.length}</b><span>${WHY[k]}</span><span>${n.map(m=>m.metro).join(', ')}</span></div>`;
+    b.onclick=()=>{on=on===k?null:k;document.querySelectorAll('.lg').forEach(x=>x.classList.remove('on'));if(on)b.classList.add('on');dots.classed('dim',m=>on&&m.play!==on)};
+    legend.append(b)});
+
+  function show(m){
+    dots.classed('sel',d=>d===m);
+    const det=document.getElementById('detail');
+    const mx=100,mn=60;
+    const bars=Object.keys(BR).map(b=>`<div class="bar"><span>${BR[b]}</span><i><em style="width:${(m.local_score[b]-mn)/(mx-mn)*100}%;background:${BC[b]}"></em></i><b>${f1(m.local_score[b])}</b></div>`).join('');
+    const sites=m.trial_sites.length?m.trial_sites.map(s=>`${s.program} (${s.sponsor.replace(' North America, Inc.','').replace(' Inc.','')}, ${s.phase}): ${s.sites}`).join('<br>'):'None within 80 km';
+    det.innerHTML=`<div class="eyebrow">City detail</div><h3>${m.metro}</h3><span class="play-tag" style="background:${HEX[m.play]}">${D.plays[m.play]}</span>
+      <p style="margin:0;font-size:14.5px">${WHY[m.play]}</p>
+      <div class="bars">${bars}</div><div class="note" style="margin-top:2px">Local score, Marga composite with Patient read for ${m.metro}</div>
+      <dl class="kv"><dt>Jeuveau's patient lead here</dt><dd>${f1(m.patient_gap)} <span style="color:var(--muted);font-weight:500">vs ${N.patient_gap} US</span></dd>
+      <dt>Letybo pull</dt><dd>${f2(m.pull.letybo)}</dd><dt>Jeuveau pull</dt><dd>${f2(m.pull.jeuveau)}</dd><dt>Botox pull</dt><dd>${f2(m.pull.botox)}</dd>
+      <dt>Letybo searches a month</dt><dd>${m.letybo_searches.toLocaleString('en-US')}</dd><dt>Med spas</dt><dd>${m.med_spas.toLocaleString('en-US')}</dd></dl>
+      <div class="note"><b style="color:var(--ink)">Rival trial sites nearby</b><br>${sites}</div>`;
+  }
+  show(best[0]);
+  document.getElementById('map-h').textContent=`${by('take').length} cities to take now, ${by('open').length} where nobody owns value yet.`;
+
+  // pipeline
+  const pipe=document.getElementById('pipe');
+  D.trials.forEach((t,i)=>{const near={};M.forEach(m=>m.trial_sites.filter(s=>s.program===t.program).forEach(s=>near[m.metro]=s.sites));
+    const list=Object.entries(near).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(' · ')||'No sites in the 18 metros';
+    const done=t.primary_completion?new Date(t.primary_completion+(t.primary_completion.length===7?'-15':'')+'T12:00:00').toLocaleDateString('en-US',{month:'short',year:'numeric'}):'not given';
+    const c=el('div','card');c.innerHTML=`<h3><i class="pk" style="background:${PCOL[i]}"></i>${t.program}</h3>
+      <div class="note" style="margin-top:0">${t.sponsor} · ${t.phase} · ${t.sites.length} US sites · primary completion ${done} · <a href="https://clinicaltrials.gov/study/${t.nct}">${t.nct}</a></div>
+      <p class="metros-list">${list}</p>`;pipe.append(c)});
+  const takeSites=by('take').filter(m=>m.trial_sites.length).map(m=>m.metro);
+  if(takeSites.length)document.getElementById('pipe-h').textContent=`Rivals are testing their next toxins in ${takeSites.join(' and ')}, where Letybo should move first.`;
+
+  // grip
+  const g=[...M].sort((a,b)=>b.pull.botox-a.pull.botox);
+  const span=.2,pos=v=>50+Math.max(-1,Math.min(1,(v-1)/span))*50;
+  document.getElementById('grip').innerHTML=g.map(m=>{const a=pos(m.pull.botox),l=Math.min(a,50),w=Math.abs(a-50);
+    return `<div class="bar"><span>${m.metro}</span><i style="overflow:visible"><em style="left:${l}%;width:${w}%;background:${m.pull.botox>=1?'#8A94A3':'#1E8F5A'};border-radius:3px"></em><span class="mid" style="left:50%"></span></i><b>${f2(m.pull.botox)}</b></div>`}).join('');
+  document.getElementById('grip-h').textContent=`Botox's hold is tightest in ${g[0].metro} and ${g[1].metro}, and loosest in ${g.at(-1).metro} and ${g.at(-2).metro}.`;
+
+  // table
+  const rows=M.map(m=>({m,metro:m.metro,play:m.play,lp:m.pull.letybo,jp:m.pull.jeuveau,gap:m.patient_gap,ls:m.local_score.letybo,js:m.local_score.jeuveau,sites:m.trial_sites.reduce((s,x)=>s+x.sites,0)}));
+  let sk='gap',sd=1;
+  const tb=document.querySelector('#tbl tbody');
+  function draw(){rows.sort((a,b)=>(a[sk]>b[sk]?1:a[sk]<b[sk]?-1:0)*sd);
+    tb.innerHTML=rows.map(r=>`<tr data-m="${r.metro}"><td><b>${r.metro}</b></td><td><span class="pill" style="background:${HEX[r.play]}">${D.plays[r.play]}</span></td><td class="n">${f2(r.lp)}</td><td class="n">${f2(r.jp)}</td><td class="n">${f1(r.gap)}</td><td class="n">${f1(r.ls)}</td><td class="n">${f1(r.js)}</td><td class="n">${r.sites}</td></tr>`).join('');
+    tb.querySelectorAll('tr').forEach(tr=>tr.onclick=()=>{show(M.find(m=>m.metro===tr.dataset.m));document.getElementById('map-sec').scrollIntoView()})}
+  document.querySelectorAll('#tbl th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sd=sk===k?-sd:(k==='metro'||k==='gap'?1:-1);sk=k;draw()});
+  draw();
+
+  const src=document.getElementById('sources');
+  D.sources.forEach(s=>src.append(el('li',null,s.replace(/\s*\(p5-studio [^)]*\)/,'').replace(/\s*\(lair-proposals\/letybo\)/,''))));
+  src.append(el('li',null,'CMS Open Payments, 2025 general payments, checked Dec 13, 2026: no records for Hugel or Evolus.'));
+});
+</script>
+</body>
+</html>
