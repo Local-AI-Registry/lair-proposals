@@ -122,8 +122,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov pharmaceutical sales
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “careers in healthcare” sits in small but rising .
 Small but rising Big and growing Small and steady Big and steady careers in healthcare sales forecasting consumer behavior omnichannel marketing brand strategy pharmaceutical sales rep
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -348,8 +347,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “health insurance” sits in big and growing .
 Small but rising Big and growing Small and steady Big and steady health insurance ai search ai in healthcare competitor analysis market research data analytics
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -608,8 +606,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “ai search” sits in small but rising .
 Small but rising Big and growing Small and steady Big and steady ai in healthcare competitor analysis market research data analytics ai search
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -781,8 +778,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “ai search” sits in small but rising .
 Small but rising Big and growing Small and steady Big and steady ai in healthcare competitor analysis market research data analytics ai search
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -962,8 +958,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov pharmaceutical sales
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “brand strategy” sits in small and steady .
 Small but rising Big and growing Small and steady Big and steady sales forecasting consumer behavior omnichannel marketing pharmaceutical sales rep brand strategy
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -1340,8 +1335,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “ozempic” sits in big and steady .
 Small but rising Big and growing Small and steady Big and steady alzheimer's symptoms eczema treatment migraine treatment tirzepatide ozempic
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -1726,8 +1720,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov pharmaceutical sales
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “lasik” sits in big and growing .
 Small but rising Big and growing Small and steady Big and steady lasik sales forecasting consumer behavior omnichannel marketing brand strategy pharmaceutical sales rep
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -2095,8 +2088,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “medicare part d” sits in big and growing .
 Small but rising Big and growing Small and steady Big and steady medicare part d ai search ai in healthcare competitor analysis market research data analytics
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -2463,8 +2455,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov urgent care near me 
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “doctor near me” sits in big and steady .
 Small but rising Big and growing Small and steady Big and steady dermatologist near me clinical trials near me pharmacy near me urgent care near me doctor near me
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -2733,8 +2724,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “ozempic” sits in big and steady .
 Small but rising Big and growing Small and steady Big and steady ozempic ai search ai in healthcare competitor analysis market research data analytics
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -3092,8 +3082,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “weight loss clinic near me” sits in small and steady .
 Small but rising Big and growing Small and steady Big and steady weight loss clinic near me ozempic alzheimer's symptoms eczema treatment migraine treatment tirzepatide
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -3461,8 +3450,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov health insurance med
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “prior authorization” sits in small but rising .
 Small but rising Big and growing Small and steady Big and steady drug coupons medicare part d patient assistance program health insurance prior authorization
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -3830,8 +3818,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov pharmaceutical sales
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “omnichannel marketing” sits in small and steady .
 Small but rising Big and growing Small and steady Big and steady sales forecasting consumer behavior brand strategy pharmaceutical sales rep omnichannel marketing
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -4199,8 +4186,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “alzheimer's symptoms” sits in small and steady .
 Small but rising Big and growing Small and steady Big and steady ozempic eczema treatment migraine treatment tirzepatide alzheimer's symptoms
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -4568,8 +4554,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov urgent care near me 
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “pharmacy near me” sits in big and steady .
 Small but rising Big and growing Small and steady Big and steady dermatologist near me clinical trials near me doctor near me urgent care near me pharmacy near me
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -4771,8 +4756,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “drug coupons” sits in small but rising .
 Small but rising Big and growing Small and steady Big and steady drug coupons ai search ai in healthcare competitor analysis market research data analytics
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -4999,8 +4983,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “ai search” sits in small but rising .
 Small but rising Big and growing Small and steady Big and steady ai in healthcare competitor analysis market research data analytics ai search
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -5274,8 +5257,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “ai search” sits in small but rising .
 Small but rising Big and growing Small and steady Big and steady ai in healthcare competitor analysis market research data analytics ai search
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -5732,8 +5714,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “alzheimer's symptoms” sits in small and steady .
 Small but rising Big and growing Small and steady Big and steady ozempic eczema treatment migraine treatment tirzepatide alzheimer's symptoms
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -5923,8 +5904,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov botox near me lip fi
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “lip filler” sits in big and steady .
 Small but rising Big and growing Small and steady Big and steady botox near me med spa near me dermal fillers laser hair removal near me lip filler
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -6117,8 +6097,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “consumer behavior” sits in small but rising .
 Small but rising Big and growing Small and steady Big and steady consumer behavior ai search ai in healthcare competitor analysis market research data analytics
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -6308,8 +6287,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “eczema treatment” sits in big and growing .
 Small but rising Big and growing Small and steady Big and steady ozempic alzheimer's symptoms migraine treatment tirzepatide eczema treatment
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -6499,8 +6477,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov botox near me lip fi
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “botox near me” sits in big and growing .
 Small but rising Big and growing Small and steady Big and steady lip filler med spa near me dermal fillers laser hair removal near me botox near me
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -6679,8 +6656,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “sales forecasting” sits in small and steady .
 Small but rising Big and growing Small and steady Big and steady sales forecasting ozempic alzheimer's symptoms eczema treatment migraine treatment tirzepatide
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -6901,8 +6877,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “market research” sits in small but rising .
 Small but rising Big and growing Small and steady Big and steady ai search ai in healthcare competitor analysis data analytics market research
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -7106,8 +7081,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov sephora near me pila
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “sephora near me” sits in big and steady .
 Small but rising Big and growing Small and steady Big and steady pilates near me lasik hair transplant skin care sephora near me
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -7445,8 +7419,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov botox near me lip fi
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “lip filler” sits in big and steady .
 Small but rising Big and growing Small and steady Big and steady botox near me med spa near me dermal fillers laser hair removal near me lip filler
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -7654,8 +7627,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “ai search” sits in small but rising .
 Small but rising Big and growing Small and steady Big and steady ai in healthcare competitor analysis market research data analytics ai search
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -7933,8 +7905,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov botox near me lip fi
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “med spa near me” sits in big and growing .
 Small but rising Big and growing Small and steady Big and steady botox near me lip filler dermal fillers laser hair removal near me med spa near me
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -8278,8 +8249,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “ai search” sits in small but rising .
 Small but rising Big and growing Small and steady Big and steady ai in healthcare competitor analysis market research data analytics ai search
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -8632,8 +8602,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov sephora near me pila
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “pilates near me” sits in big and steady .
 Small but rising Big and growing Small and steady Big and steady lasik hair transplant sephora near me skin care pilates near me
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -8986,8 +8955,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “eczema treatment” sits in big and growing .
 Small but rising Big and growing Small and steady Big and steady eczema treatment ai search ai in healthcare competitor analysis market research data analytics
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -9340,8 +9308,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov urgent care near me 
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “dermatologist near me” sits in big and growing .
 Small but rising Big and growing Small and steady Big and steady clinical trials near me pharmacy near me doctor near me urgent care near me dermatologist near me
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -9711,8 +9678,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “sephora near me” sits in big and steady .
 Small but rising Big and growing Small and steady Big and steady sephora near me ozempic alzheimer's symptoms eczema treatment migraine treatment tirzepatide
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -10058,8 +10024,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “botox near me” sits in big and growing .
 Small but rising Big and growing Small and steady Big and steady botox near me ai search ai in healthcare competitor analysis market research data analytics
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -10403,8 +10368,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “tirzepatide” sits in big and growing .
 Small but rising Big and growing Small and steady Big and steady ozempic alzheimer's symptoms eczema treatment migraine treatment tirzepatide
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -10757,8 +10721,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov pharmaceutical sales
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “dermal fillers” sits in small but rising .
 Small but rising Big and growing Small and steady Big and steady dermal fillers sales forecasting consumer behavior omnichannel marketing brand strategy pharmaceutical sales rep
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -11111,8 +11074,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov sephora near me pila
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “skin care” sits in big and growing .
 Small but rising Big and growing Small and steady Big and steady pilates near me lasik hair transplant sephora near me skin care
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -11465,8 +11427,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov urgent care near me 
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “urgent care near me” sits in big and steady .
 Small but rising Big and growing Small and steady Big and steady dermatologist near me clinical trials near me pharmacy near me doctor near me urgent care near me
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -11683,8 +11644,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “urgent care near me” sits in big and steady .
 Small but rising Big and growing Small and steady Big and steady urgent care near me ai search ai in healthcare competitor analysis market research data analytics
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -12045,8 +12005,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “data analytics” sits in small but rising .
 Small but rising Big and growing Small and steady Big and steady ai search ai in healthcare competitor analysis market research data analytics
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -12399,8 +12358,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov health insurance med
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “patient assistance program” sits in small but rising .
 Small but rising Big and growing Small and steady Big and steady prior authorization drug coupons medicare part d health insurance patient assistance program
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -12753,8 +12711,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov botox near me lip fi
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “laser hair removal near me” sits in big and growing .
 Small but rising Big and growing Small and steady Big and steady botox near me lip filler med spa near me dermal fillers laser hair removal near me
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -13107,8 +13064,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov health insurance med
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “clinical trials near me” sits in small but rising .
 Small but rising Big and growing Small and steady Big and steady clinical trials near me prior authorization drug coupons medicare part d patient assistance program health insurance
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -13461,8 +13417,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov urgent care near me 
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “hair transplant” sits in big and steady .
 Small but rising Big and growing Small and steady Big and steady hair transplant dermatologist near me clinical trials near me pharmacy near me doctor near me urgent care near me
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -13815,8 +13770,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “migraine treatment” sits in big and steady .
 Small but rising Big and growing Small and steady Big and steady ozempic alzheimer's symptoms eczema treatment tirzepatide migraine treatment
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
@@ -14169,8 +14123,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov pharmaceutical sales
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “pharmaceutical sales rep” sits in small but rising .
 Small but rising Big and growing Small and steady Big and steady sales forecasting consumer behavior omnichannel marketing brand strategy pharmaceutical sales rep
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 

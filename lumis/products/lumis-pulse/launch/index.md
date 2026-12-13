@@ -256,8 +256,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “tirzepatide” sits in big and growing .
 Small but rising Big and growing Small and steady Big and steady ozempic alzheimer's symptoms eczema treatment migraine treatment tirzepatide
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
