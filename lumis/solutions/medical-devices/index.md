@@ -256,8 +256,7 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov urgent care near me 
 
 2×2 matrix Size against growth, for every term we track Across: average monthly US searches (log scale). Up: change from Dec 2025 to Nov 2026. “hair transplant” sits in big and steady .
 Small but rising Big and growing Small and steady Big and steady hair transplant dermatologist near me clinical trials near me pharmacy near me doctor near me urgent care near me
-Smaller Bigger
-Growing Flat or falling
+← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
