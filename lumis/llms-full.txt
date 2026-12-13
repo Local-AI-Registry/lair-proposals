@@ -5126,18 +5126,17 @@ Explainer · The Lumis Pulse™
 ### From scattered searches to one next step.
 
 1 Every search 2 What 3 Who 4 Where 5 When 6 Next step
-‹
+‹ Every search What Who Where When Next step
 
 ›
+Every search
 Every dot is a search or AI prompt. On its own, it's noise.
 
 What we'd suggest Consider shifting spend to Phoenix by September. It could reach 60 to 74 year olds while they are asking, about six weeks before sales peak.
 
 Illustrative. Sample data. ↺ Replay
 
-Guaranteed. Our command of search and AI prompts is strong enough that Local AI Registry guarantees AI visibility within 90 days, or keeps working free until it lands. Nobody else puts that in writing.
-See Local AI Registry
-Our command of search and AI prompts is strong enough that our local business, Local AI Registry, guarantees AI visibility within 90 days, or keeps working free until it lands.
+Guaranteed. Our command of search and AI prompts is strong enough that our local business, Local AI Registry, guarantees AI visibility within 90 days, or keeps working free until it lands. Nobody else puts that in writing.
 
 →
 
@@ -5259,11 +5258,11 @@ Back to the chart ↺
 
 Our products
 
-## One flagship. Two tools that carry it further.
+## Built for each side of care.
 
-Lumis Pulse turns search intent into strategy for brands. Local AI Registry gets your partners found where people ask. Cliq shows which clinicians to engage.
+Lumis Pulse is for enterprise brands. Local AI Registry is for practices. Cliq is for clinicians, and the enterprise teams that work with them.
 
-Flagship · For brands
+For enterprise
 
 ### Lumis Pulse™
 
@@ -5276,29 +5275,19 @@ Search intent and AI prompts, joined to people data and your own numbers. Six mo
 - Pulse Launch Where to launch, who to call, where to spend.
 - Pulse AI Answers What ChatGPT and Gemini say about you. Explore Lumis Pulse →
 
-Guaranteed in 90 days For local partners · Execution
+Guaranteed in 90 days For practices
 
 ### Local AI Registry
 
-Gets the practices and stores that carry your product named in AI answers. Brands roll it out across their network.
+Gets your practice named in AI answers when patients look for care nearby. Brands can also roll it out across their partner network.
 See Local AI Registry →
-For medical and commercial teams · By request
+For clinicians and enterprise
 
 ### Cliq
 
-The KOL engagement platform built for aesthetics. Who to engage and why, with the evidence behind every name.
+Clinicians keep their profile current, check in at events and talks, and list the searches they want to be found for. The more they add, the better AI understands their presence, and the more likely it is to recommend them.
+For brands: injector-level data on the services and brands clinicians prefer, before it shows up in sales.
 See Cliq →
-
-Worth sharing +124% US searches for “ai search” are up 124% in a year.
-18,100 in December 2025, 40,500 in November 2026. The way people look for answers is changing fast. The brands that notice early will be the ones AI names.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
-
-Share it with your team
-
-### Found something your industry should see?
-
-Post it, or paste it into your next planning deck.
-[Share on LinkedIn ›](https://www.linkedin.com/sharing/share-offsite/?url=https%3A//lumiscognition.com/) Copy the stat
 
 In 30 minutes
 
@@ -5346,8 +5335,8 @@ The team
 
 We had questions about our own businesses that nobody could answer. No one had the data or the intel. So we built it.
 
-Steve Lee Co-founder and CEO Former Google search engineer and executive, and former Microsoft executive, with 20+ years in digital. Led digital at Evolus through its 2018 Nasdaq IPO and worked at Revance.
-Aneesh Patel, PharmD Co-founder and Chief Growth Officer Pharmacist and commercial leader with years at Allergan, Galderma and Evolus. Deep relationships across pharma and the brands they serve.
+Aneesh Patel, PharmD Co-founder and Chief Executive Officer Commercial leader, ex-Allergan, Galderma and Evolus. Has led both product development and commercialization: how a product gets built, and how it gets sold.
+Steve Lee Co-founder and Chief Growth Officer Former Google search engineer and executive, and former Microsoft executive, with 20+ years in digital. Led digital at Evolus through its 2018 Nasdaq IPO and worked at Revance.
 
 Questions we get asked
 
@@ -10327,6 +10316,17 @@ Small but rising Big and growing Small and steady Big and steady ai in healthcar
 ← Smaller Up = growing Bigger →
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
+
+Worth sharing +124% US searches for “ai search” are up 124% in a year.
+18,100 in December 2025, 40,500 in November 2026. The way people look for answers is changing fast. The brands that notice early will be the ones AI names.
+Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+
+Share it with your team
+
+### Found something your industry should see?
+
+Post it, or paste it into your next planning deck.
+[Share on LinkedIn ›](https://www.linkedin.com/sharing/share-offsite/?url=https%3A//lumiscognition.com/) Copy the stat
 
 Predictive forecasts
 

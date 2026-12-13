@@ -65,6 +65,17 @@ Small but rising Big and growing Small and steady Big and steady ai in healthcar
 
 Source: Google Ads US search volume via DataForSEO, Dec 2026.
 
+Worth sharing +124% US searches for “ai search” are up 124% in a year.
+18,100 in December 2025, 40,500 in November 2026. The way people look for answers is changing fast. The brands that notice early will be the ones AI names.
+Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+
+Share it with your team
+
+### Found something your industry should see?
+
+Post it, or paste it into your next planning deck.
+[Share on LinkedIn ›](https://www.linkedin.com/sharing/share-offsite/?url=https%3A//lumiscognition.com/) Copy the stat
+
 Predictive forecasts
 
 ## We call a rival’s quarter before they report it.
