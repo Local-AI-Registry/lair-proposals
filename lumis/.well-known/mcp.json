@@ -1,0 +1,30 @@
+{
+ "name": "lumis-cognition",
+ "title": "Lumis Cognition",
+ "description": "Read-only resources describing Lumis Cognition, its products and published research. A live MCP server endpoint is not yet available; resources below are static and public.",
+ "website": "https://lumiscognition.com",
+ "contact": "hello@lumiscognition.com",
+ "transport": null,
+ "resources": [
+  {
+   "uri": "https://lumiscognition.com/llms.txt",
+   "name": "Site summary",
+   "mimeType": "text/plain"
+  },
+  {
+   "uri": "https://lumiscognition.com/llms-full.txt",
+   "name": "Full site text",
+   "mimeType": "text/plain"
+  },
+  {
+   "uri": "https://lumiscognition.com/api/catalog.json",
+   "name": "Page catalog with data points",
+   "mimeType": "application/json"
+  },
+  {
+   "uri": "https://lumiscognition.com/agents.md",
+   "name": "Agent guide",
+   "mimeType": "text/markdown"
+  }
+ ]
+}
