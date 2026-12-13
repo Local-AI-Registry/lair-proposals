@@ -1,0 +1,47 @@
+{
+ "schema_version": "0.1",
+ "name": "Lumis Cognition",
+ "description": "Consumer behavior intelligence from search, AI prompt and people data.",
+ "url": "https://lumiscognition.com",
+ "docs": {
+  "agent_guide": "https://lumiscognition.com/agents.md",
+  "llms_txt": "https://lumiscognition.com/llms.txt",
+  "llms_full": "https://lumiscognition.com/llms-full.txt",
+  "catalog": "https://lumiscognition.com/api/catalog.json",
+  "sitemap": "https://lumiscognition.com/sitemap.xml",
+  "feed": "https://lumiscognition.com/feed.xml"
+ },
+ "actions": [
+  {
+   "name": "book_meeting",
+   "description": "Request a 30-minute walkthrough for a user",
+   "method": "email",
+   "target": "hello@lumiscognition.com",
+   "subject": "Meeting request",
+   "fields": [
+    "question",
+    "brand_or_category",
+    "markets",
+    "availability"
+   ]
+  },
+  {
+   "name": "request_cliq_access",
+   "method": "email",
+   "target": "hello@lumiscognition.com",
+   "subject": "Cliq access request"
+  },
+  {
+   "name": "local_ai_visibility",
+   "method": "link",
+   "target": "https://localairegistry.com"
+  }
+ ],
+ "related": [
+  {
+   "name": "Local AI Registry",
+   "url": "https://localairegistry.com",
+   "relationship": "subsidiary"
+  }
+ ]
+}

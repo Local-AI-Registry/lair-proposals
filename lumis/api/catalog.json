@@ -1,0 +1,597 @@
+{
+ "name": "Lumis Cognition",
+ "url": "https://lumiscognition.com",
+ "updated": "2026-12-13",
+ "owner_of": [
+  {
+   "name": "Local AI Registry",
+   "url": "https://localairegistry.com"
+  }
+ ],
+ "contact": {
+  "email": "hello@lumiscognition.com",
+  "book_meeting": "mailto:hello@lumiscognition.com?subject=Meeting%20request"
+ },
+ "pages": [
+  {
+   "url": "https://lumiscognition.com/about/careers/",
+   "markdown": "https://lumiscognition.com/about/careers/index.md",
+   "title": "Small team. Big questions.",
+   "description": "Careers at Lumis Cognition.",
+   "section": "About · Careers",
+   "data_point": {
+    "value": "1,900",
+    "label": "US searches a month for “careers in healthcare”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/about/data-sources/",
+   "markdown": "https://lumiscognition.com/about/data-sources/index.md",
+   "title": "Where the Pulse comes from.",
+   "description": "Where the Lumis Pulse data comes from.",
+   "section": "About · Data sources",
+   "data_point": {
+    "value": "823,000",
+    "label": "US searches for “health insurance” in May 2026",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/about/",
+   "markdown": "https://lumiscognition.com/about/index.md",
+   "title": "We had questions nobody could answer.",
+   "description": "The story behind Lumis Cognition.",
+   "section": "About Lumis Cognition",
+   "data_point": {
+    "value": "124M",
+    "label": "US searches a month for “ChatGPT”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/about/news/",
+   "markdown": "https://lumiscognition.com/about/news/index.md",
+   "title": "News and announcements.",
+   "description": "Lumis Cognition news.",
+   "section": "About · News",
+   "data_point": {
+    "value": "2.2×",
+    "label": "growth in US searches for “AI search” in a year",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/about/team/",
+   "markdown": "https://lumiscognition.com/about/team/index.md",
+   "title": "Operators who built it for ourselves.",
+   "description": "The Lumis Cognition team.",
+   "section": "The team",
+   "data_point": {
+    "value": "4,400",
+    "label": "US searches a month for “brand strategy”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/capabilities/brand-strategy-and-forecasting/",
+   "markdown": "https://lumiscognition.com/capabilities/brand-strategy-and-forecasting/index.md",
+   "title": "Plan the brand on demand, not hope.",
+   "description": "Brand plans, demand forecasts and portfolio calls built on what patients and customers are searching for right now, region by region.",
+   "section": "Capabilities · Brand strategy and forecasting",
+   "data_point": {
+    "value": "673,000",
+    "label": "peak monthly US searches for “ozempic” in 2026",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/capabilities/competitive-intelligence/",
+   "markdown": "https://lumiscognition.com/capabilities/competitive-intelligence/index.md",
+   "title": "Read a rival before their earnings call.",
+   "description": "Competitive landscape tracking, rival forecasts and launch watch, built on public search, AI and prescribing signals.",
+   "section": "Capabilities · Competitive intelligence",
+   "data_point": {
+    "value": "74,000",
+    "label": "US searches for “lasik” in October 2026",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/capabilities/data-and-analytics/",
+   "markdown": "https://lumiscognition.com/capabilities/data-and-analytics/index.md",
+   "title": "Your data, joined to ours.",
+   "description": "Data partnerships, business intelligence and managed analytics that join your sales, scripts and campaigns to the Lumis Pulse™.",
+   "section": "Capabilities · Data and analytics",
+   "data_point": {
+    "value": "4×",
+    "label": "swing in monthly searches for “medicare part d”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/capabilities/hcp-targeting-and-segmentation/",
+   "markdown": "https://lumiscognition.com/capabilities/hcp-targeting-and-segmentation/index.md",
+   "title": "Target the prescribers patients already ask about.",
+   "description": "HCP profiling, segmentation and next best action that add what prescriber data alone cannot show: where patient demand is building.",
+   "section": "Capabilities · HCP targeting and segmentation",
+   "data_point": {
+    "value": "135,000",
+    "label": "US searches a month for “doctor near me”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/capabilities/",
+   "markdown": "https://lumiscognition.com/capabilities/index.md",
+   "title": "Hard questions. Clear answers.",
+   "description": "How we help brand, sales, access and insights teams make the call, with evidence behind every move.",
+   "section": "Capabilities",
+   "data_point": {
+    "value": "550,000",
+    "label": "US searches a month for “ozempic”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/capabilities/launch-strategy/",
+   "markdown": "https://lumiscognition.com/capabilities/launch-strategy/index.md",
+   "title": "Win the launch in the first year.",
+   "description": "Market sequencing, launch readiness and early launch tracking built on demand that already exists, so the launch builds on momentum.",
+   "section": "Capabilities · Launch strategy and excellence",
+   "data_point": {
+    "value": "60,500",
+    "label": "US searches for “weight loss clinic near me” in October 2026",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/capabilities/market-access-and-pricing/",
+   "markdown": "https://lumiscognition.com/capabilities/market-access-and-pricing/index.md",
+   "title": "Turn demand into filled scripts.",
+   "description": "Formulary, reimbursement, prior authorization and pull-through, mapped against where patient demand is waiting.",
+   "section": "Capabilities · Market access and pricing",
+   "data_point": {
+    "value": "2.2×",
+    "label": "jump in US searches for “prior authorization”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/capabilities/omnichannel-marketing/",
+   "markdown": "https://lumiscognition.com/capabilities/omnichannel-marketing/index.md",
+   "title": "Show up where people ask first.",
+   "description": "Channel mix, share of voice, promotional effectiveness and AI search, planned around where patients and customers actually look.",
+   "section": "Capabilities · Omnichannel marketing",
+   "data_point": {
+    "value": "$40.66",
+    "label": "cost per click for “omnichannel marketing”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/capabilities/patient-insights-and-journey/",
+   "markdown": "https://lumiscognition.com/capabilities/patient-insights-and-journey/index.md",
+   "title": "Map the patient journey from the first search.",
+   "description": "Patient journey mapping, patient needs and undiagnosed demand, read from what people actually search and ask, not what they say on a survey.",
+   "section": "Capabilities · Patient insights and journey",
+   "data_point": {
+    "value": "33,100",
+    "label": "US searches for “alzheimer’s symptoms” in November 2026",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/capabilities/sales-force-effectiveness/",
+   "markdown": "https://lumiscognition.com/capabilities/sales-force-effectiveness/index.md",
+   "title": "Put reps where demand already is.",
+   "description": "Field force sizing and design, territory alignment, call planning and key account management, built on demand data reps can understand.",
+   "section": "Capabilities · Sales force effectiveness",
+   "data_point": {
+    "value": "2.74M",
+    "label": "US searches a month for “pharmacy near me”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/contact/",
+   "markdown": "https://lumiscognition.com/contact/index.md",
+   "title": "Have a question about your customers?",
+   "description": "Contact Lumis Cognition.",
+   "section": "Contact",
+   "data_point": {
+    "value": "5,400",
+    "label": "US searches a month for “drug coupons”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/faq/",
+   "markdown": "https://lumiscognition.com/faq/index.md",
+   "title": "Questions we get asked.",
+   "description": "Questions about Lumis Cognition.",
+   "section": "FAQ",
+   "data_point": {
+    "value": "27,100",
+    "label": "US searches a month for “AI search”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/",
+   "markdown": "https://lumiscognition.com/index.md",
+   "title": "We turn searches and AI prompts into intelligence.",
+   "description": "Lumis Cognition turns what people search and ask AI into clear decisions for pharma companies and manufacturers.",
+   "section": "Consumer behavior intelligence",
+   "data_point": {
+    "value": "124M",
+    "label": "US searches a month for “ChatGPT”. The first question now goes to AI.",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/insights/case-studies/alzheimers-long-term-care/",
+   "markdown": "https://lumiscognition.com/insights/case-studies/alzheimers-long-term-care/index.md",
+   "title": "The better drug was losing to the cheaper one. On the defaults, not the science.",
+   "description": "We mapped scripts, searches and field spend state by state, then traced the defaults that decide what a nursing-home patient gets: the formulary, the AI answer and the prescriber’s habit.",
+   "section": "Alzheimer’s drug · Long-term care",
+   "data_point": {
+    "value": "27,100",
+    "label": "US searches a month for “alzheimer’s symptoms”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/insights/case-studies/dermal-filler-us-growth/",
+   "markdown": "https://lumiscognition.com/insights/case-studies/dermal-filler-us-growth/index.md",
+   "title": "It won the fridge on price. The price lane was closing from both sides.",
+   "description": "We read the market leader’s discounting, a new rival’s launch and five years of flat brand searches, then found the value story nobody was telling.",
+   "section": "Dermal filler · US growth",
+   "data_point": {
+    "value": "74,000",
+    "label": "US searches a month for “lip filler”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/insights/case-studies/",
+   "markdown": "https://lumiscognition.com/insights/case-studies/index.md",
+   "title": "Real reports. Names removed.",
+   "description": "Real reports from Lumis Cognition, with names removed.",
+   "section": "Case studies",
+   "data_point": {
+    "value": "3,600",
+    "label": "US searches a month for “consumer behavior”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/insights/case-studies/specialty-pharma-field-force/",
+   "markdown": "https://lumiscognition.com/insights/case-studies/specialty-pharma-field-force/index.md",
+   "title": "Patients were already searching. We pointed the field at them.",
+   "description": "Search, AI answers, Medicare and Medicaid scripts and Open Payments for every state, joined into one demand layer by territory, with white space and target lists.",
+   "section": "Specialty pharma · Field force",
+   "data_point": {
+    "value": "246,000",
+    "label": "US searches a month for “eczema treatment”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/insights/case-studies/toxin-launch-playbook/",
+   "markdown": "https://lumiscognition.com/insights/case-studies/toxin-launch-playbook/index.md",
+   "title": "Where to put $10M, who to call, and why.",
+   "description": "Every dollar of the launch budget, traced through each touchpoint to one patient. Plus search demand in 18 cities and 21,940 practices, turned into a play for each city.",
+   "section": "Toxin launch · Launch playbook",
+   "data_point": {
+    "value": "246,000",
+    "label": "US searches for “botox near me” in October 2026",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/insights/forecasts/",
+   "markdown": "https://lumiscognition.com/insights/forecasts/index.md",
+   "title": "Search moves before sales do.",
+   "description": "Predictive forecasts built from search data.",
+   "section": "Forecasts",
+   "data_point": {
+    "value": "1,600",
+    "label": "US searches a month for “sales forecasting”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/insights/",
+   "markdown": "https://lumiscognition.com/insights/index.md",
+   "title": "Real reports. Public research.",
+   "description": "Case studies from work we have delivered, with names removed, plus the research and forecasts we publish.",
+   "section": "Insights",
+   "data_point": {
+    "value": "9,900",
+    "label": "US searches a month for “market research”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/insights/research/",
+   "markdown": "https://lumiscognition.com/insights/research/index.md",
+   "title": "Strange pairs. Real data.",
+   "description": "Public research from Lumis Cognition on search signals.",
+   "section": "Research",
+   "data_point": {
+    "value": "1.22M",
+    "label": "US searches a month for “sephora near me”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/privacy/",
+   "markdown": "https://lumiscognition.com/privacy/index.md",
+   "title": "Privacy notice",
+   "description": "Privacy notice for lumiscognition.com.",
+   "section": "Legal",
+   "data_point": null
+  },
+  {
+   "url": "https://lumiscognition.com/products/cliq/",
+   "markdown": "https://lumiscognition.com/products/cliq/index.md",
+   "title": "The KOL platform built for aesthetics.",
+   "description": "Cliq tells medical teams which clinicians to engage and why, with the evidence behind every name. It reads podiums, papers, trials, training, payments and Instagram, and keeps itself up to date.",
+   "section": "Products · Cliq · Clinician IQ",
+   "data_point": {
+    "value": "74,000",
+    "label": "US searches a month for “lip filler”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/products/",
+   "markdown": "https://lumiscognition.com/products/index.md",
+   "title": "One flagship. Two tools that carry it further.",
+   "description": "Lumis Pulse and Local AI Registry.",
+   "section": "Products",
+   "data_point": {
+    "value": "2.2×",
+    "label": "growth in US searches for “AI search” in a year",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/products/local-ai-registry/",
+   "markdown": "https://lumiscognition.com/products/local-ai-registry/index.md",
+   "title": "Your partners, found where people ask.",
+   "description": "Local AI Registry is our local execution business. It gets practices and stores named when people ask ChatGPT, Gemini and Google AI who to see or where to buy. Brands can roll it out across the partners that carry their product.",
+   "section": "Products · Local AI Registry",
+   "data_point": {
+    "value": "246,000",
+    "label": "US searches for “med spa near me” in October 2026",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/products/lumis-pulse/ai-answers/",
+   "markdown": "https://lumiscognition.com/products/lumis-pulse/ai-answers/index.md",
+   "title": "What AI says about your brand.",
+   "description": "People now ask ChatGPT, Gemini and other assistants before they ask a doctor or a store. We track what those answers say, and who they send people to.",
+   "section": "Lumis Pulse™ · AI Answers",
+   "data_point": {
+    "value": "40,500",
+    "label": "US searches for “AI search” in November 2026",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/products/lumis-pulse/audiences/",
+   "markdown": "https://lumiscognition.com/products/lumis-pulse/audiences/index.md",
+   "title": "Know who is searching.",
+   "description": "People data on age, income, household and location, joined to search behavior. Find the groups most likely to buy next, and where they live.",
+   "section": "Lumis Pulse™ · Audiences",
+   "data_point": {
+    "value": "450,000",
+    "label": "US searches a month for “pilates near me”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/products/lumis-pulse/demand/",
+   "markdown": "https://lumiscognition.com/products/lumis-pulse/demand/index.md",
+   "title": "Every search is a signal.",
+   "description": "Google searches and AI prompts for your category, read by state, city and week. See demand move before it shows up in sales.",
+   "section": "Lumis Pulse™ · Demand",
+   "data_point": {
+    "value": "6×",
+    "label": "swing in monthly searches for “eczema treatment”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/products/lumis-pulse/field/",
+   "markdown": "https://lumiscognition.com/products/lumis-pulse/field/index.md",
+   "title": "Send reps where patients already ask.",
+   "description": "Demand by territory, joined with public prescribing and practice data. Your field team gets target lists built on real intent, not last year’s call plan.",
+   "section": "Lumis Pulse™ · Field",
+   "data_point": {
+    "value": "673,000",
+    "label": "US searches a month for “dermatologist near me”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/products/lumis-pulse/forecast/",
+   "markdown": "https://lumiscognition.com/products/lumis-pulse/forecast/index.md",
+   "title": "Call the quarter before it reports.",
+   "description": "Search behavior moves before sales do. We model a brand or a rival from search data and give you the number early, with the history behind it.",
+   "section": "Lumis Pulse™ · Forecast",
+   "data_point": {
+    "value": "1.22M",
+    "label": "US searches a month for “sephora near me”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/products/lumis-pulse/",
+   "markdown": "https://lumiscognition.com/products/lumis-pulse/index.md",
+   "title": "One signal. Six ways to read it.",
+   "description": "The Lumis Pulse™ joins what people search and ask AI with who they are, then with your own numbers. Six modules turn it into answers for brand, field, access and insights teams.",
+   "section": "Products · Lumis Pulse™",
+   "data_point": {
+    "value": "165,000",
+    "label": "US searches a month for “botox near me”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/products/lumis-pulse/launch/",
+   "markdown": "https://lumiscognition.com/products/lumis-pulse/launch/index.md",
+   "title": "Launch where demand already lives.",
+   "description": "Pick launch cities, size the budget and trace every dollar to a patient or customer. A launch playbook built on evidence, before the first rep is hired.",
+   "section": "Lumis Pulse™ · Launch",
+   "data_point": {
+    "value": "+50%",
+    "label": "growth in US searches for “tirzepatide” in a year",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/solutions/brand-teams/",
+   "markdown": "https://lumiscognition.com/solutions/brand-teams/index.md",
+   "title": "Grow the brand where people already ask.",
+   "description": "For brand and marketing leads who need to know where demand is, who it is, what to say, and how to get partner practices and stores found.",
+   "section": "Solutions · Brand teams",
+   "data_point": {
+    "value": "27,100",
+    "label": "US searches a month for “dermal fillers”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/solutions/consumer-goods-and-retail/",
+   "markdown": "https://lumiscognition.com/solutions/consumer-goods-and-retail/index.md",
+   "title": "See demand before the shelf does.",
+   "description": "Category searches lead store sales. Find the regions, shoppers and questions driving your category next, and which retailers people search for.",
+   "section": "Solutions · Consumer goods and retail",
+   "data_point": {
+    "value": "246,000",
+    "label": "US searches for “skin care” in November 2026",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/solutions/healthcare-providers/",
+   "markdown": "https://lumiscognition.com/solutions/healthcare-providers/index.md",
+   "title": "Grow the services people nearby want.",
+   "description": "Groups and multi-location practices see which services nearby patients search for, where to open next, and whether AI recommends them.",
+   "section": "Solutions · Healthcare providers",
+   "data_point": {
+    "value": "5.0M",
+    "label": "US searches for “urgent care near me” in December 2025",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/solutions/",
+   "markdown": "https://lumiscognition.com/solutions/index.md",
+   "title": "Built for your industry and your team.",
+   "description": "Find the work that fits the business you are in and the job you do.",
+   "section": "Solutions",
+   "data_point": {
+    "value": "4.09M",
+    "label": "US searches a month for “urgent care near me”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/solutions/insights-and-analytics/",
+   "markdown": "https://lumiscognition.com/solutions/insights-and-analytics/index.md",
+   "title": "A new signal for your models.",
+   "description": "For insights and analytics teams who want search, AI prompt and people data joined to their own, as answers or as a feed.",
+   "section": "Solutions · Insights and analytics",
+   "data_point": {
+    "value": "18,100",
+    "label": "US searches a month for “data analytics”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/solutions/market-access-teams/",
+   "markdown": "https://lumiscognition.com/solutions/market-access-teams/index.md",
+   "title": "Fix access where demand is waiting.",
+   "description": "For market access and managed care teams deciding which plans and regions to work first.",
+   "section": "Solutions · Market access teams",
+   "data_point": {
+    "value": "8,100",
+    "label": "US searches for “patient assistance program” in October 2026",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/solutions/medical-aesthetics/",
+   "markdown": "https://lumiscognition.com/solutions/medical-aesthetics/index.md",
+   "title": "Know who wants treatment next.",
+   "description": "Toxins, fillers and devices win or lose on local demand and on the injectors who carry them. We show manufacturers where demand is, who is asking, and which practices AI recommends.",
+   "section": "Solutions · Medical aesthetics",
+   "data_point": {
+    "value": "110,000",
+    "label": "US searches a month for “laser hair removal near me”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/solutions/medical-affairs/",
+   "markdown": "https://lumiscognition.com/solutions/medical-affairs/index.md",
+   "title": "See what patients and AI are told.",
+   "description": "For medical affairs teams tracking what patients ask about a condition, and what AI assistants answer.",
+   "section": "Solutions · Medical affairs",
+   "data_point": {
+    "value": "22,200",
+    "label": "US searches for “clinical trials near me” in January 2026",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/solutions/medical-devices/",
+   "markdown": "https://lumiscognition.com/solutions/medical-devices/index.md",
+   "title": "Show where procedures are wanted.",
+   "description": "Procedure searches show where patients want a device-based treatment and which providers they look for. We turn that into focus for sales and marketing.",
+   "section": "Solutions · Medical devices",
+   "data_point": {
+    "value": "60,500",
+    "label": "US searches a month for “hair transplant”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/solutions/pharma-and-biotech/",
+   "markdown": "https://lumiscognition.com/solutions/pharma-and-biotech/index.md",
+   "title": "Find patients before they find a doctor.",
+   "description": "Patients search symptoms, treatments and costs long before a visit. We show brand, access and field teams where that demand is, and what is blocking it.",
+   "section": "Solutions · Pharma and biotech",
+   "data_point": {
+    "value": "5×",
+    "label": "swing in monthly searches for “migraine treatment”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/solutions/sales-teams/",
+   "markdown": "https://lumiscognition.com/solutions/sales-teams/index.md",
+   "title": "Give every rep a better list.",
+   "description": "For sales leaders and operations teams planning territories, targets and calls, with demand data reps can understand.",
+   "section": "Solutions · Sales teams",
+   "data_point": {
+    "value": "14,800",
+    "label": "US searches a month for “pharmaceutical sales rep”",
+    "source": "Google Ads US search volume via DataForSEO, Dec 2026"
+   }
+  },
+  {
+   "url": "https://lumiscognition.com/terms/",
+   "markdown": "https://lumiscognition.com/terms/index.md",
+   "title": "Terms of use",
+   "description": "Terms of use for lumiscognition.com.",
+   "section": "Legal",
+   "data_point": null
+  }
+ ]
+}
