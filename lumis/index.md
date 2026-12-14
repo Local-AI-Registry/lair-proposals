@@ -61,7 +61,7 @@ Explainer · The Lumis Pulse™
 Every search
 Every dot is a search or AI prompt. On its own, it's noise.
 
-What we'd suggest Consider shifting spend to Phoenix by September. It could reach 60 to 74 year olds while they are asking, about six weeks before sales peak.
+What we'd suggest Start in Phoenix in early August. Follow in Tampa two weeks later. Each market peaks at a different time, so spend can follow the wave and reach 60 to 74 year olds while they are asking.
 
 Illustrative. Sample data. ↺ Replay
 
