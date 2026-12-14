@@ -119,8 +119,8 @@ The team
 
 We had questions about our own businesses that nobody could answer. No one had the data or the intel. So we built it.
 
-Steve Lee Co-founder and CEO Former Google search engineer and executive, and former Microsoft executive, with 20+ years in digital. Led digital at Evolus through its 2018 Nasdaq IPO and worked at Revance.
-Aneesh Patel, PharmD Co-founder and Chief Growth Officer Pharmacist and commercial leader with years at Allergan, Galderma and Evolus. Deep relationships across pharma and the brands they serve.
+Aneesh Patel, PharmD Co-founder and Chief Executive Officer Commercial leader, ex-Allergan, Galderma and Evolus. Has led both product development and commercialization: how a product gets built, and how it gets sold.
+Steve Lee Co-founder and Chief Growth Officer Former Google search engineer and executive, and former Microsoft executive, with 20+ years in digital. Led digital at Evolus through its 2018 Nasdaq IPO and worked at Revance.
 
 About
 
