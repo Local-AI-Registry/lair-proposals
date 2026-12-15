@@ -140,7 +140,7 @@ button{cursor:pointer;border-radius:9px;padding:12px 18px;font:600 14px/1 "Hanke
       +item("Headquarters",'<span style="color:#5B6B7E;">'+esc(HQ)+'</span>')
       +(mob?item("Direct line &middot; text or call",'<a href="tel:'+esc(mob.replace(/[^\d+]/g,""))+'" style="color:'+blue+';text-decoration:none;">'+esc(mob)+'</a>'):'')
       +(em?item("Email",'<a href="mailto:'+esc(em)+'" style="color:'+blue+';text-decoration:none;">'+esc(em)+'</a>'):'')
-      +(bu?'<div style="padding-top:14px;"><a href="'+esc(url(bu))+'" style="display:inline-block;background:'+blue+';color:#ffffff;font-family:'+font+';font-size:11px;font-weight:bold;letter-spacing:.08em;text-decoration:none;padding:9px 16px;border-radius:3px;">'+esc(bl)+' &nbsp;&rarr;</a></div>':'');
+      +(bu?'<div style="padding-top:14px;"><a href="'+esc(url(bu))+'" style="display:inline-block;background:'+blue+';color:#ffffff;font-family:'+font+';font-size:11px;font-weight:bold;letter-spacing:.08em;text-decoration:none;padding:9px 16px;border-radius:3px;white-space:nowrap;">'+esc(bl)+' &nbsp;&rarr;</a></div>':'');
     var notice='<tr><td colspan="2" style="padding-top:16px;"><div style="border-top:1px solid '+rule+';padding-top:11px;max-width:500px;">'
       +'<div style="font-family:'+mono+';font-size:10px;font-weight:bold;letter-spacing:.14em;color:'+ink+';">CONFIDENTIALITY NOTICE</div>'
       +'<div style="font-family:'+font+';font-size:10px;color:#8A93A0;line-height:1.55;padding-top:5px;">'+esc(NOTICE)+'</div>'
