@@ -240,7 +240,7 @@ section{scroll-margin-top:110px}
 
 /* content body */
 .body2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:56px;align-items:start}
-@media(max-width:960px){.body2{grid-template-columns:1fr;gap:30px}}
+@media(max-width:960px){.body2{grid-template-columns:minmax(0,1fr);gap:30px}}
 .prose h2{font-size:clamp(32px,3.4vw,44px);margin:0 0 16px}
 .prose h2:not(:first-child){margin-top:56px}
 .prose h3{font-size:26px;margin:30px 0 10px}
