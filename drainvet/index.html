@@ -796,14 +796,14 @@ footer{padding:30px 0 90px;font-size:13px;color:#5a6474}
   var PW='drainvet2026', SLUG='drainvet';
   var TRACK_URL='https://script.google.com/macros/s/AKfycbxq7jo6LKMG9JS-O1EVCrNLRlaU6fvfrMOKzqLITe-DkDS6SiuR1s4ds4yB9MYYaQgQ/exec';
   var team=/[?&]team=1/.test(location.search);
-  function track(ev){ if(team) return; try{ var i=new Image(); i.src=TRACK_URL+'?slug='+SLUG+'&event='+ev+'&t='+(+new Date()); }catch(e){} }
+  function track(ev){ if(team) return; try{ var i=new Image(); i.src=TRACK_URL+'?p='+encodeURIComponent(SLUG)+'&e='+ev+'&t='+(+new Date()); }catch(e){} }
   function unlock(){ root.className=root.className.replace(' locked',''); try{ sessionStorage.setItem('lair_'+SLUG,'1'); }catch(e){} start(); }
   var ok=false; try{ ok=sessionStorage.getItem('lair_'+SLUG)==='1'; }catch(e){}
   if(ok||team){ unlock(); } else {
     track('open');
     d.getElementById('gbtn').onclick=function(){
       var v=(d.getElementById('pw').value||'').replace(/\s/g,'').toLowerCase();
-      if(v===PW){ track('unlock'); unlock(); window.scrollTo(0,0); } else { d.getElementById('gerr').style.display='block'; }
+      if(v===PW){ track('unlock'); unlock(); window.scrollTo(0,0); } else { d.getElementById('gerr').style.display='block'; track('wrong'); }
     };
   }
   var started=false;
