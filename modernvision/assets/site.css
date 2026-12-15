@@ -200,15 +200,15 @@ section{scroll-margin-top:110px}
 .arrow:hover{background:rgba(255,255,255,.12)}
 
 /* patient cards */
-.pgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.pgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
 @media(max-width:1100px){.pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:640px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.pcard{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:3/4;background:#12283f;color:#fff;display:flex;align-items:flex-end}
-.pcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(5,14,26,.86) 100%)}
-.pcard .t{position:relative;z-index:2;padding:18px}
-.pcard h3{font-size:26px}
-.pcard p{margin:6px 0 0;font:italic 400 16px/1.35 var(--serif);color:#e3ecf5}
+@media(max-width:640px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+.pcard{margin:0}
+.pcard .im{border-radius:20px;overflow:hidden;aspect-ratio:4/5;background:var(--fog)}
+.pcard img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.pcard figcaption{padding:14px 4px 0}
+.pcard h3{font-size:24px}
+.pcard p{margin:4px 0 0;font:italic 400 16.5px/1.35 var(--serif);color:var(--muted)}
 
 /* doctors */
 .docs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
@@ -373,4 +373,12 @@ footer .legal .container{display:flex;flex-wrap:wrap;justify-content:space-betwe
   .prose p,.prose li{font-size:17px}
   .faqlist summary{font-size:20px}
   .proc-list a{padding:12px 16px}
+}
+
+@media(max-width:640px){
+  .grid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .grid4 .price{padding:22px 18px}
+  .grid4 .price .amt{font-size:36px}
+  .grid4 .price p{font-size:14.5px}
+  .perks span{padding:10px 16px;font-size:14.5px}
 }
