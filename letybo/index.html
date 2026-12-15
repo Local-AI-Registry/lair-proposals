@@ -827,5 +827,7 @@ addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTimeout(re
 render();
 fetch('states.json').then(r=>r.json()).then(us=>{statesFC=topojson.feature(us,us.objects.states);statesFC.features=statesFC.features.filter(f=>!['02','15','72','60','66','69','78'].includes(f.id));init3D();drawHero();draw2D();}).catch(()=>init3D());
 </script>
+
+<script>/* LAIR open tracking */(function(){var team=false;try{if(/[?&]team=1/.test(location.search))localStorage.setItem('lair_team','1');team=localStorage.getItem('lair_team')==='1';}catch(e){}if(team||location.hostname.indexOf('localairegistry.com')<0)return;var s='letybo';try{(new Image()).src='https://script.google.com/macros/s/AKfycbxq7jo6LKMG9JS-O1EVCrNLRlaU6fvfrMOKzqLITe-DkDS6SiuR1s4ds4yB9MYYaQgQ/exec?p='+encodeURIComponent(s)+'&e=open&t='+(+new Date());}catch(e){}})();</script>
 </body>
 </html>

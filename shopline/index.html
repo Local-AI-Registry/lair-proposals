@@ -590,5 +590,7 @@ function fade(n,delay,instant){n.style.opacity=instant?1:0;if(!instant){n.style.
     setTimeout(()=>{const t0=performance.now();(function s(t){const p=Math.min(1,(t-t0)/800),e=1-Math.pow(1-p,3);o.b.setAttribute('y',y(0)-h*e);o.b.setAttribute('height',h*e);if(p<1)requestAnimationFrame(s)})(t0)},o.i*180)}));
 })();
 </script>
+
+<script>/* LAIR open tracking */(function(){var team=false;try{if(/[?&]team=1/.test(location.search))localStorage.setItem('lair_team','1');team=localStorage.getItem('lair_team')==='1';}catch(e){}if(team||location.hostname.indexOf('localairegistry.com')<0)return;var s='shopline';try{(new Image()).src='https://script.google.com/macros/s/AKfycbxq7jo6LKMG9JS-O1EVCrNLRlaU6fvfrMOKzqLITe-DkDS6SiuR1s4ds4yB9MYYaQgQ/exec?p='+encodeURIComponent(s)+'&e=open&t='+(+new Date());}catch(e){}})();</script>
 </body>
 </html>
