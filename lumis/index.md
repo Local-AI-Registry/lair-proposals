@@ -15,9 +15,9 @@ Talk to us › See how it works
 - Search and AI prompt data
 - People data, joined
 - Your data, sharper answers
-Brands we’ve worked with
-
 Featured in
+
+Brands we’ve worked with
 
 Lumis Cognition
 
