@@ -165,6 +165,11 @@ body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
 .t-blue{--pm:#fff;--pa:var(--coral);--pl:rgba(255,255,255,.4)}.t-coral{--pm:#fff;--pa:var(--ink);--pl:rgba(11,26,46,.35)}.t-ink{--pm:#fff;--pa:var(--coral);--pl:rgba(255,255,255,.35)}.t-white,.t-paper{--pm:var(--ink);--pa:var(--coral);--pl:rgba(31,79,224,.55)}
 .headrow{display:flex;align-items:flex-end;gap:clamp(16px,3vw,40px);flex-wrap:wrap}
 .headrow .px{height:clamp(90px,16vw,190px);width:auto}
+body.paged .s:not(.cur){display:none!important}body.paged .s.cur{display:flex}body.paged #strap .w{order:1}body.paged #rocket{position:relative!important;order:2;height:240px!important;margin-top:40px!important;width:100%!important;right:auto!important;bottom:auto!important}
+.nextb{display:none}
+body.paged .nextb{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;margin:32px 0 0;position:relative;z-index:3;font:800 12px/1.25 var(--head);letter-spacing:.1em;text-transform:uppercase;text-align:left;border:1.6px solid currentColor;border-radius:99px;padding:14px 20px;min-height:50px;color:inherit;background:transparent}
+body.paged .nextb b{font-size:20px;line-height:1}
+#boring .nextb{color:#0d4a6b;font-family:Arial,sans-serif}
 /* ============ SLIDES ============ */
 
 /* cover */
@@ -1132,8 +1137,11 @@ slides.forEach((s,i)=>{const a=document.createElement("a");a.href="#"+s.id;a.tit
 const dots=$$("#rail a");let cur=0;
 const pad=n=>String(n).padStart(2,"0");
 function setCur(i){cur=i;const s=slides[i];document.body.dataset.theme=s.dataset.theme;$("#num").textContent=pad(i+1)+" / "+pad(total);$("#chap").textContent=s.dataset.chap||"";dots.forEach((d,j)=>d.classList.toggle("on",j===i));$("#prog").style.width=((i)/(total-1)*100)+"%"}
+const paged=matchMedia("(max-width:700px)").matches;if(paged)document.body.classList.add("paged");
+function show(i,keep){i=Math.max(0,Math.min(total-1,i));slides.forEach((x,j)=>{x.classList.toggle("cur",j===i);x.classList.toggle("vis",j===i)});setCur(i);const s=slides[i];
+  if(!keep)scrollTo(0,0);dispatchEvent(new Event("resize"));if(!s.classList.contains("in")){s.classList.add("in");activate(s)}try{history.replaceState(null,"","#"+s.id)}catch(e){}}
 let ticking=false;
-function check(){ticking=false;const H=innerHeight;let best=-1;
+function check(){ticking=false;if(paged)return;const H=innerHeight;let best=-1;
   slides.forEach((s,i)=>{const r=s.getBoundingClientRect();const on=r.bottom>-100&&r.top<H+100;s.classList.toggle("vis",on);
     if(r.top<H*.92&&r.bottom>H*.05){if(!s.classList.contains("in")){s.classList.add("in");activate(s)}}
     if(r.top<=H*.5&&r.bottom>H*.5)best=i});
@@ -1141,7 +1149,14 @@ function check(){ticking=false;const H=innerHeight;let best=-1;
 const req=()=>{if(!ticking){ticking=true;requestAnimationFrame(check)}};
 addEventListener("scroll",req,{passive:true});addEventListener("resize",req);addEventListener("load",req);addEventListener("orientationchange",req);
 setInterval(check,400);setTimeout(check,0);
-const go=i=>{i=Math.max(0,Math.min(total-1,i));slides[i].scrollIntoView({behavior:reduce?"auto":"smooth"})};
+if(paged){
+  slides.forEach((x,i)=>{if(i===total-1)return;const b=document.createElement("button");b.className="nextb";b.innerHTML="<span>Next: "+(slides[i+1].dataset.chap||"")+"</span><b>→</b>";b.addEventListener("click",()=>show(i+1));(x.querySelector(".w")||x).appendChild(b)});
+  document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const k=slides.findIndex(x=>"#"+x.id===a.getAttribute("href"));if(k>=0){e.preventDefault();show(k)}});
+  let sx=0,sy=0;addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>70&&Math.abs(dy)<60)show(cur+(dx<0?1:-1))},{passive:true});
+  const k0=slides.findIndex(x=>"#"+x.id===location.hash);setTimeout(()=>show(k0>=0?k0:0,true),0);
+}
+const go=i=>{if(paged){show(i);return}i=Math.max(0,Math.min(total-1,i));slides[i].scrollIntoView({behavior:reduce?"auto":"smooth"})};
 $("#prev").onclick=()=>go(cur-1);$("#next").onclick=()=>go(cur+1);
 addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;
   if(["ArrowRight","ArrowDown","PageDown"," "].includes(e.key)){e.preventDefault();go(cur+1)}
