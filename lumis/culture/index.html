@@ -66,10 +66,11 @@ body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
 .t-ink{background:var(--ink);color:#fff}
 .t-blue{background:var(--blue);color:#fff}
 .t-coral{background:var(--coral);color:var(--ink)}
-.dotbg::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(circle,var(--dc,rgba(11,26,46,.13)) 1.1px,transparent 1.6px);background-size:22px 22px;opacity:.7;}
-.t-ink.dotbg::before{--dc:rgba(255,255,255,.14)}
-.t-blue.dotbg::before{--dc:rgba(255,255,255,.2)}
-.t-coral.dotbg::before{--dc:rgba(11,26,46,.16)}
+.dotbg::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='1.3' fill='rgba(11,26,46,.11)'/%3E%3C/svg%3E");background-size:22px 22px}
+.t-ink.dotbg::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='1.3' fill='rgba(255,255,255,.11)'/%3E%3C/svg%3E")}
+.t-blue.dotbg::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='1.3' fill='rgba(255,255,255,.15)'/%3E%3C/svg%3E")}
+.t-coral.dotbg::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='1.3' fill='rgba(11,26,46,.13)'/%3E%3C/svg%3E")}
+.s:not(.vis) *,.s:not(.vis)::before,.s:not(.vis)::after{animation-play-state:paused!important}
 .stars{position:absolute;inset:0;z-index:0;pointer-events:none}
 
 /* type */
@@ -374,7 +375,7 @@ body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
 /* founders */
 .ph{position:relative;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff;box-shadow:6px 6px 0 var(--ink)}
 .ph img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 22%}
-.ph::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(31,79,224,.35) 1px,transparent 1.5px);background-size:6px 6px;opacity:.5}
+.ph::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='3' cy='3' r='1' fill='rgba(31,79,224,.35)'/%3E%3C/svg%3E");background-size:6px 6px;opacity:.5}
 .phs{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:440px}
 .phs figure{margin:0}
 .phs figure:nth-child(1){transform:rotate(-2deg)}
@@ -1130,6 +1131,7 @@ slides.forEach((s,i)=>{const a=document.createElement("a");a.href="#"+s.id;a.tit
 const dots=$$("#rail a");let cur=0;
 const pad=n=>String(n).padStart(2,"0");
 function setCur(i){cur=i;const s=slides[i];document.body.dataset.theme=s.dataset.theme;$("#num").textContent=pad(i+1)+" / "+pad(total);$("#chap").textContent=s.dataset.chap||"";dots.forEach((d,j)=>d.classList.toggle("on",j===i));$("#prog").style.width=((i)/(total-1)*100)+"%"}
+const ioV=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("vis",e.isIntersecting)),{rootMargin:"100px 0px"});slides.forEach(x=>ioV.observe(x));
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");const i=slides.indexOf(e.target);if(e.intersectionRatio>0)activate(e.target)}})},{threshold:[0,0.05]});
 const io2=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)setCur(slides.indexOf(e.target))})},{rootMargin:"-45% 0px -54% 0px"});
 slides.forEach(s=>{io.observe(s);io2.observe(s)});
