@@ -1,171 +1,700 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stacked Signals Lab: when fifty weak signals beat one strong one</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Cormorant:wght@500;600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stacked Signals Lab: when fifty weak signals beat one strong one | Lumis Cognition</title>
+<meta name="description" content="How Lumis stacks everyday searches onto an audience to predict where things catch on: the method, the tests, rival brands, 2026 pop-culture moments, and the calls we chose not to make.">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0B1A2E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Cormorant:ital,wght@0,400..700;1,400..700&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#1F4FE0;--ink:#0B1A2E;--coral:#FF5A3C;--paper:#F4F1EA;--slate:#556070;--line:rgba(11,26,46,.10)}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.62 'Hanken Grotesk',sans-serif}
-.wrap{max-width:1120px;margin:0 auto;padding:28px clamp(20px,5vw,56px) 80px}
-.mast{display:flex;justify-content:space-between;align-items:center;gap:12px;font:600 13px/1 'Hanken Grotesk';color:var(--slate)}
-.mast b{font:800 15px/1 'Bricolage Grotesque';color:var(--ink);letter-spacing:-.01em}
-.eyebrow{font:700 13px/1 'Bricolage Grotesque',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
-h1{font:600 clamp(42px,6.4vw,72px)/1.03 Cormorant,serif;margin:36px 0 14px;max-width:17ch;text-wrap:balance}
-h2{font:600 clamp(32px,4.4vw,46px)/1.06 Cormorant,serif;margin:10px 0 10px;text-wrap:balance}
-h3{font:700 19px/1.3 'Bricolage Grotesque',sans-serif;margin:0 0 4px}
-p{margin:0 0 14px;max-width:70ch;text-wrap:pretty}.lede{font-size:19px;color:var(--slate)}
-section{margin-top:72px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:28px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px}
-.stat b{display:block;font:800 46px/.95 'Bricolage Grotesque';letter-spacing:-.03em}.stat.hl b{color:var(--coral)}.stat span{color:var(--slate);font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:18px}
-.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}.box .k{font:800 13px/1 'Bricolage Grotesque';color:var(--blue);letter-spacing:.1em;text-transform:uppercase}
-.box p{font-size:15.5px;color:var(--slate);margin:8px 0 0}.box h3{margin-top:8px}
-.ring1{border-top:5px solid #0B1A2E}.ring2{border-top:5px solid #1F4FE0}.ring3{border-top:5px solid #7C9BF2}.ring4{border-top:5px solid #FF5A3C}
-.tbl{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:18px}
-table{border-collapse:collapse;width:100%;min-width:720px;font-size:15px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}th{font:700 12px/1.2 'Bricolage Grotesque';letter-spacing:.1em;text-transform:uppercase;color:var(--slate)}
-tr:last-child td{border-bottom:0}td small{color:var(--slate);font-size:13px}tr.hl td{background:#FFF1EE}
-.chip{display:inline-block;font:700 12px/1 'Bricolage Grotesque';letter-spacing:.06em;padding:6px 9px;border-radius:999px;white-space:nowrap}
-.yes{background:#E7EDFC;color:#1840B8}.no{background:#EFEDE6;color:#6B7689}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:18px}.card svg{width:100%;height:auto;display:block}
-.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:18px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}.panel svg{width:100%;height:auto;display:block}
-.src{font-size:13.5px;color:var(--slate);margin-top:10px}
-.callout{background:var(--ink);color:#fff;border-radius:18px;padding:28px 30px;margin-top:22px}.callout p{color:#D6DCE6}.callout h3{color:#fff;font-size:22px}
-.callout b{color:#fff}
-.posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:18px}
-.post{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px}
-.post .tag{font:800 12px/1 'Bricolage Grotesque';letter-spacing:.12em;text-transform:uppercase;color:var(--coral)}
-.post .hook{font:600 26px/1.1 Cormorant,serif}.post p{font-size:15px;color:var(--slate);margin:0}.post .when{font-size:13px;color:var(--ink);font-weight:600}
-ol.refs{font-size:14.5px;color:var(--slate);padding-left:22px}ol.refs li{margin-bottom:8px}ol.refs i{color:var(--ink)}
-.names{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.names span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font:700 15px/1 'Bricolage Grotesque'}.names span.pick{background:var(--coral);border-color:var(--coral);color:#fff}
-footer{margin-top:80px;font-size:13.5px;color:var(--slate);border-top:1px solid var(--line);padding-top:20px}
-</style></head><body><div class="wrap">
-<div class="mast"><b>Lumis Cognition · Local AI Registry Research</b><span>Lab draft · December 16, 2026 · internal, not for distribution yet</span></div>
 
-<div class="eyebrow" style="margin-top:40px">Stacked Signals Lab</div>
-<h1>One odd correlation is a coincidence. A tested stack of them is a forecast.</h1>
-<p class="lede">We stacked up to 70 everyday Google searches onto one audience to predict where things catch on and what sells. When no single search tells the story, the stack does: it explained half of which states lean <i>Dune</i> over <i>Avengers</i>, where the best single search explained none of it. When one strong signal already exists, or the history is short, the stack adds nothing. That rule is the product.</p>
-<div class="stats">
-<div class="stat hl"><b>0.00 → 0.50</b><span>Out-of-sample fit for the Dune-vs-Doomsday state map: best single search vs. a stack of everyday searches</span></div>
-<div class="stat"><b>-0.37 → 0.62</b><span>The same jump for anime: no single search predicts its map, a stack does</span></div>
-<div class="stat"><b>0.60</b><span>Botox: Pilates alone already explains the map. Stacking added nothing</span></div>
-<div class="stat"><b>15</b><span>Quarters of company sales: too few for a 50-search stack. One signal chosen up front (Sephora) won</span></div>
-</div>
 
-<section>
-<div class="eyebrow">How we look for signals</div>
-<h2>Four rings around every customer</h2>
-<p>Every Lumis project starts with the same exercise. We do not only ask what the client sells. We ask what else the same person buys, loves and does, and then we test which of those things moves with the client’s demand.</p>
-<div class="grid">
-<div class="box ring1"><div class="k">Ring 1</div><h3>Same aisle</h3><p>The client’s own category, rivals and substitutes. For a toxin brand: Jeuveau, Botox, Dysport, lip filler, “med spa near me.” Closest to the sale, but often too rare to read.</p></div>
-<div class="box ring2"><div class="k">Ring 2</div><h3>Parallel industries</h3><p>Other businesses selling to the same buyer for a similar reason. Sephora, HydraFacial, teeth whitening, lash extensions. Same wallet, far more searches.</p></div>
-<div class="box ring3"><div class="k">Ring 3</div><h3>Shared lifestyle</h3><p>What the same person likes that has nothing to do with the product. Pilates, Skims, wedding dresses, Hinge. This is how we found that med spa states are Pilates states (0.81).</p></div>
-<div class="box ring4"><div class="k">Ring 4</div><h3>Long shots</h3><p>Things with no obvious link that track the same people anyway: tarot, Tesla, Bad Bunny, crockpots (in reverse). On their own, coincidences. Stacked and tested, they carry real information.</p></div>
-</div>
+:root{
+  --paper:#F4F1EA;--paper2:#ECE6D6;--sand:#E4DCCB;--ink:#0B1A2E;--body:#46526A;--mute:#5a6474;
+  --blue:#1F4FE0;--blue2:#163BAF;--blueT:#E7EDFC;--coral:#FF5A3C;--coral2:#D9452B;--green:#2F9E6E;
+  --disp:"Cormorant",Georgia,serif;--head:"Bricolage Grotesque",system-ui,sans-serif;--text:"Hanken Grotesk",system-ui,sans-serif;
+  --pad:clamp(20px,5vw,64px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.55 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,p,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+svg{display:block;overflow:visible}
+p,li{text-wrap:pretty}
+
+/* ---------- header ---------- */
+.hd{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:16px;padding:calc(10px + env(safe-area-inset-top,0)) var(--pad) 10px;transition:color .4s,background .4s;color:var(--ink);pointer-events:none}
+.hd>*{pointer-events:auto}
+.hd::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--hb,#fff);opacity:0;transition:opacity .3s,background .4s}
+body.scrolled .hd::before{opacity:1}
+body[data-theme=ink]{--hb:rgba(11,26,46,.86)}body[data-theme=blue]{--hb:rgba(31,79,224,.88)}body[data-theme=coral]{--hb:rgba(255,90,60,.9)}
+.brand{display:flex;align-items:center;gap:9px;font:700 16px/1 var(--head);color:inherit;text-decoration:none;white-space:nowrap}
+.brand svg{width:20px;height:20px}
+.hd .chap{font:700 11px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd .ctl{margin-left:auto;display:flex;align-items:center;gap:6px}
+.hd .num{font:700 12px/1 var(--head);letter-spacing:.08em;font-variant-numeric:tabular-nums;min-width:54px;text-align:center}
+.hd .arr{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid currentColor;opacity:.75}
+.hd .arr:hover{opacity:1}
+.hd .arr svg{width:14px;height:14px}
+body[data-theme=ink] .hd,body[data-theme=blue] .hd{color:#fff}
+body[data-theme=boring] .hd,body[data-theme=boring] .rail,body[data-theme=boring] .prog{opacity:0;pointer-events:none}
+.hd,.rail,.prog{transition:opacity .3s,color .4s}
+.nwd{white-space:nowrap}
+.prog{position:fixed;left:0;top:0;height:3px;background:var(--coral);z-index:60;width:0;transition:width .3s}
+.rail{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:7px}
+.rail a{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.22;transition:all .3s}
+.rail a.on{opacity:1;background:var(--coral);transform:scale(1.5)}
+body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
+@media(max-width:860px){.rail{display:none}.hd .chap{display:none}}
+@media(max-width:700px){.hd{top:auto;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}.hd::before{opacity:1!important}.s{padding-top:calc(env(safe-area-inset-top,0px) + 96px)!important;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}#boring .bk-ft{bottom:calc(58px + env(safe-area-inset-bottom,0px))}}
+
+/* ---------- slide base ---------- */
+.s{position:relative;min-height:100vh;min-height:100svh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:calc(84px + env(safe-area-inset-top,0)) var(--pad) 72px;overflow:hidden}
+.w{width:100%;max-width:1240px;margin:0 auto;position:relative;z-index:2}
+.t-white{background:#fff;color:var(--ink)}
+.t-paper{background:var(--paper);color:var(--ink)}
+.t-ink{background:var(--ink);color:#fff}
+.t-blue{background:var(--blue);color:#fff}
+.t-coral{background:var(--coral);color:var(--ink)}
+.dotbg::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(circle,var(--dc,rgba(11,26,46,.13)) 1.1px,transparent 1.6px);background-size:22px 22px;opacity:.7;}
+.t-ink.dotbg::before{--dc:rgba(255,255,255,.14)}
+.t-blue.dotbg::before{--dc:rgba(255,255,255,.2)}
+.t-coral.dotbg::before{--dc:rgba(11,26,46,.16)}
+.stars{position:absolute;inset:0;z-index:0;pointer-events:none}
+
+/* type */
+.mega{font-family:var(--head);font-weight:800;font-variation-settings:"opsz" 96;text-transform:uppercase;line-height:.86;letter-spacing:-.035em;margin:0}
+.xl{font-size:clamp(64px,15vw,210px)}
+.lg{font-size:clamp(48px,9.4vw,140px)}
+.md{font-size:clamp(38px,6vw,84px);line-height:.92}
+.sm{font-size:clamp(30px,4.2vw,58px);line-height:.95}
+.xs{font-size:clamp(24px,2.6vw,36px);line-height:1}
+.out{color:transparent;-webkit-text-stroke:2px currentColor;-webkit-text-stroke-color:inherit}
+.t-ink .out,.t-blue .out{-webkit-text-stroke-color:#fff}
+.t-white .out,.t-paper .out{-webkit-text-stroke-color:var(--ink)}
+.dot{display:inline-block;width:.19em;height:.19em;border-radius:50%;background:var(--coral);margin-left:.05em;vertical-align:baseline}
+.t-coral .dot{background:#fff}
+.c-coral{color:var(--coral)}.c-blue{color:var(--blue)}.c-mute{color:rgba(11,26,46,.38)}.t-ink .c-mute,.t-blue .c-mute{color:rgba(255,255,255,.45)}
+.t-blue .c-blue{color:#fff}
+.hand{font-family:var(--disp);font-style:italic;font-weight:500;font-size:clamp(22px,2.4vw,34px);line-height:1.15;letter-spacing:-.005em}
+.lead{font-size:clamp(18px,1.7vw,22px);line-height:1.45;max-width:640px}
+.body{font-size:16px;line-height:1.6;max-width:560px;opacity:.86}
+.nw{white-space:nowrap}
+.strike{text-decoration:line-through;text-decoration-color:var(--coral);text-decoration-thickness:2px;opacity:.6}
+.ul{text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:3px;text-underline-offset:4px}
+
+/* eyebrow */
+.eb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:clamp(18px,2.4vw,30px)}
+.eb .ch{font:700 11px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;border:1.4px solid currentColor;border-radius:99px;padding:6px 10px 5px}
+.eb .lb{display:inline-flex;align-items:center;gap:9px;font:700 11.5px/1.2 var(--head);letter-spacing:.18em;text-transform:uppercase}
+.eb .lb::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 4px rgba(255,90,60,.18)}
+.t-coral .eb .lb::before{background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.3)}
+
+/* sticker */
+.stk{position:absolute;z-index:5;display:inline-block;font:800 11.5px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;padding:9px 14px 8px;border-radius:99px;box-shadow:0 6px 18px rgba(11,26,46,.22);white-space:nowrap;transform:rotate(var(--r,8deg))}
+.stk.co{background:var(--coral);color:#fff}.stk.wh{background:#fff;color:var(--ink)}.stk.ik{background:var(--ink);color:#fff}.stk.bl{background:var(--blue);color:#fff}
+.seal{position:absolute;z-index:5;width:112px;height:112px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;text-align:center;font:800 11px/1.15 var(--head);letter-spacing:.08em;text-transform:uppercase;transform:rotate(14deg);box-shadow:0 10px 26px rgba(0,0,0,.25);padding:14px}
+.seal.spin svg{position:absolute;inset:6px;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* cards */
+.card{border:1.6px solid currentColor;border-radius:18px;padding:22px 22px 20px;position:relative}
+.t-white .card,.t-paper .card{background:#fff;border-color:var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.t-ink .card{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.85)}
+.t-blue .card{background:rgba(255,255,255,.06);border-color:#fff}
+.tag{font:800 10.5px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;opacity:.7;margin-bottom:12px;display:block}
+.looks li{display:flex;gap:10px;font-size:15px;line-height:1.4;padding:5px 0}
+.looks li::before{content:"→";color:var(--coral);font-weight:700}
+.t-blue .looks li::before{color:#fff}
+.not{margin-top:14px;padding-top:14px;border-top:1.6px dashed currentColor;font-size:14.5px;line-height:1.45;display:flex;gap:10px}
+.not::before{content:"✕";color:var(--coral);font-weight:800}
+.t-blue .not::before{color:#fff}
+.not b{font-weight:700}
+
+/* layout helpers */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,4vw,64px);align-items:center}
+.g2.top{align-items:start}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.stack>*+*{margin-top:clamp(16px,2vw,26px)}
+.viz{width:100%}
+.cap{font:700 10.5px/1.3 var(--head);letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin-top:12px}
+@media(max-width:860px){.g2,.g3{grid-template-columns:1fr!important}
+  #how [style*="sticky"]{position:static!important}
+  .tx{grid-template-columns:1fr}.tx .h{display:none}.tx .li{margin-bottom:8px}.tx .li::before{content:"Not:";font:800 10px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--coral);margin-right:8px}.tx .li{justify-content:flex-start}.tx .li .bsm{margin-left:auto}
+  #rocket{position:relative;right:auto;bottom:auto;width:100%;height:300px;margin-top:24px;order:3}
+  #strap{display:flex}
+  .flip,.flip .in2{min-height:112px}
+  .phs{max-width:360px}
+  #cover .hud{font-size:9.5px}#cover .hud b{font-size:13px}
+  .tx{grid-template-columns:1fr!important}
+  .s>.stk,.s>.seal{position:relative!important;top:auto!important;right:auto!important;left:auto!important;align-self:flex-end;margin:0 0 12px;z-index:3}
+  .s>.seal{margin:-4px 0 6px}
+  #v1 .vt>svg{margin-top:64px}
+  .phs{max-width:280px!important}.stk{font-size:10px}.seal{width:92px;height:92px;font-size:9.5px}}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0) * 1s)}
+.in .rv{opacity:1;transform:none}
+.draw{stroke-dasharray:var(--len,1200);stroke-dashoffset:var(--len,1200);transition:stroke-dashoffset 1.8s cubic-bezier(.3,.6,.2,1);transition-delay:calc(var(--d,0) * 1s)}
+.in .draw{stroke-dashoffset:0}
+.pop{transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1);transition-delay:calc(var(--d,0) * 1s)}
+.in .pop{transform:scale(1)}
+.flow{stroke-dasharray:2 7;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){.rv,.draw,.pop{transition:none!important;opacity:1;transform:none;stroke-dashoffset:0}.flow,.pulse,.seal.spin svg{animation:none}}
+
+.px circle{transform:translate(var(--x),var(--y));opacity:0;transition:transform 1.3s cubic-bezier(.2,.8,.2,1) var(--dd),opacity .5s var(--dd)}
+.in .px circle{transform:none;opacity:1}
+.px .fl{animation:fl 3s ease-in-out infinite alternate;animation-delay:var(--f)}
+@keyframes fl{to{opacity:.25}}
+.pm{fill:var(--pm)}.pa{fill:var(--pa)}.pl{fill:var(--pl)}
+.t-blue{--pm:#fff;--pa:var(--coral);--pl:rgba(255,255,255,.4)}.t-coral{--pm:#fff;--pa:var(--ink);--pl:rgba(11,26,46,.35)}.t-ink{--pm:#fff;--pa:var(--coral);--pl:rgba(255,255,255,.35)}.t-white,.t-paper{--pm:var(--ink);--pa:var(--coral);--pl:rgba(31,79,224,.55)}
+.headrow{display:flex;align-items:flex-end;gap:clamp(16px,3vw,40px);flex-wrap:wrap}
+.headrow .px{height:clamp(90px,16vw,190px);width:auto}
+/* ============ SLIDES ============ */
+
+/* cover */
+#cover{background:#fff}
+#cover .g2{grid-template-columns:1fr 1.15fr}
+#globe{width:100%;aspect-ratio:1/1;max-width:680px;margin-left:auto;display:block}
+.hud{position:absolute;font:700 10.5px/1.2 var(--head);letter-spacing:.14em;text-transform:uppercase;background:#fff;border:1.3px solid var(--ink);border-radius:10px;padding:8px 10px;box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+.hud b{display:block;font:800 15px/1.1 var(--head);letter-spacing:-.01em;text-transform:none;margin-top:4px}
+.hud i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--coral);margin-right:6px;font-style:normal}
+.cover-meta{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:30px;font:600 13px/1.2 var(--text);opacity:.75}
+.scrollcue{display:inline-flex;align-items:center;gap:10px;margin-top:34px;font:800 11px/1 var(--head);letter-spacing:.18em;text-transform:uppercase}
+.scrollcue span{width:26px;height:40px;border:1.6px solid currentColor;border-radius:14px;position:relative}
+.scrollcue span::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--coral);animation:cue 1.6s infinite}
+@keyframes cue{0%{transform:translateY(0);opacity:1}100%{transform:translateY(16px);opacity:0}}
+
+/* boring */
+
+/* jk */
+#jk .mega{color:var(--ink)}
+#jk .car{width:min(560px,100%);margin-top:24px}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin .7s linear infinite}
+.carbob{animation:bob .35s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-2px)}}
+.trail circle{animation:trail 1.4s linear infinite}
+@keyframes trail{0%{opacity:.9;transform:translateX(0)}100%{opacity:0;transform:translateX(-90px)}}
+
+/* warning */
+.label{background:#fff;border:2.5px solid var(--ink);border-radius:6px;padding:clamp(22px,3vw,38px);box-shadow:14px 14px 0 var(--coral);transform:rotate(-1.4deg);max-width:640px}
+.label h2{font:800 clamp(34px,4vw,52px)/1 var(--head);display:flex;align-items:center;gap:14px;text-transform:uppercase;letter-spacing:-.02em}
+.label .sub{font-weight:700;margin:16px 0 8px}
+.label ul li{padding:6px 0 6px 22px;position:relative;font-size:16.5px;border-bottom:1px dotted rgba(11,26,46,.25)}
+.label ul li::before{content:"";position:absolute;left:4px;top:15px;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.label .fine{font-size:12.5px;margin-top:16px;opacity:.7;border-top:2px solid var(--ink);padding-top:12px}
+
+/* one life weeks */
+#weeks{width:100%;max-width:600px;display:block;margin-left:auto}
+.weeklg{display:flex;flex-wrap:wrap;gap:8px 18px;font:600 12.5px/1.3 var(--text);opacity:.8;margin-top:12px;justify-content:flex-end}
+.weeklg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.quote-card{background:var(--coral);color:var(--ink);border-radius:16px;padding:22px 24px;transform:rotate(-1.2deg);box-shadow:0 14px 30px rgba(0,0,0,.25);max-width:520px}
+.quote-card p{font:800 clamp(20px,2.2vw,27px)/1.1 var(--head);text-transform:uppercase;letter-spacing:-.01em}
+.quote-card small{display:block;margin-top:12px;font:600 12.5px/1.3 var(--text)}
+
+/* wait */
+#wait .w{text-align:center}
+.holdon{display:flex;align-items:center;justify-content:center;gap:clamp(14px,2vw,28px)}
+.holdon::before,.holdon::after{content:"";height:4px;width:clamp(28px,6vw,90px);background:currentColor;border-radius:2px}
+#wait .spinner{width:84px;margin:0 auto 34px}
+.spinner circle{animation:fade 1.2s linear infinite}
+@keyframes fade{0%{opacity:1}100%{opacity:.12}}
+
+/* who */
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips span{font:800 10.5px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:99px;padding:7px 11px 6px}
+.chips span.x{position:relative}
+.side{background:#fffbea;border:1.6px dashed var(--ink);border-radius:12px;padding:16px 18px;transform:rotate(.8deg);font-size:14.5px}
+.side .tag{color:var(--coral);opacity:1}
+.prod p{font-size:15px;line-height:1.5;padding:9px 0;border-bottom:1px dotted rgba(11,26,46,.25)}
+.prod b{font-weight:800}
+
+/* why */
+.vmp .card .tag{color:var(--coral);opacity:1}
+.vmp h3{font:700 19px/1.2 var(--head);margin-bottom:10px;letter-spacing:-.01em}
+.vmp p{font-size:14.5px;opacity:.75}
+
+/* values chips */
+.vchips{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.vchips a{font:800 12.5px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;padding:11px 16px 10px;border-radius:99px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 4px 0 rgba(11,26,46,.35);transition:transform .2s}
+.vchips a:nth-child(2n){background:var(--coral);color:#fff}
+.vchips a:hover{transform:translateY(-3px) rotate(-2deg)}
+
+/* value slides */
+.vs .vt{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,4vw,60px);align-items:center;margin-top:clamp(18px,3vw,34px)}
+.vs h3{font:800 clamp(24px,2.6vw,34px)/1.02 var(--head);text-transform:uppercase;letter-spacing:-.02em;margin-bottom:14px}
+.vs .card{margin-top:22px;max-width:520px}
+@media(max-width:860px){.vs .vt{grid-template-columns:1fr}}
+
+/* weird grids */
+.wg{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
+.wg i{aspect-ratio:1/1;display:block}
+
+/* how */
+.rules li{display:grid;grid-template-columns:48px 1fr;gap:8px 14px;padding:13px 0;border-top:1.4px solid rgba(11,26,46,.85)}
+.rules li:last-child{border-bottom:1.4px solid rgba(11,26,46,.85)}
+.rules .n{font:800 15px/1.2 var(--head);color:var(--coral)}
+.rules b{font:800 clamp(15px,1.4vw,18px)/1.2 var(--head);text-transform:uppercase;letter-spacing:-.005em;display:block}
+.rules span{font-size:14px;opacity:.7;display:block;margin-top:3px}
+
+/* is this you */
+.yn .card{border-radius:16px}
+.yn .love{background:var(--blue)!important;border-color:var(--blue)!important;transform:rotate(-1.2deg)}
+.yn .run{background:var(--coral)!important;border-color:var(--coral)!important;transform:rotate(1.2deg);color:var(--ink)}
+.yn h3{font:800 clamp(18px,1.8vw,23px)/1.1 var(--head);text-transform:uppercase;margin-bottom:14px}
+.yn li{display:flex;gap:10px;padding:6px 0;font-size:15px;line-height:1.4}
+.yn .love li::before{content:"✓";font-weight:800}
+.yn .run li::before{content:"✕";font-weight:800}
+
+/* chance */
+.million{position:relative;width:100%;max-width:520px;margin-left:auto}
+.million canvas{width:100%;aspect-ratio:1/1;display:block;border-radius:6px;image-rendering:auto}
+.million .ring{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid var(--coral);border-radius:50%}
+.million .ring::after{content:"";position:absolute;inset:-2px;border:2px solid var(--coral);border-radius:50%;animation:ripple 2s ease-out infinite}
+@keyframes ripple{to{transform:scale(3);opacity:0}}
+.zoom{position:absolute;right:-10px;bottom:-26px;width:46%;aspect-ratio:1/1;border-radius:50%;border:2.5px solid var(--ink);overflow:hidden;background:#fff;box-shadow:6px 6px 0 var(--ink)}
+.zoom canvas{width:100%;height:100%}
+.zl{position:absolute;font:800 10.5px/1.2 var(--head);letter-spacing:.14em;text-transform:uppercase;background:var(--coral);color:#fff;padding:6px 9px;border-radius:99px;white-space:nowrap}
+.pill{display:inline-block;font:800 10.5px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;padding:6px 10px 5px;border-radius:99px;margin-bottom:12px}
+
+/* life */
+.trad{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.trad .card{padding:18px}
+.trad h3{font:800 16px/1.15 var(--head);text-transform:uppercase;margin:8px 0 8px}
+.trad p{font-size:14px;opacity:.75;line-height:1.45}
+.st{display:inline-block;font:800 9.5px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;padding:5px 8px 4px;border-radius:99px;border:1.3px solid currentColor;opacity:.6}
+.st.real{background:var(--coral);border-color:var(--coral);color:#fff;opacity:1}
+@media(max-width:860px){.trad{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.trad{grid-template-columns:1fr}}
+#cal{display:grid;grid-template-columns:repeat(12,1fr);gap:14px 12px}
+#cal .mo b{display:block;font:800 10.5px/1 var(--head);letter-spacing:.12em;margin-bottom:7px;color:var(--mute)}
+#cal .mo.jan b{color:var(--coral)}
+#cal .dg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+#cal .dg i{aspect-ratio:1/1;border-radius:50%;background:rgba(11,26,46,.16);transform:scale(.62)}
+#cal .dg i.e{background:none}
+#cal .dg i.f{background:var(--blue);transform:scale(.9)}
+#cal .jan .dg i:not(.e){background:var(--coral);transform:scale(.9)}
+@media(max-width:860px){#cal{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:520px){#cal{grid-template-columns:repeat(3,1fr);gap:16px 14px}}
+
+/* movies */
+.flip{perspective:900px;cursor:pointer;min-height:132px}
+.flip .in2{position:relative;width:100%;height:100%;min-height:132px;transition:transform .6s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.flip.on .in2{transform:rotateY(180deg)}
+.flip .fc,.flip .bc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between}
+.flip .fc{background:#fff;color:var(--ink);box-shadow:0 0 0 2px var(--coral),5px 5px 0 var(--coral)}
+.flip .fc p{font:700 17px/1.2 var(--head);letter-spacing:-.01em}
+.flip .fc small{font:800 9.5px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;opacity:.5}
+.flip .bc{background:var(--coral);color:var(--ink);transform:rotateY(180deg)}
+.flip .bc b{font:800 12px/1.2 var(--head);letter-spacing:.14em;text-transform:uppercase}
+.flip .bc span{font-size:14px;line-height:1.35;font-weight:600}
+.skills li{display:flex;gap:10px;font-size:14.5px;padding:6px 8px;border-radius:8px}
+.skills li::before{content:"✓";color:var(--coral);font-weight:800}
+.skills li.hl{background:rgba(255,90,60,.18)}
+.ring3 circle.prog3{transform:rotate(-90deg);transform-origin:center;stroke-dasharray:226;stroke-dashoffset:226}
+.in .ring3 circle.prog3{animation:countdown 3s linear infinite}
+@keyframes countdown{to{stroke-dashoffset:0}}
+
+/* karaoke */
+.kr li{display:flex;gap:12px;padding:8px 0;font-size:15.5px;line-height:1.4}
+.kr li svg{flex:0 0 18px;width:18px;height:18px;margin-top:2px}
+.setlist{background:var(--ink);color:#fff;border-radius:18px;padding:20px;box-shadow:10px 10px 0 var(--coral);transform:rotate(1deg)}
+.setlist .top{display:flex;justify-content:space-between;font:800 10.5px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;opacity:.75;margin-bottom:14px}
+.song{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 10px;border-radius:10px}
+.song .n{font:800 12px/1 var(--head);opacity:.55}
+.song b{display:block;font:700 15px/1.2 var(--head)}
+.song small{display:block;font-size:12px;opacity:.65;margin-top:3px;line-height:1.35}
+.song.now{background:var(--coral);color:var(--ink)}
+.song.now small,.song.now .n{opacity:.85}
+.song.ret b{text-decoration:line-through;text-decoration-color:var(--coral);text-decoration-thickness:2px;opacity:.5}
+.eq{display:flex;gap:3px;align-items:flex-end;height:22px}
+.eq i{width:4px;background:currentColor;border-radius:2px;animation:eq .9s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{from{height:4px}to{height:22px}}
+
+/* brocations */
+.vote{display:flex;flex-wrap:wrap;gap:8px}
+.vote button{font:800 12px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;padding:11px 14px 10px;border-radius:99px;background:#fff;color:var(--ink);display:inline-flex;gap:8px;align-items:center;transition:transform .15s}
+.vote button i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);display:inline-block;font-style:normal}
+.vote button.on{background:var(--coral);color:#fff}
+.vote button.on i{border-color:#fff;background:#fff;box-shadow:inset 0 0 0 3px var(--coral)}
+.vote button:active{transform:scale(.95)}
+.vote button.all{background:var(--ink);color:#fff}
+.vote button.all i{border-color:#fff}
+.nl li{display:flex;gap:12px;padding:7px 0;font-size:15px;line-height:1.4}
+.nl li b{flex:0 0 24px;height:24px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;font:800 12px/1 var(--head)}
+.fineprint{border:1.6px dashed rgba(255,255,255,.7);border-radius:14px;padding:16px 18px;font-size:14px}
+
+/* talk */
+.tx{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tx .h{font:800 10.5px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;opacity:.6;padding:0 4px 4px}
+.tx .hu{background:var(--blue);color:#fff;border-radius:10px;padding:13px 16px;font-weight:600;font-size:15.5px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tx .li{background:var(--paper);border-radius:10px;padding:13px 16px;font-size:15.5px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tx .li span{text-decoration:line-through;text-decoration-color:var(--coral);text-decoration-thickness:2px;color:rgba(11,26,46,.55)}
+.bsm{display:flex;gap:3px;flex:0 0 auto}
+.bsm i{width:7px;height:7px;border-radius:50%;background:rgba(11,26,46,.15)}
+.bsm i.on{background:var(--coral)}
+.tx .hu .bsm i{background:rgba(255,255,255,.3)}
+
+/* we are */
+.pairs .row{display:flex;align-items:center;flex-wrap:wrap;gap:0 .22em;font-family:var(--head);font-weight:800;font-variation-settings:"opsz" 96;text-transform:uppercase;letter-spacing:-.035em;font-size:clamp(34px,6.6vw,96px);line-height:.98}
+.pairs .row:nth-child(even){padding-left:clamp(20px,6vw,110px)}
+.pairs .plus{color:var(--coral)}
+.pairs .usu{font-family:var(--disp);font-style:italic;text-transform:none;font-weight:500;letter-spacing:0;font-size:.34em;margin-left:.2em;opacity:.8}
+
+/* founders */
+.ph{position:relative;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff;box-shadow:6px 6px 0 var(--ink)}
+.ph img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 22%}
+.ph::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(31,79,224,.35) 1px,transparent 1.5px);background-size:6px 6px;opacity:.5}
+.phs{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:440px}
+.phs figure{margin:0}
+.phs figure:nth-child(1){transform:rotate(-2deg)}
+.phs figure:nth-child(2){transform:rotate(2deg) translateY(18px)}
+.phs figcaption{font:700 14px/1.2 var(--head);margin-top:12px}
+.phs figcaption small{display:block;font:500 12.5px/1.3 var(--text);opacity:.65;margin-top:3px}
+.mock{display:inline-flex;gap:10px;align-items:center;background:var(--paper);border-radius:8px;padding:9px 12px;font-size:13.5px;margin-bottom:18px}
+.mock b{font:800 10px/1 var(--head);letter-spacing:.16em;opacity:.6}
+.letter p{font-size:16px;line-height:1.7;opacity:.86;margin-bottom:14px;max-width:620px}
+.sig{display:flex;gap:44px;margin-top:20px;flex-wrap:wrap}
+.sig div{font:500 italic 34px/1 var(--disp)}
+.sig small{display:block;font:500 12px/1.3 var(--text);font-style:normal;opacity:.6;margin-top:8px}
+
+/* strap */
+#strap .w{order:1}
+#rocket{position:absolute;right:clamp(-40px,4vw,80px);bottom:0;width:min(440px,46vw);height:100%;z-index:1;pointer-events:none}
+.rk{animation:rkt 4.5s cubic-bezier(.5,0,.6,1) infinite}
+@keyframes rkt{0%{transform:translateY(40px)}50%{transform:translateY(0)}100%{transform:translateY(40px)}}
+.cd{display:flex;gap:10px;margin:22px 0 4px}
+.cd span{width:54px;height:54px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font:800 22px/1 var(--head);opacity:.3;transition:all .3s}
+.cd span.on{opacity:1;background:#fff;color:var(--blue);transform:scale(1.08)}
+.cd span.go{background:var(--coral);border-color:var(--coral);color:#fff}
+.logos{display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin-top:34px}
+.logos .brand{font-size:17px}
+.lair{height:20px;width:auto;display:block}
+
+/* end */
+#end{background:var(--ink);color:#fff;text-align:center}
+#endlogo{width:min(360px,72vw);aspect-ratio:1/1;margin:0 auto 10px;display:block}
+.endword{font:700 clamp(30px,4vw,48px)/1 var(--head);letter-spacing:-.02em}
+.endtag{font-family:var(--disp);font-style:italic;font-size:clamp(22px,2.4vw,30px);opacity:.85;margin-top:12px}
+.endgrid{display:flex;justify-content:center;flex-wrap:wrap;gap:14px 34px;margin-top:34px;font:600 13.5px/1.4 var(--text);opacity:.85}
+.endgrid a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35)}
+.legal{max-width:720px;margin:34px auto 0;font-size:12px;line-height:1.6;opacity:.5}
+.top-btn{margin-top:26px;display:inline-flex;align-items:center;gap:10px;font:800 11.5px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;border:1.6px solid #fff;border-radius:99px;padding:12px 18px 11px;color:#fff;text-decoration:none}
+.top-btn:hover{background:#fff;color:var(--ink)}
+
+/* ---- lab: long-form sections in the Culture Book system ---- */
+.s.long{min-height:0;justify-content:flex-start;padding:clamp(96px,11vw,140px) var(--pad) clamp(72px,8vw,110px)}
+.s.long .mega.md{margin-bottom:clamp(18px,2vw,26px)}
+.body{max-width:760px}.body p+p{margin-top:14px}
+.stack-lg>*+*{margin-top:clamp(26px,3vw,40px)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.bign{display:block;font:800 clamp(40px,4.6vw,64px)/.9 var(--head);letter-spacing:-.035em;margin:2px 0 10px}
+.card p{font-size:15px;line-height:1.45}
+.card h3{font:800 clamp(17px,1.5vw,20px)/1.15 var(--head);text-transform:uppercase;letter-spacing:-.005em;margin-bottom:6px}
+.ring{border-top-width:8px!important}
+.chart{background:#fff;color:var(--ink);border:1.6px solid var(--ink);border-radius:18px;padding:18px;box-shadow:6px 6px 0 var(--ink)}
+.t-ink .chart,.t-blue .chart{box-shadow:6px 6px 0 rgba(255,255,255,.9);border-color:#fff}
+.chart svg{width:100%;height:auto}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+body[data-theme=blue] .brand svg path:first-child{color:#fff!important}
+.panels .chart{padding:12px}
+.tbl{overflow-x:auto;border:1.6px solid currentColor;border-radius:18px}
+.t-white .tbl,.t-paper .tbl{background:#fff;box-shadow:6px 6px 0 var(--ink)}
+.tbl table{border-collapse:collapse;width:100%;min-width:680px;font-size:15px}
+.tbl th,.tbl td{text-align:left;padding:13px 16px;border-bottom:1px solid rgba(11,26,46,.12);vertical-align:top}
+.t-ink .tbl th,.t-ink .tbl td,.t-blue .tbl th,.t-blue .tbl td{border-bottom-color:rgba(255,255,255,.18)}
+.tbl th{font:800 10.5px/1.25 var(--head);letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.tbl tr:last-child td{border-bottom:0}.tbl td small{opacity:.65;font-size:13px}
+.tbl tr.hl td{background:#FFF1EE}.t-ink .tbl tr.hl td{background:rgba(255,90,60,.16)}
+.tbl td.num{font:800 16px/1.2 var(--head);white-space:nowrap}
+.chip{display:inline-block;font:800 10px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;padding:6px 9px 5px;border-radius:99px;white-space:nowrap}
+.chip.yes{background:var(--blue);color:#fff}.chip.no{background:rgba(11,26,46,.1)}.chip.co{background:var(--coral);color:#fff}
+.t-ink .chip.no,.t-blue .chip.no{background:rgba(255,255,255,.16)}
+.src{font-size:13px;line-height:1.5;opacity:.62;max-width:860px}
+.callout{background:var(--ink);color:#fff;border-radius:18px;padding:26px 28px;box-shadow:6px 6px 0 var(--coral)}
+.callout .tag{color:var(--coral);opacity:1}
+.names{display:flex;flex-wrap:wrap;gap:10px}
+.names span{border:1.6px solid var(--ink);border-radius:99px;padding:10px 16px 9px;font:800 13px/1 var(--head);letter-spacing:.06em;text-transform:uppercase;background:#fff}
+.names span.pick{background:var(--coral);border-color:var(--coral);color:#fff}
+.post .hook{font:500 italic clamp(24px,2.2vw,30px)/1.1 var(--disp);margin:4px 0 10px}
+.refs{counter-reset:r;font-size:14.5px;line-height:1.5}
+.refs li{counter-increment:r;display:grid;grid-template-columns:38px 1fr;padding:10px 0;border-top:1.4px solid rgba(11,26,46,.85)}
+.refs li::before{content:counter(r,decimal-leading-zero);font:800 13px/1.5 var(--head);color:var(--coral)}
+.refs li:last-child{border-bottom:1.4px solid rgba(11,26,46,.85)}
+.refs i{font-style:italic}
+.lc td.up{color:var(--blue);font-weight:800}
+.lc table{min-width:0}
+.foot{font-size:13px;opacity:.6;margin-top:30px;max-width:900px}
+@media(max-width:960px){.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.g4{grid-template-columns:1fr}}
+</style></head><body>
+<div class="prog" id="prog"></div>
+<header class="hd" id="hd">
+  <a class="brand" href="#cover" aria-label="Lumis Cognition, back to top"><svg viewBox="14 10 76 76" aria-hidden="true"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="currentColor" style="color:var(--blue)"/><path d="M14 86 L14 66 L34 86 Z" fill="#FF5A3C"/></svg>Lumis Cognition</a>
+  <span class="chap" id="chap">Stacked Signals Lab</span>
+  <div class="ctl">
+    <button class="arr" id="prev" aria-label="Previous section"><svg viewBox="0 0 14 14"><path d="M9 2 4 7l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <span class="num" id="num">01 / 13</span>
+    <button class="arr" id="next" aria-label="Next section"><svg viewBox="0 0 14 14"><path d="m5 2 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</header>
+<nav class="rail" id="rail" aria-label="Sections"></nav>
+<main>
+
+<!-- COVER -->
+<section class="s long t-white dotbg" id="cover" data-theme="white" data-chap="Stacked Signals Lab" style="min-height:100vh;justify-content:center">
+  <span class="stk co" style="top:118px;right:7%;transform:rotate(5deg)">Lab draft · not for distribution yet</span>
+  <div class="w stack-lg">
+    <div class="eb rv"><span class="ch">Lab</span><span class="lb">Stacked signals · December 16, 2026</span></div>
+    <h1 class="mega lg rv" style="--d:.1">One odd correlation is a coincidence. A tested stack is a forecast<span class="dot"></span></h1>
+    <p class="lead rv" style="--d:.2">We stacked up to 70 everyday Google searches onto one audience to predict where things catch on and what sells. When no single search tells the story, the stack does. When one strong signal already exists, or the history is short, the stack adds nothing. That rule is the product.</p>
+    <div class="g4 rv" style="--d:.3">
+      <div class="card"><span class="tag">Dune vs. Doomsday</span><b class="bign c-coral">0.00 → 0.50</b><p>Out-of-sample fit for which states lean Dune: best single search vs. a stack.</p></div>
+      <div class="card"><span class="tag">DoorDash vs. Uber Eats</span><b class="bign">0.19 → 0.66</b><p>No single search explains the delivery war. The stack explains two-thirds of it.</p></div>
+      <div class="card"><span class="tag">Botox</span><b class="bign">0.60</b><p>Pilates alone already explains the map. Stacking added nothing.</p></div>
+      <div class="card"><span class="tag">Evolus</span><b class="bign">15</b><p>Quarters of sales: too few for a 50-search stack. One signal picked up front (Sephora) won.</p></div>
+    </div>
+  </div>
 </section>
 
-<section>
-<div class="eyebrow">Is this legit?</div>
-<h2>Yes, and the method has a name</h2>
-<p>Combining many weak, partly overlapping predictors into one forecast is standard practice in economics and data science. The textbook name is <b>regularized multi-signal regression</b>: ridge regression or the elastic net, which give every signal a chance but shrink its weight unless it earns it. Google’s own nowcasting work uses a Bayesian version that picks a few signals from hundreds (“spike-and-slab” selection in a Bayesian structural time series). Central banks call the same idea a “diffusion index”: forecast from the common factor behind many series. In machine learning, combining several models’ predictions is called stacking; what we do is closer to a regularized ensemble of signals.</p>
-<p>Why it works: each search carries a small piece of who a person is, plus its own noise. Average enough partly independent pieces and the noise cancels while the shared signal remains. That is how ordinary Facebook likes, none meaningful alone, predicted personality, age and politics (Kosinski et al., 2013), and why simple equal-weight combinations often beat clever single predictors (Dawes, 1979; Bates and Granger, 1969).</p>
-<p>Why it fails: with many signals and few observations, something will fit by chance. Google Flu Trends picked 45 search terms out of 50 million and later overshot flu by double (Lazer et al., 2014). So we hold every stack to three rules:</p>
-<div class="grid">
-<div class="box"><div class="k">Rule 1</div><h3>Shrink</h3><p>No signal gets weight for free. Ridge and elastic net pull weak signals toward zero (Hoerl and Kennard, 1970; Zou and Hastie, 2005).</p></div>
-<div class="box"><div class="k">Rule 2</div><h3>Hide the answer</h3><p>Every score on this page comes from data the model never saw: leave one state or one quarter out, predict it, repeat. Signal picking happens inside each round, too.</p></div>
-<div class="box"><div class="k">Rule 3</div><h3>Shuffle test</h3><p>We scramble the target and rerun the whole pipeline. If the stack fits scrambled data as well as real data, it is noise. We also re-fit on 100 resamples and keep only drivers that hold their sign (stability selection).</p></div>
-</div>
+<!-- RINGS -->
+<section class="s long t-paper" id="rings" data-theme="paper" data-chap="01 · Four rings">
+  <div class="w stack-lg">
+    <div class="eb rv"><span class="ch">01</span><span class="lb">How we look for signals</span></div>
+    <h2 class="mega md rv" style="--d:.1">Four rings around every customer<span class="dot"></span></h2>
+    <div class="body rv" style="--d:.15"><p class="lead">We don’t only ask what the client sells. We ask what else the same person buys, loves and does, then test which of those things moves with the client’s demand.</p></div>
+    <div class="g4 rv" style="--d:.25">
+      <div class="card ring" style="border-top-color:var(--ink)"><span class="tag">Ring 1</span><h3>Same aisle</h3><p>The category, rivals and substitutes. For a toxin brand: Jeuveau, Botox, Dysport, lip filler, “med spa near me.” Closest to the sale, often too rare to read.</p></div>
+      <div class="card ring" style="border-top-color:var(--blue)"><span class="tag">Ring 2</span><h3>Parallel industries</h3><p>Other businesses selling to the same buyer for a similar reason. Sephora, HydraFacial, teeth whitening, lash extensions. Same wallet, far more searches.</p></div>
+      <div class="card ring" style="border-top-color:#7C9BF2"><span class="tag">Ring 3</span><h3>Shared lifestyle</h3><p>What the same person likes that has nothing to do with the product. Pilates, SKIMS, wedding dresses, Hinge. That’s how we found med spa states are Pilates states (0.81).</p></div>
+      <div class="card ring" style="border-top-color:var(--coral)"><span class="tag">Ring 4</span><h3>Long shots</h3><p>No obvious link, same people anyway: tarot, Tesla, Bad Bunny, crockpots (in reverse). Alone, coincidences. Stacked and tested, real information.</p></div>
+    </div>
+  </div>
 </section>
 
-<section>
-<div class="eyebrow">Experiment 1 · 49 states · up to 70 everyday searches</div>
-<h2>Stacking pays when no single search tells the story</h2>
-<p>For five targets we ranked all 49 states (Wyoming and DC left out, as in our earlier studies) and asked how well everyday searches predict a state we hid. The coral dot is the best single search, chosen without seeing the hidden state. The blue line adds searches one at a time, in order of strength, with ridge shrinkage.</p>
-<div class="panels"><div class="panel"><svg viewBox="0 0 300 190" role="img" aria-label="Dune vs Doomsday lean: out-of-sample fit by number of stacked searches"><text x="34" y="16" font-family="Bricolage Grotesque" font-weight="700" font-size="13" fill="#0B1A2E">Dune vs Doomsday lean</text><line x1="34" x2="288" y1="124.5" y2="124.5" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><text x="28" y="128.5" text-anchor="end" font-size="10" fill="#556070">0.0</text><line x1="34" x2="288" y1="100.9" y2="100.9" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="104.9" text-anchor="end" font-size="10" fill="#556070">0.2</text><line x1="34" x2="288" y1="77.3" y2="77.3" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="81.3" text-anchor="end" font-size="10" fill="#556070">0.4</text><line x1="34" x2="288" y1="53.6" y2="53.6" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="57.6" text-anchor="end" font-size="10" fill="#556070">0.6</text><line x1="34" x2="288" y1="30.0" y2="30.0" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="34.0" text-anchor="end" font-size="10" fill="#556070">0.8</text><polyline points="34.0,123.8 75.9,105.3 100.4,91.0 131.2,76.6 159.6,66.2 173.1,72.8 197.6,69.6 215.0,55.7 239.5,65.6 256.8,68.3 270.3,68.8 288.0,63.4" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linejoin="round"/><circle cx="34.0" cy="123.8" r="4" fill="#FF5A3C" stroke="#fff" stroke-width="2"><title>1 search stacked: out-of-sample R² 0.01</title></circle><circle cx="75.9" cy="105.3" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>2 searches stacked: out-of-sample R² 0.16</title></circle><circle cx="100.4" cy="91.0" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>3 searches stacked: out-of-sample R² 0.28</title></circle><circle cx="131.2" cy="76.6" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>5 searches stacked: out-of-sample R² 0.41</title></circle><circle cx="159.6" cy="66.2" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>8 searches stacked: out-of-sample R² 0.49</title></circle><circle cx="173.1" cy="72.8" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>10 searches stacked: out-of-sample R² 0.44</title></circle><circle cx="197.6" cy="69.6" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>15 searches stacked: out-of-sample R² 0.47</title></circle><circle cx="215.0" cy="55.7" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>20 searches stacked: out-of-sample R² 0.58</title></circle><circle cx="239.5" cy="65.6" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>30 searches stacked: out-of-sample R² 0.50</title></circle><circle cx="256.8" cy="68.3" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>40 searches stacked: out-of-sample R² 0.48</title></circle><circle cx="270.3" cy="68.8" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>50 searches stacked: out-of-sample R² 0.47</title></circle><circle cx="288.0" cy="63.4" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>67 searches stacked: out-of-sample R² 0.52</title></circle><text x="41.0" y="115.8" font-size="10.5" fill="#0B1A2E">best single 0.01</text><text x="215.0" y="46.7" font-size="10.5" font-weight="700" fill="#0B1A2E">stack 0.58</text><text x="34.0" y="176" text-anchor="middle" font-size="10" fill="#556070">1</text><text x="131.2" y="176" text-anchor="middle" font-size="10" fill="#556070">5</text><text x="215.0" y="176" text-anchor="middle" font-size="10" fill="#556070">20</text><text x="288.0" y="176" text-anchor="middle" font-size="10" fill="#556070">67</text><text x="161.0" y="188" text-anchor="middle" font-size="10" fill="#556070">searches stacked (log scale)</text></svg></div><div class="panel"><svg viewBox="0 0 300 190" role="img" aria-label="Anime: out-of-sample fit by number of stacked searches"><text x="34" y="16" font-family="Bricolage Grotesque" font-weight="700" font-size="13" fill="#0B1A2E">Anime</text><line x1="34" x2="288" y1="124.5" y2="124.5" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><text x="28" y="128.5" text-anchor="end" font-size="10" fill="#556070">0.0</text><line x1="34" x2="288" y1="100.9" y2="100.9" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="104.9" text-anchor="end" font-size="10" fill="#556070">0.2</text><line x1="34" x2="288" y1="77.3" y2="77.3" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="81.3" text-anchor="end" font-size="10" fill="#556070">0.4</text><line x1="34" x2="288" y1="53.6" y2="53.6" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="57.6" text-anchor="end" font-size="10" fill="#556070">0.6</text><line x1="34" x2="288" y1="30.0" y2="30.0" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="34.0" text-anchor="end" font-size="10" fill="#556070">0.8</text><polyline points="34.0,160.0 75.6,133.2 99.9,107.6 130.5,79.5 158.7,55.8 172.1,56.1 196.5,51.5 213.7,60.1 238.0,52.0 255.3,47.5 268.7,39.5 288.0,51.7" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linejoin="round"/><circle cx="34.0" cy="160.0" r="4" fill="#FF5A3C" stroke="#fff" stroke-width="2"><title>1 search stacked: out-of-sample R² -0.36</title></circle><circle cx="75.6" cy="133.2" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>2 searches stacked: out-of-sample R² -0.07</title></circle><circle cx="99.9" cy="107.6" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>3 searches stacked: out-of-sample R² 0.14</title></circle><circle cx="130.5" cy="79.5" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>5 searches stacked: out-of-sample R² 0.38</title></circle><circle cx="158.7" cy="55.8" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>8 searches stacked: out-of-sample R² 0.58</title></circle><circle cx="172.1" cy="56.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>10 searches stacked: out-of-sample R² 0.58</title></circle><circle cx="196.5" cy="51.5" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>15 searches stacked: out-of-sample R² 0.62</title></circle><circle cx="213.7" cy="60.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>20 searches stacked: out-of-sample R² 0.55</title></circle><circle cx="238.0" cy="52.0" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>30 searches stacked: out-of-sample R² 0.61</title></circle><circle cx="255.3" cy="47.5" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>40 searches stacked: out-of-sample R² 0.65</title></circle><circle cx="268.7" cy="39.5" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>50 searches stacked: out-of-sample R² 0.72</title></circle><circle cx="288.0" cy="51.7" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>69 searches stacked: out-of-sample R² 0.62</title></circle><text x="41.0" y="152.0" font-size="10.5" fill="#0B1A2E">best single -0.36</text><text x="228.0" y="30.5" font-size="10.5" font-weight="700" fill="#0B1A2E">stack 0.72</text><text x="34.0" y="176" text-anchor="middle" font-size="10" fill="#556070">1</text><text x="130.5" y="176" text-anchor="middle" font-size="10" fill="#556070">5</text><text x="213.7" y="176" text-anchor="middle" font-size="10" fill="#556070">20</text><text x="288.0" y="176" text-anchor="middle" font-size="10" fill="#556070">69</text><text x="161.0" y="188" text-anchor="middle" font-size="10" fill="#556070">searches stacked (log scale)</text></svg></div><div class="panel"><svg viewBox="0 0 300 190" role="img" aria-label="Zepbound (GLP-1): out-of-sample fit by number of stacked searches"><text x="34" y="16" font-family="Bricolage Grotesque" font-weight="700" font-size="13" fill="#0B1A2E">Zepbound (GLP-1)</text><line x1="34" x2="288" y1="124.5" y2="124.5" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><text x="28" y="128.5" text-anchor="end" font-size="10" fill="#556070">0.0</text><line x1="34" x2="288" y1="100.9" y2="100.9" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="104.9" text-anchor="end" font-size="10" fill="#556070">0.2</text><line x1="34" x2="288" y1="77.3" y2="77.3" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="81.3" text-anchor="end" font-size="10" fill="#556070">0.4</text><line x1="34" x2="288" y1="53.6" y2="53.6" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="57.6" text-anchor="end" font-size="10" fill="#556070">0.6</text><line x1="34" x2="288" y1="30.0" y2="30.0" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="34.0" text-anchor="end" font-size="10" fill="#556070">0.8</text><polyline points="34.0,75.3 75.4,68.7 99.7,76.3 130.2,70.7 158.3,67.1 171.7,67.4 195.9,63.0 213.1,68.7 237.3,68.1 254.5,75.7 267.9,75.1 288.0,63.3" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linejoin="round"/><circle cx="34.0" cy="75.3" r="4" fill="#FF5A3C" stroke="#fff" stroke-width="2"><title>1 search stacked: out-of-sample R² 0.42</title></circle><circle cx="75.4" cy="68.7" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>2 searches stacked: out-of-sample R² 0.47</title></circle><circle cx="99.7" cy="76.3" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>3 searches stacked: out-of-sample R² 0.41</title></circle><circle cx="130.2" cy="70.7" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>5 searches stacked: out-of-sample R² 0.46</title></circle><circle cx="158.3" cy="67.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>8 searches stacked: out-of-sample R² 0.49</title></circle><circle cx="171.7" cy="67.4" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>10 searches stacked: out-of-sample R² 0.48</title></circle><circle cx="195.9" cy="63.0" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>15 searches stacked: out-of-sample R² 0.52</title></circle><circle cx="213.1" cy="68.7" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>20 searches stacked: out-of-sample R² 0.47</title></circle><circle cx="237.3" cy="68.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>30 searches stacked: out-of-sample R² 0.48</title></circle><circle cx="254.5" cy="75.7" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>40 searches stacked: out-of-sample R² 0.41</title></circle><circle cx="267.9" cy="75.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>50 searches stacked: out-of-sample R² 0.42</title></circle><circle cx="288.0" cy="63.3" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>70 searches stacked: out-of-sample R² 0.52</title></circle><text x="41.0" y="67.3" font-size="10.5" fill="#0B1A2E">best single 0.42</text><text x="195.9" y="54.0" font-size="10.5" font-weight="700" fill="#0B1A2E">stack 0.52</text><text x="34.0" y="176" text-anchor="middle" font-size="10" fill="#556070">1</text><text x="130.2" y="176" text-anchor="middle" font-size="10" fill="#556070">5</text><text x="213.1" y="176" text-anchor="middle" font-size="10" fill="#556070">20</text><text x="288.0" y="176" text-anchor="middle" font-size="10" fill="#556070">70</text><text x="161.0" y="188" text-anchor="middle" font-size="10" fill="#556070">searches stacked (log scale)</text></svg></div><div class="panel"><svg viewBox="0 0 300 190" role="img" aria-label="Pickleball: out-of-sample fit by number of stacked searches"><text x="34" y="16" font-family="Bricolage Grotesque" font-weight="700" font-size="13" fill="#0B1A2E">Pickleball</text><line x1="34" x2="288" y1="124.5" y2="124.5" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><text x="28" y="128.5" text-anchor="end" font-size="10" fill="#556070">0.0</text><line x1="34" x2="288" y1="100.9" y2="100.9" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="104.9" text-anchor="end" font-size="10" fill="#556070">0.2</text><line x1="34" x2="288" y1="77.3" y2="77.3" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="81.3" text-anchor="end" font-size="10" fill="#556070">0.4</text><line x1="34" x2="288" y1="53.6" y2="53.6" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="57.6" text-anchor="end" font-size="10" fill="#556070">0.6</text><line x1="34" x2="288" y1="30.0" y2="30.0" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="34.0" text-anchor="end" font-size="10" fill="#556070">0.8</text><polyline points="34.0,43.3 75.6,41.1 99.9,39.3 130.5,41.1 158.7,41.8 172.1,39.2 196.5,44.1 213.7,42.4 238.0,43.3 255.3,54.6 268.7,54.8 288.0,40.1" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linejoin="round"/><circle cx="34.0" cy="43.3" r="4" fill="#FF5A3C" stroke="#fff" stroke-width="2"><title>1 search stacked: out-of-sample R² 0.69</title></circle><circle cx="75.6" cy="41.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>2 searches stacked: out-of-sample R² 0.71</title></circle><circle cx="99.9" cy="39.3" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>3 searches stacked: out-of-sample R² 0.72</title></circle><circle cx="130.5" cy="41.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>5 searches stacked: out-of-sample R² 0.71</title></circle><circle cx="158.7" cy="41.8" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>8 searches stacked: out-of-sample R² 0.70</title></circle><circle cx="172.1" cy="39.2" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>10 searches stacked: out-of-sample R² 0.72</title></circle><circle cx="196.5" cy="44.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>15 searches stacked: out-of-sample R² 0.68</title></circle><circle cx="213.7" cy="42.4" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>20 searches stacked: out-of-sample R² 0.70</title></circle><circle cx="238.0" cy="43.3" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>30 searches stacked: out-of-sample R² 0.69</title></circle><circle cx="255.3" cy="54.6" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>40 searches stacked: out-of-sample R² 0.59</title></circle><circle cx="268.7" cy="54.8" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>50 searches stacked: out-of-sample R² 0.59</title></circle><circle cx="288.0" cy="40.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>69 searches stacked: out-of-sample R² 0.71</title></circle><text x="41.0" y="57.3" font-size="10.5" fill="#0B1A2E">best single 0.69</text><text x="172.1" y="30.2" font-size="10.5" font-weight="700" fill="#0B1A2E">stack 0.72</text><text x="34.0" y="176" text-anchor="middle" font-size="10" fill="#556070">1</text><text x="130.5" y="176" text-anchor="middle" font-size="10" fill="#556070">5</text><text x="213.7" y="176" text-anchor="middle" font-size="10" fill="#556070">20</text><text x="288.0" y="176" text-anchor="middle" font-size="10" fill="#556070">69</text><text x="161.0" y="188" text-anchor="middle" font-size="10" fill="#556070">searches stacked (log scale)</text></svg></div><div class="panel"><svg viewBox="0 0 300 190" role="img" aria-label="Botox: out-of-sample fit by number of stacked searches"><text x="34" y="16" font-family="Bricolage Grotesque" font-weight="700" font-size="13" fill="#0B1A2E">Botox</text><line x1="34" x2="288" y1="124.5" y2="124.5" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><text x="28" y="128.5" text-anchor="end" font-size="10" fill="#556070">0.0</text><line x1="34" x2="288" y1="100.9" y2="100.9" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="104.9" text-anchor="end" font-size="10" fill="#556070">0.2</text><line x1="34" x2="288" y1="77.3" y2="77.3" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="81.3" text-anchor="end" font-size="10" fill="#556070">0.4</text><line x1="34" x2="288" y1="53.6" y2="53.6" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="57.6" text-anchor="end" font-size="10" fill="#556070">0.6</text><line x1="34" x2="288" y1="30.0" y2="30.0" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="34.0" text-anchor="end" font-size="10" fill="#556070">0.8</text><polyline points="34.0,53.6 75.6,52.9 99.9,58.4 130.5,59.8 158.7,63.2 172.1,64.5 196.5,67.1 213.7,80.4 238.0,58.9 255.3,68.1 268.7,81.4 288.0,59.1" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linejoin="round"/><circle cx="34.0" cy="53.6" r="4" fill="#FF5A3C" stroke="#fff" stroke-width="2"><title>1 search stacked: out-of-sample R² 0.60</title></circle><circle cx="75.6" cy="52.9" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>2 searches stacked: out-of-sample R² 0.61</title></circle><circle cx="99.9" cy="58.4" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>3 searches stacked: out-of-sample R² 0.56</title></circle><circle cx="130.5" cy="59.8" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>5 searches stacked: out-of-sample R² 0.55</title></circle><circle cx="158.7" cy="63.2" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>8 searches stacked: out-of-sample R² 0.52</title></circle><circle cx="172.1" cy="64.5" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>10 searches stacked: out-of-sample R² 0.51</title></circle><circle cx="196.5" cy="67.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>15 searches stacked: out-of-sample R² 0.49</title></circle><circle cx="213.7" cy="80.4" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>20 searches stacked: out-of-sample R² 0.37</title></circle><circle cx="238.0" cy="58.9" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>30 searches stacked: out-of-sample R² 0.56</title></circle><circle cx="255.3" cy="68.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>40 searches stacked: out-of-sample R² 0.48</title></circle><circle cx="268.7" cy="81.4" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>50 searches stacked: out-of-sample R² 0.37</title></circle><circle cx="288.0" cy="59.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>69 searches stacked: out-of-sample R² 0.55</title></circle><text x="41.0" y="67.6" font-size="10.5" fill="#0B1A2E">best single 0.60</text><text x="75.6" y="43.9" font-size="10.5" font-weight="700" fill="#0B1A2E">stack 0.61</text><text x="34.0" y="176" text-anchor="middle" font-size="10" fill="#556070">1</text><text x="130.5" y="176" text-anchor="middle" font-size="10" fill="#556070">5</text><text x="213.7" y="176" text-anchor="middle" font-size="10" fill="#556070">20</text><text x="288.0" y="176" text-anchor="middle" font-size="10" fill="#556070">69</text><text x="161.0" y="188" text-anchor="middle" font-size="10" fill="#556070">searches stacked (log scale)</text></svg></div></div>
-<div class="tbl"><table><thead><tr><th>Target</th><th>Best single search</th><th>Elastic net, all searches</th><th>Best stack size</th><th>Shuffle test: real vs 95th pct. of shuffled</th><th>Verdict</th></tr></thead><tbody><tr><td><b>Dune vs Doomsday lean</b></td><td>-0.00</td><td>0.50</td><td>0.58 <small>at 20 searches</small></td><td>0.52 vs -0.01 <small>(p&lt;0.03)</small></td><td><span class="chip yes">Stack wins</span></td></tr><tr><td><b>Anime</b></td><td>-0.37</td><td>0.62</td><td>0.72 <small>at 50 searches</small></td><td>0.62 vs -0.04 <small>(p&lt;0.03)</small></td><td><span class="chip yes">Stack wins</span></td></tr><tr><td><b>Zepbound (GLP-1)</b></td><td>0.42</td><td>0.51</td><td>0.52 <small>at 15 searches</small></td><td>0.52 vs -0.03 <small>(p&lt;0.03)</small></td><td><span class="chip no">Modest gain</span></td></tr><tr><td><b>Pickleball</b></td><td>0.69</td><td>0.75</td><td>0.72 <small>at 10 searches</small></td><td>0.71 vs -0.00 <small>(p&lt;0.03)</small></td><td><span class="chip no">Modest gain</span></td></tr><tr><td><b>Botox</b></td><td>0.60</td><td>0.52</td><td>0.61 <small>at 2 searches</small></td><td>0.55 vs -0.01 <small>(p&lt;0.03)</small></td><td><span class="chip no">One signal is enough</span></td></tr></tbody></table></div>
-<p class="src">Fit is out-of-sample R² on state ranks (leave one state out). Google Trends search interest by state, Dec 1, 2025 to Dec 13, 2026; Dune and Avengers: Doomsday Oct 15 to Dec 15, 2026. Data via DataForSEO, pulled December 16, 2026. Shuffle test: ridge on all searches, 30 shuffles.</p>
-<div class="callout"><h3>The rule we take into every pitch</h3><p>If one search already shares the audience (Pilates for Botox, Tesla for pickleball), use it and stop. If nothing does, as with which states pick <i>Dune</i> over <i>Avengers</i>, stack 10 to 20 signals with shrinkage. Past about 20, the gains flatten or fall. More data beats more columns.</p></div>
+<!-- METHOD -->
+<section class="s long t-ink dotbg" id="method" data-theme="ink" data-chap="02 · The method">
+  <div class="w stack-lg">
+    <div class="eb rv"><span class="ch">02</span><span class="lb">Is this legit?</span></div>
+    <h2 class="mega md rv" style="--d:.1">Yes. And the method has a name<span class="dot"></span></h2>
+    <div class="g2 top">
+      <div class="body rv" style="--d:.15">
+        <p>Combining many weak, overlapping predictors into one forecast is standard practice in economics and data science. The textbook name is <b>regularized multi-signal regression</b>: ridge or the elastic net, which give every signal a chance but shrink its weight unless it earns it. Google’s own nowcasting uses a Bayesian version that picks a few signals from hundreds (“spike-and-slab” selection). Central banks call the idea a “diffusion index.” In machine learning, combining models is called stacking.</p>
+        <p>Why it works: each search carries a small piece of who a person is, plus its own noise. Average enough partly independent pieces and the noise cancels. That’s how ordinary Facebook likes predicted personality and politics (Kosinski et al., 2013), and why equal-weight combinations often beat clever single predictors (Dawes, 1979; Bates and Granger, 1969).</p>
+        <p>Why it fails: with many signals and few observations, something fits by chance. Google Flu Trends picked 45 terms out of 50 million and later overshot flu by double (Lazer et al., 2014).</p>
+        <p class="hand c-coral" style="margin-top:22px">(so every stack on this page passes three rules.)</p>
+      </div>
+      <ol class="rules rv" style="--d:.25;border-color:#fff">
+        <li style="border-color:rgba(255,255,255,.85)"><span class="n">01</span><div><b>Shrink</b><span>No signal gets weight for free. Ridge and elastic net pull weak signals toward zero (Hoerl and Kennard, 1970; Zou and Hastie, 2005).</span></div></li>
+        <li style="border-color:rgba(255,255,255,.85)"><span class="n">02</span><div><b>Hide the answer</b><span>Every score comes from data the model never saw: leave one state or one quarter out, predict it, repeat. Signal picking happens inside each round too.</span></div></li>
+        <li style="border-color:rgba(255,255,255,.85);border-bottom:1.4px solid rgba(255,255,255,.85)"><span class="n">03</span><div><b>Shuffle test</b><span>Scramble the target and rerun everything. If the stack fits scrambled data as well as real data, it’s noise. Drivers must keep their sign across 100 resamples (stability selection).</span></div></li>
+      </ol>
+    </div>
+  </div>
 </section>
 
-<section>
-<div class="eyebrow">Drivers and barriers</div>
-<h2>Dune states read sci-fi and swipe on Hinge. Doomsday states stream Bad Bunny.</h2>
-<p>For the Dune-vs-Doomsday lean, we refit the elastic net on 100 resamples of the states. Bars show how often each search came out positive (pushes a state toward Dune) or negative (toward Doomsday). Most Dune-leaning states: Oregon, Washington, Minnesota, Massachusetts, Kansas, Montana. Most Doomsday-leaning: Delaware, Mississippi, Kentucky, West Virginia, New Mexico, Arkansas.</p>
-<div class="card"><svg viewBox="0 0 680 216" role="img" aria-label="Searches that predict which states lean Dune"><text x="332.0" y="14" text-anchor="end" font-size="11" font-weight="700" fill="#FF5A3C" font-family="Bricolage Grotesque" letter-spacing=".08em">TOWARD DOOMSDAY</text><text x="348.0" y="14" font-size="11" font-weight="700" fill="#1F4FE0" font-family="Bricolage Grotesque" letter-spacing=".08em">TOWARD DUNE</text><rect x="342.0" y="28" width="161.7" height="16" rx="4" fill="#1F4FE0"><title>crossfit: positive in 98% of 100 resamples</title></rect><text x="509.7" y="40" font-size="12.5" fill="#0B1A2E">crossfit <tspan fill="#556070">98%</tspan></text><rect x="342.0" y="50" width="160.1" height="16" rx="4" fill="#1F4FE0"><title>hinge: positive in 97% of 100 resamples</title></rect><text x="508.1" y="62" font-size="12.5" fill="#0B1A2E">hinge <tspan fill="#556070">97%</tspan></text><rect x="342.0" y="72" width="158.4" height="16" rx="4" fill="#1F4FE0"><title>audible: positive in 96% of 100 resamples</title></rect><text x="506.4" y="84" font-size="12.5" fill="#0B1A2E">audible <tspan fill="#556070">96%</tspan></text><rect x="342.0" y="94" width="156.8" height="16" rx="4" fill="#1F4FE0"><title>taylor swift: positive in 95% of 100 resamples</title></rect><text x="504.8" y="106" font-size="12.5" fill="#0B1A2E">taylor swift <tspan fill="#556070">95%</tspan></text><rect x="342.0" y="116" width="148.5" height="16" rx="4" fill="#1F4FE0"><title>keto: positive in 90% of 100 resamples</title></rect><text x="496.5" y="128" font-size="12.5" fill="#0B1A2E">keto <tspan fill="#556070">90%</tspan></text><rect x="342.0" y="138" width="145.2" height="16" rx="4" fill="#1F4FE0"><title>tarot: positive in 88% of 100 resamples</title></rect><text x="493.2" y="150" font-size="12.5" fill="#0B1A2E">tarot <tspan fill="#556070">88%</tspan></text><rect x="342.0" y="160" width="143.6" height="16" rx="4" fill="#1F4FE0"><title>sci fi books: positive in 87% of 100 resamples</title></rect><text x="491.6" y="172" font-size="12.5" fill="#0B1A2E">sci fi books <tspan fill="#556070">87%</tspan></text><rect x="342.0" y="182" width="143.6" height="16" rx="4" fill="#1F4FE0"><title>air fryer: positive in 87% of 100 resamples</title></rect><text x="491.6" y="194" font-size="12.5" fill="#0B1A2E">air fryer <tspan fill="#556070">87%</tspan></text><rect x="174.7" y="28" width="163.3" height="16" rx="4" fill="#FF5A3C"><title>bad bunny: negative in 99% of 100 resamples</title></rect><text x="168.7" y="40" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">99%</tspan> bad bunny</text><rect x="177.9" y="50" width="160.1" height="16" rx="4" fill="#FF5A3C"><title>chick fil a: negative in 97% of 100 resamples</title></rect><text x="171.9" y="62" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">97%</tspan> chick fil a</text><rect x="186.2" y="72" width="151.8" height="16" rx="4" fill="#FF5A3C"><title>anime: negative in 92% of 100 resamples</title></rect><text x="180.2" y="84" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">92%</tspan> anime</text><rect x="192.8" y="94" width="145.2" height="16" rx="4" fill="#FF5A3C"><title>playstation: negative in 88% of 100 resamples</title></rect><text x="186.8" y="106" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">88%</tspan> playstation</text><rect x="194.4" y="116" width="143.6" height="16" rx="4" fill="#FF5A3C"><title>dunkin: negative in 87% of 100 resamples</title></rect><text x="188.4" y="128" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">87%</tspan> dunkin</text><rect x="197.8" y="138" width="140.2" height="16" rx="4" fill="#FF5A3C"><title>ulta: negative in 85% of 100 resamples</title></rect><text x="191.8" y="150" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">85%</tspan> ulta</text><rect x="199.4" y="160" width="138.6" height="16" rx="4" fill="#FF5A3C"><title>puppies: negative in 84% of 100 resamples</title></rect><text x="193.4" y="172" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">84%</tspan> puppies</text><rect x="201.1" y="182" width="136.9" height="16" rx="4" fill="#FF5A3C"><title>pilates: negative in 83% of 100 resamples</title></rect><text x="195.1" y="194" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">83%</tspan> pilates</text><line x1="340.0" x2="340.0" y1="22" y2="210" stroke="#0B1A2E" stroke-width="1"/></svg></div>
-<p class="src">Lean = each state’s rank on “dune 3” and “dune part three” minus its rank on “avengers doomsday.” Correlation, not causation: much of any state pattern is age, income and city life.</p>
-<h3 style="margin-top:34px">For a client: what predicts GLP-1 adoption by state</h3>
-<p>The same machine answers a business question. Where is Zepbound searched most, and what else do those states search? Disney World, wedding dresses, bourbon and NASCAR states lead; anime, Dungeons &amp; Dragons and CrossFit states lag. A brand team reads the left side as barriers to probe and the right side as media and partner leads.</p>
-<div class="card"><svg viewBox="0 0 680 216" role="img" aria-label="Searches that predict where Zepbound is searched most"><text x="332.0" y="14" text-anchor="end" font-size="11" font-weight="700" fill="#FF5A3C" font-family="Bricolage Grotesque" letter-spacing=".08em">LESS ZEPBOUND</text><text x="348.0" y="14" font-size="11" font-weight="700" fill="#1F4FE0" font-family="Bricolage Grotesque" letter-spacing=".08em">MORE ZEPBOUND</text><rect x="342.0" y="28" width="163.3" height="16" rx="4" fill="#1F4FE0"><title>disney world: positive in 99% of 100 resamples</title></rect><text x="511.4" y="40" font-size="12.5" fill="#0B1A2E">disney world <tspan fill="#556070">99%</tspan></text><rect x="342.0" y="50" width="161.7" height="16" rx="4" fill="#1F4FE0"><title>wedding dress: positive in 98% of 100 resamples</title></rect><text x="509.7" y="62" font-size="12.5" fill="#0B1A2E">wedding dress <tspan fill="#556070">98%</tspan></text><rect x="342.0" y="72" width="161.7" height="16" rx="4" fill="#1F4FE0"><title>bourbon: positive in 98% of 100 resamples</title></rect><text x="509.7" y="84" font-size="12.5" fill="#0B1A2E">bourbon <tspan fill="#556070">98%</tspan></text><rect x="342.0" y="94" width="160.1" height="16" rx="4" fill="#1F4FE0"><title>nascar: positive in 97% of 100 resamples</title></rect><text x="508.1" y="106" font-size="12.5" fill="#0B1A2E">nascar <tspan fill="#556070">97%</tspan></text><rect x="342.0" y="116" width="151.8" height="16" rx="4" fill="#1F4FE0"><title>mortgage rates: positive in 92% of 100 resamples</title></rect><text x="499.8" y="128" font-size="12.5" fill="#0B1A2E">mortgage rates <tspan fill="#556070">92%</tspan></text><rect x="342.0" y="138" width="148.5" height="16" rx="4" fill="#1F4FE0"><title>dunkin: positive in 90% of 100 resamples</title></rect><text x="496.5" y="150" font-size="12.5" fill="#0B1A2E">dunkin <tspan fill="#556070">90%</tspan></text><rect x="342.0" y="160" width="146.8" height="16" rx="4" fill="#1F4FE0"><title>hinge: positive in 89% of 100 resamples</title></rect><text x="494.9" y="172" font-size="12.5" fill="#0B1A2E">hinge <tspan fill="#556070">89%</tspan></text><rect x="342.0" y="182" width="138.6" height="16" rx="4" fill="#1F4FE0"><title>comic con: positive in 84% of 100 resamples</title></rect><text x="486.6" y="194" font-size="12.5" fill="#0B1A2E">comic con <tspan fill="#556070">84%</tspan></text><rect x="173.0" y="28" width="165.0" height="16" rx="4" fill="#FF5A3C"><title>anime: negative in 100% of 100 resamples</title></rect><text x="167.0" y="40" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">100%</tspan> anime</text><rect x="181.2" y="50" width="156.8" height="16" rx="4" fill="#FF5A3C"><title>dungeons and dragons: negative in 95% of 100 resamples</title></rect><text x="175.2" y="62" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">95%</tspan> dungeons and dragons</text><rect x="187.8" y="72" width="150.2" height="16" rx="4" fill="#FF5A3C"><title>puppies: negative in 91% of 100 resamples</title></rect><text x="181.8" y="84" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">91%</tspan> puppies</text><rect x="197.8" y="94" width="140.2" height="16" rx="4" fill="#FF5A3C"><title>botox: negative in 85% of 100 resamples</title></rect><text x="191.8" y="106" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">85%</tspan> botox</text><rect x="199.4" y="116" width="138.6" height="16" rx="4" fill="#FF5A3C"><title>crossfit: negative in 84% of 100 resamples</title></rect><text x="193.4" y="128" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">84%</tspan> crossfit</text><rect x="201.1" y="138" width="136.9" height="16" rx="4" fill="#FF5A3C"><title>golf: negative in 83% of 100 resamples</title></rect><text x="195.1" y="150" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">83%</tspan> golf</text><rect x="202.7" y="160" width="135.3" height="16" rx="4" fill="#FF5A3C"><title>costco: negative in 82% of 100 resamples</title></rect><text x="196.7" y="172" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">82%</tspan> costco</text><rect x="204.3" y="182" width="133.7" height="16" rx="4" fill="#FF5A3C"><title>church near me: negative in 81% of 100 resamples</title></rect><text x="198.3" y="194" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">81%</tspan> church near me</text><line x1="340.0" x2="340.0" y1="22" y2="210" stroke="#0B1A2E" stroke-width="1"/></svg></div>
-<p class="src">Held for future content. Next step before publishing: add Census controls (median age, income, urban share) so the stack shows what is left after demographics.</p>
+<!-- EXP 1 -->
+<section class="s long t-white" id="exp1" data-theme="white" data-chap="03 · When stacking pays">
+  <div class="w stack-lg">
+    <div class="eb rv"><span class="ch">03</span><span class="lb">Experiment 1 · 49 states · up to 70 searches</span></div>
+    <h2 class="mega md rv" style="--d:.1">Stacking pays when no single search tells the story<span class="dot"></span></h2>
+    <div class="body rv" style="--d:.15"><p>For five targets we ranked all 49 states (Wyoming and DC left out) and asked how well everyday searches predict a state we hid. The coral dot is the best single search, chosen without seeing the hidden state. The blue line adds searches one at a time, strongest first, with ridge shrinkage.</p></div>
+    <div class="panels rv" style="--d:.2"><div class="chart"><svg viewBox="0 0 300 190" role="img" aria-label="Dune vs Doomsday lean: out-of-sample fit by number of stacked searches"><text x="34" y="16" font-family="Bricolage Grotesque" font-weight="700" font-size="13" fill="#0B1A2E">Dune vs Doomsday lean</text><line x1="34" x2="288" y1="124.5" y2="124.5" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><text x="28" y="128.5" text-anchor="end" font-size="10" fill="#556070">0.0</text><line x1="34" x2="288" y1="100.9" y2="100.9" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="104.9" text-anchor="end" font-size="10" fill="#556070">0.2</text><line x1="34" x2="288" y1="77.3" y2="77.3" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="81.3" text-anchor="end" font-size="10" fill="#556070">0.4</text><line x1="34" x2="288" y1="53.6" y2="53.6" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="57.6" text-anchor="end" font-size="10" fill="#556070">0.6</text><line x1="34" x2="288" y1="30.0" y2="30.0" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="34.0" text-anchor="end" font-size="10" fill="#556070">0.8</text><polyline points="34.0,123.8 75.9,105.3 100.4,91.0 131.2,76.6 159.6,66.2 173.1,72.8 197.6,69.6 215.0,55.7 239.5,65.6 256.8,68.3 270.3,68.8 288.0,63.4" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linejoin="round"/><circle cx="34.0" cy="123.8" r="4" fill="#FF5A3C" stroke="#fff" stroke-width="2"><title>1 search stacked: out-of-sample R² 0.01</title></circle><circle cx="75.9" cy="105.3" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>2 searches stacked: out-of-sample R² 0.16</title></circle><circle cx="100.4" cy="91.0" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>3 searches stacked: out-of-sample R² 0.28</title></circle><circle cx="131.2" cy="76.6" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>5 searches stacked: out-of-sample R² 0.41</title></circle><circle cx="159.6" cy="66.2" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>8 searches stacked: out-of-sample R² 0.49</title></circle><circle cx="173.1" cy="72.8" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>10 searches stacked: out-of-sample R² 0.44</title></circle><circle cx="197.6" cy="69.6" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>15 searches stacked: out-of-sample R² 0.47</title></circle><circle cx="215.0" cy="55.7" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>20 searches stacked: out-of-sample R² 0.58</title></circle><circle cx="239.5" cy="65.6" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>30 searches stacked: out-of-sample R² 0.50</title></circle><circle cx="256.8" cy="68.3" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>40 searches stacked: out-of-sample R² 0.48</title></circle><circle cx="270.3" cy="68.8" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>50 searches stacked: out-of-sample R² 0.47</title></circle><circle cx="288.0" cy="63.4" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>67 searches stacked: out-of-sample R² 0.52</title></circle><text x="41.0" y="115.8" font-size="10.5" fill="#0B1A2E">best single 0.01</text><text x="215.0" y="46.7" font-size="10.5" font-weight="700" fill="#0B1A2E">stack 0.58</text><text x="34.0" y="176" text-anchor="middle" font-size="10" fill="#556070">1</text><text x="131.2" y="176" text-anchor="middle" font-size="10" fill="#556070">5</text><text x="215.0" y="176" text-anchor="middle" font-size="10" fill="#556070">20</text><text x="288.0" y="176" text-anchor="middle" font-size="10" fill="#556070">67</text><text x="161.0" y="188" text-anchor="middle" font-size="10" fill="#556070">searches stacked (log scale)</text></svg></div><div class="chart"><svg viewBox="0 0 300 190" role="img" aria-label="Anime: out-of-sample fit by number of stacked searches"><text x="34" y="16" font-family="Bricolage Grotesque" font-weight="700" font-size="13" fill="#0B1A2E">Anime</text><line x1="34" x2="288" y1="124.5" y2="124.5" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><text x="28" y="128.5" text-anchor="end" font-size="10" fill="#556070">0.0</text><line x1="34" x2="288" y1="100.9" y2="100.9" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="104.9" text-anchor="end" font-size="10" fill="#556070">0.2</text><line x1="34" x2="288" y1="77.3" y2="77.3" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="81.3" text-anchor="end" font-size="10" fill="#556070">0.4</text><line x1="34" x2="288" y1="53.6" y2="53.6" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="57.6" text-anchor="end" font-size="10" fill="#556070">0.6</text><line x1="34" x2="288" y1="30.0" y2="30.0" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="34.0" text-anchor="end" font-size="10" fill="#556070">0.8</text><polyline points="34.0,160.0 75.6,133.2 99.9,107.6 130.5,79.5 158.7,55.8 172.1,56.1 196.5,51.5 213.7,60.1 238.0,52.0 255.3,47.5 268.7,39.5 288.0,51.7" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linejoin="round"/><circle cx="34.0" cy="160.0" r="4" fill="#FF5A3C" stroke="#fff" stroke-width="2"><title>1 search stacked: out-of-sample R² -0.36</title></circle><circle cx="75.6" cy="133.2" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>2 searches stacked: out-of-sample R² -0.07</title></circle><circle cx="99.9" cy="107.6" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>3 searches stacked: out-of-sample R² 0.14</title></circle><circle cx="130.5" cy="79.5" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>5 searches stacked: out-of-sample R² 0.38</title></circle><circle cx="158.7" cy="55.8" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>8 searches stacked: out-of-sample R² 0.58</title></circle><circle cx="172.1" cy="56.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>10 searches stacked: out-of-sample R² 0.58</title></circle><circle cx="196.5" cy="51.5" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>15 searches stacked: out-of-sample R² 0.62</title></circle><circle cx="213.7" cy="60.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>20 searches stacked: out-of-sample R² 0.55</title></circle><circle cx="238.0" cy="52.0" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>30 searches stacked: out-of-sample R² 0.61</title></circle><circle cx="255.3" cy="47.5" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>40 searches stacked: out-of-sample R² 0.65</title></circle><circle cx="268.7" cy="39.5" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>50 searches stacked: out-of-sample R² 0.72</title></circle><circle cx="288.0" cy="51.7" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>69 searches stacked: out-of-sample R² 0.62</title></circle><text x="41.0" y="152.0" font-size="10.5" fill="#0B1A2E">best single -0.36</text><text x="228.0" y="30.5" font-size="10.5" font-weight="700" fill="#0B1A2E">stack 0.72</text><text x="34.0" y="176" text-anchor="middle" font-size="10" fill="#556070">1</text><text x="130.5" y="176" text-anchor="middle" font-size="10" fill="#556070">5</text><text x="213.7" y="176" text-anchor="middle" font-size="10" fill="#556070">20</text><text x="288.0" y="176" text-anchor="middle" font-size="10" fill="#556070">69</text><text x="161.0" y="188" text-anchor="middle" font-size="10" fill="#556070">searches stacked (log scale)</text></svg></div><div class="chart"><svg viewBox="0 0 300 190" role="img" aria-label="Zepbound (GLP-1): out-of-sample fit by number of stacked searches"><text x="34" y="16" font-family="Bricolage Grotesque" font-weight="700" font-size="13" fill="#0B1A2E">Zepbound (GLP-1)</text><line x1="34" x2="288" y1="124.5" y2="124.5" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><text x="28" y="128.5" text-anchor="end" font-size="10" fill="#556070">0.0</text><line x1="34" x2="288" y1="100.9" y2="100.9" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="104.9" text-anchor="end" font-size="10" fill="#556070">0.2</text><line x1="34" x2="288" y1="77.3" y2="77.3" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="81.3" text-anchor="end" font-size="10" fill="#556070">0.4</text><line x1="34" x2="288" y1="53.6" y2="53.6" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="57.6" text-anchor="end" font-size="10" fill="#556070">0.6</text><line x1="34" x2="288" y1="30.0" y2="30.0" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="34.0" text-anchor="end" font-size="10" fill="#556070">0.8</text><polyline points="34.0,75.3 75.4,68.7 99.7,76.3 130.2,70.7 158.3,67.1 171.7,67.4 195.9,63.0 213.1,68.7 237.3,68.1 254.5,75.7 267.9,75.1 288.0,63.3" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linejoin="round"/><circle cx="34.0" cy="75.3" r="4" fill="#FF5A3C" stroke="#fff" stroke-width="2"><title>1 search stacked: out-of-sample R² 0.42</title></circle><circle cx="75.4" cy="68.7" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>2 searches stacked: out-of-sample R² 0.47</title></circle><circle cx="99.7" cy="76.3" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>3 searches stacked: out-of-sample R² 0.41</title></circle><circle cx="130.2" cy="70.7" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>5 searches stacked: out-of-sample R² 0.46</title></circle><circle cx="158.3" cy="67.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>8 searches stacked: out-of-sample R² 0.49</title></circle><circle cx="171.7" cy="67.4" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>10 searches stacked: out-of-sample R² 0.48</title></circle><circle cx="195.9" cy="63.0" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>15 searches stacked: out-of-sample R² 0.52</title></circle><circle cx="213.1" cy="68.7" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>20 searches stacked: out-of-sample R² 0.47</title></circle><circle cx="237.3" cy="68.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>30 searches stacked: out-of-sample R² 0.48</title></circle><circle cx="254.5" cy="75.7" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>40 searches stacked: out-of-sample R² 0.41</title></circle><circle cx="267.9" cy="75.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>50 searches stacked: out-of-sample R² 0.42</title></circle><circle cx="288.0" cy="63.3" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>70 searches stacked: out-of-sample R² 0.52</title></circle><text x="41.0" y="67.3" font-size="10.5" fill="#0B1A2E">best single 0.42</text><text x="195.9" y="54.0" font-size="10.5" font-weight="700" fill="#0B1A2E">stack 0.52</text><text x="34.0" y="176" text-anchor="middle" font-size="10" fill="#556070">1</text><text x="130.2" y="176" text-anchor="middle" font-size="10" fill="#556070">5</text><text x="213.1" y="176" text-anchor="middle" font-size="10" fill="#556070">20</text><text x="288.0" y="176" text-anchor="middle" font-size="10" fill="#556070">70</text><text x="161.0" y="188" text-anchor="middle" font-size="10" fill="#556070">searches stacked (log scale)</text></svg></div><div class="chart"><svg viewBox="0 0 300 190" role="img" aria-label="Pickleball: out-of-sample fit by number of stacked searches"><text x="34" y="16" font-family="Bricolage Grotesque" font-weight="700" font-size="13" fill="#0B1A2E">Pickleball</text><line x1="34" x2="288" y1="124.5" y2="124.5" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><text x="28" y="128.5" text-anchor="end" font-size="10" fill="#556070">0.0</text><line x1="34" x2="288" y1="100.9" y2="100.9" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="104.9" text-anchor="end" font-size="10" fill="#556070">0.2</text><line x1="34" x2="288" y1="77.3" y2="77.3" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="81.3" text-anchor="end" font-size="10" fill="#556070">0.4</text><line x1="34" x2="288" y1="53.6" y2="53.6" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="57.6" text-anchor="end" font-size="10" fill="#556070">0.6</text><line x1="34" x2="288" y1="30.0" y2="30.0" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="34.0" text-anchor="end" font-size="10" fill="#556070">0.8</text><polyline points="34.0,43.3 75.6,41.1 99.9,39.3 130.5,41.1 158.7,41.8 172.1,39.2 196.5,44.1 213.7,42.4 238.0,43.3 255.3,54.6 268.7,54.8 288.0,40.1" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linejoin="round"/><circle cx="34.0" cy="43.3" r="4" fill="#FF5A3C" stroke="#fff" stroke-width="2"><title>1 search stacked: out-of-sample R² 0.69</title></circle><circle cx="75.6" cy="41.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>2 searches stacked: out-of-sample R² 0.71</title></circle><circle cx="99.9" cy="39.3" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>3 searches stacked: out-of-sample R² 0.72</title></circle><circle cx="130.5" cy="41.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>5 searches stacked: out-of-sample R² 0.71</title></circle><circle cx="158.7" cy="41.8" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>8 searches stacked: out-of-sample R² 0.70</title></circle><circle cx="172.1" cy="39.2" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>10 searches stacked: out-of-sample R² 0.72</title></circle><circle cx="196.5" cy="44.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>15 searches stacked: out-of-sample R² 0.68</title></circle><circle cx="213.7" cy="42.4" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>20 searches stacked: out-of-sample R² 0.70</title></circle><circle cx="238.0" cy="43.3" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>30 searches stacked: out-of-sample R² 0.69</title></circle><circle cx="255.3" cy="54.6" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>40 searches stacked: out-of-sample R² 0.59</title></circle><circle cx="268.7" cy="54.8" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>50 searches stacked: out-of-sample R² 0.59</title></circle><circle cx="288.0" cy="40.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>69 searches stacked: out-of-sample R² 0.71</title></circle><text x="41.0" y="57.3" font-size="10.5" fill="#0B1A2E">best single 0.69</text><text x="172.1" y="30.2" font-size="10.5" font-weight="700" fill="#0B1A2E">stack 0.72</text><text x="34.0" y="176" text-anchor="middle" font-size="10" fill="#556070">1</text><text x="130.5" y="176" text-anchor="middle" font-size="10" fill="#556070">5</text><text x="213.7" y="176" text-anchor="middle" font-size="10" fill="#556070">20</text><text x="288.0" y="176" text-anchor="middle" font-size="10" fill="#556070">69</text><text x="161.0" y="188" text-anchor="middle" font-size="10" fill="#556070">searches stacked (log scale)</text></svg></div><div class="chart"><svg viewBox="0 0 300 190" role="img" aria-label="Botox: out-of-sample fit by number of stacked searches"><text x="34" y="16" font-family="Bricolage Grotesque" font-weight="700" font-size="13" fill="#0B1A2E">Botox</text><line x1="34" x2="288" y1="124.5" y2="124.5" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><text x="28" y="128.5" text-anchor="end" font-size="10" fill="#556070">0.0</text><line x1="34" x2="288" y1="100.9" y2="100.9" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="104.9" text-anchor="end" font-size="10" fill="#556070">0.2</text><line x1="34" x2="288" y1="77.3" y2="77.3" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="81.3" text-anchor="end" font-size="10" fill="#556070">0.4</text><line x1="34" x2="288" y1="53.6" y2="53.6" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="57.6" text-anchor="end" font-size="10" fill="#556070">0.6</text><line x1="34" x2="288" y1="30.0" y2="30.0" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="34.0" text-anchor="end" font-size="10" fill="#556070">0.8</text><polyline points="34.0,53.6 75.6,52.9 99.9,58.4 130.5,59.8 158.7,63.2 172.1,64.5 196.5,67.1 213.7,80.4 238.0,58.9 255.3,68.1 268.7,81.4 288.0,59.1" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linejoin="round"/><circle cx="34.0" cy="53.6" r="4" fill="#FF5A3C" stroke="#fff" stroke-width="2"><title>1 search stacked: out-of-sample R² 0.60</title></circle><circle cx="75.6" cy="52.9" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>2 searches stacked: out-of-sample R² 0.61</title></circle><circle cx="99.9" cy="58.4" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>3 searches stacked: out-of-sample R² 0.56</title></circle><circle cx="130.5" cy="59.8" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>5 searches stacked: out-of-sample R² 0.55</title></circle><circle cx="158.7" cy="63.2" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>8 searches stacked: out-of-sample R² 0.52</title></circle><circle cx="172.1" cy="64.5" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>10 searches stacked: out-of-sample R² 0.51</title></circle><circle cx="196.5" cy="67.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>15 searches stacked: out-of-sample R² 0.49</title></circle><circle cx="213.7" cy="80.4" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>20 searches stacked: out-of-sample R² 0.37</title></circle><circle cx="238.0" cy="58.9" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>30 searches stacked: out-of-sample R² 0.56</title></circle><circle cx="255.3" cy="68.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>40 searches stacked: out-of-sample R² 0.48</title></circle><circle cx="268.7" cy="81.4" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>50 searches stacked: out-of-sample R² 0.37</title></circle><circle cx="288.0" cy="59.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>69 searches stacked: out-of-sample R² 0.55</title></circle><text x="41.0" y="67.6" font-size="10.5" fill="#0B1A2E">best single 0.60</text><text x="75.6" y="43.9" font-size="10.5" font-weight="700" fill="#0B1A2E">stack 0.61</text><text x="34.0" y="176" text-anchor="middle" font-size="10" fill="#556070">1</text><text x="130.5" y="176" text-anchor="middle" font-size="10" fill="#556070">5</text><text x="213.7" y="176" text-anchor="middle" font-size="10" fill="#556070">20</text><text x="288.0" y="176" text-anchor="middle" font-size="10" fill="#556070">69</text><text x="161.0" y="188" text-anchor="middle" font-size="10" fill="#556070">searches stacked (log scale)</text></svg></div></div>
+    <div class="tbl rv" style="--d:.25"><table><thead><tr><th>Target</th><th>Best single search</th><th>Elastic net, all searches</th><th>Best stack size</th><th>Shuffle test: real vs 95th pct.</th><th>Verdict</th></tr></thead><tbody><tr><td><b>Dune vs Doomsday lean</b></td><td>0.00</td><td>0.50</td><td>0.58 <small>at 20 searches</small></td><td>0.52 vs -0.01 <small>(p&lt;0.03)</small></td><td><span class="chip yes">Stack wins</span></td></tr><tr><td><b>Anime</b></td><td>-0.37</td><td>0.62</td><td>0.72 <small>at 50 searches</small></td><td>0.62 vs -0.04 <small>(p&lt;0.03)</small></td><td><span class="chip yes">Stack wins</span></td></tr><tr><td><b>Zepbound (GLP-1)</b></td><td>0.42</td><td>0.51</td><td>0.52 <small>at 15 searches</small></td><td>0.52 vs -0.03 <small>(p&lt;0.03)</small></td><td><span class="chip no">Modest gain</span></td></tr><tr><td><b>Pickleball</b></td><td>0.69</td><td>0.75</td><td>0.72 <small>at 10 searches</small></td><td>0.71 vs -0.00 <small>(p&lt;0.03)</small></td><td><span class="chip no">Modest gain</span></td></tr><tr><td><b>Botox</b></td><td>0.60</td><td>0.52</td><td>0.61 <small>at 2 searches</small></td><td>0.55 vs -0.01 <small>(p&lt;0.03)</small></td><td><span class="chip no">One signal is enough</span></td></tr></tbody></table></div>
+    <p class="src">Out-of-sample R² on state ranks (leave one state out). Google Trends by state, Dec 1, 2025 to Dec 13, 2026; Dune and Avengers: Doomsday Oct 15 to Dec 15, 2026. Via DataForSEO, pulled December 16, 2026. Shuffle test: ridge on all searches, 30 shuffles.</p>
+    <div class="callout rv"><span class="tag">The rule we take into every pitch</span><p style="font-size:17px">If one search already shares the audience (Pilates for Botox, Tesla for pickleball), use it and stop. If nothing does, as with which states pick <i>Dune</i> over <i>Avengers</i>, stack 10 to 20 signals with shrinkage. Past about 20, the gains flatten. More data beats more columns.</p></div>
+  </div>
 </section>
 
-<section>
-<div class="eyebrow">Experiment 2 · Evolus revisited · 52 searches · 15 quarters</div>
-<h2>On 15 quarters, one smart signal beat fifty</h2>
-<p>We re-ran our Jeuveau study with 52 searches across all four rings. Letting the data pick the best searches made the forecast worse than the trend alone, because the winner changed with every quarter we hid. Stacking all 52 with ridge matched Sephora when one quarter was hidden at a time, but lost badly when forecasting forward. Sephora, chosen up front because it shares the shopper, won both ways. Fad brands in the stack (Sol de Janeiro, Drunk Elephant) added their own hype cycles.</p>
-<div class="tbl"><table><thead><tr><th>Model</th><th>Avg. miss, hide one quarter (growth pts)</th><th>Revenue within 7%</th><th>Avg. miss, walk forward (last 7 quarters)</th></tr></thead><tbody><tr><td>Last quarter’s growth, repeated</td><td>9.7</td><td>5 of 15</td><td>9.5</td></tr><tr><td>Trend only (last quarter’s growth, fitted)</td><td>9.3</td><td>5 of 15</td><td>11.0</td></tr><tr class=hl><td>Trend + Sephora (picked up front: same shopper)</td><td>7.3</td><td>10 of 15</td><td>6.9</td></tr><tr><td>Trend + best search, picked by the data</td><td>12.7</td><td>6 of 15</td><td>14.8</td></tr><tr><td>Trend + top 10 searches, picked by the data, equal weight</td><td>11.3</td><td>7 of 15</td><td>13.4</td></tr><tr><td>Trend + all 52 searches, shrunk (ridge)</td><td>7.2</td><td>11 of 15</td><td>12.8</td></tr><tr><td>Trend + one common factor from all 52</td><td>10.1</td><td>5 of 15</td><td>11.0</td></tr><tr><td>Trend + one score per ring</td><td>12.5</td><td>6 of 15</td><td>19.9</td></tr></tbody></table></div>
-<p class="src">Evolus quarterly revenue growth vs. same quarter a year before, Q1 2023 to Q3 2026, from company filings as published in Med Spa Search Signals. Searches: Google Trends, U.S., monthly, Jan 2021 to Dec 13, 2026, averaged by quarter. Shuffle test for Sephora: p = 0.025 (200 shuffles).</p>
-<p><b>Q4 2026 refresh.</b> With Sephora searches through December 13, the model points to about $105M for Evolus Q4 revenue (published call: $106.8M; implied guidance $95M to $102M). Not investment advice.</p>
+<!-- 100 SIGNALS -->
+<section class="s long t-paper dotbg" id="hundred" data-theme="paper" data-chap="04 · What about 100?">
+  <div class="w stack-lg">
+    <div class="eb rv"><span class="ch">04</span><span class="lb">What if we doubled it?</span></div>
+    <h2 class="mega md rv" style="--d:.1">Fifty more signals buy a little. Luck doesn’t grow with them<span class="dot"></span></h2>
+    <div class="g2 top">
+      <div class="body rv" style="--d:.15"><p>We re-ran the learning curve with every search we hold (about 67 per target), adding them strongest first. Fit kept climbing slowly for anime and Zepbound and flattened for Botox. Meanwhile the best score that pure chance can produce barely moves as the pool grows: 0.57 with 72 searches, 0.58 with 100, 0.59 with 122.</p>
+      <p>So going from 50 to 100 signals is worth it only if the next 50 are <b>targeted</b>: new rings for the audience, not more of the same. Random additions add noise faster than signal.</p>
+      <p class="hand c-blue" style="margin-top:18px">(more columns is not more insight. better columns is.)</p></div>
+      <div class="tbl rv lc" style="--d:.25"><table><thead><tr><th>Target</th><th>10</th><th>20</th><th>35</th><th>50</th><th>All</th></tr></thead><tbody>
+        <tr><td><b>Dune lean</b></td><td>.39</td><td>.39</td><td>.48</td><td>.49</td><td class="up">.52</td></tr>
+        <tr><td><b>Zepbound</b></td><td>.35</td><td>.41</td><td>.48</td><td>.51</td><td class="up">.53</td></tr>
+        <tr><td><b>Anime</b></td><td>.37</td><td>.49</td><td>.51</td><td>.60</td><td class="up">.65</td></tr>
+        <tr><td><b>Botox</b></td><td>.44</td><td>.54</td><td>.53</td><td>.54</td><td>.57</td></tr>
+        <tr><td><b>Pickleball</b></td><td>.47</td><td>.61</td><td>.61</td><td class="up">.69</td><td>.66</td></tr>
+      </tbody></table><p class="src" style="padding:0 16px 14px">Out-of-sample R² by number of searches stacked (ridge, leave one state out).</p></div>
+    </div>
+  </div>
 </section>
 
-<section>
-<div class="eyebrow">Experiment 3 · pilot · 24 blockbusters</div>
-<h2>The box office call we are not making</h2>
-<p>We wanted to publish a <i>Doomsday</i> opening-weekend call before Friday. With monthly search totals for 24 big releases from 2023 to 2026, searches the month before release did correlate with opening weekend (0.48), but the model missed by a median 29% when each film was hidden, worse than guessing a typical blockbuster (23%). It would have called <i>Doomsday</i> at about $146M; every industry tracker says $270M or more. We are not posting that number.</p>
-<div class="card"><svg viewBox="0 0 640 380" role="img" aria-label="Opening weekend against searches the month before release"><line x1="56" x2="620" y1="278.6" y2="278.6" stroke="rgba(11,26,46,.10)"/><text x="48" y="282.6" text-anchor="end" font-size="11" fill="#556070">$50M</text><line x1="56" x2="620" y1="200.8" y2="200.8" stroke="rgba(11,26,46,.10)"/><text x="48" y="204.8" text-anchor="end" font-size="11" fill="#556070">$100M</text><line x1="56" x2="620" y1="122.9" y2="122.9" stroke="rgba(11,26,46,.10)"/><text x="48" y="126.9" text-anchor="end" font-size="11" fill="#556070">$200M</text><line x1="56" x2="620" y1="45.1" y2="45.1" stroke="rgba(11,26,46,.10)"/><text x="48" y="49.1" text-anchor="end" font-size="11" fill="#556070">$400M</text><text x="129.8" y="354" text-anchor="middle" font-size="11" fill="#556070">100K</text><text x="374.9" y="354" text-anchor="middle" font-size="11" fill="#556070">1M</text><text x="620.0" y="354" text-anchor="middle" font-size="11" fill="#556070">10M</text><text x="338.0" y="376" text-anchor="middle" font-size="11" fill="#556070">U.S. searches for the title in the month before release (log scale)</text><line x1="75.4" y1="252.2" x2="608.8" y2="135.4" stroke="#9AA3B2" stroke-width="2" stroke-dasharray="5 4"/><circle cx="482.2" cy="146.6" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Barbie: $162M opening, 2,740,000 searches the month before</title></circle><text x="474.2" y="150.6" text-anchor="end" font-size="11" fill="#0B1A2E">Barbie</text><circle cx="441.4" cy="181.8" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Guardians of the Galaxy Vol. 3: $118M opening, 1,868,000 searches the month before</title></circle><circle cx="289.2" cy="194.1" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Ant-Man and the Wasp: Quantumania: $106M opening, 447,000 searches the month before</title></circle><circle cx="357.6" cy="205.8" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>The Little Mermaid: $96M opening, 850,100 searches the month before</title></circle><circle cx="446.0" cy="179.6" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Spider-Man: Across the Spider-Verse: $121M opening, 1,950,000 searches the month before</title></circle><circle cx="365.3" cy="257.4" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Indiana Jones and the Dial of Destiny: $60M opening, 913,500 searches the month before</title></circle><circle cx="119.2" cy="268.5" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Mission: Impossible Dead Reckoning: $55M opening, 90,500 searches the month before</title></circle><circle cx="457.5" cy="116.7" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Deadpool &amp; Wolverine: $211M opening, 2,173,000 searches the month before</title></circle><text x="449.5" y="120.7" text-anchor="end" font-size="11" fill="#0B1A2E">Deadpool &amp; Wolverine</text><circle cx="439.2" cy="152.1" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Inside Out 2: $154M opening, 1,830,000 searches the month before</title></circle><circle cx="354.2" cy="163.1" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Moana 2: $140M opening, 823,000 searches the month before</title></circle><circle cx="396.1" cy="187.5" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Wicked: $112M opening, 1,220,000 searches the month before</title></circle><circle cx="579.4" cy="189.0" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Beetlejuice Beetlejuice: $111M opening, 6,830,000 searches the month before</title></circle><text x="571.4" y="193.0" text-anchor="end" font-size="11" fill="#0B1A2E">Beetlejuice Beetlejuice</text><circle cx="482.2" cy="146.1" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>A Minecraft Movie: $163M opening, 2,740,000 searches the month before</title></circle><circle cx="161.7" cy="283.2" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Sinners: $48M opening, 135,000 searches the month before</title></circle><text x="169.7" y="287.2" text-anchor="start" font-size="11" fill="#0B1A2E">Sinners</text><circle cx="227.5" cy="158.3" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Lilo &amp; Stitch: $146M opening, 250,500 searches the month before</title></circle><text x="235.5" y="162.3" text-anchor="start" font-size="11" fill="#0B1A2E">Lilo &amp; Stitch</text><circle cx="439.2" cy="210.1" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Jurassic World Rebirth: $92M opening, 1,830,000 searches the month before</title></circle><circle cx="247.1" cy="175.7" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Superman: $125M opening, 301,000 searches the month before</title></circle><text x="255.1" y="179.7" text-anchor="start" font-size="11" fill="#0B1A2E">Superman</text><circle cx="192.9" cy="182.6" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>The Fantastic Four: First Steps: $118M opening, 181,000 searches the month before</title></circle><circle cx="354.2" cy="157.5" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Wicked: For Good: $147M opening, 823,000 searches the month before</title></circle><circle cx="414.4" cy="213.6" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Avatar: Fire and Ash: $89M opening, 1,450,000 searches the month before</title></circle><circle cx="344.4" cy="204.0" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Michael: $97M opening, 751,000 searches the month before</title></circle><circle cx="396.1" cy="291.7" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Disclosure Day: $44M opening, 1,220,000 searches the month before</title></circle><text x="404.1" y="295.7" text-anchor="start" font-size="11" fill="#0B1A2E">Disclosure Day</text><circle cx="406.5" cy="177.1" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>The Odyssey: $124M opening, 1,346,000 searches the month before</title></circle><circle cx="509.8" cy="56.9" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Spider-Man: Brand New Day: $360M opening, 3,551,000 searches the month before</title></circle><text x="501.8" y="60.9" text-anchor="end" font-size="11" fill="#0B1A2E">Spider-Man: Brand New Day</text><line x1="503.6" x2="503.6" y1="38.3" y2="89.2" stroke="#FF5A3C" stroke-width="6" stroke-linecap="round" opacity=".85"><title>Avengers: Doomsday: industry tracking $270M to $425M</title></line><text x="493.6" y="93.2" text-anchor="end" font-size="11" font-weight="700" fill="#FF5A3C">Avengers: Doomsday: tracking $270M–$425M</text><line x1="360.4" x2="360.4" y1="200.8" y2="233.1" stroke="#FF5A3C" stroke-width="6" stroke-linecap="round" opacity=".85"><title>Dune: Part Three: industry tracking $75M to $100M</title></line><text x="368.4" y="247.1" text-anchor="start" font-size="11" font-weight="700" fill="#FF5A3C">Dune: Part Three: tracking $75M–$100M</text></svg></div>
-<p class="src">Opening weekends (domestic, 3-day) as reported by Box Office Mojo, The Numbers, Variety and Statista via web search; searches: Google Ads U.S. monthly volume via DataForSEO. Coral bars: industry tracking for Dec 18, 2026 (NRG, Variety, Deadline, Boxoffice Pro). What a real version needs: weekly or daily searches in the final three weeks, flops as well as hits, and about 150 films, as in Goel et al. (2010).</p>
-<p>Notice the dot on the far right: <i>Spider-Man: Brand New Day</i> had 3.6 million searches the month before release and opened at $360M. <i>Doomsday</i> had 3.4 million. One look-alike is an anecdote, not a model, but it says the trackers’ range is plausible.</p>
+<!-- DRIVERS -->
+<section class="s long t-white" id="drivers" data-theme="white" data-chap="05 · Drivers and barriers">
+  <div class="w stack-lg">
+    <div class="eb rv"><span class="ch">05</span><span class="lb">Drivers and barriers</span></div>
+    <h2 class="mega md rv" style="--d:.1">Dune states read sci-fi and swipe on Hinge. <span class="c-mute">Doomsday states stream Bad Bunny</span><span class="dot"></span></h2>
+    <div class="body rv" style="--d:.15"><p>For the Dune-vs-Doomsday lean we refit the elastic net on 100 resamples of the states. Bars show how often each search came out positive (toward Dune) or negative (toward Doomsday). Most Dune-leaning: Oregon, Washington, Minnesota, Massachusetts, Kansas, Montana. Most Doomsday-leaning: Delaware, Mississippi, Kentucky, West Virginia, New Mexico, Arkansas.</p></div>
+    <div class="chart rv" style="--d:.2"><svg viewBox="0 0 680 216" role="img" aria-label="Searches that predict which states lean Dune"><text x="332.0" y="14" text-anchor="end" font-size="11" font-weight="700" fill="#FF5A3C" font-family="Bricolage Grotesque" letter-spacing=".08em">TOWARD DOOMSDAY</text><text x="348.0" y="14" font-size="11" font-weight="700" fill="#1F4FE0" font-family="Bricolage Grotesque" letter-spacing=".08em">TOWARD DUNE</text><rect x="342.0" y="28" width="161.7" height="16" rx="4" fill="#1F4FE0"><title>crossfit: positive in 98% of 100 resamples</title></rect><text x="509.7" y="40" font-size="12.5" fill="#0B1A2E">crossfit <tspan fill="#556070">98%</tspan></text><rect x="342.0" y="50" width="160.1" height="16" rx="4" fill="#1F4FE0"><title>hinge: positive in 97% of 100 resamples</title></rect><text x="508.1" y="62" font-size="12.5" fill="#0B1A2E">hinge <tspan fill="#556070">97%</tspan></text><rect x="342.0" y="72" width="158.4" height="16" rx="4" fill="#1F4FE0"><title>audible: positive in 96% of 100 resamples</title></rect><text x="506.4" y="84" font-size="12.5" fill="#0B1A2E">audible <tspan fill="#556070">96%</tspan></text><rect x="342.0" y="94" width="156.8" height="16" rx="4" fill="#1F4FE0"><title>taylor swift: positive in 95% of 100 resamples</title></rect><text x="504.8" y="106" font-size="12.5" fill="#0B1A2E">taylor swift <tspan fill="#556070">95%</tspan></text><rect x="342.0" y="116" width="148.5" height="16" rx="4" fill="#1F4FE0"><title>keto: positive in 90% of 100 resamples</title></rect><text x="496.5" y="128" font-size="12.5" fill="#0B1A2E">keto <tspan fill="#556070">90%</tspan></text><rect x="342.0" y="138" width="145.2" height="16" rx="4" fill="#1F4FE0"><title>tarot: positive in 88% of 100 resamples</title></rect><text x="493.2" y="150" font-size="12.5" fill="#0B1A2E">tarot <tspan fill="#556070">88%</tspan></text><rect x="342.0" y="160" width="143.6" height="16" rx="4" fill="#1F4FE0"><title>sci fi books: positive in 87% of 100 resamples</title></rect><text x="491.6" y="172" font-size="12.5" fill="#0B1A2E">sci fi books <tspan fill="#556070">87%</tspan></text><rect x="342.0" y="182" width="143.6" height="16" rx="4" fill="#1F4FE0"><title>air fryer: positive in 87% of 100 resamples</title></rect><text x="491.6" y="194" font-size="12.5" fill="#0B1A2E">air fryer <tspan fill="#556070">87%</tspan></text><rect x="174.7" y="28" width="163.3" height="16" rx="4" fill="#FF5A3C"><title>bad bunny: negative in 99% of 100 resamples</title></rect><text x="168.7" y="40" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">99%</tspan> bad bunny</text><rect x="177.9" y="50" width="160.1" height="16" rx="4" fill="#FF5A3C"><title>chick fil a: negative in 97% of 100 resamples</title></rect><text x="171.9" y="62" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">97%</tspan> chick fil a</text><rect x="186.2" y="72" width="151.8" height="16" rx="4" fill="#FF5A3C"><title>anime: negative in 92% of 100 resamples</title></rect><text x="180.2" y="84" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">92%</tspan> anime</text><rect x="192.8" y="94" width="145.2" height="16" rx="4" fill="#FF5A3C"><title>playstation: negative in 88% of 100 resamples</title></rect><text x="186.8" y="106" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">88%</tspan> playstation</text><rect x="194.4" y="116" width="143.6" height="16" rx="4" fill="#FF5A3C"><title>dunkin: negative in 87% of 100 resamples</title></rect><text x="188.4" y="128" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">87%</tspan> dunkin</text><rect x="197.8" y="138" width="140.2" height="16" rx="4" fill="#FF5A3C"><title>ulta: negative in 85% of 100 resamples</title></rect><text x="191.8" y="150" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">85%</tspan> ulta</text><rect x="199.4" y="160" width="138.6" height="16" rx="4" fill="#FF5A3C"><title>puppies: negative in 84% of 100 resamples</title></rect><text x="193.4" y="172" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">84%</tspan> puppies</text><rect x="201.1" y="182" width="136.9" height="16" rx="4" fill="#FF5A3C"><title>pilates: negative in 83% of 100 resamples</title></rect><text x="195.1" y="194" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">83%</tspan> pilates</text><line x1="340.0" x2="340.0" y1="22" y2="210" stroke="#0B1A2E" stroke-width="1"/></svg></div>
+    <p class="src">Lean = each state’s rank on “dune 3” and “dune part three” minus its rank on “avengers doomsday.” Correlation, not causation: much of any state pattern is age, income and city life.</p>
+    <div class="body rv"><h3 class="mega xs" style="margin-bottom:12px">For a client: what predicts GLP-1 adoption by state</h3><p>Where is Zepbound searched most, and what else do those states search? Disney World, wedding dresses, bourbon and NASCAR states lead; anime, D&amp;D and CrossFit states lag. A brand team reads the left side as barriers to probe and the right side as media and partner leads.</p></div>
+    <div class="chart rv"><svg viewBox="0 0 680 216" role="img" aria-label="Searches that predict where Zepbound is searched most"><text x="332.0" y="14" text-anchor="end" font-size="11" font-weight="700" fill="#FF5A3C" font-family="Bricolage Grotesque" letter-spacing=".08em">LESS ZEPBOUND</text><text x="348.0" y="14" font-size="11" font-weight="700" fill="#1F4FE0" font-family="Bricolage Grotesque" letter-spacing=".08em">MORE ZEPBOUND</text><rect x="342.0" y="28" width="163.3" height="16" rx="4" fill="#1F4FE0"><title>disney world: positive in 99% of 100 resamples</title></rect><text x="511.4" y="40" font-size="12.5" fill="#0B1A2E">disney world <tspan fill="#556070">99%</tspan></text><rect x="342.0" y="50" width="161.7" height="16" rx="4" fill="#1F4FE0"><title>wedding dress: positive in 98% of 100 resamples</title></rect><text x="509.7" y="62" font-size="12.5" fill="#0B1A2E">wedding dress <tspan fill="#556070">98%</tspan></text><rect x="342.0" y="72" width="161.7" height="16" rx="4" fill="#1F4FE0"><title>bourbon: positive in 98% of 100 resamples</title></rect><text x="509.7" y="84" font-size="12.5" fill="#0B1A2E">bourbon <tspan fill="#556070">98%</tspan></text><rect x="342.0" y="94" width="160.1" height="16" rx="4" fill="#1F4FE0"><title>nascar: positive in 97% of 100 resamples</title></rect><text x="508.1" y="106" font-size="12.5" fill="#0B1A2E">nascar <tspan fill="#556070">97%</tspan></text><rect x="342.0" y="116" width="151.8" height="16" rx="4" fill="#1F4FE0"><title>mortgage rates: positive in 92% of 100 resamples</title></rect><text x="499.8" y="128" font-size="12.5" fill="#0B1A2E">mortgage rates <tspan fill="#556070">92%</tspan></text><rect x="342.0" y="138" width="148.5" height="16" rx="4" fill="#1F4FE0"><title>dunkin: positive in 90% of 100 resamples</title></rect><text x="496.5" y="150" font-size="12.5" fill="#0B1A2E">dunkin <tspan fill="#556070">90%</tspan></text><rect x="342.0" y="160" width="146.8" height="16" rx="4" fill="#1F4FE0"><title>hinge: positive in 89% of 100 resamples</title></rect><text x="494.9" y="172" font-size="12.5" fill="#0B1A2E">hinge <tspan fill="#556070">89%</tspan></text><rect x="342.0" y="182" width="138.6" height="16" rx="4" fill="#1F4FE0"><title>comic con: positive in 84% of 100 resamples</title></rect><text x="486.6" y="194" font-size="12.5" fill="#0B1A2E">comic con <tspan fill="#556070">84%</tspan></text><rect x="173.0" y="28" width="165.0" height="16" rx="4" fill="#FF5A3C"><title>anime: negative in 100% of 100 resamples</title></rect><text x="167.0" y="40" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">100%</tspan> anime</text><rect x="181.2" y="50" width="156.8" height="16" rx="4" fill="#FF5A3C"><title>dungeons and dragons: negative in 95% of 100 resamples</title></rect><text x="175.2" y="62" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">95%</tspan> dungeons and dragons</text><rect x="187.8" y="72" width="150.2" height="16" rx="4" fill="#FF5A3C"><title>puppies: negative in 91% of 100 resamples</title></rect><text x="181.8" y="84" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">91%</tspan> puppies</text><rect x="197.8" y="94" width="140.2" height="16" rx="4" fill="#FF5A3C"><title>botox: negative in 85% of 100 resamples</title></rect><text x="191.8" y="106" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">85%</tspan> botox</text><rect x="199.4" y="116" width="138.6" height="16" rx="4" fill="#FF5A3C"><title>crossfit: negative in 84% of 100 resamples</title></rect><text x="193.4" y="128" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">84%</tspan> crossfit</text><rect x="201.1" y="138" width="136.9" height="16" rx="4" fill="#FF5A3C"><title>golf: negative in 83% of 100 resamples</title></rect><text x="195.1" y="150" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">83%</tspan> golf</text><rect x="202.7" y="160" width="135.3" height="16" rx="4" fill="#FF5A3C"><title>costco: negative in 82% of 100 resamples</title></rect><text x="196.7" y="172" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">82%</tspan> costco</text><rect x="204.3" y="182" width="133.7" height="16" rx="4" fill="#FF5A3C"><title>church near me: negative in 81% of 100 resamples</title></rect><text x="198.3" y="194" text-anchor="end" font-size="12.5" fill="#0B1A2E"><tspan fill="#556070">81%</tspan> church near me</text><line x1="340.0" x2="340.0" y1="22" y2="210" stroke="#0B1A2E" stroke-width="1"/></svg></div>
+    <p class="src">Held for future content. Before publishing: add Census controls (median age, income, urban share) so the stack shows what’s left after demographics.</p>
+  </div>
 </section>
 
-<section>
-<div class="eyebrow">For pitches</div>
-<h2>How we think, in five lines</h2>
-<div class="grid">
-<div class="box"><div class="k">1</div><h3>Start with the person, not the product</h3><p>Four rings: same aisle, parallel industries, shared lifestyle, long shots.</p></div>
-<div class="box"><div class="k">2</div><h3>Borrow a bigger signal</h3><p>A brand searched 18,100 times a month is noise. A retailer searched 6.1 million times with the same shopper is a signal.</p></div>
-<div class="box"><div class="k">3</div><h3>Stack only when it pays</h3><p>One strong twin beats fifty weak ones. No twin? Stack 10 to 20 with shrinkage.</p></div>
-<div class="box"><div class="k">4</div><h3>Grade ourselves in public</h3><p>We publish calls before results and show the ones that failed, like the box office pilot above.</p></div>
-<div class="box"><div class="k">5</div><h3>Turn the model into moves</h3><p>Drivers become partners, media and territories. Barriers become the questions sales and messaging must answer.</p></div>
-</div>
+<!-- RIVALS -->
+<section class="s long t-blue dotbg" id="rivals" data-theme="blue" data-chap="06 · Rival brands">
+  <span class="stk wh" style="top:120px;right:7%;transform:rotate(-4deg)">No pharma was harmed</span>
+  <div class="w stack-lg">
+    <div class="eb rv"><span class="ch">06</span><span class="lb">Rival brands, head to head</span></div>
+    <h2 class="mega md rv" style="--d:.1">DoorDash or Uber Eats? The state already decided<span class="dot"></span></h2>
+    <div class="body rv" style="--d:.15"><p>Same method, a non-pharma question: for each rivalry, which states lean A over B (rank of A minus rank of B), and can everyday searches predict that lean in states the model never saw? Shuffled data scores at or below zero in every case.</p></div>
+    <div class="tbl rv" style="--d:.2"><table><thead><tr><th>Rivalry</th><th>Best single search</th><th>Stack</th><th>Shuffled (95th pct.)</th><th>Leans A</th><th>Leans B</th><th>Verdict</th></tr></thead><tbody><tr><td><b>DoorDash vs. Uber Eats</b></td><td class="num">0.19</td><td class="num">0.66</td><td>-0.04</td><td>West Virginia, Kentucky, Mississippi, Delaware</td><td>New York, Hawaii, Connecticut, Florida</td><td><span class="chip co">Stack wins</span></td></tr><tr><td><b>Hinge vs. Tinder</b></td><td class="num">0.23</td><td class="num">0.69</td><td>-0.03</td><td>New Jersey, Georgia, Florida, Mississippi</td><td>South Dakota, West Virginia, Maine, North Dakota</td><td><span class="chip co">Stack wins</span></td></tr><tr><td><b>Dunkin’ vs. Starbucks</b></td><td class="num">0.43</td><td class="num">0.53</td><td>0.02</td><td>Maine, Vermont, Rhode Island, New Hampshire</td><td>Washington, Hawaii, California, Nevada</td><td><span class="chip yes">Modest gain</span></td></tr><tr><td><b>Sephora vs. Ulta</b></td><td class="num">0.60</td><td class="num">0.50</td><td>-0.04</td><td>New York, Hawaii, Massachusetts, Nebraska</td><td>Alabama, Mississippi, New Mexico, Arkansas</td><td><span class="chip no">One signal is enough</span></td></tr></tbody></table></div>
+    <div class="g2 top rv" style="--d:.25">
+      <div class="card"><span class="tag">DoorDash states also search</span><p style="font-size:16px">Comic-Con, PlayStation, Chick-fil-A, Steam Deck, student loans.</p></div>
+      <div class="card"><span class="tag">Uber Eats states also search</span><p style="font-size:16px">Tinder, AMC, Rolex, Pilates, divorce lawyers.</p></div>
+    </div>
+    <p class="hand rv">(sephora vs. ulta is the twist: one search, Ford F-150, beats the whole stack. when one strong signal exists, more signals just add noise.)</p>
+    <p class="src">Google Trends by state, Dec 2025 to Dec 2026. Stack = elastic net (ridge for Dunkin’ vs. Starbucks), leave one state out; 20 shuffles. Dunkin’ and Starbucks maps barely relate to each other (r = 0.01).</p>
+  </div>
 </section>
 
-<section>
-<div class="eyebrow">Social series</div>
-<h2>Name it, then post it weekly</h2>
-<p>A recurring post where we stack odd signals onto a pop-culture moment, make a call, and grade it later. Name options:</p>
-<div class="names"><span class="pick">Lumis Long Shots (our pick)</span><span>Lumis Lookahead</span><span>Lumis Lineup</span><span>Lumis Leading Indicators</span><span>Lumis Likely</span></div>
-<p style="margin-top:14px"><b>Why Long Shots:</b> it names Ring 4, admits the odds, and turns into a scorecard (“Long Shots record: 7–3”). Format: one hook, one chart, the stack’s top drivers, a call with a date, “Search data, not science.”</p>
-<div class="posts">
-<div class="post"><div class="tag">Long Shots No. 01 · post Thu Dec 17</div><div class="hook">Dune states vs. Doomsday states</div><p>No single search predicts which states lean <i>Dune</i> over <i>Avengers</i>. Twenty everyday searches do, at 0.5. Dune states: Audible, Hinge, CrossFit, sci-fi books. Doomsday states: Bad Bunny, Chick-fil-A, PlayStation, anime. Which one are you seeing first? Search data, not science.</p></div>
-<div class="post"><div class="tag">Long Shots No. 02 · weekend of Dec 19</div><div class="hook">The call we didn’t make</div><p>Our quick model said <i>Doomsday</i> opens at $146M. Trackers say $270M+. We didn’t post it, because it failed our own test (29% median miss). Monday we’ll show who was right and what we’d need to beat the trackers.</p></div>
-<div class="post"><div class="tag">Long Shots No. 03 · early Jan</div><div class="hook">Anime’s map has no twin. So we built one.</div><p>No single search explains where America searches anime most. Stacked, everyday searches explain 0.62 of it. One odd correlation is a coincidence; a tested stack is a forecast.</p></div>
-<div class="post"><div class="tag">Long Shots No. 04 · New Year week</div><div class="hook">Resolution season: where GLP-1s are searched</div><p>Zepbound states also search Disney World, wedding dresses and bourbon. They search less for anime and CrossFit. Hold until Census controls are in.</p></div>
-<div class="post"><div class="tag">Long Shots No. 05 · when Evolus reports</div><div class="hook">Graded: our Q4 call</div><p>We said about $107M (fresh data: $105M) against guidance of $95M to $102M. Post the result either way, with the chart.</p></div>
-<div class="post"><div class="tag">Standing format</div><div class="hook">One weird signal, five tests</div><p>Monthly explainer: the four rings, the three rules, and one pair that failed. Builds trust for the calls.</p></div>
-</div>
+<!-- POP CULTURE -->
+<section class="s long t-ink dotbg" id="pop" data-theme="ink" data-chap="07 · 2026 moments">
+  <div class="w stack-lg">
+    <div class="eb rv"><span class="ch">07</span><span class="lb">Seven 2026 moments, placebo-tested</span></div>
+    <h2 class="mega md rv" style="--d:.1">Pop culture moves beauty and retail. <span class="c-mute">It barely touches prescriptions</span><span class="dot"></span></h2>
+    <div class="body rv" style="--d:.15"><p><b>Ripple test.</b> For each moment we took 20 searches across beauty, retail, pharma and healthcare and measured the lift in the event week vs. the weeks before, minus the same lift in the same week of earlier years. Then we ran the identical test on about 140 ordinary weeks. A ripple counts only if it beats 95% of those placebo weeks. With 140 tests, about 7 would pass by chance, so we pre-named the pairs we expected.</p></div>
+    <div class="tbl rv" style="--d:.2"><table><thead><tr><th>Moment</th><th>Search</th><th>Lift</th><th>What it means</th></tr></thead><tbody>
+      <tr class="hl"><td><b>Devil Wears Prada 2</b> <small>Apr 26</small></td><td>Prada</td><td class="num">+183%</td><td>Beat every placebo week. Prada’s biggest week in five years.</td></tr>
+      <tr><td><b>Devil Wears Prada 2</b></td><td>“cerulean”</td><td class="num">+58%</td><td>A 20-year-old monologue moved a color to a five-year high.</td></tr>
+      <tr class="hl"><td><b>Punch the monkey</b> <small>Feb 22</small></td><td>Stuffed animal</td><td class="num">+110%</td><td>Its second-biggest week in five years.</td></tr>
+      <tr><td><b>GTA VI</b> <small>Nov 15</small></td><td>PS5</td><td class="num">+98%</td><td>3.1× the same week of 2025, 2× PS5’s own 2025 Black Friday peak.</td></tr>
+      <tr><td><b>BTS: Arirang</b> <small>Mar 15</small></td><td>Glass skin</td><td class="num">+87%</td><td>The K-beauty look, in comeback fortnight.</td></tr>
+      <tr><td><b>Swift × Kelce wedding</b> <small>Jul 4 wknd</small></td><td>Wedding dress</td><td class="num">2×</td><td>97 vs. 45–52 the same week of prior years.</td></tr>
+      <tr><td><b>All seven</b></td><td>Ozempic, Wegovy, Zepbound</td><td class="num">—</td><td>No significant ripple. GLP-1 demand ignores the news cycle.</td></tr>
+    </tbody></table></div>
+    <div class="body rv"><p><b>Fan-map test.</b> Which states cared most about each moment, and can about 80 everyday searches predict that map in states we hid?</p></div>
+    <div class="tbl rv"><table><thead><tr><th>Moment</th><th>Best single</th><th>Stack</th><th>Shuffled (95th)</th><th>The map is also a map of…</th></tr></thead><tbody><tr class=hl><td><b>World Cup final</b></td><td class="num">0.61</td><td class="num">0.89</td><td>-0.02</td><td>Botox .68, Korean skincare .81, gym near me .80, Pilates .82</td></tr><tr><td><b>BTS comeback</b></td><td class="num">0.81</td><td class="num">0.80</td><td>0.13</td><td>Matcha .91, Korean skincare .85, Botox .61</td></tr><tr><td><b>Devil Wears Prada 2</b></td><td class="num">0.65</td><td class="num">0.76</td><td>-0.01</td><td>Pilates .83, SKIMS .82, Sephora .78, Botox .64</td></tr><tr><td><b>Swift × Kelce wedding</b></td><td class="num">0.28</td><td class="num">0.74</td><td>-0.05</td><td>Espresso martini .67, wedding dress .59, Weight Watchers .58, Zepbound .45</td></tr><tr><td><b>Beckham statement</b></td><td class="num">0.52</td><td class="num">0.73</td><td>0.06</td><td>Yoga .85, Trader Joe’s .84, Botox .60</td></tr><tr><td><b>GTA VI</b></td><td class="num">0.52</td><td class="num">0.69</td><td>-0.03</td><td>PlayStation .67, Walmart .59. Opposite of yoga (−.75) and Botox (−.40)</td></tr><tr><td><b>Punch the monkey</b></td><td class="num">0.29</td><td class="num">0.48</td><td>0.01</td><td>Bad Bunny .59, Trader Joe’s .43. Hardest map to predict</td></tr></tbody></table></div>
+    <p class="hand c-coral rv">(the world cup final’s fan map was better predicted by botox and pilates than by anything about soccer.)</p>
+    <p class="src">Weekly Google Trends, U.S., Dec 2021 to Dec 14, 2026; state maps Dec 2025 to Dec 2026. Event descriptions from public reporting; dates are the weeks searches peaked. Fan maps: ridge, leave one state out, 15 shuffles.</p>
+  </div>
 </section>
 
-<section>
-<div class="eyebrow">Sources to cite</div>
-<h2>The method, in the literature</h2>
-<ol class="refs">
-<li>Choi, H., &amp; Varian, H. (2012). Predicting the present with Google Trends. <i>Economic Record</i>, 88(s1), 2–9.</li>
-<li>Scott, S. L., &amp; Varian, H. R. (2014). Predicting the present with Bayesian structural time series. <i>International Journal of Mathematical Modelling and Numerical Optimisation</i>, 5(1–2), 4–23.</li>
-<li>Stock, J. H., &amp; Watson, M. W. (2002). Forecasting using principal components from a large number of predictors. <i>Journal of the American Statistical Association</i>, 97(460), 1167–1179.</li>
-<li>Hoerl, A. E., &amp; Kennard, R. W. (1970). Ridge regression: biased estimation for nonorthogonal problems. <i>Technometrics</i>, 12(1), 55–67.</li>
-<li>Tibshirani, R. (1996). Regression shrinkage and selection via the lasso. <i>Journal of the Royal Statistical Society B</i>, 58(1), 267–288.</li>
-<li>Zou, H., &amp; Hastie, T. (2005). Regularization and variable selection via the elastic net. <i>Journal of the Royal Statistical Society B</i>, 67(2), 301–320.</li>
-<li>Meinshausen, N., &amp; Bühlmann, P. (2010). Stability selection. <i>Journal of the Royal Statistical Society B</i>, 72(4), 417–473.</li>
-<li>Wolpert, D. H. (1992). Stacked generalization. <i>Neural Networks</i>, 5(2), 241–259.</li>
-<li>Bates, J. M., &amp; Granger, C. W. J. (1969). The combination of forecasts. <i>Operational Research Quarterly</i>, 20(4), 451–468.</li>
-<li>Dawes, R. M. (1979). The robust beauty of improper linear models in decision making. <i>American Psychologist</i>, 34(7), 571–582.</li>
-<li>Kosinski, M., Stillwell, D., &amp; Graepel, T. (2013). Private traits and attributes are predictable from digital records of human behavior. <i>PNAS</i>, 110(15), 5802–5805.</li>
-<li>Goel, S., Hofman, J. M., Lahaie, S., Pennock, D. M., &amp; Watts, D. J. (2010). Predicting consumer behavior with Web search. <i>PNAS</i>, 107(41), 17486–17490.</li>
-<li>Ginsberg, J., et al. (2009). Detecting influenza epidemics using search engine query data. <i>Nature</i>, 457, 1012–1014.</li>
-<li>Lazer, D., Kennedy, R., King, G., &amp; Vespignani, A. (2014). The parable of Google Flu: traps in big data analysis. <i>Science</i>, 343(6176), 1203–1205.</li>
-<li>Bass, F. M. (1969). A new product growth model for consumer durables. <i>Management Science</i>, 15(5), 215–227. (For adoption timing, the next step after the adoption map.)</li>
-</ol>
+<!-- EVOLUS -->
+<section class="s long t-white" id="evolus" data-theme="white" data-chap="08 · Evolus revisited">
+  <div class="w stack-lg">
+    <div class="eb rv"><span class="ch">08</span><span class="lb">Experiment 2 · 52 searches · 15 quarters</span></div>
+    <h2 class="mega md rv" style="--d:.1">On 15 quarters, one smart signal beat fifty<span class="dot"></span></h2>
+    <div class="body rv" style="--d:.15"><p>We re-ran our Jeuveau study with 52 searches across all four rings. Letting the data pick the best searches made the forecast worse than the trend alone, because the winner changed with every quarter we hid. Stacking all 52 with ridge matched Sephora when one quarter was hidden at a time, but lost badly when forecasting forward. Sephora, chosen up front because it shares the shopper, won both ways.</p></div>
+    <div class="tbl rv" style="--d:.2"><table><thead><tr><th>Model</th><th>Avg. miss, hide one quarter (growth pts)</th><th>Revenue within 7%</th><th>Avg. miss, walk forward (last 7 quarters)</th></tr></thead><tbody><tr><td>Last quarter’s growth, repeated</td><td>9.7</td><td>5 of 15</td><td>9.5</td></tr><tr><td>Trend only (last quarter’s growth, fitted)</td><td>9.3</td><td>5 of 15</td><td>11.0</td></tr><tr class=hl><td>Trend + Sephora (picked up front: same shopper)</td><td>7.3</td><td>10 of 15</td><td>6.9</td></tr><tr><td>Trend + best search, picked by the data</td><td>12.7</td><td>6 of 15</td><td>14.8</td></tr><tr><td>Trend + top 10 searches, picked by the data, equal weight</td><td>11.3</td><td>7 of 15</td><td>13.4</td></tr><tr><td>Trend + all 52 searches, shrunk (ridge)</td><td>7.2</td><td>11 of 15</td><td>12.8</td></tr><tr><td>Trend + one common factor from all 52</td><td>10.1</td><td>5 of 15</td><td>11.0</td></tr><tr><td>Trend + one score per ring</td><td>12.5</td><td>6 of 15</td><td>19.9</td></tr></tbody></table></div>
+    <p class="src">Evolus quarterly revenue growth vs. a year earlier, Q1 2023 to Q3 2026, from company filings as published in Med Spa Search Signals. Google Trends, U.S., monthly, Jan 2021 to Dec 13, 2026, averaged by quarter. Shuffle test for Sephora: p = 0.025 (200 shuffles).</p>
+    <div class="callout rv"><span class="tag">Q4 2026 refresh</span><p style="font-size:17px">With Sephora searches through December 13, the model points to about <b>$105M</b> for Evolus Q4 revenue (published call: $106.8M; implied guidance $95M to $102M). Not investment advice.</p></div>
+  </div>
 </section>
 
-<footer>Local AI Registry Research Team for Lumis Cognition. Lab draft: numbers may change before publication. Correlation, not causation. Not investment advice. Search data via DataForSEO (Google Trends and Google Ads), pulled December 16, 2026.</footer>
-</div></body></html>
+<!-- BOX OFFICE -->
+<section class="s long t-coral" id="boxoffice" data-theme="coral" data-chap="09 · The call we didn’t make">
+  <div class="w stack-lg">
+    <div class="eb rv"><span class="ch">09</span><span class="lb">Experiment 3 · pilot · 24 blockbusters</span></div>
+    <h2 class="mega md rv" style="--d:.1">The box office call we are not making<span class="dot"></span></h2>
+    <div class="body rv" style="--d:.15"><p>Searches the month before release did correlate with opening weekend (0.48), but the model missed by a median 29% when each film was hidden, worse than guessing a typical blockbuster (23%). It would have called <i>Doomsday</i> at about $146M; every tracker says $270M or more. We are not posting that number.</p></div>
+    <div class="chart rv" style="--d:.2"><svg viewBox="0 0 640 380" role="img" aria-label="Opening weekend against searches the month before release"><line x1="56" x2="620" y1="278.6" y2="278.6" stroke="rgba(11,26,46,.10)"/><text x="48" y="282.6" text-anchor="end" font-size="11" fill="#556070">$50M</text><line x1="56" x2="620" y1="200.8" y2="200.8" stroke="rgba(11,26,46,.10)"/><text x="48" y="204.8" text-anchor="end" font-size="11" fill="#556070">$100M</text><line x1="56" x2="620" y1="122.9" y2="122.9" stroke="rgba(11,26,46,.10)"/><text x="48" y="126.9" text-anchor="end" font-size="11" fill="#556070">$200M</text><line x1="56" x2="620" y1="45.1" y2="45.1" stroke="rgba(11,26,46,.10)"/><text x="48" y="49.1" text-anchor="end" font-size="11" fill="#556070">$400M</text><text x="129.8" y="354" text-anchor="middle" font-size="11" fill="#556070">100K</text><text x="374.9" y="354" text-anchor="middle" font-size="11" fill="#556070">1M</text><text x="620.0" y="354" text-anchor="middle" font-size="11" fill="#556070">10M</text><text x="338.0" y="376" text-anchor="middle" font-size="11" fill="#556070">U.S. searches for the title in the month before release (log scale)</text><line x1="75.4" y1="252.2" x2="608.8" y2="135.4" stroke="#9AA3B2" stroke-width="2" stroke-dasharray="5 4"/><circle cx="482.2" cy="146.6" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Barbie: $162M opening, 2,740,000 searches the month before</title></circle><text x="474.2" y="150.6" text-anchor="end" font-size="11" fill="#0B1A2E">Barbie</text><circle cx="441.4" cy="181.8" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Guardians of the Galaxy Vol. 3: $118M opening, 1,868,000 searches the month before</title></circle><circle cx="289.2" cy="194.1" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Ant-Man and the Wasp: Quantumania: $106M opening, 447,000 searches the month before</title></circle><circle cx="357.6" cy="205.8" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>The Little Mermaid: $96M opening, 850,100 searches the month before</title></circle><circle cx="446.0" cy="179.6" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Spider-Man: Across the Spider-Verse: $121M opening, 1,950,000 searches the month before</title></circle><circle cx="365.3" cy="257.4" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Indiana Jones and the Dial of Destiny: $60M opening, 913,500 searches the month before</title></circle><circle cx="119.2" cy="268.5" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Mission: Impossible Dead Reckoning: $55M opening, 90,500 searches the month before</title></circle><circle cx="457.5" cy="116.7" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Deadpool &amp; Wolverine: $211M opening, 2,173,000 searches the month before</title></circle><text x="449.5" y="120.7" text-anchor="end" font-size="11" fill="#0B1A2E">Deadpool &amp; Wolverine</text><circle cx="439.2" cy="152.1" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Inside Out 2: $154M opening, 1,830,000 searches the month before</title></circle><circle cx="354.2" cy="163.1" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Moana 2: $140M opening, 823,000 searches the month before</title></circle><circle cx="396.1" cy="187.5" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Wicked: $112M opening, 1,220,000 searches the month before</title></circle><circle cx="579.4" cy="189.0" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Beetlejuice Beetlejuice: $111M opening, 6,830,000 searches the month before</title></circle><text x="571.4" y="193.0" text-anchor="end" font-size="11" fill="#0B1A2E">Beetlejuice Beetlejuice</text><circle cx="482.2" cy="146.1" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>A Minecraft Movie: $163M opening, 2,740,000 searches the month before</title></circle><circle cx="161.7" cy="283.2" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Sinners: $48M opening, 135,000 searches the month before</title></circle><text x="169.7" y="287.2" text-anchor="start" font-size="11" fill="#0B1A2E">Sinners</text><circle cx="227.5" cy="158.3" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Lilo &amp; Stitch: $146M opening, 250,500 searches the month before</title></circle><text x="235.5" y="162.3" text-anchor="start" font-size="11" fill="#0B1A2E">Lilo &amp; Stitch</text><circle cx="439.2" cy="210.1" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Jurassic World Rebirth: $92M opening, 1,830,000 searches the month before</title></circle><circle cx="247.1" cy="175.7" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Superman: $125M opening, 301,000 searches the month before</title></circle><text x="255.1" y="179.7" text-anchor="start" font-size="11" fill="#0B1A2E">Superman</text><circle cx="192.9" cy="182.6" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>The Fantastic Four: First Steps: $118M opening, 181,000 searches the month before</title></circle><circle cx="354.2" cy="157.5" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Wicked: For Good: $147M opening, 823,000 searches the month before</title></circle><circle cx="414.4" cy="213.6" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Avatar: Fire and Ash: $89M opening, 1,450,000 searches the month before</title></circle><circle cx="344.4" cy="204.0" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Michael: $97M opening, 751,000 searches the month before</title></circle><circle cx="396.1" cy="291.7" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Disclosure Day: $44M opening, 1,220,000 searches the month before</title></circle><text x="404.1" y="295.7" text-anchor="start" font-size="11" fill="#0B1A2E">Disclosure Day</text><circle cx="406.5" cy="177.1" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>The Odyssey: $124M opening, 1,346,000 searches the month before</title></circle><circle cx="509.8" cy="56.9" r="5" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>Spider-Man: Brand New Day: $360M opening, 3,551,000 searches the month before</title></circle><text x="501.8" y="60.9" text-anchor="end" font-size="11" fill="#0B1A2E">Spider-Man: Brand New Day</text><line x1="503.6" x2="503.6" y1="38.3" y2="89.2" stroke="#FF5A3C" stroke-width="6" stroke-linecap="round" opacity=".85"><title>Avengers: Doomsday: industry tracking $270M to $425M</title></line><text x="493.6" y="93.2" text-anchor="end" font-size="11" font-weight="700" fill="#FF5A3C">Avengers: Doomsday: tracking $270M–$425M</text><line x1="360.4" x2="360.4" y1="200.8" y2="233.1" stroke="#FF5A3C" stroke-width="6" stroke-linecap="round" opacity=".85"><title>Dune: Part Three: industry tracking $75M to $100M</title></line><text x="368.4" y="247.1" text-anchor="start" font-size="11" font-weight="700" fill="#FF5A3C">Dune: Part Three: tracking $75M–$100M</text></svg></div>
+    <p class="src" style="opacity:.8">Opening weekends (domestic, 3-day) as reported by Box Office Mojo, The Numbers, Variety and Statista; searches: Google Ads U.S. monthly volume via DataForSEO. Industry tracking for Dec 18, 2026 from NRG, Variety, Deadline and Boxoffice Pro. A real version needs weekly searches in the final three weeks, flops as well as hits, and about 150 films (Goel et al., 2010).</p>
+    <p class="hand rv">(knowing when not to forecast is the flex.)</p>
+  </div>
+</section>
+
+<!-- HOW WE THINK -->
+<section class="s long t-paper" id="how" data-theme="paper" data-chap="10 · How we think">
+  <div class="w stack-lg">
+    <div class="eb rv"><span class="ch">10</span><span class="lb">For pitches</span></div>
+    <h2 class="mega md rv" style="--d:.1">How we think, in five lines<span class="dot"></span></h2>
+    <ol class="rules rv" style="--d:.2;max-width:900px">
+      <li><span class="n">01</span><div><b>Start with the person, not the product</b><span>Four rings: same aisle, parallel industries, shared lifestyle, long shots.</span></div></li>
+      <li><span class="n">02</span><div><b>Borrow a bigger signal</b><span>A brand searched 18,100 times a month is noise. A retailer searched 6.1 million times by the same shopper is a signal.</span></div></li>
+      <li><span class="n">03</span><div><b>Stack only when it pays</b><span>One strong twin beats fifty weak ones. No twin? Stack 10 to 20 with shrinkage.</span></div></li>
+      <li><span class="n">04</span><div><b>Grade ourselves in public</b><span>We publish calls before results and show the ones that failed, like the box office pilot.</span></div></li>
+      <li><span class="n">05</span><div><b>Turn the model into moves</b><span>Drivers become partners, media and territories. Barriers become the questions sales and messaging must answer.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- SERIES -->
+<section class="s long t-white dotbg" id="series" data-theme="white" data-chap="11 · Lumis Long Shots">
+  <div class="w stack-lg">
+    <div class="eb rv"><span class="ch">11</span><span class="lb">Social series</span></div>
+    <h2 class="mega md rv" style="--d:.1">Name it. Post it weekly. Grade it in public<span class="dot"></span></h2>
+    <div class="names rv" style="--d:.15"><span class="pick">Lumis Long Shots (our pick)</span><span>Lumis Lookahead</span><span>Lumis Lineup</span><span>Lumis Leading Indicators</span><span>Lumis Likely</span></div>
+    <div class="body rv"><p><b>Why Long Shots:</b> it names Ring 4, admits the odds, and turns into a scorecard (“Long Shots record: 7–3”). Format: one hook, one chart, the stack’s top drivers, a call with a date, “Search data, not science.”</p></div>
+    <div class="g3 rv">
+      <div class="card post"><span class="tag c-coral">No. 01 · Thu Dec 17</span><div class="hook">Dune states vs. Doomsday states</div><p>No single search predicts which states lean <i>Dune</i>. Twenty everyday searches do, at 0.5. Dune: Audible, Hinge, sci-fi books. Doomsday: Bad Bunny, Chick-fil-A, PlayStation.</p></div>
+      <div class="card post"><span class="tag c-coral">No. 02 · weekend of Dec 19</span><div class="hook">The call we didn’t make</div><p>Our quick model said <i>Doomsday</i> opens at $146M. Trackers say $270M+. We didn’t post it: it failed our own test. Monday we show who was right.</p></div>
+      <div class="card post"><span class="tag c-coral">No. 03 · early Jan</span><div class="hook">The delivery war, mapped</div><p>DoorDash states search Comic-Con and Chick-fil-A. Uber Eats states search Rolex and Pilates. No single search explains it; the stack gets 0.66.</p></div>
+      <div class="card post"><span class="tag c-coral">No. 04 · New Year week</span><div class="hook">Where GLP-1s are searched</div><p>Zepbound states also search Disney World, wedding dresses and bourbon. Hold until Census controls are in.</p></div>
+      <div class="card post"><span class="tag c-coral">No. 05 · when Evolus reports</span><div class="hook">Graded: our Q4 call</div><p>We said about $107M (fresh data: $105M) against guidance of $95M to $102M. Post the result either way.</p></div>
+      <div class="card post"><span class="tag c-coral">Standing format</span><div class="hook">One weird signal, five tests</div><p>Monthly explainer: the four rings, the three rules, and one pair that failed. Builds trust for the calls.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- REFS -->
+<section class="s long t-paper" id="refs" data-theme="paper" data-chap="12 · Sources">
+  <div class="w stack-lg">
+    <div class="eb rv"><span class="ch">12</span><span class="lb">Sources to cite</span></div>
+    <h2 class="mega md rv" style="--d:.1">The method, in the literature<span class="dot"></span></h2>
+    <ol class="refs rv" style="--d:.15">
+<li><span>Choi, H., &amp; Varian, H. (2012). Predicting the present with Google Trends. <i>Economic Record</i>, 88(s1), 2–9.</span></li>
+<li><span>Scott, S. L., &amp; Varian, H. R. (2014). Predicting the present with Bayesian structural time series. <i>International Journal of Mathematical Modelling and Numerical Optimisation</i>, 5(1–2), 4–23.</span></li>
+<li><span>Stock, J. H., &amp; Watson, M. W. (2002). Forecasting using principal components from a large number of predictors. <i>Journal of the American Statistical Association</i>, 97(460), 1167–1179.</span></li>
+<li><span>Hoerl, A. E., &amp; Kennard, R. W. (1970). Ridge regression: biased estimation for nonorthogonal problems. <i>Technometrics</i>, 12(1), 55–67.</span></li>
+<li><span>Tibshirani, R. (1996). Regression shrinkage and selection via the lasso. <i>Journal of the Royal Statistical Society B</i>, 58(1), 267–288.</span></li>
+<li><span>Zou, H., &amp; Hastie, T. (2005). Regularization and variable selection via the elastic net. <i>Journal of the Royal Statistical Society B</i>, 67(2), 301–320.</span></li>
+<li><span>Meinshausen, N., &amp; Bühlmann, P. (2010). Stability selection. <i>Journal of the Royal Statistical Society B</i>, 72(4), 417–473.</span></li>
+<li><span>Wolpert, D. H. (1992). Stacked generalization. <i>Neural Networks</i>, 5(2), 241–259.</span></li>
+<li><span>Bates, J. M., &amp; Granger, C. W. J. (1969). The combination of forecasts. <i>Operational Research Quarterly</i>, 20(4), 451–468.</span></li>
+<li><span>Dawes, R. M. (1979). The robust beauty of improper linear models in decision making. <i>American Psychologist</i>, 34(7), 571–582.</span></li>
+<li><span>Kosinski, M., Stillwell, D., &amp; Graepel, T. (2013). Private traits and attributes are predictable from digital records of human behavior. <i>PNAS</i>, 110(15), 5802–5805.</span></li>
+<li><span>Goel, S., Hofman, J. M., Lahaie, S., Pennock, D. M., &amp; Watts, D. J. (2010). Predicting consumer behavior with Web search. <i>PNAS</i>, 107(41), 17486–17490.</span></li>
+<li><span>Ginsberg, J., et al. (2009). Detecting influenza epidemics using search engine query data. <i>Nature</i>, 457, 1012–1014.</span></li>
+<li><span>Lazer, D., Kennedy, R., King, G., &amp; Vespignani, A. (2014). The parable of Google Flu: traps in big data analysis. <i>Science</i>, 343(6176), 1203–1205.</span></li>
+<li><span>MacKinlay, A. C. (1997). Event studies in economics and finance. <i>Journal of Economic Literature</i>, 35(1), 13–39. (The basis of the ripple test.)</span></li>
+<li><span>Bass, F. M. (1969). A new product growth model for consumer durables. <i>Management Science</i>, 15(5), 215–227. (For adoption timing, the next step after the adoption map.)</span></li>
+    </ol>
+    <p class="foot">Local AI Registry Research Team for Lumis Cognition. Lab draft: numbers may change before publication. Correlation, not causation. Not investment advice. Search data via DataForSEO (Google Trends and Google Ads), pulled December 16, 2026. Brand and title names belong to their owners; no affiliation implied.</p>
+  </div>
+</section>
+</main>
+<script>(function(){
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+const txt=(p,x,y,t,o)=>{const e=el("text",Object.assign({x,y,"font-family":"Bricolage Grotesque","font-weight":800,"font-size":11,"letter-spacing":1.4,fill:"#5a6474"},o||{}),p);e.textContent=t;return e};
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const BLUE="#1F4FE0",CORAL="#FF5A3C",INK="#0B1A2E",GREY="#B9B2A2";
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* orphan guard + headline dot binding (from the Culture Book) */
+$$("p,li,h3,.lead").forEach(n=>{const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let last=null,t;while(t=w.nextNode()){if(t.nodeValue.trim())last=t}
+  if(last){const v=last.nodeValue.replace(/\s+$/,"");const i=v.lastIndexOf(" ");if(i>0&&v.length-i<16)last.nodeValue=v.slice(0,i)+" "+v.slice(i+1)+last.nodeValue.slice(v.length)}});
+$$(".mega .dot").forEach(d=>{const t=d.previousSibling;if(t&&t.nodeType===3){const v=t.nodeValue;const i=Math.max(v.lastIndexOf(" "),v.lastIndexOf("\n"));const w=v.slice(i+1);t.nodeValue=v.slice(0,i+1);const sp=document.createElement("span");sp.className="nwd";sp.textContent=w;d.parentNode.insertBefore(sp,d);sp.appendChild(d)}});
+
+/* slides, nav, theme */
+const slides=$$(".s"),total=slides.length,rail=$("#rail");
+slides.forEach((s,i)=>{const a=document.createElement("a");a.href="#"+s.id;a.title=s.dataset.chap||"";a.setAttribute("aria-label","Section "+(i+1));rail.appendChild(a)});
+const dots=$$("#rail a");let cur=0;const pad=n=>String(n).padStart(2,"0");
+function setCur(i){cur=i;const s=slides[i];document.body.dataset.theme=s.dataset.theme;$("#num").textContent=pad(i+1)+" / "+pad(total);$("#chap").textContent=s.dataset.chap||"";dots.forEach((d,j)=>d.classList.toggle("on",j===i));$("#prog").style.width=(i/(total-1)*100)+"%"}
+const onIn={},done=new Set();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");if(!done.has(e.target.id)){done.add(e.target.id);(onIn[e.target.id]||(()=>{}))()}}}),{threshold:[0.18]});
+const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setCur(slides.indexOf(e.target))}),{rootMargin:"-45% 0px -54% 0px"});
+slides.forEach(s=>{io.observe(s);io2.observe(s)});
+const go=i=>{i=Math.max(0,Math.min(total-1,i));slides[i].scrollIntoView({behavior:reduce?"auto":"smooth"})};
+$("#prev").onclick=()=>go(cur-1);$("#next").onclick=()=>go(cur+1);
+addEventListener("keydown",e=>{if(e.target.closest("input,textarea,button"))return;
+  if(["ArrowRight","ArrowDown","PageDown"," "].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(["ArrowLeft","ArrowUp","PageUp"].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==="Home"){e.preventDefault();go(0)}else if(e.key==="End"){e.preventDefault();go(total-1)}});
+setCur(0);const onSc=()=>document.body.classList.toggle("scrolled",scrollY>10);addEventListener("scroll",onSc,{passive:true});onSc();
+})();</script>
+</body></html>
