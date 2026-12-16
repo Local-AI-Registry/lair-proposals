@@ -1365,3 +1365,5 @@ span.tag:not(.s){background:none!important;padding:0!important;border-radius:0!i
 #shopProducts .pcard.hide{display:none!important}
 
 @view-transition{navigation:auto}
+.sf-p.on{max-width:980px;margin-left:auto;margin-right:auto}
+.sf-ba figcaption,.sf-ba3 figcaption{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0!important;background:none!important}
