@@ -154,7 +154,7 @@ body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
 @keyframes flow{to{stroke-dashoffset:-18}}
 .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
 @keyframes pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.6);opacity:0}}
-@media (hover:none) and (pointer:coarse){.rv{opacity:1!important;transform:none!important;transition:none!important}.draw{stroke-dashoffset:0!important;transition:none!important}.pop{transform:none!important;transition:none!important}.px circle{transform:none!important;opacity:1!important;transition:none!important}}
+@media (hover:none) and (pointer:coarse){*,*::before,*::after{animation:none!important}.rv{opacity:1!important;transform:none!important;transition:none!important}.draw{stroke-dashoffset:0!important;transition:none!important}.pop{transform:none!important;transition:none!important}.px circle{transform:none!important;opacity:1!important;transition:none!important}}
 @media(prefers-reduced-motion:reduce){.rv,.draw,.pop{transition:none!important;opacity:1;transform:none;stroke-dashoffset:0}.flow,.pulse,.seal.spin svg{animation:none}}
 
 .px circle{transform:translate(var(--x),var(--y));opacity:0;transition:transform 1.3s cubic-bezier(.2,.8,.2,1) var(--dd),opacity .5s var(--dd)}
@@ -309,14 +309,14 @@ body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
 @media(max-width:520px){#cal{grid-template-columns:repeat(3,1fr);gap:16px 14px}}
 
 /* movies */
-.flip{perspective:900px;cursor:pointer;min-height:132px}
-.flip .in2{position:relative;width:100%;height:100%;min-height:132px;transition:transform .6s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
-.flip.on .in2{transform:rotateY(180deg)}
-.flip .fc,.flip .bc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between}
+.flip{cursor:pointer;min-height:132px}
+.flip .in2{position:relative;width:100%;height:100%;min-height:132px}
+.flip .bc{opacity:0;visibility:hidden;transition:opacity .3s}.flip.on .bc{opacity:1;visibility:visible}.flip.on .fc{opacity:0}.flip .fc{transition:opacity .3s}
+.flip .fc,.flip .bc{position:absolute;inset:0;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between}
 .flip .fc{background:#fff;color:var(--ink);box-shadow:0 0 0 2px var(--coral),5px 5px 0 var(--coral)}
 .flip .fc p{font:700 17px/1.2 var(--head);letter-spacing:-.01em}
 .flip .fc small{font:800 9.5px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;opacity:.5}
-.flip .bc{background:var(--coral);color:var(--ink);transform:rotateY(180deg)}
+.flip .bc{background:var(--coral);color:var(--ink)}
 .flip .bc b{font:800 12px/1.2 var(--head);letter-spacing:.14em;text-transform:uppercase}
 .flip .bc span{font-size:14px;line-height:1.35;font-weight:600}
 .skills li{display:flex;gap:10px;font-size:14.5px;padding:6px 8px;border-radius:8px}
@@ -1190,7 +1190,7 @@ $$("svg.px").forEach(pixel);
     ctx.lineWidth=.8;for(const [i,j] of E){const a=Q[i],b=Q[j];const zz=(a.z+b.z)/2;if(zz<-.2)continue;ctx.strokeStyle=`rgba(31,79,224,${.08+.22*(zz+.2)})`;ctx.beginPath();ctx.moveTo(a.X,a.Y);ctx.lineTo(b.X,b.Y);ctx.stroke()}
     Q.sort((a,b)=>a.z-b.z);for(const q of Q){const t=(q.z+1)/2;ctx.globalAlpha=.15+.85*t;ctx.fillStyle=q.p.c;const r=(q.p.big?3.6:1.7)*(0.55+.7*t);ctx.beginPath();ctx.arc(q.X,q.Y,r,0,7);ctx.fill();if(q.p.big&&q.z>.3){ctx.globalAlpha=.25*t;ctx.beginPath();ctx.arc(q.X,q.Y,r*3,0,7);ctx.fill()}}
     ctx.globalAlpha=1}
-  function loop(){frame();if(reduce)return;ang+=.0032;if(isVis())raf=requestAnimationFrame(loop)}
+  function loop(){frame();if(reduce||matchMedia("(hover:none) and (pointer:coarse)").matches)return;ang+=.0032;if(isVis())raf=requestAnimationFrame(loop)}
   frame();
 })();
 
