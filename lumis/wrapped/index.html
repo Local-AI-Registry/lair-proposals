@@ -1,0 +1,222 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lumis 2026 Wrapped: our year in search and AI research | Lumis Cognition</title>
+<meta name="description" content="Everything Lumis Cognition and the Local AI Registry Research Team learned in 2026 from 55,393 Google searches, 7,583 AI answers and five years of search trends, in one place. Free to use under CC BY 4.0.">
+<meta name="robots" content="noindex,follow"><meta name="theme-color" content="#0B1A2E">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Lumis Cognition"><meta property="og:title" content="Lumis 2026 Wrapped">
+<meta property="og:description" content="Our year in search and AI research: what played on repeat, the pairs that held up, the call we made before the company did.">
+<link rel="canonical" href="https://lumiscognition.com/wrapped/"><link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Cormorant";src:url(../assets/fonts/cormorant.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Cormorant";font-style:italic;src:url(../assets/fonts/cormorant-italic.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url(../assets/fonts/hanken.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url(../assets/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--ink:#0B1A2E;--blue:#1F4FE0;--coral:#FF5A3C;--paper:#F4F1EA;--sand:#E4DCCB;--slate:#556070;--line:rgba(11,26,46,.10);
+--disp:"Cormorant",Georgia,serif;--head:"Bricolage Grotesque",system-ui,sans-serif;--text:"Hanken Grotesk",system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.62 var(--text)}
+a{color:inherit}
+.top{position:fixed;inset:0 0 auto 0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(18px,4vw,40px);mix-blend-mode:difference;color:#fff}
+.top a{display:flex;align-items:center;gap:10px;font:700 15px/1 var(--head);text-decoration:none}.top svg{width:22px;height:22px}
+.top span{font:600 12px/1 var(--head);letter-spacing:.14em;text-transform:uppercase}
+.prog{position:fixed;left:0;top:0;height:3px;background:var(--coral);z-index:11;width:0}
+/* story cards */
+.card{min-height:92vh;display:flex;align-items:center;padding:90px clamp(20px,6vw,80px);position:relative;overflow:hidden}
+.card .in{max-width:1080px;width:100%;margin:0 auto;position:relative;z-index:1}
+.ink{background:var(--ink);color:#fff}.blue{background:var(--blue);color:#fff}.coral{background:var(--coral);color:var(--ink)}.pap{background:var(--paper)}.sand{background:var(--sand)}
+.kick{font:800 14px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+.big{font:800 clamp(64px,13vw,170px)/.88 var(--head);letter-spacing:-.045em;margin:18px 0 18px}
+.big.sm{font-size:clamp(48px,8.5vw,112px);letter-spacing:-.035em}
+.ser{font:600 clamp(44px,7vw,92px)/1 var(--disp);margin:18px 0;text-wrap:balance}
+.say{font:500 clamp(19px,2.1vw,24px)/1.45 var(--text);max-width:40ch;text-wrap:pretty}
+.ink .say,.blue .say{color:rgba(255,255,255,.88)}.coral .say{color:rgba(11,26,46,.88)}.coral .states div{background:rgba(255,255,255,.22)}
+.src{font-size:13.5px;margin-top:22px;opacity:.75;max-width:70ch}.src a{text-decoration-thickness:1px;text-underline-offset:3px}
+.num{position:absolute;right:clamp(16px,4vw,48px);bottom:22px;font:800 13px/1 var(--head);letter-spacing:.14em;opacity:.55}
+.shape{position:absolute;border-radius:50%;opacity:.16;z-index:0}
+.split{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(24px,5vw,64px);align-items:center}
+@media(max-width:820px){.split{grid-template-columns:1fr}}
+.duo{display:flex;flex-wrap:wrap;align-items:center;gap:.2em .35em}.duo i{font-style:normal;opacity:.6;font-weight:600}
+.tri{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.tri span{border:2px solid currentColor;border-radius:999px;padding:9px 14px;font:700 15px/1 var(--head)}
+.bars{width:100%}.bars .r{margin-bottom:16px}.bars .l{display:flex;justify-content:space-between;font:700 15px/1.2 var(--head);margin-bottom:6px}
+.bars .t{height:26px;border-radius:6px;background:rgba(11,26,46,.08)}.bars .f{height:100%;border-radius:6px}
+.venn{width:100%;max-width:420px}
+.inset{background:#fff;color:var(--ink);border-radius:16px;padding:14px}.inset svg{width:100%;height:auto;display:block}
+.states{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}.states div{background:rgba(255,255,255,.14);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.45}.states b{display:block;font:800 13px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+/* essay */
+.essay{max-width:760px;margin:0 auto;padding:96px 24px 40px}
+.eyebrow{font:700 13px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.essay h2{font:600 clamp(38px,5.4vw,58px)/1.04 var(--disp);margin:14px 0 18px;text-wrap:balance}
+.essay h3{font:700 22px/1.3 var(--head);margin:46px 0 8px}
+.essay p{margin:0 0 16px;text-wrap:pretty}.essay .lede{font-size:20px;color:var(--slate)}
+.essay blockquote{margin:26px 0;padding:4px 0 4px 22px;border-left:4px solid var(--coral);font:600 28px/1.2 var(--disp)}
+.rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:22px 0}
+.rings div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14.5px;color:var(--slate)}.rings b{display:block;color:var(--ink);font:700 16px/1.25 var(--head);margin-bottom:6px}
+.lib{max-width:1120px;margin:0 auto;padding:40px 24px 30px}
+.libg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:22px}
+.li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;display:flex;flex-direction:column;gap:8px;transition:transform .15s,box-shadow .15s}
+.li:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(11,26,46,.10)}
+.li small{font:700 12px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}.li b{font:600 26px/1.08 var(--disp)}.li span{font-size:15px;color:var(--slate)}.li em{font-style:normal;font:700 14px/1 var(--head);margin-top:auto;color:var(--ink)}
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px}
+.next div{background:var(--ink);color:#fff;border-radius:16px;padding:20px;font:600 22px/1.15 var(--disp)}.next small{display:block;font:700 12px/1 var(--head);letter-spacing:.12em;color:var(--coral);margin-bottom:10px;text-transform:uppercase}
+.refs{font-size:14px;color:var(--slate)}.refs li{margin-bottom:6px}
+footer{max-width:1120px;margin:40px auto 0;padding:26px 24px 60px;border-top:1px solid var(--line);font-size:14px;color:var(--slate);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.cta{display:inline-block;background:var(--coral);color:#fff;text-decoration:none;font:700 16px/1 var(--head);padding:16px 22px;border-radius:999px;margin-top:10px}
+@media (prefers-reduced-motion:no-preference){.card .in{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.card.on .in{opacity:1;transform:none}}
+</style></head><body>
+<div class="prog" id="prog"></div>
+<div class="top"><a href="../"><svg viewBox="14 10 76 76" aria-hidden="true"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="#fff"/><path d="M14 86 L14 66 L34 86 Z" fill="#fff"/></svg>Lumis Cognition</a><span>2026 Wrapped</span></div>
+
+<section class="card ink"><div class="shape" style="width:70vw;height:70vw;background:var(--blue);right:-20vw;top:-25vw"></div><div class="shape" style="width:40vw;height:40vw;background:var(--coral);left:-12vw;bottom:-18vw;opacity:.22"></div>
+<div class="in"><div class="kick">Lumis Cognition · Local AI Registry Research Team</div>
+<div class="big">2026<br>Wrapped</div>
+<p class="say">This year we read what America searches before it buys and what AI says when it’s asked. Here’s what played on repeat. Scroll.</p></div></section>
+
+<section class="card blue"><div class="in"><div class="kick">Our year in data</div>
+<div class="big sm">55,393 searches.<br>7,583 AI answers.<br>98,020 claims checked.</div>
+<p class="say">Plus five years of Google search trends, 49 states, 680 search pairs, 15 quarters of company sales and 70+ original charts. All free to use.</p></div><div class="num">01</div></section>
+
+<section class="card coral"><div class="in"><div class="kick">Top genre</div>
+<div class="big">Local.</div>
+<p class="say">76.4% of local business searches showed a Google AI answer before any link. That is the highest of any topic, and over five times the 13.7% average.</p>
+<p class="src">The Local Answer Gap, LAIR-R-2026-001. <a href="https://localairegistry.com/research/local-answer-gap/">Read the study ›</a></p></div><div class="num">02</div></section>
+
+<section class="card pap"><div class="in split"><div><div class="kick" style="color:var(--blue)">Top artist</div>
+<div class="ser">News outlets. Not you.</div>
+<p class="say">In Google’s AI answers about local businesses, news sites supplied 67.5% of the citations. The businesses’ own websites supplied 6.5%. Gannett papers showed up in 90.3% of answers.</p>
+<p class="src">The Local Answer Gap. <a href="https://localairegistry.com/research/local-answer-gap/">Read the study ›</a></p></div>
+<div class="bars" role="img" aria-label="Share of citations in local AI answers: news outlets 67.5%, business websites 6.5%, directories 0.5%">
+<div class="r"><div class="l"><span>News outlets</span><span>67.5%</span></div><div class="t"><div class="f" style="width:67.5%;background:var(--blue)"></div></div></div>
+<div class="r"><div class="l"><span>Business’s own website</span><span>6.5%</span></div><div class="t"><div class="f" style="width:6.5%;background:var(--coral)"></div></div></div>
+<div class="r"><div class="l"><span>Directories (Yelp, MapQuest…)</span><span>0.5%</span></div><div class="t"><div class="f" style="width:.8%;background:var(--ink)"></div></div></div>
+</div></div><div class="num">03</div></section>
+
+<section class="card ink"><div class="in"><div class="kick">The line on repeat</div>
+<div class="ser">“Check with your local store.”</div>
+<p class="say">83.6% of local AI answers said some version of it. Only 1 of 207 gave a street address or a phone number. AI answered about chains, not places.</p>
+<p class="src">The Local Answer Gap. <a href="https://localairegistry.com/research/local-answer-gap/">Read the study ›</a></p></div><div class="num">04</div></section>
+
+<section class="card blue"><div class="in split"><div><div class="kick">Shuffle mode</div>
+<div class="big">29%</div>
+<p class="say">Ask ChatGPT the same local question twice, a median 39 minutes apart. A median of 29% of the businesses it named show up both times. One answer is not a ranking.</p>
+<p class="src">How Often AI Recommends Your Business, LAIR-R-2026-002, reviewing 8ight.AI data. <a href="https://localairegistry.com/research/how-often-ai-recommends-your-business/">Read the brief ›</a></p></div>
+<svg class="venn" viewBox="0 0 400 260" role="img" aria-label="Two answers overlap by 29%"><circle cx="150" cy="130" r="110" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="2"/><circle cx="250" cy="130" r="110" fill="rgba(255,90,60,.55)" stroke="#fff" stroke-width="2"/><text x="90" y="135" fill="#fff" font-family="Bricolage Grotesque" font-weight="700" font-size="15" text-anchor="middle">Ask #1</text><text x="310" y="135" fill="#fff" font-family="Bricolage Grotesque" font-weight="700" font-size="15" text-anchor="middle">Ask #2</text><text x="200" y="138" fill="#fff" font-family="Bricolage Grotesque" font-weight="800" font-size="26" text-anchor="middle">29%</text></svg>
+</div><div class="num">05</div></section>
+
+<section class="card coral"><div class="in"><div class="kick">Top collab</div>
+<div class="big sm duo">Botox <i>×</i> wedding dress</div>
+<p class="say">Same timing, same states, same age mix. For med spas, brides and bridal shops are a real audience, not a hunch.</p>
+<div class="tri"><span>Time 0.70</span><span>States 0.40</span><span>Age overlap 86%</span></div>
+<p class="src">Med Spa Search Signals, LAIR-R-2026-003. <a href="https://localairegistry.com/research/med-spa-search-signals/">Read the study ›</a></p></div><div class="num">06</div></section>
+
+<section class="card pap"><div class="in"><div class="kick" style="color:var(--blue)">Most unexpected duo</div>
+<div class="big sm duo">Nose job <i>×</i> tarot</div>
+<p class="say">We posted 14 viral “search twins” this year. When we tested them on places and people, not just timing, this was the only one that held up. They rise together (0.60), lead in the same states (0.60) and share an age mix (86%).</p>
+<p class="src">Med Spa Search Signals and LocalAITrends. <a href="https://localairegistry.com/research/local-ai-trends/">See all 34 trends ›</a></p></div><div class="num">07</div></section>
+
+<section class="card ink"><div class="in"><div class="kick">Biggest breakup</div>
+<div class="big">13 of 14</div>
+<p class="say">viral search twins fell apart once we checked states and ages. Lip filler and Pilates moved together at 0.94 over five years, and still didn’t pass. Of 680 beauty-and-everyday pairs, 2 passed everything.</p>
+<p class="src">That’s the point: correlation tells you where to look. Testing tells you what’s real.</p></div><div class="num">08</div></section>
+
+<section class="card blue"><div class="in"><div class="kick">The signal nobody was watching</div>
+<div class="ser">Sephora, not Jeuveau.</div>
+<p class="say">Jeuveau gets about 18,100 U.S. searches a month. Sephora gets 6.1 million. Sephora’s search growth tracked Evolus’s sales growth at 0.71 over 15 quarters. Jeuveau’s own searches: −0.08. Same shopper, 338 times the data.</p>
+<p class="src">Med Spa Search Signals. <a href="https://localairegistry.com/research/med-spa-search-signals/">Read the study ›</a></p></div><div class="num">09</div></section>
+
+<section class="card coral"><div class="in"><div class="kick">Boldest call</div>
+<div class="big">$107M</div>
+<p class="say">Our search-based estimate for Evolus’s Q4 2026 revenue, published before the company reports. Guidance implies $95M to $102M. With search data through December 13, the model still reads about $105M. We’ll grade it in public either way.</p>
+<p class="src">Tested by hiding one quarter at a time, the model landed within 7% in 11 of 14 quarters. Not investment advice. <a href="../insights/forecasts/">See our forecasts ›</a></p></div><div class="num">10</div></section>
+
+<section class="card pap"><div class="in"><div class="kick" style="color:var(--blue)">Workout of the year</div>
+<div class="big" style="color:var(--blue)">Pilates</div>
+<p class="say">States that search for med spa treatments rank almost exactly like states that search for Pilates (0.81). Next: Tesla and Rolex (0.75). The opposite map belongs to crockpots and fishing licenses.</p>
+<p class="src">Med Spa Search Signals. <a href="https://localairegistry.com/research/med-spa-search-signals/">Read the study ›</a></p></div><div class="num">11</div></section>
+
+<section class="card ink"><div class="in"><div class="kick">Seasonal anthem</div>
+<div class="ser">The week before Thanksgiving.</div>
+<p class="say">Botox searches beat Thanksgiving week by 28% to 50%, every year from 2021 to 2025. On the day itself, “stretchy pants” searches jump 6 to 10 times. And Thanksgiving, not New Year’s Eve, is the top day for “liquor store near me.”</p>
+<p class="src">LocalAITrends, LAIR-R-2026-004. <a href="https://localairegistry.com/research/local-ai-trends/">See all 34 trends ›</a></p></div><div class="num">12</div></section>
+
+<section class="card sand"><div class="in"><div class="kick" style="color:var(--blue)">Plot twist</div>
+<div class="big">46%</div>
+<p class="say">of searches for liposuction, facelifts and nose jobs come from men, close to their share of everyday searches. For Botox, nails, lashes and spray tans, it drops to 22% to 33%. If you only market surgery to women, you miss half the searches.</p>
+<p class="src">Med Spa Search Signals. <a href="https://localairegistry.com/research/med-spa-search-signals/">Read the study ›</a></p></div><div class="num">13</div></section>
+
+<section class="card blue"><div class="in"><div class="kick">The pros, too</div>
+<div class="big sm">0 of 20</div>
+<p class="say">AI answers to nursing-home questions named one Alzheimer’s brand we studied. For a challenger filler brand: 0 of 4 AI tools named it. For a specialty dermatology brand: 4 of 4 named a rival first. When AI doesn’t name you, the default wins.</p>
+<p class="src">Lumis case studies, names removed. <a href="../insights/case-studies/">See the case studies ›</a></p></div><div class="num">14</div></section>
+
+<section class="card coral"><div class="in split"><div><div class="kick">New this week</div>
+<div class="ser">Dune state or Doomsday state?</div>
+<p class="say">No single search predicts which states lean toward <i>Dune: Part Three</i> over <i>Avengers: Doomsday</i>. Stack everyday searches together and they predict about half of it, in states the model never saw.</p>
+<div class="states"><div><b>Dune states</b>Oregon, Washington, Minnesota, Massachusetts. They also search Audible, Hinge, CrossFit and sci-fi books.</div><div><b>Doomsday states</b>Delaware, Mississippi, Kentucky, West Virginia. They also search Bad Bunny, Chick-fil-A and PlayStation.</div></div>
+<p class="src">Google Trends by state, Oct 15 to Dec 15, 2026, 49 states. Fit: out-of-sample R², leave one state out. Correlation, not causation.</p></div>
+<div class="inset"><svg viewBox="0 0 340 220" role="img" aria-label="Dune vs Doomsday: fit as searches are stacked: out-of-sample fit by number of stacked searches"><text x="34" y="16" font-family="Bricolage Grotesque" font-weight="700" font-size="13" fill="#0B1A2E">Dune vs Doomsday: fit as searches are stacked</text><line x1="34" x2="328" y1="146.4" y2="146.4" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><text x="28" y="150.4" text-anchor="end" font-size="10" fill="#556070">0.0</text><line x1="34" x2="328" y1="117.3" y2="117.3" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="121.3" text-anchor="end" font-size="10" fill="#556070">0.2</text><line x1="34" x2="328" y1="88.2" y2="88.2" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="92.2" text-anchor="end" font-size="10" fill="#556070">0.4</text><line x1="34" x2="328" y1="59.1" y2="59.1" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="63.1" text-anchor="end" font-size="10" fill="#556070">0.6</text><line x1="34" x2="328" y1="30.0" y2="30.0" stroke="rgba(11,26,46,.10)" stroke-width="1"/><text x="28" y="34.0" text-anchor="end" font-size="10" fill="#556070">0.8</text><polyline points="34.0,145.5 82.5,122.7 110.8,105.0 146.5,87.4 179.4,74.5 195.0,82.7 223.4,78.7 243.5,61.6 271.8,73.8 291.9,77.1 307.5,77.7 328.0,71.1" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linejoin="round"/><circle cx="34.0" cy="145.5" r="4" fill="#FF5A3C" stroke="#fff" stroke-width="2"><title>1 search stacked: out-of-sample R² 0.01</title></circle><circle cx="82.5" cy="122.7" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>2 searches stacked: out-of-sample R² 0.16</title></circle><circle cx="110.8" cy="105.0" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>3 searches stacked: out-of-sample R² 0.28</title></circle><circle cx="146.5" cy="87.4" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>5 searches stacked: out-of-sample R² 0.41</title></circle><circle cx="179.4" cy="74.5" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>8 searches stacked: out-of-sample R² 0.49</title></circle><circle cx="195.0" cy="82.7" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>10 searches stacked: out-of-sample R² 0.44</title></circle><circle cx="223.4" cy="78.7" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>15 searches stacked: out-of-sample R² 0.47</title></circle><circle cx="243.5" cy="61.6" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>20 searches stacked: out-of-sample R² 0.58</title></circle><circle cx="271.8" cy="73.8" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>30 searches stacked: out-of-sample R² 0.50</title></circle><circle cx="291.9" cy="77.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>40 searches stacked: out-of-sample R² 0.48</title></circle><circle cx="307.5" cy="77.7" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>50 searches stacked: out-of-sample R² 0.47</title></circle><circle cx="328.0" cy="71.1" r="4" fill="#1F4FE0" stroke="#fff" stroke-width="2"><title>67 searches stacked: out-of-sample R² 0.52</title></circle><text x="41.0" y="137.5" font-size="10.5" fill="#0B1A2E">best single 0.01</text><text x="243.5" y="52.6" font-size="10.5" font-weight="700" fill="#0B1A2E">stack 0.58</text><text x="34.0" y="206" text-anchor="middle" font-size="10" fill="#556070">1</text><text x="146.5" y="206" text-anchor="middle" font-size="10" fill="#556070">5</text><text x="243.5" y="206" text-anchor="middle" font-size="10" fill="#556070">20</text><text x="328.0" y="206" text-anchor="middle" font-size="10" fill="#556070">67</text><text x="181.0" y="218" text-anchor="middle" font-size="10" fill="#556070">searches stacked (log scale)</text></svg></div></div><div class="num">15</div></section>
+
+<section class="card ink"><div class="in"><div class="kick">That’s a wrap</div>
+<div class="ser">Every study, every chart, free.</div>
+<p class="say">All of it is published under CC BY 4.0. Use it in your deck, your post or your board meeting. Just credit Local AI Registry research. Below: the five things 2026 taught us, and the whole library in one place.</p>
+<a class="cta" href="#essay">Read the essay ↓</a></div></section>
+
+<article class="essay" id="essay">
+<div class="eyebrow">The 2026 essay</div>
+<h2>People decide before they ask. This year we learned how to see it.</h2>
+<p class="lede">By the Local AI Registry Research Team for Lumis Cognition · December 2026</p>
+<p>We started 2026 with a simple question: when someone wants something, a toxin treatment, a new filler, a pharmacy that’s open on Easter, where do they look, and who answers? We ended the year with four public studies, a running series of 34 search trends, a set of client case studies and a forecast published before the company it’s about reports. This is the short version of what they add up to.</p>
+
+<h3>1. AI is the new front door, and businesses aren’t standing in it</h3>
+<p>Local business searches get an AI answer before any link 76.4% of the time, more than any other topic. But the business is rarely the source. News outlets supplied two-thirds of the citations in those answers; the businesses’ own sites, 6.5%. Brand websites ranked on Google’s first page for 147 of 157 brand questions and were cited by the AI in only 70. Ranking and being used are now two different outcomes. That gap is what answer engine optimization (AEO) closes. <a href="https://localairegistry.com/research/local-answer-gap/">The Local Answer Gap</a> has the full playbook.</p>
+
+<h3>2. One AI answer is a sample, not a score</h3>
+<p>AI builds a fresh list every time. The same query run twice shares 0.78 of its sources on Google Search but 0.46 on Gemini, and ChatGPT’s repeated local picks overlap by a median of 29%. A business named in 40% of answers could truly sit anywhere from 17% to 69% after 10 checks. The only honest metric is how often you are named across many answers under stated conditions. <a href="https://localairegistry.com/research/how-often-ai-recommends-your-business/">How Often AI Recommends Your Business</a> sets out five rules for measuring it.</p>
+
+<h3>3. The best signal is often someone else’s</h3>
+<p>Small brands are too quiet to read. Jeuveau’s searches had no useful link to its maker’s sales (−0.08). Sephora, searched 338 times more by the same shopper, tracked them at 0.71 and let us estimate a quarter before it was reported. We call this borrowing a bigger signal, and it is the core of the <a href="../products/lumis-pulse/">Lumis Pulse</a>. <a href="https://localairegistry.com/research/med-spa-search-signals/">Med Spa Search Signals</a> shows the full method, including the signals that only looked good (Equinox: −0.78 over five years, 0.02 quarter to quarter).</p>
+<blockquote>Correlation tells you where to look. Testing tells you what’s real.</blockquote>
+
+<h3>4. Correlation is a clue. Three tests make it a lead.</h3>
+<p>Search twins are fun: lip filler and Pilates moved together at 0.94 for five years. But two lines can rise together for no shared reason. So we test every pair three ways: timing, place (do they lead in the same states?) and people (are they searched by the same ages?). Of 680 pairs, 2 passed. Of the 14 viral twins we posted, 1 did. The survivors, like Botox and wedding dresses, are where partnerships and media plans should start. The rest stay in <a href="https://localairegistry.com/research/local-ai-trends/">LocalAITrends</a>, labeled “just for fun.”</p>
+
+<h3>5. One odd signal is a coincidence. A tested stack of them is a forecast.</h3>
+<p>Our newest work asks what happens when no single twin exists. Which states lean toward <i>Dune</i> over <i>Avengers</i>? No one search knows (out-of-sample fit 0.00). Stack a few dozen everyday searches with a method that shrinks weak signals toward zero, and the stack explains about half of the pattern in states it never saw (0.50). Scramble the data and the same stack scores nothing, so the fit is not chance. The statistics are standard: ridge and elastic-net regression (Hoerl and Kennard, 1970; Zou and Hastie, 2005), the same family Google’s economists use to “predict the present” from search (Choi and Varian, 2012; Scott and Varian, 2014).</p>
+<p>The flip side matters as much. When one strong twin already exists, like Pilates for med spas, stacking adds nothing. And on short histories, like 15 quarters of sales, picking signals by fit makes forecasts worse. That is the lesson of Google Flu Trends (Lazer et al., 2014), and it is why every number we publish comes from data the model never saw.</p>
+
+<h3>How we think</h3>
+<p>Every project starts with four rings around the customer, then tests each one:</p>
+<div class="rings"><div><b>Same aisle</b>The category, the rivals, the substitutes.</div><div><b>Parallel industries</b>Other businesses selling to the same buyer.</div><div><b>Shared lifestyle</b>What the same person loves that has nothing to do with the product.</div><div><b>Long shots</b>Odd things that track the same people. Alone, coincidences. Stacked and tested, signals.</div></div>
+<p>Then three rules: shrink every signal until it earns its weight, hide the answer and predict it, and shuffle the data to prove it isn’t luck. Then we publish the call before the results, and we show you the ones that missed.</p>
+<p>If you have a question about your customers, bring it. <a href="../contact/">Talk to our team ›</a></p>
+</article>
+
+<section class="lib" id="library">
+<div class="eyebrow">The 2026 library</div>
+<h2 style="font:600 clamp(36px,5vw,52px)/1.05 var(--disp);margin:12px 0 0">Everything we published, in one place</h2>
+<div class="libg">
+<a class="li" href="https://localairegistry.com/research/local-answer-gap/"><small>Study · Nov 7 · LAIR-R-2026-001</small><b>The Local Answer Gap</b><span>What 7,583 Google AI answers reveal about AEO for local businesses. 29 charts.</span><em>Read ›</em></a>
+<a class="li" href="https://localairegistry.com/research/how-often-ai-recommends-your-business/"><small>Brief · Nov 10 · LAIR-R-2026-002</small><b>How Often AI Recommends Your Business</b><span>Why AI visibility is a rate, not a rank, and how to measure it.</span><em>Read ›</em></a>
+<a class="li" href="https://localairegistry.com/research/med-spa-search-signals/"><small>Study · Nov 15 · LAIR-R-2026-003</small><b>Med Spa Search Signals</b><span>Sephora predicts Jeuveau, the Pilates map, who the client is. 41 charts.</span><em>Read ›</em></a>
+<a class="li" href="https://localairegistry.com/research/local-ai-trends/"><small>Series · Nov 19 · LAIR-R-2026-004</small><b>LocalAITrends</b><span>34 checked patterns in what America searches before it books, labeled real or just for fun.</span><em>Read ›</em></a>
+<a class="li" href="../insights/forecasts/"><small>Forecasts</small><b>Search moves before sales do</b><span>The calls we publish before results are out, and how they scored.</span><em>See forecasts ›</em></a>
+<a class="li" href="../insights/case-studies/toxin-launch-playbook/"><small>Case study · Toxin launch</small><b>Where to put $10M, who to call, and why</b><span>18 launch cities and 21,940 practices, turned into a play for each city.</span><em>Read ›</em></a>
+<a class="li" href="../insights/case-studies/dermal-filler-us-growth/"><small>Case study · Dermal filler</small><b>The price lane was closing from both sides</b><span>1 : 25 brand searches against the leader, and the value story nobody was telling.</span><em>Read ›</em></a>
+<a class="li" href="../insights/case-studies/specialty-pharma-field-force/"><small>Case study · Specialty pharma</small><b>Patients were already searching</b><span>A 16× gap in scripts per search between states, turned into target lists.</span><em>Read ›</em></a>
+<a class="li" href="../insights/case-studies/alzheimers-long-term-care/"><small>Case study · Alzheimer’s</small><b>Losing on the defaults, not the science</b><span>0 of 286 formularies, 0 of 20 AI answers, and the fix.</span><em>Read ›</em></a>
+</div>
+<h3 style="font:700 22px/1.3 var(--head);margin:52px 0 0">Coming in 2027</h3>
+<div class="next">
+<div><small>January</small>Graded: our Q4 call, in public</div>
+<div><small>Lumis Long Shots</small>A weekly stack, a call and a score</div>
+<div><small>Study</small>Where a new treatment catches on first, and what those states share</div>
+<div><small>Methods</small>The forecast we didn’t make, and what it would take</div>
+</div>
+<p style="margin-top:40px;font-size:14px;color:var(--slate)">References cited above: Choi &amp; Varian (2012), <i>Economic Record</i> 88(s1); Scott &amp; Varian (2014), <i>Int. J. Math. Modelling and Numerical Optimisation</i> 5(1–2); Hoerl &amp; Kennard (1970), <i>Technometrics</i> 12(1); Zou &amp; Hastie (2005), <i>JRSS B</i> 67(2); Lazer et al. (2014), <i>Science</i> 343(6176). Third-party figures (8ight.AI, Grossman et al.) as cited in each study.</p>
+</section>
+
+<footer><span>© 2026 Lumis Cognition · Research by the Local AI Registry Research Team · CC BY 4.0 · Correlation, not causation. Not investment advice.</span><span><a href="../research/">All research</a> · <a href="../contact/">Book a meeting</a></span></footer>
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.25});
+document.querySelectorAll('.card').forEach(c=>io.observe(c));
+const pg=document.getElementById('prog');addEventListener('scroll',()=>{const h=document.documentElement;pg.style.width=(100*h.scrollTop/(h.scrollHeight-h.clientHeight))+'%'},{passive:true});
+</script>
+</body></html>
