@@ -154,6 +154,7 @@ body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
 @keyframes flow{to{stroke-dashoffset:-18}}
 .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
 @keyframes pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@media (hover:none) and (pointer:coarse){.rv{opacity:1!important;transform:none!important;transition:none!important}.draw{stroke-dashoffset:0!important;transition:none!important}.pop{transform:none!important;transition:none!important}.px circle{transform:none!important;opacity:1!important;transition:none!important}}
 @media(prefers-reduced-motion:reduce){.rv,.draw,.pop{transition:none!important;opacity:1;transform:none;stroke-dashoffset:0}.flow,.pulse,.seal.spin svg{animation:none}}
 
 .px circle{transform:translate(var(--x),var(--y));opacity:0;transition:transform 1.3s cubic-bezier(.2,.8,.2,1) var(--dd),opacity .5s var(--dd)}
@@ -1131,10 +1132,15 @@ slides.forEach((s,i)=>{const a=document.createElement("a");a.href="#"+s.id;a.tit
 const dots=$$("#rail a");let cur=0;
 const pad=n=>String(n).padStart(2,"0");
 function setCur(i){cur=i;const s=slides[i];document.body.dataset.theme=s.dataset.theme;$("#num").textContent=pad(i+1)+" / "+pad(total);$("#chap").textContent=s.dataset.chap||"";dots.forEach((d,j)=>d.classList.toggle("on",j===i));$("#prog").style.width=((i)/(total-1)*100)+"%"}
-const ioV=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("vis",e.isIntersecting)),{rootMargin:"100px 0px"});slides.forEach(x=>ioV.observe(x));
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");const i=slides.indexOf(e.target);if(e.intersectionRatio>0)activate(e.target)}})},{threshold:[0,0.05]});
-const io2=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)setCur(slides.indexOf(e.target))})},{rootMargin:"-45% 0px -54% 0px"});
-slides.forEach(s=>{io.observe(s);io2.observe(s)});
+let ticking=false;
+function check(){ticking=false;const H=innerHeight;let best=-1;
+  slides.forEach((s,i)=>{const r=s.getBoundingClientRect();const on=r.bottom>-100&&r.top<H+100;s.classList.toggle("vis",on);
+    if(r.top<H*.92&&r.bottom>H*.05){if(!s.classList.contains("in")){s.classList.add("in");activate(s)}}
+    if(r.top<=H*.5&&r.bottom>H*.5)best=i});
+  if(best>=0&&best!==cur)setCur(best)}
+const req=()=>{if(!ticking){ticking=true;requestAnimationFrame(check)}};
+addEventListener("scroll",req,{passive:true});addEventListener("resize",req);addEventListener("load",req);addEventListener("orientationchange",req);
+setInterval(check,400);setTimeout(check,0);
 const go=i=>{i=Math.max(0,Math.min(total-1,i));slides[i].scrollIntoView({behavior:reduce?"auto":"smooth"})};
 $("#prev").onclick=()=>go(cur-1);$("#next").onclick=()=>go(cur+1);
 addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;
@@ -1150,7 +1156,7 @@ const onIn={};
 
 /* canvas helper */
 function fit(c,ratio){const dpr=Math.min(devicePixelRatio||1,2);const w=c.clientWidth,h=ratio?w*ratio:c.clientHeight;c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);const x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);return {x,w,h}}
-function whenVisible(elm,cb){let vis=false;new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis)cb()},{threshold:0}).observe(elm);return ()=>vis}
+function whenVisible(elm,cb){let vis=false;const t=()=>{const r=elm.getBoundingClientRect();const v=r.bottom>0&&r.top<innerHeight;if(v&&!vis){vis=true;cb()}else if(!v)vis=false};addEventListener("scroll",t,{passive:true});setInterval(t,500);setTimeout(t,0);return ()=>vis}
 
 const ART={
 car:["...........++..+.........","+.......#########.........","..+....#++#+++#++#........",".+....#+++#++o#+++#.......","+..###################.###","..########################","...#######################","....##oo############oo####","....#oooo#..........#oooo#.","......oo..............oo..."],
