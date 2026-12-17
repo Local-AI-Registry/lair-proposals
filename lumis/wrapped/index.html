@@ -387,7 +387,7 @@ body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
 
 /* end */
 #end{background:var(--ink);color:#fff;text-align:center}
-#endlogo{width:min(360px,72vw);aspect-ratio:1/1;margin:0 auto 10px;display:block}
+#endlogo{width:min(190px,46vw);aspect-ratio:1/1;margin:0 auto 10px;display:block}
 .endword{font:700 clamp(30px,4vw,48px)/1 var(--head);letter-spacing:-.02em}
 .endtag{font-family:var(--disp);font-style:italic;font-size:clamp(22px,2.4vw,30px);opacity:.85;margin-top:12px}
 .endgrid{display:flex;justify-content:center;flex-wrap:wrap;gap:14px 34px;margin-top:34px;font:600 13.5px/1.4 var(--text);opacity:.85}
@@ -517,7 +517,7 @@ body.gated .lk{display:none!important}
 .lf .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .lf .ok{display:none;text-align:left}.lf.done form{display:none}.lf.done .ok{display:block}
 .lf .ok b{display:block;font:800 clamp(24px,2.4vw,34px)/1.05 var(--head);letter-spacing:-.02em;margin-bottom:8px}
-.unlocked-note{display:none}body:not(.gated) .gate .unlocked-note{display:block}body:not(.gated) .gate .lf form,body:not(.gated) .gate .lf>h3,body:not(.gated) .gate .lf>p.sm{display:none}
+.unlocked-note{display:none}body:not(.gated) .gate .unlocked-note{display:block}body:not(.gated) .gate .lf:not(.unlocked-note){display:none}
 .partner .perks{display:grid;gap:12px;margin-top:22px;max-width:560px}
 .partner .perks div{display:flex;gap:14px;align-items:flex-start;font-size:clamp(16px,1.4vw,19px);line-height:1.4}
 .partner .perks b.n{flex:none;font:800 13px/1 var(--head);background:#fff;color:var(--blue);border-radius:50%;width:30px;height:30px;display:grid;place-items:center}
@@ -712,6 +712,58 @@ body.gated .lk{display:none!important}
 @media(max-width:760px){.arch{grid-template-columns:1fr 1fr}.acard .vs,.acard .tl{min-height:0}}
 @media(max-width:460px){.arch{grid-template-columns:1fr}.acard svg.ill{max-height:64px}.srcbar .row div{font-size:10px;padding:0 4px}}
 
+
+#endlogo .el-b{transform-box:fill-box;transform-origin:0 100%;transform:scale(.2,0);transition:transform 1.1s cubic-bezier(.2,1.3,.3,1)}
+#endlogo .el-c{transform-box:fill-box;transform-origin:0 100%;transform:scale(0);transition:transform .7s cubic-bezier(.3,1.8,.4,1) .9s}
+#endlogo.go .el-b,#endlogo.go .el-c{transform:none}
+#endlogo .el-sh{opacity:0}#endlogo.go .el-sh{animation:elSh 3.5s ease-in-out 1.6s infinite}
+@keyframes elSh{0%{opacity:1;transform:translateX(0)}60%,100%{opacity:1;transform:translateX(120px)}}
+html.print #endlogo .el-b,html.print #endlogo .el-c{transform:none}
+/* ===== story layer ===== */
+.kw{display:inline-block;overflow:hidden;vertical-align:top;padding:.08em .02em .04em;margin:-.08em -.02em -.04em}
+.kwi{display:inline-block;transform:translateY(108%) rotate(4deg);transform-origin:0 100%;transition:transform .95s cubic-bezier(.16,.9,.2,1);transition-delay:calc(var(--i,0) * 55ms + .12s)}
+.in .kwi{transform:none}
+.hand.wr{clip-path:inset(-10% 100% -10% 0);transition:clip-path 1.5s cubic-bezier(.6,.1,.3,1) calc(var(--d,0) * 1s + .45s),opacity .8s,transform .8s}
+.in .hand.wr{clip-path:inset(-10% -2% -10% 0)}
+html:not(.print) .s .stk{translate:0 calc((var(--p,.5) - .5) * -140px)}
+html:not(.print) .s .hx,html:not(.print) .s .gtaill,html:not(.print) .s .sto,html:not(.print) #cvSearch{translate:0 calc((var(--p,.5) - .5) * -56px)}
+html:not(.print) #cover .w{opacity:calc(1 - var(--x,0) * 1.5);scale:calc(1 - var(--x,0) * .08);transform-origin:50% 0}
+html:not(.print) #cover .hero-h{translate:calc(var(--x,0) * -40px) 0}
+.nextup{position:absolute;left:var(--pad);right:var(--pad);bottom:22px;display:flex;align-items:center;gap:12px;font:800 11px/1.25 var(--head);letter-spacing:.16em;text-transform:uppercase;color:inherit;text-decoration:none;opacity:clamp(0,calc((var(--p,0) - .42) * 7),.85);translate:0 calc(clamp(0,calc((.6 - var(--p,0)) * 60px),24px));z-index:4;pointer-events:auto}
+.nextup i{font-style:normal;flex:none;width:30px;height:30px;border:1.6px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:14px;letter-spacing:0;animation:nuB 1.6s ease-in-out infinite}
+.nextup b{font-weight:800;opacity:.6;margin-right:6px}
+.nextup span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nextup:hover{opacity:1}
+@keyframes nuB{50%{transform:translateY(4px)}}
+@media(max-width:700px){.nextup{bottom:16px;font-size:10px}.nextup span{white-space:normal}}
+.sto{flex:none;height:clamp(96px,15vw,190px);width:auto;overflow:visible}
+@media(max-width:700px){.sto{height:84px}}
+.sto *{transform-box:fill-box}
+.sto .k-key{transform-box:view-box;animation:kKey 4.2s cubic-bezier(.5,0,.3,1) infinite}
+.sto .k-sh{animation:kSh 4.2s cubic-bezier(.5,0,.3,1) infinite}
+.sto .k-tw{transform-origin:center;animation:kTw 2.2s ease-in-out infinite}
+.sto .f-liq{animation:fLiq 2.4s linear infinite}
+.sto .f-bub{animation:fBub 2.6s ease-in infinite}
+.sto .f-pill{transform-box:view-box;animation:fPill 3.2s ease-in-out infinite}
+.sto .s-sw{transform-origin:50% 4%;animation:sSw 3s ease-in-out infinite alternate}
+.sto .s-chip{animation:sChip 3.6s ease-in-out infinite}
+.sto .c-a{transform-origin:0 100%;animation:cA 4s ease-in-out infinite}
+.sto .c-b{transform-origin:100% 100%;animation:cB 4s ease-in-out infinite}
+.sto .c-dot{animation:cDot 1s ease-in-out infinite}
+@keyframes kKey{0%,8%{transform:translateX(-60px);opacity:0}25%{transform:none;opacity:1}38%,70%{transform:rotate(90deg)}85%,100%{transform:rotate(90deg) translateY(30px);opacity:0}}
+@keyframes kSh{0%,40%{transform:none}52%,78%{transform:translateY(-22px)}92%,100%{transform:none}}
+@keyframes kTw{0%,100%{transform:scale(.3);opacity:.2}50%{transform:scale(1);opacity:1}}
+@keyframes fLiq{to{transform:translateX(-40px)}}
+@keyframes fBub{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+@keyframes fPill{0%,100%{transform:translateY(0) rotate(-20deg)}50%{transform:translateY(-14px) rotate(25deg)}}
+@keyframes sSw{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes sChip{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes cA{0%,8%{transform:scale(0)}18%,92%{transform:scale(1)}100%{transform:scale(0)}}
+@keyframes cB{0%,42%{transform:scale(0)}52%,92%{transform:scale(1)}100%{transform:scale(0)}}
+@keyframes cDot{0%,100%{opacity:.25}50%{opacity:1}}
+@media print{.nextup{display:none}.kwi{transform:none!important}.hand.wr{clip-path:none!important}}
+html.print .nextup{display:none}html.print .kwi{transform:none!important}html.print .hand.wr{clip-path:none!important}
+@media(prefers-reduced-motion:reduce){.kwi{transform:none!important;transition:none}.hand.wr{clip-path:none!important}.sto *{animation:none!important}.nextup i{animation:none}}
 </style></head>
 <body data-theme="white">
 <div class="prog" id="prog"></div>
@@ -738,7 +790,7 @@ body.gated .lk{display:none!important}
       <h1 class="mega hero-h rv" style="--d:.1">2026<br>Wrapped<span class="dot"></span></h1>
       <p class="lead rv" style="--d:.2">Five years of America’s search bar. 49 states. 7,583 AI answers. <b>14 million aesthetics searches.</b> Seven of the year’s biggest pop-culture moments, tested like a drug trial. This is what people did when they thought nobody was watching.</p>
       <p class="hand c-blue rv" style="--d:.3">(we were watching. respectfully.)</p>
-      <div class="scrollcue rv" style="--d:.4"><span></span>Scroll, or use your arrow keys</div>
+      <div class="scrollcue rv" style="--d:.4"><span></span>Scroll to start the story</div>
     </div>
     <div class="rv cv-hud" style="--d:.2">
       <svg id="cvSearch" viewBox="0 0 400 500" role="img" aria-label="Animated illustration: a giant search bar types the year’s searches, ugly sweater, call in sick, wedding dress, cerulean, peptides and pumpkin spice, and a floating sticker for each one lights up with its stat."><title>America’s search bar, 2026</title></svg>
@@ -1850,10 +1902,9 @@ const NOTES={"ugly sweater":"10.4× a normal week in the second week of December
 
 
 /* ---------- END LOGO FROM DOTS ---------- */
-(function(){const s=$("#endlogo");const inL=(x,y)=>{/* L-shape polygon test (approx) */const P=[[14,86],[14,10],[39.3,35.3],[38,62],[64.7,60.7],[90,86]];let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c};
-  const pts=[];for(let y=12;y<86;y+=3.4)for(let x=15;x<90;x+=3.4)if(inL(x,y))pts.push([x,y,(x-14)+(86-y)<22]);
-  pts.forEach(([x,y,tri])=>{const c=el("circle",{cx:x,cy:y,r:1.25,fill:tri?CORAL:"#fff"},s);const a=rnd()*7,d=40+rnd()*80;c.style.cssText=`transform:translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px);opacity:0;transition:transform 1.8s cubic-bezier(.2,.8,.2,1) ${(rnd()*.6).toFixed(2)}s,opacity .6s`});
-  onIn.end=()=>$$("#endlogo circle").forEach(c=>{c.style.transform="none";c.style.opacity=1});if(reduce)onIn.end();
+(function(){const s=$("#endlogo");if(!s)return;s.setAttribute("viewBox","8 4 88 88");
+  s.innerHTML='<g class="el-b"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="#1F4FE0"/></g><g class="el-c"><path d="M14 86 L14 66 L34 86 Z" fill="#FF5A3C"/></g><clipPath id="elcl"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z"/></clipPath><g clip-path="url(#elcl)"><rect class="el-sh" x="-20" y="0" width="24" height="100" fill="url(#elg)"/></g><defs><linearGradient id="elg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>';
+  onIn.end=()=>s.classList.add("go");if(reduce)onIn.end();
 })();
 })();
 
@@ -2402,6 +2453,59 @@ const si=k=>`<svg viewBox="0 0 24 24"><path d="${LOGO[k]}"/></svg>`;
 })();
 
 
+
+/* ===== story layer: kinetic type, counters, write-on asides, scroll depth, up-next hooks ===== */
+(function(){const RM=matchMedia("(prefers-reduced-motion: reduce)").matches,PR=!!window.LPRINT;
+const NS="http://www.w3.org/2000/svg",I="#0B1A2E",W="#fff",C="#FF5A3C",B="#1F4FE0",Y="#FFC83D",CE="#2A7FC9";
+const st=`stroke="${I}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"`;
+/* 1. new illustrations replace the dot-matrix icons */
+const ILL={
+lock:`<g class="k-sh"><path d="M70 92V68a30 30 0 0 1 60 0v24" fill="none" stroke="${I}" stroke-width="15" stroke-linecap="round"/><path d="M70 92V68a30 30 0 0 1 60 0v24" fill="none" stroke="${Y}" stroke-width="8" stroke-linecap="round"/></g>
+<rect x="50" y="88" width="100" height="84" rx="16" fill="${W}" ${st}/><rect x="50" y="88" width="100" height="22" rx="10" fill="${C}" ${st}/><circle cx="100" cy="134" r="10" fill="${I}"/><path d="M100 138v18" stroke="${I}" stroke-width="7" stroke-linecap="round"/>
+<g class="k-key" style="transform-origin:100px 134px"><circle cx="40" cy="134" r="14" fill="${Y}" ${st}/><circle cx="40" cy="134" r="5" fill="${W}" ${st} stroke-width="2"/><path d="M54 134h38M80 134v8M88 134v6" ${st}/></g>
+<path class="k-tw" d="M166 50l4 10l10 4l-10 4l-4 10l-4-10l-10-4l10-4z" fill="${Y}" ${st} stroke-width="2"/><path class="k-tw" style="animation-delay:-1s" d="M30 60l3 7l7 3l-7 3l-3 7l-3-7l-7-3l7-3z" fill="${W}" ${st} stroke-width="2"/>`,
+flask:`<clipPath id="flC"><path d="M84 30v48l-40 76a12 12 0 0 0 11 18h90a12 12 0 0 0 11-18l-40-76V30z"/></clipPath>
+<path d="M84 30v48l-40 76a12 12 0 0 0 11 18h90a12 12 0 0 0 11-18l-40-76V30z" fill="${W}"/>
+<g clip-path="url(#flC)"><path class="f-liq" d="M20 126q10-8 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0v80H20z" fill="${C}"/>
+<circle class="f-bub" cx="90" cy="160" r="5" fill="${W}"/><circle class="f-bub" style="animation-delay:-.9s" cx="110" cy="166" r="4" fill="${W}"/><circle class="f-bub" style="animation-delay:-1.7s" cx="100" cy="158" r="6" fill="${W}"/></g>
+<path d="M84 30v48l-40 76a12 12 0 0 0 11 18h90a12 12 0 0 0 11-18l-40-76V30z" fill="none" ${st}/><path d="M76 30h48" ${st}/>
+<g class="f-pill" style="transform-origin:160px 60px"><rect x="140" y="50" width="40" height="18" rx="9" fill="${W}" ${st}/><path d="M160 50v18" ${st}/><rect x="160" y="50" width="20" height="18" rx="9" fill="${B}" ${st}/></g>
+<path class="k-tw" d="M40 50l3 8l8 3l-8 3l-3 8l-3-8l-8-3l8-3z" fill="${Y}" ${st} stroke-width="2"/>`,
+sweater:`<g class="s-sw"><path d="M100 14q12 0 12 11q0 8-12 12L30 70h140L100 37" fill="none" ${st}/>
+<path d="M46 72l26-8q28 16 56 0l26 8l20 50l-20 8l-8-20v68H54v-68l-8 20l-20-8z" fill="${CE}" ${st}/><path d="M72 64q28 22 56 0" fill="none" ${st}/>
+<path d="M60 150h80M60 164h80" stroke="${W}" stroke-width="3" opacity=".55"/></g>
+<g class="s-chip"><rect x="150" y="150" width="34" height="44" rx="4" fill="${W}" ${st}/><rect x="150" y="150" width="34" height="26" rx="4" fill="#5FA8E8" ${st}/></g>
+<g class="s-chip" style="animation-delay:-1.2s"><rect x="14" y="146" width="34" height="44" rx="4" fill="${W}" ${st}/><rect x="14" y="146" width="34" height="26" rx="4" fill="#1C5E9E" ${st}/></g>`,
+chat:`<g class="c-a"><path d="M20 30h104a14 14 0 0 1 14 14v40a14 14 0 0 1-14 14H64l-24 22V98H20A14 14 0 0 1 6 84V44a14 14 0 0 1 14-14z" fill="${W}" ${st}/><circle class="c-dot" cx="44" cy="64" r="7" fill="${I}"/><circle class="c-dot" style="animation-delay:.2s" cx="72" cy="64" r="7" fill="${I}"/><circle class="c-dot" style="animation-delay:.4s" cx="100" cy="64" r="7" fill="${I}"/></g>
+<g class="c-b"><path d="M180 96H76a14 14 0 0 0-14 14v40a14 14 0 0 0 14 14h60l24 22v-22h20a14 14 0 0 0 14-14v-40a14 14 0 0 0-14-14z" fill="${C}" ${st}/><path d="M104 130l14 14l28-28" fill="none" stroke="${W}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>`};
+Object.entries(ILL).forEach(([k,art])=>{const old=document.querySelector(`svg.px[data-px="${k}"]`);if(!old)return;const n=document.createElementNS(NS,"svg");
+  n.setAttribute("viewBox","0 0 200 200");n.setAttribute("class","sto");n.setAttribute("aria-hidden","true");n.innerHTML=art;old.replaceWith(n)});
+if(PR)return;
+/* 2. kinetic headlines: words rise into place */
+if(!RM)setTimeout(()=>document.querySelectorAll(".s .mega").forEach(h=>{let i=0;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){if(!c.textContent.trim())return;const f=document.createDocumentFragment();
+  c.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){f.appendChild(document.createTextNode(w));return}const o=document.createElement("span");o.className="kw";const q=document.createElement("span");q.className="kwi";q.style.setProperty("--i",i++);q.textContent=w;o.appendChild(q);f.appendChild(o)});c.replaceWith(f)}
+  else if(c.nodeType===1&&!c.classList.contains("dot"))walk(c)})};walk(h)}),0);
+/* 3. write-on for the coral asides */
+if(!RM)document.querySelectorAll(".s .hand").forEach(h=>{if(h.closest(".hx,svg"))return;h.classList.add("wr")});
+/* 4. counters: big numbers count up the first time they appear */
+if(!RM){const re=/^([~+−\-]?)(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(×|%|M|K|x)?$/;
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const el=e.target,m=el.dataset.cu.match(re);
+   const pre=m[1],raw=m[2],suf=m[3]||"",com=raw.includes(","),dec=(raw.split(".")[1]||"").length,v=parseFloat(raw.replace(/,/g,""));const t0=performance.now(),D=1300;
+   const f=x=>{let s=x.toFixed(dec);if(com)s=Math.round(x).toLocaleString("en-US");return pre+s+suf};
+   const step=t=>{const k=Math.min(1,(t-t0)/D),e2=1-Math.pow(1-k,4);el.textContent=f(v*e2);if(k<1)requestAnimationFrame(step);else el.textContent=el.dataset.cu};el.textContent=f(0);requestAnimationFrame(step)}),{threshold:.7});
+ document.querySelectorAll(".s b,.s strong").forEach(b=>{if(b.children.length||b.closest("svg,.mega,.nextup,button,a,label"))return;const t=b.textContent.trim();if(!re.test(t))return;
+   if(parseFloat(getComputedStyle(b).fontSize)<24)return;b.dataset.cu=t;io.observe(b)})}
+/* 5. up-next hooks string the sections into one story */
+const S=[...document.querySelectorAll("section.s")];
+S.forEach((s,i)=>{const n=S[i+1];if(!n||["talk","end","gate"].includes(s.id)||n.id==="end")return;const h=n.querySelector(".mega");if(!h)return;
+  let t=h.textContent.replace(/\s+/g," ").trim();if(t.length>64)t=t.slice(0,62).replace(/\s\S*$/,"")+"…";const ch=(n.dataset.chap||"").split("·").pop().trim();
+  const a=document.createElement("a");a.className="nextup";a.href="#"+n.id;a.innerHTML=`<i>↓</i><span><b>Next${ch?" · "+ch:""}</b>${t}</span>`;s.appendChild(a)});
+/* 6. scroll depth: each section knows how far through it you are */
+if(RM)return;let tk=false;const vh=()=>innerHeight;
+function upd(){tk=false;const H=vh();for(const s of S){const r=s.getBoundingClientRect();if(r.bottom<-300||r.top>H+300)continue;
+  s.style.setProperty("--p",Math.max(0,Math.min(1,(H-r.top)/(H+r.height))).toFixed(3));s.style.setProperty("--x",Math.max(0,Math.min(1,-r.top/Math.max(1,r.height*.9))).toFixed(3))}}
+addEventListener("scroll",()=>{if(!tk){tk=true;requestAnimationFrame(upd)}},{passive:true});addEventListener("resize",upd);upd();
+})();
 /* data animations: charts build themselves when they scroll into view */
 (function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches||window.LPRINT||!window.IntersectionObserver||!Element.prototype.animate)return;
 const fb=(e,o)=>{e.style.transformBox="fill-box";e.style.transformOrigin=o};
