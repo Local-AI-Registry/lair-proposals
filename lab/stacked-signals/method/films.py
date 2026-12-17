@@ -1,0 +1,28 @@
+# title, release date (Fri of opening wknd), domestic 3-day opening $M (from web search results; see sources), search keyword variants
+FILMS=[
+('Barbie','2023-07-21',162.0,['barbie movie']),
+('Guardians of the Galaxy Vol. 3','2023-05-05',118.4,['guardians of the galaxy vol 3','guardians of the galaxy 3']),
+('Ant-Man and the Wasp: Quantumania','2023-02-17',106.1,['ant man quantumania','quantumania']),
+('The Little Mermaid','2023-05-26',95.6,['little mermaid movie','the little mermaid']),
+('Spider-Man: Across the Spider-Verse','2023-06-02',120.7,['across the spider verse','spider man across the spider verse']),
+('Indiana Jones and the Dial of Destiny','2023-06-30',60.4,['indiana jones 5','dial of destiny']),
+('Mission: Impossible Dead Reckoning','2023-07-12',54.7,['mission impossible dead reckoning']),
+('Deadpool & Wolverine','2024-07-26',211.4,['deadpool and wolverine','deadpool 3']),
+('Inside Out 2','2024-06-14',154.2,['inside out 2']),
+('Moana 2','2024-11-27',139.8,['moana 2']),
+('Wicked','2024-11-22',112.5,['wicked movie']),
+('Beetlejuice Beetlejuice','2024-09-06',111.0,['beetlejuice 2','beetlejuice beetlejuice']),
+('A Minecraft Movie','2025-04-04',162.75,['minecraft movie']),
+('Sinners','2025-04-18',48.0,['sinners movie']),
+('Lilo & Stitch','2025-05-23',146.0,['lilo and stitch movie','lilo and stitch live action']),
+('Jurassic World Rebirth','2025-07-02',92.0,['jurassic world rebirth']),
+('Superman','2025-07-11',125.0,['superman movie']),
+('The Fantastic Four: First Steps','2025-07-25',117.6,['fantastic four first steps','fantastic four movie']),
+('Wicked: For Good','2025-11-21',147.0,['wicked for good']),
+('Avatar: Fire and Ash','2025-12-19',89.2,['avatar fire and ash','avatar 3']),
+('Michael','2026-04-24',97.2,['michael movie','michael jackson movie']),
+('Disclosure Day','2026-06-12',44.5,['disclosure day']),
+('The Odyssey','2026-07-17',123.5,['the odyssey movie','odyssey movie']),
+('Spider-Man: Brand New Day','2026-07-31',360.0,['spider man brand new day','brand new day']),
+]
+UPCOMING=[('Avengers: Doomsday','2026-12-18',['avengers doomsday']),('Dune: Part Three','2026-12-18',['dune part three','dune 3'])]

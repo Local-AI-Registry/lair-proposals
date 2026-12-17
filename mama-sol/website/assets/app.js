@@ -1,4 +1,4 @@
-window.ANCH={"ba":"home","homeProducts":"home","dg1":"home","dg2":"home","glow":"home","meet-rowen":"home","revRow":"home","revPrev":"home","revNext":"home","wp-summary":"white-paper","wp-refs":"white-paper","copyCite":"white-paper","ingCount":"ingredients","ingTabs":"ingredients","jobTabs":"ingredients","ingGrid":"ingredients","rowenReviewed":"dr-rowen","shopProducts":"shop","sets":"shop","gift-cards":"shop","pdpIng":"facebrella","answerGroups":"answers","journalGrid":"journal","glossary":"glossary","helpGrid":"help","privacy-0":"privacy","privacy-1":"privacy","privacy-2":"privacy","privacy-3":"privacy","privacy-4":"privacy","privacy-5":"privacy","privacy-6":"privacy","privacy-7":"privacy","privacy-8":"privacy","privacy-9":"privacy","privacy-10":"privacy","privacy-11":"privacy","terms-0":"terms","terms-1":"terms","terms-2":"terms","terms-3":"terms","terms-4":"terms","terms-5":"terms","terms-6":"terms","terms-7":"terms","terms-8":"terms","terms-9":"terms","terms-10":"terms","terms-11":"terms","terms-12":"terms","terms-13":"terms","terms-14":"terms","terms-15":"terms","terms-16":"terms","terms-17":"terms","terms-18":"terms","terms-19":"terms","terms-20":"terms","shipping-0":"shipping","shipping-1":"shipping","shipping-2":"shipping","shipping-3":"shipping","shipping-4":"shipping","returns-0":"returns","returns-1":"returns","returns-2":"returns","returns-3":"returns","returns-4":"returns","tbyb-0":"try-before-you-buy","tbyb-1":"try-before-you-buy","tbyb-2":"try-before-you-buy","tbyb-3":"try-before-you-buy","tbyb-4":"try-before-you-buy","tbyb-5":"try-before-you-buy","tbyb-6":"try-before-you-buy","tbyb-7":"try-before-you-buy","tbyb-8":"try-before-you-buy","tbyb-9":"try-before-you-buy"};
+window.ANCH={"ba":"home","homeProducts":"home","dg1":"home","dg2":"home","glow":"home","meet-rowen":"home","revRow":"home","revPrev":"home","revNext":"home","wp-summary":"white-paper","wp-refs":"white-paper","copyCite":"white-paper","ingCount":"ingredients","ingTabs":"ingredients","jobTabs":"ingredients","ingGrid":"ingredients","ingFull":"ingredients","ingFullList":"ingredients","rowenReviewed":"dr-rowen","sets":"shop","shopTabs":"shop","gift-cards":"shop","shopProducts":"shop","shades":"lipbrella","answerGroups":"answers","journalGrid":"journal","glossary":"glossary","helpGrid":"help","privacy-0":"privacy","privacy-1":"privacy","privacy-2":"privacy","privacy-3":"privacy","privacy-4":"privacy","privacy-5":"privacy","privacy-6":"privacy","privacy-7":"privacy","privacy-8":"privacy","privacy-9":"privacy","privacy-10":"privacy","privacy-11":"privacy","terms-0":"terms","terms-1":"terms","terms-2":"terms","terms-3":"terms","terms-4":"terms","terms-5":"terms","terms-6":"terms","terms-7":"terms","terms-8":"terms","terms-9":"terms","terms-10":"terms","terms-11":"terms","terms-12":"terms","terms-13":"terms","terms-14":"terms","terms-15":"terms","terms-16":"terms","terms-17":"terms","terms-18":"terms","terms-19":"terms","terms-20":"terms","shipping-0":"shipping","shipping-1":"shipping","shipping-2":"shipping","shipping-3":"shipping","shipping-4":"shipping","returns-0":"returns","returns-1":"returns","returns-2":"returns","returns-3":"returns","returns-4":"returns","tbyb-0":"try-before-you-buy","tbyb-1":"try-before-you-buy","tbyb-2":"try-before-you-buy","tbyb-3":"try-before-you-buy","tbyb-4":"try-before-you-buy","tbyb-5":"try-before-you-buy","tbyb-6":"try-before-you-buy","tbyb-7":"try-before-you-buy","tbyb-8":"try-before-you-buy","tbyb-9":"try-before-you-buy"};
 const SHOPBASE='https://www.shopmamasol.com';
 const PURL={facebrella:'/products/100-mineral-moisturizing-sunscreen-spf-30',tints:'/products/facebrella-tint-100-mineral-glow-serum-spf-45-pa',eyebrella:'/products/eyebrella-100-mineral-tinted-eye-brightener-corrector-spf-45',lipbrella:'/products/lipbrella-100-mineral-tinted-lip-oil-spf-20',bodybrella:'/products/bodybrella-100-mineral-hydrating-milk-spf-40'};
 const SHOPURL=t=>{const v=(t.dataset.cart||'').toLowerCase();if(v==='1')return SHOPBASE+'/cart';
@@ -28,7 +28,7 @@ const ZON={facebrella:'Face',tints:'Complexion',eyebrella:'Under eye',lipbrella:
 const GAL={"facebrella": ["assets/img/p-facebrella.webp", "assets/img/s26-face-light-0665.webp", "assets/img/s26-face-medium-0058.webp", "assets/img/s26-face-dark-1148.webp", "assets/img/s26-face-medium-0144.webp"], "tints": ["assets/img/p-tints-light.webp", "assets/img/s26-eye-medium-1285.webp", "assets/img/s26-face-dark-1174.webp", "assets/img/s26-face-fair-ba.webp", "assets/img/s26-group-face.webp"], "eyebrella": ["assets/img/p-eyebrella-light.webp", "assets/img/s26-eye-light-0918.webp", "assets/img/s26-eye-fair-0633.webp", "assets/img/s26-face-light-ba.webp", "assets/img/s26-group-eye.webp"], "lipbrella": ["assets/img/p-lipbrella-rise.webp", "assets/img/vf-lip004-3.webp", "assets/img/vf-lip001-5.webp", "assets/img/p-lipbrella-shine.webp", "assets/img/vf-lip002-4.webp"], "bodybrella": ["assets/img/p-bodybrella.webp", "assets/img/vf-body003-6.webp", "assets/img/vf-body001-4.webp", "assets/img/vf-body001-20.webp", "assets/img/vf-body003-14.webp"]};const HOV={"facebrella": "assets/img/s26-face-light-0665.webp", "tints": "assets/img/s26-face-dark-1174.webp", "eyebrella": "assets/img/s26-eye-medium-1209.webp", "lipbrella": "assets/img/vf-lip004-3.webp", "bodybrella": "assets/img/vf-body003-6.webp"};const JIMG=["assets/img/s26-face-fair-0465.webp", "assets/img/s26-eye-medium-1259.webp", "assets/img/vf-body001-28.webp", "assets/img/s26-eye-fair-0613.webp", "assets/img/vf-lip005-9.webp", "assets/img/s26-eye-medium-1231.webp", "assets/img/s26-face-medium-0268.webp", "assets/img/vf-body001-4.webp", "assets/img/s26-group-0710.webp", "assets/img/s26-eye-medium-1231.webp", "assets/img/vf-body002-3.webp", "assets/img/s26-face-dark-1117.webp"];
 const RC={facebrella:"38 reviews",tints:"2 reviews",eyebrella:"1 review",lipbrella:"12 reviews",bodybrella:"9 reviews"};const gal=x=>`<div class="gal">${GAL[x.id].map((u,i)=>`<img src="${u}" alt="${x.n.split(" ")[0]}${i?" photo":" carton"}" loading="${i?"lazy":"eager"}">`).join("")}</div>`;
 const card=x=>`<a class="pcard" href="#${x.id}"><div class="im"><img loading="lazy" decoding="async" src="${GAL[x.id][0]}" alt="${x.n}"><img loading="lazy" decoding="async" src="${HOV[x.id]}" alt=""><span class="zone">${ICO[x.id]}<b>${ZON[x.id]}</b></span></div><div class="tx"><span class="tag">Biological Suncare™</span><h3>${x.n}</h3><p class="d">${x.d}</p><div class="pr">${x.p}<span>${x.c}</span></div></div></a>`;
-$('homeProducts').innerHTML=P.map(card).join('');$('shopProducts').innerHTML=P.map(card).join('');
+$('homeProducts').innerHTML=P.map(card).join('');
 
 // ingredients: name, INCI, job, products, what, form/why, pubchem
 const I=[
@@ -42,7 +42,7 @@ const I=[
  ['French rose extract','Rosa Gallica Flower Extract','under',['tint'],'Part of FaceSOL Complex™ II','Antioxidant-rich botanical',''],
  ['Raspberry extract','Rubus Idaeus Fruit Extract','under',['tint'],'Part of FaceSOL Complex™ II','Antioxidant-rich botanical',''],
  ['Alpine rose','Rhododendron Ferrugineum Extract','under',['eye'],'Part of EyeSOL Complex™','Botanical for the delicate under-eye area',''],
- ['Vitamin E','Tocopherol / Tocopheryl Acetate','under',['tint','eye','lip','body'],'Antioxidant','Helps protect the formula and condition skin','Tocopherol'],
+ ['Vitamin E','Tocopherol / Tocopheryl Acetate','formula',['tint','eye','lip','body'],'Antioxidant','Helps protect the formula and condition skin','Tocopherol'],
  ['Pomegranate seed oil','Punica Granatum Seed Oil','under',['body'],'Part of BodySOL Complex™','Antioxidant-rich botanical oil',''],
  ['Açaí pulp oil','Euterpe Oleracea Pulp Oil','under',['body'],'Part of BodySOL Complex™','Antioxidant-rich botanical oil',''],
  ['Rosehip seed oil','Rosa Canina Seed Oil','under',['body'],'Nourishing plant oil','Supports skin conditioning and the moisture barrier',''],
@@ -54,13 +54,13 @@ const I=[
  ['Vitamin C','[INCI per label]','under',['body'],'Antioxidant','Listed for BODYBRELLA in the white paper',''],
  ['Glycerin','Glycerin','under',['body'],'Humectant','Draws moisture to the skin','Glycerin'],
  ['Plant oils','[INCI per label]','feel',['lip'],'Part of LipSOL Complex™','Glossy, nourishing finish','']];
-const job={top:'Protects on top',under:'Supports underneath',feel:'Feel and finish'};
+const job={top:'Protects on top',under:'Supports underneath',feel:'Feel and finish',formula:'Formula support'};
 const icard=x=>`<div class="card ing" data-p="${x[3].join(' ')}" data-j="${x[2]}">
  <span class="tag">${job[x[2]]}</span><h3 style="margin-top:6px;margin-bottom:2px">${x[0]}</h3>${x[1]&&x[1][0]!=='['?`<p class="tiny" style="margin:0 0 8px">INCI: ${x[1]}</p>`:''}
  <p class="small" style="margin:0"><b>What it is:</b> ${x[4]}</p><p class="small"><b>Why this form:</b> ${x[5]}</p>
  <span class="tiny">Evidence: <a href="#white-paper">white paper</a>${x[6]?` &middot; <a href="https://pubchem.ncbi.nlm.nih.gov/#query=${x[6]}">PubChem</a>`:''} &middot; In ${x[3].length} formula${x[3].length>1?'s':''}</span></div>`;
 $('ingGrid').innerHTML=I.map(icard).join(''); $('ingCount').textContent=I.length+'+';
-$('pdpIng').innerHTML=I.filter(x=>x[3].includes('fb')).slice(0,6).map(icard).join('');
+if($('pdpIng'))$('pdpIng').innerHTML=I.filter(x=>x[3].includes('fb')).slice(0,6).map(icard).join('');
 document.querySelectorAll('#pdpIng .ing').forEach(e=>e.classList.add('show'));
 let fp='all',fj='all';
 function filt(){document.querySelectorAll('#ingGrid .ing').forEach(e=>e.classList.toggle('show',(fp==='all'||e.dataset.p.split(' ').includes(fp))&&(fj==='all'||e.dataset.j===fj)))}
@@ -134,20 +134,6 @@ const PD=[
  {id:'eyebrella',n:'EYEBRELLA® 100% Mineral Under-Eye Brightener and Corrector SPF 45 / PA+++',c:'EyeSOL Complex™',p:'$36',a:'Zinc oxide (non-nano)',s:'Fair, Light, Medium, Dark',st:'Clinically tested on 104 people, 50% with self-reported sensitive skin. No clinically significant irritation or reactions.',aw:"Featured in TODAY, Bobbie's Bests",url:'/products/eyebrella-under-eye-mineral-spf-45'},
  {id:'lipbrella',n:'LIPBRELLA® 100% Mineral Tinted Lip Oil SPF 20',c:'LipSOL Complex™',p:'$34',a:'Zinc oxide (non-nano)',s:'Rise, Shine',st:'Clinically tested on 53 people, 50% with self-reported sensitive skin. No clinically significant irritation or reactions.',aw:'Shop TODAY Beauty Awards 2025 winner &middot; NewBeauty Award &middot; LAFM Beauty Awards 2025',url:'/products/lipbrella-mineral-spf-lip-oil'},
  {id:'bodybrella',n:'BODYBRELLA® 100% Mineral Hydrating Serum SPF 44',c:'BodySOL Complex™',p:'$46',a:'Zinc oxide (non-nano)',s:'One shade',st:'Clinically tested on 100+ people, 50% with self-reported sensitive skin. No clinically significant irritation or reactions.',aw:'SHAPE Skin Awards 2025',url:'/products/bodybrella-mineral-hydrating-milk-spf-40',bnote:''}];
-PD.forEach(x=>addPage(x.id,`<div class="wrap bc"><a href="#home">Home</a> / <a href="#shop">Shop</a> / ${x.n.split(' ').slice(0,x.id==='tints'?2:1).join(' ')}</div>
-<section><div class="wrap pdp"><div>${gal(x)}</div>
-<div>${x.bnote||''}<span class="tag">Biological Suncare™</span><span class="tag s">${x.c}</span><h1 style="font-size:32px">${x.n}</h1>
-<p><b>&#9733;&#9733;&#9733;&#9733;&#9733;</b> ${RC[x.id]} &middot; <span class="small">${x.aw}</span></p>
-<p class="small"><b>Active:</b> ${x.a} &middot; <b>Shades:</b> ${x.s}</p>
-<p style="font-size:24px;font-weight:800;margin:0">${x.p}</p>
-<p><label><input type="radio" name="b${x.id}" checked> One-time purchase</label><br><label><input type="radio" name="b${x.id}"> Subscribe and save 15%</label></p>
-<a class="btn" href="https://www.shopmamasol.com/collections/all" data-cart="${x.n.split(' ')[0]}" style="width:100%;text-align:center">Add to bag</a>
-<div class="card" style="border:2px solid var(--ink);margin-top:14px"><p class="eyebrow" style="margin:0 0 4px">Try Before You Buy</p><h3 style="margin:0 0 8px">30 days to fall in love with your suncare.</h3><ul class="small" style="margin:0 0 8px;padding-left:18px"><li>Select up to three full-size products.</li><li>Pay only $5.95 shipping today.</li><li>Experience your products for 30 days.</li><li>Love them? Keep them and pay at the end of your trial.</li><li>Not for you? Return them for free.</li></ul><p class="small" style="margin:0 0 8px"><b>No subscription. No commitment. Just better suncare.</b></p><a class="btn o" href="https://www.shopmamasol.com/collections/all" data-cart="Try Before You Buy" style="width:100%;text-align:center">Start my 30-day trial</a><p class="tiny" style="margin-top:6px"><a href="#try-before-you-buy">Terms &amp; Conditions apply.</a></p></div>
-<div class="rowen-strip" style="margin-top:14px"><div class="ph  cut"><img src="assets/img/sheri-headshot.webp" alt="" loading="lazy"><span>Dr. R</span></div><div class="small"><b>Reviewed by Sheri Rowen, MD, FACS.</b> ${x.st}</div></div>
-<p class="small" style="margin-top:12px"><a href="#trust">How we test</a> &middot; <a href="#trust">Drug Facts and records</a></p>
-</div></div></section>
-<section><div class="wrap"><h2>Complete <i>your routine</i></h2><div class="grid g4" style="margin-top:24px">${P.filter(p=>p.id!==x.id).map(card).join("")}</div><p style="margin-top:22px"><a class="btn ol" href="#sets">See every set</a></p></div></section>
-<section style="background:var(--fill)"><div class="wrap"><h2>Protects on top. <i>Supports underneath.</i></h2><div class="grid g2" style="margin-top:24px"><div class="card"><span class="tag">On top</span><h3>Non-nano zinc oxide</h3><p class="small">Active: ${x.a}. A mineral UV filter that stays on the surface of your skin.</p><a class="link" href="#a-what-does-non-nano-zinc-oxide-mean">What non-nano means</a></div><div class="card"><span class="tag">Underneath</span><h3>${x.c}</h3><p class="small">Carefully selected skincare ingredients designed to support the living layers of the epidermis.</p><a class="link" href="#ingredients">Every ingredient, traced</a></div></div></div></section>`));
 
 const SA={'Can I use sunscreen while breastfeeding?':'Yes. Daily sun protection remains important while breastfeeding, and mineral sunscreens are a great option for nursing mothers. Mama Sol uses non-nano zinc oxide, a mineral UV filter that the FDA has proposed as generally recognized as safe and effective (GRASE). Founded during pregnancy, Mama Sol was specifically developed with pregnant and nursing mothers and sensitive skin in mind.',
 'Does sunscreen help with dark spots during pregnancy?':'Hormone changes in pregnancy can make skin more prone to dark patches, and sun exposure can make them more visible. Daily broad-spectrum sunscreen is part of a routine your doctor may suggest; ask them about your skin.',
@@ -168,7 +154,7 @@ const SA={'Can I use sunscreen while breastfeeding?':'Yes. Daily sun protection 
 const skip={'Is mineral sunscreen safe during pregnancy?':'answer-pregnancy','What is Biological Suncare™?':'biological-suncare'};
 Object.entries(SA).forEach(([q,a])=>addPage('a-'+slug(q),`<div class="wrap bc"><a href="#home">Home</a> / <a href="#answers">Answers</a></div>
 <section><div class="wrap" style="max-width:820px"><h1>${q}</h1>
-<div class="byline"><div class="ph  cut"><img src="assets/img/sheri-headshot.webp" alt="" loading="lazy"><span></span></div>By <b>&nbsp;<a href="#dr-rowen">Sheri Rowen, MD, FACS</a>&nbsp;</b></div>
+<div class="byline"><div class="ph  cut"><img src="assets/img/hs-sheri.webp" alt="" loading="lazy"><span></span></div>By <b>&nbsp;<a href="#dr-rowen">Sheri Rowen, MD, FACS</a>&nbsp;</b></div>
 <div class="answer"><b class="k">Short answer</b>${a}</div>${REL(q)}
 <p><a href="#answers">All answers</a> &middot; <a href="#biological-suncare">What is Biological Suncare™?</a></p>
 <p class="tiny">For general education, not medical advice.</p></div></section>`));
@@ -176,9 +162,9 @@ const qLink=q=>skip[q]||('a-'+slug(q));
 
 const artStub=(id,tag,t,crumb)=>addPage(id,`<div class="wrap bc"><a href="#home">Home</a> / ${crumb}</div>
 <section><div class="wrap" style="max-width:820px"><span class="tag">${tag}</span> <span class="seal" style="margin-left:6px"><i></i>By Dr. Rowen</span>
-<h1 style="margin-top:14px">${t}</h1><div class="byline"><div class="ph  cut"><img src="assets/img/sheri-headshot.webp" alt="" loading="lazy"><span></span></div><div>By <b><a href="#dr-rowen">Sheri Rowen, MD, FACS</a></b>, Chief Medical Advisor<br><span class="tiny">Published [date] &middot; Updated [date]</span></div></div>
+<h1 style="margin-top:14px">${t}</h1><div class="byline"><div class="ph  cut"><img src="assets/img/hs-sheri.webp" alt="" loading="lazy"><span></span></div><div>By <b><a href="#dr-rowen">Sheri Rowen, MD, FACS</a></b>, Chief Medical Advisor<br><span class="tiny">Published [date] &middot; Updated [date]</span></div></div>
 <div class="answer"><b class="k">Key takeaways</b>[40 to 60 word answer]</div>
-<div class="ph  cut" style="height:140px;margin:16px 0"><img src="assets/img/sheri-headshot.webp" alt="" loading="lazy"><span>Question-led H2 sections, chart with data table, Dr. Rowen's take, FAQ, references</span></div>
+<div class="ph  cut" style="height:140px;margin:16px 0"><img src="assets/img/hs-sheri.webp" alt="" loading="lazy"><span>Question-led H2 sections, chart with data table, Dr. Rowen's take, FAQ, references</span></div>
 <p class="small">Uses the full <a href="#white-paper">article template</a>.</p></div></section>`);
 const J2=[['The Science','How much UV does SPF 30 block?','article'],...J.map(x=>[x[0],x[1],'j-'+slug(x[1])])];
 
@@ -194,19 +180,19 @@ const CH=[
 ['Zinc oxide stays on top','s26-face-medium-0144','A mineral filter works by sitting on the surface and blocking light. That is the point.',
  `<p>Several research methods find that intact zinc oxide particles stay on the skin's surface and outer layer. That is exactly where a mineral filter should be. Dissolved zinc can behave differently, especially in damaged skin.</p><p>Some ingredients help at the surface too. Ectoin, first found in microorganisms that live in extreme environments, improved skin hydration and surface measures in a controlled study of 104 women using a 2% preparation. Not every useful ingredient needs to travel deep.</p>`,
  [0],'Protection belongs on top.','The ectoin study used a 2% preparation, not a finished sunscreen.'],
-['The spatial mismatch hypothesis','s26-group-0419','If an antioxidant is meant to work in living skin, it may need to reach living skin.',
- `<p>The white paper proposes a simple idea. An antioxidant intended to act in the living layers may only be effective if enough of it actually gets there. A filter that stays on top and an antioxidant that reaches below are working on different steps of the same problem.</p><p>Seen this way, pairing a non-penetrating mineral filter with ingredients that reach the living layers is not a contradiction. It is a design question.</p>`,
+['The spatial mismatch hypothesis','s26-group-0419','<i>An ingredient&#39;s effectiveness may depend on whether it reaches the location where it is intended to work.</i>',
+ `<p>Not every ingredient needs to penetrate the skin to be effective. Where an ingredient needs to work depends on its intended function. The white paper proposes a simple idea: an antioxidant intended to act within living skin may only be effective if enough of it actually reaches those layers.</p><p>A mineral filter that stays on top and an antioxidant that reaches underneath are intended to address different steps of the same damage process.</p><p>Seen this way, pairing a non-penetrating mineral filter with ingredients intended to reach living skin is not a contradiction. It is an intentional formulation approach.</p>`,
  [0,1],'On top and underneath are two different jobs.','This is a hypothesis. It has not been tested in a finished product.'],
-['Into the skin is not into the bloodstream','s26-face-dark-1174','Reaching the living layers of skin is different from reaching the body.',
+['Skin penetration vs. systemic absorption','s26-face-dark-1174','Reaching the living layers of skin is different from reaching the body.',
  `<p>In the lab studies reviewed, EGCG was found in the layers of the skin but not in the fluid beneath the skin sample.</p><p>That is encouraging. It is not the same as proving nothing reaches the blood in a living person, and the white paper says so plainly.</p>`,
  [1,2],'Skin layers and the bloodstream are not the same place.','Lab results on donated skin do not prove what happens in a living person.'],
-['The complementary-domain framework','s26-face-medium-0268','Skin and the rest of the body may be connected by signals, not ingredients.',
- `<p>In a small study, 33 older adults used a barrier-repair cream twice a day for a month. Their skin barrier improved and two inflammation markers in their blood fell; a third fell but not significantly.</p><p>The white paper also proposes that the filter may help preserve the antioxidant beneath it, by shielding it from the light that would break it down.</p>`,
+['The skin-to-systemic connection','s26-face-medium-0268','<i>What happens within the skin may influence inflammatory signals throughout the body.</i>',
+ `<p>In a small study, 33 older adults used a barrier-repair cream twice a day for a month. Their skin barrier improved, and two inflammatory markers in their blood decreased significantly.</p><p>The white paper explores whether reducing sunlight-induced inflammation within the skin could similarly influence circulating inflammatory signals. This remains a hypothesis that has yet to be tested with sunscreen.</p>`,
  [0,1,2,3],'Protection on top, support underneath, signals beyond.','Those studies used moisturisers, not sunscreens. Whether sun protection works the same way is untested.'],
 ['What we know, what we don’t, and the next study','s26-eye-fair-0613','Biological Suncare™ is a research-informed design. Here is exactly where the evidence stops.',
  `<p>Complementary-domain photoprotection is a coherent, research-informed formulation hypothesis supported by several ingredient-level studies. It is not yet validated as an integrated finished-product mechanism.</p><p>No study has yet measured how antioxidants spread through the skin from a finished mineral sunscreen. The white paper names that as the priority experiment and describes how to run it.</p>`,
  [0,1,2,3],'The next study is already specified.','No finished Mama Sol product has been shown in the cited studies to reproduce the experimental results.']];
-CH.forEach((c,i)=>addPage('ch-'+(i+1),`<div class="wrap bc"><a href="#home">Home</a> / <a href="#white-paper">White Paper</a> / Chapter ${i+1}</div>
+CH.forEach((c,i)=>addPage('ch-'+(i+1),`<div class="wrap bc"><a href="#home">Home</a> / <a href="#white-paper">The Science</a> / Chapter ${i+1}</div>
 <section class="chap"><div class="wrap chap-hd"><div><span class="tag">White paper &middot; Chapter ${i+1} of 7</span><h1>${c[0]}</h1><p class="lede">${c[2]}</p><p class="tiny">From <i>Protection on Top, Support Underneath</i>, by Arielle Moody and Sheri Rowen, MD, FACS. Mama Sol Scientific Department, November 2026.</p></div><span class="win chap-win"><img loading="lazy" decoding="async" src="assets/img/${c[1]}.webp" alt=""></span></div></section>
 <section style="padding-top:0"><div class="wrap chap-bd"><div class="chap-tx">${c[3]}<div class="limit"><b>What this does not show</b><p>${c[6]}</p></div></div>${LAY(c[4],c[5])}</div>
 <div class="wrap chap-nav">${i?`<a class="btn ol" href="#ch-${i}">&larr; Chapter ${i}</a>`:'<a class="btn ol" href="#white-paper">&larr; White paper</a>'}${i<6?`<a class="btn" href="#ch-${i+2}">Chapter ${i+2}: ${CH[i+1][0]} &rarr;</a>`:'<a class="btn" href="assets/biological-suncare-white-paper.pdf" target="_blank" rel="noopener">Read the full white paper (PDF)</a>'}</div></section>`));
@@ -277,12 +263,6 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'home';docume
 
 ;
 (()=>{const I={top:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="16" cy="16" r="5"/><path d="M16 4v4M16 24v4M4 16h4M24 16h4M7.5 7.5l2.8 2.8M21.7 21.7l2.8 2.8M7.5 24.5l2.8-2.8M21.7 10.3l2.8-2.8"/></svg>',under:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M16 4s-8 9-8 15a8 8 0 0016 0c0-6-8-15-8-15z"/><path d="M12 19a4 4 0 004 4"/></svg>',feel:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 20c4-8 16-8 20 0"/><path d="M9 24h14"/><circle cx="16" cy="11" r="3"/></svg>'};document.querySelectorAll('.card.ing').forEach(c=>{if(c.querySelector('.ing-ic'))return;const s=document.createElement('span');s.className='ic ing-ic';s.innerHTML=I[c.dataset.j]||I.under;c.prepend(s)})})();
-;
-(()=>{const G={facebrella:[['s26-face-light-0653','Light'],['s26-face-medium-0058','Medium'],['s26-face-dark-1148','Dark']],tints:[['s26-face-medium-0144','Medium'],['s26-face-fair-0465','Fair'],['s26-face-dark-1117','Dark'],['s26-group-face','All four shades']],eyebrella:[['s26-eye-medium-1231','Medium'],['s26-eye-fair-0633','Fair'],['s26-eye-light-0918','Light'],['s26-group-eye','All four shades']]};
-const V={lipbrella:['v-lip-002','v-lip-006','v-lip-004-slow'],bodybrella:['v-body-001','v-body-003','v-body-002']};
-Object.keys({...G,...V}).forEach(id=>{const p=document.getElementById('p-'+id);if(!p||p.querySelector('.pdp-real'))return;const have=new Set([...p.querySelectorAll('img,video')].map(e=>((e.getAttribute('data-src')||e.getAttribute('src')||e.getAttribute('poster')||'').split('/').pop().split('.')[0])));if(G[id])G[id]=G[id].filter(x=>!have.has(x[0]));if(V[id])V[id]=V[id].filter(x=>!have.has(x));if((G[id]||V[id]).length<2)return;const sec=document.createElement('section');sec.className='strip pdp-real';
- sec.innerHTML='<div class="wrap"><span class="eyebrow">On real skin</span><h2>See it <i>in real light.</i></h2><div class="strip-row">'+(G[id]?G[id].map(x=>`<figure><img src="assets/img/${x[0]}.webp" alt="${x[1]}" loading="lazy"><figcaption>${x[1]}</figcaption></figure>`).join(''):V[id].map(v=>`<figure class="vid"><video data-io muted loop playsinline preload="none" poster="assets/video/${v}.jpg"><source src="assets/video/${v}.mp4" type="video/mp4"></video></figure>`).join(''))+'</div></div>';
- const first=p.querySelector('section');first&&first.after(sec)})})();
 ;
 (()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(v.preload==="none")v.preload="auto";const p=v.play();p&&p.catch(()=>{})}else v.pause()}),{threshold:.25});const scan=()=>document.querySelectorAll("video[data-io]").forEach(v=>{if(!v.__io){v.__io=1;v.muted=true;io.observe(v)}});scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();
 ;
@@ -372,6 +352,79 @@ function go(){Object.keys(X).forEach(function(k){if(window.ROUTE&&window.ROUTE!=
  if(!done)pg.appendChild(s)})}
 if(document.readyState!=='loading')go();document.addEventListener('DOMContentLoaded',go);
 new MutationObserver(function(){go()}).observe(document.documentElement,{childList:true,subtree:true});})();
+
+;(function(){
+var R=window.ROUTE||'';
+function run(){
+ // ingredient cards: new photos, new job icons
+ var IMG=[['Calophyllum','ing-tamanu'],['Ectoin','ing-ectoin'],['Terminalia','ing-kakadu'],['Squalane','ing-squalane'],['Rubus','ing-raspberry'],['Rosa Canina','ing-rosehip'],['Glycyrrhiza','ing-licorice'],['Nelumbo','ing-lotus']];
+ var IC={top:'ic-top',under:'ic-under',feel:'ic-feel',formula:'ic-formulations'};
+ document.querySelectorAll('.card.ing').forEach(function(c){
+  var t=c.textContent;
+  IMG.forEach(function(p){if(t.indexOf(p[0])>-1){var im=c.querySelector('.ing-ph img');if(im){im.src='assets/img/'+p[1]+'.webp';im.removeAttribute('srcset')}}});
+  var ic=c.querySelector('.ing-ic');if(ic&&!ic.classList.contains('png')){ic.classList.add('png');ic.innerHTML='<img loading="lazy" decoding="async" alt="" src="assets/img/'+(IC[c.dataset.j]||'ic-under')+'.webp">'}
+ });
+ // full ingredient lists by formula
+ var F=[["fb", "FACEBRELLA® 100% Mineral Moisturizing Sunscreen SPF 30", "Zinc Oxide 15% (non-nano)", "Water (Agua), Coconut Alkanes, Cocos Nucifera (Coconut) Oil, Dicaprylyl Ether, Caprylic/Capric Triglyceride, Dodecane, Stearalkonium Bentonite, Triethyl Citrate, Butyloctyl Salicylate, Capryloyl Glycerin/Sebacic Acid Copolymer, Polyglyceryl-3 Polyricinoleate, Polyglyceryl-3 Diisostearate, Bis-Octyldodecyl Dimer Dilinoleate/Propanediol Copolymer, Sodium Chloride, Oryza Sativa (Rice) Bran Extract, Sodium Hyaluronate, Arnica Montana Flower Extract*, Camellia Sinensis (Green Tea) Leaf Extract*, Terminalia Ferdinandiana (Kakadu Plum) Fruit Extract*, Caprylyl Glycol, Glyceryl Laurate, Glyceryl Undecylenate, Saccharomyces Ferment, Lauroyl Lysine, Ectoin, Carnosine, Squalane, Tetrahexyldecyl Ascorbate (Vitamin C), Linoleic Acid, Linolenic Acid (EFA), Tocopherol (Vitamin E), Hydrolyzed Plukenetia Volubilis (Sacha Inchi) Seed Extract, Apium Graveolens (Celery) Extract, Gossypium Hirsutum (Cotton Seed) Extract, Moringa Oleifera Seed Extract, Nigella Sativa Seed Extract, C18-36 Acid Triglyceride, Coco-Caprylate/Caprate, Triheptanoin, C9-12 Alkane, Polyurethane-100, Polyhydroxystearic Acid, Sodium Phytate, Lavandula Angustifolia (Lavender) Oil", true], ["tint", "FACEBRELLA® TINTS 100% Mineral Tinted Glow Serum SPF 45", "24% Non-Nano Zinc Oxide", "Water, C12-15 Alkyl Benzoate, Caprylic/Capric Triglyceride, Polyglyceryl-6 Polyricinoleate, Coconut Alkanes, Glycerin, C13-15 Alkane, Isododecane, Coco-Caprylate/Caprate, Polyhydroxystearic Acid, Silica, Triheptanoin, Polyglyceryl-10 Dioleate, Propanediol, Caprylhydroxamic Acid, Hydrogenated Phosphatidylcholine, Sodium Chloride, Ectoin, Squalane, Dilinoleic Acid/Butanediol Copolymer, Saccharomyces Ferment, Disteardimonium Hectorite, Xylitylglucoside, Anhydroxylitol, Glyceryl Caprylate, Propylene Carbonate, Xylitol, Cocos Nucifera (Coconut) Oil*, Tocopheryl Acetate, Disodium Stearoyl Glutamate, Lavandula Angustifolia (Lavender) Oil, Castor Oil/IPDI Copolymer, Evodia Rutaecarpa Fruit Extract, Aloe Barbadensis Leaf Juice*, Lauroyl Lysine, Rosa Gallica Flower Extract, Glucose, Prunus Persica (Peach) Leaf Extract*, Pyrus Malus (Apple) Fruit Extract*, Rubus Idaeus (Raspberry) Fruit Extract*, Titanium Dioxide, Iron Oxides", true], ["eye", "EYEBRELLA® Mineral Under-Eye Brightener & Corrector SPF 45", "24% Non-Nano Zinc Oxide", "Water, Caprylic/Capric Triglyceride, C12-15 Alkyl Benzoate, Polyglyceryl-6 Polyricinoleate, C13-15 Alkane, Coco-Caprylate/Caprate, Isododecane, Glycerin, Polyhydroxystearic Acid, Tapioca Starch, Silica, Triheptanoin, Caprylhydroxamic Acid, Polyglyceryl-10 Dioleate, Propanediol, Sodium Chloride, Squalane, Coconut Alkanes, Saccharomyces Ferment, Hydrogenated Phosphatidylcholine, Dilinoleic Acid/Butanediol Copolymer, Disteardimonium Hectorite, Rhododendron Ferrugineum Leaf Cell Culture Extract, Xylitylglucoside, Anhydroxylitol, Glyceryl Caprylate, Propylene Carbonate, Castor Oil/IPDI Copolymer, Xylitol, Cocos Nucifera (Coconut) Oil*, Lauroyl Lysine, Tocopheryl Acetate, Disodium Stearoyl Glutamate, Aloe Barbadensis Leaf Juice*, Rosa Gallica Flower Extract, Glucose, Prunus Persica (Peach) Leaf Extract*, Pyrus Malus (Apple) Fruit Extract*, Rubus Idaeus (Raspberry) Fruit Extract*, Titanium Dioxide, Iron Oxides", true], ["lip", "LIPBRELLA® 100% Mineral Tinted Lip Oil SPF 20", "Zinc Oxide (non-nano) 7.5%", "Polybutene, Octyldodecanol, Bis-Diglyceryl Polyacyladipate-2, Helianthus Annuus (Sunflower) Seed Oil, Caprylic Capric Triglyceride, Dimethyl Isosorbide, Sesamum Indicum (Sesame) Seed Extract, Tocopherol (Vitamin E), Candelilla Wax, Bis-Octyldodecyl Dimer Dilinoleate/Propanediol Copolymer, Ascorbyl Palmitate (Vitamin C), Oenothera Biennis (Evening Primrose) Oil*, Borago Officinalis Seed Oil* (Borage), Tocopheryl Acetate, Polyhydroxystearic Acid, Cocos Nucifera (Coconut) Oil, Stevia Rebaudiana Leaf/Stem Extract*, Ricinus Communis (Castor) Seed Oil. May contain +/- Iron Oxides, Yellow 5, Red 7 Lake, Red 27 Lake", true], ["body", "BODYBRELLA® 100% Mineral Hydrating Serum SPF 44", "Zinc Oxide (non-nano) 16%", "Zinc Oxide, Caprylic/capric Triglyceride, Polyhydroxystearic Acid, Water (Aqua), Zinc Oxide, C13-15 Alkane, Polyhydroxystearic Acid, Dicaprylyl Carbonate, C12-15 Alkyl Benzoate, Polyglyceryl-6 Polyricinoleate, Polyglyceryl-10 Dioleate, Isododecane, Disteardimonium Hectorite, Propylene Carbonate, Triheptanoin, Coco-caprylate/caprate, Dilinoleic Acid/butanediol Copolymer, Castor Oil/ipdi Copolymer, Glycerin, Silica, Methyl Dihydroabietate, Caprylhydroxamic Acid, Glyceryl Caprylate, Glycerin, Caprylic/capric Triglyceride, Pomegranate Seed Oil, Tamanu Seed Oil, Acai Pulp Oil, Rosehip Seed Oil, Sodium Chloride, Saccharomyces Ferment, Lauroyl Lysine, Pongamia Pinnata Seed Extract, Licorice Root Extract, Lotus Flower Extract, Lavender Essential Oil, Tocopheryl Acetate (Vitamin E), Aloe Barbadensis Leaf Juice", false]];
+ var box=document.getElementById('ingFullList');
+ if(box&&!box.dataset.done){box.dataset.done=1;
+  box.innerHTML=F.map(function(f,i){return '<details class="ingfl" data-p="'+f[0]+'"'+(i===0?' open':'')+'><summary>'+f[1]+'</summary><p><b>Active ingredient:</b> '+f[2]+'</p><p><b>Inactive ingredients:</b> '+f[3].replace(/\*/g,'<sup>*</sup>')+'</p>'+(f[4]?'<p class="tiny"><sup>*</sup> Certified organic ingredient</p>':'')+'</details>'}).join('');
+  var sync=function(){var on=document.querySelector('#ingTabs button.on');var p=on?on.dataset.f:'all';box.querySelectorAll('.ingfl').forEach(function(d,i){var show=p==='all'||d.dataset.p===p;d.style.display=show?'':'none';if(p!=='all')d.open=show;})};
+  document.querySelectorAll('#ingTabs button').forEach(function(b){b.addEventListener('click',function(){setTimeout(sync,0)})});
+ }
+ // story bios: only one open at a time is not required; keep native details
+}
+if(document.readyState!=='loading')run();else document.addEventListener('DOMContentLoaded',run);
+setTimeout(run,600);
+})();
+
+;(function(){
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+// ---------- product galleries ----------
+function initGal(g){if(g.__on)return;g.__on=1;
+ var st=g.querySelector('.pg-stage'),th=$$('.pg-t',g),items=$$('.pg-s',g),cur=0;
+ function load(v){if(v&&!v.src&&v.dataset.src){v.src=v.dataset.src}}
+ function show(i,noscroll){if(i<0)i=items.length-1;if(i>=items.length)i=0;cur=i;
+  th.forEach(function(t,j){t.classList.toggle('on',j===i)});
+  var t=th[i];if(t){var box=t.parentNode;box.scrollTo({left:t.offsetLeft-box.clientWidth/2+t.clientWidth/2,behavior:'smooth'})}
+  if(!noscroll)st.scrollTo({left:items[i].offsetLeft,behavior:'smooth'});
+  items.forEach(function(s,j){var v=s.querySelector('video');if(v&&j!==i){v.pause();s.classList.remove('playing')}})}
+ th.forEach(function(t,i){t.addEventListener('click',function(){show(i)})});
+ g.querySelector('.pg-arr.prev').addEventListener('click',function(){show(cur-1)});
+ g.querySelector('.pg-arr.next').addEventListener('click',function(){show(cur+1)});
+ var to;st.addEventListener('scroll',function(){clearTimeout(to);to=setTimeout(function(){var i=Math.round(st.scrollLeft/st.clientWidth);if(i!==cur)show(i,true)},90)},{passive:true});
+ st.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){show(cur+1);e.preventDefault()}if(e.key==='ArrowLeft'){show(cur-1);e.preventDefault()}});
+ items.forEach(function(s){var v=s.querySelector('video');if(!v)return;var b=s.querySelector('.pg-play');
+  function play(){load(v);v.muted=true;var p=v.play();s.classList.add('playing');p&&p.catch(function(){})}
+  b&&b.addEventListener('click',play);v.addEventListener('click',function(){if(v.paused)play();else{v.pause();s.classList.remove('playing')}})});
+ g.__show=function(src){for(var i=0;i<items.length;i++){var im=items[i].querySelector('img');if(im&&im.getAttribute('src').split('?')[0]===src.split('?')[0]){show(i);return true}}return false};
+ g.__swap=function(src){src=src.split('?')[0];var im=items[0].querySelector('img');if(im){im.src=src+(src.indexOf('http')===0?'?width=1400':'');var ti=th[0]&&th[0].querySelector('img');if(ti)ti.src=src+(src.indexOf('http')===0?'?width=240':'')}show(0)};
+}
+// ---------- shades ----------
+function initShades(page){if(page.__sh)return;page.__sh=1;
+ function pick(name,from){
+  $$('.sw[data-shade]',page).forEach(function(b){var on=b.dataset.shade===name;b.classList.toggle('on',on);if(b.getAttribute('role')==='radio')b.setAttribute('aria-checked',on?'true':'false')});
+  $$('.sf-p[data-shade]',page).forEach(function(p){p.classList.toggle('on',p.dataset.shade===name)});
+  $$('[data-shade-name]',page).forEach(function(e){e.textContent=name});
+  var add=page.querySelector('.pd-add');if(add){add.dataset.cart=(add.dataset.cart||'').replace(/ \((Fair|Light|Medium|Dark|Rise|Shine)\)$/,'')+' ('+name+')'}
+  if(from==='buy'){var b=page.querySelector('.pd-sw .sw[data-shade="'+name+'"][data-sw]');var g=page.querySelector('.pg');if(b&&b.dataset.sw&&g&&g.__swap)g.__swap(b.dataset.sw)}}
+ $$('.sw[data-shade]',page).forEach(function(b){b.addEventListener('click',function(){pick(b.dataset.shade,b.closest('.pd-buy')?'buy':'sec')})});
+}
+// ---------- shop filters ----------
+function initShop(){var tabs=document.getElementById('shopTabs');if(!tabs||tabs.__on)return;tabs.__on=1;
+ var cards=$$('#shopProducts .pcard');
+ function f(c){$$('button',tabs).forEach(function(b){var on=b.dataset.c===c;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});
+  cards.forEach(function(k){var cs=(k.dataset.c||'').split(' ');k.classList.toggle('hide',!(c==='all'||cs.indexOf(c)>-1))})}
+ $$('button',tabs).forEach(function(b){b.setAttribute('role','tab');b.addEventListener('click',function(){f(b.dataset.c);try{var u=new URL(location.href);if(b.dataset.c==='all')u.searchParams.delete('c');else u.searchParams.set('c',b.dataset.c);history.replaceState(null,'',u)}catch(e){}})});
+ var q='';try{q=new URLSearchParams(location.search).get('c')||''}catch(e){}
+ if(/^(face|eyes|lips|body|sets)$/.test(q))f(q);
+}
+// ---------- on-page complex anchor ----------
+function complexId(){var s=document.querySelector('[data-ingx]');if(s&&!s.id)s.id='complex'}
+function run(){$$('.pg').forEach(initGal);$$('.pdp2-page,#p-shade-finder').forEach(initShades);initShop();complexId()}
+if(document.readyState!=='loading')run();else document.addEventListener('DOMContentLoaded',run);
+setTimeout(run,500);setTimeout(complexId,1500);
+})();
 
 
 ;(function(){function fix(){document.querySelectorAll('img[data-src],source[data-src]').forEach(function(e){if(e.closest('.hbg'))return;e.src=e.getAttribute('data-src');e.removeAttribute('data-src');var v=e.closest('video');if(v&&e.tagName==='SOURCE')v.load()});

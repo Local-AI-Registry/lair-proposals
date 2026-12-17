@@ -90,6 +90,48 @@ alter table consents enable row level security;
 alter table code_requests enable row level security;
 alter table deadline_log enable row level security;
 
+-- Lumis Wrapped email gate and referral-partner interest (route POST /lead).
+create table if not exists leads (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('reader','partner')),
+  page text, email text not null,
+  first_name text, last_name text, business text,
+  who text, volume text, note text,
+  url text, referrer text, utm jsonb default '{}'::jsonb,
+  at timestamptz default now()
+);
+create index if not exists leads_email_at on leads (email, at);
+alter table leads enable row level security;
+
+-- Lumis page analytics (routes POST /wt and GET /wdash).
+create table if not exists wt_sessions (
+  sid text primary key, vid text not null, page text,
+  ip text, city text, region text, country text, tz text,
+  ua text, lang text, screen text, vp text, touch boolean,
+  url text, referrer text, utm jsonb default '{}'::jsonb, ref_by text,
+  at timestamptz default now()
+);
+create index if not exists wt_sessions_page_at on wt_sessions (page, at);
+create table if not exists wt_events (
+  id bigserial primary key, sid text not null, vid text not null,
+  type text not null, ms integer, data jsonb default '{}'::jsonb, at timestamptz default now()
+);
+create index if not exists wt_events_sid on wt_events (sid, at);
+create table if not exists wt_visitors (
+  vid text primary key, email text, first_name text, last_name text, business text, updated_at timestamptz default now()
+);
+alter table wt_sessions enable row level security;
+alter table wt_events enable row level security;
+alter table wt_visitors enable row level security;
+
+-- Lumis Wrapped PDF copies (route POST /pdf). One row per stamped copy; "copy" is printed on every page.
+create table if not exists pdf_downloads (
+  copy text primary key, lead_id uuid references leads(id), email text not null,
+  vid text, sid text, page text, ip text, ua text, at timestamptz default now()
+);
+create index if not exists pdf_downloads_email_at on pdf_downloads (email, at);
+alter table pdf_downloads enable row level security;
+
 -- First proposal on this system.
 insert into proposals (slug, company, rep_name, rep_email, offer_at, offer_text, gate, contact_name)
 values ('usdp', 'U.S. Dermatology Partners', 'Steve Lee', 'steve@localairegistry.com',

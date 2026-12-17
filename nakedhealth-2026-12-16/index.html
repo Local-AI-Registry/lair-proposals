@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naked Health: Google Results Report</title>
+<meta name="claude:search" content="A client results report for a UK medispa covering July to December 2026: top-three Google rankings, page-one growth, year-over-year Google visitors, Google AI Overview citations, work delivered and next steps. Light editorial agency report with bar charts, a timeline and AI answer mockups.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Cormorant:ital,wght@1,500&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--blue:#2547d0;--ink:#0e1525;--paper:#f6f3ec;--gray:#8a8f9c;--line:#e3dfd5;--coral:#ff6a55;--green:#1f9d63;--sans:"Hanken Grotesk",system-ui,sans-serif;--disp:"Bricolage Grotesque",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:var(--sans);color:var(--ink);background:#fff;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px}
+section{padding:88px 0;text-align:center}
+section.paper{background:var(--paper)}
+.eyebrow{font-family:var(--disp);font-weight:500;font-size:14px;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:10px;margin-bottom:18px}
+.eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--coral)}
+h1,h2{font-weight:400;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,72px);line-height:1.05}
+h2{font-size:clamp(32px,5vw,48px);line-height:1.1;margin-bottom:16px}
+.lead{color:var(--gray)}
+.sub{font-size:19px;color:#4a5060;max-width:640px;margin:0 auto;text-wrap:pretty}
+.quote{font-family:Cormorant,serif;font-style:italic;font-size:clamp(24px,3.4vw,32px);line-height:1.3;max-width:640px;margin:40px auto 0;color:var(--blue);text-wrap:balance}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:52px}
+.stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat{background:var(--paper);border-radius:16px;padding:26px 18px;text-align:left}
+section.paper .stat{background:#fff;border:1px solid var(--line)}
+.stat b{display:block;font-family:var(--disp);font-weight:700;font-size:42px;line-height:1;color:var(--green);letter-spacing:-.02em}
+.stat p{text-wrap:balance;font-size:15px;margin-top:10px;color:#3b4150}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;margin-top:44px;text-align:left;box-shadow:0 18px 40px -24px rgba(14,21,37,.25);overflow:hidden}
+.bar-top{display:flex;gap:6px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:center}
+.bar-top i{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.bar-top span{margin-left:10px;font-size:13px;color:var(--gray)}
+.card .body{padding:24px}
+svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:22px;flex-wrap:wrap;font-size:14px;color:#4a5060;margin-top:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.src{font-size:13px;color:var(--gray);margin-top:14px;text-align:left}
+.bars rect{transform-box:fill-box;transform-origin:bottom;animation:rise .9s ease-out both}
+@keyframes rise{from{transform:scaleY(0)}}
+.draw path.line{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.2s ease-out .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.cs{overflow-x:auto;-webkit-overflow-scrolling:touch}.swipe{display:none;font-size:13px;color:var(--gray);margin-bottom:8px}
+@media(max-width:760px){.cs svg{min-width:660px}.swipe{display:block}section{padding:64px 0}.stats,.stats.three{grid-template-columns:1fr 1fr}.stat b{font-size:34px}.card .body{padding:16px}.sub{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw path.line{stroke-dashoffset:0}}
+</style>
+<style>
+.story{max-width:760px;margin:22px auto 0;text-align:left;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--coral);border-radius:14px;padding:18px 20px}
+section.paper .story{background:#fff}
+.story svg{width:44px;height:44px}
+.story b{font-family:var(--disp);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);display:block;margin-bottom:4px}
+.story p{font-size:16px;color:#2f3442;text-wrap:pretty}
+.story p+p{margin-top:8px}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.story svg .bob{animation:bob 2s ease-in-out infinite}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 2 22 21h-6.2L12 13.6 8.2 21H2z%22 fill=%22%231F4FE0%22/%3E%3Cpath d=%22M12 2l2.7 5.1H9.3z%22 fill=%22%23FF5A3C%22/%3E%3C/svg%3E">
+</head>
+<body>
+
+<style>
+.top{font-family:var(--disp);font-weight:700;font-size:16px;padding:22px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top span{color:var(--blue)}
+.top small{font-family:var(--sans);font-weight:500;font-size:13px;color:var(--gray)}
+</style>
+<div class="wrap top"><a class="logo" href="https://localairegistry.com" style="display:flex;align-items:center;gap:9px;color:#0e1525;text-decoration:none;font:700 18px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.01em;white-space:nowrap"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:26px;height:26px;flex:none;display:block"><path d="M12 2 22 21h-6.2L12 13.6 8.2 21H2z" fill="#1F4FE0"/><path d="M12 2l2.7 5.1H9.3z" fill="#FF5A3C"/></svg>Local AI Registry</a><small>Prepared for Naked Health · December 2026</small></div>
+
+<!-- HERO -->
+<section style="padding-top:56px">
+ <div class="wrap">
+  <div class="eyebrow">Results since July 1</div>
+  <h1><span class="lead">Most top-three Google spots</span> in 18 months.</h1>
+  <p class="sub" style="margin-top:22px">We started on July 1 and moved Naked Health to our AI program in October. Since then: more top-three rankings, more visitors, and Google's AI quoting your pages.</p>
+  <div class="stats">
+   <div class="stat"><b>2x</b><p>Top-three Google rankings since the AI program began</p></div>
+   <div class="stat"><b>2x</b><p>Page-one Google rankings since July</p></div>
+   <div class="stat"><b>+22%</b><p>Google visitors per day vs. the same months last year</p></div>
+   <div class="stat"><b>23</b><p>New Google AI answers citing your site since July</p></div>
+  </div>
+ </div>
+</section>
+
+
+
+<!-- FULL STORY -->
+<style>
+.why{display:grid;gap:10px;margin-top:22px;text-align:left}
+.why>div{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.why i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--disp);font-weight:700;color:#fff;font-size:14px}
+.why .red i{background:#d64545}.why .grn i{background:#1f9d63}.why .blu i{background:#2547d0}
+.why b{display:block;font-size:16px;margin-bottom:2px}
+.why p{font-size:15px;color:#4a5060;text-wrap:pretty}
+.why small{font-family:var(--disp);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray)}
+</style>
+<section class="paper">
+ <div class="wrap">
+  <div class="eyebrow">The full story</div>
+  <h2><span class="lead">We stopped the slide,</span> then reversed it.</h2>
+  <p class="sub">Sixteen months of Naked Health on Google. Grey is before we arrived, when everything was falling. Green is since July 1, when we took over. The numbered dots are Google updates and our moves, explained below.</p>
+  <div class="card">
+   <div class="bar-top"><i></i><i></i><i></i><span>Search Console and DataForSEO · August 2025 to November 2026 · Google update dates from Google's Search Status Dashboard</span></div>
+   <div class="body"><p class="swipe">Swipe to see all 16 months</p><div class="cs mid2"><svg id="full" viewBox="0 0 760 600" role="img" aria-label="Timeline of times shown on Google, visitors and page-one rankings from August 2025 to November 2026, with Google updates and our milestones marked"></svg></div>
+   <div class="legend"><span><i style="background:#d64545"></i>Google change that hurt</span><span><i style="background:#1f9d63"></i>Went right</span><span><i style="background:#2547d0"></i>Our move</span><span><i style="background:#fff;border:2px solid #8a8f9c"></i>December, first 13 days</span></div></div>
+  <style>
+  .bfa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px;text-align:left}
+  .bfa>div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+  .bfa h3{font-family:var(--disp);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray);font-weight:500}
+  .bfa .ln{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;gap:8px}
+  .bfa .ln span{font-size:14px;color:#4a5060}
+  .bfa .dn{font-family:var(--disp);font-weight:700;font-size:26px;color:#d64545}
+  .bfa .up{font-family:var(--disp);font-weight:700;font-size:26px;color:var(--green)}
+  @media(max-width:760px){.bfa{grid-template-columns:1fr}}
+  </style>
+  <div class="bfa">
+   <div><h3>Page-one rankings</h3><div class="ln"><span>Before us, Jan to Jul</span><b class="dn">&darr; 58%</b></div><div class="ln"><span>With us, Jul to Nov</span><b class="up">&uarr; 107%</b></div></div>
+   <div><h3>Times Google shows you</h3><div class="ln"><span>Before us, Jan to Jul</span><b class="dn">&darr; 43%</b></div><div class="ln"><span>With us, Jul to Dec so far</span><b class="up">&uarr; 41%</b></div></div>
+   <div><h3>Google visitors a day</h3><div class="ln"><span>Before us, Mar to Jul</span><b class="dn">&darr; 17%</b></div><div class="ln"><span>With us, Jul to Nov</span><b class="up">&uarr; 11%</b></div></div>
+  </div>
+  </div>
+  <div class="why">
+   <div class="grn"><i>1</i><div><small>December 2025 · Google core update</small><b>A Google update that helped</b><p>Google's December core update ran December 11 to 29. Page-one rankings rose from 41 in November to 65 by January, the high point of the whole period.</p></div></div>
+   <div class="red"><i>2</i><div><small>March 27 to April 8, 2026 · Google core update</small><b>The first hit</b><p>Right after Google's March core update, Google showed the site 27% less often, falling from 3,961 times a day in March to 2,875 in April. Daily visitors fell from 38 to 33.</p></div></div>
+   <div class="red"><i>3</i><div><small>May 21 to June 2, 2026 · Google core update</small><b>The slide we inherited</b><p>Industry trackers called Google's May core update a heavy one. Across May, June and July, Naked Health's page-one rankings fell from 51 to 27, about half.</p></div></div>
+   <div class="blu"><i>4</i><div><small>July 1, 2026</small><b>We take over</b><p>We start work at the bottom of the slide, with page-one rankings at 27, the lowest point in the period.</p></div></div>
+   <div class="grn"><i>5</i><div><small>August 18 to 21, 2026 · Google spam update</small><b>Steady through a Google update</b><p>Google's August spam update passed without harm. Daily visitors rose to 37, the best since March.</p></div></div>
+   <div class="red"><i>6</i><div><small>September 2026</small><b>Google shows the site less</b><p>In September, Google showed Naked Health's regular results just 2,005 times a day, the lowest in the period, and Google's AI sent only 56 visitors. A growing share of searches now end in an AI answer, and people click links far less when one appears.</p></div></div>
+   <div class="blu"><i>7</i><div><small>October 15, 2026</small><b>We move Naked Health to AI</b><p>Instead of waiting for Google to swing back, we moved Naked Health to the Local AI Registry program, built for AI answers. In October, top-three rankings jumped from 5 to 18.</p></div></div>
+   <div class="red"><i>8</i><div><small>November 10 to 24, 2026 · Google core update</small><b>Another Google update, handled</b><p>Daily visitors eased just 4% during Google's November core update, from 36.6 to 35. Over the same month, page-one rankings rose to 56, and AI visitors hit their best month yet.</p></div></div>
+  </div>
+  <div class="story"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#fff1ee"/><g class="bob"><path d="M13 28 L19 21 L24 25 L31 15" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 15 h5 v5" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><b>The short version</b><p>Naked Health was bleeding before we arrived. From January to July, page-one rankings fell 58% and Google showed the site 43% less often, through two Google core updates.</p><p>We stopped the bleed, then reversed it. Since July, page-one rankings have more than doubled, and in December Google is showing Naked Health 41% more often than in July. We did it while Google kept changing the rules, including AI Mode, which reached the UK in July 2025.</p></div></div>
+ </div>
+</section>
+
+<!-- BEFORE AFTER -->
+<style>
+.ba{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:48px}
+.ba>div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;text-align:left}
+.ba h3{font-family:var(--disp);font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray);text-wrap:balance;min-height:34px}
+.ba .pair{display:flex;align-items:baseline;gap:10px;margin-top:14px;flex-wrap:wrap}
+.ba .was{font-family:var(--disp);font-size:26px;color:#b4b0a6;text-decoration:line-through;text-decoration-thickness:2px}
+.ba .arr{color:var(--gray);font-size:20px}
+.ba .now{font-family:var(--disp);font-weight:700;font-size:42px;color:var(--green);line-height:1}
+.ba small{display:block;font-size:13px;color:var(--gray);margin-top:10px}
+@media(max-width:760px){.ba{grid-template-columns:1fr 1fr}.ba .now{font-size:34px}}
+</style>
+<section>
+ <div class="wrap">
+  <div class="eyebrow">Before and after</div>
+  <h2><span class="lead">July versus</span> November.</h2>
+  <p class="sub">Where Naked Health stood the month we started, and where it stands now.</p>
+  <div class="ba">
+   <div><h3>Page-one rankings</h3><div class="pair"><span class="was">27</span><span class="arr">&rarr;</span><span class="now">56</span></div><small>DataForSEO, Google UK</small></div>
+   <div><h3>Top-three rankings</h3><div class="pair"><span class="was">8</span><span class="arr">&rarr;</span><span class="now">17</span></div><small>DataForSEO, Google UK</small></div>
+   <div><h3>Google visitors a day</h3><div class="pair"><span class="was">31.6</span><span class="arr">&rarr;</span><span class="now">35</span></div><small>Search Console, monthly average</small></div>
+   <div><h3>AI answer appearances a day</h3><div class="pair"><span class="was">167</span><span class="arr">&rarr;</span><span class="now">201</span></div><small>Search Console, Google AI features</small></div>
+  </div>
+  <div class="ba" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:14px">
+   <div><h3>New Google AI citations, six months before we started</h3><div class="pair"><span class="now" style="color:#8a8f9c">15</span></div><small>January to June 2026 · DataForSEO</small></div>
+   <div><h3>New Google AI citations since we started</h3><div class="pair"><span class="now">23</span></div><small>July 1 to December 15 · DataForSEO</small></div>
+  </div>
+  <div class="story"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#fff1ee"/><g class="bob"><path d="M13 28 L19 21 L24 25 L31 15" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 15 h5 v5" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><b>What happened here</b><p>Before we started, Naked Health was sliding on Google. Its page-one rankings fell from 65 in January to 27 by July, the month we took over.</p><p>We stopped the slide in the first two months. When we moved Naked Health onto our AI program in October, the numbers turned sharply upward.</p></div></div>
+
+ </div>
+</section>
+
+
+<!-- KEYWORD BEFORE AFTER -->
+<style>
+.serps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:44px;text-align:left}
+.serp{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(14,21,37,.25)}
+.serp .hd{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.serp .hd b{font-family:var(--disp);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.serp .hd small{font-size:13px;color:var(--gray)}
+.serp .q{margin:14px 18px 6px;padding:10px 14px;border:1px solid var(--line);border-radius:999px;font-size:15px}
+.serp ol{list-style:none;padding:6px 18px 18px}
+.serp li{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;font-size:15px;color:#4a5060}
+.serp li span{font-family:var(--disp);font-weight:700;color:var(--gray);width:22px;flex:none}
+.serp li.me{background:#2547d0;color:#fff;font-weight:700;animation:slidein 1s cubic-bezier(.3,1.4,.5,1) .5s both}
+.serp li.me span{color:#c9d4ff}
+.serp li.none{color:#b4b0a6;font-style:italic}
+.serp.before .hd b{color:var(--gray)}.serp.after .hd b{color:var(--green)}
+@keyframes slidein{from{transform:translateY(60px);opacity:0}}
+@media(max-width:760px){.serps{grid-template-columns:1fr}}
+</style>
+<section class="paper">
+ <div class="wrap">
+  <div class="eyebrow">Keyword by keyword</div>
+  <h2><span class="lead">Invisible in summer,</span> page one now.</h2>
+  <p class="sub">Snapshots of Google's actual first page, before and after. Six searches went from missing from page one to the top five. Two more climbed higher.</p>
+  <div class="serps">
+   <div class="serp before"><div class="hd"><b>Before</b><small>Google UK, July 19</small></div><div class="q">endermologie</div>
+    <ol><li><span>1</span>beautywork.co.uk</li><li><span>2</span>henleyclinic.co.uk</li><li><span>3</span>topdoctors.co.uk</li><li><span>4</span>youtube.com</li><li><span>5</span>salongold.co.uk</li><li class="none"><span></span>Naked Health: not on page one</li></ol></div>
+   <div class="serp after"><div class="hd"><b>After</b><small>Google UK, November 16</small></div><div class="q">endermologie</div>
+    <ol><li><span>1</span>pubmed.ncbi.nlm.nih.gov</li><li><span>2</span>lpg-group.com</li><li><span>3</span>efmedispa.com</li><li class="me"><span>4</span>nakedhealth.co.uk</li></ol></div>
+  </div>
+  <style>
+.kw{margin-top:28px;display:grid;gap:10px;text-align:left}
+.kw .r{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 28px minmax(0,1fr);gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kw .k{font-size:17px;font-weight:700;text-wrap:balance}.kw .k small{display:block;font-weight:400;font-size:13px;color:var(--gray)}
+.kw .b,.kw .a{border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.25}
+.kw .b{background:#f1eee7;color:#8a8f9c}.kw .a{background:#e6f6ee;color:var(--green);font-weight:700;animation:fade .6s ease-out both}
+.kw .b b,.kw .a b{font-family:var(--disp);font-size:20px;display:block}
+.kw .b small,.kw .a small{font-size:12px;font-weight:400;opacity:.85}
+.kw .ar{color:var(--green);font-size:22px;text-align:center}
+.kw .hdr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 28px minmax(0,1fr);gap:12px;padding:0 16px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray)}
+@media(max-width:760px){.kw .r,.kw .hdr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.kw .k{grid-column:1/-1}.kw .ar{display:none}.kw .hdr span:first-child,.kw .hdr span:nth-child(3){display:none}.kw .b b,.kw .a b{font-size:15px;white-space:nowrap}}
+</style>
+  <div class="kw">
+   <div class="hdr"><span>Search</span><span>Before</span><span></span><span>Now</span></div>
+   <div class="r"><div class="k">endermologie<small>480 searches a month in the UK</small></div><div class="b"><b>Not on page one</b><small>Jul 19</small></div><div class="ar">&rarr;</div><div class="a" style="animation-delay:0ms"><b>#4</b><small>Nov 16</small></div></div>
+   <div class="r"><div class="k">emsculpt neo near me<small>480 searches a month in the UK</small></div><div class="b"><b>Not on page one</b><small>Jul 20</small></div><div class="ar">&rarr;</div><div class="a" style="animation-delay:120ms"><b>#5</b><small>Nov 16</small></div></div>
+   <div class="r"><div class="k">laser clinics wimbledon<small>480 searches a month in the UK</small></div><div class="b"><b>#8</b><small>Jul 18</small></div><div class="ar">&rarr;</div><div class="a" style="animation-delay:240ms"><b>#5</b><small>Nov 15</small></div></div>
+   <div class="r"><div class="k">buccal face massage near me<small>210 searches a month in the UK</small></div><div class="b"><b>Not on page one</b><small>Jul 31</small></div><div class="ar">&rarr;</div><div class="a" style="animation-delay:360ms"><b>#5</b><small>Nov 24</small></div></div>
+   <div class="r"><div class="k">medik8 pore refining scrub<small>210 searches a month in the UK</small></div><div class="b"><b>Not on page one</b><small>Sep 4</small></div><div class="ar">&rarr;</div><div class="a" style="animation-delay:480ms"><b>#5</b><small>Nov 22</small></div></div>
+   <div class="r"><div class="k">intradermology spf 50<small>170 searches a month in the UK</small></div><div class="b"><b>#7</b><small>Aug 1</small></div><div class="ar">&rarr;</div><div class="a" style="animation-delay:600ms"><b>#4</b><small>Nov 24</small></div></div>
+   <div class="r"><div class="k">focus dual<small>110 searches a month in the UK</small></div><div class="b"><b>Not on page one</b><small>Jul 1</small></div><div class="ar">&rarr;</div><div class="a" style="animation-delay:720ms"><b>#5</b><small>Nov 27</small></div></div>
+   <div class="r"><div class="k">how much does lip filler hurt<small>110 searches a month in the UK</small></div><div class="b"><b>Not on page one</b><small>Aug 12</small></div><div class="ar">&rarr;</div><div class="a" style="animation-delay:840ms"><b>#5</b><small>Nov 27</small></div></div>
+  </div>
+
+  <p class="src">Source: DataForSEO dated Google UK snapshots, position among regular results. Before is the first snapshot on or after we started (July to September). Now is the latest snapshot (November). Monthly searches are UK estimates.</p>
+  <div class="story"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#fff1ee"/><g class="bob"><path d="M13 28 L19 21 L24 25 L31 15" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 15 h5 v5" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><b>What happened here</b><p>Most of these pages already existed. Google had stopped putting them on page one.</p><p>We fixed the site's technical issues and added new doctor-reviewed pages, and these treatment pages came back. Endermologie, for example, went from nowhere in July to #4 in November.</p></div></div>
+
+  <p class="quote">"Searches that couldn't find you now do."</p>
+ </div>
+</section>
+
+<!-- PAGE ONE CURVE -->
+<section>
+ <div class="wrap">
+  <div class="eyebrow">Page-one Google rankings</div>
+  <h2><span class="lead">We turned</span> the slide around.</h2>
+  <p class="sub">Searches where nakedhealth.co.uk shows on Google's first page, every month of 2026.</p>
+  <style>
+  .exp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:center;max-width:820px;margin:44px auto 0;text-align:left}
+  .exp h3{font-family:var(--disp);font-size:22px;font-weight:700;margin-bottom:8px;text-wrap:balance}
+  .exp p{font-size:17px;color:#4a5060;text-wrap:pretty}
+  .exp .tag{font-family:var(--disp);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);margin-bottom:6px;display:block}
+  @media(max-width:760px){.exp{grid-template-columns:1fr}}
+  @keyframes climb{0%,15%{transform:translateY(0)}55%,100%{transform:translateY(-150px)}}
+  @keyframes sink{0%,15%{transform:translateY(0)}55%,100%{transform:translateY(50px)}}
+  .climb{animation:climb 4s ease-in-out infinite alternate}
+  .sink{animation:sink 4s ease-in-out infinite alternate}
+  </style>
+  <div class="exp">
+   <div><span class="tag">Plain English</span><h3>What "page one" means</h3><p>Google shows ten results per page. Most people never click to page two. Moving a page from page three to page one is what turns a search into a visit.</p></div>
+   <svg viewBox="0 0 360 260" aria-label="Animation of a result moving up to page one">
+    <rect x="40" y="10" width="280" height="240" rx="14" fill="#fff" stroke="#e3dfd5"/>
+    <rect x="60" y="26" width="240" height="18" rx="9" fill="#f6f3ec"/><circle cx="74" cy="35" r="5" fill="#c9c5bb"/>
+    <g class="sink"><rect x="60" y="56" width="240" height="40" rx="8" fill="#f6f3ec"/><rect x="72" y="66" width="120" height="7" rx="3" fill="#c9c5bb"/><rect x="72" y="80" width="170" height="6" rx="3" fill="#e3dfd5"/></g>
+    <g class="sink"><rect x="60" y="104" width="240" height="40" rx="8" fill="#f6f3ec"/><rect x="72" y="114" width="100" height="7" rx="3" fill="#c9c5bb"/><rect x="72" y="128" width="150" height="6" rx="3" fill="#e3dfd5"/></g>
+    <g class="sink"><rect x="60" y="152" width="240" height="40" rx="8" fill="#f6f3ec"/><rect x="72" y="162" width="130" height="7" rx="3" fill="#c9c5bb"/><rect x="72" y="176" width="160" height="6" rx="3" fill="#e3dfd5"/></g>
+    <g class="climb"><rect x="56" y="198" width="248" height="44" rx="9" fill="#2547d0"/><text x="72" y="218" fill="#fff" font-family="Hanken Grotesk" font-weight="700" font-size="13">Naked Health</text><text x="72" y="233" fill="#c9d4ff" font-family="Hanken Grotesk" font-size="11">nakedhealth.co.uk</text></g>
+   </svg>
+  </div>
+
+  <div class="card">
+   <div class="bar-top"><i></i><i></i><i></i><span>DataForSEO · Google UK · searches ranking in positions 1 to 10</span></div>
+   <div class="body"><p class="swipe">Swipe to see every month</p><div class="cs mid"><svg id="c1" viewBox="0 0 760 300" class="draw" role="img" aria-label="Page-one rankings fall from 65 in January to 27 in July, then rise to 56 by November"></svg></div></div>
+  </div>
+  <div class="story"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#fff1ee"/><g class="bob"><path d="M13 28 L19 21 L24 25 L31 15" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 15 h5 v5" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><b>What happened here</b><p>From January to July, Naked Health lost more than half its page-one rankings. That is the hole we were brought in to fill.</p><p>Our first job was to stop the fall. Technical fixes, weekly Google listing work and the AI program then pushed rankings back up, to 56 by November.</p></div></div>
+
+  <p class="quote">"From 27 in July to 56 in November."</p>
+ </div>
+</section>
+
+<!-- TIMELINE -->
+<style>
+.tl{max-width:720px;margin:48px auto 0;text-align:left;position:relative;padding-left:34px}
+.tl:before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl li{list-style:none;position:relative;padding:0 0 26px}
+.tl li:before{content:"";position:absolute;left:-31px;top:6px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--blue)}
+.tl li.hot:before{border-color:var(--coral);background:var(--coral)}
+.tl b{font-family:var(--disp);font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);display:block}
+.tl li.hot b{color:var(--coral)}
+.tl p{font-size:17px;margin-top:4px;text-wrap:pretty}
+</style>
+<section class="paper">
+ <div class="wrap">
+  <div class="eyebrow">What we did</div>
+  <h2><span class="lead">Six months,</span> step by step.</h2>
+  <p class="sub">Every item below has a dated email or report behind it.</p>
+  <ul class="tl">
+   <li><b>July 1</b><p>Our team starts on Naked Health's Google presence.</p></li>
+   <li><b>October 15</b><p>Naked Health moves to the Local AI Registry program.</p></li>
+   <li><b>October 18</b><p>AI answer tracking goes live on 10 patient questions.</p></li>
+   <li><b>October 20</b><p>We deliver a topic plan built on 10 high-value searches, from dermal fillers to blepharoplasty.</p></li>
+   <li><b>October</b><p>We fix website plugins and technical issues. CPP's IT team confirms the plugins look good.</p></li>
+   <li><b>October 30</b><p>The first new doctor-reviewed pages go out for approval. Twelve have been sent so far.</p></li>
+   <li><b>Since October 20</b><p>We posted on your Google listing at least 15 times and replied to at least 11 reviews.</p></li>
+   <li class="hot"><b>November 20</b><p>Google's AI makes the lip filler page we rewrote its first-listed source for "natural lip fillers."</p></li>
+   <li class="hot"><b>December 11</b><p>Google's AI cites "Who may inject in the UK," a brand-new page we wrote.</p></li>
+   <li><b>December 16</b><p>Five more pages are queued for review: Profhilo, Sculptra, polynucleotides, dissolving filler, and lines and wrinkles.</p></li>
+  </ul>
+ </div>
+</section>
+
+<!-- TOP 3 -->
+<section>
+ <div class="wrap">
+  <div class="eyebrow">Top-three Google rankings</div>
+  <h2><span class="lead">The top spots</span> doubled after October.</h2>
+  <p class="sub">The number of Google searches where nakedhealth.co.uk ranks in the top three. October and November are the highest in 18 months.</p>
+  <div class="card">
+   <div class="bar-top"><i></i><i></i><i></i><span>DataForSEO · Google UK · searches ranking in positions 1 to 3</span></div>
+   <div class="body">
+    <p class="swipe">Swipe right to see earlier months</p><div class="cs"><svg viewBox="0 0 760 300" role="img" aria-label="Top-three Google rankings per month, June 2025 to November 2026">
+     <g font-family="Hanken Grotesk" font-size="12" fill="#8a8f9c">
+      <line x1="40" x2="750" y1="250" y2="250" stroke="#e3dfd5"/>
+      <line x1="40" x2="750" y1="150" y2="150" stroke="#efece5"/>
+      <line x1="40" x2="750" y1="50" y2="50" stroke="#efece5"/>
+      <text x="32" y="254" text-anchor="end">0</text><text x="32" y="154" text-anchor="end">10</text><text x="32" y="54" text-anchor="end">20</text>
+     </g>
+     <g class="bars" id="t3"></g>
+     <g id="t3l" font-family="Hanken Grotesk" font-size="11" fill="#8a8f9c" text-anchor="middle"></g>
+    </svg></div>
+    <div class="legend"><span><i style="background:#c9c5bb"></i>Before the AI program</span><span><i style="background:#2547d0"></i>AI program (from October)</span></div>
+   </div>
+  </div>
+  <div class="card">
+   <div class="bar-top"><i></i><i></i><i></i><span>Heatmap · DataForSEO · Google UK rankings by position, per month</span></div>
+   <div class="body"><p class="swipe">Swipe right to see earlier months</p><div class="cs"><svg id="hp" viewBox="0 0 760 210" role="img" aria-label="Heatmap of rankings by position; the number two to three row lights up in October and November"></svg></div>
+   <p class="src">Darker means more searches at that position, compared with that row's own range.</p></div>
+  </div>
+  <div class="stats three">
+   <div class="stat"><b>18</b><p>Top-three rankings in October, an 18-month high</p></div>
+   <div class="stat"><b>56</b><p>Page-one rankings in November, up from 27 in July</p></div>
+   <div class="stat"><b>17</b><p>Top-three rankings in November, up from 5 in September</p></div>
+  </div>
+  <div class="story"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#fff1ee"/><g class="bob"><path d="M13 28 L19 21 L24 25 L31 15" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 15 h5 v5" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><b>What happened here</b><p>Top-three spots sank to 5 in September, tying their lowest point in 18 months.</p><p>We started the AI program in October. That month, top-three spots jumped to 18, the highest in 18 months, and they held at 17 in November.</p></div></div>
+
+  <p class="quote">"The top three is where patients click."</p>
+ </div>
+</section>
+
+
+<!-- MAP -->
+<style>
+.mapwrap{position:relative}
+.mapleg{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:#4a5060;margin-top:14px}
+.mapleg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+@keyframes ping{0%{r:10;opacity:.7}100%{r:60;opacity:0}}
+.ping{animation:ping 2.4s ease-out infinite;transform-box:fill-box}
+.ping.b{animation-delay:1.2s}
+.bub{transform-box:fill-box;transform-origin:center;animation:pop .8s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(0)}}
+</style>
+<section class="paper">
+ <div class="wrap">
+  <div class="eyebrow">Your local map</div>
+  <h2><span class="lead">Wimbledon searches</span> lead to you.</h2>
+  <p class="sub">Every bubble is a local area people name when they search Google. Bigger means you were shown more often. Green means you rank well there.</p>
+  <div class="card">
+   <div class="bar-top"><i></i><i></i><i></i><span>Search Console · searches naming each area, 2026 · roads shown approximately</span></div>
+   <div class="body"><p class="swipe">Swipe to see the whole map</p><div class="cs mapcs"><svg id="map" viewBox="0 0 760 520" role="img" aria-label="Map of south west London showing where Naked Health is found on Google"></svg></div>
+   <div class="mapleg"><span><i style="background:#1f9d63"></i>Strong: average position under 20</span><span><i style="background:#f2b84b"></i>Growing: 20 to 40</span><span><i style="background:#c9c5bb"></i>Next target: over 40</span></div></div>
+  </div>
+  <div class="stats three">
+   <div class="stat"><b>57,443</b><p>Times you showed for searches naming Wimbledon in 2026</p></div>
+   <div class="stat"><b>337</b><p>Visits from those Wimbledon searches</p></div>
+   <div class="stat"><b>503</b><p>Different Wimbledon searches that show your site</p></div>
+  </div>
+  <div class="story"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#fff1ee"/><g class="bob"><path d="M13 28 L19 21 L24 25 L31 15" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 15 h5 v5" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><b>What happened here</b><p>Google favours clinics close to the person searching. That's why Wimbledon is strong and areas a few miles out are still grey.</p><p>The next step is pages and listings that make Naked Health the obvious choice for nearby areas too: Kingston, Putney and Richmond.</p></div></div>
+
+  <p class="quote">"Wimbledon is yours. The ring around it is next."</p>
+ </div>
+</section>
+
+<!-- TRAFFIC -->
+<section>
+ <div class="wrap">
+  <div class="eyebrow">Google visitors</div>
+  <h2><span class="lead">More people found you</span> than last year.</h2>
+  <p class="sub">Clicks from Google search, month by month, against the same month in 2025.</p>
+  <style>
+  .yoy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:44px}
+  .yoy .m{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;text-align:left}
+  .yoy h3{font-family:var(--disp);font-weight:500;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray)}
+  .row{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px}
+  .row .lbl{width:44px;color:var(--gray);flex:none}
+  .row .track{flex:1;height:14px;background:var(--paper);border-radius:7px;overflow:hidden}
+  .row .fill{height:100%;border-radius:7px;transform-origin:left;animation:grow 1.2s ease-out both}
+  .row .n{width:52px;text-align:right;font-weight:700;flex:none}
+  .yoy .up{font-family:var(--disp);font-weight:700;font-size:30px;color:var(--green);margin-top:14px}
+  @keyframes grow{from{transform:scaleX(0)}}
+  @media(max-width:760px){.yoy{grid-template-columns:1fr}}
+  </style>
+  <div class="yoy">
+   <div class="m"><h3>September</h3>
+    <div class="row"><span class="lbl">2025</span><div class="track"><div class="fill" style="width:69%;background:#c9c5bb"></div></div><span class="n">815</span></div>
+    <div class="row"><span class="lbl">2026</span><div class="track"><div class="fill" style="width:95%;background:#2547d0"></div></div><span class="n">1,113</span></div>
+    <div class="up">+37%</div></div>
+   <div class="m"><h3>October</h3>
+    <div class="row"><span class="lbl">2025</span><div class="track"><div class="fill" style="width:69%;background:#c9c5bb"></div></div><span class="n">811</span></div>
+    <div class="row"><span class="lbl">2026</span><div class="track"><div class="fill" style="width:97%;background:#2547d0"></div></div><span class="n">1,136</span></div>
+    <div class="up">+40%</div></div>
+   <div class="m"><h3>November</h3>
+    <div class="row"><span class="lbl">2025</span><div class="track"><div class="fill" style="width:87%;background:#c9c5bb"></div></div><span class="n">1,024</span></div>
+    <div class="row"><span class="lbl">2026</span><div class="track"><div class="fill" style="width:89%;background:#2547d0"></div></div><span class="n">1,051</span></div>
+    <div class="up">+3%</div></div>
+  </div>
+  <div class="stats three">
+   <div class="stat"><b>+25%</b><p>Google visitors, September to November, vs. last year</p></div>
+   <div class="stat"><b>+63%</b><p>Click rate vs. the same months last year</p></div>
+   <div class="stat"><b>3,300</b><p>Google visitors in three months, up from 2,650</p></div>
+  </div>
+  <div class="story"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#fff1ee"/><g class="bob"><path d="M13 28 L19 21 L24 25 L31 15" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 15 h5 v5" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><b>What happened here</b><p>Google search itself is changing. It now writes an AI answer at the top of many searches, and people click the regular links far less when it does: 8% of the time, against 15% without one, according to a 2025 Pew Research Center study.</p><p>This year Google also showed Naked Health's regular results about a quarter less often than last year. Even with fewer chances, more people clicked: up 22%. That is why we added an AI program, so Naked Health also shows up inside those AI answers.</p></div></div>
+
+    
+  <p class="quote">"More searchers are choosing Naked Health."</p>
+ </div>
+</section>
+
+<!-- AI -->
+<style>
+.chat{max-width:640px;margin:44px auto 0;text-align:left}
+.chat small{display:block;font-size:13px;color:var(--gray);margin-bottom:10px}
+.bubble{border-radius:18px;padding:16px 20px;margin-bottom:12px;font-size:16px;max-width:90%}
+.bubble.q{background:#fff;border:1px solid var(--line);border-radius:999px;margin:0 0 12px;max-width:100%;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(14,21,37,.06)}
+.bubble.q:before{content:"";width:14px;height:14px;border:2.5px solid #8a8f9c;border-radius:50%;flex:none}
+.bubble.a{background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
+.cite{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:8px 12px;border-radius:10px;background:#eef2ff;color:var(--blue);font-size:14px;font-weight:500}
+.cite:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.cites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:44px;text-align:left}
+.cites div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+.cites small{font-family:var(--disp);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral)}
+.cites h3{font-size:19px;font-weight:500;margin:8px 0 6px;text-wrap:balance}
+.cites p{font-size:15px;color:#4a5060;text-wrap:pretty}
+@media(max-width:760px){.cites{grid-template-columns:1fr}}
+</style>
+<section class="paper">
+ <div class="wrap">
+  <div class="eyebrow">Google's AI answers</div>
+  <h2><span class="lead">Google's AI now</span> quotes your pages.</h2>
+  <p class="sub">Google answers more and more searches with AI. When it does, it links to the pages it trusts. More of those links now point to Naked Health.</p>
+  <style>
+  @keyframes scan{0%{transform:translateX(0)}100%{transform:translateX(220px)}}
+  .scan{animation:scan 3s ease-in-out infinite alternate}
+  @keyframes pick{0%,60%{opacity:0;transform:scale(.6)}75%,100%{opacity:1;transform:scale(1)}}
+  .pick{transform-box:fill-box;transform-origin:center;animation:pick 3s ease-out infinite}
+  @keyframes glow{0%,60%{stroke:#e3dfd5}75%,100%{stroke:#1f9d63}}
+  .glow{animation:glow 3s ease-out infinite}
+  </style>
+  <div class="exp">
+   <div><span class="tag">Plain English</span><h3>How Google's AI picks a source</h3><p>Google's AI reads many pages before it answers. It quotes the page that explains the question most clearly and comes from a trusted clinic. Our doctor-reviewed pages are written for exactly that.</p></div>
+   <svg viewBox="0 0 360 240" aria-label="Animation of AI scanning pages and picking Naked Health">
+    <g font-family="Hanken Grotesk" font-size="11">
+     <rect x="20" y="70" width="90" height="120" rx="10" fill="#fff" stroke="#e3dfd5"/><rect x="32" y="86" width="60" height="7" rx="3" fill="#c9c5bb"/><rect x="32" y="102" width="66" height="5" rx="2" fill="#e3dfd5"/><rect x="32" y="114" width="50" height="5" rx="2" fill="#e3dfd5"/>
+     <rect class="glow" x="135" y="70" width="90" height="120" rx="10" fill="#fff" stroke="#e3dfd5" stroke-width="3"/><rect x="147" y="86" width="60" height="7" rx="3" fill="#2547d0"/><rect x="147" y="102" width="66" height="5" rx="2" fill="#c9d4ff"/><rect x="147" y="114" width="56" height="5" rx="2" fill="#c9d4ff"/><rect x="147" y="126" width="62" height="5" rx="2" fill="#c9d4ff"/><text x="147" y="176" fill="#2547d0" font-weight="700">Naked Health</text>
+     <rect x="250" y="70" width="90" height="120" rx="10" fill="#fff" stroke="#e3dfd5"/><rect x="262" y="86" width="60" height="7" rx="3" fill="#c9c5bb"/><rect x="262" y="102" width="66" height="5" rx="2" fill="#e3dfd5"/><rect x="262" y="114" width="44" height="5" rx="2" fill="#e3dfd5"/>
+    </g>
+    <g class="scan"><circle cx="65" cy="40" r="16" fill="none" stroke="#ff6a55" stroke-width="4"/><line x1="76" y1="51" x2="88" y2="63" stroke="#ff6a55" stroke-width="5" stroke-linecap="round"/></g>
+    <g class="pick"><circle cx="222" cy="72" r="16" fill="#1f9d63"/><path d="M214 72 l6 6 l10 -12" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <text class="pick" x="180" y="220" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="700" font-size="15" fill="#1f9d63">Cited in the answer</text>
+   </svg>
+  </div>
+
+  <div class="chat">
+   <small>How a Google AI answer cites its sources (example based on the November 20 result)</small>
+   <div class="bubble q">natural lip fillers</div>
+   <div class="bubble a"><b style="font-family:var(--disp);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#2547d0">AI Overview</b><br>Google's AI writes a short answer about natural-looking lip filler, then lists its sources.<br><span class="cite">nakedhealth.co.uk: listed as the first source</span></div>
+  </div>
+  <div class="cites">
+   <div><small>Nov 20</small><h3>"natural lip fillers"</h3><p>Our refreshed lip filler page became Google AI's first-listed source.</p></div>
+   <div><small>Nov 22</small><h3>"dermal filler injection"</h3><p>Our refreshed dermal filler page started being cited.</p></div>
+   <div><small>Dec 11</small><h3>"DIY fillers"</h3><p>Google's AI cited our new page on who may inject in the UK.</p></div>
+  </div>
+  <div class="card">
+   <div class="bar-top"><i></i><i></i><i></i><span>DataForSEO · new Google AI Overview citations since July 1, running total</span></div>
+   <div class="body"><p class="swipe">Swipe to see every month</p><div class="cs"><svg id="c2" viewBox="0 0 760 300" class="draw" role="img" aria-label="Running total of new Google AI citations rising from 1 in July to 17 by November"></svg></div></div>
+  </div>
+  <p class="src">Running total at the end of each month. By December 15 it reached 23.</p>
+  <div class="card">
+   <div class="bar-top"><i></i><i></i><i></i><span>Search Console · Google AI features · clicks per month</span></div>
+   <div class="body">
+    <p class="swipe">Swipe right to see earlier months</p><div class="cs"><svg viewBox="0 0 760 260" class="draw" role="img" aria-label="Clicks from Google AI features, June to November 2026">
+     <g font-family="Hanken Grotesk" font-size="12" fill="#8a8f9c">
+      <line x1="40" x2="740" y1="210" y2="210" stroke="#e3dfd5"/>
+      <line x1="40" x2="740" y1="130" y2="130" stroke="#efece5"/>
+      <line x1="40" x2="740" y1="50" y2="50" stroke="#efece5"/>
+      <text x="32" y="214" text-anchor="end">0</text><text x="32" y="134" text-anchor="end">60</text><text x="32" y="54" text-anchor="end">120</text>
+     </g>
+     <rect x="500" y="30" width="240" height="180" fill="#ff6a55" opacity=".06" rx="6"/>
+     <text x="506" y="24" font-family="Bricolage Grotesque" font-size="12" font-weight="700" fill="#ff6a55">AI PROGRAM</text>
+     <path class="line" d="M80,73 L200,77 L320,102 L440,135 L560,95 L680,62" fill="none" stroke="#2547d0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+     <g fill="#2547d0"><circle cx="80" cy="73" r="5"/><circle cx="200" cy="77" r="5"/><circle cx="320" cy="102" r="5"/><circle cx="440" cy="135" r="5"/><circle cx="560" cy="95" r="5"/><circle cx="680" cy="62" r="7" fill="#1f9d63"/></g>
+     <g font-family="Hanken Grotesk" font-size="13" font-weight="700" fill="#0e1525" text-anchor="middle">
+      <text x="80" y="61">103</text><text x="200" y="65">100</text><text x="320" y="90">81</text><text x="440" y="123">56</text><text x="560" y="83">86</text><text x="680" y="48" fill="#1f9d63">111</text>
+     </g>
+     <g font-family="Hanken Grotesk" font-size="12" fill="#8a8f9c" text-anchor="middle">
+      <text x="80" y="232">Jun</text><text x="200" y="232">Jul</text><text x="320" y="232">Aug</text><text x="440" y="232">Sep</text><text x="560" y="232">Oct</text><text x="680" y="232">Nov</text>
+     </g>
+    </svg></div>
+   </div>
+  </div>
+  <div class="story"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#fff1ee"/><g class="bob"><path d="M13 28 L19 21 L24 25 L31 15" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 15 h5 v5" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><b>What happened here</b><p>Over the summer, Google's AI sent Naked Health fewer and fewer visitors, falling from 103 in June to 56 in September. Search was moving from blue links to AI answers.</p><p>That is exactly why we moved Naked Health onto our AI program in October. Two months later, AI visitors hit 111, the best month since Google began reporting it in May.</p></div></div>
+
+  <div class="card">
+   <div class="bar-top"><i></i><i></i><i></i><span>Heatmap · Search Console · daily appearances in Google's AI answers</span></div>
+   <div class="body"><p class="swipe">Swipe right to see earlier weeks</p><div class="cs"><svg id="ha" viewBox="0 0 760 210" role="img" aria-label="Calendar heatmap of daily AI answer appearances, getting hotter from October to December"></svg></div>
+   <div class="legend"><span><i style="background:#fde3dc"></i>Fewer</span><span><i style="background:#ff6a55"></i>More</span><span><i style="background:#b3261e"></i>Most</span></div></div>
+  </div>
+  <p class="src">The hottest week since tracking began in May is the latest one, December 7 to 13.</p>
+  <div class="story"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#fff1ee"/><g class="bob"><path d="M13 28 L19 21 L24 25 L31 15" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 15 h5 v5" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><b>What happened here</b><p>August and September were cold: Google's AI rarely showed Naked Health. Since the AI program began in October, the weeks have kept getting warmer, and the latest week is the hottest yet.</p><p>Our new pages give Google's AI clear, doctor-reviewed answers it can quote.</p></div></div>
+
+  <div class="stats">
+   <div class="stat"><b>2x</b><p>Visitors from Google's AI answers, September to November</p></div>
+   <div class="stat"><b>+94%</b><p>Times you appeared in Google's AI answers, September to November</p></div>
+   <div class="stat"><b>13</b><p>New Google AI citations since the AI program began</p></div>
+   <div class="stat"><b>30</b><p>Searches where Perplexity names Naked Health</p></div>
+  </div>
+  <p class="src">Citation dates and counts: DataForSEO tracking of Google AI Overviews in the UK. Perplexity count: Local AI Registry monthly report, November 14 to December 14.</p>
+  <p class="quote">"AI is learning who Naked Health is."</p>
+ </div>
+</section>
+
+<!-- WINS -->
+<style>
+.tbl{width:100%;border-collapse:collapse;font-size:16px}
+.tbl th{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--gray);font-weight:500;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:14px 8px;border-bottom:1px solid var(--line)}
+.tbl td:last-child,.tbl th:last-child{text-align:right}
+.pill{display:inline-block;background:#e6f6ee;color:var(--green);font-weight:700;border-radius:999px;padding:3px 12px;font-size:14px}
+</style>
+<section>
+ <div class="wrap">
+  <div class="eyebrow">Where you win</div>
+  <h2><span class="lead">Page one for</span> treatments people want.</h2>
+  <p class="sub">Searches that don't use your name. These are new patients finding you.</p>
+  <div class="card">
+   <div class="bar-top"><i></i><i></i><i></i><span>Search Console · average Google position in 2026</span></div>
+   <div class="body">
+    <table class="tbl">
+     <tr><th>Search</th><th>Times seen</th><th>Position</th></tr>
+     <tr><td>buccal massage</td><td>14,155</td><td><span class="pill">#5</span></td></tr>
+     <tr><td>what is sculptra</td><td>1,592</td><td><span class="pill">#5</span></td></tr>
+     <tr><td>does lip filler hurt</td><td>384</td><td><span class="pill">#4</span></td></tr>
+     <tr><td>tattoo removal wimbledon</td><td>108</td><td><span class="pill">#4</span></td></tr>
+     <tr><td>intradermology spf 50</td><td>1,830</td><td><span class="pill">#6</span></td></tr>
+     <tr><td>microblading</td><td>32,521</td><td><span class="pill">#8</span></td></tr>
+     <tr><td>miradry</td><td>2,523</td><td><span class="pill">#10</span></td></tr>
+    </table>
+   </div>
+  </div>
+  <p class="quote">"Your top seller online is one we rank for."</p>
+  <p class="sub" style="margin-top:14px">Intradermology Synergy 6 SPF 50 is your best-selling product online this year, and it shows on page one.</p>
+ </div>
+</section>
+
+<!-- CHANNEL -->
+<section class="paper">
+ <div class="wrap">
+  <div class="eyebrow">Your website in 2026</div>
+  <h2><span class="lead">Google is your</span> number one channel.</h2>
+  <p class="sub">From your Google Analytics, January 1 to December 15.</p>
+  <div class="stats three">
+   <div class="stat"><b>52%</b><p>Of all website visits came from Google search</p></div>
+   <div class="stat"><b>54%</b><p>Of online shop revenue came from Google search</p></div>
+   <div class="stat"><b>3.5x</b><p>Longer on site than visitors who type your address</p></div>
+  </div>
+  <p class="quote">"Google visitors stay longer and buy more."</p>
+ </div>
+</section>
+
+
+<!-- HOLDING BACK -->
+<style>
+.shots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:40px;text-align:left}
+.shot{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(14,21,37,.25)}
+.shot img{display:block;width:100%;height:auto}
+.shot .cap{padding:14px 18px;font-size:15px;color:#2f3442;text-wrap:pretty}
+.shot .cap b{display:block;font-family:var(--disp);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);margin-bottom:4px}
+.pace{max-width:760px;margin:40px auto 0;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}
+.pace h3{font-size:19px;margin-bottom:14px;text-wrap:balance}
+.pace .row{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:12px;align-items:center;margin-top:12px;font-size:15px}
+.pace .track{height:18px;background:var(--paper);border-radius:9px;overflow:hidden}
+.pace .fill{height:100%;border-radius:9px;transform-origin:left;animation:grow 1.2s ease-out both}
+.pace .n{font-weight:700;text-align:right}
+.pace small{display:block;color:var(--gray);font-size:13px;margin-top:14px}
+.gpt{max-width:760px;margin:24px auto 0;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.gpt .top{padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--gray)}
+.gpt .q{margin:16px 18px 0 auto;max-width:80%;background:var(--paper);border-radius:16px 16px 4px 16px;padding:12px 16px;font-size:15px;width:fit-content}
+.gpt ol{padding:14px 18px 18px 40px;font-size:15px}
+.gpt li{padding:4px 0}
+.gpt li em{color:var(--gray);font-style:normal;font-size:13px}
+.gpt .miss{margin:0 18px 18px;padding:10px 14px;border-radius:10px;background:#fdeceb;color:#b3261e;font-weight:700;font-size:14px}
+@media(max-width:760px){.shots{grid-template-columns:1fr}.pace .row{grid-template-columns:110px minmax(0,1fr) 54px}}
+</style>
+<style>
+.shotwrap{position:relative}
+.hl{position:absolute;border:3px solid #1f9d63;border-radius:10px;pointer-events:none;animation:fade .6s ease-out .4s both}
+.hl.r{border-color:#d64545}
+.hl span{position:absolute;right:-8px;top:-14px;transform:translateX(100%);background:#1f9d63;color:#fff;font:700 12px var(--disp);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.hl.r span{background:#d64545}
+.onecol{max-width:640px;margin:40px auto 0}
+.bars2{max-width:760px;margin:24px auto 0;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}
+.bars2 h3{font-size:19px;margin-bottom:6px;text-wrap:balance}
+.bars2 .row{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:12px;align-items:center;margin-top:12px;font-size:15px}
+.bars2 .track{height:18px;background:var(--paper);border-radius:9px;overflow:hidden}
+.bars2 .fill{height:100%;border-radius:9px;transform-origin:left;animation:grow 1.2s ease-out both}
+.bars2 .n{font-weight:700;text-align:right}
+.bars2 small{display:block;color:var(--gray);font-size:13px;margin-top:14px}
+@media(max-width:760px){.bars2 .row{grid-template-columns:110px minmax(0,1fr) 54px}.hl span{display:none}}
+</style>
+<section>
+ <div class="wrap">
+  <div class="eyebrow">What's holding you back</div>
+  <h2><span class="lead">You're on top.</span> Reviews decide who's picked.</h2>
+  <p class="sub">We've put Naked Health at the top of Google. Now look at what a patient sees when they compare you with the clinic below you.</p>
+  <div class="shot onecol"><div class="shotwrap"><img src="shots/maps-emsculpt-wimbledon.jpg" alt="Google Maps results for emsculpt wimbledon on December 16, 2026: Nakedhealth Medispa first with 330 reviews, Thérapie Clinic third with 1,307 reviews" loading="lazy">
+    <div class="hl" style="left:8%;top:18%;width:39%;height:13.5%"><span>#1: you, 330 reviews</span></div>
+    <div class="hl r" style="left:8%;top:65%;width:39%;height:12.5%"><span>1,307 reviews</span></div></div>
+   <div class="cap"><b>Google Maps: "emsculpt wimbledon" · December 16, 2026</b>Naked Health is #1. Two places down, Thérapie Clinic shows 1,307 reviews, four times as many. A patient comparing the two sees that gap first.</div></div>
+  <div class="bars2">
+   <h3>Total Google reviews, nearby clinics</h3>
+   <div class="row"><span>Thérapie Clinic</span><div class="track"><div class="fill" style="width:100%;background:#d64545"></div></div><span class="n">1,307</span></div>
+   <div class="row"><span>Naked Health</span><div class="track"><div class="fill" style="width:25.2%;background:#2547d0"></div></div><span class="n">330</span></div>
+   <div class="row"><span>The MediClinic</span><div class="track"><div class="fill" style="width:24.6%;background:#c9c5bb"></div></div><span class="n">322</span></div>
+   <div class="row"><span>Wellface</span><div class="track"><div class="fill" style="width:18.4%;background:#c9c5bb"></div></div><span class="n">241</span></div>
+   <small>Google Maps, December 16, 2026.</small>
+  </div>
+  <div class="bars2">
+   <h3>New reviews since autumn: rivals are pulling ahead</h3>
+   <div class="row"><span>The MediClinic</span><div class="track"><div class="fill" style="width:100%;background:#d64545"></div></div><span class="n">+27</span></div>
+   <div class="row"><span>Thérapie Clinic</span><div class="track"><div class="fill" style="width:59%;background:#d64545"></div></div><span class="n">+16</span></div>
+   <div class="row"><span>Naked Health</span><div class="track"><div class="fill" style="width:33%;background:#2547d0"></div></div><span class="n">+9</span></div>
+   <small>Change from DataForSEO snapshots (September 28 for The MediClinic and Thérapie, October 8 for Naked Health) to Google Maps on December 16.</small>
+  </div>
+  <div class="exp" style="max-width:860px">
+   <div><span class="tag">Seen is not chosen</span><h3>Seen by 1,000. Picked by 14.</h3><p>Your click rate is up 63% on last year. Even so, out of every 1,000 people who see Naked Health on Google, only 14 click through. The other 986 choose someone else.</p><p style="margin-top:10px">When people compare clinics side by side, star ratings and review counts are among the first things they look at. That's where Thérapie, with four times your reviews, wins.</p>
+    <div class="legend" style="margin-top:14px"><span><i style="background:#2547d0"></i>Clicked: 14</span><span><i style="background:#e3dfd5"></i>Saw you, picked someone else: 986</span></div></div>
+   <svg id="dots" viewBox="0 0 220 260" aria-label="Dot grid of 1,000 people: 14 clicked on Naked Health, 986 did not"></svg>
+  </div>
+  <p class="src">Click rate from Search Console, mid August to mid December 2026.</p>
+  <div class="story"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#fff1ee"/><g class="bob"><path d="M13 28 L19 21 L24 25 L31 15" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 15 h5 v5" fill="none" stroke="#ff6a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><b>Why this matters</b><p>We've done our part: page one on Google, the top of Google Maps for treatments like EMSculpt, and quotes in Google's AI answers. But a top spot only pays off when the patient picks you, and patients compare reviews before they book.</p><p>Right now the clinic two spots below you on Maps has four times your reviews, and The MediClinic is adding new ones nearly three times faster. At that pace it passes your total in about five weeks. Reviews are the one thing only the clinic can collect, and they turn our rankings into bookings.</p></div></div>
+ </div>
+</section>
+
+<!-- NEXT -->
+<style>
+.close{background:var(--ink);color:#fff}
+.close .lead{color:#8d94a8}
+.close .sub{color:#c6cad6}
+.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:44px;text-align:left}
+.next div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:24px}
+.next b{font-family:var(--disp);font-weight:700;font-size:18px;display:block;margin-bottom:8px;text-wrap:balance}
+.next p{color:#c6cad6;font-size:15px;text-wrap:pretty}
+@media(max-width:760px){.next{grid-template-columns:1fr}}
+</style>
+<section class="close">
+ <div class="wrap">
+  <div class="eyebrow" style="color:#fff">What's next</div>
+  <h2><span class="lead">The next phase:</span> London-wide.</h2>
+  <p class="sub">Wimbledon is working. Now we take the same playbook wider.</p>
+  <div class="next">
+   <div><b>Win the London searches</b><p>Dermal fillers, lip filler, Profhilo and Sculptra in London. The new pages for these are being written now.</p></div>
+   <div><b>Get ChatGPT to name you</b><p>Google's AI and Perplexity already cite you. ChatGPT is next on the list.</p></div>
+   <div><b>Ask every happy patient for a review</b><p>Your review link is ready. Three new reviews a week keeps you ahead of The MediClinic, plus three fresh photos a week for the listing.</p></div>
+  </div>
+ </div>
+</section>
+
+<div class="wrap" style="font-size:13px;color:var(--gray);padding:30px 24px 50px;text-align:center;text-wrap:pretty">Sources: Google Search Status Dashboard (update dates), Google blog "Introducing AI Mode in the UK" (July 28, 2025), Pew Research Center, "Google users are less likely to click on links when an AI summary appears in the results" (July 2025), Google Search Console (web search and Google AI features, through Dec 15, 2026), Google Analytics 4 (Jan 1 to Dec 15, 2026), DataForSEO (Google UK rankings by month and Google AI Overview citations), Local AI Registry monthly report. Year-over-year daily comparisons use Aug 14 to Dec 15, the earliest date with 2025 data. December is left out of monthly charts because the month isn't finished. AI is evolving every day, and Local AI Registry's dedicated local AI research team is always figuring out the best approach.</div>
+
+<script>
+{
+const ns="http://www.w3.org/2000/svg";
+const el=(t,a)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+function curve(id,labels,vals,max,ticks,col,gid){
+ const svg=document.getElementById(id),x0=90,x1=700,yb=250,yt=50;
+ const X=i=>x0+i*(x1-x0)/(vals.length-1),Y=v=>yb-(v/max)*(yb-yt);
+ const defs=el("defs",{}),lg=el("linearGradient",{id:gid,x1:0,y1:0,x2:0,y2:1});
+ lg.appendChild(el("stop",{offset:"0","stop-color":col,"stop-opacity":".28"}));
+ lg.appendChild(el("stop",{offset:"1","stop-color":col,"stop-opacity":"0"}));defs.appendChild(lg);svg.appendChild(defs);
+ ticks.forEach(t=>{svg.appendChild(el("line",{x1:50,x2:740,y1:Y(t),y2:Y(t),stroke:t?"#efece5":"#e3dfd5"}));const tx=el("text",{x:42,y:Y(t)+4,"text-anchor":"end","font-size":12,fill:"#8a8f9c","font-family":"Hanken Grotesk"});tx.textContent=t;svg.appendChild(tx)});
+ const P=vals.map((v,i)=>[X(i),Y(v)]);
+ let d="M"+P[0].join(",");
+ for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;
+  d+=" C"+(p1[0]+(p2[0]-p0[0])/6)+","+(p1[1]+(p2[1]-p0[1])/6)+" "+(p2[0]-(p3[0]-p1[0])/6)+","+(p2[1]-(p3[1]-p1[1])/6)+" "+p2[0]+","+p2[1]}
+ const area=el("path",{d:d+" L"+P[P.length-1][0]+","+yb+" L"+P[0][0]+","+yb+" Z",fill:"url(#"+gid+")"});area.style.animation="fade 1.4s ease-out .8s both";svg.appendChild(area);
+ svg.appendChild(el("path",{class:"line",d,fill:"none",stroke:col,"stroke-width":4,"stroke-linecap":"round"}));
+ P.forEach((p,i)=>{const last=i==P.length-1;svg.appendChild(el("circle",{cx:p[0],cy:p[1],r:last?8:5,fill:last?"#1f9d63":col}));
+  const n=el("text",{x:p[0],y:p[1]-16,"text-anchor":"middle","font-size":last?18:14,"font-weight":700,fill:last?"#1f9d63":"#0e1525","font-family":"Hanken Grotesk"});n.textContent=vals[i];svg.appendChild(n);
+  const l=el("text",{x:p[0],y:yb+22,"text-anchor":"middle","font-size":13,fill:"#8a8f9c","font-family":"Hanken Grotesk"});l.textContent=labels[i];svg.appendChild(l)});
+}
+curve("c1",["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"],[65,50,47,55,51,40,27,28,34,53,56],70,[0,20,40,60],"#2547d0","g1");
+{const sv=document.getElementById("c1"),x=90+6*61;const l=document.createElementNS(ns,"line");[["x1",x],["x2",x],["y1",40],["y2",250],["stroke","#ff6a55"],["stroke-dasharray","5 5"],["stroke-width",2]].forEach(a=>l.setAttribute(a[0],a[1]));sv.appendChild(l);const t=document.createElementNS(ns,"text");[["x",x+6],["y",36],["font-size",12],["font-weight",700],["fill","#ff6a55"],["font-family","Bricolage Grotesque"]].forEach(a=>t.setAttribute(a[0],a[1]));t.textContent="WE START";sv.appendChild(t);}
+curve("c2",["Jul","Aug","Sep","Oct","Nov"],[1,2,9,10,17],20,[0,10,20],"#ff6a55","g2");
+}
+</script>
+<style>@keyframes fade{from{opacity:0}}</style>
+<script>
+{
+const ns="http://www.w3.org/2000/svg";
+const m=["Jun","Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"];
+const v=[7,7,7,8,8,5,9,9,10,11,10,8,10,8,7,5,18,17];
+const g=document.getElementById("t3"),L=document.getElementById("t3l");
+const el=(t,a)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+v.forEach((x,i)=>{
+ const cx=62+i*38.5,h=x*10,w=26;
+ const r=el("rect",{x:cx-w/2,y:250-h,width:w,height:h,rx:4,fill:i>=16?"#2547d0":"#c9c5bb"});
+ r.style.animationDelay=(i*45)+"ms";g.appendChild(r);
+ const t=el("text",{x:cx,y:268});t.textContent=m[i];L.appendChild(t);
+ if(i==0||i==7){const y=el("text",{x:cx,y:284,"font-weight":"700"});y.textContent=i==0?"2025":"2026";L.appendChild(y)}
+ if(i>=16){const n=el("text",{x:cx,y:242-h,fill:"#0e1525","font-weight":"700","font-size":"13"});n.textContent=x;L.appendChild(n)}
+});
+}
+</script>
+<script>{const f=()=>document.querySelectorAll(".cs").forEach(c=>{c.scrollLeft=c.classList.contains("mapcs")?c.scrollWidth*470/760-c.clientWidth/2:c.classList.contains("mid2")?c.scrollWidth*0.55-c.clientWidth/2:c.classList.contains("mid")?c.scrollWidth*0.62-c.clientWidth/2:c.scrollWidth});f();addEventListener("load",f)}</script>
+<script>
+{
+const ns="http://www.w3.org/2000/svg";
+const el=(t,a,txt)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
+const F="Hanken Grotesk";
+/* MAP */
+{const svg=document.getElementById("map");
+ const X=lon=>(lon+0.385)*3500+20, Y=lat=>(51.475-lat)*3500*1.6+20;
+ svg.appendChild(el("rect",{x:0,y:0,width:760,height:520,rx:12,fill:"#f3f6f1"}));
+ // green spaces (approx): Wimbledon Common, Richmond Park
+ const blob=(lat,lon,rx,ry,l)=>{svg.appendChild(el("ellipse",{cx:X(lon),cy:Y(lat),rx,ry,fill:"#dcebd5"}));svg.appendChild(el("text",{x:X(lon),y:Y(lat)+4,"text-anchor":"middle","font-size":11,fill:"#7a9a70","font-family":F},l))};
+ blob(51.443,-0.270,95,70,"Richmond Park");blob(51.432,-0.229,38,30,"Wimbledon Common");
+ // Thames (approx)
+ const th=[[51.470,-0.385],[51.452,-0.330],[51.447,-0.307],[51.463,-0.300],[51.470,-0.255],[51.468,-0.215],[51.463,-0.190]];
+ svg.appendChild(el("path",{d:"M"+th.map(p=>X(p[1])+","+Y(p[0])).join(" L"),fill:"none",stroke:"#bcd7ea","stroke-width":10,"stroke-linecap":"round","stroke-linejoin":"round"}));
+ // roads (approx)
+ const road=(pts,lab,lp)=>{svg.appendChild(el("path",{d:"M"+pts.map(p=>X(p[1])+","+Y(p[0])).join(" L"),fill:"none",stroke:"#fff","stroke-width":7,"stroke-linecap":"round","stroke-linejoin":"round"}));
+  svg.appendChild(el("path",{d:"M"+pts.map(p=>X(p[1])+","+Y(p[0])).join(" L"),fill:"none",stroke:"#e7c46a","stroke-width":3.5,"stroke-linecap":"round","stroke-linejoin":"round"}));
+  const t=el("text",{x:X(lp[1]),y:Y(lp[0]),"font-size":11,"font-weight":700,fill:"#a0802a","font-family":F},lab);svg.appendChild(t)};
+ road([[51.462,-0.226],[51.440,-0.244],[51.432,-0.262],[51.416,-0.258],[51.404,-0.250],[51.381,-0.282],[51.364,-0.307]],"A3",[51.395,-0.262]);
+ road([[51.4105,-0.2370],[51.4093,-0.2302],[51.4150,-0.2140],[51.4214,-0.2064]],"A238 Coombe Lane",[51.405,-0.226]);
+ road([[51.448,-0.192],[51.425,-0.196],[51.402,-0.195],[51.380,-0.199]],"A24",[51.392,-0.192]);
+ road([[51.4214,-0.2064],[51.438,-0.214],[51.461,-0.217]],"A219",[51.442,-0.212]);
+ // areas [name,lat,lon,impr,pos]
+ const A=[["Wimbledon",51.4214,-0.2064,57443,17.2],["Raynes Park",51.4093,-0.2302,1399,18.6],["New Malden",51.4033,-0.2560,683,11.9],["Southfields",51.4450,-0.2066,242,13],["Merton",51.4090,-0.1960,202,17],["Kingston",51.4123,-0.3007,851,45.5],["Richmond",51.4613,-0.3037,438,37.5],["Esher",51.3696,-0.3655,304,33.3],["Putney",51.4613,-0.2166,308,58.4],["Twickenham",51.4462,-0.3299,121,59.5],["Wandsworth",51.4571,-0.1910,141,63.6]];
+ const col=p=>p<20?"#1f9d63":p<40?"#f2b84b":"#c9c5bb";
+ A.slice().sort((a,b)=>b[3]-a[3]).forEach((a,k)=>{const r=Math.min(46,Math.max(9,Math.sqrt(a[3])*0.42));
+  const c=el("circle",{class:"bub",cx:X(a[2]),cy:Y(a[1]),r,fill:col(a[4]),"fill-opacity":.55,stroke:col(a[4]),"stroke-width":2});c.style.animationDelay=(300+k*90)+"ms";svg.appendChild(c)});
+ A.forEach(a=>{const r=Math.min(46,Math.max(9,Math.sqrt(a[3])*0.42)),big=a[0]=="Wimbledon",below=a[0]=="New Malden",right=a[0]=="Raynes Park";
+  svg.appendChild(el("text",{x:right?X(a[2])+r+4:X(a[2]),y:big?Y(a[1])-6:below?Y(a[1])+r+14:right?Y(a[1])+4:Y(a[1])-r-6,"text-anchor":right?"start":"middle","font-size":big?15:12,"font-weight":700,fill:"#0e1525","font-family":F},a[0]));
+  if(big)svg.appendChild(el("text",{x:X(a[2]),y:Y(a[1])+12,"text-anchor":"middle","font-size":10.5,fill:"#0e1525","font-family":F},"shown 57,443 times"))});
+ // clinic pin
+ const cx=X(-0.2489),cy=Y(51.4143);
+ svg.appendChild(el("circle",{class:"ping",cx,cy,r:10,fill:"none",stroke:"#2547d0","stroke-width":3}));
+ svg.appendChild(el("circle",{class:"ping b",cx,cy,r:10,fill:"none",stroke:"#2547d0","stroke-width":3}));
+ svg.appendChild(el("path",{d:`M${cx} ${cy} c-12 -16 -14 -22 -14 -28 a14 14 0 0 1 28 0 c0 6 -2 12 -14 28z`,fill:"#2547d0"}));
+ svg.appendChild(el("circle",{cx,cy:cy-28,r:5,fill:"#fff"}));
+ const lb=el("g",{});lb.appendChild(el("rect",{x:cx-190,y:cy-72,width:140,height:40,rx:8,fill:"#0e1525"}));
+ lb.appendChild(el("text",{x:cx-180,y:cy-55,"font-size":12,"font-weight":700,fill:"#fff","font-family":F},"Naked Health"));
+ lb.appendChild(el("text",{x:cx-180,y:cy-40,"font-size":10,fill:"#c6cad6","font-family":F},"261 Coombe Ln, SW20"));svg.appendChild(lb);
+}
+/* POSITION HEATMAP */
+{const svg=document.getElementById("hp");
+ const m=["Jun","Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"];
+ const rows=[["#1",[2,1,1,1,2,3,5,3,4,3,3,4,5,4,3,2,4,4]],["#2 to 3",[5,6,6,7,6,2,4,6,6,8,7,4,5,4,4,3,14,13]],["#4 to 10",[40,47,49,40,37,36,49,56,40,36,45,43,30,19,21,29,35,39]]];
+ const cw=34,ch=44,x0=110,y0=16;
+ rows.forEach((r,ri)=>{const mx=Math.max(...r[1]),mn=Math.min(...r[1]);
+  svg.appendChild(el("text",{x:x0-12,y:y0+ri*ch+ch/2+4,"text-anchor":"end","font-size":13,"font-weight":700,fill:"#0e1525","font-family":F},r[0]));
+  r[1].forEach((v,ci)=>{const t=(v-mn)/(mx-mn||1);const c=el("rect",{x:x0+ci*cw,y:y0+ri*ch,width:cw-4,height:ch-4,rx:6,fill:`rgba(37,71,208,${0.08+t*0.92})`});c.style.animation=`fade .6s ease-out ${ci*50}ms both`;svg.appendChild(c);
+   svg.appendChild(el("text",{x:x0+ci*cw+(cw-4)/2,y:y0+ri*ch+ch/2+3,"text-anchor":"middle","font-size":11,"font-weight":700,fill:t>.55?"#fff":"#0e1525","font-family":F},v))})});
+ m.forEach((l,ci)=>{svg.appendChild(el("text",{x:x0+ci*cw+(cw-4)/2,y:y0+3*ch+14,"text-anchor":"middle","font-size":11,fill:"#8a8f9c","font-family":F},l));
+  if(ci==0||ci==7)svg.appendChild(el("text",{x:x0+ci*cw+(cw-4)/2,y:y0+3*ch+29,"text-anchor":"middle","font-size":11,"font-weight":700,fill:"#8a8f9c","font-family":F},ci==0?"2025":"2026"))});
+ svg.appendChild(el("rect",{x:x0+16*cw-3,y:y0-6,width:2*cw+2,height:3*ch+6,rx:8,fill:"none",stroke:"#ff6a55","stroke-width":2.5,"stroke-dasharray":"5 4"}));
+ svg.appendChild(el("text",{x:x0+17*cw,y:y0+3*ch+44,"text-anchor":"middle","font-size":11,"font-weight":700,fill:"#ff6a55","font-family":"Bricolage Grotesque"},"AI PROGRAM"));
+}
+/* AI CALENDAR HEATMAP */
+{const svg=document.getElementById("ha");
+ const imp=[118,119,139,145,112,113,96,127,138,133,145,166,115,109,138,164,175,165,174,118,145,166,150,186,159,154,162,140,146,219,167,167,107,146,134,171,169,151,154,141,116,149,228,207,165,188,202,149,188,214,161,170,205,153,160,135,164,195,181,153,160,157,235,160,169,167,136,191,128,112,190,156,136,147,156,99,79,134,132,153,157,87,81,117,102,132,148,184,135,119,118,124,133,98,91,67,60,72,86,66,89,92,79,65,51,64,74,83,71,76,57,60,84,69,99,98,92,102,93,157,142,150,118,148,138,113,163,171,154,103,69,87,78,73,100,82,137,153,118,137,152,190,157,150,162,145,136,200,609,264,151,186,142,143,195,145,157,137,142,132,109,115,101,126,125,118,127,153,136,194,178,190,199,182,177,174,170,232,215,263,202,203,219,241,210,183,197,163,139,223,210,230,209,249,194,231,254,258,264,278,227,224,194,267,330,349,339,308,300,334];
+ const start=new Date(2026,4,18); // Mon May 18 2026
+ const cs=20,x0=44,y0=18,mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+ const shade=v=>{const t=Math.min(1,Math.max(0,(v-50)/300));const a=[253,227,220],b=[255,106,85],c=[179,38,30];const L=(p,q,u)=>p.map((x,i)=>Math.round(x+(q[i]-x)*u));const r=t<.6?L(a,b,t/.6):L(b,c,(t-.6)/.4);return `rgb(${r})`};
+ ["Mon","","Wed","","Fri","","Sun"].forEach((d,i)=>d&&svg.appendChild(el("text",{x:x0-8,y:y0+i*cs+14,"text-anchor":"end","font-size":10,fill:"#8a8f9c","font-family":F},d)));
+ let lastM=-1;
+ imp.forEach((v,k)=>{const dt=new Date(start.getTime()+k*864e5);const wk=Math.floor(k/7),dw=k%7;
+  const r=el("rect",{x:x0+wk*cs,y:y0+dw*cs,width:cs-3,height:cs-3,rx:4,fill:shade(v)});r.style.animation=`fade .4s ease-out ${wk*25}ms both`;
+  const tt=el("title",{},dt.toDateString()+": "+v);r.appendChild(tt);svg.appendChild(r);
+  if(dt.getMonth()!=lastM&&dw==0){lastM=dt.getMonth();svg.appendChild(el("text",{x:x0+wk*cs,y:y0+7*cs+14,"font-size":11,fill:"#8a8f9c","font-family":F},mon[lastM]))}});
+ const wOct=Math.floor((new Date(2026,9,12)-start)/864e5/7);
+ svg.appendChild(el("text",{x:x0+wOct*cs,y:y0+7*cs+32,"font-size":11,"font-weight":700,fill:"#ff6a55","font-family":"Bricolage Grotesque"},"AI PROGRAM BEGINS"));
+}
+/* DOTS */
+{const svg=document.getElementById("dots");
+ const H=new Set();let sd=7;while(H.size<14){sd=(sd*9301+49297)%233280;H.add(Math.floor(sd/233280*1000))}
+ const order=[...H];
+ for(let i=0;i<1000;i++){const cxp=10+(i%25)*8,cyp=10+Math.floor(i/25)*6.1;const hit=H.has(i);
+  const c=el("circle",{cx:cxp,cy:cyp,r:hit?3.6:1.8,fill:hit?"#2547d0":"#e3dfd5"});if(hit)c.style.animation=`fade .5s ease-out ${400+order.indexOf(i)*140}ms both`;svg.appendChild(c)}
+}
+}
+</script>
+
+<script>
+{
+const ns="http://www.w3.org/2000/svg",F="Hanken Grotesk";
+const el=(t,a,x)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+const svg=document.getElementById("full");
+const M=["Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const X=f=>70+f*40; const dm=(y,m,d)=>(y-2025)*12+(m-8)+(d-1)/30;
+const xs=X(dm(2026,7,1)),xe=X(16.45);
+// zones
+svg.appendChild(el("rect",{x:70,y:56,width:xs-70,height:498,fill:"#8a8f9c","fill-opacity":.07}));
+svg.appendChild(el("rect",{x:xs,y:56,width:xe-xs,height:498,fill:"#1f9d63","fill-opacity":.09}));
+svg.appendChild(el("text",{x:(70+xs)/2,y:50,"text-anchor":"middle","font-size":14,"font-weight":700,fill:"#8a8f9c","font-family":"Bricolage Grotesque","letter-spacing":"1"},"BEFORE US: FALLING"));
+svg.appendChild(el("text",{x:(xs+xe)/2,y:50,"text-anchor":"middle","font-size":14,"font-weight":700,fill:"#1f9d63","font-family":"Bricolage Grotesque","letter-spacing":"1"},"WITH US: RISING"));
+svg.appendChild(el("line",{x1:xs,x2:xs,y1:30,y2:560,stroke:"#2547d0","stroke-width":3}));
+const tag=el("g",{});tag.appendChild(el("rect",{x:xs-62,y:6,width:124,height:26,rx:13,fill:"#2547d0"}));tag.appendChild(el("text",{x:xs,y:24,"text-anchor":"middle","font-size":12,"font-weight":700,fill:"#fff","font-family":"Bricolage Grotesque"},"JULY 1: WE START"));svg.appendChild(tag);
+// event dots on the bottom axis strip
+const ev=[[dm(2025,12,20),"#1f9d63","1"],[dm(2026,4,2),"#d64545","2"],[dm(2026,5,27),"#d64545","3"],[dm(2026,8,19),"#1f9d63","5"],[dm(2026,9,15),"#d64545","6"],[dm(2026,10,15),"#2547d0","7"],[dm(2026,11,17),"#d64545","8"]];
+ev.forEach(e=>{svg.appendChild(el("line",{x1:X(e[0]),x2:X(e[0]),y1:62,y2:548,stroke:e[1],"stroke-width":1.5,"stroke-dasharray":"3 5","stroke-opacity":.6}));
+ svg.appendChild(el("circle",{cx:X(e[0]),cy:548,r:10,fill:e[1]}));svg.appendChild(el("text",{x:X(e[0]),y:552,"text-anchor":"middle","font-size":11,"font-weight":700,fill:"#fff","font-family":"Bricolage Grotesque"},e[2]))});
+// panels: [title, values, max, top, color, extra(dec point), before label, after label]
+const P=[["Times Google shows you, per day",[3570,2802,2282,4266,4355,4625,4316,3961,2875,2486,2503,2633,2701,2005,2284,2709],5000,80,"#6b7080",3726,"−43% Jan to Jul","+41% Jul to Dec"],
+ ["Google visitors, per day",[25.4,27.2,26.2,34.1,29.4,35.5,37.3,37.9,33.4,32.3,31.3,31.6,36.8,37.1,36.6,35.0],40,240,"#2547d0",null,"−17% Mar to Jul","+11% Jul to Nov"],
+ ["Page-one Google rankings",[56,48,45,41,58,65,50,47,55,51,40,27,28,34,53,56],70,400,"#1f9d63",null,"−58% Jan to Jul","+107% Jul to Nov"]];
+P.forEach((p,pi)=>{const top=p[3],h=110,base=top+h;
+ svg.appendChild(el("text",{x:78,y:top-10,"font-size":13,"font-weight":700,fill:"#0e1525","font-family":F},p[0]));
+ svg.appendChild(el("line",{x1:70,x2:xe,y1:base,y2:base,stroke:"#e3dfd5"}));
+ const pts=p[1].map((v,i)=>[X(i+.5),base-v/p[2]*h]);
+ const path=a=>{let d="M"+a[0].join(",");for(let i=1;i<a.length;i++){const q=a[i-1],b=a[i],mx=(q[0]+b[0])/2;d+=` C${mx},${q[1]} ${mx},${b[1]} ${b[0]},${b[1]}`}return d};
+ const pre=pts.slice(0,12),post=pts.slice(11);
+ const l1=el("path",{d:path(pre),fill:"none",stroke:"#b4b0a6","stroke-width":3,"stroke-linecap":"round"});svg.appendChild(l1);
+ const l2=el("path",{d:path(post),fill:"none",stroke:p[4],"stroke-width":4.5,"stroke-linecap":"round"});l2.style.strokeDasharray=600;l2.style.strokeDashoffset=600;l2.style.animation=`draw 1.8s ease-out ${400+pi*250}ms forwards`;svg.appendChild(l2);
+ pts.forEach((q,i)=>svg.appendChild(el("circle",{cx:q[0],cy:q[1],r:i>=11?4:2.5,fill:i>=11?p[4]:"#b4b0a6"})));
+ if(p[5]){const dx=X(16.25),dy=base-p[5]/p[2]*h;svg.appendChild(el("path",{d:`M${pts.at(-1)[0]},${pts.at(-1)[1]} L${dx},${dy}`,stroke:p[4],"stroke-width":2.5,"stroke-dasharray":"4 4",fill:"none"}));
+  svg.appendChild(el("circle",{cx:dx,cy:dy,r:6,fill:"#fff",stroke:p[4],"stroke-width":3}));svg.appendChild(el("text",{x:dx+4,y:dy-24,"text-anchor":"end","font-size":12,"font-weight":700,fill:"#0e1525","font-family":F},"3,726"));svg.appendChild(el("text",{x:dx+4,y:dy-11,"text-anchor":"end","font-size":10,fill:"#6b7080","font-family":F},"Dec so far"))}
+ // peak->start and start->now labels
+ const peakI=pi==1?7:5;
+ const badge=(x,y,txt,col)=>{const w=txt.length*6.6+16;svg.appendChild(el("rect",{x:x-w/2,y:y-14,width:w,height:22,rx:11,fill:col}));svg.appendChild(el("text",{x,y:y+1,"text-anchor":"middle","font-size":11.5,"font-weight":700,fill:"#fff","font-family":F},txt))};
+ badge((pts[peakI][0]+pts[11][0])/2,top+8,"↓ "+p[6],"#d64545");
+ badge((pts[11][0]+pts[15][0])/2+(pi==0?20:0),top+8,"↑ "+p[7],"#1f9d63");
+ [[peakI,p[1][peakI]],[11,p[1][11]],[15,p[1][15]]].forEach(([i,v])=>svg.appendChild(el("text",{x:pts[i][0],y:pts[i][1]+(i==11||(pi==0&&i==15)?20:-9),"text-anchor":"middle","font-size":12,"font-weight":700,fill:i==11?"#2547d0":"#0e1525","font-family":F},v.toLocaleString())));
+});
+M.forEach((m,i)=>{if(i<16)svg.appendChild(el("text",{x:X(i+.5),y:580,"text-anchor":"middle","font-size":11,fill:"#8a8f9c","font-family":F},m))});
+svg.appendChild(el("text",{x:X(2.5),y:596,"text-anchor":"middle","font-size":11,"font-weight":700,fill:"#8a8f9c","font-family":F},"2025"));
+svg.appendChild(el("text",{x:X(5.5),y:596,"text-anchor":"middle","font-size":11,"font-weight":700,fill:"#8a8f9c","font-family":F},"2026"));
+}
+</script>
+</body>
+</html>

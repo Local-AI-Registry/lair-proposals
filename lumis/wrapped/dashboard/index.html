@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Wrapped analytics · Lumis Cognition</title>
+<link rel="icon" href="../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Hanken+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F4F1EA;--card:#fff;--ink:#0B1A2E;--body:#46526A;--mute:#6a7383;--line:#E4DCCB;--blue:#1F4FE0;--blueT:#E7EDFC;--coral:#FF5A3C;--coralT:#FFE7E1;--green:#2F9E6E;--greenT:#E3F3EB;
+  --head:"Bricolage Grotesque",system-ui,sans-serif;--text:"Hanken Grotesk",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 var(--text);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px 60px}
+header.top{display:flex;align-items:center;gap:14px;padding:18px 0 8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:800 18px/1 var(--head);text-decoration:none;color:var(--ink)}
+.brand svg{width:24px;height:24px}
+.top .sub{color:var(--mute);font-size:14px}
+.top .right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:13px;cursor:pointer}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.status{font-size:13px;color:var(--mute)}
+.status b{color:var(--green)}
+h2{font:800 22px/1.1 var(--head);letter-spacing:-.01em;margin:34px 0 4px}
+h2 small{font:500 14px/1.4 var(--text);color:var(--mute);margin-left:8px;letter-spacing:0}
+.q{color:var(--mute);font-size:14px;margin:0 0 14px}
+/* filters */
+.filters{position:sticky;top:0;z-index:20;background:rgba(244,241,234,.94);backdrop-filter:blur(8px);padding:12px 0;margin:8px 0 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:2fr repeat(4,1fr) auto;gap:8px;align-items:center}
+.filters input,.filters select{height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 12px;min-width:0;width:100%}
+.filters input:focus,.filters select:focus{outline:2px solid var(--blue);outline-offset:1px}
+.filters .clear{height:40px;border:0;background:none;color:var(--blue);font-weight:700;cursor:pointer;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips span{background:var(--blueT);color:var(--blue);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+/* cards */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.kpi .n{font:800 34px/1 var(--head);letter-spacing:-.02em;margin:6px 0 4px}
+.kpi .l{font:800 11px/1.2 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.kpi .s{font-size:13px;color:var(--body)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card h3{font:800 15px/1.2 var(--head);margin:0 0 2px}
+.card .hint{font-size:13px;color:var(--mute);margin:0 0 12px}
+/* bars */
+.bar{display:grid;grid-template-columns:minmax(120px,1.3fr) 3fr 64px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.bar .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .track{height:14px;background:#F1ECE1;border-radius:999px;overflow:hidden}
+.bar .fill{height:100%;background:var(--blue);border-radius:999px;min-width:2px}
+.bar .fill.c{background:var(--coral)}.bar .fill.g{background:var(--green)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.drop{max-height:420px;overflow:auto;padding-right:4px}
+.drop .bar{grid-template-columns:minmax(120px,1.6fr) 2.4fr 52px 52px}
+.drop .bar .v2{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
+.drop .gate{border-top:2px dashed var(--coral);margin-top:10px;padding-top:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:800 11px/1.2 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid #F0EBDF;vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.sig{display:flex;flex-wrap:wrap;gap:4px}
+.tag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.tag.b{background:var(--blueT);color:var(--blue)}.tag.c{background:var(--coralT);color:#B23A21}.tag.g{background:var(--greenT);color:#1E7350}.tag.k{background:#EEE9DE;color:var(--body)}
+.people{overflow:auto}
+.people tbody tr{cursor:pointer}
+.people tbody tr:hover,.people tbody tr:focus{background:#FBF9F4;outline:none}
+.who b{display:block}.who span{color:var(--mute);font-size:13px}
+.empty{color:var(--mute);font-size:14px;padding:8px 0}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:12px}
+.mini div{background:#FBF9F4;border-radius:12px;padding:10px 12px}
+.mini b{display:block;font:800 22px/1 var(--head)}
+.mini span{font-size:12px;color:var(--mute)}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(11,26,46,.35);z-index:40;opacity:0;pointer-events:none;transition:.2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#fff;z-index:50;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(11,26,46,.15)}
+.drawer.on{transform:none}
+.drawer .dh{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.drawer .dh h3{font:800 20px/1.15 var(--head);margin:0}
+.drawer .dh p{margin:4px 0 0;color:var(--mute);font-size:13px}
+.drawer .x{margin-left:auto;border:0;background:#F1ECE1;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:18px;flex:none}
+.drawer .db{overflow:auto;padding:14px 20px 40px}
+.sess{border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden}
+.sess .sh{background:#FBF9F4;padding:10px 14px;font-size:13px;color:var(--body)}
+.sess .sh b{color:var(--ink)}
+.ev{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:6px 14px;font-size:14px;border-top:1px solid #F4F0E6}
+.ev .tm{color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
+.ev.hl{background:#FFF7F4}
+.ev.hl2{background:#F3F6FE}
+/* login */
+.login{max-width:420px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px}
+.login h1{font:800 24px/1.1 var(--head);margin:0 0 6px}
+.login p{color:var(--body);margin:0 0 14px}
+.login input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-bottom:10px}
+.login button{width:100%;height:46px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:800;cursor:pointer}
+.login .alt{display:block;text-align:center;margin-top:12px;color:var(--blue);font-weight:700;background:none;border:0;cursor:pointer;width:100%}
+.err{color:#C0392B;font-size:14px;min-height:20px}
+.notes{font-size:13px;color:var(--mute);margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+.notes li{margin:4px 0}
+.demo{background:var(--coralT);color:#8A2C17;border-radius:12px;padding:10px 14px;font-size:14px;margin-top:10px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}.filters{grid-template-columns:1fr 1fr 1fr}.filters input{grid-column:1/-1}}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi .n{font-size:28px}
+  .filters{position:static;grid-template-columns:1fr 1fr}.people .hide-s{display:none}.bar{grid-template-columns:minmax(90px,1fr) 2fr 48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../"><svg viewBox="14 10 76 76" aria-hidden="true"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="#1F4FE0"/><path d="M14 86 L14 66 L34 86 Z" fill="#FF5A3C"/></svg>Wrapped analytics</a>
+    <span class="sub">Lumis 2026 Wrapped · who read it, how far, and what they did</span>
+    <div class="right" id="topRight" hidden>
+      <span class="status" id="status"></span>
+      <button class="pill" data-days="7">7 days</button><button class="pill on" data-days="30">30 days</button><button class="pill" data-days="365">All</button>
+      <button class="pill" id="refresh" title="Reload the data">Refresh</button>
+    </div>
+  </header>
+
+  <div id="login" class="login" hidden>
+    <h1>Team passcode</h1>
+    <p>Same passcode as the proposals dashboard.</p>
+    <form id="loginForm"><input id="key" type="password" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode"><p class="err" id="loginErr" role="alert"></p><button>Open the dashboard</button></form>
+    <button class="alt" id="demoBtn" type="button">Preview with sample data</button>
+  </div>
+
+  <main id="app" hidden>
+    <div id="demoNote"></div>
+    <div class="filters" role="search">
+      <input id="fq" type="search" placeholder="Search name, email, business, IP or location" aria-label="Search people">
+      <select id="fstatus" aria-label="Status"><option value="">Everyone</option><option value="known">Left their details</option><option value="anon">Anonymous</option><option value="partner">Partner sign-ups</option><option value="shared">Shared it</option><option value="shot">Took a screenshot</option></select>
+      <select id="floc" aria-label="Location"><option value="">All locations</option></select>
+      <select id="fsrc" aria-label="Source"><option value="">All sources</option></select>
+      <select id="fdev" aria-label="Device"><option value="">All devices</option><option>Desktop</option><option>Phone</option><option>Tablet</option></select>
+      <button class="clear" id="fclear" type="button">Clear filters</button>
+    </div>
+    <div class="chips" id="chips"></div>
+
+    <h2>Is it working?</h2>
+    <p class="q">The five numbers to check first.</p>
+    <div class="kpis" id="kpis"></div>
+
+    <h2>How far do they get?</h2>
+    <p class="q">Each step counts people, not visits. The dashed line is the email gate.</p>
+    <div class="grid2">
+      <div class="card"><h3>The path through the page</h3><p class="hint">How many people made it to each step.</p><div id="funnel"></div></div>
+      <div class="card"><h3>Chapter by chapter</h3><p class="hint">% of people who reached each slide · average time on it.</p><div class="drop" id="drop"></div></div>
+    </div>
+
+    <h2>What grabs them?</h2>
+    <p class="q">What people click, copy and screenshot, and when they drift off.</p>
+    <div class="grid2">
+      <div class="card"><h3>Most clicked</h3><p class="hint">Buttons, links and charts, by how many people clicked.</p><div id="clicks"></div></div>
+      <div class="card"><h3>Attention signals</h3><p class="hint">Tab-aways, screenshots and copies.</p><div id="attn"></div></div>
+    </div>
+
+    <h2>Is it spreading?</h2>
+    <p class="q">Share-button clicks, and visits that came from a shared link.</p>
+    <div class="grid2">
+      <div class="card"><h3>Shares by channel</h3><p class="hint">Each click on a share option, PDF downloads, and visits that came from a PDF.</p><div id="shares"></div></div>
+      <div class="card"><h3>Who brought people in</h3><p class="hint">Visits that arrived through someone’s share link.</p><div id="sharers"></div></div>
+    </div>
+
+    <h2>Who are they? <small id="pcount"></small></h2>
+    <p class="q">Click anyone to see their visit step by step.</p>
+    <div class="card people"><table><thead><tr><th>Person</th><th class="hide-s">Location · IP</th><th class="hide-s">Device · source</th><th class="num">Visits</th><th class="num">Time</th><th>Got to</th><th>Signals</th></tr></thead><tbody id="ptable"></tbody></table><p class="empty" id="pempty" hidden>No one matches these filters.</p></div>
+
+    <ul class="notes">
+      <li><b>Time</b> is active time: the tab was in front and the reader moved, scrolled or clicked in the last 30 seconds. Total time on page is in each person’s timeline.</li>
+      <li><b>Screenshots</b> are detected only from desktop keyboard shortcuts (Print Screen, Cmd+Shift+3/4/5, Win+Shift+S). Phone screenshots and snipping apps can’t be seen by any web page.</li>
+      <li><b>Location</b> comes from the IP address and is usually right to the city, sometimes only the region. Office VPNs show the VPN’s location.</li>
+      <li><b>People</b> are counted per browser. One person on a phone and a laptop counts twice until they leave their email on both.</li>
+      <li>Ad blockers and private browsing can block some tracking, so treat counts as a floor.</li>
+    </ul>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Person timeline" aria-hidden="true"><div class="dh"><div><h3 id="dTitle"></h3><p id="dSub"></p></div><button class="x" id="dClose" aria-label="Close">×</button></div><div class="db" id="dBody"></div></aside>
+
+<script>
+/* Set API to the lair function URL once it is deployed (same value as LUMIS_LEADS.api on the Wrapped page). */
+const API = "";
+const PAGE = "wrapped-2026";
+const SLIDES = [["cover", "2026 Wrapped", "2026 Wrapped"], ["label", "Side effects may include knowing your customers", "Before you scroll"], ["method", "This isn’t a list of fun facts", "How we did this"], ["ch1", "America runs on a schedule", "Ch. 01 · The calendar"], ["cal1", "Ugly sweater", "Ch. 01 · The calendar"], ["ny", "The longest week in America", "Ch. 01 · The calendar"], ["love", "Propose at Christmas. Book by New Year’s. Dress and lawyer by", "Ch. 01 · The calendar"], ["aug", "Fall starts in August", "Ch. 01 · The calendar"], ["seis", "One ruling. One breakup. One ring", "Ch. 02 · The seismograph"],["aesteaser","The scariest story in aesthetics got 3,400 searches","Free sample · Aesthetics"], ["gate", "That was the warm-up", "The full report"], ["tour", "2026, tested like a drug trial", "Ch. 03 · 2026, tested"], ["swift", "The wedding nobody saw. Everybody searched", "Ch. 03 · Swift × Kelce"], ["prada", "Twenty years later, America googled “cerulean”", "Ch. 03 · Prada 2"], ["bts", "The K-pop map is a K-beauty map. The World Cup map is a city", "Ch. 03 · BTS & the World Cup"], ["gta", "Ch. 03 · GTA, Punch, Beckham", "Ch. 03 · GTA, Punch, Beckham"], ["ripple", "Pop culture moves beauty and retail. It barely touches presc", "Ch. 03 · The ripple matrix"], ["fans", "Tell us what a state searches. We’ll tell you what it watche", "Ch. 03 · Fan maps"], ["ch4", "2,556 couples. One question", "Ch. 04 · Search twins"], ["flip", "Same states. Different searches", "Ch. 04 · Guess the couple"], ["null", "Luck tops out at 0.6. 301 couples beat it", "Ch. 04 · Luck vs. signal"], ["axes", "There aren’t two Americas. There are two axes", "Ch. 05 · Two axes"], ["state", "Your state’s top genre", "Ch. 05 · Your state, wrapped"], ["rivals", "DoorDash wins every state. The margin says who lives there", "Ch. 06 · Rival brands"], ["dunkin", "Dunkin’ states order espresso martinis. Starbucks states shop Costco", "Ch. 06 · Rival brands"], ["aes", "14 million injectable searches. This is the surface", "Special edition · Aesthetics"], ["aestox", "Botox is a verb. Five rivals split 12%", "Special edition · Toxins"], ["aesdays", "Brand days work. Then comes the week after", "Special edition · Brand days"], ["aesdeals", "Big news doesn’t always reach the search bar", "Special edition · Deals & launches"], ["aesfear", "Filler fear is loud. Filler demand is louder", "Special edition · Filler fear"], ["aesshadow", "Filler fear is filler’s shadow", "Special edition · Filler fear"], ["aeslift", "Sculptra and the facelift live on the same street", "Special edition · Sculptra & the facelift"], ["aesglp", "America stopped googling the problem. It googles the fixes", "Special edition · GLP-1s & midlife"], ["aesmaxx", "The jawline went from free to paid", "Special edition · Looksmaxxing"], ["aesnew", "Salmon sperm out-searched Sculptra 2.7 to 1", "Special edition · What’s next"], ["aesyoy", "2025’s trends, one year later", "Special edition · 2025, one year later"], ["aespep", "In 2026, peptides out-searched Botox", "Special edition · Peptides"], ["aes2027", "The 2027 search forecast", "Special edition · 2027 forecast"], ["aesbrief", "You’ve seen the free part", "Special edition · The brand briefing"], ["ai", "AI answers first. You’re rarely the source", "Ch. 07 · The AI front door"], ["shuffle", "Ask ChatGPT twice. Get a different town", "Ch. 07 · Shuffle mode"], ["calls", "We call it before the company does", "Ch. 08 · Receipts"], ["twists", "Things your category assumes. Things the data says", "Ch. 08 · Plot twists"], ["partner", "Know a brand that should be the answer?", "Partners"], ["how", "Four rings. Three rules. Zero vibes", "Ch. 09 · How we think"], ["essay", "People decide before they ask", "The 2026 essay"], ["lib", "Take it. Use it. Credit us", "The 2026 library"], ["end", "That’s a wrap", "That’s a wrap"]];
+const GATE = "gate", END = "end";
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtT = ms => { const s = Math.round((ms || 0) / 1000); if (s < 60) return s + "s"; const m = Math.floor(s / 60); return m < 60 ? m + "m " + String(s % 60).padStart(2, "0") + "s" : Math.floor(m / 60) + "h " + (m % 60) + "m"; };
+const clock = ms => { const s = Math.floor((ms || 0) / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const slideIdx = Object.fromEntries(SLIDES.map((s, i) => [s[0], i]));
+const slideName = id => { const s = SLIDES[slideIdx[id]]; return s ? s[1] : id; };
+const CH = { linkedin: "LinkedIn", x: "X", facebook: "Facebook", whatsapp: "WhatsApp", email: "Email", copy: "Copy link", native: "Phone share sheet", pdf: "PDF" };
+
+let RAW = null, PEOPLE = [], DAYS = 30, DEMO = false;
+const key = () => sessionStorage.getItem("wt_key") || localStorage.getItem("wt_key") || "";
+
+function device(ua, touch, vp) {
+  ua = ua || ""; const w = parseInt(String(vp || "").split("x")[0]) || 1200;
+  const type = /iPad|Tablet/i.test(ua) || (touch && w >= 700 && !/Mobi/i.test(ua)) ? "Tablet" : /Mobi|iPhone|Android/i.test(ua) ? "Phone" : "Desktop";
+  const br = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Firefox\//.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Browser";
+  const os = /iPhone|iPad|iOS/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Mac OS X/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : /Linux/.test(ua) ? "Linux" : "";
+  return { type, label: `${type} · ${br}${os ? " on " + os : ""}` };
+}
+function source(s) {
+  const u = s.utm || {};
+  if (s.ref_by) return "Shared link" + (u.utm_source ? " (" + (CH[u.utm_source] || u.utm_source) + ")" : "");
+  if (u.utm_source) return u.utm_source;
+  if (s.referrer) { try { const h = new URL(s.referrer).hostname.replace(/^www\./, ""); return /linkedin|lnkd/.test(h) ? "LinkedIn" : /google\./.test(h) ? "Google" : /t\.co$|twitter|x\.com/.test(h) ? "X" : /facebook|fb\./.test(h) ? "Facebook" : h; } catch (e) {} }
+  return "Direct";
+}
+const place = s => [s.city, s.region, s.country].filter(Boolean).join(", ") || (s.tz ? s.tz.replace(/_/g, " ") + " (time zone)" : "Unknown");
+
+function build(raw) {
+  const evBy = {}; for (const e of raw.events) (evBy[e.sid] = evBy[e.sid] || []).push(e);
+  for (const k in evBy) evBy[k].sort((a, b) => a.ms - b.ms || (a.at < b.at ? -1 : 1));
+  const vis = Object.fromEntries((raw.visitors || []).map(v => [v.vid, v]));
+  const P = {};
+  for (const s of raw.sessions) {
+    const p = P[s.vid] = P[s.vid] || { vid: s.vid, sessions: [], ips: new Set(), places: new Set(), sources: new Set() };
+    const evs = evBy[s.sid] || [];
+    const dev = device(s.ua, s.touch, s.vp);
+    const sess = { ...s, evs, dev, src: source(s), place: place(s), total: evs.length ? Math.max(...evs.map(e => e.ms)) : 0, active: evs.filter(e => e.type === "tick").reduce((a, e) => a + (e.data.active || 0), 0) };
+    p.sessions.push(sess); if (s.ip) p.ips.add(s.ip); p.places.add(sess.place); p.sources.add(sess.src); p.dev = dev;
+  }
+  return Object.values(P).map(p => {
+    const all = p.sessions.flatMap(s => s.evs.map(e => ({ ...e, s })));
+    const v = vis[p.vid] || {};
+    const sign = all.filter(e => e.type === "unlock" || e.type === "partner").map(e => e.data).pop() || {};
+    const reach = all.filter(e => e.type === "reach").map(e => slideIdx[e.data.id] ?? -1);
+    const reached = new Set(all.filter(e => e.type === "reach").map(e => e.data.id));
+    const secMs = {}; for (const e of all) if (e.type === "sec") secMs[e.data.id] = (secMs[e.data.id] || 0) + (e.data.ms || 0);
+    const first = p.sessions[0], last = p.sessions[p.sessions.length - 1];
+    const o = {
+      vid: p.vid, sessions: p.sessions, all,
+      email: (v.email || sign.email || "").toLowerCase(), first: v.first_name || sign.first_name || "", last: v.last_name || sign.last_name || "", business: v.business || sign.business || "",
+      ips: [...p.ips], places: [...p.places], sources: [...p.sources], dev: p.dev, firstAt: first.at, lastAt: last.at,
+      total: p.sessions.reduce((a, s) => a + s.total, 0), active: p.sessions.reduce((a, s) => a + s.active, 0),
+      maxIdx: reach.length ? Math.max(...reach) : 0, reached, secMs,
+      unlocked: all.some(e => e.type === "unlock") || p.sessions.some(s => (s.evs.find(e => e.type === "open") || {}).data?.unlocked),
+      unlockedHere: all.some(e => e.type === "unlock"), partner: all.some(e => e.type === "partner"),
+      sawGate: reached.has(GATE) || all.some(e => e.type === "gate_view"),
+      shares: all.filter(e => e.type === "share"), shareOpens: all.filter(e => e.type === "share_open").length, pdfs: all.filter(e => e.type === "pdf").length,
+      shots: all.filter(e => e.type === "shot"), aways: all.filter(e => e.type === "away"), blurs: all.filter(e => e.type === "blur"),
+      awayMs: all.filter(e => e.type === "back" || e.type === "focus").reduce((a, e) => a + (e.data.away_ms || 0), 0),
+      copies: all.filter(e => e.type === "copy"), clicks: all.filter(e => e.type === "click"),
+      refBy: p.sessions.map(s => s.ref_by).filter(Boolean)
+    };
+    o.name = [o.first, o.last].filter(Boolean).join(" ");
+    o.hay = [o.name, o.email, o.business, ...o.ips, ...o.places, o.vid].join(" ").toLowerCase();
+    return o;
+  }).sort((a, b) => (a.lastAt < b.lastAt ? 1 : -1));
+}
+
+function filtered() {
+  const q = $("#fq").value.trim().toLowerCase(), st = $("#fstatus").value, loc = $("#floc").value, src = $("#fsrc").value, dv = $("#fdev").value;
+  return PEOPLE.filter(p => (!q || q.split(/\s+/).every(w => p.hay.includes(w)))
+    && (!st || (st === "known" && p.email) || (st === "anon" && !p.email) || (st === "partner" && p.partner) || (st === "shared" && p.shares.length) || (st === "shot" && p.shots.length))
+    && (!loc || p.places.includes(loc)) && (!src || p.sources.includes(src)) && (!dv || p.dev.type === dv));
+}
+function bars(rows, cls = "") {
+  if (!rows.length) return '<p class="empty">Nothing yet.</p>';
+  const max = Math.max(...rows.map(r => r[1]), 1);
+  return rows.map(r => `<div class="bar"><span class="t" title="${esc(r[0])}">${esc(r[0])}</span><span class="track"><span class="fill ${r[3] || cls}" style="width:${r[1] / max * 100}%"></span></span><span class="v">${esc(r[2] ?? r[1])}</span></div>`).join("");
+}
+function render() {
+  const F = filtered(), n = F.length;
+  const sel = (id, vals, cur) => { const el = $(id), keep = el.value; el.innerHTML = el.options[0].outerHTML + [...new Set(vals)].sort().map(v => `<option${v === keep ? " selected" : ""}>${esc(v)}</option>`).join(""); };
+  sel("#floc", PEOPLE.flatMap(p => p.places)); sel("#fsrc", PEOPLE.flatMap(p => p.sources));
+  const chips = [["fq", "Search"], ["fstatus", "Status"], ["floc", "Location"], ["fsrc", "Source"], ["fdev", "Device"]].filter(([i]) => $("#" + i).value).map(([i, l]) => `<span>${l}: ${esc($("#" + i).selectedOptions ? $("#" + i).selectedOptions[0].text : $("#" + i).value)}</span>`);
+  $("#chips").innerHTML = chips.length ? chips.join("") + `<span style="background:none;color:var(--mute)">${n} of ${PEOPLE.length} people</span>` : "";
+
+  /* A. is it working */
+  const sawGate = F.filter(p => p.sawGate).length, unl = F.filter(p => p.unlockedHere).length, known = F.filter(p => p.email).length;
+  const shareClicks = F.reduce((a, p) => a + p.shares.length, 0), sharePeople = F.filter(p => p.shares.length).length;
+  const fromShares = PEOPLE.filter(p => p.refBy.length && (!n || F.includes(p))).length;
+  const avgActive = n ? F.reduce((a, p) => a + p.active, 0) / n : 0, med = (() => { const t = F.map(p => p.active).sort((a, b) => a - b); return t.length ? t[Math.floor(t.length / 2)] : 0; })();
+  $("#kpis").innerHTML = [
+    ["People", n, `${F.filter(p => p.sessions.length > 1).length} came back more than once`],
+    ["Emails collected", unl, sawGate ? `${pct(unl, sawGate)}% of the ${sawGate} who reached the gate` : "No one has reached the gate yet"],
+    ["Avg. time reading", fmtT(avgActive), `Typical reader: ${fmtT(med)}`],
+    ["Shares", shareClicks, `${sharePeople} ${sharePeople === 1 ? "person" : "people"} · ${fromShares} visit${fromShares === 1 ? "" : "s"} from shares`],
+    ["Partner sign-ups", F.filter(p => p.partner).length, `${known} ${known === 1 ? "person has" : "people have"} left their details`]
+  ].map(k => `<div class="card kpi"><div class="l">${k[0]}</div><div class="n">${esc(k[1])}</div><div class="s">${esc(k[2])}</div></div>`).join("");
+
+  /* B. how far */
+  const steps = [["Opened the page", n], ["Scrolled past the cover", F.filter(p => p.maxIdx >= 1).length], ["Reached the email gate", sawGate], ["Unlocked the report", F.filter(p => p.unlocked).length], ["Reached the last slide", F.filter(p => p.reached.has(END)).length], ["Signed up as a partner", F.filter(p => p.partner).length]];
+  $("#funnel").innerHTML = bars(steps.map((s, i) => [s[0], s[1], `${s[1]}${i ? " · " + pct(s[1], n) + "%" : ""}`, i === 3 ? "c" : i === 5 ? "g" : ""])).replace(/<div class="bar">/g, '<div class="bar" style="grid-template-columns:minmax(150px,1.4fr) 2.6fr 86px">');
+  $("#drop").innerHTML = SLIDES.map(([id, t], i) => {
+    const r = F.filter(p => p.reached.has(id)).length, ms = F.reduce((a, p) => a + (p.secMs[id] || 0), 0);
+    return `<div class="bar${id === GATE ? " gate" : ""}"><span class="t" title="${esc(t)}">${i + 1}. ${esc(t)}</span><span class="track"><span class="fill${id === GATE ? " c" : ""}" style="width:${pct(r, n)}%"></span></span><span class="v">${pct(r, n)}%</span><span class="v2">${r ? fmtT(ms / r) : "–"}</span></div>`;
+  }).join("");
+
+  /* C. what grabs them */
+  const ck = {}; for (const p of F) for (const e of p.clicks) { if (e.data.kind === "none") continue; const k = e.data.label; ck[k] = ck[k] || { n: 0, ppl: new Set(), slide: e.data.slide }; ck[k].n++; ck[k].ppl.add(p.vid); }
+  const topC = Object.entries(ck).sort((a, b) => b[1].ppl.size - a[1].ppl.size || b[1].n - a[1].n).slice(0, 12);
+  $("#clicks").innerHTML = topC.length ? bars(topC.map(([l, o]) => [`${l} · ${slideName(o.slide)}`, o.ppl.size, `${o.ppl.size}${o.n > o.ppl.size ? " (" + o.n + ")" : ""}`])) + '<p class="hint" style="margin:10px 0 0">People who clicked (total clicks in brackets).</p>' : '<p class="empty">No clicks yet.</p>';
+  const aw = F.reduce((a, p) => a + p.aways.length, 0), awP = F.filter(p => p.aways.length || p.blurs.length).length, bl = F.reduce((a, p) => a + p.blurs.length, 0);
+  const shots = F.flatMap(p => p.shots), cps = F.flatMap(p => p.copies);
+  const shotBy = {}; for (const e of shots) shotBy[e.data.slide] = (shotBy[e.data.slide] || 0) + 1;
+  const awayBy = {}; for (const p of F) for (const e of p.aways.concat(p.blurs || [])) awayBy[e.data.slide] = (awayBy[e.data.slide] || 0) + 1;
+  $("#attn").innerHTML = `<div class="mini"><div><b>${aw + bl}</b><span>tab or window switches · ${awP} ${awP === 1 ? "person" : "people"}</span></div><div><b>${shots.length}</b><span>possible screenshots · ${(n => n + (n === 1 ? " person" : " people"))(F.filter(p => p.shots.length).length)}</span></div><div><b>${cps.length}</b><span>copies · ${(n => n + (n === 1 ? " person" : " people"))(F.filter(p => p.copies.length).length)}</span></div></div>`
+    + (Object.keys(awayBy).length ? '<p class="hint" style="margin:4px 0 4px"><b>Where people switched away</b></p>' + bars(Object.entries(awayBy).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([s, c]) => [slideName(s), c]), "c") : "")
+    + (Object.keys(shotBy).length ? '<p class="hint" style="margin:12px 0 4px"><b>Screenshotted slides</b></p>' + bars(Object.entries(shotBy).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([s, c]) => [slideName(s), c]), "g") : "")
+    + (cps.length ? '<p class="hint" style="margin:12px 0 4px"><b>Copied text</b></p>' + cps.slice(-4).reverse().map(e => `<p style="margin:4px 0;font-size:14px">“${esc(e.data.text || "(empty)")}”</p>`).join("") : "");
+
+  /* D. spreading */
+  const byCh = {}; for (const p of F) for (const e of p.shares) byCh[e.data.ch] = (byCh[e.data.ch] || 0) + 1;
+  const opens = F.reduce((a, p) => a + p.shareOpens, 0);
+  $("#shares").innerHTML = `<div class="mini"><div><b>${opens}</b><span>opened the share menu</span></div><div><b>${shareClicks}</b><span>picked a channel</span></div><div><b>${fromShares}</b><span>visits from shared links</span></div><div><b>${F.reduce((a, p) => a + p.pdfs, 0)}</b><span>PDF downloads</span></div><div><b>${F.filter(p => p.sources.some(x => /\(PDF\)|^pdf$/.test(x))).length}</b><span>visits from a PDF</span></div></div>` + bars(Object.entries(byCh).sort((a, b) => b[1] - a[1]).map(([c, k]) => [CH[c] || c, k]));
+  const byRef = {}; for (const p of PEOPLE) for (const r of p.refBy) (byRef[r] = byRef[r] || new Set()).add(p.vid);
+  const refRows = Object.entries(byRef).map(([r, set]) => { const s = PEOPLE.find(p => p.vid === r); return [s ? (s.name || s.email || "Anonymous reader") : "Unknown reader", set.size, null, "", r]; }).filter(r => !n || F.some(p => p.vid === r[4]) || F.some(p => byRef[r[4]].has(p.vid))).sort((a, b) => b[1] - a[1]);
+  $("#sharers").innerHTML = refRows.length ? bars(refRows) + '<p class="hint" style="margin:10px 0 0">People who arrived through each person’s link.</p>' : '<p class="empty">No visits from shared links yet.</p>';
+
+  /* E. people */
+  $("#pcount").textContent = `${n} ${n === 1 ? "person" : "people"}`;
+  $("#pempty").hidden = !!n;
+  $("#ptable").innerHTML = F.slice(0, 500).map(p => {
+    const sig = [p.unlockedHere ? '<span class="tag b">Unlocked</span>' : "", p.partner ? '<span class="tag g">Partner</span>' : "", p.shares.length ? `<span class="tag c">Shared ${p.shares.length}</span>` : "", p.shots.length ? `<span class="tag k">Screenshot ${p.shots.length}</span>` : "", (p.aways.length + p.blurs.length) ? `<span class="tag k">Tabbed away ${p.aways.length + p.blurs.length}</span>` : "", p.refBy.length ? '<span class="tag k">Via a share</span>' : ""].join("");
+    return `<tr tabindex="0" data-vid="${esc(p.vid)}"><td class="who"><b>${esc(p.name || p.email || "Anonymous reader")}</b><span>${esc(p.name ? p.email : p.email ? "" : "#" + p.vid.slice(-6))}${p.business ? " · " + esc(p.business) : ""}</span></td><td class="hide-s">${esc(p.places[0])}<br><span style="color:var(--mute);font-size:13px">${esc(p.ips.join(", ") || "–")}</span></td><td class="hide-s">${esc(p.dev.label)}<br><span style="color:var(--mute);font-size:13px">${esc(p.sources.join(", "))}</span></td><td class="num">${p.sessions.length}</td><td class="num">${fmtT(p.active)}</td><td>${p.maxIdx + 1}/${SLIDES.length}<br><span style="color:var(--mute);font-size:13px">${esc(slideName(SLIDES[p.maxIdx][0]))}</span></td><td><div class="sig">${sig || '<span style="color:var(--mute);font-size:13px">–</span>'}</div></td></tr>`;
+  }).join("");
+}
+
+function evText(e) {
+  const d = e.data || {};
+  switch (e.type) {
+    case "open": return [d.returning ? "Opened the page again" : "Opened the page", ""];
+    case "reach": return [`Reached slide ${d.i + 1}: ${slideName(d.id)}`, ""];
+    case "sec": if (d.ms < 3000) return null; return [`Spent ${fmtT(d.ms)} on “${slideName(d.id)}”`, ""];
+    case "gate_view": return ["Saw the email gate", "hl"];
+    case "unlock": return [`Unlocked the report as ${[d.first_name, d.last_name].filter(Boolean).join(" ")} (${d.email}${d.business ? ", " + d.business : ""})`, "hl2"];
+    case "partner": return [`Signed up as a referral partner${d.who ? " · works with " + d.who : ""}`, "hl2"];
+    case "click": return [`Clicked “${d.label}”${d.slide ? " on " + slideName(d.slide) : ""}`, ""];
+    case "away": return ["Switched to another tab", "hl"];
+    case "back": return [`Came back after ${fmtT(d.away_ms)}`, ""];
+    case "blur": return ["Clicked into another window", "hl"];
+    case "focus": return [`Came back after ${fmtT(d.away_ms)}`, ""];
+    case "copy": return [`Copied “${d.text || ""}”`, "hl"];
+    case "shot": return [`Possible screenshot on ${slideName(d.slide)} (${d.how})`, "hl"];
+    case "share_open": return ["Opened the share menu", ""];
+    case "share": return [`Shared via ${CH[d.ch] || d.ch}`, "hl2"];
+    case "pdf": return [`Downloaded the PDF${d.mode === "stamped" ? " (their own numbered copy)" : " (printed from the browser)"}`, "hl2"];
+    case "share_done": return ["Finished sharing from the phone share sheet", ""];
+    case "share_cancel": return ["Closed the phone share sheet without sharing", ""];
+    case "leave": return [`Left the page (got to slide ${(d.max ?? 0) + 1} of ${d.of || SLIDES.length})`, ""];
+    default: return null;
+  }
+}
+function openPerson(vid) {
+  const p = PEOPLE.find(x => x.vid === vid); if (!p) return;
+  $("#dTitle").textContent = p.name || p.email || "Anonymous reader";
+  $("#dSub").textContent = [p.email && p.name ? p.email : "", p.business, `${p.sessions.length} visit${p.sessions.length > 1 ? "s" : ""}`, `${fmtT(p.active)} active of ${fmtT(p.total)} on the page`].filter(Boolean).join(" · ");
+  $("#dBody").innerHTML = p.sessions.slice().reverse().map(s => {
+    const rows = s.evs.map(e => { const t = evText(e); return t ? `<div class="ev ${t[1]}"><span class="tm">${clock(e.ms)}</span><span>${esc(t[0])}</span></div>` : ""; }).join("");
+    return `<div class="sess"><div class="sh"><b>${new Date(s.at).toLocaleString()}</b> · ${esc(s.place)} · IP ${esc(s.ip || "–")}<br>${esc(s.dev.label)} · ${esc(s.src)} · ${fmtT(s.total)} on the page, ${fmtT(s.active)} active</div>${rows || '<p class="empty" style="padding:8px 14px">No activity recorded.</p>'}</div>`;
+  }).join("");
+  $("#drawer").classList.add("on"); $("#scrim").classList.add("on"); $("#drawer").setAttribute("aria-hidden", "false"); $("#dClose").focus();
+}
+function closePerson() { $("#drawer").classList.remove("on"); $("#scrim").classList.remove("on"); $("#drawer").setAttribute("aria-hidden", "true"); }
+
+async function load() {
+  $("#status").textContent = "Loading…";
+  try {
+    let raw;
+    if (DEMO) raw = window.WT_SAMPLE || (await (await fetch("sample.json")).json());
+    else {
+      const r = await fetch(`${API.replace(/\/$/, "")}/wdash?days=${DAYS}&page=${PAGE}`, { headers: { "x-dash-key": key() } });
+      if (r.status === 401) { localStorage.removeItem("wt_key"); sessionStorage.removeItem("wt_key"); return showLogin("That passcode didn’t work."); }
+      raw = await r.json();
+    }
+    if (DEMO && DAYS < 365) { const cut = Date.now() - DAYS * 864e5; const ok = new Set(raw.sessions.filter(s => +new Date(s.at) >= cut).map(s => s.sid)); raw = { ...raw, sessions: raw.sessions.filter(s => ok.has(s.sid)), events: raw.events.filter(e => ok.has(e.sid)) }; }
+    RAW = raw; PEOPLE = build(raw); render();
+    $("#status").innerHTML = `<b>●</b> ${DEMO ? "Sample data" : "Live"} · updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+  } catch (e) { $("#status").textContent = "Couldn’t load the data. Check the connection and press Refresh."; }
+}
+function showLogin(msg) { $("#login").hidden = false; $("#app").hidden = true; $("#topRight").hidden = true; $("#loginErr").textContent = msg || (API ? "" : "The analytics backend isn’t connected yet, so only the sample preview works."); }
+function start(demo) {
+  DEMO = demo; $("#login").hidden = true; $("#app").hidden = false; $("#topRight").hidden = false;
+  $("#demoNote").innerHTML = demo ? '<p class="demo"><b>Sample data.</b> These are test visits from our QA run, not real readers. Real visits appear here once the backend is connected.</p>' : "";
+  load();
+}
+$("#loginForm").addEventListener("submit", e => { e.preventDefault(); const k = $("#key").value.trim(); if (!k) return; if (!API) return showLogin(); localStorage.setItem("wt_key", k); start(false); });
+$("#demoBtn").addEventListener("click", () => start(true));
+document.querySelectorAll("[data-days]").forEach(b => b.addEventListener("click", () => { document.querySelectorAll("[data-days]").forEach(x => x.classList.toggle("on", x === b)); DAYS = +b.dataset.days; load(); }));
+$("#refresh").addEventListener("click", load);
+["#fq", "#fstatus", "#floc", "#fsrc", "#fdev"].forEach(s => $(s).addEventListener(s === "#fq" ? "input" : "change", render));
+$("#fclear").addEventListener("click", () => { ["#fq", "#fstatus", "#floc", "#fsrc", "#fdev"].forEach(s => $(s).value = ""); render(); });
+$("#ptable").addEventListener("click", e => { const tr = e.target.closest("tr[data-vid]"); if (tr) openPerson(tr.dataset.vid); });
+$("#ptable").addEventListener("keydown", e => { if (e.key === "Enter") { const tr = e.target.closest("tr[data-vid]"); if (tr) openPerson(tr.dataset.vid); } });
+$("#dClose").addEventListener("click", closePerson); $("#scrim").addEventListener("click", closePerson);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closePerson(); });
+setInterval(() => { if (!$("#app").hidden && !DEMO && document.visibilityState === "visible") load(); }, 60000);
+const qd = new URLSearchParams(location.search);
+if (qd.has("demo")) start(true); else if (API && key()) start(false); else showLogin();
+</script>
+</body>
+</html>

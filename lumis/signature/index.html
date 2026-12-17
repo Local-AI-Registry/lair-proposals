@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email signature · Lumis Cognition</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Hanken Grotesk";src:url(../assets/fonts/hanken.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url(../assets/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Cormorant";src:url(../assets/fonts/cormorant.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{--paper:#F4F1EA;--ink:#0B1A2E;--ink2:#3D4A5C;--blue:#1F4FE0;--tint:#E7EDFC;--line:rgba(11,26,46,.1);--field:#bfb9a9;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif}
+a{color:var(--blue)}
+.top{max-width:1000px;margin:0 auto;padding:22px 20px 0}
+.brand{display:inline-flex;align-items:center;gap:9px;font:700 17px/1 "Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+.brand svg{width:22px;height:22px}
+.wrap{max-width:1000px;margin:0 auto;padding:36px 20px 72px}
+h1{font:500 clamp(36px,5vw,48px)/1.04 "Cormorant",Georgia,serif;letter-spacing:-.02em;margin:0}
+.lead{margin:10px 0 28px;font-size:15.5px;color:var(--ink2);max-width:36em;text-wrap:pretty}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px}
+.ch{margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#6a665c}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px}
+label{display:block}
+label+label,.row+label,label+.row,.row+.row{margin-top:15px}
+.row>label{margin-top:0}
+.lb{font:700 10px/1.3 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a857a}
+.lb small{font:500 9.5px/1 "Hanken Grotesk",sans-serif;letter-spacing:0;text-transform:none;color:#a9a496}
+input{margin-top:4px;width:100%;border:1px solid var(--field);border-radius:8px;background:rgba(255,255,255,.8);padding:10px 12px;font:16px/1.3 "Hanken Grotesk",system-ui,sans-serif;color:var(--ink)}
+input::placeholder{color:#a9a496}
+input:focus{outline:none;border-color:var(--blue)}
+details{margin-top:13px;border:1px solid var(--line);border-radius:9px;background:#FBFAF6;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:12px;font-size:12.5px;font-weight:600;color:var(--blue)}
+summary::-webkit-details-marker{display:none}
+details ol{margin:4px 0 0;padding:0 16px 0 34px;font-size:13px;line-height:1.5}
+details li+li{margin-top:9px}
+details li::marker{color:var(--blue);font-weight:700}
+code{background:var(--tint);border-radius:4px;padding:1px 6px;font-weight:600;font-family:inherit}
+.fine{margin:12px 16px 14px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:var(--ink2)}
+.pv{margin-bottom:18px;overflow-x:auto;border:1px dashed var(--line);border-radius:10px;background:#fff;padding:26px}
+.pv>div{display:inline-block}
+.btns{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+button{cursor:pointer;border-radius:9px;padding:12px 18px;font:600 14px/1 "Hanken Grotesk",system-ui,sans-serif;min-height:44px}
+.b1{background:var(--blue);color:#fff;border:0}
+.b1:hover{background:#1a45c4}
+.b2{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.b2:hover{border-color:var(--blue);color:var(--blue)}
+.ok{font-size:12.5px;font-weight:600;color:var(--blue);opacity:0;transition:opacity .2s}
+.ok.on{opacity:1}
+.how{margin-top:26px;background:var(--tint);border:1px solid #D5E0FA;border-radius:14px;padding:24px}
+.how .ch{color:#3355bb;border-color:#C9D6F7}
+.how ol{margin:0;padding-left:28px;font-size:15px;line-height:1.5;list-style:decimal-leading-zero}
+.how li+li{margin-top:10px}
+.how li::marker{color:var(--blue);font-weight:700}
+.nw{white-space:nowrap}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.row{grid-template-columns:minmax(0,1fr)}.card,.how{padding:18px}.pv{padding:16px}button{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<div class="top"><a class="brand" href="../"><svg viewBox="14 10 76 76" aria-hidden="true"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="#1F4FE0"/><path d="M14 86 L14 66 L34 86 Z" fill="#FF5A3C"/></svg>Lumis Cognition</a></div>
+<main class="wrap">
+  <h1>Email signature</h1>
+  <p class="lead">Type your details and the signature updates as you go. Then copy it and paste it into&nbsp;Gmail.</p>
+
+  <div class="grid">
+    <section class="card">
+      <p class="ch">Your details</p>
+      <div class="row">
+        <label><span class="lb">Full name</span><input id="name" type="text" placeholder="Steve Lee" autocomplete="name"></label>
+        <label><span class="lb">Title</span><input id="title" type="text" placeholder="Co-founder &amp; Chief Growth Officer" autocomplete="organization-title"></label>
+      </div>
+      <label><span class="lb">Direct line <small>(mobile, text or call)</small></span><input id="mobile" type="tel" placeholder="(555) 123-4567" autocomplete="tel"></label>
+      <label><span class="lb">Email <small>(optional)</small></span><input id="email" type="email" placeholder="you@lumiscognition.com" autocomplete="email"></label>
+      <div class="row">
+        <label><span class="lb">Booking label</span><input id="bookLabel" type="text" value="Request a meeting" placeholder="Request a meeting"></label>
+        <label><span class="lb">Booking link</span><input id="bookUrl" type="text" placeholder="Paste your Google Calendar link"></label>
+      </div>
+      <details>
+        <summary>How to get your booking link from Google&nbsp;Calendar</summary>
+        <ol>
+          <li>On a computer, open <code>calendar.google.com</code>. The phone app can't make&nbsp;one.</li>
+          <li>Top left, click <b>Create</b>, then <b>Appointment&nbsp;schedule</b>.</li>
+          <li>Add a title, set the length and the days and times you're free, then click&nbsp;<b>Next</b>.</li>
+          <li>Pick the location: <b>in person</b> (use the HQ address) or <b>Google Meet</b>. Then click&nbsp;<b>Save</b>.</li>
+          <li>On the calendar, click the new schedule, click <b>Share</b>, then <b>Copy&nbsp;link</b>.</li>
+          <li>Paste it into the <b>Booking link</b> box&nbsp;above.</li>
+        </ol>
+        <p class="fine">A free Google account gives you one booking page with the basics. Google Workspace adds reminders, payments and checks for conflicts across&nbsp;calendars.</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <p class="ch">Live preview</p>
+      <div class="pv"><div id="preview"></div></div>
+      <div class="btns">
+        <button class="b1" id="copySig" type="button">Copy signature</button>
+        <button class="b2" id="copyHtml" type="button">Copy raw HTML</button>
+        <span class="ok" id="ok" role="status">Copied. Paste it into&nbsp;Gmail.</span>
+      </div>
+    </section>
+  </div>
+
+  <section class="how">
+    <p class="ch">Add it to Gmail</p>
+    <ol>
+      <li>Click <b>Copy&nbsp;signature</b>.</li>
+      <li>In Gmail, click the <b>gear icon</b>, then <b>See all settings</b>, then&nbsp;<b>General</b>.</li>
+      <li>Under <b>Signature</b>, click <b>Create new</b>, name it, then paste (Cmd or Ctrl + V). Gmail hosts the logo for&nbsp;you.</li>
+      <li>Set it as the default for <b>New emails</b> and <b>Replies</b>, then click <b>Save&nbsp;Changes</b> at the&nbsp;bottom.</li>
+    </ol>
+  </section>
+</main>
+
+<script>
+(function(){
+  var MARK = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGwAAABsCAYAAACPZlfNAAAABmJLR0QA/wD/AP+gvaeTAAADxUlEQVR4nO3du05UURTG8W+dATPDhOAURqOGi8bCWqOx8wnESyytrYyldmonsbC3MeEFkMLGF9CG2tjIoDZoKSIROMsC8JI9e+bMmX1Zmu9fkZDAIr8s5nDOngAwxhhjjDHG/uemr66dyz0D+7ui3ydF9e7s/OrjdOOwQfUFAwCF3COanQaCgWimqgQGopmpMhiIZqKhwEC07A0NBqJlrRYYiJat2mAgWpZGAgPRkjcyGIiWtCBgIFqygoGBaEkKCgaiRS84GIgWtShgIFq0ooGBaFGKCgaiBS86GIgWtCRgIFqwkoGBaEFKCgaijVxyMBBtpLKAgWi1ywYGotUqKxiINnTZwUC0oTIBBqJVzgwYiFYpU2Ag2sDMgWEfbeZK93ruOSxmEgx7aBO5Z7CYWbBCy6+5Z7CYWbCyUWzknsFiZsEa2OWG9cgs2K42uGE9Mgs2jm1uWI/Mgm3vjHPDemQW7MiJLwTrkVWwrZVn57dzD2Exq2DcLk9WwXjB4ckkmEC5YZ5MgimEG+bJKhg3zJNJMIFywzyZBFPhhvkyCcYN82cSTJUb5sskGC/r/ZkE44b5MwnG1zB/JsG04Ib5MgnGDfNnEqxUHsDxZRKsITyA48sk2E45xg3zZBKMB3D8mQTb3JrghnmyCFauvzq6mXsIq1kE2wBEcw9htbHcA/Qo/q/Dyzo23f4wWYyXU6UWE1pKWwqdEuikqrRF9Nva8uxS9DlqZBHMueA4efNjq9gsm9qQlqh20EATghZKdAB0IGiiRKsoyg4UHSiaKtKCogNBB0ATQAs4+Hjt8N4/bxIIFFL8XmjZX+7Z+dWF7vLc/bQ/+uCk3ydn5ruLAG6lGwcA8F1FP4lKG0AbwFTi7/8rEX3UfTH3MNf375XF17CWqJwBcDwnFvaeGjyw9vZdi2Cmsvaea4JVyBIawSpmBa0v2J3x5dNN/Eg3jfEsoPUFu9h4e2yxuYA2ttJNZLzcaAN/JV5ovMPz5hOi/VFOtEqvYURzy4VW+aKDaG450Ia6SiSaW2q0oS/rieaWEq3W32FEc0uFVvsPZ6K5pUAb6U4H0dxio418a4pobjHRgtxLJJpbLLRgN3+J5hYDLejdeqK5hUYL/niFaG4h0aI8DyOaWyi0aA8wieYWAi3qE2eiuY2KFv2IANHcRkFLcqaDaG510ZIdwiGaWx20pKemiOY2LFryY25EcxsGLcu5RKK5VUXr++6Vz3p45U159lDQyQ4S4Pahl+tPt2+8j/L1/8nk1My17qW1pdnXuSdhjDHGGGOMResnnnSbs3/4MWUAAAAASUVORK5CYII=";
+  var HQ = "9891 Irvine Center Dr, Irvine, CA 92618";
+  var NOTICE = "This message and any attachments are confidential and intended solely for the named recipient. If you received this in error, notify the sender and permanently delete all copies; any review, use, disclosure, copying, or distribution is prohibited. Nothing in this message constitutes a warranty, endorsement, or legal determination.";
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
+  function url(u){u=u.trim();if(!u)return"";return /^https?:\/\//i.test(u)?u:"https://"+u}
+
+  function build(d){
+    var blue="#1F4FE0",ink="#0B1A2E",rule="#E2DFD4",
+        font="'Hanken Grotesk',Arial,Helvetica,sans-serif",mono="'Courier New',Courier,monospace",
+        lab="font-family:"+font+";font-size:10px;font-weight:bold;letter-spacing:.12em;text-transform:uppercase;color:"+ink+";",
+        val="font-family:"+font+";font-size:12px;color:"+ink+";line-height:1.5;";
+    var name=esc(d.name.trim()||"Your Name"), title=d.title.trim(), mob=d.mobile.trim(), em=d.email.trim(),
+        bl=(d.bookLabel.trim()||"Request a meeting").toUpperCase(), bu=d.bookUrl.trim();
+    function item(l,v){return '<div style="padding-top:10px;"><div style="'+lab+'">'+l+'</div><div style="'+val+'padding-top:2px;">'+v+'</div></div>'}
+    var body='<div style="font-family:'+font+';font-size:16px;font-weight:bold;color:'+ink+';line-height:1.2;">'+name+'</div>'
+      +(title?'<div style="font-family:'+font+';font-size:13px;font-weight:bold;color:'+blue+';padding-top:3px;">'+esc(title)+'</div>':'')
+      +'<div style="font-family:'+font+';font-size:11px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:#5B6B7E;padding-top:3px;">Lumis Cognition</div>'
+      +'<div style="border-top:1px solid '+rule+';margin-top:11px;"></div>'
+      +item("Headquarters",'<span style="color:#5B6B7E;">'+esc(HQ).replace("Irvine, CA 92618","Irvine,&nbsp;CA&nbsp;92618")+'</span>')
+      +(mob?item("Direct line &middot; text or call",'<a href="tel:'+esc(mob.replace(/[^\d+]/g,""))+'" style="color:'+blue+';text-decoration:none;">'+esc(mob)+'</a>'):'')
+      +(em?item("Email",'<a href="mailto:'+esc(em)+'" style="color:'+blue+';text-decoration:none;">'+esc(em)+'</a>'):'')
+      +(bu?'<div style="padding-top:14px;"><a href="'+esc(url(bu))+'" style="display:inline-block;background:'+blue+';color:#ffffff;font-family:'+font+';font-size:11px;font-weight:bold;letter-spacing:.08em;text-decoration:none;padding:9px 16px;border-radius:3px;white-space:nowrap;">'+esc(bl)+' &nbsp;&rarr;</a></div>':'');
+    var notice='<tr><td colspan="2" style="padding-top:16px;"><div style="border-top:1px solid '+rule+';padding-top:11px;max-width:500px;">'
+      +'<div style="font-family:'+mono+';font-size:10px;font-weight:bold;letter-spacing:.14em;color:'+ink+';">CONFIDENTIALITY NOTICE</div>'
+      +'<div style="font-family:'+font+';font-size:10px;color:#8A93A0;line-height:1.55;padding-top:5px;">'+esc(NOTICE)+'</div>'
+      +'<div style="font-family:'+mono+';font-size:9px;letter-spacing:.1em;color:#9aa6b3;padding-top:9px;">FILE LMC-OFC-0001 &middot; UNCONTROLLED COPY WHEN PRINTED</div>'
+      +'</div></td></tr>';
+    return '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:'+font+';">'
+      +'<tr><td style="vertical-align:top;padding-right:16px;"><img src="'+MARK+'" alt="Lumis Cognition" width="54" height="54" style="display:block;border:0;outline:none;"></td>'
+      +'<td style="vertical-align:top;border-left:2px solid '+ink+';padding-left:16px;">'+body+'</td></tr>'+notice+'</table>';
+  }
+
+  var ids=["name","title","mobile","email","bookLabel","bookUrl"], f={}, pv=document.getElementById("preview"), ok=document.getElementById("ok"), html="", t;
+  ids.forEach(function(k){f[k]=document.getElementById(k);
+    try{var v=localStorage.getItem("lumis-sig-"+k);if(v!==null)f[k].value=v}catch(e){}
+    f[k].addEventListener("input",render)});
+  function render(){var d={};ids.forEach(function(k){d[k]=f[k].value;try{localStorage.setItem("lumis-sig-"+k,f[k].value)}catch(e){}});html=build(d);pv.innerHTML=html}
+  function done(){ok.classList.add("on");clearTimeout(t);t=setTimeout(function(){ok.classList.remove("on")},1900)}
+  function selCopy(){var r=document.createRange();r.selectNodeContents(pv);var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand("copy");done()}finally{s.removeAllRanges()}}
+  document.getElementById("copySig").addEventListener("click",async function(){
+    if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+      try{await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([pv.innerText],{type:"text/plain"})})]);done();return}catch(e){}
+    }selCopy()});
+  document.getElementById("copyHtml").addEventListener("click",async function(){
+    try{await navigator.clipboard.writeText(html);done()}catch(e){selCopy()}});
+  render();
+})();
+</script>
+</body>
+</html>

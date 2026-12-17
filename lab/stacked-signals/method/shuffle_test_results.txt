@@ -1,0 +1,6 @@
+(49, 72) zero/NaN counts>3: []
+dune_lean ridge_all OOS R2 0.52 perm p 0.0 null95 -0.01
+anime ridge_all OOS R2 0.62 perm p 0.0 null95 -0.04
+zepbound ridge_all OOS R2 0.52 perm p 0.0 null95 -0.03
+botox ridge_all OOS R2 0.55 perm p 0.0 null95 -0.01
+pickleball ridge_all OOS R2 0.71 perm p 0.0 null95 -0.0
