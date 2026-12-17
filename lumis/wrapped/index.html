@@ -528,6 +528,18 @@ body.gated .lk{display:none!important}
 #gta .gsub{font-size:13.5px;line-height:1.4;color:var(--body);margin:0}
 #gta .gk{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:baseline;padding:8px 0;border-top:1px dashed rgba(11,26,46,.2)}
 #gta .gk b{font:800 30px/1 var(--head);letter-spacing:-.03em;color:var(--blue)}#gta .gk span{font-size:13.5px;line-height:1.35}
+.rings{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}.rings .rl,.learn .rl{grid-column:1/-1;font:800 11px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--coral)}
+.rings div{border:1.5px solid var(--ink);border-radius:14px;padding:10px 10px 9px;box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5.5px rgba(11,26,46,.25)}.rings b{display:block;font:800 13px/1.15 var(--head)}.rings i{display:block;font-style:normal;font-size:12px;line-height:1.3;color:var(--body);margin-top:3px}
+.learn{margin-top:26px;border-top:1.6px solid var(--ink);padding-top:16px;display:grid;gap:12px}
+.lessons{list-style:none;counter-reset:l;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.lessons li{counter-increment:l;font-size:13.5px;line-height:1.35}.lessons li::before{content:counter(l);display:block;font:800 30px/1 var(--head);color:var(--blue);margin-bottom:4px}.lessons b{display:block;font:800 14.5px/1.15 var(--head);margin-bottom:3px}
+.libro{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.libro .rl{margin-right:6px}.libro a{border:1.5px solid var(--ink);border-radius:99px;padding:6px 12px;font:700 12.5px/1 var(--head);color:var(--ink);text-decoration:none}.libro a:hover{background:var(--ink);color:#fff}
+.yoy .card p{font-size:15.5px;line-height:1.45;margin:6px 0 0}.yoy .src{margin-top:8px!important}
+.fc33{display:flex;gap:16px;align-items:center;margin:8px 0}.fc33 b{font:800 92px/.85 var(--head);letter-spacing:-.04em}.fc33 b small{font-size:.38em;opacity:.7;letter-spacing:0}.fc33 span{font-size:16px;line-height:1.4;max-width:300px}
+#aes2027 .hand{color:#fff}.fcx{display:grid;gap:8px;margin:12px 0}.fcx span{font-size:16px;line-height:1.35;background:rgba(255,255,255,.1);border-radius:12px;padding:9px 14px}.fcx i{font-style:normal;margin-right:8px}.fcx b{font:800 12px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;margin-right:8px}
+.talk3{list-style:none;counter-reset:t;margin:0 0 20px;padding:0;display:grid;gap:12px}.talk3 li{counter-increment:t;background:#fff;color:var(--ink);border:1.6px solid var(--ink);border-radius:16px;padding:14px 18px 14px 64px;position:relative;box-shadow:5px 5px 0 var(--ink)}.talk3 li::before{content:counter(t);position:absolute;left:18px;top:12px;font:800 34px/1 var(--head);color:var(--coral)}.talk3 b{display:block;font:800 18px/1.15 var(--head)}.talk3 span{display:block;font-size:14.5px;line-height:1.4;margin-top:2px}
+.cta2.ink{background:var(--ink);color:#fff}.talkfine{font-size:13.5px;margin:10px 0 0;opacity:.85}
+@media(max-width:860px){.rings{grid-template-columns:1fr 1fr}.lessons{grid-template-columns:1fr 1fr}.fc33 b{font-size:70px}}
+.sw{font-size:clamp(20px,1.9vw,27px)!important;margin-top:6px}.t-blue .sw{color:#fff}.t-coral .sw{color:var(--ink)}
 .hb{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:12px;margin:9px 0;font:700 13px/1.2 var(--head)}
 .hb .tr{height:14px;border-radius:99px;background:rgba(11,26,46,.08);overflow:hidden}
 .t-ink .hb .tr,.t-blue .hb .tr{background:rgba(255,255,255,.14)}
@@ -718,7 +730,7 @@ body.gated .lk{display:none!important}
 
 <!-- 02 WARNING LABEL -->
 <section class="s t-paper" id="label" data-theme="white" data-chap="Before you scroll · Lumis research">
-  <div class="w g2">
+  <div class="w"><div class="g2">
     <div class="stack">
       <div class="eb rv"><span class="ch">00</span><span class="lb">Before you scroll · Who made this</span></div>
       <div class="headrow"><h2 class="mega md rv" style="--d:.1">Lumis has a research team. Its whole job is search<span class="dot"></span></h2><svg class="px" data-px="pills" aria-label="A dot-matrix pill bottle"></svg></div>
@@ -743,6 +755,18 @@ body.gated .lk{display:none!important}
       <p class="fine">Sources: Google Trends via DataForSEO (Dec 2021–Dec 14, 2026; states Dec 2025–Dec 13, 2026, excluding Wyoming and DC as too small to read), our own Google AI-answer collection, public company filings. State correlations are rank (Spearman) correlations. Correlation is not causation. Except where we tested it, and even then, a little.</p>
     </div>
   </div>
+    <div class="learn rv" style="--d:.3">
+      <span class="rl">Five things 2026 taught us</span>
+      <ol class="lessons">
+        <li><b>The calendar is the strategy</b><span>Demand keeps a schedule. Plan to the real one.</span></li>
+        <li><b>Moments move some markets</b><span>A movie moved a color. It didn’t move a prescription.</span></li>
+        <li><b>The best signal is someone else’s</b><span>Sephora predicted a toxin maker’s sales. Its own brand didn’t.</span></li>
+        <li><b>Correlation is a clue</b><span>301 of 2,556 pairs beat luck. Testing makes it a lead.</span></li>
+        <li><b>AI is the new front door</b><span>76% of local searches got an AI answer before any link.</span></li>
+      </ol>
+      <div class="libro"><span class="rl">The 2026 library, free</span><a href="https://localairegistry.com/research/local-answer-gap/">The Local Answer Gap</a><a href="https://localairegistry.com/research/how-often-ai-recommends-your-business/">How Often AI Recommends You</a><a href="https://localairegistry.com/research/med-spa-search-signals/">Med Spa Search Signals</a><a href="https://localairegistry.com/research/local-ai-trends/">LocalAITrends</a><a href="../insights/forecasts/">Forecasts</a><a href="../insights/case-studies/">Case studies</a></div>
+    </div>
+  </div>
 </section>
 
 <!-- 03 CH1 OPENER -->
@@ -753,6 +777,7 @@ body.gated .lk{display:none!important}
       <div class="eb rv"><span class="ch">00</span><span class="lb">How we did this</span></div>
       <h2 class="mega md rv" style="--d:.1">This isn’t a list of fun facts<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">Anyone can find two lines that move together. <b>One match can be luck. Many matches that agree, and survive testing, are a signal.</b></p>
+      <p class="hand c-coral rv sw" style="--d:.3">(next time someone shows you one spooky chart, ask what happened when they shuffled it.)</p>
       <svg class="hx rv" id="hxCorr" viewBox="0 0 460 300" style="--d:.2;max-width:460px" role="img" aria-label="A correlation lesson. Three small dot charts: 1 means two searches rise and fall together, 0 means no link, minus 1 means opposites. Below, for the Swift and Kelce wedding: the best single search predicts where it was searched at 0.28, a stack of about 80 everyday searches at 0.74, and shuffled luck at about zero."></svg>
     </div>
     <div class="stack rv" style="--d:.2">
@@ -762,7 +787,13 @@ body.gated .lk{display:none!important}
         <li><span class="n">03</span><div><b>Stack, then hide the answer</b><span>Combine many searches, then test on data the model never saw. Our 2027 forecast called 33 of 37 moves in 2026.</span></div></li>
         <li><span class="n">04</span><div><b>Print what failed</b><span>12 of the 17 ripples we found stay flagged, not claimed. You’ll see those too.</span></div></li>
       </ul>
-      <p class="src" style="margin:0">Correlation runs from −1 to 1. State matches use rank correlation across 49 states (no Wyoming or DC), so one big state can’t tip a result. Big moments also had to beat placebo weeks. Fit scores are out-of-sample.</p>
+      <div class="rings"><span class="rl">What goes in a stack: four rings</span>
+        <div><b>Same aisle</b><i>Rivals and substitutes</i></div>
+        <div><b>Parallel industries</b><i>Sephora, for a toxin brand</i></div>
+        <div><b>Shared lifestyle</b><i>Pilates. Espresso martinis.</i></div>
+        <div><b>Long shots</b><i>Odd things that track the same people</i></div>
+      </div>
+      <p class="src" style="margin:0">Correlation runs from −1 to 1. State matches use rank correlation across 49 states (no Wyoming or DC), so one big state can’t tip a result. Big moments also had to beat placebo weeks. Fit scores are out-of-sample. Models are ridge and elastic-net regression, cousins of the methods Google’s economists used to “predict the present” (Choi &amp; Varian 2012; Scott &amp; Varian 2014; Hoerl &amp; Kennard 1970; Zou &amp; Hastie 2005; Lazer et al. 2014).</p>
     </div>
   </div>
 </section>
@@ -773,6 +804,7 @@ body.gated .lk{display:none!important}
     <div class="eb rv"><span class="ch">Ch. 01</span><span class="lb">The search calendar · 18 feelings × 52 weeks</span></div>
     <h2 class="mega md rv" style="--d:.1">Pick a feeling. We’ll tell you which week America has it<span class="dot"></span></h2>
     <p class="hand c-coral rv" style="--d:.12;margin:6px 0 10px">(tap any search below. yes, even vasectomy.)</p>
+      <p class="hand c-coral rv sw" style="--d:.3">(run the campaign the week they feel it, not the week the agency had open.)</p>
     <div class="chiprow rv" style="--d:.15" id="calChips"></div>
     <div class="calsel rv" style="--d:.18" id="calTitle">Ugly sweater</div>
     <div class="rv" style="--d:.2;margin-top:22px"><svg class="viz" id="calViz" viewBox="0 0 1040 250" role="img" aria-label="Weekly pattern for the selected search"></svg></div>
@@ -781,33 +813,7 @@ body.gated .lk{display:none!important}
   </div>
 </section>
 
-<!-- 06 LOVE -->
-<section class="s t-paper" id="love" data-theme="white" data-chap="Ch. 01 · The calendar">
-  <div class="w">
-    <div class="eb rv"><span class="ch">Ch. 01</span><span class="lb">Love, on a deadline</span></div>
-    <h2 class="mega md rv" style="--d:.1">Propose at Christmas. Book by New Year’s. <span class="c-mute">Dress and lawyer by summer</span><span class="dot"></span></h2>
-    <div class="rv" style="--d:.2;margin:30px 0 24px"><svg class="viz" id="loveViz" viewBox="0 0 1040 210" role="img" aria-label="Timeline: engagement rings peak Christmas week, wedding venues the week after, wedding dresses in late July, divorce lawyers in early summer."></svg></div>
-    <div class="g2 top" style="margin-top:18px">
-      <p class="body rv" style="--d:.3">January has a nickname: “Divorce Month.” The searches haven’t heard. “Divorce lawyer” runs <b>below</b> normal in January (0.91–0.99×) and peaks in <b>early summer</b>, about 1.15× from mid-June to mid-July. That’s after the school year ends.</p>
-      <p class="hand c-coral rv" style="--d:.35">(if you sell to the newly single, your Q1 plan is five months early.)</p>
-    </div>
-  </div>
-</section>
 
-<!-- 07 AUGUST -->
-<section class="s t-coral dotbg" id="aug" data-theme="coral" data-chap="Ch. 01 · The calendar">
-  <div class="w g2">
-    <div class="stack">
-      <div class="eb rv"><span class="ch">Ch. 01</span><span class="lb">The last week of August</span></div>
-      <div class="headrow"><h2 class="mega lg rv" style="--d:.1">Fall starts in August<span class="dot"></span></h2><svg class="px" data-px="leaf" aria-label="A dot-matrix falling leaf"></svg></div>
-      <p class="hand rv" style="--d:.2">(summer ends. so does everyone’s patience.)</p>
-    </div>
-    <div class="stack">
-      <div class="card rv" style="--d:.2"><span class="tag">Same week</span><b class="bign" style="font-size:clamp(54px,7vw,96px)">4.06×</b><p>Pumpkin spice, in the last week of August. Fall is still four weeks away.</p></div>
-      <div class="card rv" style="--d:.3;transform:rotate(-1deg)"><span class="tag">The week before</span><b class="bign" style="font-size:clamp(54px,7vw,96px)">1.25×</b><p>“How to quit my job,” in late August (it ties mid-May). About a month later “resume template” peaks (1.23×). Recruiters: watch September.</p></div>
-    </div>
-  </div>
-</section>
 
 <!-- 08 CH2 SEISMOGRAPH -->
 <section class="s t-white dotbg" id="seis" data-theme="white" data-chap="Ch. 02 · The seismograph">
@@ -815,6 +821,7 @@ body.gated .lk{display:none!important}
     <div class="eb rv"><span class="ch">Ch. 02</span><span class="lb">Search is a seismograph</span></div>
     <div class="headrow"><h2 class="mega md rv" style="--d:.1">One ruling. One breakup. One ring<span class="dot"></span></h2><svg class="px" data-px="wave" aria-label="A dot-matrix seismograph line"></svg></div>
     <p class="lead rv" style="--d:.15;margin-top:14px">The news shows up in the search bar the same week it happens. Each line is one search, week by week. The coral dot is where America lost it.</p>
+      <p class="hand c-coral rv sw" style="--d:.3">(the news hits search the same week. if your crisis plan needs a month of meetings, it’s a postmortem.)</p>
     <div class="g3 rv" style="--d:.2;margin-top:26px" id="seisRow"></div>
     <p class="src">Weekly Google Trends, US. “× normal” compares the spike week with the same week in other years after removing each search’s own trend. Timing is a fact. Cause is our read.</p>
   </div>
@@ -828,6 +835,7 @@ body.gated .lk{display:none!important}
       <div class="eb rv"><span class="ch">Aesthetics</span><span class="lb">A taste of the special edition</span></div>
       <h2 class="mega md rv" style="--d:.1">America isn’t scared of filler. It’s scared of pillow face<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">“Pillow face” searches grew <b>4×</b> since 2022 and “natural lip filler” more than doubled. Lip filler kept growing anyway. People don’t want less filler. <b>They want filler nobody notices.</b></p>
+      <p class="hand c-coral rv sw" style="--d:.3">(sell “nobody will know,” not “more volume.”)</p>
       <div class="tease rv" style="--d:.2"><p class="tlab">Also inside the aesthetics special edition</p><ul><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Botox is a verb: six toxin brands, one word</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Sculptra, the facelift and Denise Richards</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Evolus × Profhilo, Obagi, SKINVIVE’s neck, Boey</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Looksmaxxing: the jawline went from free to paid</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>2025’s trends one year later, and our 2027 search forecast</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Ozempic face: the worry faded, the fixes didn’t</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>The salmon that swam upstream: PDRN</span></li></ul></div>
       <a class="cta2 rv" style="--d:.25" href="#gate">Unlock the aesthetics edition ↓</a>
     </div>
@@ -883,6 +891,7 @@ body.gated .lk{display:none!important}
       <div class="eb rv"><span class="ch">Ch. 03</span><span class="lb">The 2026 tour</span></div>
       <div class="headrow"><h2 class="mega md rv" style="--d:.1">2026, tested like a drug trial<span class="dot"></span></h2><svg class="px" data-px="flask" aria-label="A dot-matrix lab flask"></svg></div>
       <p class="lead rv" style="--d:.2">Seven moments everyone talked about. For each one we asked two questions:</p>
+      <p class="hand c-coral rv sw" style="--d:.3">(before you buy a moment, check if it moves your market or just your feed.)</p>
       <ul class="looks rv" style="--d:.25">
         <li><span><b>Ripple:</b> what else moved that week? Beauty, pharma, healthcare, retail. Each lift is checked against the same week in other years and against 112 random “placebo” weeks.</span></li>
         <li><span><b>Fan map:</b> which states cared most, what else do those states search, and can we predict the map from everyday searches alone?</span></li>
@@ -972,7 +981,7 @@ body.gated .lk{display:none!important}
       <span class="when rv">Week of April 26 · The Devil Wears Prada 2</span>
       <div class="headrow"><h2 class="mega md rv" style="--d:.1">Twenty years later, America googled “cerulean”<span class="dot"></span></h2><svg class="px" data-px="sweater" aria-label="A dot-matrix cerulean sweater"></svg></div>
       <p class="lead rv" style="--d:.15">One monologue about a blue sweater, from 2006, still moves a color. The sequel sent “cerulean” to its highest week in five years, and Prada to its biggest week in five years.</p>
-      <p class="hand c-blue rv" style="--d:.2">(the movie is about how fashion trickles down. the data agrees.)</p>
+      <p class="hand c-blue rv" style="--d:.2">(somebody’s 2006 sweater is still selling. dust off your old hits before you invent new ones.)</p>
     </div>
     <div class="stack">
       <div class="proof rv" style="--d:.2">
@@ -990,6 +999,7 @@ body.gated .lk{display:none!important}
   <div class="w">
     <span class="when rv">Mar 15 · BTS “Arirang”  ·  Jul 19 · World Cup final</span>
     <h2 class="mega md rv" style="--d:.1">The K-pop map is a K-beauty map. <span class="c-mute">The World Cup map is a city map<span class="dot"></span></span></h2>
+      <p class="hand c-coral rv sw" style="--d:.3">(want K-beauty buyers? follow the K-pop tour, not the beauty aisle.)</p>
    <div class="g2 top" style="margin-top:18px">
     <div class="stack">
       <div class="mtabs rv" style="--d:.15" id="btsTabs"></div>
@@ -1020,7 +1030,7 @@ body.gated .lk{display:none!important}
         <div class="eb rv"><span class="ch">Ch. 03</span><span class="lb">GTA VI · Launch day, Thu Nov 19</span></div>
         <h2 class="mega md rv" style="--d:.1">America called in sick for GTA<span class="dot"></span></h2>
         <p class="lead rv" style="--d:.2">GTA VI searches hit <b>7.7×</b> a normal November week. PS5: <b>3.1×</b> the same week last year. And “call in sick” had its two biggest days of the fall.</p>
-        <p class="hand c-coral rv" style="--d:.3">(cough cough. see you monday.)</p>
+        <p class="hand c-coral rv" style="--d:.3">(cough cough. launching something for guys 18–24? skip game-drop week. they’re out sick.)</p>
       </div>
       <div class="rv" style="--d:.2"><svg class="gtaill" id="hxPad" viewBox="0 0 360 230" role="img" aria-label="Cartoon of a sick game controller with a thermometer, an ice pack and a box of tissues."></svg></div>
     </div>
@@ -1042,6 +1052,7 @@ body.gated .lk{display:none!important}
   <div class="w">
     <div class="eb rv"><span class="ch">Ch. 03</span><span class="lb">The ripple matrix</span></div>
     <h2 class="mega md rv" style="--d:.1">Pop culture moves beauty and retail. <span class="c-mute">It barely touches prescriptions</span><span class="dot"></span></h2>
+      <p class="hand c-coral rv sw" style="--d:.3">(selling cerulean? ride the moment. selling prescriptions? keep your budget.)</p>
     <div class="mx rv" style="--d:.2;margin-top:22px"><svg id="mxViz" viewBox="0 0 1040 370" role="img" aria-label="Matrix of seven 2026 moments by twenty searches. Coral dots mark lifts that beat 95% of placebo weeks."></svg></div>
     <div class="legend"><span><i style="background:var(--coral)"></i>Lift that beat ≥95% of placebo weeks</span><span><i style="background:#B9B2A2"></i>Moved, but chance could explain it</span><span><i style="background:rgba(11,26,46,.12)"></i>Flat or down</span></div>
     <div class="g2 top" style="margin-top:20px">
@@ -1059,6 +1070,7 @@ body.gated .lk{display:none!important}
       <h2 class="mega md rv" style="--d:.1">We guessed each state’s fans from its shopping list<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.2">We hid one state at a time and guessed how big each moment was there, using only everyday searches: Costco, crockpots, tarot, Botox. Then we checked the guess.</p>
       <p class="hand rv" style="--d:.3">(1.0 = perfect guess. 0 = coin flip. luck never got past 0.13.)</p>
+      <p class="hand c-coral rv sw" style="--d:.3">(your next customer list is hiding in someone’s grocery list. that’s the whole trick.)</p>
     </div>
     <div class="rv" style="--d:.2"><svg class="viz" id="fanViz" viewBox="0 0 460 400" role="img" aria-label="How well everyday searches guessed each state's interest in seven 2026 moments, from 0 (coin flip) to 1 (perfect)."></svg></div>
   </div>
@@ -1071,7 +1083,8 @@ body.gated .lk{display:none!important}
     <h2 class="mega md rv" style="--d:.1">Tell us your vibe. We’ll guess your treatment<span class="dot"></span></h2>
     <div class="arch rv" style="--d:.2" id="archGrid"></div>
     <div class="mix rv" style="--d:.25" id="mixer">
-      <div><h3>Mix your own vibe</h3><p class="hand c-coral" style="margin:2px 0 10px;font-size:20px">(tap a few. the math re-runs live. or tap a card above to remix it.)</p><div class="mixchips" id="mixChips"></div></div>
+      <div><h3>Mix your own vibe</h3><p class="hand c-coral" style="margin:2px 0 10px;font-size:20px">(tap a few. the math re-runs live. or tap a card above to remix it.)</p>
+      <p class="hand c-coral rv sw" style="--d:.3">(pilates studio next door? put the facelift consult flyer on its front desk. not the lip flip one.)</p><div class="mixchips" id="mixChips"></div></div>
       <div class="mixout" id="mixOut" aria-live="polite"></div>
     </div>
     <p class="src">Each vibe is the average state ranking of its searches. Bars show how closely its map matches each treatment’s map (Spearman, 49 states, Dec 2025–Dec 2026). Past the dashed line at 0.6 is where luck runs out (next slide). The mixer averages the state rankings of whatever you pick and recomputes live. State patterns, not people.</p>
@@ -1085,7 +1098,7 @@ body.gated .lk{display:none!important}
       <div class="eb rv"><span class="ch">Ch. 04</span><span class="lb">Why we’re allowed to say any of this</span></div>
       <h2 class="mega md rv" style="--d:.1">Luck tops out at 0.6. <span class="c-coral">301 couples beat it</span><span class="dot"></span></h2>
       <p class="lead rv" style="--d:.2">We shuffled the states 50 times and ran all 2,556 pairs again. Random couples pile up near zero and almost never pass ±0.6. The real ones spread out like they mean it.</p>
-      <p class="hand rv" style="--d:.3">(beating luck is the first test, not the last. we run more before we say anything.)</p>
+      <p class="hand rv" style="--d:.3">(if an insight can’t beat 0.6, it’s a horoscope with a logo.)</p>
     </div>
     <div class="rv" style="--d:.2"><svg class="viz" id="nullViz" viewBox="0 0 460 330" role="img" aria-label="Histogram of real pair correlations versus shuffled pairs."></svg>
       <div class="legend" style="color:#fff"><span><i style="background:#fff"></i>Real pairs</span><span><i style="background:rgba(255,255,255,.3)"></i>Shuffled pairs</span><span><i style="background:var(--coral)"></i>Beyond luck’s reach</span></div></div>
@@ -1101,6 +1114,7 @@ body.gated .lk{display:none!important}
       <p class="lead rv" style="--d:.15">Feed 72 everyday searches from 49 states into one model and two directions explain <b>49% of everything</b>.</p>
       <ul class="looks rv" style="--d:.2"><li><span><b>Left → right (31%):</b> crockpot, F-150, hunting license → matcha, Sephora, Reddit.</span></li><li><span><b>Bottom → top (18%):</b> Chick-fil-A, DoorDash, cruises → camping, Audible, D&amp;D, Tinder.</span></li></ul>
       <p class="hand c-blue rv" style="--d:.3">(every fandom in this Wrapped sits somewhere on this chart. hover a state.)</p>
+      <p class="hand c-coral rv sw" style="--d:.3">(find your corner first: matcha-and-Sephora or crockpot-and-F-150. then write two ads, not one.)</p>
     </div>
     <div class="rv" style="--d:.2"><svg class="viz" id="axViz" viewBox="0 0 560 480" role="img" aria-label="Scatter of 49 states on two search axes."></svg><p class="cap" id="axCap">Hover or tap a state</p></div>
   </div>
@@ -1113,6 +1127,7 @@ body.gated .lk{display:none!important}
       <div class="eb rv"><span class="ch">Ch. 05</span><span class="lb">Your state, wrapped</span></div>
       <h2 class="mega md rv" style="--d:.1">Your state’s top genre<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">Where each state ranks highest of all 49: 59 everyday searches, 11 treatments, 5 patient types. Hawaii is #1 for Costco and PDRN. Utah is #1 for chemical peels.</p>
+      <p class="hand c-coral rv sw" style="--d:.3">(opening a second location? start where your treatment is already #1.)</p>
       <svg class="usm rv" style="--d:.2;max-width:540px" id="stMap" role="img" aria-label="A clickable map of the US. Pick a state to see its top searches, top treatment and patient type."></svg>
       <p class="src">We left out searches about money, health, faith and family planning. Cheeky, not cruel.</p>
     </div>
@@ -1127,6 +1142,7 @@ body.gated .lk{display:none!important}
     <div class="stack">
       <div class="eb rv"><span class="ch">Ch. 06</span><span class="lb">Rival brands, head to head</span></div>
       <h2 class="mega md rv" style="--d:.1">Every brand rivalry is a map<span class="dot"></span></h2>
+      <p class="hand c-coral rv sw" style="--d:.3">(your rival’s loudest state is rarely yours. spend where they’re quiet.)</p>
       <div class="mtabs rv" style="--d:.15" id="rivTabs"></div>
       <svg class="usm rv" style="--d:.2;max-width:480px" id="rivMap" role="img" aria-label="A map of the US colored by which brand each state leans toward, switching between DoorDash vs Uber Eats, Dunkin’ vs Starbucks, Sephora vs Ulta and Hinge vs Tinder."></svg>
       <div class="mleg" id="rivLeg"></div>
@@ -1162,7 +1178,7 @@ body.gated .lk{display:none!important}
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">The toxin brands</span></div>
       <h2 class="mega md rv" style="--d:.1">Botox is a verb<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">There are six FDA-approved wrinkle toxins. When people search for one, <b>88 out of 100</b> type the same word.</p>
-      <p class="hand rv" style="--d:.2">(letybo is in 9,000+ practices and gets less than half a person. being stocked isn’t being searched.)</p>
+      <p class="hand rv" style="--d:.2">(stock whichever toxin you like. your patients will still google “botox.” put the word on the page.)</p>
       <div class="rv" style="--d:.25">
         <p class="kick" style="font-size:15px">Every challenger has a home turf</p>
         <div class="turf">
@@ -1190,7 +1206,7 @@ body.gated .lk{display:none!important}
         <div class="card"><span class="tag">Where the jargon wins</span>
           <div class="jw" id="jwin"></div>
         </div>
-        <p class="hand c-blue">(the jargon wins once patients have learned it.)</p>
+        <p class="hand c-blue">(swap “lateral canthal lines” for “crow’s feet” on your menu. your search traffic will send flowers.)</p>
       </div>
     </div>
     <p class="src">Google Ads average monthly US searches, Dec 2025–Nov 2026. “Salmon sperm facial” is too rare to measure.</p>
@@ -1210,7 +1226,7 @@ body.gated .lk{display:none!important}
         <div class="stat"><b style="font-size:32px">Sept.</b><span>The low point for 7 of 16, more than any other month. Back-to-school beats Botox.</span></div>
         <div class="stat"><b style="font-size:32px">June</b><span>Laser hair removal peaks. A few months too late for this summer.</span></div>
         <div class="stat"><b style="font-size:32px">+54%</b><span>LED face masks in December. It’s a gift now.</span></div>
-        <p class="hand" style="margin-top:6px">(brand days spike too: Juvéderm Day +65% for a week, then a dip. Botox’s biggest week, 2022–25: the one before Thanksgiving.)</p>
+        <p class="hand" style="margin-top:6px">(spend your marketing budget in february. take your vacation in september.)</p>
       </div>
     </div>
     <div class="lockrow" style="margin-top:14px"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Which week to run your promo, for your state</span><span class="bl">best week ██ · lift ██% · by state</span></div>
@@ -1225,6 +1241,7 @@ body.gated .lk{display:none!important}
     <div class="stack">
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">The year’s industry headlines</span></div>
       <h2 class="mega md rv" style="--d:.1">Big news doesn’t always reach the search bar<span class="dot"></span></h2>
+      <p class="hand c-coral rv sw" style="--d:.3">(launch news is for investors. patients need a reason to search. give them one.)</p>
       <svg class="hx rv" id="hxDeals" viewBox="0 0 480 330" style="--d:.15" role="img" aria-label="Two little shops. Left: a closed door marked Profhilo, not yet FDA-approved, with a line of people already waiting. Right: a big Obagi sign over an almost empty shelf with one small box marked saypha and a tumbleweed rolling by."></svg>
     </div>
     <div class="stack rv" style="--d:.2">
@@ -1244,6 +1261,7 @@ body.gated .lk{display:none!important}
     <div class="stack">
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Filler fear</span></div>
       <h2 class="mega md rv" style="--d:.1">The fear isn’t filler. It’s looking filled<span class="dot"></span></h2>
+      <p class="hand c-coral rv sw" style="--d:.3">(sell subtle. “you’ll still look like you” beats any before-and-after.)</p>
       <svg class="hx rv" id="hxMirror" viewBox="0 0 480 330" style="--d:.15" role="img" aria-label="A woman looks into a mirror. Thought bubbles rise around her, sized by how often each worry is searched: lip filler before and after, filler face, pillow face, natural lip filler, botched lip filler, subtle lip filler and overfilled lips."></svg>
     </div>
     <div class="stack rv" style="--d:.25">
@@ -1265,6 +1283,7 @@ body.gated .lk{display:none!important}
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Sculptra and the facelift</span></div>
       <h2 class="mega md rv" style="--d:.1">Sculptra states are facelift states<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">Sculptra searches more than <b>doubled</b> since 2022. “Deep plane facelift” grew about <b>5×</b>. And it’s the same places: <b>8 of the 12</b> states that search Sculptra most are top-12 for facelifts too.</p>
+      <p class="hand c-coral rv sw" style="--d:.3">(your Sculptra patient is already pricing a facelift. have the referral ready.)</p>
       <div class="rv" style="--d:.2;display:grid;gap:12px"><div class="card" style="background:rgba(255,255,255,.06);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.5)"><span class="tag" style="color:var(--coral)">The fight</span><p style="font-size:15px;line-height:1.45">Some surgeons say Sculptra can leave scar-like tissue that makes a later facelift harder. Others say the evidence is thin. Most agree: tell your surgeon, and leave time between.</p></div>
       <div class="card" style="background:rgba(255,255,255,.06);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.5)"><span class="tag" style="color:var(--coral)">Mar 20 · Denise Richards</span><p style="font-size:15px;line-height:1.45">Two days after she showed her facelift, Google searches for “facelift” ran about <b>75% above</b> a normal day. Her name made up about a quarter of facelift searches at the peak.</p></div></div>
       
@@ -1283,6 +1302,7 @@ body.gated .lk{display:none!important}
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">GLP-1s, menopause and the face</span></div>
       <h2 class="mega md rv" style="--d:.1">America stopped googling the problem. It googles the fixes<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">“Ozempic face” searches fell <b>49%</b> since 2024. There’s no single fix for lost facial volume, and searches for the treatments used to restore it nearly <b>doubled</b>. In 2024 the fixes outnumbered the worry about 2 to 1. Now it’s <b>6 to 1</b>.</p>
+      <p class="hand c-coral rv sw" style="--d:.3">(skip the “Ozempic face” ads. talk about the fix. that’s what they’re googling.)</p>
       <ul class="looks rv" style="--d:.2;list-style:none;padding:0;margin:0">
         <li>Biostimulators led: Sculptra and Radiesse about 2×, skin boosters 5.7×. Filler and Morpheus8 held steady.</li>
         <li>Zepbound states aren’t lip filler states (r = −0.46). The weight-loss map and the filler map are still different maps.</li>
@@ -1302,6 +1322,7 @@ body.gated .lk{display:none!important}
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Looksmaxxing</span></div>
       <h2 class="mega md rv" style="--d:.1">The jawline went from free to paid<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">“Looksmaxxing” searches <b>tripled</b> in 2026. Mewing, the free jaw exercise, fell <b>83%</b> from its 2024 high. Masseter Botox grew <b>3.3×</b> since 2022, and this year it caught up with mewing.</p>
+      <p class="hand c-coral rv sw" style="--d:.3">(men are paying for jawlines now. a masseter Botox line on the menu might be overdue.)</p>
       <ul class="looks rv" style="--d:.2;list-style:none;padding:0;margin:0">
         <li>About 950,000 searches for masseter Botox this year, busiest in January: resolution season.</li>
         <li>Jawline filler barely moved. The jaw is being slimmed, not built.</li>
@@ -1319,6 +1340,7 @@ body.gated .lk{display:none!important}
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">The salmon in the room</span></div>
       <h2 class="mega md rv" style="--d:.1">The salmon swam upstream<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">PDRN, the salmon DNA behind the “salmon sperm facial” Jennifer Aniston and Kim Kardashian made famous, barely existed in search before 2024. In 2026 it out-searched Sculptra <b>2.7 to 1</b>, mostly as skincare: the top related searches are PDRN serums and creams, not injections.</p>
+      <p class="hand c-coral rv sw" style="--d:.3">(stock the PDRN serum before you sell the PDRN injection. they’re shopping skincare first.)</p>
       <div class="card rv" style="--d:.2"><span class="tag">Who’s searching it</span><p style="font-size:15px;line-height:1.45">PDRN follows the Botox map (r = +0.61): Hawaii, California, Florida, Washington. The same states, now buying it in a bottle.</p></div>
       <div class="lockrow"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>The 2027 watchlist: 12 terms rising before the press notices</span><span class="bl">█████ · ███████ · ████</span></div>
     </div>
@@ -1326,59 +1348,42 @@ body.gated .lk{display:none!important}
   </div>
 </section>
 
-<!-- AES YOY -->
-<section class="s t-paper dotbg" id="aesyoy" data-theme="paper" data-chap="Special edition · 2025, one year later">
-  <span class="stk ik" style="--r:-3deg;right:var(--pad);bottom:56px">Class of 2025</span>
+<!-- AES INGREDIENTS: 2025 one year later + peptides -->
+<section class="s t-paper dotbg" id="aesyoy" data-theme="paper" data-chap="Special edition · Ingredients won 2026">
+  <span class="stk" style="--r:-3deg;right:var(--pad);bottom:56px;background:var(--coral);color:#fff">Class of 2025</span>
   <div class="w g2 top">
     <div class="stack">
-      <div class="eb rv"><span class="ch">Special edition</span><span class="lb">2025 → 2026</span></div>
-      <h2 class="mega md rv" style="--d:.1">2025’s trends, one year later<span class="dot"></span></h2>
-      <p class="lead rv" style="--d:.15">We checked 2025’s breakout searches again in 2026. <b>The ingredients kept growing. The nicknames and shortcuts faded.</b></p>
-      <svg class="hx rv" id="hxYoy" viewBox="0 0 480 300" style="--d:.2;max-width:440px" role="img" aria-label="A growth chart on a wall. A pencil line marks everyone's 2025 height. Peptides, PDRN and skin booster have grown far past it. Botox is just above it. Ozempic face and buccal fat removal shrank a little, and salmon sperm facial shrank to a tiny figure."></svg>
+      <div class="eb rv"><span class="ch">Special edition</span><span class="lb">2025 → 2026 · Peptides, up close</span></div>
+      <h2 class="mega md rv" style="--d:.1">Peptides out-searched Botox<span class="dot"></span></h2>
+      <p class="lead rv" style="--d:.15">Botox led peptides 3 to 1 in 2022. In April, peptides hit <b>nearly 2× Botox</b>, the week the FDA said it would reconsider limits on 12 of them. By December they were level. Meanwhile, 2025’s cute nicknames faded.</p>
+      <svg class="hx rv" id="hxPep" viewBox="0 0 480 270" style="--d:.2;max-width:420px" role="img" aria-label="Two lines on one chart from 2022 to 2026. Botox stays steady. Peptides start far below, climb past Botox in December 2025, peak at nearly twice Botox in April 2026, and slide back to meet it in December."></svg>
+      <p class="hand c-coral rv sw" style="--d:.3">(bet on the ingredient, not the nickname. nicknames don’t make it to year two.)</p>
     </div>
-    <div class="stack rv" style="--d:.2">
-      <div class="card"><span class="tag">Kept climbing</span><p style="font-size:14px;line-height:1.42"><b>Peptides</b> doubled in 2025, then grew <b>2.7×</b> again in 2026. <b>PDRN</b> grew 10× in 2025 and <b>4.7×</b> more this year. “Skin booster” sped up, from +54% to <b>3.5×</b>. Red light therapy (+44%) and lymphatic drainage (+64%) kept going too.</p></div>
-      <div class="card"><span class="tag">Faded</span><p style="font-size:14px;line-height:1.42"><b>“Salmon sperm facial”</b> all but vanished, while its ingredient’s real name, PDRN, took off. <b>Compounded semaglutide</b> fell 19% after the shortage that allowed the copies ended. <b>“Ozempic face”</b> fell 16% and is well below its 2024 peak. <b>Buccal fat removal</b> fell 22%, its third straight drop.</p></div>
-      <div class="card"><span class="tag">Steady</span><p style="font-size:14px;line-height:1.42">The basics grew slowly: <b>Botox</b> +6%, <b>lip filler</b> +7%, masseter Botox +13%. <b>Sculptra</b> (+22%) and <b>deep plane facelift</b> (+23%) kept growing after bigger jumps in 2025.</p></div>
-      <p class="src" style="margin:0">Google Trends, US, yearly average interest; 2026 runs through mid-December.</p>
+    <div class="stack rv yoy" style="--d:.2">
+      <div class="card"><span class="tag">Kept climbing</span><p><b>Peptides 2.7×</b> after doubling in 2025. <b>PDRN 4.7×</b>. <b>Skin booster 3.5×</b>. Lymphatic drainage +64%.</p></div>
+      <div class="card"><span class="tag">Faded</span><p><b>“Salmon sperm facial”</b> all but vanished as its real name, PDRN, took off. <b>“Ozempic face”</b> −16%. <b>Buccal fat removal</b> −22%, its third straight drop.</p></div>
+      <div class="card"><span class="tag">What “peptides” means</span><p>Of every 100 searches, <b>17 are collagen powder</b> and 1 is “peptide injections.” When HHS paused enforcement on Oct 28, “peptide injections” <b>more than doubled</b> that week.</p></div>
+      <p class="src" style="margin:0">Google Trends, US, yearly averages and shared charts, 2022–Dec 2026 (2026 through mid-December). FDA (Apr 15), HHS enforcement policy (Oct 28).</p>
     </div>
   </div>
 </section>
 
-<!-- AES PEPTIDES -->
-<section class="s t-white dotbg" id="aespep" data-theme="white" data-chap="Special edition · Peptides">
-  <span class="stk" style="--r:-3deg;right:var(--pad);bottom:56px;background:var(--coral);color:#fff">Not mostly needles</span>
-  <div class="w g2 top">
-    <div class="stack">
-      <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Peptides, up close</span></div>
-      <h2 class="mega md rv" style="--d:.1">In 2026, peptides out-searched Botox<span class="dot"></span></h2>
-      <p class="lead rv" style="--d:.15">Botox led 3 to 1 in 2022. Peptides caught up last December and hit <b>nearly 2× Botox in April</b>, the week the FDA said it would reconsider limits on 12 of them. By December they were level again.</p>
-      <svg class="hx rv" id="hxPep" viewBox="0 0 480 270" style="--d:.2;max-width:420px" role="img" aria-label="Two lines on one chart from 2022 to 2026. Botox stays steady. Peptides start far below, climb past Botox in December 2025, peak at nearly twice Botox in April 2026, and slide back to meet it in December."></svg>
-    </div>
-    <div class="stack rv" style="--d:.2">
-      <div class="card"><span class="tag">What people mean</span><p style="font-size:14px;line-height:1.42">For every 100 searches for “peptides,” about <b>17 were for collagen peptides</b>, 8 for serums, 5 for BPC-157 and 1 for “peptide injections.” <b>Mostly powders, serums and curiosity.</b></p></div>
-      <div class="card"><span class="tag">When Washington moved</span><p style="font-size:14px;line-height:1.42">On Oct 28, HHS paused enforcement against pharmacies compounding six peptides, BPC-157 among them. That week, searches for <b>“peptide injections” more than doubled</b>. BPC-157 itself barely moved, and is down nearly 90% from its April high.</p></div>
-      <div class="card"><span class="tag">Who’s searching</span><p style="font-size:14px;line-height:1.42">Peptide states are <b>lip filler states (r = 0.70)</b>, led by Nevada, Idaho and Utah, and the <b>opposite of Zepbound states (−0.68)</b>. The fastest-rising related searches are “research use only” sellers, the kind the FDA sent warning letters to this year.</p></div>
-      <p class="src" style="margin:0">Google Trends, US, shared charts, 2022–Dec 2026; states rank-correlated. FDA (Apr 15), HHS enforcement policy (Oct 28), FDA warning letters. Spring 2026 lifted many wellness searches; pizza and Netflix didn’t move.</p>
-    </div>
-  </div>
-</section>
 
 <!-- AES 2027 -->
 <section class="s t-blue dotbg" id="aes2027" data-theme="blue" data-chap="Special edition · 2027 forecast">
   <span class="stk" style="--r:3deg;right:var(--pad);bottom:56px;background:#fff;color:var(--ink)">Graded in public</span>
-  <div class="w g2 top">
+  <div class="w g2" style="align-items:center">
     <div class="stack">
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">2027 forecast</span></div>
       <h2 class="mega md rv" style="--d:.1">The 2027 search forecast<span class="dot"></span></h2>
-      <p class="lead rv" style="--d:.15">No hunches. For 50 aesthetics and wellness searches we forecast 2027 from where each one ended 2026 and how fast it was moving. We tested the method blind first: built on 2022–2025, it <b>called the direction of 33 of 37 searches that moved in 2026.</b></p>
-      <svg class="hx rv" id="hxCast" viewBox="0 0 480 300" style="--d:.2;max-width:460px" role="img" aria-label="A TV weather board titled 2027 search forecast. Sunny: PDRN up about 40 percent, SKINVIVE up about 30 percent, lymphatic drainage up about 15 percent. Cloudy, holding steady: peptides, Botox and tirzepatide. Rainy: exosomes down about 45 percent, Morpheus8 down about 25 percent, Ozempic face down about 35 percent."></svg>
+      <p class="lead rv" style="--d:.15">50 aesthetics searches, forecast from where each ended 2026 and how fast it was moving. No hunches.</p>
+      <div class="fc33 rv" style="--d:.2"><b>33<small>/37</small></b><span>When we tested the method blind on 2026, it called the direction of 33 of the 37 searches that moved.</span></div>
+      <p class="hand rv sw" style="--d:.3">(stock up on PDRN. skip the exosome launch party.)</p>
     </div>
     <div class="stack rv" style="--d:.2">
-      <div class="card"><span class="tag">Sunny: still rising</span><p style="font-size:14px;line-height:1.42"><b>PDRN</b> (about +40%), <b>SKINVIVE</b> (+30%), <b>Daxxify</b> (+25%), <b>lymphatic drainage</b> (+15%) and <b>tretinoin</b> (+15%). Each ended 2026 well above where it started the year.</p></div>
-      <div class="card"><span class="tag">Cloudy: big, but done growing</span><p style="font-size:14px;line-height:1.42"><b>Peptides</b>, <b>Botox</b>, <b>tirzepatide</b> and <b>lip filler</b> land within 5% of their 2026 average. <b>Skin boosters</b> and <b>LED masks</b> spiked in spring 2026 and have cooled since. Our two model versions split on them, so we call those a coin flip.</p></div>
-      <div class="card"><span class="tag">Rainy: fading</span><p style="font-size:14px;line-height:1.42"><b>Exosomes</b> (about −45%), <b>BPC-157</b>, <b>Ozempic face</b> (−35%), <b>Morpheus8</b> (−25%), <b>Emsculpt</b> and <b>CoolSculpting</b>. Exosomes are fading as PDRN rises. The FDA has approved no exosome product and has sent warning letters.</p></div>
-      <p class="src" style="margin:0">Google Trends, US, weekly, 2022–Dec 13, 2026. Forecast = 2027 average vs. 2026 average; percentages are rounded. Sunny and rainy calls are listed only where two versions of the model agree on the direction. What could change a call: FDA decisions on peptides and Boey, and cheaper GLP-1 pills. We’ll grade every call here next December.</p>
+      <svg class="hx" id="hxCast" viewBox="0 0 480 300" style="max-width:600px;width:100%" role="img" aria-label="A TV weather board titled 2027 search forecast. Sunny: PDRN up about 40 percent, SKINVIVE up about 30 percent, lymphatic drainage up about 15 percent. Cloudy, holding steady: peptides, Botox and tirzepatide. Rainy: exosomes down about 45 percent, Morpheus8 down about 25 percent, Ozempic face down about 35 percent."></svg>
+      <div class="fcx"><span><i>☀</i><b>Also sunny</b> Daxxify +25% · tretinoin +15%</span><span><i>☁</i><b>Coin flips</b> skin boosters · LED masks</span><span><i>☂</i><b>Also rainy</b> BPC-157 · Emsculpt · CoolSculpting</span></div>
+      <p class="src" style="margin:0">Google Trends, US, weekly, 2022–Dec 13, 2026. Forecast = 2027 average vs. 2026 average, rounded; sunny and rainy only where two model versions agree. Wildcards: FDA decisions on peptides and Boey, cheaper GLP-1 pills. Graded here next December.</p>
     </div>
   </div>
 </section>
@@ -1393,7 +1398,7 @@ body.gated .lk{display:none!important}
       <a class="cta2 rv" style="--d:.2;margin-top:6px" href="../contact/?topic=aesthetics-briefing">Request the aesthetics briefing →</a>
     </div>
     <div class="stack rv" style="--d:.2">
-      <p class="lead">The numbers on the last thirteen slides came from public search data and public filings. What we keep for brands and practices is what that data <i>does</i> when you stack it.</p>
+      <p class="lead">The numbers on the last twelve slides came from public search data and public filings. What we keep for our partners is what that data <i>does</i> when you stack it.</p>
       <ul class="brief" style="list-style:none;padding:0;margin:0">
         <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>The 49-state atlas for every toxin and filler brand<small>Weekly since 2022, with each brand’s rising and falling states</small></div></li>
         <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>Event lift for every brand day, launch and campaign<small>How much was new demand, how much was borrowed</small></div></li>
@@ -1414,7 +1419,7 @@ body.gated .lk{display:none!important}
       <div class="eb rv"><span class="ch">Ch. 07</span><span class="lb">The new front door</span></div>
       <h2 class="mega md rv" style="--d:.1">AI answers first. <span class="c-mute">You’re rarely the source</span><span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">In our spring sample of 271 trending local-business searches, <b>76.4%</b> showed a Google AI answer before any link, the most of any topic and over 5× the 13.7% average. News outlets supplied 67.5% of the links it cited. Businesses’ own sites: 6.5%.</p>
-      <p class="hand rv" style="--d:.2">(some version of “check with your local store” showed up in 83.6% of answers.)</p>
+      <p class="hand rv" style="--d:.2">(if your site isn’t feeding the AI answer, a news site is. pitch the news site.)</p>
       <a class="top-btn rv" style="--d:.3" href="https://localairegistry.com/research/local-answer-gap/">Read The Local Answer Gap →</a>
     </div>
     <div class="rv" style="--d:.2"><svg class="viz" id="aiViz" viewBox="0 0 440 380" role="img" aria-label="Who Google's AI cites for local businesses: news 67.5%, the business 6.5%, directories 0.5%."></svg></div>
@@ -1426,6 +1431,7 @@ body.gated .lk{display:none!important}
   <div class="w">
     <div class="eb rv"><span class="ch">Ch. 07</span><span class="lb">96 questions · 12 cities · names withheld</span></div>
     <h2 class="mega md rv" style="--d:.1">Ask AI twice. Two-thirds of the names change<span class="dot"></span></h2>
+      <p class="hand c-coral rv sw" style="--d:.3">(ask AI about your business twice a month. if you only show up once, you don’t really show up.)</p>
     <div class="g2" style="margin-top:18px;align-items:start;grid-template-columns:1.1fr 1fr">
       <div class="rv" style="--d:.15">
         <div class="askb"><span>“Where should I get <b id="askT">Botox</b> in <b id="askC">Denver</b>?”</span></div>
@@ -1444,20 +1450,6 @@ body.gated .lk{display:none!important}
   </div>
 </section>
 
-<!-- 25 THE CALLS -->
-<section class="s t-paper dotbg" id="calls" data-theme="white" data-chap="Ch. 08 · Receipts">
-  <span class="seal" style="right:var(--pad);top:104px">Graded<br>in public<br>Jan ’27</span>
-  <div class="w">
-    <div class="eb rv"><span class="ch">Ch. 08</span><span class="lb">Receipts or it didn’t happen</span></div>
-    <div class="headrow"><h2 class="mega md rv" style="--d:.1">We call it before the company does<span class="dot"></span></h2><svg class="px" data-px="receipt" aria-label="A dot-matrix receipt"></svg></div>
-    <div class="g3" style="margin-top:26px">
-      <div class="card rv" style="--d:.15"><span class="tag">Evolus, Q4 2026 revenue</span><b class="bign" style="font-size:66px">$107M</b><p style="font-size:14.5px">Published before results. Guidance implies $95–102M. With search data through mid-December the model still reads ~$105M ($99–112M across model versions). One clue: Sephora’s search growth tracked Evolus’s sales at 0.71 over 15 quarters, one of several outside searches that did. Jeuveau’s own searches: −0.08.</p></div>
-      <div class="card rv" style="--d:.25;transform:rotate(-1deg)"><span class="tag">This Friday · Dec 18</span><b class="bign" style="font-size:66px">0.50</b><p style="font-size:14.5px">Out-of-sample fit for which states lean <i>Dune: Part Three</i> over <i>Avengers: Doomsday</i>. Best single search: 0.00. Dune states: Oregon, Washington, Minnesota, Massachusetts (Audible, Hinge, sci-fi books). Doomsday states: Delaware, Mississippi, Kentucky, West Virginia.</p></div>
-      <div class="card rv" style="--d:.35"><span class="tag">The call we’re not making</span><b class="bign" style="font-size:66px">29%</b><p style="font-size:14.5px">Our search-only box-office model misses by a median 29%. Guessing “a typical blockbuster” misses by 23%. So we won’t post an opening-weekend number. Knowing when not to forecast is the flex.</p></div>
-    </div>
-    <p class="src">Not investment advice. Forecast archive: <a href="../insights/forecasts/">lumiscognition.com/insights/forecasts</a>.</p>
-  </div>
-</section>
 
 <!-- 26 PLOT TWISTS -->
 
@@ -1468,7 +1460,7 @@ body.gated .lk{display:none!important}
     <div class="stack">
       <div class="eb rv"><span class="ch">Partners</span><span class="lb">For the people who get asked</span></div>
       <div class="headrow"><h2 class="mega md rv" style="--d:.1">Know a brand that should be the answer?<span class="dot"></span></h2><svg class="px" data-px="chat" aria-label="A dot-matrix speech bubble"></svg></div>
-      <p class="lead rv" style="--d:.15">You read this far, so you probably get asked who to call. Our referral partners introduce us to brands and businesses that want to be named when people ask AI.</p>
+      <p class="lead rv" style="--d:.15">Get asked who to call? Our referral partners introduce us to brands and businesses that want to be named when people ask AI.</p>
       <div class="perks rv" style="--d:.2">
         <div><b class="n">1</b><span>You make the introduction. We do the work.</span></div>
         <div><b class="n">2</b><span>Your clients get the same tested research you just read.</span></div>
@@ -1503,61 +1495,28 @@ body.gated .lk{display:none!important}
   </div>
 </section>
 
-<!-- 27 METHOD -->
-<section class="s t-ink dotbg" id="how" data-theme="ink" data-chap="Ch. 09 · How we think">
-  <div class="w g2 top">
+
+
+
+
+<!-- TALK: you made it -->
+<section class="s t-coral dotbg" id="talk" data-theme="coral" data-chap="You made it">
+  <span class="stk ik" style="--r:-4deg;right:var(--pad);top:104px">Still here?</span>
+  <div class="w g2" style="align-items:center">
     <div class="stack">
-      <div class="eb rv"><span class="ch">Ch. 09</span><span class="lb">How we think</span></div>
-      <div class="headrow"><h2 class="mega md rv" style="--d:.1">Four rings. Three rules. Good vibes, tested<span class="dot"></span></h2><svg class="px" data-px="bulb" aria-label="A dot-matrix light bulb"></svg></div>
-      <p class="lead rv" style="--d:.15">One odd correlation is a coincidence. A tested stack of them is a forecast. The statistics are standard: ridge and elastic-net regression, close cousins of the methods Google’s economists used to “predict the present” from search.</p>
-      <p class="hand rv" style="--d:.2">(the method is public. the instinct for what to stack isn’t.)</p>
+      <div class="eb rv"><span class="ch">Fin-ish</span><span class="lb">A note from the research team</span></div>
+      <h2 class="mega md rv" style="--d:.1">You made it all the way down here<span class="dot" style="background:var(--ink)"></span></h2>
+      <p class="lead rv" style="--d:.15">Most people stop at the cover. You read about pillow face, sick days and salmon DNA. That tells us something: you like seeing your customers from an angle nobody else is using.</p>
+      <p class="hand rv" style="--d:.2">(that’s the whole job. we’d love to do it for you.)</p>
     </div>
     <div class="stack rv" style="--d:.2">
-      <ul class="rules" style="--c:#fff">
-        <li style="border-color:rgba(255,255,255,.6)"><span class="n">R1</span><div><b>Same aisle</b><span>The category, the rivals, the substitutes.</span></div></li>
-        <li style="border-color:rgba(255,255,255,.6)"><span class="n">R2</span><div><b>Parallel industries</b><span>Other businesses selling to the same buyer. Sephora for a toxin brand.</span></div></li>
-        <li style="border-color:rgba(255,255,255,.6)"><span class="n">R3</span><div><b>Shared lifestyle</b><span>What the same person loves that has nothing to do with you. Pilates. Espresso martinis.</span></div></li>
-        <li style="border-color:rgba(255,255,255,.6)"><span class="n">R4</span><div><b>Long shots</b><span>Odd things that track the same people. Alone, coincidences. Stacked and tested, signals.</span></div></li>
-        <li style="border-color:rgba(255,255,255,.6)"><span class="n">✓</span><div><b>Shrink · Hide · Shuffle</b><span>Shrink weak signals toward zero. Hide the answer and predict it. Shuffle the data to prove it isn’t luck.</span></div></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- 28 ESSAY -->
-<section class="s t-paper" id="essay" data-theme="white" data-chap="The 2026 essay">
-  <div class="w">
-    <div class="eb rv"><span class="ch">Essay</span><span class="lb">By the Local AI Registry Research Team for Lumis Cognition</span></div>
-    <div class="headrow"><h2 class="mega md rv" style="--d:.1">People decide before they ask<span class="dot"></span></h2><svg class="px" data-px="pen" aria-label="A dot-matrix pencil"></svg></div>
-    <div class="essay rv" style="--d:.15">
-      <p>We started 2026 with a simple question: when someone wants something, a toxin treatment, a new filler, a pharmacy open on Easter, where do they look, and who answers? We ended it with two public studies, a research brief and series, 34 checked search trends, client case studies, a forecast published before the company reported, and this.</p>
-      <h3>1. The calendar is the strategy</h3>
-      <p>Demand has a schedule people don’t notice they keep. Pumpkin spice in August, divorce lawyers in early summer, Botox (most years) the week before Thanksgiving. Planning to the real calendar beats planning to the assumed one, and it costs nothing.</p>
-      <h3>2. Moments move some markets and not others</h3>
-      <p>A movie can move a color and a luxury house. A baby monkey can move a toy aisle. But seven of the year’s loudest moments didn’t move GLP-1 searches at all. Know which kind of market you’re in before you buy the moment.</p>
-      <h3>3. The best signal is often someone else’s</h3>
-      <p>Jeuveau’s own searches told us nothing about its maker’s sales. Sephora’s, searched about 338 times as often, told us a lot. The fan map of a soccer final turned out to be a city-life map, Botox included. Your customer is visible in categories you don’t sell.</p>
-      <h3>4. Correlation is a clue. Testing makes it a lead.</h3>
-      <p>Of 2,556 state pairs, 301 beat luck. Of 14 viral twins we posted, 1 survived our state and age tests. We shuffle, hide and shrink before we say anything, and we publish the calls that miss.</p>
-      <h3>5. AI is the new front door</h3>
-      <p>In our spring sample, Google’s AI answered 76.4% of trending local searches before any link, and only 6.5% of the links it cited were businesses’ own sites. Ranking and being used are now different outcomes. Answer engine optimization is how you close the gap.</p>
-      <p style="margin-top:20px">Methods and references: Choi &amp; Varian (2012), <i>Economic Record</i> 88(s1); Scott &amp; Varian (2014), <i>IJMMNO</i> 5(1–2); Hoerl &amp; Kennard (1970), <i>Technometrics</i> 12(1); Zou &amp; Hastie (2005), <i>JRSS B</i> 67(2); Lazer et al. (2014), <i>Science</i> 343(6176). Full code and data: <a href="../research/">our research library</a>.</p>
-    </div>
-  </div>
-</section>
-
-<!-- 29 LIBRARY -->
-<section class="s t-white" id="lib" data-theme="white" data-chap="The 2026 library">
-  <div class="w">
-    <div class="eb rv"><span class="ch">Library</span><span class="lb">Everything we published in 2026, free</span></div>
-    <div class="headrow"><h2 class="mega md rv" style="--d:.1">Take it. Use it. Credit us<span class="dot"></span></h2><svg class="px" data-px="books" aria-label="A dot-matrix stack of books"></svg></div>
-    <div class="lib rv" style="--d:.15">
-      <a class="card" href="https://localairegistry.com/research/local-answer-gap/"><span class="tag">Study · LAIR-R-2026-001</span><h3>The Local Answer Gap</h3><p>What 7,583 Google AI answers reveal about AEO for local businesses. 29 charts.</p><span class="go">Read →</span></a>
-      <a class="card" href="https://localairegistry.com/research/how-often-ai-recommends-your-business/"><span class="tag">Brief · LAIR-R-2026-002</span><h3>How Often AI Recommends You</h3><p>Why AI visibility is a rate, not a rank, and how to measure it.</p><span class="go">Read →</span></a>
-      <a class="card" href="https://localairegistry.com/research/med-spa-search-signals/"><span class="tag">Study · LAIR-R-2026-003</span><h3>Med Spa Search Signals</h3><p>Sephora predicts Jeuveau, the Pilates map, who the client really is. 41 charts.</p><span class="go">Read →</span></a>
-      <a class="card" href="https://localairegistry.com/research/local-ai-trends/"><span class="tag">Series · LAIR-R-2026-004</span><h3>LocalAITrends</h3><p>34 checked patterns in what America searches before it books, labeled real or just for fun.</p><span class="go">Read →</span></a>
-      <a class="card" href="../insights/forecasts/"><span class="tag">Forecasts</span><h3>Search moves before sales do</h3><p>The calls we publish before results, and how they scored.</p><span class="go">See forecasts →</span></a>
-      <a class="card" href="../insights/case-studies/"><span class="tag">Case studies</span><h3>Toxins, fillers, pharma, Alzheimer’s</h3><p>18 launch cities, a 16× script gap, 0 of 20 AI answers, and what we did about it.</p><span class="go">Read →</span></a>
+      <ol class="talk3">
+        <li><b>Bring us a question</b><span>One your own data can’t answer. Who’s about to book? Where’s next? What’s hype?</span></li>
+        <li><b>We build the stack</b><span>Searches from four rings, tested against luck before we say a word.</span></li>
+        <li><b>You get the plain-English answer</b><span>Plus the receipts. Same as this, but about your business.</span></li>
+      </ol>
+      <a class="cta2 ink" href="../contact/?topic=wrapped-conversation">Start a conversation →</a>
+      <p class="talkfine">No pitch deck. A real conversation with the people who made this.</p>
     </div>
   </div>
 </section>
@@ -1567,7 +1526,7 @@ body.gated .lk{display:none!important}
   <div class="w">
     <svg id="endlogo" viewBox="0 0 100 100" aria-hidden="true"></svg>
     <p class="endword rv">That’s a wrap<span class="dot" style="width:.22em;height:.22em"></span></p>
-    <p class="endtag rv" style="--d:.1">Coming in 2027: Lumis Long Shots, a weekly stacked call with a public score.<br>First up in January: grading our Evolus call, in public.</p>
+    <p class="endtag rv" style="--d:.1">Coming in 2027: Lumis Long Shots, a weekly stacked call with a public score.</p>
     <a class="top-btn rv" style="--d:.2" href="../contact/">Bring us a question about your customers →</a>
     <p class="endshare rv" style="--d:.25"><span>Know someone who’d like this?</span><button class="shr big" type="button" data-share-open="end" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2m0 0L5 5m3-3 3 3M3 8v5.5h10V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share 2026 Wrapped</span></button></p>
     <div class="endgrid rv" style="--d:.3"><a href="../research/">All research</a><a href="../products/lumis-pulse/">Lumis Pulse</a><a href="../insights/case-studies/">Case studies</a><a href="../insights/forecasts/">Forecasts</a><a href="#cover">Back to the top</a></div>
@@ -1707,17 +1666,6 @@ const NOTES={"ugly sweater":"10.4× a normal week in the second week of December
   let first=true;show(curK);
 })();
 
-/* ---------- LOVE TIMELINE ---------- */
-(function(){const s=$("#loveViz"),L=40,R=1000,Y=110,cw=(R-L)/52;
-  el("line",{x1:L,y1:Y,x2:R,y2:Y,stroke:INK,"stroke-width":2},s);
-  for(let w=0;w<52;w++)el("circle",{cx:L+w*cw+cw/2,cy:Y,r:2.2,fill:"#C9C2B2"},s);
-  MON.forEach((m,i)=>txt(s,L+i*(52/12)*cw,Y+30,m,{"font-size":10.5}));
-  const M=[[51,"Engagement ring","Christmas week · 1.33×",BLUE,-1],[0,"Wedding venue","New Year’s week · 1.17×",BLUE,1],[29,"Wedding dress","late July · 1.17×",BLUE,-1],[26,"Divorce lawyer","early summer · 1.15×",CORAL,1]];
-  M.forEach(([w,a,b,c,up],i)=>{const x=L+w*cw+cw/2;el("line",{x1:x,y1:Y,x2:x,y2:up>0?Y-40:Y+54,stroke:c,"stroke-width":1.6,"stroke-dasharray":"3 4"},s);
-    el("circle",{cx:x,cy:Y,r:9,fill:c,class:"pop",style:`--d:${.3+i*.2}`},s);
-    const anchor=w>45?"end":w<3?"start":"middle";const xo=0;txt(s,x+xo,Y+up*-70,a.toUpperCase(),{fill:INK,"font-size":13,"text-anchor":anchor});
-    const t=el("text",{x:x+xo,y:Y+up*-70+16,"text-anchor":anchor,"font-family":"Cormorant","font-style":"italic","font-size":18,fill:"#5a6474"},s);t.textContent=b});
-})();
 
 /* ---------- SEISMOGRAPH ---------- */
 (function(){const row=$("#seisRow");const SICON={
@@ -1934,7 +1882,7 @@ function smooth(P){let d=`M${P[0][0]} ${P[0][1]}`;for(let i=0;i<P.length-1;i++){
   const tip=G(s);up(tip,.2);
   E("polygon",{points:`158,${WL} 196,74 214,92 242,52 286,${WL}`,fill:"#fff",stroke:"#fff","stroke-width":2,"stroke-linejoin":"round"},tip);
   E("polygon",{points:`242,52 286,${WL} 252,${WL} 236,96`,fill:"#DCE5FB"},tip);
-  TX(s,222,30,"13 FREE SLIDES","lb",{fill:"#fff","text-anchor":"middle"});
+  TX(s,222,30,"12 FREE SLIDES","lb",{fill:"#fff","text-anchor":"middle"});
   E("line",{x1:222,y1:36,x2:230,y2:56,stroke:"#fff","stroke-width":1.4,"stroke-dasharray":"3 5"},s);
   /* waves */
   const wv=G(s,{class:"wave"});let d=`M0 ${WL}`;for(let x=0;x<560;x+=40)d+=` q10 -7 20 0 t20 0`;
