@@ -549,6 +549,43 @@ body.gated .lk{display:none!important}
 .headrow .mega{flex:0 1 auto}
 .headrow .px{flex:none;max-width:min(230px,42%)}
 @media(max-width:700px){.headrow .px{height:72px}}
+
+/* ---------- picture-book heroes ---------- */
+.hx{width:100%;height:auto;display:block}
+.hx .lb{font:800 10.5px var(--head);letter-spacing:.14em;text-transform:uppercase}
+.hx .an{font:italic 500 19px var(--disp)}
+.hx .nm{font:800 26px var(--head);letter-spacing:-.02em}
+.hx .bg{font:800 46px var(--head);letter-spacing:-.03em}
+.hx .sm{font:700 11px var(--head)}
+.hx .up{opacity:0;transform:translateY(14px);transform-box:fill-box;transition:opacity .5s var(--dl,0s),transform .7s cubic-bezier(.3,1.5,.4,1) var(--dl,0s)}
+.in .hx .up{opacity:1;transform:none}
+.hx .bob{animation:hbob 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes hbob{from{transform:translateY(-3px) rotate(-3deg)}to{transform:translateY(3px) rotate(3deg)}}
+.hx .wave{animation:hwave 3.5s linear infinite}
+@keyframes hwave{to{transform:translateX(-80px)}}
+.hx .bub{animation:hbub 4.5s ease-in infinite;opacity:0}
+@keyframes hbub{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-200px);opacity:0}}
+.hx .swim{animation:hswim 11s linear infinite}
+@keyframes hswim{from{transform:translateX(-80px)}to{transform:translateX(560px)}}
+.hx .ring{animation:hring 1.5s ease-out infinite;transform-box:fill-box;transform-origin:left center;opacity:0}
+@keyframes hring{0%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(1.35)}}
+.hx .walk{animation:hwalk .45s ease-in-out infinite alternate}
+@keyframes hwalk{to{transform:translateY(-3px)}}
+.hx .shake{animation:hshake .18s linear infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes hshake{from{transform:rotate(-2deg) scale(1)}to{transform:rotate(2deg) scale(1.04)}}
+.hx .tilt{animation:htilt 7s ease-in-out infinite;transform-origin:240px 236px}
+@keyframes htilt{0%,42%{transform:rotate(-8deg)}50%,92%{transform:rotate(8deg)}100%{transform:rotate(-8deg)}}
+.hx .yA{animation:hyA 7s ease-in-out infinite}.hx .yB{animation:hyB 7s ease-in-out infinite}
+@keyframes hyA{0%,42%{opacity:1}48%,94%{opacity:0}100%{opacity:1}}
+@keyframes hyB{0%,44%{opacity:0}50%,92%{opacity:1}98%,100%{opacity:0}}
+.hx .glow{animation:hglow 2.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+@keyframes hglow{from{opacity:.45;transform:scaleY(.9)}to{opacity:.95;transform:scaleY(1.06)}}
+.hx .tw{animation:htw 1.6s ease-in-out infinite alternate}
+@keyframes htw{from{opacity:.15}to{opacity:1}}
+.hx .fall{stroke-dasharray:5 9;animation:hfall .7s linear infinite}
+@keyframes hfall{to{stroke-dashoffset:-14}}
+@media(prefers-reduced-motion:reduce){.hx *{animation:none!important;transition:none!important}.hx .up{opacity:1;transform:none}.hx .bub{opacity:0}.hx .tilt{transform:rotate(8deg)}.hx .yA{opacity:0}.hx .yB{opacity:1}.hx .ring{opacity:.6}}
+@media(max-width:860px){#aesdays .g2{grid-template-columns:1fr!important}}
 </style></head>
 <body data-theme="white">
 <div class="prog" id="prog"></div>
@@ -976,46 +1013,42 @@ body.gated .lk{display:none!important}
 <!-- AES 1 OPENER -->
 <section class="s t-ink dotbg" id="aes" data-theme="ink" data-chap="Special edition · Aesthetics">
   <span class="stk co" style="--r:-5deg;right:var(--pad);top:104px">For the injectors</span>
-  <div class="w"><div class="g2" style="align-items:center"><div>
-    <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Aesthetics, wrapped</span></div>
-    <h2 class="mega lg rv" style="--d:.1">14 million injectable searches. This is the surface<span class="dot"></span></h2>
-    <p class="hand rv" style="--d:.2;margin-top:20px">(the deep end is in the brand briefing.)</p>
-    <p class="lead rv" style="--d:.3;margin-top:18px">We tracked every major toxin and filler brand, every scare and every launch of 2026, week by week and state by state. Here’s what we’re comfortable giving away.</p>
-    <div class="statrow rv" style="--d:.35">
-      <div><b>~2M</b><span>searches for “botox” in 12 months</span></div>
-      <div><b>~2M</b><span>more for “botox near me”</span></div>
-      <div><b>+33%</b><span>Botox search interest since 2022</span></div>
-      <div><b>+76%</b><span>“med spa” since 2022</span></div>
+  <div class="w g2" style="align-items:center">
+    <div class="stack">
+      <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Aesthetics, wrapped</span></div>
+      <h2 class="mega md rv" style="--d:.1">14 million injectable searches. This is the tip<span class="dot"></span></h2>
+      <p class="lead rv" style="--d:.15">We followed every big toxin and filler brand, every scare and every launch of 2026, week by week and state by state. You get the part above the water.</p>
+      <div class="statrow rv" style="--d:.2">
+        <div><b>~2M</b><span>searches for “botox”</span></div>
+        <div><b>~2M</b><span>more for “botox near me”</span></div>
+        <div><b>+33%</b><span>Botox interest since 2022</span></div>
+      </div>
+      <p class="body rv" style="--d:.25">Half of all Botox searches end in “near me.” That’s the question people now ask AI. <a href="#ai" style="color:inherit" class="ul">Chapter 7</a> shows who it names.</p>
     </div>
-    <p class="body rv" style="--d:.4;margin-top:20px">Almost one in two Botox searches ends in “near me.” That’s the question people now ask AI, too. <a href="#ai" style="color:inherit" class="ul">Chapter 7</a> shows who it answers with.</p></div>
-    <svg class="viz rv" id="iceViz" viewBox="0 0 440 420" style="--d:.3" role="img" aria-label="An iceberg made of dots: a small tip above the waterline labelled free, a much larger mass below labelled with the deeper analyses"></svg></div>
+    <svg class="hx rv" id="hxIce" viewBox="0 0 460 440" style="--d:.2;overflow:hidden" role="img" aria-label="A little boat floats next to the tip of an iceberg labelled 7 free slides. Under the water, the much bigger part of the iceberg holds five locked analyses."></svg>
   </div>
 </section>
 
-<!-- AES 2 TOX SHARE -->
+<!-- AES 2 TOX -->
 <section class="s t-white" id="aestox" data-theme="white" data-chap="Special edition · Toxins">
-  <div class="w g2 top">
+  <div class="w g2" style="align-items:center">
     <div class="stack">
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">The toxin brands</span></div>
-      <div class="headrow"><h2 class="mega md rv" style="--d:.1">Botox is a verb. Five rivals split 12%<span class="dot"></span></h2><svg class="px" data-px="syringe" aria-label="A dot-matrix syringe"></svg></div>
-      <p class="lead rv" style="--d:.15">Share of US brand-name neurotoxin searches, Dec 2025 to Dec 2026. Six FDA-approved cosmetic toxins; one name people actually type.</p>
-      <div class="rv" style="--d:.2"><div class="hb"><span>Botox</span><span class="tr"><i style="width:100.0%"></i></span><b>88.1%</b></div><div class="hb"><span>Dysport</span><span class="tr"><i class=mu style="width:6.6%"></i></span><b>5.8%</b></div><div class="hb"><span>Xeomin</span><span class="tr"><i class=mu style="width:2.8%"></i></span><b>2.5%</b></div><div class="hb"><span>Daxxify</span><span class="tr"><i class=mu style="width:2.5%"></i></span><b>2.2%</b></div><div class="hb"><span>Jeuveau</span><span class="tr"><i class=mu style="width:1.5%"></i></span><b>1.1%</b></div><div class="hb"><span>Letybo</span><span class="tr"><i class=mu style="width:1.5%"></i></span><b>0.4%</b></div></div>
-      <p class="hand rv" style="--d:.25">(letybo, the newest of the six, is in 9,000+ practices and gets 0.4% of searches. distribution isn’t demand.)</p>
-    </div>
-    <div class="stack rv" style="--d:.25">
-      <p class="kick">Every challenger has a home turf</p>
-      <p class="body">Where each brand over-indexes on search, relative to its national average:</p>
-      <div class="turf">
-        <div><b>Daxxify</b>Oklahoma, Mississippi, Tennessee, Arkansas</div>
-        <div><b>Jeuveau</b>Pennsylvania, Oklahoma, Arizona</div>
-        <div><b>Dysport</b>Kentucky, Florida, Idaho, Colorado</div>
-        <div><b>Xeomin</b>Nevada, Florida, California</div>
-        <div><b>Letybo</b>New Mexico, Nevada, Florida</div>
-        <div><b>Botox</b>Florida, Colorado, New Jersey, California</div>
+      <h2 class="mega md rv" style="--d:.1">Botox is a verb<span class="dot"></span></h2>
+      <p class="lead rv" style="--d:.15">There are six FDA-approved wrinkle toxins. When people search for one, <b>88 out of 100</b> type the same word.</p>
+      <p class="hand rv" style="--d:.2">(letybo is in 9,000+ practices and gets less than half a person. being stocked isn’t being searched.)</p>
+      <div class="rv" style="--d:.25">
+        <p class="kick" style="font-size:15px">Every challenger has a home turf</p>
+        <div class="turf">
+          <div><b>Daxxify</b>Oklahoma, Mississippi, Tennessee</div>
+          <div><b>Jeuveau</b>Pennsylvania, Oklahoma, Arizona</div>
+          <div><b>Dysport</b>Kentucky, Florida, Idaho</div>
+          <div><b>Xeomin</b>Nevada, Florida, California</div>
+        </div>
+        <div class="lockrow"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>All 49 states · 6 brands · weekly since 2022</span><span class="bl">Oklahoma ██ · Nevada ███ · Ohio █</span></div>
       </div>
-      <div class="lockrow"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>All 49 states · 6 brands · weekly since 2022</span><span class="bl">Oklahoma ██ · Nevada ███ · Ohio █ · Utah ████</span></div>
-      <p class="body" style="font-size:14px">Masseter (“jaw”) Botox is its own map: New York, New Jersey, California, Massachusetts. About 900,000 searches a year.</p>
     </div>
+    <svg class="hx rv" id="hxCrowd" viewBox="0 0 460 440" style="--d:.15" role="img" aria-label="A crowd of 100 little people. 88 are coral and shout Botox. 6 are blue for Dysport, 3 green for Xeomin, 2 yellow for Daxxify and 1 ink for Jeuveau."></svg>
   </div>
 </section>
 
@@ -1023,80 +1056,66 @@ body.gated .lk{display:none!important}
 <section class="s t-paper" id="aesdays" data-theme="white" data-chap="Special edition · Brand days">
   <div class="w">
     <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Launches, brand days, headlines</span></div>
-    <div class="headrow"><h2 class="mega md rv" style="--d:.1">Brand days work. Then comes the week after<span class="dot"></span></h2><svg class="px" data-px="mega" aria-label="A dot-matrix megaphone"></svg></div>
-    <div class="g3" style="margin-top:28px">
-      <div class="card ev rv" style="--d:.15"><span class="tag">Aug 19 · Juvéderm Day</span><h4>The spike</h4><div class="dl">+65%</div><p class="body" style="font-size:14px">Juvéderm searches that week vs. the two before. The week after: <b>−30%</b>.</p><div class="wk" role="img" aria-label="Weekly search interest"><div><b>40</b><i style="height:45%"></i><span>Aug 2</span></div><div><b>46</b><i style="height:52%"></i><span>Aug 9</span></div><div class="on"><b>71</b><i style="height:80%"></i><span>Aug 16</span></div><div class="af"><b>30</b><i style="height:34%"></i><span>Aug 23</span></div><div><b>31</b><i style="height:35%"></i><span>Aug 30</span></div></div></div>
-      <div class="card ev rv" style="--d:.2"><span class="tag">Nov 18 · Botox Cosmetic Day</span><h4>Smaller, stickier</h4><div class="dl">+24%</div><p class="body" style="font-size:14px">Botox searches that week. The week after: <b>−9%</b>. A brand everyone already knows has less to pull forward.</p><div class="wk" role="img" aria-label="Weekly search interest"><div><b>65</b><i style="height:63%"></i><span>Nov 1</span></div><div><b>69</b><i style="height:67%"></i><span>Nov 8</span></div><div class="on"><b>83</b><i style="height:80%"></i><span>Nov 15</span></div><div class="af"><b>61</b><i style="height:59%"></i><span>Nov 22</span></div><div><b>66</b><i style="height:64%"></i><span>Nov 29</span></div></div></div>
-      <div class="card ev rv" style="--d:.25"><span class="tag">Apr 12 · Hormone therapy’s comeback</span><h4>The FDA story patients did search</h4><div class="dl">+39%</div><p class="body" style="font-size:14px">“Menopause” hit its peak week of 2026, days after the FDA’s boxed-warning removal turned into a “hormone therapy is back” news cycle.</p><div class="wk" role="img" aria-label="Weekly search interest"><div><b>87</b><i style="height:70%"></i><span>Mar 29</span></div><div><b>90</b><i style="height:72%"></i><span>Apr 5</span></div><div class="on"><b>100</b><i style="height:80%"></i><span>Apr 12</span></div><div class="af"><b>90</b><i style="height:72%"></i><span>Apr 19</span></div><div><b>82</b><i style="height:66%"></i><span>Apr 26</span></div></div></div>
+    <h2 class="mega md rv" style="--d:.1">Brand days are a rollercoaster<span class="dot"></span></h2>
+    <div class="g2" style="margin-top:18px;align-items:center;grid-template-columns:1.5fr 1fr">
+      <div class="rv" style="--d:.15"><svg class="hx" id="hxCoaster" viewBox="0 0 520 330" role="img" aria-label="A rollercoaster riding weekly Juvederm searches in August: up to a peak on Juvederm Day week, 65 percent above normal, then down below normal the week after."></svg><p class="cap">Juvéderm searches, week by week, August 2026</p></div>
+      <div class="stack rv" style="--d:.2">
+        <div class="card ev"><span class="tag">Nov 18 · Botox Cosmetic Day</span><div class="dl">+24%</div><p class="body" style="font-size:14px">A smaller hill, and a gentler drop (−9%). A brand everyone already knows has less to pull forward.</p></div>
+        <div class="card ev"><span class="tag">Apr 12 · Hormone therapy’s comeback</span><div class="dl">+39%</div><p class="body" style="font-size:14px">“Menopause” had its biggest week of the year, days after the FDA’s boxed-warning removal became a “hormone therapy is back” news cycle.</p></div>
+      </div>
     </div>
-    <div class="lockrow rv" style="--d:.3;margin-top:22px"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Did the day add patients, or borrow them from next month?</span><span class="bl">net lift ██% · payback █ wks · by state</span></div>
-    <p class="hand rv" style="--d:.35;margin-top:14px">(that’s the question we answer in the brand briefing.)</p>
+    <div class="lockrow" style="margin-top:18px"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Did the day add patients, or borrow them from next month?</span><span class="bl">net lift ██% · payback █ wks · by state</span></div>
   </div>
 </section>
 
 <!-- AES 4 FILLER FEAR -->
 <section class="s t-coral dotbg" id="aesfear" data-theme="coral" data-chap="Special edition · Filler fear">
   <span class="stk ik" style="--r:6deg;right:var(--pad);top:104px">Loud ≠ big</span>
-  <div class="w g2 top">
+  <div class="w g2" style="align-items:center">
     <div class="stack">
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Filler fear</span></div>
       <h2 class="mega md rv" style="--d:.1">Filler fear is loud. Filler demand is louder<span class="dot"></span></h2>
-      <p class="lead rv" style="--d:.15">For every search about dissolving filler or filler migration, Americans ran <b>19</b> for lip filler.</p>
-      <svg class="viz rv" id="fearViz" viewBox="0 0 440 120" style="--d:.18;max-width:520px" role="img" aria-label="Twenty dots: nineteen ink dots for lip filler searches, one white dot for a filler-fear search"></svg>
-      <div class="rv" style="--d:.2">
-        <div class="hb"><span>Lip filler</span><span class="tr"><i style="width:100.0%"></i></span><b>63.7</b></div>
-        <div class="hb"><span>Sculptra</span><span class="tr"><i class=mu style="width:41.0%"></i></span><b>26.1</b></div>
-        <div class="hb"><span>Dissolve</span><span class="tr"><i class=mu style="width:3.0%"></i></span><b>1.9</b></div>
-        <div class="hb"><span>Migration</span><span class="tr"><i class=mu style="width:2.2%"></i></span><b>1.4</b></div>
-        <div class="hb"><span>Zombie</span><span class="tr"><i class=mu style="width:1.5%"></i></span><b>~0</b></div>
-        <p class="cap">Average weekly Google Trends interest, 2026, same chart</p>
-      </div>
+      <svg class="hx rv" id="hxQueue" viewBox="0 0 480 320" style="--d:.15" role="img" aria-label="One person shouts Zombie filler through a giant megaphone, while 19 people quietly stand in line at a door marked lip filler."></svg>
+      <p class="lead rv" style="--d:.2">For every search about dissolving filler or filler migration, <b>19</b> people searched for lip filler.</p>
     </div>
     <div class="stack rv" style="--d:.25">
-      <div class="card" style="background:rgba(255,255,255,.35)"><span class="tag">Since 2022</span><p style="font-size:15px;line-height:1.45">Lip filler interest is up <b>88%</b>. Searches for dissolving filler have been flat since 2023. The fear is real, but it isn’t growing with the market.</p></div>
-      <div class="card" style="background:rgba(255,255,255,.35)"><span class="tag">“Zombie filler”</span><p style="font-size:15px;line-height:1.45">Cadaver-fat filler got coverage everywhere from spring through summer, with spikes the weeks of Mar 29, Jun 7 and Aug 16. About <b>3,400</b> searches all year. Lip filler: about <b>800,000</b>.</p></div>
-      <div class="card" style="background:rgba(255,255,255,.35)"><span class="tag">Fear lives where filler lives</span><p style="font-size:15px;line-height:1.45">“Dissolve filler” peaks in California, Nevada, Arizona and Utah, largely the same states that lead on lip filler. Peak fear week of the year: May 24.</p></div>
+      <div class="card" style="background:rgba(255,255,255,.35)"><span class="tag">The scary headline</span><p style="font-size:15px;line-height:1.45">“Zombie filler” (filler made from donated body fat) was everywhere from spring to summer. About <b>3,400</b> searches all year. Lip filler: about <b>800,000</b>.</p></div>
+      <div class="card" style="background:rgba(255,255,255,.35)"><span class="tag">Since 2022</span><p style="font-size:15px;line-height:1.45">Lip filler interest is up <b>88%</b>. Searches for dissolving filler have been flat since 2023. The worry is real. It just isn’t growing.</p></div>
+      <div class="card" style="background:rgba(255,255,255,.35)"><span class="tag">Fear lives where filler lives</span><p style="font-size:15px;line-height:1.45">“Dissolve filler” peaks in California, Nevada, Arizona and Utah, the same places that lead on lip filler.</p></div>
       <div class="lockrow"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>The filler-fear index, weekly, by state</span><span class="bl">AZ ██ · NV ███ · UT █</span></div>
     </div>
   </div>
 </section>
 
-<!-- AES 5 GLP-1 + MIDLIFE -->
+<!-- AES 5 GLP -->
 <section class="s t-blue dotbg" id="aesglp" data-theme="blue" data-chap="Special edition · GLP-1s & midlife">
-  <div class="w">
-    <div class="eb rv"><span class="ch">Special edition</span><span class="lb">GLP-1s, menopause and the face</span></div>
-    <h2 class="mega md rv" style="--d:.1">America stopped googling the problem and started googling the fix<span class="dot"></span></h2>
-    <div class="g3" style="margin-top:28px">
-      <div class="card rv" style="--d:.15"><span class="tag">Ozempic face</span><b style="display:block;font:800 clamp(34px,3.6vw,50px)/1 var(--head);letter-spacing:-.03em">−49%</b><p style="font-size:14.5px;line-height:1.45;margin-top:8px">Searches peaked in 2024 and halved by 2026. Over the same stretch, <b>Sculptra</b> (the volume-restoring biostimulator) grew 2.5× since 2022. The lines crossed in 2025.</p></div>
-      <div class="card rv" style="--d:.2"><span class="tag">Two different maps</span><b style="display:block;font:800 clamp(34px,3.6vw,50px)/1 var(--head);letter-spacing:-.03em">r = −0.46</b><p style="font-size:14.5px;line-height:1.45;margin-top:8px">States that search Zepbound most (Missouri, New Hampshire, New Jersey) are not filler states. GLP-1 patients aren’t automatically injectables patients. Yet.</p></div>
-      <div class="card rv" style="--d:.25"><span class="tag">Ozempic face is a midlife search</span><b style="display:block;font:800 clamp(34px,3.6vw,50px)/1 var(--head);letter-spacing:-.03em">r = +0.48</b><p style="font-size:14.5px;line-height:1.45;margin-top:8px">It tracks perimenopause across states (Vermont and Oregon lead both), not GLP-1 searches (r ≈ 0).</p></div>
+  <div class="w g2" style="align-items:center">
+    <div class="stack">
+      <div class="eb rv"><span class="ch">Special edition</span><span class="lb">GLP-1s, menopause and the face</span></div>
+      <h2 class="mega md rv" style="--d:.1">America stopped googling the problem. It googles the fix<span class="dot"></span></h2>
+      <p class="lead rv" style="--d:.15">In 2024, “Ozempic face” outweighed Sculptra. By 2026 the seesaw flipped: the face worry is down <b>49%</b> and Sculptra is up <b>2.5×</b>.</p>
+      <ul class="looks rv" style="--d:.2;list-style:none;padding:0;margin:0">
+        <li>Zepbound states aren’t filler states (r = −0.46). Weight-loss patients aren’t injectables patients. Yet.</li>
+        <li>“Ozempic face” is searched where perimenopause is (r = +0.48), led by Vermont and Oregon.</li>
+        <li>Perimenopause got about half as many searches as Botox, and “menopause” peaked in April as hormone therapy came back.</li>
+      </ul>
+      <div class="lockrow"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Which GLP-1 states turn into aesthetics states first</span><span class="bl">2027 · ██ states · ███</span></div>
     </div>
-    <div class="g2 top" style="margin-top:22px">
-      <div class="rv" style="--d:.3"><svg class="viz" id="crossViz" viewBox="0 0 440 230" role="img" aria-label="Line chart 2022 to 2026: Ozempic face searches rise to a 2024 peak then fall; Sculptra rises steadily and overtakes it in 2025"></svg><p class="cap">Google Trends, same chart, yearly average</p></div>
-      <div><p class="body" style="opacity:.95">Perimenopause was searched about <b>half as often as Botox</b> this year, and “menopause” peaked in April, as hormone therapy made its comeback after the FDA dropped its boxed warnings. That’s the biggest audience in aesthetics that most brands still don’t speak to.</p>
-      <div class="lockrow" style="margin-top:16px"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Which GLP-1 states convert to aesthetics first</span><span class="bl">2027 · ██ states · ███ timing</span></div></div>
-    </div>
+    <svg class="hx rv" id="hxSaw" viewBox="0 0 480 330" style="--d:.2" role="img" aria-label="A seesaw. In 2024 the Ozempic face side is heavier. In 2026 the Sculptra side is heavier."></svg>
   </div>
 </section>
 
-<!-- AES 6 NEW KIDS -->
+<!-- AES 6 SALMON -->
 <section class="s t-white dotbg" id="aesnew" data-theme="white" data-chap="Special edition · What’s next">
-  <div class="w g2">
+  <div class="w g2" style="align-items:center">
     <div class="stack">
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">The salmon in the room</span></div>
-      <div class="headrow"><h2 class="mega md rv" style="--d:.1">Salmon sperm out-searched Sculptra 2.6 to 1<span class="dot"></span></h2><svg class="px" data-px="salmon" aria-label="A dot-matrix salmon"></svg></div>
-      <p class="lead rv" style="--d:.15">PDRN, the DNA fragments behind the “salmon sperm facial” Jennifer Aniston and the Kardashians made famous, barely registered before 2024. In 2026 it grew almost <b>5×</b> on 2025.</p>
-      <p class="hand rv" style="--d:.2">(not a new audience, though.)</p>
-    </div>
-    <div class="stack rv" style="--d:.2">
-      <div class="card"><span class="tag">Who’s searching it</span><p style="font-size:15px;line-height:1.45">PDRN follows the Botox map (r = +0.61): Hawaii, California, Florida, Washington, New Jersey. It’s an add-on for people already in the chair, not a way in for people who aren’t.</p></div>
-      <div class="statrow">
-        <div><b>~5×</b><span>PDRN, 2026 vs. 2025</span></div>
-        <div><b>2.5×</b><span>Sculptra since 2022</span></div>
-        <div><b>50×</b><span>PDRN since 2024</span></div>
-      </div>
+      <h2 class="mega md rv" style="--d:.1">The salmon swam upstream<span class="dot"></span></h2>
+      <p class="lead rv" style="--d:.15">PDRN, the salmon DNA behind the “salmon sperm facial” Jennifer Aniston and the Kardashians made famous, barely existed in search before 2024. In 2026 it out-searched Sculptra <b>2.6 to 1</b>.</p>
+      <div class="card rv" style="--d:.2"><span class="tag">Who’s searching it</span><p style="font-size:15px;line-height:1.45">PDRN follows the Botox map (r = +0.61): Hawaii, California, Florida, Washington. It’s an extra for people already in the chair, not a way in for new ones.</p></div>
       <div class="lockrow"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>The 2027 watchlist: 12 terms rising before the press notices</span><span class="bl">█████ · ███████ · ████</span></div>
     </div>
+    <svg class="hx rv" id="hxSalmon" viewBox="0 0 480 370" style="--d:.2" role="img" aria-label="A waterfall of four steps, one per year from 2023 to 2026, each taller than the last. A salmon leaps to the top step, past a dashed line marking Sculptra's level."></svg>
   </div>
 </section>
 
@@ -1105,19 +1124,22 @@ body.gated .lk{display:none!important}
   <div class="w g2 top">
     <div class="stack">
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Below the surface</span></div>
-      <div class="headrow"><h2 class="mega md rv" style="--d:.1">You’ve seen the free part<span class="dot"></span></h2><svg class="px" data-px="lens" aria-label="A dot-matrix magnifying glass"></svg></div>
-      <p class="lead rv" style="--d:.15">Everything on the last six slides came from public search data. What we keep for brands and practices is what that data <i>does</i> when you stack it.</p>
-      <a class="cta2 rv" style="--d:.25" href="../contact/?topic=aesthetics-briefing">Request the aesthetics briefing →</a>
-      <p class="src rv" style="--d:.3">Sources: Google Trends and Google Ads search estimates via DataForSEO, US, Dec 2025 to Dec 2026 (multi-year comparisons use full years 2022 to 2026). Shares and comparisons use Trends interest on a shared chart; counts are rounded Google Ads estimates. Event dates from company releases (Allergan Aesthetics, Hugel), the FDA and press coverage. r = correlation across 49 states, Wyoming and DC excluded as small-sample outliers. Brand names belong to their owners; no affiliation implied.</p>
+      <h2 class="mega md rv" style="--d:.1">You’ve seen the free part<span class="dot"></span></h2>
+      <svg class="hx rv" id="hxChest" viewBox="0 0 420 300" style="--d:.15;max-width:440px" role="img" aria-label="A glowing treasure chest with a padlock. Paper tags labelled atlas, fear index and watchlist peek out of the lid. A key floats beside it."></svg>
+      <a class="cta2 rv" style="--d:.2;margin-top:6px" href="../contact/?topic=aesthetics-briefing">Request the aesthetics briefing →</a>
     </div>
-    <ul class="brief rv" style="--d:.2;list-style:none;padding:0;margin:0">
-      <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>The 49-state atlas for every toxin and filler brand<small>Weekly since 2022, with each brand’s rising and falling states</small></div></li>
-      <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>Event lift for every brand day, launch and campaign<small>How much was new demand, how much was borrowed</small></div></li>
-      <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>The filler-fear index<small>Which fears move bookings, which only move headlines</small></div></li>
-      <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>GLP-1 × aesthetics overlap<small>Where weight-loss patients become injectables patients</small></div></li>
-      <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>The midlife audience map<small>Perimenopause, menopause and skin, by state</small></div></li>
-      <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>What AI recommends when patients ask<small>Which practices and brands get named, city by city</small></div></li>
-    </ul>
+    <div class="stack rv" style="--d:.2">
+      <p class="lead">Everything on the last six slides came from public search data. What we keep for brands and practices is what that data <i>does</i> when you stack it.</p>
+      <ul class="brief" style="list-style:none;padding:0;margin:0">
+        <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>The 49-state atlas for every toxin and filler brand<small>Weekly since 2022, with each brand’s rising and falling states</small></div></li>
+        <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>Event lift for every brand day, launch and campaign<small>How much was new demand, how much was borrowed</small></div></li>
+        <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>The filler-fear index<small>Which fears move bookings, which only move headlines</small></div></li>
+        <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>GLP-1 × aesthetics overlap<small>Where weight-loss patients become injectables patients</small></div></li>
+        <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>The midlife audience map<small>Perimenopause, menopause and skin, by state</small></div></li>
+        <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>What AI recommends when patients ask<small>Which practices and brands get named, city by city</small></div></li>
+      </ul>
+      <p class="src">Sources: Google Trends and Google Ads search estimates via DataForSEO, US, Dec 2025 to Dec 2026 (multi-year comparisons use full years 2022 to 2026). Shares and comparisons use Trends interest on a shared chart; counts are rounded Google Ads estimates. Event dates from company releases (Allergan Aesthetics, Hugel), the FDA and press coverage. r = correlation across 49 states, Wyoming and DC excluded as small-sample outliers. Brand names belong to their owners; no affiliation implied.</p>
+    </div>
   </div>
 </section>
 
@@ -1583,45 +1605,199 @@ const T=(svg,x,y,t,a)=>{const e=el("text",Object.assign({x,y},a||{}),svg);e.text
 const LAB={"font-family":"Bricolage Grotesque, var(--head), sans-serif","font-weight":800,"font-size":10.5,"letter-spacing":1.6};
 const ANN={"font-family":"Cormorant, serif","font-style":"italic","font-size":20};
 
-/* iceberg: the free part is the tip */
-(function(){const s=document.getElementById("iceViz");if(!s)return;const W=440,WL=118;
-  const tip=[[150,WL],[190,40],[214,62],[236,30],[272,WL]];
-  const body=[[96,WL],[300,WL],[352,190],[336,300],[270,392],[168,396],[86,318],[60,210]];
-  const inside=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c};
-  for(let y=24;y<408;y+=11)for(let x=40;x<380;x+=11){const up=y<WL;if(up?!inside(tip,x,y):!inside(body,x,y))continue;
-    el("circle",{cx:x,cy:y,r:up?3.8:3.4,fill:up?"#fff":(rnd()<.06?"var(--coral)":"rgba(255,255,255,.28)")},s)}
-  el("line",{x1:0,y1:WL+5,x2:W,y2:WL+5,stroke:"rgba(255,255,255,.7)","stroke-width":2,"stroke-dasharray":"2 7",class:"flow"},s);
-  T(s,4,WL-6,"THE SURFACE →",Object.assign({fill:"rgba(255,255,255,.7)"},LAB));
-  T(s,282,52,"7 free slides",Object.assign({fill:"#fff"},ANN));
-  const L=[["state-by-state atlas",168],["event lift, every brand day",214],["the filler-fear index",260],["GLP-1 × aesthetics overlap",306],["the 2027 watchlist",352]];
-  L.forEach(([t,y],i)=>{el("line",{x1:300,y1:y-6,x2:340,y2:y-6,stroke:"var(--coral)","stroke-width":1.4,"stroke-dasharray":"3 5"},s);
-    el("circle",{cx:300,cy:y-6,r:3.4,fill:"var(--coral)"},s);T(s,346,y,t,Object.assign({fill:"rgba(255,255,255,.88)"},ANN,{"font-size":15.5}))});
-  T(s,90,414,"BELOW: THE BRAND BRIEFING",Object.assign({fill:"var(--coral)"},LAB));
+})();
+</script>
+<script>
+/* ---------- picture-book heroes for the aesthetics special edition ---------- */
+(function(){
+const NS="http://www.w3.org/2000/svg",RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const TX=(p,x,y,t,cls,a)=>{const e=E("text",Object.assign({x,y,class:cls},a||{}),p);e.textContent=t;return e};
+const G=(p,a)=>E("g",a||{},p);
+const CORAL="#FF5A3C",BLUE="#1F4FE0",INK="#0B1A2E",GREEN="#2F9E6E",SAND="#B9B2A2",YEL="#FFD25A";
+let sd=5;const rnd=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646};
+const up=(el,d)=>{el.classList.add("up");el.style.setProperty("--dl",d+"s");return el};
+/* a little person: head + shoulders, standing on (x,y) */
+function person(p,x,y,s,fill,stroke){const g=G(p);
+  E("path",{d:`M${x-s} ${y} Q${x-s} ${y-s*1.5} ${x} ${y-s*1.5} Q${x+s} ${y-s*1.5} ${x+s} ${y} Z`,fill,stroke:stroke||"none","stroke-width":1.4},g);
+  E("circle",{cx:x,cy:y-s*2.35,r:s*.72,fill,stroke:stroke||"none","stroke-width":1.4},g);return g}
+function lockIcon(p,x,y,c,bg){const g=G(p);E("path",{d:`M${x-4} ${y-1} v-3 a4 4 0 0 1 8 0 v3`,fill:"none",stroke:c,"stroke-width":1.8},g);
+  E("rect",{x:x-6,y:y-1,width:12,height:9,rx:2,fill:c},g);E("circle",{cx:x,cy:y+3,r:1.4,fill:bg},g);return g}
+function motion(el,d,dur,rot){if(RM)return;const m=E("animateMotion",{dur,repeatCount:"indefinite",path:d,rotate:rot||"auto"},el)}
+function smooth(P){let d=`M${P[0][0]} ${P[0][1]}`;for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;
+  d+=` C${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6} ${p2[0]} ${p2[1]}`}return d}
+
+/* 1. ICEBERG: the free part is the tip */
+(function(){const s=document.getElementById("hxIce");if(!s)return;const WL=138;
+  const df=E("defs",{},s);const lg=E("linearGradient",{id:"hxWater",x1:0,y1:0,x2:0,y2:1},df);
+  E("stop",{offset:0,"stop-color":BLUE,"stop-opacity":.55},lg);E("stop",{offset:1,"stop-color":BLUE,"stop-opacity":.05},lg);
+  E("rect",{x:0,y:WL,width:460,height:302,fill:"url(#hxWater)"},s);
+  const body=[[118,WL],[318,WL],[372,206],[360,300],[300,398],[186,410],[102,336],[78,226]];
+  E("polygon",{points:body.map(p=>p.join(",")).join(" "),fill:"rgba(255,255,255,.10)",stroke:"rgba(255,255,255,.55)","stroke-width":2,"stroke-dasharray":"2 6","stroke-linejoin":"round"},s);
+  const inside=(x,y)=>{let c=false;for(let i=0,j=body.length-1;i<body.length;j=i++){const [xi,yi]=body[i],[xj,yj]=body[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c};
+  for(let y=WL+12;y<410;y+=13)for(let x=84;x<372;x+=13)if(inside(x,y))E("circle",{cx:x,cy:y,r:1.6,fill:"rgba(255,255,255,.22)"},s);
+  /* tip */
+  const tip=G(s);up(tip,.2);
+  E("polygon",{points:`158,${WL} 196,74 214,92 242,52 286,${WL}`,fill:"#fff",stroke:"#fff","stroke-width":2,"stroke-linejoin":"round"},tip);
+  E("polygon",{points:`242,52 286,${WL} 252,${WL} 236,96`,fill:"#DCE5FB"},tip);
+  TX(s,222,30,"7 FREE SLIDES","lb",{fill:"#fff","text-anchor":"middle"});
+  E("line",{x1:222,y1:36,x2:230,y2:56,stroke:"#fff","stroke-width":1.4,"stroke-dasharray":"3 5"},s);
+  /* waves */
+  const wv=G(s,{class:"wave"});let d=`M0 ${WL}`;for(let x=0;x<560;x+=40)d+=` q10 -7 20 0 t20 0`;
+  E("path",{d,fill:"none",stroke:"#fff","stroke-width":2,opacity:.8},wv);
+  /* boat */
+  const boat=G(s,{class:"bob"});
+  E("path",{d:`M34 ${WL-6} L106 ${WL-6} L94 ${WL+10} L46 ${WL+10} Z`,fill:CORAL,stroke:"#fff","stroke-width":2,"stroke-linejoin":"round"},boat);
+  E("line",{x1:70,y1:WL-6,x2:70,y2:WL-66,stroke:"#fff","stroke-width":2},boat);
+  E("path",{d:`M72 ${WL-62} L72 ${WL-12} L104 ${WL-12} Z`,fill:"#fff"},boat);
+  person(boat,52,WL-6,6,YEL);
+  TX(s,8,58,"you are here","an",{fill:"#fff"});
+  E("path",{d:`M40 66 Q34 86 50 ${WL-26}`,fill:"none",stroke:"#fff","stroke-width":1.4,"stroke-dasharray":"3 5"},s);
+  /* locked treasures */
+  const L=[["the 49-state atlas",190,184],["brand-day lift",232,226],["the filler-fear index",150,270],["GLP-1 × aesthetics",200,314],["the 2027 watchlist",222,360]];
+  L.forEach(([t,x,y],i)=>{const g=G(s);up(g,.5+i*.15);E("circle",{cx:x,cy:y,r:13,fill:CORAL},g);lockIcon(g,x,y-1,"#fff",CORAL);
+    TX(g,x+20,y+5,t,"an",{fill:"#fff","font-size":16})});
+  TX(s,8,WL+22,"SURFACE",'lb',{fill:"rgba(255,255,255,.6)"});TX(s,8,300,"DEEPER",'lb',{fill:"rgba(255,255,255,.45)"});TX(s,8,420,"THE BRIEFING",'lb',{fill:CORAL});
+  /* fish + bubbles */
+  const f=G(s,{class:"swim"});const fy=392;E("ellipse",{cx:0,cy:fy,rx:12,ry:5.5,fill:CORAL},f);E("path",{d:`M-11 ${fy} l-8 -6 v12 Z`,fill:CORAL},f);E("circle",{cx:6,cy:fy-1.5,r:1.3,fill:INK},f);
+  for(let i=0;i<9;i++){const c=E("circle",{cx:100+rnd()*260,cy:420,r:2+rnd()*3,fill:"none",stroke:"rgba(255,255,255,.7)","stroke-width":1.2,class:"bub"},s);c.style.animationDelay=(rnd()*4.5)+"s"}
 })();
 
-/* 1 fear search : 19 lip filler searches */
-(function(){const s=document.getElementById("fearViz");if(!s)return;
-  for(let i=0;i<20;i++){const x=16+i*19.5,y=44;const fear=i===19;
-    const c=el("circle",{cx:x,cy:y,r:fear?8.5:7.5,fill:fear?"#fff":"var(--ink)",class:"pop"},s);c.style.transitionDelay=(i*.04)+"s"}
-  el("path",{d:"M386 58 C 390 80, 360 92, 330 96",fill:"none",stroke:"var(--ink)","stroke-width":1.4,"stroke-dasharray":"3 5"},s);
-  T(s,180,102,"one fear search, for every 19 →",Object.assign({fill:"var(--ink)"},ANN,{"font-size":17}));
-  T(s,8,18,"LIP FILLER SEARCHES  ×19",Object.assign({fill:"var(--ink)"},LAB));
+/* 2. CROWD: if 100 people searched for a wrinkle shot */
+(function(){const s=document.getElementById("hxCrowd");if(!s)return;
+  TX(s,0,18,"IF 100 PEOPLE SEARCHED FOR A WRINKLE SHOT…","lb",{fill:INK});
+  const groups=[[88,CORAL,"Botox"],[6,BLUE,"Dysport"],[3,GREEN,"Xeomin"],[2,YEL,"Daxxify"],[1,INK,"Jeuveau"]];
+  const cols=[];groups.forEach(([n,c])=>{for(let i=0;i<n;i++)cols.push(c)});
+  cols.forEach((c,i)=>{const r=Math.floor(i/10),k=i%10;const g=person(s,34+k*44,128+r*30,7,c,c===YEL?INK:null);up(g,.15+i*.01)});
+  /* speech bubbles */
+  const b=G(s);up(b,1.3);E("path",{d:"M250 34 h170 a10 10 0 0 1 10 10 v26 a10 10 0 0 1 -10 10 h-110 l-18 16 l2 -16 h-44 a10 10 0 0 1 -10 -10 v-26 a10 10 0 0 1 10 -10 Z",fill:CORAL,stroke:INK,"stroke-width":2},b);
+  TX(b,335,66,"BOTOX!","nm",{fill:"#fff","text-anchor":"middle"});
+  const b2=G(s);up(b2,1.6);E("rect",{x:30,y:40,width:98,height:28,rx:14,fill:"#fff",stroke:BLUE,"stroke-width":1.6},b2);TX(b2,79,59,"dysport?","an",{fill:BLUE,"text-anchor":"middle","font-size":16});
+  /* legend */
+  let x=0;groups.forEach(([n,c,nm])=>{E("circle",{cx:x+6,cy:422,r:6,fill:c,stroke:c===YEL?INK:"none"},s);const t=TX(s,x+16,427,`${n} ${nm}`,"sm",{fill:INK});x+=n>9?92:n>1?86:84});
 })();
 
-/* problem vs fix, 2022–2026 */
-(function(){const s=document.getElementById("crossViz");if(!s)return;
-  const Y=[2022,2023,2024,2025,2026],oz=[0.1,10.1,13.6,8.5,6.9],sc=[6.6,8.3,9.1,13.7,16.7];
-  const x=i=>40+i*92,y=v=>190-v*9.2;
-  el("line",{x1:30,y1:192,x2:420,y2:192,stroke:"#fff","stroke-width":2},s);
-  Y.forEach((yr,i)=>T(s,x(i),214,String(yr),Object.assign({"text-anchor":"middle",fill:"rgba(255,255,255,.75)"},LAB)));
-  const line=(v,c,w)=>{const p=el("polyline",{points:v.map((d,i)=>x(i)+","+y(d)).join(" "),fill:"none",stroke:c,"stroke-width":w,"stroke-linejoin":"round","stroke-linecap":"round",class:"draw"},s);p.style.setProperty("--len","600");
-    v.forEach((d,i)=>el("circle",{cx:x(i),cy:y(d),r:4.5,fill:c},s))};
-  line(oz,"rgba(255,255,255,.6)",3);line(sc,"var(--coral)",4);
-  T(s,x(4)+8,y(16.7)-10,"Sculptra",Object.assign({"text-anchor":"end",fill:"#fff"},ANN));
-  T(s,x(4)+8,y(6.9)+26,"“Ozempic face”",Object.assign({"text-anchor":"end",fill:"rgba(255,255,255,.75)"},ANN));
-  const cx=x(2)+92*.47,cy=y(11.5);el("circle",{cx,cy,r:9,fill:"none",stroke:"#fff","stroke-width":2},s);
-  el("line",{x1:cx-8,y1:cy-10,x2:x(0)+40,y2:44,stroke:"#fff","stroke-width":1.3,"stroke-dasharray":"3 5"},s);
-  T(s,x(0)-8,36,"2025: the fix overtakes the problem",Object.assign({fill:"#fff"},ANN,{"font-size":18}));
+/* 3. ROLLERCOASTER: Juvéderm Day week */
+(function(){const s=document.getElementById("hxCoaster");if(!s)return;const GR=296;
+  const V=[40,46,71,30,31],X=[66,166,266,366,466],W=["Aug 2","Aug 9","Aug 16","Aug 23","Aug 30"];
+  const ty=v=>GR-14-v*3;
+  E("line",{x1:0,y1:GR,x2:520,y2:GR,stroke:INK,"stroke-width":2},s);
+  const P=[[8,ty(42)],...X.map((x,i)=>[x,ty(V[i])]),[514,ty(33)]];const d=smooth(P);
+  /* normal line */
+  E("line",{x1:0,y1:ty(43),x2:520,y2:ty(43),stroke:BLUE,"stroke-width":1.4,"stroke-dasharray":"2 6"},s);
+  TX(s,476,ty(43)-8,"A NORMAL WEEK","lb",{fill:BLUE,"text-anchor":"end"});
+  /* scaffolding */
+  X.forEach((x,i)=>{const y=ty(V[i]);E("line",{x1:x-12,y1:GR,x2:x,y2:y,stroke:INK,"stroke-width":1.4,opacity:.55},s);E("line",{x1:x+12,y1:GR,x2:x,y2:y,stroke:INK,"stroke-width":1.4,opacity:.55},s);
+    for(let yy=GR-20;yy>y+12;yy-=22){const f=(GR-yy)/(GR-y),w=12*(1-f);E("line",{x1:x-w,y1:yy,x2:x+w,y2:yy-11,stroke:INK,"stroke-width":1,opacity:.35},s)}
+    TX(s,x,GR+20,W[i],"lb",{fill:i===2?CORAL:INK,"text-anchor":"middle",opacity:i===2?1:.7});
+    const vt=TX(s,x,y-16,String(V[i]),"sm",{fill:INK,"text-anchor":"middle"});up(vt,.3+i*.1)});
+  E("path",{d,fill:"none",stroke:INK,"stroke-width":4,"stroke-linecap":"round"},s);
+  E("path",{d,fill:"none",stroke:INK,"stroke-width":1.4,transform:"translate(0 7)",opacity:.5},s);
+  /* flag on the peak */
+  const fl=G(s);up(fl,.6);const px=X[2],py=ty(V[2]);E("line",{x1:px,y1:py-26,x2:px,y2:py-74,stroke:INK,"stroke-width":2},fl);
+  E("path",{d:`M${px} ${py-74} h112 l-10 12 l10 12 h-112 Z`,fill:CORAL},fl);TX(fl,px+8,py-58,"JUVÉDERM DAY","lb",{fill:"#fff"});
+  const a1=TX(s,px+60,py-2,"wheee! +65%","an",{fill:CORAL,"font-size":22});up(a1,.9);
+  const a2=TX(s,X[3]-30,ty(V[3])+44,"uh-oh: the week after, −30%","an",{fill:INK});up(a2,1.1);
+  /* cart with riders */
+  const cart=G(s);const ride=G(cart,{transform:"translate(0 -4)"});
+  E("rect",{x:-17,y:-14,width:34,height:14,rx:4,fill:CORAL,stroke:INK,"stroke-width":1.6},ride);
+  [-7,7].forEach(cx=>{E("circle",{cx,cy:-21,r:4.5,fill:INK},ride);E("path",{d:`M${cx-3} -17 l-4 -9 M${cx+3} -17 l4 -9`,stroke:INK,"stroke-width":1.6},ride)});
+  E("circle",{cx:-9,cy:1,r:3.5,fill:INK},ride);E("circle",{cx:9,cy:1,r:3.5,fill:INK},ride);
+  if(RM)cart.setAttribute("transform",`translate(${px} ${py})`);else motion(cart,d,"6.5s","auto");
+})();
+
+/* 4. MEGAPHONE vs THE LINE */
+(function(){const s=document.getElementById("hxQueue");if(!s)return;const GR=262;
+  E("line",{x1:0,y1:GR,x2:480,y2:GR,stroke:INK,"stroke-width":2},s);
+  /* loud person */
+  person(s,54,GR,14,INK);
+  const mg=G(s,{class:"shake"});E("path",{d:`M64 ${GR-44} L132 ${GR-76} L132 ${GR-12} L64 ${GR-34} Z`,fill:"#fff",stroke:INK,"stroke-width":2.2,"stroke-linejoin":"round"},mg);
+  E("ellipse",{cx:132,cy:GR-44,rx:7,ry:32,fill:"#fff",stroke:INK,"stroke-width":2.2},mg);
+  [0,1,2].forEach(i=>{const r=E("path",{d:`M146 ${GR-80-i*8} q${26+i*14} ${36+i*8} 0 ${72+i*16}`,fill:"none",stroke:"#fff","stroke-width":3,"stroke-linecap":"round",class:"ring"},s);r.style.animationDelay=(i*.35)+"s"});
+  /* spiky shout */
+  const sp=G(s);up(sp,.4);const cx=170,cy=118,pts=[];for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=i%2?60:76;pts.push((cx+Math.cos(a)*r*1.55).toFixed(1)+","+(cy+Math.sin(a)*r*.62).toFixed(1))}
+  E("polygon",{points:pts.join(" "),fill:"#fff",stroke:INK,"stroke-width":2,"stroke-linejoin":"round"},sp);
+  TX(sp,cx,cy-2,"ZOMBIE","nm",{fill:INK,"text-anchor":"middle","font-size":22});TX(sp,cx,cy+20,"FILLER!!","nm",{fill:INK,"text-anchor":"middle","font-size":22});
+  TX(s,0,GR+24,"1 LOUD HEADLINE","lb",{fill:INK});
+  /* the door */
+  E("rect",{x:404,y:GR-128,width:70,height:128,fill:"#fff",stroke:INK,"stroke-width":2.2},s);
+  E("rect",{x:420,y:GR-92,width:38,height:92,fill:CORAL,stroke:INK,"stroke-width":2},s);E("circle",{cx:452,cy:GR-46,r:3,fill:INK},s);
+  E("rect",{x:392,y:GR-160,width:94,height:26,rx:6,fill:INK},s);TX(s,439,GR-142,"LIP FILLER","lb",{fill:"#fff","text-anchor":"middle"});
+  /* the line of 19 */
+  for(let i=0;i<19;i++){const row=i<10?0:1,k=row?i-10:i;const x=row?232+k*20:390-k*20,y=row?GR+0:GR;
+    if(row)continue;}
+  for(let i=0;i<19;i++){const x=388-i*12.2,y=GR;const g=G(s,{class:"walk"});g.style.animationDelay=(i*.07)+"s";const pg=person(g,x,y,5.4,INK);up(pg,.2+i*.05)}
+  TX(s,476,GR+24,"19 PEOPLE, QUIETLY IN LINE","lb",{fill:INK,"text-anchor":"end"});
+  const an=TX(s,300,GR-40,"(nobody here is shouting)","an",{fill:INK,"text-anchor":"middle",opacity:.8});up(an,1.3);
+})();
+
+/* 5. SEESAW: the problem vs the fix */
+(function(){const s=document.getElementById("hxSaw");if(!s)return;const FX=240,FY=236;
+  const yA=G(s,{class:"yA"}),yB=G(s,{class:"yB"});
+  TX(yA,FX,52,"2024","bg",{fill:"#fff","text-anchor":"middle"});TX(yA,FX,80,"the problem was heavier","an",{fill:"#fff","text-anchor":"middle"});
+  TX(yB,FX,52,"2026","bg",{fill:CORAL,"text-anchor":"middle"});TX(yB,FX,80,"the fix is heavier","an",{fill:"#fff","text-anchor":"middle"});
+  const pl=G(s,{class:"tilt"});
+  E("rect",{x:36,y:FY-8,width:408,height:10,rx:5,fill:"#fff"},pl);
+  /* left: ozempic face box */
+  E("rect",{x:52,y:FY-80,width:124,height:72,rx:10,fill:"rgba(255,255,255,.08)",stroke:"#fff","stroke-width":2.4},pl);
+  TX(pl,114,FY-52,"“OZEMPIC","lb",{fill:"#fff","text-anchor":"middle"});TX(pl,114,FY-36,"FACE”","lb",{fill:"#fff","text-anchor":"middle"});
+  const la=TX(pl,114,FY-16,"13.6","sm",{fill:"#fff","text-anchor":"middle",class:"sm yA"});const lb2=TX(pl,114,FY-16,"6.9","sm",{fill:"#fff","text-anchor":"middle",class:"sm yB"});
+  /* right: sculptra */
+  E("rect",{x:304,y:FY-80,width:124,height:72,rx:10,fill:CORAL,stroke:"#fff","stroke-width":2.4},pl);
+  TX(pl,366,FY-44,"SCULPTRA","lb",{fill:"#fff","text-anchor":"middle"});
+  TX(pl,366,FY-16,"9.1","sm",{fill:"#fff","text-anchor":"middle",class:"sm yA"});TX(pl,366,FY-16,"16.7","sm",{fill:"#fff","text-anchor":"middle",class:"sm yB"});
+  /* fulcrum */
+  E("polygon",{points:`${FX},${FY} ${FX-30},${FY+50} ${FX+30},${FY+50}`,fill:"#fff"},s);
+  E("line",{x1:20,y1:FY+50,x2:460,y2:FY+50,stroke:"#fff","stroke-width":2},s);
+  TX(s,FX,FY+76,"YEARLY SEARCH INTEREST, SAME CHART","lb",{fill:"rgba(255,255,255,.7)","text-anchor":"middle"});
+})();
+
+/* 6. SALMON: swimming up the waterfall */
+(function(){const s=document.getElementById("hxSalmon");if(!s)return;const B=330;
+  const Y=[["2023",0],["2024",.9],["2025",9.5],["2026",45.3]],X=[30,140,250,360],W=100;const h=v=>10+v*5.6;
+  E("line",{x1:0,y1:B,x2:480,y2:B,stroke:INK,"stroke-width":2},s);
+  Y.forEach(([yr,v],i)=>{const x=X[i],top=B-h(v);
+    const r=E("rect",{x,y:top,width:W,height:B-top,fill:i===3?BLUE:"rgba(31,79,224,"+(.18+i*.12)+")",stroke:INK,"stroke-width":2},s);
+    for(let k=0;k<3;k++)E("path",{d:`M${x+14+k*28} ${top+10} q6 4 12 0`,fill:"none",stroke:"#fff","stroke-width":1.6,opacity:.7},s);
+    if(i>0){const prevTop=B-h(Y[i-1][1]);for(let k=0;k<3;k++)E("line",{x1:x+4+k*5,y1:top+2,x2:x+4+k*5,y2:Math.max(prevTop,top+8),stroke:BLUE,"stroke-width":2,class:"fall",opacity:.7},s)}
+    TX(s,x+W/2,B+22,yr,"lb",{fill:INK,"text-anchor":"middle"})});
+  /* Sculptra's level */
+  const sl=B-h(16.7);E("line",{x1:250,y1:sl,x2:470,y2:sl,stroke:CORAL,"stroke-width":2,"stroke-dasharray":"4 6"},s);
+  TX(s,254,sl-8,"SCULPTRA’S LEVEL","lb",{fill:CORAL});
+  TX(s,30,64,"50×","bg",{fill:INK});TX(s,32,86,"PDRN SEARCHES SINCE 2024","lb",{fill:INK});
+  const an=TX(s,160,130,"jumped right past sculptra →","an",{fill:INK});up(an,.9);
+  /* the salmon */
+  const f=G(s);const body=G(f,{transform:"scale(1.25)"});
+  E("path",{d:"M-18 0 Q-4 -10 14 -2 Q18 0 14 2 Q-4 10 -18 0 Z",fill:CORAL,stroke:INK,"stroke-width":1.4},body);
+  E("path",{d:"M-17 0 l-9 -7 v14 Z",fill:CORAL,stroke:INK,"stroke-width":1.4},body);E("circle",{cx:8,cy:-1.5,r:1.4,fill:INK},body);
+  const top2=B-h(9.5),top3=B-h(45.3);const jp=`M262 ${top2-6} Q330 ${top3-90} 410 ${top3-8}`;
+  E("path",{d:jp,fill:"none",stroke:INK,"stroke-width":1.2,"stroke-dasharray":"2 6",opacity:.5},s);
+  if(RM)f.setAttribute("transform",`translate(340 ${top3-50}) rotate(-20)`);else motion(f,jp+` L410 ${top3-8}`,"3s","auto");
+  for(let i=0;i<5;i++){const c=E("circle",{cx:400+rnd()*30,cy:top3-4,r:2+rnd()*2,fill:"#fff",stroke:BLUE,"stroke-width":1.2,class:"tw"},s);c.style.animationDelay=(rnd()*1.6)+"s"}
+})();
+
+/* 7. TREASURE CHEST */
+(function(){const s=document.getElementById("hxChest");if(!s)return;
+  const glow=E("path",{d:"M150 150 L96 20 L324 20 L270 150 Z",fill:YEL,opacity:.22,class:"glow"},s);
+  /* chest body */
+  E("rect",{x:90,y:150,width:240,height:118,rx:10,fill:"#fff",stroke:INK,"stroke-width":3},s);
+  E("rect",{x:90,y:150,width:240,height:118,rx:10,fill:"none",stroke:"#fff","stroke-width":1},s);
+  [118,286].forEach(x=>E("rect",{x,y:150,width:16,height:118,fill:CORAL,stroke:INK,"stroke-width":2},s));
+  /* lid, slightly open */
+  const lid=G(s,{transform:"rotate(-11 90 150)"});
+  E("path",{d:"M90 150 L330 150 L330 116 Q210 74 90 116 Z",fill:"#fff",stroke:INK,"stroke-width":3,"stroke-linejoin":"round"},lid);
+  [118,286].forEach(x=>E("rect",{x,y:100,width:16,height:50,fill:CORAL,stroke:INK,"stroke-width":2},lid));
+  /* tags peeking out */
+  [["ATLAS",132,58,-12],["FEAR INDEX",206,36,3],["WATCHLIST",290,62,14]].forEach(([t,x,y,r],i)=>{const g=G(s,{transform:`rotate(${r} ${x} ${y})`});up(g,.4+i*.15);
+    E("rect",{x:x-36,y:y-14,width:72+(t.length>6?18:0),height:24,rx:4,fill:"#fff",stroke:INK,"stroke-width":1.6},g);TX(g,x-28,y+3,t,"lb",{fill:INK,"font-size":9.5})});
+  /* padlock */
+  const lk=G(s);E("path",{d:"M196 196 v-14 a14 14 0 0 1 28 0 v14",fill:"none",stroke:INK,"stroke-width":5},lk);
+  E("rect",{x:186,y:194,width:48,height:40,rx:8,fill:BLUE,stroke:INK,"stroke-width":2.5},lk);E("circle",{cx:210,cy:210,r:5,fill:"#fff"},lk);E("rect",{x:208,y:212,width:4,height:12,fill:"#fff"},lk);
+  /* sparkles */
+  [[64,60],[356,48],[372,172],[46,196],[300,30]].forEach(([x,y],i)=>{const p=E("path",{d:`M${x} ${y-9} Q${x} ${y} ${x+9} ${y} Q${x} ${y} ${x} ${y+9} Q${x} ${y} ${x-9} ${y} Q${x} ${y} ${x} ${y-9} Z`,fill:i%2?CORAL:"#fff",class:"tw"},s);p.style.animationDelay=(i*.3)+"s"});
+  /* floating key */
+  const key=G(s,{class:"bob"});E("circle",{cx:372,cy:250,r:13,fill:"none",stroke:YEL,"stroke-width":4},key);E("path",{d:"M359 250 h-44 M326 250 v10 M336 250 v8",stroke:YEL,"stroke-width":4,"stroke-linecap":"round"},key);
+  TX(s,402,292,"the key is the button ↓","an",{fill:"#fff","text-anchor":"end","font-size":17});
 })();
 })();
 </script>
