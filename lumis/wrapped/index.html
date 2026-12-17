@@ -577,7 +577,7 @@ body.gated .lk{display:none!important}
 @keyframes hwalk{to{transform:translateY(-3px)}}
 .hx .shake{animation:hshake .18s linear infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes hshake{from{transform:rotate(-2deg) scale(1)}to{transform:rotate(2deg) scale(1.04)}}
-.hx .tilt{animation:htilt 7s ease-in-out infinite;transform-origin:240px 236px}
+.hx .tilt{animation:htilt 7s ease-in-out infinite;transform-origin:240px 236px}.hx .tilt2{animation:htilt2 7s ease-in-out infinite;transform-origin:240px 236px}@keyframes htilt2{0%,42%{transform:rotate(3deg)}50%,92%{transform:rotate(9deg)}}
 @keyframes htilt{0%,42%{transform:rotate(-8deg)}50%,92%{transform:rotate(8deg)}100%{transform:rotate(-8deg)}}
 .hx .yA{animation:hyA 7s ease-in-out infinite}.hx .yB{animation:hyB 7s ease-in-out infinite}
 @keyframes hyA{0%,42%{opacity:1}48%,94%{opacity:0}100%{opacity:1}}
@@ -588,7 +588,7 @@ body.gated .lk{display:none!important}
 @keyframes htw{from{opacity:.15}to{opacity:1}}
 .hx .fall{stroke-dasharray:5 9;animation:hfall .7s linear infinite}
 @keyframes hfall{to{stroke-dashoffset:-14}}
-@media(prefers-reduced-motion:reduce){.hx *{animation:none!important;transition:none!important}.hx .up{opacity:1;transform:none}.hx .bub{opacity:0}.hx .tilt{transform:rotate(8deg)}.hx .yA{opacity:0}.hx .yB{opacity:1}.hx .ring{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.hx *{animation:none!important;transition:none!important}.hx .up{opacity:1;transform:none}.hx .bub{opacity:0}.hx .tilt{transform:rotate(8deg)}.hx .tilt2{transform:rotate(9deg)}.hx .yA{opacity:0}.hx .yB{opacity:1}.hx .ring{opacity:.6}}
 @media(max-width:860px){#aesdays .g2{grid-template-columns:1fr!important}}
 </style></head>
 <body data-theme="white">
@@ -620,7 +620,7 @@ body.gated .lk{display:none!important}
     </div>
     <div class="rv cv-hud" style="--d:.2">
       <canvas id="beat" aria-label="A dot grid: 30 everyday searches across the 52 weeks of the year. Bigger, brighter dots mean that week runs hotter than usual."></canvas>
-      <div class="hud" style="left:-8px;top:6%"><i></i>Ugly sweater, early Dec<b>10.4× a normal week</b></div>
+      <div class="hud" style="left:-8px;top:6%"><i></i>Ugly sweater, mid-Dec<b>10.4× a normal week</b></div>
       <div class="hud" style="right:4%;bottom:16%"><i></i>Pumpkin spice, late Aug<b>4.1× (before fall starts)</b></div>
       <p class="beatkey">30 searches × 52 weeks · 2022–2026 · each dot = that week vs. the search’s own year</p>
     </div>
@@ -640,20 +640,43 @@ body.gated .lk{display:none!important}
       <h2>Wrapped facts</h2>
       <p class="sub">Serving size: one year of America</p>
       <ul>
-        <li>Search histories, 2021–2026: <b>123 terms</b></li>
-        <li>State maps, last 12 months: <b>86 searches × 49 states</b></li>
+        <li>Search histories, 2021–2026: <b>120+ terms</b></li>
+        <li>State maps, last 12 months: <b>111 searches × 49 states</b></li>
         <li>Pairs of searches compared: <b>2,556</b></li>
         <li>Pop-culture moments, placebo-tested: <b>7</b></li>
         <li>Rival brands, head to head: <b>4</b></li>
         <li>Google AI answers read: <b>7,583</b></li>
         <li>Vibes-based guesses: <b>0</b></li>
       </ul>
-      <p class="fine">Sources: Google Trends via DataForSEO (Dec 2021–Dec 14, 2026; states Dec 2025–Dec 13, 2026, excluding Wyoming and DC as too small to read), our own Google AI-answer collection, public company filings. Correlation is not causation. Except where we tested it, and even then, a little.</p>
+      <p class="fine">Sources: Google Trends via DataForSEO (Dec 2021–Dec 14, 2026; states Dec 2025–Dec 13, 2026, excluding Wyoming and DC as too small to read), our own Google AI-answer collection, public company filings. State correlations are rank (Spearman) correlations. Correlation is not causation. Except where we tested it, and even then, a little.</p>
     </div>
   </div>
 </section>
 
 <!-- 03 CH1 OPENER -->
+<!-- METHOD: plain-English how this was done -->
+<section class="s t-white dotbg" id="method" data-theme="white" data-chap="How we did this">
+  <div class="w g2 top">
+    <div class="stack">
+      <div class="eb rv"><span class="ch">00</span><span class="lb">How we did this</span></div>
+      <h2 class="mega md rv" style="--d:.1">This isn’t a list of fun facts<span class="dot"></span></h2>
+      <p class="lead rv" style="--d:.15">Anyone can find two lines that move together. Most of those matches are luck. So before anything reached these pages, it had to get through the same kind of checks a drug trial uses. <b>Most ideas didn’t make it.</b></p>
+      <svg class="hx rv" id="hxSieve" viewBox="0 0 440 300" style="--d:.2;max-width:420px" role="img" aria-label="A stack of three sieves. 2,556 pairs of searches pour into the top. Only 301 drip through the luck test, and a handful reach the bottom bowl, labelled what you'll read."></svg>
+    </div>
+    <div class="stack rv" style="--d:.2">
+      <ul class="rules">
+        <li><span class="n">01</span><div><b>Ask everyone, not a panel</b><span>Google searches from every state, every week since 2021. No survey, no focus group, no sample of 1,000 people.</span></div></li>
+        <li><span class="n">02</span><div><b>Compare everything with everything</b><span>72 everyday searches, every possible pair: 2,556 comparisons. We didn’t pick the ones that looked good first.</span></div></li>
+        <li><span class="n">03</span><div><b>Shuffle to beat luck</b><span>We scrambled which state was which, 50 times, and ran it again. Luck alone reaches about 0.6. Only 301 of 2,556 pairs beat that.</span></div></li>
+        <li><span class="n">04</span><div><b>Placebo weeks</b><span>A big moment only counts if its week beats the same week in other years and 112 random weeks.</span></div></li>
+        <li><span class="n">05</span><div><b>Hide the answer</b><span>Build on part of the data, test on the part the model never saw. Our 2027 forecast, built on 2022–2025, called the direction of 33 of 37 searches that moved in 2026.</span></div></li>
+        <li><span class="n">06</span><div><b>Print what failed</b><span>Pop culture barely moved GLP-1 searches. 12 of the 17 ripples we found stay flagged, not claimed. You’ll see those too.</span></div></li>
+      </ul>
+      <p class="src" style="margin:0">Searches are only compared on the same Google Trends chart, adjusted for season. State matches use rank correlation, so one big state can’t tip a result; Wyoming and DC are left out as too small to read reliably.</p>
+    </div>
+  </div>
+</section>
+
 <section class="s t-ink dotbg" id="ch1" data-theme="ink" data-chap="Ch. 01 · The calendar">
   <div class="w">
     <div class="eb rv"><span class="ch">Ch. 01</span><span class="lb">The calendar of human desire</span></div>
@@ -690,7 +713,7 @@ body.gated .lk{display:none!important}
       <div><b>1.17×</b><span>Wedding venue</span></div>
     </div>
     <p class="hand rv" style="--d:.3;margin-top:26px">(hungover, at the gym, buying a car, booking a venue. it’s a lot for seven days.)</p>
-    <p class="src" style="color:#fff">All six hit their single biggest week of the year in the week that contains January 1. Median of 2022–2026.</p>
+    <p class="src" style="color:#fff">Five of the six hit their biggest week of the year in the week that contains January 1; Planet Fitness ties it again in late May. Median of 2022–2026.</p>
   </div>
 </section>
 
@@ -698,10 +721,10 @@ body.gated .lk{display:none!important}
 <section class="s t-paper" id="love" data-theme="white" data-chap="Ch. 01 · The calendar">
   <div class="w">
     <div class="eb rv"><span class="ch">Ch. 01</span><span class="lb">Love, on a deadline</span></div>
-    <h2 class="mega md rv" style="--d:.1">Propose at Christmas. Book by New Year’s. <span class="c-mute">Dress by April. Lawyer by June</span><span class="dot"></span></h2>
-    <div class="rv" style="--d:.2;margin:30px 0 24px"><svg class="viz" id="loveViz" viewBox="0 0 1040 210" role="img" aria-label="Timeline: engagement rings peak Christmas week, wedding venues the week after, wedding dresses in April, divorce lawyers in mid-June."></svg></div>
+    <h2 class="mega md rv" style="--d:.1">Propose at Christmas. Book by New Year’s. <span class="c-mute">Dress and lawyer by summer</span><span class="dot"></span></h2>
+    <div class="rv" style="--d:.2;margin:30px 0 24px"><svg class="viz" id="loveViz" viewBox="0 0 1040 210" role="img" aria-label="Timeline: engagement rings peak Christmas week, wedding venues the week after, wedding dresses in late July, divorce lawyers in early summer."></svg></div>
     <div class="g2 top" style="margin-top:18px">
-      <p class="body rv" style="--d:.3">January has a nickname: “Divorce Month.” The searches haven’t heard. “Divorce lawyer” runs <b>below</b> normal in January (0.91–0.99×) and peaks in <b>mid-June</b> at 1.20×. That’s after the school year and before the family vacation.</p>
+      <p class="body rv" style="--d:.3">January has a nickname: “Divorce Month.” The searches haven’t heard. “Divorce lawyer” runs <b>below</b> normal in January (0.91–0.99×) and peaks in <b>early summer</b>, about 1.15× from mid-June to mid-July. That’s after the school year ends.</p>
       <p class="hand c-coral rv" style="--d:.35">(if you sell to the newly single, your Q1 plan is five months early.)</p>
     </div>
   </div>
@@ -717,7 +740,7 @@ body.gated .lk{display:none!important}
     </div>
     <div class="stack">
       <div class="card rv" style="--d:.2"><span class="tag">Same week</span><b class="bign" style="font-size:clamp(54px,7vw,96px)">4.06×</b><p>Pumpkin spice, in the last week of August. Fall is still four weeks away.</p></div>
-      <div class="card rv" style="--d:.3;transform:rotate(-1deg)"><span class="tag">Same week</span><b class="bign" style="font-size:clamp(54px,7vw,96px)">1.25×</b><p>“How to quit my job.” Three weeks later “resume template” peaks (1.23×). Recruiters: you get a three-week warning.</p></div>
+      <div class="card rv" style="--d:.3;transform:rotate(-1deg)"><span class="tag">The week before</span><b class="bign" style="font-size:clamp(54px,7vw,96px)">1.25×</b><p>“How to quit my job,” in late August (it ties mid-May). About a month later “resume template” peaks (1.23×). Recruiters: watch September.</p></div>
     </div>
   </div>
 </section>
@@ -740,8 +763,8 @@ body.gated .lk{display:none!important}
     <div class="stack">
       <div class="eb rv"><span class="ch">Aesthetics</span><span class="lb">A taste of the special edition</span></div>
       <h2 class="mega md rv" style="--d:.1">The scariest story in aesthetics got 3,400 searches<span class="dot"></span></h2>
-      <p class="lead rv" style="--d:.15">“Zombie filler” was everywhere this spring. Lip filler got about <b>800,000</b> searches in the same year. Fear makes headlines. Demand makes appointments.</p>
-      <div class="tease rv" style="--d:.2"><p class="tlab">Also inside the aesthetics special edition</p><ul><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Botox is a verb: six toxin brands, one word</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Sculptra, the facelift and Denise Richards</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Evolus × Profhilo, Obagi, SKINVIVE’s neck, Boey</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Looksmaxxing: the jawline went from free to paid</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>2025’s trends one year later, and what we’re watching in 2027</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Ozempic face vs. Sculptra: the seesaw flipped</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>The salmon that swam upstream: PDRN, 50×</span></li></ul></div>
+      <p class="lead rv" style="--d:.15">“Zombie filler,” filler that never leaves, is the kind of story that spreads. Lip filler got about <b>800,000</b> searches in the same year. Fear makes headlines. Demand makes appointments.</p>
+      <div class="tease rv" style="--d:.2"><p class="tlab">Also inside the aesthetics special edition</p><ul><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Botox is a verb: six toxin brands, one word</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Sculptra, the facelift and Denise Richards</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Evolus × Profhilo, Obagi, SKINVIVE’s neck, Boey</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Looksmaxxing: the jawline went from free to paid</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>2025’s trends one year later, and our 2027 search forecast</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Ozempic face: the worry faded, the fixes didn’t</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>The salmon that swam upstream: PDRN</span></li></ul></div>
       <a class="cta2 rv" style="--d:.25" href="#gate">Unlock the aesthetics edition ↓</a>
     </div>
     <div class="rv" style="--d:.2"><svg class="hx" id="hxTease" viewBox="0 0 480 400" role="img" aria-label="Circles drawn to scale: a huge coral circle for about 800,000 lip filler searches, and a tiny green dot for about 3,400 zombie filler searches, with a newspaper headline shouting Zombie filler pointing at the tiny dot."></svg></div>
@@ -760,10 +783,10 @@ body.gated .lk{display:none!important}
         <li><i>1</i>Swift × Kelce: the wedding nobody saw, and everybody searched</li>
         <li><i>2</i>Prada 2: twenty years later, America googled “cerulean”</li>
         <li><i>3</i>The K-pop map is a K-beauty map</li>
-        <li><i>4</i>Aesthetics, wrapped: what 14 million injectable searches said</li>
+        <li><i>4</i>Aesthetics, wrapped: what 14 million aesthetics searches said</li>
         <li><i>5</i>Ask ChatGPT twice. Get a different town</li>
       </ul></div>
-      <p class="hand rv" style="--d:.25;color:var(--ink)">(plus 2,556 search twins and your state’s top genre.)</p>
+      <p class="hand rv" style="--d:.25;color:var(--ink)">(plus 2,556 search pairs and your state’s top genre.)</p>
     </div>
     <div class="rv" style="--d:.2">
       <div class="lf" id="gateBox">
@@ -797,7 +820,7 @@ body.gated .lk{display:none!important}
       <div class="headrow"><h2 class="mega md rv" style="--d:.1">2026, tested like a drug trial<span class="dot"></span></h2><svg class="px" data-px="flask" aria-label="A dot-matrix lab flask"></svg></div>
       <p class="lead rv" style="--d:.2">Seven moments everyone talked about. For each one we asked two questions:</p>
       <ul class="looks rv" style="--d:.25">
-        <li><span><b>Ripple:</b> what else moved that week? Beauty, pharma, healthcare, retail. Each lift is checked against the same week in other years and against ~140 random “placebo” weeks.</span></li>
+        <li><span><b>Ripple:</b> what else moved that week? Beauty, pharma, healthcare, retail. Each lift is checked against the same week in other years and against 112 random “placebo” weeks.</span></li>
         <li><span><b>Fan map:</b> which states cared most, what else do those states search, and can we predict the map from everyday searches alone?</span></li>
       </ul>
     </div>
@@ -822,9 +845,9 @@ body.gated .lk{display:none!important}
     <h2 class="mega md rv" style="--d:.1">The wedding nobody saw. Everybody searched<span class="dot"></span></h2>
     <div class="g2 top" style="margin-top:24px">
       <div class="stack">
-        <p class="lead rv" style="--d:.15">The ceremony was private. The search bar wasn’t. “Wedding dress” had its <b>second-biggest week in five years</b>, in July, three months after bridal season peaks.</p>
+        <p class="lead rv" style="--d:.15">The ceremony was private. The search bar wasn’t. “Wedding dress” had its <b>third-biggest week in five years</b>, in July.</p>
         <div class="proof rv" style="--d:.2">
-          <div class="card"><span class="tag">Ripple</span><b>2×</b><p>“Wedding dress” in the week after the ceremony vs. the same week in 2022–2025 (97 vs. 45–52).</p></div>
+          <div class="card"><span class="tag">Ripple</span><b>+19%</b><p>“Wedding dress” the week after the ceremony, beyond its already-high 2026 level (raw: 97 vs. 45–52 in the same week of 2022–2025).</p></div>
           <div class="card"><span class="tag">Fan map, predicted</span><b>0.74</b><p>Out-of-sample R² from everyday searches alone. The best single search: 0.28.</p></div>
         </div>
       </div>
@@ -848,12 +871,12 @@ body.gated .lk{display:none!important}
     <div class="stack">
       <span class="when rv">Week of April 26 · The Devil Wears Prada 2</span>
       <div class="headrow"><h2 class="mega md rv" style="--d:.1">Twenty years later, America googled “cerulean”<span class="dot"></span></h2><svg class="px" data-px="sweater" aria-label="A dot-matrix cerulean sweater"></svg></div>
-      <p class="lead rv" style="--d:.15">One monologue about a blue sweater, filmed in 2006, still moves a color. The sequel sent “cerulean” to its highest week in five years, and Prada to its biggest week in five years.</p>
+      <p class="lead rv" style="--d:.15">One monologue about a blue sweater, from 2006, still moves a color. The sequel sent “cerulean” to its highest week in five years, and Prada to its biggest week in five years.</p>
       <p class="hand c-blue rv" style="--d:.2">(the movie is about how fashion trickles down. the data agrees.)</p>
     </div>
     <div class="stack">
       <div class="proof rv" style="--d:.2">
-        <div class="card"><span class="tag">Ripple · Prada</span><b>+183%</b><p>Above the same week in other years. Beat all ~140 placebo weeks.</p></div>
+        <div class="card"><span class="tag">Ripple · Prada</span><b>+183%</b><p>Above its own previous seven weeks, adjusted for season. Beat all 112 placebo weeks.</p></div>
         <div class="card"><span class="tag">Ripple · “Cerulean”</span><b>+58%</b><p>Peak week: 100, from 56 two weeks earlier. Top 3% of placebo weeks.</p></div>
       </div>
       <div class="card rv" style="--d:.3"><span class="tag">Fan map · R² 0.76 (best single: 0.65)</span>
@@ -866,7 +889,7 @@ body.gated .lk{display:none!important}
 <section class="s t-ink dotbg mo" id="bts" data-theme="ink" data-chap="Ch. 03 · BTS & the World Cup">
   <div class="w">
     <span class="when rv">Mar 15 · BTS “Arirang”  ·  Jul 19 · World Cup final</span>
-    <div class="headrow"><h2 class="mega md rv" style="--d:.1">The K-pop map is a K-beauty map. <span class="c-mute">The World Cup map is a Botox map</span><span class="dot"></span></h2><svg class="px" data-px="ball" aria-label="A dot-matrix soccer ball"></svg></div>
+    <div class="headrow"><h2 class="mega md rv" style="--d:.1">The K-pop map is a K-beauty map. <span class="c-mute">The World Cup map is a city map</span><span class="dot"></span></h2><svg class="px" data-px="ball" aria-label="A dot-matrix soccer ball"></svg></div>
     <div class="g2 top" style="margin-top:26px">
       <div class="stack rv" style="--d:.15">
         <p class="kick">BTS comeback</p>
@@ -882,7 +905,7 @@ body.gated .lk{display:none!important}
           <div class="card"><span class="tag">Fan map, predicted</span><b>0.89</b><p>Our best fit of the year. Best single search: 0.61.</p></div>
           <div class="card"><span class="tag">Fan map ↔ Botox</span><b>0.68</b><p>Also: gym near me .80, Korean skincare .81, Pilates .82.</p></div>
         </div>
-        <p class="body" style="margin-top:12px">The final’s halftime doubled as a pop concert (BTS, Madonna, Shakira, Bieber), and its state map came out more coastal, urban and wellness-minded than football’s. If you sell aesthetics, the World Cup crowd was your crowd.</p>
+        <p class="body" style="margin-top:12px">The final’s halftime doubled as a pop concert (BTS, Madonna, Shakira, Bieber), and its state map came out more coastal, urban and wellness-minded than football’s. It tracks astrology, Reddit and matcha (.85+) more closely than Botox.</p>
       </div>
     </div>
   </div>
@@ -893,8 +916,8 @@ body.gated .lk{display:none!important}
   <div class="w">
     <div class="eb rv"><span class="ch">Ch. 03</span><span class="lb">Three more, fast</span></div>
     <div class="g3" style="margin-top:6px">
-      <div class="card rv" style="--d:.1"><span class="pill ik">Nov 15 · GTA VI</span><h3 class="kick" style="margin:4px 0 10px">Beat Black Friday</h3><b class="bign" style="font-size:72px">3.1×</b><p style="font-size:14.5px">PS5 searches in launch week vs. the same week of 2025, and 2× PS5’s own 2025 Black Friday peak. Fan map (R² .69): Kentucky, West Virginia, Indiana, Oklahoma. It’s the anti-Botox map (−.40) and the anti-yoga map (−.75).</p></div>
-      <div class="card rv" style="--d:.2;transform:rotate(-1.2deg)"><span class="pill co">Feb 22 · Punch the monkey</span><h3 class="kick" style="margin:4px 0 10px">The plushie economy</h3><b class="bign" style="font-size:72px">+110%</b><p style="font-size:14.5px">“Stuffed animal,” above every placebo week. Its second-biggest week in five years came because a baby macaque wouldn’t let go of an IKEA orangutan. Punch’s map was the year’s hardest to predict (R² .48): no tribe owned it. Everybody loved the monkey.</p></div>
+      <div class="card rv" style="--d:.1"><span class="pill ik">Nov 15 · GTA VI</span><h3 class="kick" style="margin:4px 0 10px">Beat last year’s Black Friday</h3><b class="bign" style="font-size:72px">3.1×</b><p style="font-size:14.5px">PS5 searches in launch week vs. the same week of 2025, and 2× PS5’s own 2025 Black Friday peak. Fan map (R² .69): Kentucky, West Virginia, Indiana, Oklahoma. It’s the anti-Botox map (−.40) and the anti-yoga map (−.75).</p></div>
+      <div class="card rv" style="--d:.2;transform:rotate(-1.2deg)"><span class="pill co">Feb 22 · Punch the monkey</span><h3 class="kick" style="margin:4px 0 10px">The plushie economy</h3><b class="bign" style="font-size:72px">+110%</b><p style="font-size:14.5px">“Stuffed animal,” above every placebo week. One of its two biggest weeks in five years came because a baby macaque wouldn’t let go of an IKEA orangutan. Punch’s map was the year’s hardest to predict (R² .48): no tribe owned it. Everybody loved the monkey.</p></div>
       <div class="card rv" style="--d:.3"><span class="pill bl">Jan 18 · The Beckham statement</span><h3 class="kick" style="margin:4px 0 10px">Family drama is coastal</h3><b class="bign" style="font-size:72px">0.73</b><p style="font-size:14.5px">Fan map predicted out of sample. New York, Massachusetts, California, Connecticut. Those states also search yoga (.85), Trader Joe’s (.84) and Botox (.60). The internet reenacted the dance. We counted it.</p></div>
     </div>
   </div>
@@ -908,8 +931,8 @@ body.gated .lk{display:none!important}
     <div class="mx rv" style="--d:.2;margin-top:22px"><svg id="mxViz" viewBox="0 0 1040 370" role="img" aria-label="Matrix of seven 2026 moments by twenty searches. Coral dots mark lifts that beat 95% of placebo weeks."></svg></div>
     <div class="legend"><span><i style="background:var(--coral)"></i>Lift that beat ≥95% of placebo weeks</span><span><i style="background:#B9B2A2"></i>Moved, but chance could explain it</span><span><i style="background:rgba(11,26,46,.12)"></i>Flat or down</span></div>
     <div class="g2 top" style="margin-top:20px">
-      <p class="body">Ozempic, Wegovy and Zepbound didn’t move during any of the seven moments. GLP-1 demand ignores the news cycle, so pharma brands shouldn’t “buy the moment.” They should buy the map: the Swift-wedding states lean Zepbound (.45).</p>
-      <p class="body">140 tests means about 7 lucky hits at the 95% bar. Hits we predicted in advance (Prada, cerulean, PS5, stuffed animals, glass skin) count. Odd ones get flagged as possible chance until they repeat: Prada and PS5 rising in BTS week, or heat stroke in wedding week (that was the weather).</p>
+      <p class="body">Ozempic, Wegovy and Zepbound didn’t move beyond chance during any of the seven moments. For GLP-1 brands, a pop-culture moment isn’t a buying moment. The map is.</p>
+      <p class="body">140 tests means about 7 lucky hits at the 95% bar. We saw 17. The five we expected (Prada, cerulean, PS5, stuffed animals, glass skin) count. The other 12 stay flagged as possible chance until they repeat, like Prada and PS5 rising in BTS week, or heat stroke in wedding week (that was the weather).</p>
     </div>
   </div>
 </section>
@@ -953,9 +976,9 @@ body.gated .lk{display:none!important}
   <div class="w g2">
     <div class="stack">
       <div class="eb rv"><span class="ch">Ch. 04</span><span class="lb">Why we’re allowed to say any of this</span></div>
-      <h2 class="mega md rv" style="--d:.1">Luck tops out at 0.6. <span class="c-coral">345 couples beat it</span><span class="dot"></span></h2>
+      <h2 class="mega md rv" style="--d:.1">Luck tops out at 0.6. <span class="c-coral">301 couples beat it</span><span class="dot"></span></h2>
       <p class="lead rv" style="--d:.2">We shuffled the states 50 times and ran all 2,556 pairs again. Random couples pile up near zero and almost never pass ±0.6. The real ones spread out like they mean it.</p>
-      <p class="hand rv" style="--d:.3">(that’s the difference between a meme and a market.)</p>
+      <p class="hand rv" style="--d:.3">(beating luck is the first test, not the last. we run more before we say anything.)</p>
     </div>
     <div class="rv" style="--d:.2"><svg class="viz" id="nullViz" viewBox="0 0 460 330" role="img" aria-label="Histogram of real pair correlations versus shuffled pairs."></svg>
       <div class="legend" style="color:#fff"><span><i style="background:#fff"></i>Real pairs</span><span><i style="background:rgba(255,255,255,.3)"></i>Shuffled pairs</span><span><i style="background:var(--coral)"></i>Beyond luck’s reach</span></div></div>
@@ -992,16 +1015,16 @@ body.gated .lk{display:none!important}
 
 <!-- 21 RIVALS -->
 <section class="s t-blue dotbg" id="rivals" data-theme="blue" data-chap="Ch. 06 · Rival brands">
-  <span class="stk wh" style="--r:-6deg;right:var(--pad);top:104px">No pharma was harmed</span>
+  <span class="stk wh" style="--r:-6deg;right:var(--pad);top:104px">Snack-size science</span>
   <div class="w">
     <div class="eb rv"><span class="ch">Ch. 06</span><span class="lb">Rival brands, head to head</span></div>
-    <h2 class="mega md rv" style="--d:.1">DoorDash or Uber Eats? Your state already decided<span class="dot"></span></h2>
+    <h2 class="mega md rv" style="--d:.1">DoorDash wins every state. The margin says who lives there<span class="dot"></span></h2>
     <div class="g2 top" style="margin-top:22px">
       <div class="stack rv" style="--d:.15">
-        <p class="lead">No single search explains which states lean DoorDash (best: 0.19). Stack ~70 everyday searches and the model predicts <b>two-thirds</b> of it (0.66), in states it never saw. Shuffled data scores −0.04.</p>
+        <p class="lead">DoorDash out-searches Uber Eats in all 49 states, but by very different margins. The best single search, picked without peeking at the test state, predicts 0.19 of that margin. Stack ~70 everyday searches and the model predicts <b>two-thirds</b> of it (0.66), in states it never saw. Shuffled data scores −0.04.</p>
         <div class="proof">
-          <div class="card"><span class="tag">DoorDash states</span><p style="font-size:14.5px">West Virginia, Kentucky, Mississippi, Delaware, Alabama. <strong>Also search:</strong> Comic-Con, PlayStation, Chick-fil-A, Steam Deck.</p></div>
-          <div class="card"><span class="tag">Uber Eats states</span><p style="font-size:14.5px">New York, Hawaii, Connecticut, Florida, Illinois. <strong>Also search:</strong> Rolex, AMC, Pilates, chess, Tinder.</p></div>
+          <div class="card"><span class="tag">Most DoorDash-leaning</span><p style="font-size:14.5px">West Virginia, Kentucky, Mississippi, Delaware, Alabama. <strong>Also search more:</strong> PlayStation, puppies, Walmart, crockpots.</p></div>
+          <div class="card"><span class="tag">Most Uber Eats-leaning</span><p style="font-size:14.5px">New York, Hawaii, Connecticut, Florida, Illinois. <strong>Also search more:</strong> yoga, matcha, Pilates, Reddit.</p></div>
         </div>
       </div>
       <div class="rv" style="--d:.2">
@@ -1018,13 +1041,13 @@ body.gated .lk{display:none!important}
   <div class="w g2">
     <div class="stack">
       <div class="eb rv"><span class="ch">Ch. 06</span><span class="lb">The coffee war, in one slide</span></div>
-      <div class="headrow"><h2 class="mega md rv" style="--d:.1">Dunkin’ people book cruises. Starbucks people buy Teslas<span class="dot"></span></h2><svg class="px" data-px="cup" aria-label="A dot-matrix coffee cup"></svg></div>
+      <div class="headrow"><h2 class="mega md rv" style="--d:.1">Dunkin’ states order espresso martinis. Starbucks states shop Costco<span class="dot"></span></h2><svg class="px" data-px="cup" aria-label="A dot-matrix coffee cup"></svg></div>
       <p class="hand rv" style="--d:.2">(we did the math. it checks out.)</p>
     </div>
     <div class="g2" style="gap:14px">
-      <div class="card rv" style="--d:.2;transform:rotate(-1.5deg)"><span class="tag">Dunkin’ states</span><p style="font-size:14.5px"><b>Maine, Vermont, Rhode Island, New Hampshire, Massachusetts.</b><br>Leans with: espresso martini, Disney World, cruises, hunting licenses.</p></div>
-      <div class="card rv" style="--d:.3;transform:rotate(1.5deg)"><span class="tag">Starbucks states</span><p style="font-size:14.5px"><b>Washington, Hawaii, California, Nevada, Oregon.</b><br>Leans with: Costco, matcha, pickleball, Tesla, keto.</p></div>
-      <p class="body rv" style="--d:.35;grid-column:1/-1">Stacked fit 0.53 vs. 0.43 for the best single search. Across states, the two brands’ own maps barely relate (r = 0.01). It isn’t “coffee states.” It’s two different lives.</p>
+      <div class="card rv" style="--d:.2;transform:rotate(-1.5deg)"><span class="tag">Dunkin’ states</span><p style="font-size:14.5px"><b>Maine, Vermont, Rhode Island, New Hampshire, Massachusetts.</b><br>Leans with: espresso martini, Disney World, student loans, Weight Watchers.</p></div>
+      <div class="card rv" style="--d:.3;transform:rotate(1.5deg)"><span class="tag">Starbucks states</span><p style="font-size:14.5px"><b>Washington, Hawaii, California, Nevada, Oregon.</b><br>Leans with: Costco, keto, Tesla, matcha.</p></div>
+      <p class="body rv" style="--d:.35;grid-column:1/-1">Stacked fit 0.51 vs. 0.43 for the best single search. Only 6 states actually search Dunkin’ more than Starbucks. Across states, the two brands’ own maps barely relate (r = 0.01). It isn’t “coffee states.” It’s two different lives.</p>
     </div>
   </div>
 </section>
@@ -1036,7 +1059,7 @@ body.gated .lk{display:none!important}
   <div class="w g2" style="align-items:center">
     <div class="stack">
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Aesthetics, wrapped</span></div>
-      <h2 class="mega md rv" style="--d:.1">14 million injectable searches. This is the tip<span class="dot"></span></h2>
+      <h2 class="mega md rv" style="--d:.1">14 million aesthetics searches. This is the tip<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">We followed every big toxin and filler brand, every scare and every launch of 2026, week by week and state by state. You get the part above the water.</p>
       <div class="statrow rv" style="--d:.2">
         <div><b>~2M</b><span>searches for “botox”</span></div>
@@ -1045,7 +1068,7 @@ body.gated .lk{display:none!important}
       </div>
       <p class="body rv" style="--d:.25">Half of all Botox searches end in “near me.” That’s the question people now ask AI. <a href="#ai" style="color:inherit" class="ul">Chapter 7</a> shows who it names.</p>
     </div>
-    <svg class="hx rv" id="hxIce" viewBox="0 0 460 440" style="--d:.2;overflow:hidden" role="img" aria-label="A little boat floats next to the tip of an iceberg labelled 11 free slides. Under the water, the much bigger part of the iceberg holds five locked analyses."></svg>
+    <svg class="hx rv" id="hxIce" viewBox="0 0 460 440" style="--d:.2;overflow:hidden" role="img" aria-label="A little boat floats next to the tip of an iceberg labelled 13 free slides. Under the water, the much bigger part of the iceberg holds five locked analyses."></svg>
   </div>
 </section>
 
@@ -1081,7 +1104,7 @@ body.gated .lk{display:none!important}
       <div class="rv" style="--d:.15"><svg class="hx" id="hxCoaster" viewBox="0 0 520 330" role="img" aria-label="A rollercoaster riding weekly Juvederm searches in August: up to a peak on Juvederm Day week, 65 percent above normal, then down below normal the week after."></svg><p class="cap">Juvéderm searches, week by week, August 2026</p></div>
       <div class="stack rv" style="--d:.2">
         <div class="card ev"><span class="tag">Nov 18 · Botox Cosmetic Day</span><div class="dl">+24%</div><p class="body" style="font-size:14px">A smaller hill, and a gentler drop (−9%). A brand everyone already knows has less to pull forward.</p></div>
-        <div class="card ev"><span class="tag">Apr 12 · Hormone therapy’s comeback</span><div class="dl">+39%</div><p class="body" style="font-size:14px">“Menopause” had its biggest week of the year, days after the FDA’s boxed-warning removal became a “hormone therapy is back” news cycle.</p></div>
+        <div class="card ev"><span class="tag">Apr 12 · Hormone therapy’s comeback</span><div class="dl">+13%</div><p class="body" style="font-size:14px">“Menopause” had its biggest week of the year, as “hormone therapy is back” stories kept coming after the FDA dropped its boxed warning.</p></div>
       </div>
     </div>
     <div class="lockrow" style="margin-top:18px"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Did the day add patients, or borrow them from next month?</span><span class="bl">net lift ██% · payback █ wks · by state</span></div>
@@ -1095,7 +1118,7 @@ body.gated .lk{display:none!important}
     <div class="stack">
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">The year’s industry headlines</span></div>
       <h2 class="mega md rv" style="--d:.1">Big news doesn’t always reach the search bar<span class="dot"></span></h2>
-      <svg class="hx rv" id="hxDeals" viewBox="0 0 480 330" style="--d:.15" role="img" aria-label="Two little shops. Left: a closed door marked Profhilo, coming soon, with a line of people already waiting. Right: a big Obagi sign over an almost empty shelf with one small box marked saypha and a tumbleweed rolling by."></svg>
+      <svg class="hx rv" id="hxDeals" viewBox="0 0 480 330" style="--d:.15" role="img" aria-label="Two little shops. Left: a closed door marked Profhilo, not yet FDA-approved, with a line of people already waiting. Right: a big Obagi sign over an almost empty shelf with one small box marked saypha and a tumbleweed rolling by."></svg>
     </div>
     <div class="stack rv" style="--d:.2">
       <div class="card"><span class="tag">Jul 7 · Evolus licenses Profhilo</span><p style="font-size:14px;line-height:1.42">Evolus signed a 15-year exclusive U.S. license for IBSA’s Profhilo skin booster. Profhilo searches didn’t move that week. They didn’t need to: Americans searched it about <b>63,000</b> times this year with no U.S. approval yet, and “skin booster” searches more than <b>tripled</b> vs. 2025.</p></div>
@@ -1119,8 +1142,8 @@ body.gated .lk{display:none!important}
     </div>
     <div class="stack rv" style="--d:.25">
       <div class="card" style="background:rgba(255,255,255,.35)"><span class="tag">The scary headline</span><p style="font-size:15px;line-height:1.45">“Zombie filler” (filler made from donated body fat) was everywhere from spring to summer. About <b>3,400</b> searches all year. Lip filler: about <b>800,000</b>.</p></div>
-      <div class="card" style="background:rgba(255,255,255,.35)"><span class="tag">Since 2022</span><p style="font-size:15px;line-height:1.45">Lip filler interest is up <b>88%</b>. Searches for dissolving filler have been flat since 2024. The worry is real. It just isn’t growing.</p></div>
-      <div class="card" style="background:rgba(255,255,255,.35)"><span class="tag">Fear lives where filler lives</span><p style="font-size:15px;line-height:1.45">“Dissolve filler” peaks in California, Nevada, Arizona and Utah, the same places that lead on lip filler.</p></div>
+      <div class="card" style="background:rgba(255,255,255,.35)"><span class="tag">Since 2022</span><p style="font-size:15px;line-height:1.45">Lip filler interest is up <b>88%</b>. Searches for dissolving filler have been flat since 2024. The worry is real. It grew only as fast as demand.</p></div>
+      <div class="card" style="background:rgba(255,255,255,.35)"><span class="tag">Fear lives where filler lives</span><p style="font-size:15px;line-height:1.45">“Dissolve filler” peaks in California, Nevada, Arizona and Utah, mostly the same places that lead on lip filler.</p></div>
       <div class="lockrow"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>The filler-fear index, weekly, by state</span><span class="bl">AZ ██ · NV ███ · UT █</span></div>
     </div>
   </div>
@@ -1151,14 +1174,14 @@ body.gated .lk{display:none!important}
     <div class="stack">
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Sculptra and the facelift</span></div>
       <h2 class="mega md rv" style="--d:.1">Sculptra and the facelift live on the same street<span class="dot"></span></h2>
-      <p class="lead rv" style="--d:.15">Facelift searches more than <b>doubled</b> since 2022. “Deep plane facelift” grew about <b>5×</b>, Sculptra <b>2.5×</b>. And the same states search both (r = +0.77), led by California and Florida.</p>
-      <svg class="hx rv" id="hxLift" viewBox="0 0 480 300" style="--d:.2" role="img" aria-label="Two houses side by side on one street, one marked Sculptra and one marked facelift. Two surgeons argue over the fence: one says scar tissue, the other says no proof. A street sign reads same states, r equals 0.77."></svg>
+      <p class="lead rv" style="--d:.15">Sculptra searches more than <b>doubled</b> since 2022, to about <b>106,000 a month</b>. “Deep plane facelift” grew about <b>5×</b>. Facelift searches rose too and peaked in spring 2026. The states that search one search the other (r = +0.77), led by California and Florida.</p>
+      <svg class="hx rv" id="hxLift" viewBox="0 0 480 300" style="--d:.2" role="img" aria-label="Two houses side by side on one street, one marked Sculptra times 2.3 and one marked facelift, up. Two surgeons argue over the fence: one says scar tissue, the other says no proof. A street sign reads same states, r equals 0.77."></svg>
     </div>
     <div class="stack rv" style="--d:.2">
       <div class="card" style="background:rgba(255,255,255,.06);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.5)"><span class="tag" style="color:var(--coral)">The fight</span><p style="font-size:15px;line-height:1.45">Some facial plastic surgeons say they find scar-like tissue during facelifts on patients who had Sculptra or other biostimulators, often blamed on older, more concentrated injection technique. Others say there’s no solid evidence it rules a facelift out. Most agree: tell your surgeon, and leave time between the two.</p></div>
-      <div class="card" style="background:rgba(255,255,255,.06);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.5)"><span class="tag" style="color:var(--coral)">Mar 20 · Denise Richards</span><p style="font-size:15px;line-height:1.45">The week she showed her facelift, “facelift” had its second-biggest week of 2026. “Denise Richards facelift” alone was about a fifth as big as “facelift” that week.</p></div>
-      <div class="card" style="background:rgba(255,255,255,.06);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.5)"><span class="tag" style="color:var(--coral)">The patients</span><p style="font-size:15px;line-height:1.45">“Sculptra facelift” barely registers in search. The argument is happening between surgeons. The people it’s about are the same people, in the same states.</p></div>
-      <div class="lockrow"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Who’s on the Sculptra-to-facelift path, by state</span><span class="bl">CA ███ · FL ██ · NV █</span></div>
+      <div class="card" style="background:rgba(255,255,255,.06);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.5)"><span class="tag" style="color:var(--coral)">Mar 20 · Denise Richards</span><p style="font-size:15px;line-height:1.45">Two days after she showed her facelift, Google searches for “facelift” ran about <b>75% above</b> a normal day. Her name made up about a quarter of facelift searches at the peak.</p></div>
+      <div class="card" style="background:rgba(255,255,255,.06);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.5)"><span class="tag" style="color:var(--coral)">The patients</span><p style="font-size:15px;line-height:1.45">“Sculptra facelift” rounds to zero next to Sculptra on the same chart. The argument is happening between surgeons. The patients live in the same aesthetics-minded states, the ones that also lead in Botox.</p></div>
+      <div class="lockrow"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Where Sculptra and facelift demand overlap, by state</span><span class="bl">CA ███ · FL ██ · NV █</span></div>
     </div>
   </div>
 </section>
@@ -1168,16 +1191,16 @@ body.gated .lk{display:none!important}
   <div class="w g2" style="align-items:center">
     <div class="stack">
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">GLP-1s, menopause and the face</span></div>
-      <h2 class="mega md rv" style="--d:.1">America stopped googling the problem. It googles the fix<span class="dot"></span></h2>
-      <p class="lead rv" style="--d:.15">In 2024, “Ozempic face” outweighed Sculptra. By 2026 the seesaw flipped: the face worry is down <b>49%</b> and Sculptra is up <b>2.5×</b>.</p>
+      <h2 class="mega md rv" style="--d:.1">America stopped googling the problem. It googles the fixes<span class="dot"></span></h2>
+      <p class="lead rv" style="--d:.15">“Ozempic face” searches fell <b>49%</b> since 2024. There’s no single fix for lost facial volume, and searches for the treatments used to restore it nearly <b>doubled</b>. In 2024 the fixes outnumbered the worry about 2 to 1. Now it’s <b>6 to 1</b>.</p>
       <ul class="looks rv" style="--d:.2;list-style:none;padding:0;margin:0">
-        <li>Zepbound states aren’t filler states (r = −0.46). Weight-loss patients aren’t injectables patients. Yet.</li>
+        <li>Biostimulators led: Sculptra and Radiesse about 2×, skin boosters 5.7×. Filler and Morpheus8 held steady.</li>
+        <li>Zepbound states aren’t lip filler states (r = −0.46). The weight-loss map and the filler map are still different maps.</li>
         <li>“Ozempic face” is searched where perimenopause is (r = +0.48), led by Vermont and Oregon.</li>
-        <li>Perimenopause got about half as many searches as Botox, and “menopause” peaked in April as hormone therapy came back.</li>
-      </ul>
+        </ul>
       <div class="lockrow"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Which GLP-1 states turn into aesthetics states first</span><span class="bl">2027 · ██ states · ███</span></div>
     </div>
-    <svg class="hx rv" id="hxSaw" viewBox="0 0 480 330" style="--d:.2" role="img" aria-label="A seesaw. In 2024 the Ozempic face side is heavier. In 2026 the Sculptra side is heavier."></svg>
+    <svg class="hx rv" id="hxSaw" viewBox="0 0 480 330" style="--d:.2" role="img" aria-label="A seesaw with Ozempic face on one side and a stack of fixes on the other: Sculptra, Radiesse, skin boosters, filler and Morpheus8. The fixes side is heavier in 2024, about 2 to 1, and much heavier in 2026, about 6 to 1."></svg>
   </div>
 </section>
 
@@ -1188,7 +1211,7 @@ body.gated .lk{display:none!important}
     <div class="stack">
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Looksmaxxing</span></div>
       <h2 class="mega md rv" style="--d:.1">The jawline went from free to paid<span class="dot"></span></h2>
-      <p class="lead rv" style="--d:.15">“Looksmaxxing” searches <b>tripled</b> in 2026. Mewing, the free jaw exercise, fell <b>83%</b> from its 2024 peak. Masseter Botox grew <b>3.4×</b> since 2022, and this year it caught up with mewing.</p>
+      <p class="lead rv" style="--d:.15">“Looksmaxxing” searches <b>tripled</b> in 2026. Mewing, the free jaw exercise, fell <b>83%</b> from its 2024 high. Masseter Botox grew <b>3.3×</b> since 2022, and this year it caught up with mewing.</p>
       <ul class="looks rv" style="--d:.2;list-style:none;padding:0;margin:0">
         <li>About 950,000 searches for masseter Botox this year, busiest in January: resolution season.</li>
         <li>Jawline filler barely moved. The jaw is being slimmed, not built.</li>
@@ -1205,8 +1228,8 @@ body.gated .lk{display:none!important}
     <div class="stack">
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">The salmon in the room</span></div>
       <h2 class="mega md rv" style="--d:.1">The salmon swam upstream<span class="dot"></span></h2>
-      <p class="lead rv" style="--d:.15">PDRN, the salmon DNA behind the “salmon sperm facial” Jennifer Aniston and the Kardashians made famous, barely existed in search before 2024. In 2026 it out-searched Sculptra <b>2.6 to 1</b>.</p>
-      <div class="card rv" style="--d:.2"><span class="tag">Who’s searching it</span><p style="font-size:15px;line-height:1.45">PDRN follows the Botox map (r = +0.61): Hawaii, California, Florida, Washington. It’s an extra for people already in the chair, not a way in for new ones.</p></div>
+      <p class="lead rv" style="--d:.15">PDRN, the salmon DNA behind the “salmon sperm facial” Jennifer Aniston and Kim Kardashian made famous, barely existed in search before 2024. In 2026 it out-searched Sculptra <b>2.7 to 1</b>, mostly as skincare: the top related searches are PDRN serums and creams, not injections.</p>
+      <div class="card rv" style="--d:.2"><span class="tag">Who’s searching it</span><p style="font-size:15px;line-height:1.45">PDRN follows the Botox map (r = +0.61): Hawaii, California, Florida, Washington. The same states, now buying it in a bottle.</p></div>
       <div class="lockrow"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>The 2027 watchlist: 12 terms rising before the press notices</span><span class="bl">█████ · ███████ · ████</span></div>
     </div>
     <svg class="hx rv" id="hxSalmon" viewBox="0 0 480 370" style="--d:.2" role="img" aria-label="A waterfall of four steps, one per year from 2023 to 2026, each taller than the last. A salmon leaps to the top step, past a dashed line marking Sculptra's level."></svg>
@@ -1224,29 +1247,48 @@ body.gated .lk{display:none!important}
       <svg class="hx rv" id="hxYoy" viewBox="0 0 480 300" style="--d:.2;max-width:440px" role="img" aria-label="A growth chart on a wall. A pencil line marks everyone's 2025 height. Peptides, PDRN and skin booster have grown far past it. Botox is just above it. Ozempic face and buccal fat removal shrank a little, and salmon sperm facial shrank to a tiny figure."></svg>
     </div>
     <div class="stack rv" style="--d:.2">
-      <div class="card"><span class="tag">Kept climbing</span><p style="font-size:14px;line-height:1.42"><b>Peptides</b> doubled in 2025, then grew <b>2.7×</b> again in 2026. <b>PDRN</b> grew 10× in 2025 and <b>4.7×</b> more this year. “Skin booster” sped up, from +58% to <b>3.5×</b>. Red light therapy (+44%) and lymphatic drainage (+64%) kept going too.</p></div>
-      <div class="card"><span class="tag">Faded</span><p style="font-size:14px;line-height:1.42"><b>“Salmon sperm facial”</b> fell 75%, while its ingredient’s real name, PDRN, took off. <b>Compounded semaglutide</b> fell 19% as the Wegovy pill arrived. <b>“Ozempic face”</b> fell 16% and is well below its 2024 peak. <b>Buccal fat removal</b> fell 22%, its third straight drop.</p></div>
+      <div class="card"><span class="tag">Kept climbing</span><p style="font-size:14px;line-height:1.42"><b>Peptides</b> doubled in 2025, then grew <b>2.7×</b> again in 2026. <b>PDRN</b> grew 10× in 2025 and <b>4.7×</b> more this year. “Skin booster” sped up, from +54% to <b>3.5×</b>. Red light therapy (+44%) and lymphatic drainage (+64%) kept going too.</p></div>
+      <div class="card"><span class="tag">Faded</span><p style="font-size:14px;line-height:1.42"><b>“Salmon sperm facial”</b> all but vanished, while its ingredient’s real name, PDRN, took off. <b>Compounded semaglutide</b> fell 19% after the shortage that allowed the copies ended. <b>“Ozempic face”</b> fell 16% and is well below its 2024 peak. <b>Buccal fat removal</b> fell 22%, its third straight drop.</p></div>
       <div class="card"><span class="tag">Steady</span><p style="font-size:14px;line-height:1.42">The basics grew slowly: <b>Botox</b> +6%, <b>lip filler</b> +7%, masseter Botox +13%. <b>Sculptra</b> (+22%) and <b>deep plane facelift</b> (+23%) kept growing after bigger jumps in 2025.</p></div>
       <p class="src" style="margin:0">Google Trends, US, yearly average interest; 2026 runs through mid-December.</p>
     </div>
   </div>
 </section>
 
-<!-- AES 2027 -->
-<section class="s t-blue dotbg" id="aes2027" data-theme="blue" data-chap="Special edition · 2027 lookahead">
-  <span class="stk" style="--r:3deg;right:var(--pad);bottom:56px;background:#fff;color:var(--ink)">What we’re watching</span>
+<!-- AES PEPTIDES -->
+<section class="s t-white dotbg" id="aespep" data-theme="white" data-chap="Special edition · Peptides">
+  <span class="stk" style="--r:-3deg;right:var(--pad);bottom:56px;background:var(--coral);color:#fff">Not mostly needles</span>
   <div class="w g2 top">
     <div class="stack">
-      <div class="eb rv"><span class="ch">Special edition</span><span class="lb">2027 lookahead</span></div>
-      <h2 class="mega md rv" style="--d:.1">2027: will the news reach the search bar<span class="dot"></span></h2>
-      <p class="lead rv" style="--d:.15">In 2026, demand often showed up before the product and big launches often didn’t move search. In 2027 we’ll test every big moment the same way: <b>did people search it, and where?</b></p>
-      <svg class="hx rv" id="hxRoad" viewBox="0 0 480 290" style="--d:.2;max-width:460px" role="img" aria-label="A winding road through 2027 with flags at each big aesthetics meeting: IMCAS in Paris in January, AAD in San Francisco in March, AMWC in Cannes in April, The Aesthetic MEET in Miami Beach and the Medical Spa Show in Las Vegas in April, and AAFPRS in Austin in September. A little car with a telescope drives along it."></svg>
+      <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Peptides, up close</span></div>
+      <h2 class="mega md rv" style="--d:.1">In 2026, peptides out-searched Botox<span class="dot"></span></h2>
+      <p class="lead rv" style="--d:.15">Botox led 3 to 1 in 2022. Peptides caught up last December and hit <b>nearly 2× Botox in April</b>, the week the FDA said it would reconsider limits on 12 of them. By December they were level again.</p>
+      <svg class="hx rv" id="hxPep" viewBox="0 0 480 270" style="--d:.2;max-width:420px" role="img" aria-label="Two lines on one chart from 2022 to 2026. Botox stays steady. Peptides start far below, climb past Botox in December 2025, peak at nearly twice Botox in April 2026, and slide back to meet it in December."></svg>
     </div>
     <div class="stack rv" style="--d:.2">
-      <div class="card"><span class="tag">Search: the words to watch</span><p style="font-size:14px;line-height:1.42"><b>PDRN vs. exosomes.</b> Both kept growing in 2026. The FDA has approved no exosome product and sent warning letters this year; PDRN has had no FDA action. Watch which name patients pick. <b>Skin boosters</b> are tripling while U.S. Profhilo is still years from approval. And <b>peptides</b>, the biggest climber we track.</p></div>
-      <div class="card"><span class="tag">Trends: the GLP-1 pill era</span><p style="font-size:14px;line-height:1.42">The Wegovy pill launched in January and Lilly’s Foundayo pill in April, both from $149 a month for cash buyers. Medicare’s $50 GLP-1 bridge runs through Dec 31, 2027. We’ll watch whether cheaper pills bring a new wave of “after weight loss” face and skin searches.</p></div>
-      <div class="card"><span class="tag">Category events: decisions and launches</span><p style="font-size:14px;line-height:1.42"><b>Boey</b> in the U.S.: the FDA turned it back in April over manufacturing only, and Allergan plans to resubmit. <b>Evolysse Sculpt</b>: Evolus is guiding to a 2027 launch. <b>SKINVIVE for the neck</b> reaches more offices as injectors finish the required training.</p></div>
-      <p class="src" style="margin:0">Company releases (AbbVie/Allergan, Evolus, Novo Nordisk, Lilly), FDA warning letters, CMS. Meeting dates from organizers; Evolus timing is company guidance.</p>
+      <div class="card"><span class="tag">What people mean</span><p style="font-size:14px;line-height:1.42">For every 100 searches for “peptides,” about <b>17 were for collagen peptides</b>, 8 for serums, 5 for BPC-157 and 1 for “peptide injections.” <b>Mostly powders, serums and curiosity.</b></p></div>
+      <div class="card"><span class="tag">When Washington moved</span><p style="font-size:14px;line-height:1.42">On Oct 28, HHS paused enforcement against pharmacies compounding six peptides, BPC-157 among them. That week, searches for <b>“peptide injections” more than doubled</b>. BPC-157 itself barely moved, and is down nearly 90% from its April high.</p></div>
+      <div class="card"><span class="tag">Who’s searching</span><p style="font-size:14px;line-height:1.42">Peptide states are <b>lip filler states (r = 0.70)</b>, led by Nevada, Idaho and Utah, and the <b>opposite of Zepbound states (−0.68)</b>. The fastest-rising related searches are “research use only” sellers, the kind the FDA sent warning letters to this year.</p></div>
+      <p class="src" style="margin:0">Google Trends, US, shared charts, 2022–Dec 2026; states rank-correlated. FDA (Apr 15), HHS enforcement policy (Oct 28), FDA warning letters. Spring 2026 lifted many wellness searches; pizza and Netflix didn’t move.</p>
+    </div>
+  </div>
+</section>
+
+<!-- AES 2027 -->
+<section class="s t-blue dotbg" id="aes2027" data-theme="blue" data-chap="Special edition · 2027 forecast">
+  <span class="stk" style="--r:3deg;right:var(--pad);bottom:56px;background:#fff;color:var(--ink)">Graded in public</span>
+  <div class="w g2 top">
+    <div class="stack">
+      <div class="eb rv"><span class="ch">Special edition</span><span class="lb">2027 forecast</span></div>
+      <h2 class="mega md rv" style="--d:.1">The 2027 search forecast<span class="dot"></span></h2>
+      <p class="lead rv" style="--d:.15">No hunches. For 50 aesthetics and wellness searches we forecast 2027 from where each one ended 2026 and how fast it was moving. We tested the method blind first: built on 2022–2025, it <b>called the direction of 33 of 37 searches that moved in 2026.</b></p>
+      <svg class="hx rv" id="hxCast" viewBox="0 0 480 300" style="--d:.2;max-width:460px" role="img" aria-label="A TV weather board titled 2027 search forecast. Sunny: PDRN up about 40 percent, SKINVIVE up about 30 percent, lymphatic drainage up about 15 percent. Cloudy, holding steady: peptides, Botox and tirzepatide. Rainy: exosomes down about 45 percent, Morpheus8 down about 25 percent, Ozempic face down about 35 percent."></svg>
+    </div>
+    <div class="stack rv" style="--d:.2">
+      <div class="card"><span class="tag">Sunny: still rising</span><p style="font-size:14px;line-height:1.42"><b>PDRN</b> (about +40%), <b>SKINVIVE</b> (+30%), <b>Daxxify</b> (+25%), <b>lymphatic drainage</b> (+15%) and <b>tretinoin</b> (+15%). Each ended 2026 well above where it started the year.</p></div>
+      <div class="card"><span class="tag">Cloudy: big, but done growing</span><p style="font-size:14px;line-height:1.42"><b>Peptides</b>, <b>Botox</b>, <b>tirzepatide</b> and <b>lip filler</b> land within 5% of their 2026 average. <b>Skin boosters</b> and <b>LED masks</b> spiked in spring 2026 and have cooled since. Our two model versions split on them, so we call those a coin flip.</p></div>
+      <div class="card"><span class="tag">Rainy: fading</span><p style="font-size:14px;line-height:1.42"><b>Exosomes</b> (about −45%), <b>BPC-157</b>, <b>Ozempic face</b> (−35%), <b>Morpheus8</b> (−25%), <b>Emsculpt</b> and <b>CoolSculpting</b>. Exosomes are fading as PDRN rises. The FDA has approved no exosome product and has sent warning letters.</p></div>
+      <p class="src" style="margin:0">Google Trends, US, weekly, 2022–Dec 13, 2026. Forecast = 2027 average vs. 2026 average; percentages are rounded. Sunny and rainy calls are listed only where two versions of the model agree on the direction. What could change a call: FDA decisions on peptides and Boey, and cheaper GLP-1 pills. We’ll grade every call here next December.</p>
     </div>
   </div>
 </section>
@@ -1261,7 +1303,7 @@ body.gated .lk{display:none!important}
       <a class="cta2 rv" style="--d:.2;margin-top:6px" href="../contact/?topic=aesthetics-briefing">Request the aesthetics briefing →</a>
     </div>
     <div class="stack rv" style="--d:.2">
-      <p class="lead">Everything on the last twelve slides came from public search data. What we keep for brands and practices is what that data <i>does</i> when you stack it.</p>
+      <p class="lead">The numbers on the last thirteen slides came from public search data and public filings. What we keep for brands and practices is what that data <i>does</i> when you stack it.</p>
       <ul class="brief" style="list-style:none;padding:0;margin:0">
         <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>The 49-state atlas for every toxin and filler brand<small>Weekly since 2022, with each brand’s rising and falling states</small></div></li>
         <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>Event lift for every brand day, launch and campaign<small>How much was new demand, how much was borrowed</small></div></li>
@@ -1280,9 +1322,9 @@ body.gated .lk{display:none!important}
   <div class="w g2">
     <div class="stack">
       <div class="eb rv"><span class="ch">Ch. 07</span><span class="lb">The new front door</span></div>
-      <h2 class="mega md rv" style="--d:.1">AI answers first. <span class="c-mute">You’re not in the answer</span><span class="dot"></span></h2>
-      <p class="lead rv" style="--d:.15"><b>76.4%</b> of local business searches showed a Google AI answer before any link, the most of any topic and over 5× the 13.7% average. News outlets supplied 67.5% of its sources. The businesses themselves: 6.5%.</p>
-      <p class="hand rv" style="--d:.2">(the line on repeat, in 83.6% of answers: “check with your local store.”)</p>
+      <h2 class="mega md rv" style="--d:.1">AI answers first. <span class="c-mute">You’re rarely the source</span><span class="dot"></span></h2>
+      <p class="lead rv" style="--d:.15">In our spring sample of 271 trending local-business searches, <b>76.4%</b> showed a Google AI answer before any link, the most of any topic and over 5× the 13.7% average. News outlets supplied 67.5% of the links it cited. Businesses’ own sites: 6.5%.</p>
+      <p class="hand rv" style="--d:.2">(some version of “check with your local store” showed up in 83.6% of answers.)</p>
       <a class="top-btn rv" style="--d:.3" href="https://localairegistry.com/research/local-answer-gap/">Read The Local Answer Gap →</a>
     </div>
     <div class="rv" style="--d:.2"><svg class="viz" id="aiViz" viewBox="0 0 440 380" role="img" aria-label="Who Google's AI cites for local businesses: news 67.5%, the business 6.5%, directories 0.5%."></svg></div>
@@ -1295,7 +1337,7 @@ body.gated .lk{display:none!important}
     <div class="stack">
       <div class="eb rv"><span class="ch">Ch. 07</span><span class="lb">Shuffle mode</span></div>
       <h2 class="mega md rv" style="--d:.1">Ask ChatGPT twice. Get a different town<span class="dot"></span></h2>
-      <p class="lead rv" style="--d:.15">Same local question, asked a median of 39 minutes apart: only <b>29%</b> of the businesses it named show up both times. One AI answer is a sample, not a ranking.</p>
+      <p class="lead rv" style="--d:.15">Same local question, asked a median of 39 minutes apart: only <b>29%</b> of the businesses it named show up both times (8ight.AI study). One AI answer is a sample, not a ranking.</p>
       <a class="top-btn rv" style="--d:.25;color:var(--ink);border-color:var(--ink)" href="https://localairegistry.com/research/how-often-ai-recommends-your-business/">How to measure it →</a>
     </div>
     <div class="rv" style="--d:.2"><svg class="viz" id="shufViz" viewBox="0 0 440 260" role="img" aria-label="Two rows of ten businesses; three appear in both answers."></svg></div>
@@ -1309,7 +1351,7 @@ body.gated .lk{display:none!important}
     <div class="eb rv"><span class="ch">Ch. 08</span><span class="lb">Receipts or it didn’t happen</span></div>
     <div class="headrow"><h2 class="mega md rv" style="--d:.1">We call it before the company does<span class="dot"></span></h2><svg class="px" data-px="receipt" aria-label="A dot-matrix receipt"></svg></div>
     <div class="g3" style="margin-top:26px">
-      <div class="card rv" style="--d:.15"><span class="tag">Evolus, Q4 2026 revenue</span><b class="bign" style="font-size:66px">$107M</b><p style="font-size:14.5px">Published before results. Guidance implies $95–102M. With search data through mid-December the model still reads ~$105M. The trick: Sephora’s search growth tracked Evolus’s sales at 0.71. Jeuveau’s own searches: −0.08.</p></div>
+      <div class="card rv" style="--d:.15"><span class="tag">Evolus, Q4 2026 revenue</span><b class="bign" style="font-size:66px">$107M</b><p style="font-size:14.5px">Published before results. Guidance implies $95–102M. With search data through mid-December the model still reads ~$105M ($99–112M across model versions). One clue: Sephora’s search growth tracked Evolus’s sales at 0.71 over 15 quarters, one of several outside searches that did. Jeuveau’s own searches: −0.08.</p></div>
       <div class="card rv" style="--d:.25;transform:rotate(-1deg)"><span class="tag">This Friday · Dec 18</span><b class="bign" style="font-size:66px">0.50</b><p style="font-size:14.5px">Out-of-sample fit for which states lean <i>Dune: Part Three</i> over <i>Avengers: Doomsday</i>. Best single search: 0.00. Dune states: Oregon, Washington, Minnesota, Massachusetts (Audible, Hinge, sci-fi books). Doomsday states: Delaware, Mississippi, Kentucky, West Virginia.</p></div>
       <div class="card rv" style="--d:.35"><span class="tag">The call we’re not making</span><b class="bign" style="font-size:66px">29%</b><p style="font-size:14.5px">Our search-only box-office model misses by a median 29%. Guessing “a typical blockbuster” misses by 23%. So we won’t post an opening-weekend number. Knowing when not to forecast is the flex.</p></div>
     </div>
@@ -1324,10 +1366,10 @@ body.gated .lk{display:none!important}
     <div class="headrow"><h2 class="mega md rv" style="--d:.1">Things your category assumes. <span class="c-mute">Things the data says</span><span class="dot"></span></h2><svg class="px" data-px="twist" aria-label="A dot-matrix question mark"></svg></div>
     <div class="tx rv" style="--d:.2;margin-top:26px">
       <div class="h">The data</div><div class="h">The assumption</div>
-      <div class="hu">46% of liposuction, facelift and nose-job searches come from men</div><div class="li"><span>Surgery is a women’s market</span></div>
-      <div class="hu"><span>Botox searches peak the week <b>before</b> Thanksgiving (+28–50%)</span></div><div class="li"><span>Beauty peaks at New Year</span></div>
+      <div class="hu">PDRN out-searched Sculptra 2.7 to 1, mostly as a skincare serum</div><div class="li"><span>New ingredients start in the clinic</span></div>
+      <div class="hu"><span>From 2021 to 2025, Botox’s biggest week was the one <b>before</b> Thanksgiving</span></div><div class="li"><span>Beauty peaks at New Year</span></div>
       <div class="hu">Thanksgiving, not New Year’s Eve, is the top day for “liquor store near me”</div><div class="li"><span>NYE is the party</span></div>
-      <div class="hu">The Pilates map predicts the med-spa map (0.81)</div><div class="li"><span>Target by income</span></div>
+      <div class="hu">The Pilates map matches the Botox map (0.81), and so do Tesla and Rolex</div><div class="li"><span>Botox is its own audience</span></div>
       <div class="hu">13 of 14 viral “search twins” failed our state and age tests</div><div class="li"><span>Correlation = insight</span></div>
     </div>
   </div>
@@ -1380,7 +1422,7 @@ body.gated .lk{display:none!important}
     <div class="stack">
       <div class="eb rv"><span class="ch">Ch. 09</span><span class="lb">How we think</span></div>
       <div class="headrow"><h2 class="mega md rv" style="--d:.1">Four rings. Three rules. Zero vibes<span class="dot"></span></h2><svg class="px" data-px="bulb" aria-label="A dot-matrix light bulb"></svg></div>
-      <p class="lead rv" style="--d:.15">One odd correlation is a coincidence. A tested stack of them is a forecast. The statistics are standard: ridge and elastic-net regression, the family Google’s economists use to “predict the present” from search.</p>
+      <p class="lead rv" style="--d:.15">One odd correlation is a coincidence. A tested stack of them is a forecast. The statistics are standard: ridge and elastic-net regression, close cousins of the methods Google’s economists used to “predict the present” from search.</p>
       <p class="hand rv" style="--d:.2">(the method is public. the instinct for what to stack isn’t.)</p>
     </div>
     <div class="stack rv" style="--d:.2">
@@ -1401,17 +1443,17 @@ body.gated .lk{display:none!important}
     <div class="eb rv"><span class="ch">Essay</span><span class="lb">By the Local AI Registry Research Team for Lumis Cognition</span></div>
     <div class="headrow"><h2 class="mega md rv" style="--d:.1">People decide before they ask<span class="dot"></span></h2><svg class="px" data-px="pen" aria-label="A dot-matrix pencil"></svg></div>
     <div class="essay rv" style="--d:.15">
-      <p>We started 2026 with a simple question: when someone wants something, a toxin treatment, a new filler, a pharmacy open on Easter, where do they look, and who answers? We ended it with four public studies, 34 checked search trends, client case studies, a forecast published before the company reported, and this.</p>
+      <p>We started 2026 with a simple question: when someone wants something, a toxin treatment, a new filler, a pharmacy open on Easter, where do they look, and who answers? We ended it with two public studies, a research brief and series, 34 checked search trends, client case studies, a forecast published before the company reported, and this.</p>
       <h3>1. The calendar is the strategy</h3>
-      <p>Demand has a schedule people don’t notice they keep. Pumpkin spice in August, divorce lawyers in June, Botox the week before Thanksgiving. Planning to the real calendar beats planning to the assumed one, and it costs nothing.</p>
+      <p>Demand has a schedule people don’t notice they keep. Pumpkin spice in August, divorce lawyers in early summer, Botox (most years) the week before Thanksgiving. Planning to the real calendar beats planning to the assumed one, and it costs nothing.</p>
       <h3>2. Moments move some markets and not others</h3>
       <p>A movie can move a color and a luxury house. A baby monkey can move a toy aisle. But seven of the year’s loudest moments didn’t move GLP-1 searches at all. Know which kind of market you’re in before you buy the moment.</p>
       <h3>3. The best signal is often someone else’s</h3>
-      <p>Jeuveau’s own searches told us nothing about its maker’s sales. Sephora’s, searched 338 times more by the same shopper, told us a lot. The fan map of a soccer final turned out to be a Botox map. Your customer is visible in categories you don’t sell.</p>
+      <p>Jeuveau’s own searches told us nothing about its maker’s sales. Sephora’s, searched about 338 times as often, told us a lot. The fan map of a soccer final turned out to be a city-life map, Botox included. Your customer is visible in categories you don’t sell.</p>
       <h3>4. Correlation is a clue. Testing makes it a lead.</h3>
-      <p>Of 2,556 state pairs, 345 beat luck. Of 14 viral twins we posted, 1 survived our state and age tests. We shuffle, hide and shrink before we say anything, and we publish the calls that miss.</p>
+      <p>Of 2,556 state pairs, 301 beat luck. Of 14 viral twins we posted, 1 survived our state and age tests. We shuffle, hide and shrink before we say anything, and we publish the calls that miss.</p>
       <h3>5. AI is the new front door</h3>
-      <p>Google’s AI answers 76.4% of local searches before any link, and cites businesses for 6.5% of what it says. Ranking and being used are now different outcomes. Answer engine optimization is how you close the gap.</p>
+      <p>In our spring sample, Google’s AI answered 76.4% of trending local searches before any link, and only 6.5% of the links it cited were businesses’ own sites. Ranking and being used are now different outcomes. Answer engine optimization is how you close the gap.</p>
       <p style="margin-top:20px">Methods and references: Choi &amp; Varian (2012), <i>Economic Record</i> 88(s1); Scott &amp; Varian (2014), <i>IJMMNO</i> 5(1–2); Hoerl &amp; Kennard (1970), <i>Technometrics</i> 12(1); Zou &amp; Hastie (2005), <i>JRSS B</i> 67(2); Lazer et al. (2014), <i>Science</i> 343(6176). Full code and data: <a href="../research/">our research library</a>.</p>
     </div>
   </div>
@@ -1442,7 +1484,7 @@ body.gated .lk{display:none!important}
     <a class="top-btn rv" style="--d:.2" href="../contact/">Bring us a question about your customers →</a>
     <p class="endshare rv" style="--d:.25"><span>Know someone who’d like this?</span><button class="shr big" type="button" data-share-open="end" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2m0 0L5 5m3-3 3 3M3 8v5.5h10V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share 2026 Wrapped</span></button></p>
     <div class="endgrid rv" style="--d:.3"><a href="../research/">All research</a><a href="../products/lumis-pulse/">Lumis Pulse</a><a href="../insights/case-studies/">Case studies</a><a href="../insights/forecasts/">Forecasts</a><a href="#cover">Back to the top</a></div>
-    <p class="legal">© 2026 Lumis Cognition. Research by the Local AI Registry Research Team. Published under CC BY 4.0: use it, credit “Local AI Registry research.” Search data: Google Trends via DataForSEO, index values, not counts. State patterns describe places, not people. Pop-culture event descriptions are summarized from public reporting; dates are the weeks their searches peaked. Brand and title names belong to their owners; no affiliation implied. Correlation is not causation. Not investment advice.</p>
+    <p class="legal">© 2026 Lumis Cognition. Research by the Local AI Registry Research Team. Published under CC BY 4.0: use it, credit “Local AI Registry research.” Search data: Google Trends index values and rounded Google Ads estimates, via DataForSEO; AI-answer data from our own collection and named studies. State patterns describe places, not people. Pop-culture event descriptions are summarized from public reporting; dates are the weeks their searches peaked. Brand and title names belong to their owners; no affiliation implied. Correlation is not causation. Not investment advice.</p>
   </div>
 </section>
 </main>
@@ -1498,7 +1540,7 @@ window.LUMIS_LEADS=window.LUMIS_LEADS||{api:"",page:"wrapped-2026"};
 <script src="lt.js"></script>
 <script src="pdf.js"></script>
 <script>
-const DATA={"cover": {"ugly sweater": [0.392, 0.192, 0.131, 0.131, 0.131, 0.131, 0.13, 0.131, 0.116, 0.116, 0.116, 0.116, 0.058, 0.058, 0.058, 0.076, 0.058, 0.058, 0.133, 0.06, 0.061, 0.0, 0.0, 0.0, 0.0, 0.0, 0.117, 0.13, 0.127, 0.129, 0.129, 0.129, 0.129, 0.129, 0.129, 0.13, 0.13, 0.149, 0.235, 0.26, 0.329, 0.442, 0.581, 1.15, 1.921, 2.83, 3.628, 5.584, 8.921, 10.445, 9.151, 2.005], "pumpkin spice": [0.307, 0.277, 0.229, 0.229, 0.196, 0.2, 0.171, 0.172, 0.173, 0.168, 0.168, 0.166, 0.167, 0.171, 0.143, 0.144, 0.144, 0.144, 0.144, 0.143, 0.143, 0.12, 0.116, 0.116, 0.168, 0.166, 0.199, 0.253, 0.317, 0.49, 0.866, 1.415, 2.281, 4.048, 4.057, 3.456, 3.187, 2.973, 2.97, 2.9, 2.678, 2.626, 2.462, 2.089, 1.29, 1.311, 1.962, 1.491, 0.573, 0.487, 0.5, 0.489], "espresso martini": [1.98, 0.976, 1.058, 1.005, 0.941, 0.922, 1.0, 0.947, 0.819, 0.823, 1.15, 0.918, 0.803, 0.84, 0.8, 0.854, 0.795, 0.745, 0.744, 0.815, 0.78, 0.843, 0.752, 0.756, 0.799, 0.739, 0.863, 0.772, 0.789, 0.83, 0.804, 0.827, 0.765, 0.778, 0.778, 0.884, 0.785, 0.77, 0.834, 0.814, 0.855, 0.938, 0.959, 0.946, 1.1, 1.204, 1.622, 1.624, 1.357, 1.592, 1.972, 3.063], "flu symptoms": [2.67, 1.996, 1.784, 1.776, 1.583, 1.664, 1.74, 1.735, 1.45, 1.138, 1.005, 0.852, 0.789, 0.728, 0.668, 0.586, 0.545, 0.564, 0.524, 0.54, 0.506, 0.556, 0.553, 0.464, 0.47, 0.456, 0.426, 0.405, 0.376, 0.382, 0.379, 0.391, 0.399, 0.472, 0.417, 0.477, 0.477, 0.561, 0.603, 0.614, 0.717, 0.74, 0.761, 0.789, 0.859, 0.976, 0.992, 1.281, 1.339, 1.756, 2.524, 2.731], "sunscreen": [0.557, 0.543, 0.552, 0.574, 0.58, 0.658, 0.641, 0.795, 0.834, 0.859, 0.964, 1.023, 1.182, 1.131, 1.503, 1.491, 1.423, 1.397, 1.383, 1.645, 1.968, 2.019, 1.934, 1.973, 2.134, 1.967, 1.939, 1.757, 1.533, 1.426, 1.336, 1.096, 1.02, 0.852, 0.78, 0.761, 0.627, 0.604, 0.538, 0.515, 0.535, 0.49, 0.469, 0.448, 0.501, 0.498, 0.513, 0.522, 0.496, 0.464, 0.445, 0.485], "hangover cure": [1.669, 0.691, 0.792, 0.876, 0.877, 0.884, 0.951, 0.921, 0.943, 0.913, 0.965, 0.93, 0.942, 0.93, 0.904, 0.93, 0.966, 1.0, 0.981, 0.933, 1.017, 1.067, 1.071, 1.025, 1.109, 1.006, 1.359, 1.017, 1.032, 1.007, 1.031, 1.049, 1.052, 1.039, 0.967, 1.073, 0.958, 0.929, 0.922, 0.897, 0.92, 0.955, 1.041, 1.269, 0.897, 0.909, 1.004, 1.007, 0.879, 1.014, 1.05, 1.256], "planet fitness": [1.603, 1.24, 1.143, 1.084, 1.048, 0.93, 0.865, 0.997, 1.007, 0.97, 0.978, 0.941, 0.923, 0.977, 0.98, 0.894, 0.84, 0.904, 0.942, 1.076, 1.211, 1.543, 1.526, 1.316, 1.253, 1.151, 1.416, 1.131, 1.082, 0.946, 0.982, 0.92, 0.883, 0.898, 0.828, 1.077, 0.784, 0.764, 0.733, 0.762, 0.785, 0.754, 0.672, 0.703, 0.754, 0.8, 0.963, 0.943, 0.807, 0.756, 0.87, 1.319], "gym near me": [1.329, 1.202, 1.163, 1.111, 1.096, 1.043, 0.934, 1.157, 1.071, 0.964, 1.044, 0.968, 0.996, 0.944, 0.983, 0.909, 0.914, 0.915, 0.944, 0.974, 0.984, 1.051, 1.046, 1.075, 1.087, 1.026, 1.052, 1.037, 1.043, 1.017, 1.038, 1.008, 0.999, 0.975, 0.981, 0.973, 0.895, 0.854, 0.877, 0.916, 0.86, 0.842, 0.862, 0.854, 0.842, 0.851, 0.951, 0.98, 0.91, 0.911, 0.967, 1.131], "diet": [1.271, 1.181, 1.114, 1.074, 1.04, 1.083, 1.006, 1.104, 1.091, 1.118, 1.091, 1.08, 1.105, 1.043, 1.061, 1.049, 1.089, 1.081, 1.047, 1.011, 1.005, 0.98, 1.014, 1.014, 0.997, 1.024, 1.005, 1.04, 1.019, 0.994, 0.994, 0.978, 0.966, 0.955, 0.939, 0.942, 0.927, 0.941, 0.909, 0.914, 0.903, 0.947, 0.93, 0.904, 0.883, 0.892, 0.812, 0.828, 0.889, 0.9, 0.824, 0.903], "sad lamp": [1, 1.476, 1.598, 1.32, 1.165, 1.294, 0.979, 0.856, 1.046, 0.791, 0.82, 0.628, 0.595, 0.872, 0.683, 0.807, 0.505, 0.666, 0.922, 0.906, 0.661, 0.514, 0.349, 0.495, 0.762, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "engagement ring": [1.144, 1.089, 1.063, 1.012, 0.981, 1.001, 1.095, 1.022, 0.918, 0.829, 0.92, 0.871, 0.93, 0.93, 0.878, 0.826, 1.04, 0.851, 0.916, 0.851, 0.982, 0.866, 0.916, 0.92, 0.914, 0.961, 0.922, 0.936, 0.983, 1.007, 0.958, 0.994, 1.118, 1.005, 0.98, 0.968, 0.922, 0.888, 0.884, 0.904, 0.862, 0.942, 0.882, 0.891, 0.909, 0.988, 1.044, 1.063, 1.04, 1.119, 1.196, 1.329], "wedding venue": [1.175, 1.154, 1.1, 1.03, 1.014, 0.983, 0.837, 0.97, 0.973, 0.917, 0.956, 0.925, 0.939, 0.876, 0.923, 0.956, 0.937, 0.954, 0.95, 0.97, 0.991, 1.046, 1.067, 1.092, 1.068, 1.069, 1.018, 1.05, 1.1, 1.109, 1.051, 1.079, 1.092, 1.046, 1.014, 1.087, 1.048, 1.057, 1.094, 1.082, 1.047, 1.067, 1.011, 0.929, 0.938, 0.892, 0.827, 0.828, 0.78, 0.791, 0.794, 1.012], "divorce lawyer": [0.971, 0.912, 0.957, 0.993, 0.959, 0.981, 0.928, 0.929, 1.016, 0.963, 0.963, 0.979, 0.963, 1.015, 0.911, 0.999, 0.959, 0.991, 0.973, 1.022, 0.994, 1.078, 1.01, 1.121, 1.202, 1.104, 1.098, 1.149, 1.1, 1.067, 1.103, 1.102, 1.069, 1.072, 1.02, 1.057, 0.969, 1.038, 0.969, 0.973, 0.92, 0.925, 0.95, 0.932, 0.889, 0.889, 0.886, 0.859, 0.887, 0.891, 0.802, 0.839], "how to quit my job": [1.025, 1.012, 1.007, 0.948, 1.093, 1.138, 0.925, 1.03, 1.067, 0.942, 0.966, 0.998, 0.955, 1.048, 1.106, 1.196, 0.958, 0.991, 0.959, 1.25, 1.09, 0.863, 1.029, 0.879, 1.005, 1.02, 0.779, 1.177, 1.098, 1.078, 0.972, 0.971, 1.054, 1.253, 1.019, 0.951, 0.998, 1.034, 0.959, 1.135, 0.969, 1.079, 0.939, 0.893, 0.914, 0.877, 0.88, 0.761, 0.952, 0.904, 0.86, 0.762], "resume template": [0.901, 1.149, 1.107, 1.121, 1.151, 1.119, 1.05, 1.069, 1.089, 1.031, 1.007, 0.993, 1.011, 0.989, 1.031, 1.031, 1.032, 1.005, 1.061, 1.108, 1.028, 0.962, 1.005, 1.014, 0.977, 0.967, 0.873, 1.01, 0.924, 0.975, 0.987, 0.996, 1.006, 1.086, 1.085, 1.087, 1.183, 1.229, 1.13, 1.095, 1.019, 0.961, 0.963, 0.9, 0.948, 0.896, 0.705, 0.757, 0.881, 0.85, 0.704, 0.61], "burnout": [0.771, 0.85, 0.914, 0.937, 0.989, 1.04, 0.978, 1.071, 1.167, 1.091, 1.061, 1.117, 1.09, 1.085, 1.07, 1.162, 1.13, 1.052, 1.022, 1.016, 1.032, 0.961, 1.023, 1.02, 1.01, 0.978, 0.905, 0.97, 0.96, 0.953, 0.969, 0.952, 0.922, 0.945, 0.914, 0.936, 1.003, 1.033, 1.01, 1.077, 0.996, 1.046, 1.024, 1.044, 0.988, 1.029, 0.918, 0.951, 1.061, 0.969, 0.799, 0.71], "pregnancy test": [1.009, 1.069, 1.007, 0.996, 0.988, 0.973, 0.923, 0.988, 0.96, 1.003, 0.982, 1.014, 1.021, 1.141, 0.956, 0.988, 0.975, 1.004, 0.975, 0.988, 0.995, 0.994, 1.052, 1.042, 1.038, 1.056, 1.009, 1.087, 1.099, 1.065, 1.044, 1.018, 1.018, 1.009, 0.961, 0.963, 0.97, 0.965, 0.944, 0.951, 0.929, 0.951, 0.978, 0.926, 0.984, 0.967, 0.936, 0.965, 0.999, 0.989, 0.959, 1.0], "baby names": [1.122, 1.064, 1.125, 1.106, 1.065, 0.995, 0.974, 1.027, 0.997, 0.934, 0.973, 0.956, 0.949, 1.013, 0.945, 0.949, 0.966, 0.976, 1.108, 1.138, 1.003, 0.978, 1.043, 1.041, 1.017, 1.007, 1.07, 1.107, 1.08, 1.097, 1.019, 0.987, 0.942, 0.941, 0.909, 0.969, 0.893, 0.925, 0.918, 0.883, 0.864, 0.909, 0.897, 0.86, 0.867, 0.959, 0.969, 0.916, 0.911, 0.925, 0.962, 1.133], "breakup": [1.062, 0.957, 1.05, 0.973, 1.015, 1.082, 1.128, 1.04, 1.013, 0.975, 0.974, 0.982, 0.97, 0.967, 1.025, 0.998, 1.008, 1.026, 1.015, 0.983, 0.948, 0.892, 1.041, 0.98, 1.025, 0.931, 0.945, 0.986, 1.013, 0.977, 1.035, 0.942, 1.025, 0.961, 0.917, 0.939, 0.938, 0.936, 0.913, 0.895, 0.895, 0.867, 0.96, 0.927, 0.914, 0.911, 0.936, 0.952, 0.987, 0.975, 0.952, 0.986], "vasectomy": [0.986, 1.006, 0.986, 1.016, 1.074, 1.013, 0.965, 0.988, 1.011, 1.032, 1.004, 1.054, 1.047, 1.02, 0.992, 0.996, 1.024, 1.023, 1.002, 1.041, 0.961, 0.981, 0.999, 1.028, 1.064, 1.003, 0.972, 1.017, 1.06, 1.027, 0.964, 0.994, 1.0, 0.986, 0.942, 0.88, 0.873, 0.914, 0.91, 0.887, 0.958, 0.944, 0.979, 0.965, 0.992, 0.985, 0.972, 0.95, 0.954, 0.953, 0.988, 0.94], "hot tub": [1.182, 0.988, 0.995, 0.972, 0.946, 0.949, 0.947, 0.991, 0.956, 0.986, 1.014, 1.015, 1.011, 1.031, 1.055, 1.015, 1.05, 0.989, 1.046, 1.023, 1.127, 1.198, 1.098, 1.141, 1.095, 1.057, 1.106, 1.028, 0.96, 0.964, 0.949, 0.915, 0.922, 0.875, 0.891, 0.981, 0.858, 0.889, 0.888, 0.896, 0.949, 0.966, 0.944, 0.938, 0.974, 0.975, 0.986, 0.981, 0.924, 0.948, 0.929, 1.158], "yoga": [1.257, 1.164, 1.115, 1.096, 1.055, 1.059, 1.03, 1.084, 1.025, 0.989, 0.957, 0.969, 0.997, 0.997, 0.987, 1.022, 1.011, 0.988, 0.944, 0.931, 0.977, 1.014, 1.012, 0.989, 1.034, 0.976, 0.966, 1.032, 0.99, 0.983, 0.994, 0.971, 1.005, 0.984, 0.945, 0.945, 0.932, 0.931, 0.912, 0.899, 0.865, 0.899, 0.888, 0.911, 0.969, 0.968, 1.003, 1.003, 0.958, 0.961, 0.926, 1.027], "passport": [1.083, 1.176, 1.142, 1.173, 1.115, 1.188, 1.084, 1.171, 1.183, 1.182, 1.16, 1.159, 1.11, 1.084, 1.126, 1.085, 1.079, 1.086, 1.045, 1.013, 1.006, 1.06, 1.117, 1.119, 1.095, 1.078, 1.058, 1.106, 1.056, 1.069, 1.051, 0.974, 0.969, 0.887, 0.841, 0.843, 0.811, 0.876, 0.803, 0.825, 0.79, 0.802, 0.792, 0.773, 0.814, 0.812, 0.787, 0.816, 0.806, 0.83, 0.823, 0.906], "new car": [1.196, 0.943, 0.962, 0.96, 0.975, 0.992, 0.963, 1.025, 1.01, 1.0, 1.009, 1.026, 1.05, 1.021, 1.04, 1.024, 1.008, 1.007, 1.036, 1.051, 1.05, 1.062, 1.001, 1.029, 1.027, 1.013, 1.009, 1.052, 1.021, 1.051, 1.051, 1.081, 1.067, 1.044, 1.013, 0.981, 0.949, 1.008, 0.974, 0.946, 0.914, 0.957, 0.934, 0.902, 0.894, 0.908, 0.872, 0.881, 0.95, 0.97, 0.956, 0.978], "therapist near me": [1.029, 1.028, 1.036, 1.045, 1.009, 1.075, 0.97, 1.028, 1.018, 0.971, 0.989, 0.984, 0.947, 0.966, 0.984, 0.979, 1.0, 1.019, 1.018, 1.01, 0.953, 0.946, 0.975, 1.032, 1.029, 1.014, 0.986, 1.062, 1.028, 1.041, 1.031, 1.039, 1.074, 1.054, 1.024, 0.981, 1.016, 1.01, 0.981, 0.984, 0.98, 1.03, 0.992, 1.006, 0.968, 0.972, 0.861, 0.893, 0.955, 0.894, 0.866, 0.8], "lonely": [0.951, 0.965, 0.993, 0.985, 1.035, 1.027, 1.019, 1.038, 1.0, 0.999, 0.988, 0.996, 0.971, 0.998, 1.005, 1.039, 1.05, 1.144, 1.052, 1.009, 0.973, 0.944, 0.961, 0.956, 0.943, 0.988, 0.954, 0.934, 0.93, 0.99, 0.96, 0.964, 0.962, 0.953, 0.937, 0.976, 0.94, 0.992, 1.004, 1.0, 1.04, 1.005, 1.025, 0.966, 1.01, 1.013, 1.043, 0.973, 1.012, 1.027, 0.985, 1.037], "apology": [0.84, 0.857, 0.94, 1.08, 1.068, 1.139, 1.131, 0.999, 1.0, 0.985, 0.98, 0.993, 0.928, 0.922, 1.162, 1.026, 0.957, 1.028, 0.996, 0.971, 1.001, 0.952, 0.888, 0.888, 0.892, 0.914, 0.779, 0.913, 1.002, 1.224, 1.299, 0.903, 0.9, 0.963, 0.962, 0.996, 1.046, 1.074, 0.968, 0.983, 0.969, 1.041, 1.044, 0.987, 0.92, 0.88, 0.903, 0.907, 0.943, 0.95, 0.915, 0.904], "tinder": [1.061, 1.01, 1.028, 0.979, 0.986, 0.936, 0.943, 1.026, 0.926, 0.946, 0.939, 0.926, 0.927, 1.042, 0.94, 0.957, 0.944, 0.943, 0.934, 0.964, 0.998, 0.993, 1.036, 0.957, 1.014, 0.994, 0.997, 0.995, 0.987, 1.026, 0.998, 0.983, 1.008, 0.991, 0.976, 1.016, 1.001, 1.055, 1.059, 1.01, 0.998, 0.992, 0.966, 0.981, 0.986, 0.945, 0.984, 0.992, 0.959, 0.98, 1.036, 1.025], "ozempic": [1.038, 0.988, 0.985, 0.953, 1.022, 1.003, 0.99, 1.07, 1.106, 1.143, 1.155, 1.194, 1.077, 1.187, 1.09, 1.109, 1.082, 1.101, 1.057, 1.108, 1.216, 1.169, 1.11, 1.122, 1.035, 1.033, 1.036, 0.986, 0.938, 0.995, 0.996, 0.933, 0.958, 0.905, 0.891, 0.865, 0.803, 0.894, 0.902, 0.894, 0.859, 0.889, 0.889, 0.834, 0.831, 0.903, 0.864, 0.88, 0.898, 0.939, 0.915, 0.943], "ex": [1.004, 0.998, 1.001, 0.984, 1.033, 1.007, 1.028, 0.997, 1.007, 0.997, 0.965, 1.022, 1.004, 1.017, 1.02, 0.998, 0.977, 0.962, 1.009, 0.961, 0.99, 1.031, 1.003, 1.018, 0.983, 1.014, 0.947, 0.995, 1.028, 0.962, 1.04, 1.041, 1.024, 1.01, 0.969, 0.972, 0.955, 0.948, 0.948, 0.98, 0.974, 0.944, 0.944, 0.942, 0.925, 0.972, 0.969, 0.994, 1.062, 1.032, 0.991, 1.061]}, "spikes": {"vasectomy": [24, 24, 26, 29, 29, 23, 25, 23, 54, 39, 32, 28, 23, 26, 32, 63, 100, 45, 38, 32, 30, 28, 28, 29, 24, 25, 24, 25, 26, 26, 26, 30, 26, 25, 24], "engagement ring": [22, 20, 19, 21, 20, 21, 21, 24, 23, 23, 24, 26, 25, 25, 31, 23, 100, 34, 24, 23, 22, 25, 26, 23, 23, 22, 23, 26, 26, 26, 30, 27, 27, 32, 33], "breakup": [43, 43, 49, 44, 47, 47, 52, 49, 50, 47, 45, 45, 47, 43, 100, 49, 45, 46, 47, 45, 43, 45, 47, 44, 43, 43, 44, 45, 46, 45, 42, 43, 42, 42, 39]}, "ripple": {"terms": [["wedding dress", "Wedding dress", "aes"], ["botox", "Botox", "aes"], ["lip filler", "Lip filler", "aes"], ["glass skin", "Glass skin", "aes"], ["korean skincare", "Korean skincare", "aes"], ["prada", "Prada", "ret"], ["cerulean", "“Cerulean”", "ret"], ["playstation 5", "PS5", "ret"], ["stuffed animal", "Stuffed animal", "ret"], ["ikea", "IKEA", "ret"], ["ozempic", "Ozempic", "rx"], ["wegovy", "Wegovy", "rx"], ["zepbound", "Zepbound", "rx"], ["adderall", "Adderall", "rx"], ["melatonin", "Melatonin", "rx"], ["therapist near me", "Therapist near me", "hc"], ["anxiety", "Anxiety", "hc"], ["urgent care", "Urgent care", "hc"], ["heat stroke", "Heat stroke", "hc"], ["gym near me", "Gym near me", "hc"]], "M": {"Swift–Kelce wedding": [[0.185, 0.964], [-0.043, 0.107], [-0.095, 0.018], [-0.588, 0.0], [-0.298, 0.0], [-0.504, 0.009], [-0.238, 0.009], [-0.025, 0.33], [-0.146, 0.009], [-0.277, 0.0], [0.054, 0.777], [0.076, 0.661], [0.127, 0.777], [0.018, 0.402], [-0.153, 0.009], [-0.146, 0.0], [-0.174, 0.0], [-0.034, 0.205], [0.729, 0.964], [-0.216, 0.0]], "BTS Arirang comeback": [[-0.013, 0.205], [0.057, 0.768], [0.162, 0.902], [0.871, 1.0], [0.048, 0.58], [1.069, 1.0], [0.268, 0.946], [0.622, 0.973], [-0.04, 0.107], [0.216, 0.982], [-0.028, 0.598], [-0.047, 0.366], [-0.098, 0.188], [0.108, 0.848], [0.094, 0.866], [-0.146, 0.0], [0.222, 0.991], [0.099, 0.804], [0.582, 0.938], [-0.29, 0.0]], "World Cup final": [[-0.217, 0.0], [0.021, 0.491], [-0.056, 0.107], [-0.744, 0.0], [-0.379, 0.0], [-0.351, 0.009], [-0.118, 0.17], [-0.453, 0.0], [-0.128, 0.018], [-0.207, 0.009], [0.093, 0.857], [0.061, 0.652], [-0.003, 0.348], [0.01, 0.375], [-0.158, 0.009], [-0.004, 0.179], [-0.224, 0.0], [0.033, 0.607], [-0.041, 0.223], [-0.138, 0.0]], "Devil Wears Prada 2": [[-0.004, 0.295], [-0.058, 0.089], [0.077, 0.759], [-0.08, 0.116], [-0.016, 0.33], [1.833, 1.0], [0.58, 0.973], [0.032, 0.491], [0.103, 0.786], [0.151, 0.964], [-0.096, 0.339], [-0.086, 0.268], [-0.048, 0.33], [0.045, 0.589], [0.007, 0.295], [0.252, 0.982], [0.093, 0.812], [-0.019, 0.295], [-0.296, 0.009], [0.195, 0.973]], "GTA VI launch": [[-0.013, 0.205], [0.028, 0.554], [0.026, 0.482], [-0.098, 0.089], [-0.074, 0.179], [-0.048, 0.188], [0.29, 0.946], [0.981, 1.0], [-0.004, 0.259], [0.074, 0.777], [-0.051, 0.482], [-0.062, 0.33], [-0.27, 0.018], [0.029, 0.464], [-0.087, 0.045], [0.061, 0.589], [-0.055, 0.125], [0.055, 0.705], [-0.05, 0.188], [-0.065, 0.045]], "Punch the monkey": [[0.169, 0.982], [0.054, 0.866], [-0.066, 0.161], [0.235, 0.946], [-0.084, 0.286], [-0.018, 0.5], [-0.001, 0.527], [0.102, 0.696], [1.098, 1.0], [0.141, 0.973], [-0.144, 0.357], [-0.104, 0.339], [-0.056, 0.357], [-0.011, 0.357], [0.024, 0.598], [0.145, 0.973], [0.132, 0.902], [0.009, 0.58], [0.04, 0.554], [0.115, 0.911]], "Beckham family statement": [[-0.0, 0.518], [-0.011, 0.393], [-0.22, 0.0], [0.12, 0.795], [-0.036, 0.42], [-0.065, 0.304], [0.137, 0.812], [0.093, 0.67], [-0.1, 0.107], [-0.002, 0.5], [-0.214, 0.116], [0.231, 0.938], [0.002, 0.491], [-0.109, 0.054], [-0.054, 0.134], [-0.06, 0.161], [-0.013, 0.42], [0.007, 0.571], [-0.025, 0.473], [0.083, 0.839]]}}, "fans": [["World Cup final", 0.61, 0.89, -0.02], ["BTS comeback", 0.81, 0.8, 0.13], ["Devil Wears Prada 2", 0.65, 0.76, -0.01], ["Swift–Kelce wedding", 0.28, 0.74, -0.05], ["Beckham statement", 0.52, 0.73, 0.06], ["GTA VI", 0.52, 0.69, -0.03], ["Punch the monkey", 0.29, 0.48, 0.01]], "rivals": [["DoorDash vs Uber Eats", 0.19, 0.66], ["Hinge vs Tinder", 0.23, 0.69], ["Dunkin’ vs Starbucks", 0.43, 0.53], ["Sephora vs Ulta", 0.6, 0.5]], "flips": [["Hinge", "Podcasts", 0.83, "The most matched couple in America. Single people want someone talking in their ear."], ["Astrology", "Matcha", 0.82, "Mercury is in retrograde and so is the oat-milk budget."], ["PlayStation", "Pregnancy test", 0.8, "We report. You decide."], ["Camping", "Audible", 0.73, "The tent is for nature. The earbuds are for book 6 of the fantasy series."], ["Mortgage rates", "Podcasts", 0.73, "Can’t afford the house. Can listen to people explain why."], ["Bourbon", "Disney World", 0.63, "The happiest place on earth has a bar tab."], ["Disney World", "Camping", -0.62, "Two kinds of vacation. Almost zero overlap."], ["Pilates", "Fishing license", -0.73, "The most opposite pair we measured. Pick a side."]], "hist": {"bins": [-0.8, -0.75, -0.7, -0.65, -0.6, -0.55, -0.5, -0.45, -0.4, -0.35, -0.3, -0.25, -0.2, -0.15, -0.1, -0.05, 0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85], "real": [7, 22, 21, 28, 45, 36, 72, 59, 75, 93, 105, 94, 114, 119, 109, 129, 110, 136, 97, 115, 104, 100, 117, 104, 87, 85, 81, 69, 65, 57, 33, 34, 21], "null": [0.0, 0.0, 0.0, 0.0, 0.0, 0.3, 1.3, 4.1, 12.5, 29.2, 60.1, 105.5, 175.3, 240.2, 305.7, 342.9, 343.1, 306.1, 242.4, 172.4, 108.0, 59.9, 28.9, 12.0, 4.5, 1.3, 0.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "states": [{"n": "Alabama", "a": "AL", "x": 0.197, "y": 0.06, "top": [["Ulta", 2], ["Chick-fil-A", 2], ["Morgan Wallen", 2]]}, {"n": "Alaska", "a": "AK", "x": 0.396, "y": 0.757, "top": [["Anime", 1], ["Tinder", 1], ["Cruise", 1]]}, {"n": "Arizona", "a": "AZ", "x": 0.763, "y": 0.286, "top": [["AMC Theatres", 2], ["Tesla", 4], ["Pickleball", 4]]}, {"n": "Arkansas", "a": "AR", "x": 0.16, "y": 0.279, "top": [["Walmart", 1], ["Puppies", 3], ["Keto", 4]]}, {"n": "California", "a": "CA", "x": 1.0, "y": 0.424, "top": [["Tesla", 1], ["Trader Joe’s", 1], ["SKIMS", 1]]}, {"n": "Colorado", "a": "CO", "x": 0.789, "y": 0.629, "top": [["Botox", 2], ["Kindle", 3], ["Whole Foods", 3]]}, {"n": "Connecticut", "a": "CT", "x": 0.844, "y": 0.466, "top": [["Whole Foods", 2], ["Bad Bunny", 3], ["Dunkin’", 3]]}, {"n": "Delaware", "a": "DE", "x": 0.458, "y": 0.265, "top": [["NFL", 3], ["Espresso martini", 5], ["DoorDash", 5]]}, {"n": "Florida", "a": "FL", "x": 0.731, "y": 0.082, "top": [["Rolex", 1], ["Uber Eats", 1], ["Botox", 1]]}, {"n": "Georgia", "a": "GA", "x": 0.622, "y": 0.023, "top": [["Chick-fil-A", 1], ["DoorDash", 2], ["AMC Theatres", 3]]}, {"n": "Hawaii", "a": "HI", "x": 0.708, "y": 0.474, "top": [["Costco", 1], ["Lululemon", 1], ["Matcha", 1]]}, {"n": "Idaho", "a": "ID", "x": 0.366, "y": 0.685, "top": [["Keto", 1], ["Crossfit", 2], ["Audible", 3]]}, {"n": "Illinois", "a": "IL", "x": 0.803, "y": 0.393, "top": [["SKIMS", 4], ["Uber Eats", 5], ["Chess", 6]]}, {"n": "Indiana", "a": "IN", "x": 0.284, "y": 0.353, "top": [["Bourbon", 3], ["IMAX", 4], ["Morgan Wallen", 6]]}, {"n": "Iowa", "a": "IA", "x": 0.158, "y": 0.624, "top": [["Crockpot", 2], ["Golf", 5], ["NASCAR", 7]]}, {"n": "Kansas", "a": "KS", "x": 0.658, "y": 0.477, "top": [["Crossfit", 1], ["Yoga", 1], ["Taylor Swift", 1]]}, {"n": "Kentucky", "a": "KY", "x": 0.212, "y": 0.258, "top": [["Bourbon", 1], ["NASCAR", 4], ["PlayStation", 4]]}, {"n": "Louisiana", "a": "LA", "x": 0.368, "y": 0.009, "top": [["DoorDash", 1], ["Disney World", 2], ["Bourbon", 2]]}, {"n": "Maine", "a": "ME", "x": 0.309, "y": 0.849, "top": [["Dungeons & Dragons", 1], ["Hunting license", 3], ["Dunkin’", 4]]}, {"n": "Maryland", "a": "MD", "x": 0.764, "y": 0.216, "top": [["Love Island", 3], ["Uber Eats", 6], ["Chick-fil-A", 7]]}, {"n": "Massachusetts", "a": "MA", "x": 0.929, "y": 0.563, "top": [["Whole Foods", 1], ["Hinge", 1], ["Trader Joe’s", 2]]}, {"n": "Michigan", "a": "MI", "x": 0.522, "y": 0.376, "top": [["Morgan Wallen", 3], ["Comic-Con", 4], ["DoorDash", 8]]}, {"n": "Minnesota", "a": "MN", "x": 0.518, "y": 0.699, "top": [["Golf", 2], ["Fishing license", 4], ["Hinge", 7]]}, {"n": "Mississippi", "a": "MS", "x": 0.114, "y": 0.0, "top": [["Ford F-150", 1], ["PlayStation", 2], ["Walmart", 3]]}, {"n": "Missouri", "a": "MO", "x": 0.361, "y": 0.375, "top": [["Air fryer", 1], ["Taylor Swift", 2], ["Bourbon", 6]]}, {"n": "Montana", "a": "MT", "x": 0.254, "y": 0.851, "top": [["Fishing license", 1], ["Camping", 2], ["Ford F-150", 3]]}, {"n": "Nebraska", "a": "NE", "x": 0.286, "y": 0.511, "top": [["Golf", 3], ["Air fryer", 5], ["Crockpot", 8]]}, {"n": "Nevada", "a": "NV", "x": 0.776, "y": 0.242, "top": [["Starbucks", 1], ["Tesla", 2], ["Uber Eats", 3]]}, {"n": "New Hampshire", "a": "NH", "x": 0.49, "y": 0.731, "top": [["Espresso martini", 2], ["Kindle", 4], ["Air fryer", 5]]}, {"n": "New Jersey", "a": "NJ", "x": 0.942, "y": 0.304, "top": [["Bad Bunny", 1], ["AMC Theatres", 1], ["Love Island", 2]]}, {"n": "New Mexico", "a": "NM", "x": 0.458, "y": 0.426, "top": [["Ford F-150", 2], ["Comic-Con", 2], ["Tarot", 2]]}, {"n": "New York", "a": "NY", "x": 0.965, "y": 0.46, "top": [["Pilates", 1], ["Sephora", 1], ["Rolex", 2]]}, {"n": "North Carolina", "a": "NC", "x": 0.497, "y": 0.191, "top": [["NASCAR", 2], ["Chick-fil-A", 5], ["Cruise", 9]]}, {"n": "North Dakota", "a": "ND", "x": 0.122, "y": 0.615, "top": [["NFL", 1], ["Tinder", 3], ["Golf", 4]]}, {"n": "Ohio", "a": "OH", "x": 0.379, "y": 0.329, "top": [["Crockpot", 4], ["Bourbon", 4], ["DoorDash", 5]]}, {"n": "Oklahoma", "a": "OK", "x": 0.277, "y": 0.26, "top": [["Ford F-150", 4], ["PlayStation", 4], ["Anime", 5]]}, {"n": "Oregon", "a": "OR", "x": 0.685, "y": 0.747, "top": [["Tarot", 1], ["Keto", 2], ["Camping", 2]]}, {"n": "Pennsylvania", "a": "PA", "x": 0.56, "y": 0.388, "top": [["Puppies", 2], ["NFL", 4], ["AMC Theatres", 5]]}, {"n": "Rhode Island", "a": "RI", "x": 0.745, "y": 0.496, "top": [["Love Island", 1], ["Comic-Con", 1], ["IMAX", 1]]}, {"n": "South Carolina", "a": "SC", "x": 0.337, "y": 0.067, "top": [["Morgan Wallen", 1], ["Golf", 1], ["NASCAR", 3]]}, {"n": "South Dakota", "a": "SD", "x": 0.082, "y": 0.718, "top": [["NFL", 2], ["Crockpot", 3], ["Ford F-150", 7]]}, {"n": "Tennessee", "a": "TN", "x": 0.393, "y": 0.148, "top": [["Morgan Wallen", 4], ["Bourbon", 5], ["Crossfit", 6]]}, {"n": "Texas", "a": "TX", "x": 0.695, "y": 0.095, "top": [["Ulta", 1], ["Matcha", 5], ["Lululemon", 5]]}, {"n": "Utah", "a": "UT", "x": 0.684, "y": 0.665, "top": [["Pickleball", 1], ["Kindle", 1], ["Dungeons & Dragons", 2]]}, {"n": "Vermont", "a": "VT", "x": 0.48, "y": 1.0, "top": [["Letterboxd", 1], ["Hunting license", 2], ["Tinder", 2]]}, {"n": "Virginia", "a": "VA", "x": 0.698, "y": 0.322, "top": [["Chess", 6], ["Sci-fi books", 6], ["Reddit", 7]]}, {"n": "Washington", "a": "WA", "x": 0.866, "y": 0.684, "top": [["Reddit", 1], ["Steam Deck", 1], ["Costco", 2]]}, {"n": "West Virginia", "a": "WV", "x": 0.0, "y": 0.36, "top": [["Hunting license", 1], ["Crockpot", 1], ["NASCAR", 1]]}, {"n": "Wisconsin", "a": "WI", "x": 0.331, "y": 0.667, "top": [["Air fryer", 5], ["NFL", 6], ["Golf", 7]]}]};
+const DATA={"cover": {"ugly sweater": [0.392, 0.192, 0.131, 0.131, 0.131, 0.131, 0.13, 0.131, 0.116, 0.116, 0.116, 0.116, 0.058, 0.058, 0.058, 0.076, 0.058, 0.058, 0.133, 0.06, 0.061, 0.0, 0.0, 0.0, 0.0, 0.0, 0.117, 0.13, 0.127, 0.129, 0.129, 0.129, 0.129, 0.129, 0.129, 0.13, 0.13, 0.149, 0.235, 0.26, 0.329, 0.442, 0.581, 1.15, 1.921, 2.83, 3.628, 5.584, 8.921, 10.445, 9.151, 2.005], "pumpkin spice": [0.307, 0.277, 0.229, 0.229, 0.196, 0.2, 0.171, 0.172, 0.173, 0.168, 0.168, 0.166, 0.167, 0.171, 0.143, 0.144, 0.144, 0.144, 0.144, 0.143, 0.143, 0.12, 0.116, 0.116, 0.168, 0.166, 0.199, 0.253, 0.317, 0.49, 0.866, 1.415, 2.281, 4.048, 4.057, 3.456, 3.187, 2.973, 2.97, 2.9, 2.678, 2.626, 2.462, 2.089, 1.29, 1.311, 1.962, 1.491, 0.573, 0.487, 0.5, 0.489], "espresso martini": [1.98, 0.976, 1.058, 1.005, 0.941, 0.922, 1.0, 0.947, 0.819, 0.823, 1.15, 0.918, 0.803, 0.84, 0.8, 0.854, 0.795, 0.745, 0.744, 0.815, 0.78, 0.843, 0.752, 0.756, 0.799, 0.739, 0.863, 0.772, 0.789, 0.83, 0.804, 0.827, 0.765, 0.778, 0.778, 0.884, 0.785, 0.77, 0.834, 0.814, 0.855, 0.938, 0.959, 0.946, 1.1, 1.204, 1.622, 1.624, 1.357, 1.592, 1.972, 3.063], "flu symptoms": [2.67, 1.996, 1.784, 1.776, 1.583, 1.664, 1.74, 1.735, 1.45, 1.138, 1.005, 0.852, 0.789, 0.728, 0.668, 0.586, 0.545, 0.564, 0.524, 0.54, 0.506, 0.556, 0.553, 0.464, 0.47, 0.456, 0.426, 0.405, 0.376, 0.382, 0.379, 0.391, 0.399, 0.472, 0.417, 0.477, 0.477, 0.561, 0.603, 0.614, 0.717, 0.74, 0.761, 0.789, 0.859, 0.976, 0.992, 1.281, 1.339, 1.756, 2.524, 2.731], "sunscreen": [0.557, 0.543, 0.552, 0.574, 0.58, 0.658, 0.641, 0.795, 0.834, 0.859, 0.964, 1.023, 1.182, 1.131, 1.503, 1.491, 1.423, 1.397, 1.383, 1.645, 1.968, 2.019, 1.934, 1.973, 2.134, 1.967, 1.939, 1.757, 1.533, 1.426, 1.336, 1.096, 1.02, 0.852, 0.78, 0.761, 0.627, 0.604, 0.538, 0.515, 0.535, 0.49, 0.469, 0.448, 0.501, 0.498, 0.513, 0.522, 0.496, 0.464, 0.445, 0.485], "hangover cure": [1.669, 0.691, 0.792, 0.876, 0.877, 0.884, 0.951, 0.921, 0.943, 0.913, 0.965, 0.93, 0.942, 0.93, 0.904, 0.93, 0.966, 1.0, 0.981, 0.933, 1.017, 1.067, 1.071, 1.025, 1.109, 1.006, 1.359, 1.017, 1.032, 1.007, 1.031, 1.049, 1.052, 1.039, 0.967, 1.073, 0.958, 0.929, 0.922, 0.897, 0.92, 0.955, 1.041, 1.269, 0.897, 0.909, 1.004, 1.007, 0.879, 1.014, 1.05, 1.256], "planet fitness": [1.603, 1.24, 1.143, 1.084, 1.048, 0.93, 0.865, 0.997, 1.007, 0.97, 0.978, 0.941, 0.923, 0.977, 0.98, 0.894, 0.84, 0.904, 0.942, 1.076, 1.211, 1.543, 1.526, 1.316, 1.253, 1.151, 1.416, 1.131, 1.082, 0.946, 0.982, 0.92, 0.883, 0.898, 0.828, 1.077, 0.784, 0.764, 0.733, 0.762, 0.785, 0.754, 0.672, 0.703, 0.754, 0.8, 0.963, 0.943, 0.807, 0.756, 0.87, 1.319], "gym near me": [1.329, 1.202, 1.163, 1.111, 1.096, 1.043, 0.934, 1.157, 1.071, 0.964, 1.044, 0.968, 0.996, 0.944, 0.983, 0.909, 0.914, 0.915, 0.944, 0.974, 0.984, 1.051, 1.046, 1.075, 1.087, 1.026, 1.052, 1.037, 1.043, 1.017, 1.038, 1.008, 0.999, 0.975, 0.981, 0.973, 0.895, 0.854, 0.877, 0.916, 0.86, 0.842, 0.862, 0.854, 0.842, 0.851, 0.951, 0.98, 0.91, 0.911, 0.967, 1.131], "diet": [1.271, 1.181, 1.114, 1.074, 1.04, 1.083, 1.006, 1.104, 1.091, 1.118, 1.091, 1.08, 1.105, 1.043, 1.061, 1.049, 1.089, 1.081, 1.047, 1.011, 1.005, 0.98, 1.014, 1.014, 0.997, 1.024, 1.005, 1.04, 1.019, 0.994, 0.994, 0.978, 0.966, 0.955, 0.939, 0.942, 0.927, 0.941, 0.909, 0.914, 0.903, 0.947, 0.93, 0.904, 0.883, 0.892, 0.812, 0.828, 0.889, 0.9, 0.824, 0.903], "sad lamp": [1.612, 2.027, 1.62, 1.648, 1.258, 1.171, 0.901, 0.837, 0.891, 0.64, 0.682, 0.405, 0.549, 0.514, 0.577, 0.366, 0.505, 0.452, 0.448, 0.421, 0.384, 0.452, 0.351, 0.277, 0.365, 0.325, 0.334, 0.354, 0.362, 0.439, 0.364, 0.366, 0.411, 0.359, 0.351, 0.484, 0.49, 0.616, 0.825, 0.779, 0.965, 1.199, 1.129, 1.416, 2.382, 2.275, 2.741, 2.139, 2.452, 2.152, 2.08, 1.634], "engagement ring": [1.144, 1.089, 1.063, 1.012, 0.981, 1.001, 1.095, 1.022, 0.918, 0.829, 0.92, 0.871, 0.93, 0.93, 0.878, 0.826, 1.04, 0.851, 0.916, 0.851, 0.982, 0.866, 0.916, 0.92, 0.914, 0.961, 0.922, 0.936, 0.983, 1.007, 0.958, 0.994, 1.118, 1.005, 0.98, 0.968, 0.922, 0.888, 0.884, 0.904, 0.862, 0.942, 0.882, 0.891, 0.909, 0.988, 1.044, 1.063, 1.04, 1.119, 1.196, 1.329], "wedding venue": [1.175, 1.154, 1.1, 1.03, 1.014, 0.983, 0.837, 0.97, 0.973, 0.917, 0.956, 0.925, 0.939, 0.876, 0.923, 0.956, 0.937, 0.954, 0.95, 0.97, 0.991, 1.046, 1.067, 1.092, 1.068, 1.069, 1.018, 1.05, 1.1, 1.109, 1.051, 1.079, 1.092, 1.046, 1.014, 1.087, 1.048, 1.057, 1.094, 1.082, 1.047, 1.067, 1.011, 0.929, 0.938, 0.892, 0.827, 0.828, 0.78, 0.791, 0.794, 1.012], "divorce lawyer": [0.971, 0.912, 0.957, 0.993, 0.959, 0.981, 0.928, 0.929, 1.016, 0.963, 0.963, 0.979, 0.963, 1.015, 0.911, 0.999, 0.959, 0.991, 0.973, 1.022, 0.994, 1.078, 1.01, 1.121, 1.202, 1.104, 1.098, 1.149, 1.1, 1.067, 1.103, 1.102, 1.069, 1.072, 1.02, 1.057, 0.969, 1.038, 0.969, 0.973, 0.92, 0.925, 0.95, 0.932, 0.889, 0.889, 0.886, 0.859, 0.887, 0.891, 0.802, 0.839], "how to quit my job": [1.025, 1.012, 1.007, 0.948, 1.093, 1.138, 0.925, 1.03, 1.067, 0.942, 0.966, 0.998, 0.955, 1.048, 1.106, 1.196, 0.958, 0.991, 0.959, 1.25, 1.09, 0.863, 1.029, 0.879, 1.005, 1.02, 0.779, 1.177, 1.098, 1.078, 0.972, 0.971, 1.054, 1.253, 1.019, 0.951, 0.998, 1.034, 0.959, 1.135, 0.969, 1.079, 0.939, 0.893, 0.914, 0.877, 0.88, 0.761, 0.952, 0.904, 0.86, 0.762], "resume template": [0.901, 1.149, 1.107, 1.121, 1.151, 1.119, 1.05, 1.069, 1.089, 1.031, 1.007, 0.993, 1.011, 0.989, 1.031, 1.031, 1.032, 1.005, 1.061, 1.108, 1.028, 0.962, 1.005, 1.014, 0.977, 0.967, 0.873, 1.01, 0.924, 0.975, 0.987, 0.996, 1.006, 1.086, 1.085, 1.087, 1.183, 1.229, 1.13, 1.095, 1.019, 0.961, 0.963, 0.9, 0.948, 0.896, 0.705, 0.757, 0.881, 0.85, 0.704, 0.61], "burnout": [0.771, 0.85, 0.914, 0.937, 0.989, 1.04, 0.978, 1.071, 1.167, 1.091, 1.061, 1.117, 1.09, 1.085, 1.07, 1.162, 1.13, 1.052, 1.022, 1.016, 1.032, 0.961, 1.023, 1.02, 1.01, 0.978, 0.905, 0.97, 0.96, 0.953, 0.969, 0.952, 0.922, 0.945, 0.914, 0.936, 1.003, 1.033, 1.01, 1.077, 0.996, 1.046, 1.024, 1.044, 0.988, 1.029, 0.918, 0.951, 1.061, 0.969, 0.799, 0.71], "pregnancy test": [1.009, 1.069, 1.007, 0.996, 0.988, 0.973, 0.923, 0.988, 0.96, 1.003, 0.982, 1.014, 1.021, 1.141, 0.956, 0.988, 0.975, 1.004, 0.975, 0.988, 0.995, 0.994, 1.052, 1.042, 1.038, 1.056, 1.009, 1.087, 1.099, 1.065, 1.044, 1.018, 1.018, 1.009, 0.961, 0.963, 0.97, 0.965, 0.944, 0.951, 0.929, 0.951, 0.978, 0.926, 0.984, 0.967, 0.936, 0.965, 0.999, 0.989, 0.959, 1.0], "baby names": [1.122, 1.064, 1.125, 1.106, 1.065, 0.995, 0.974, 1.027, 0.997, 0.934, 0.973, 0.956, 0.949, 1.013, 0.945, 0.949, 0.966, 0.976, 1.108, 1.138, 1.003, 0.978, 1.043, 1.041, 1.017, 1.007, 1.07, 1.107, 1.08, 1.097, 1.019, 0.987, 0.942, 0.941, 0.909, 0.969, 0.893, 0.925, 0.918, 0.883, 0.864, 0.909, 0.897, 0.86, 0.867, 0.959, 0.969, 0.916, 0.911, 0.925, 0.962, 1.133], "breakup": [1.062, 0.957, 1.05, 0.973, 1.015, 1.082, 1.128, 1.04, 1.013, 0.975, 0.974, 0.982, 0.97, 0.967, 1.025, 0.998, 1.008, 1.026, 1.015, 0.983, 0.948, 0.892, 1.041, 0.98, 1.025, 0.931, 0.945, 0.986, 1.013, 0.977, 1.035, 0.942, 1.025, 0.961, 0.917, 0.939, 0.938, 0.936, 0.913, 0.895, 0.895, 0.867, 0.96, 0.927, 0.914, 0.911, 0.936, 0.952, 0.987, 0.975, 0.952, 0.986], "vasectomy": [0.986, 1.006, 0.986, 1.016, 1.074, 1.013, 0.965, 0.988, 1.011, 1.032, 1.004, 1.054, 1.047, 1.02, 0.992, 0.996, 1.024, 1.023, 1.002, 1.041, 0.961, 0.981, 0.999, 1.028, 1.064, 1.003, 0.972, 1.017, 1.06, 1.027, 0.964, 0.994, 1.0, 0.986, 0.942, 0.88, 0.873, 0.914, 0.91, 0.887, 0.958, 0.944, 0.979, 0.965, 0.992, 0.985, 0.972, 0.95, 0.954, 0.953, 0.988, 0.94], "hot tub": [1.182, 0.988, 0.995, 0.972, 0.946, 0.949, 0.947, 0.991, 0.956, 0.986, 1.014, 1.015, 1.011, 1.031, 1.055, 1.015, 1.05, 0.989, 1.046, 1.023, 1.127, 1.198, 1.098, 1.141, 1.095, 1.057, 1.106, 1.028, 0.96, 0.964, 0.949, 0.915, 0.922, 0.875, 0.891, 0.981, 0.858, 0.889, 0.888, 0.896, 0.949, 0.966, 0.944, 0.938, 0.974, 0.975, 0.986, 0.981, 0.924, 0.948, 0.929, 1.158], "yoga": [1.257, 1.164, 1.115, 1.096, 1.055, 1.059, 1.03, 1.084, 1.025, 0.989, 0.957, 0.969, 0.997, 0.997, 0.987, 1.022, 1.011, 0.988, 0.944, 0.931, 0.977, 1.014, 1.012, 0.989, 1.034, 0.976, 0.966, 1.032, 0.99, 0.983, 0.994, 0.971, 1.005, 0.984, 0.945, 0.945, 0.932, 0.931, 0.912, 0.899, 0.865, 0.899, 0.888, 0.911, 0.969, 0.968, 1.003, 1.003, 0.958, 0.961, 0.926, 1.027], "passport": [1.083, 1.176, 1.142, 1.173, 1.115, 1.188, 1.084, 1.171, 1.183, 1.182, 1.16, 1.159, 1.11, 1.084, 1.126, 1.085, 1.079, 1.086, 1.045, 1.013, 1.006, 1.06, 1.117, 1.119, 1.095, 1.078, 1.058, 1.106, 1.056, 1.069, 1.051, 0.974, 0.969, 0.887, 0.841, 0.843, 0.811, 0.876, 0.803, 0.825, 0.79, 0.802, 0.792, 0.773, 0.814, 0.812, 0.787, 0.816, 0.806, 0.83, 0.823, 0.906], "new car": [1.196, 0.943, 0.962, 0.96, 0.975, 0.992, 0.963, 1.025, 1.01, 1.0, 1.009, 1.026, 1.05, 1.021, 1.04, 1.024, 1.008, 1.007, 1.036, 1.051, 1.05, 1.062, 1.001, 1.029, 1.027, 1.013, 1.009, 1.052, 1.021, 1.051, 1.051, 1.081, 1.067, 1.044, 1.013, 0.981, 0.949, 1.008, 0.974, 0.946, 0.914, 0.957, 0.934, 0.902, 0.894, 0.908, 0.872, 0.881, 0.95, 0.97, 0.956, 0.978], "therapist near me": [1.029, 1.028, 1.036, 1.045, 1.009, 1.075, 0.97, 1.028, 1.018, 0.971, 0.989, 0.984, 0.947, 0.966, 0.984, 0.979, 1.0, 1.019, 1.018, 1.01, 0.953, 0.946, 0.975, 1.032, 1.029, 1.014, 0.986, 1.062, 1.028, 1.041, 1.031, 1.039, 1.074, 1.054, 1.024, 0.981, 1.016, 1.01, 0.981, 0.984, 0.98, 1.03, 0.992, 1.006, 0.968, 0.972, 0.861, 0.893, 0.955, 0.894, 0.866, 0.8], "lonely": [0.951, 0.965, 0.993, 0.985, 1.035, 1.027, 1.019, 1.038, 1.0, 0.999, 0.988, 0.996, 0.971, 0.998, 1.005, 1.039, 1.05, 1.144, 1.052, 1.009, 0.973, 0.944, 0.961, 0.956, 0.943, 0.988, 0.954, 0.934, 0.93, 0.99, 0.96, 0.964, 0.962, 0.953, 0.937, 0.976, 0.94, 0.992, 1.004, 1.0, 1.04, 1.005, 1.025, 0.966, 1.01, 1.013, 1.043, 0.973, 1.012, 1.027, 0.985, 1.037], "apology": [0.84, 0.857, 0.94, 1.08, 1.068, 1.139, 1.131, 0.999, 1.0, 0.985, 0.98, 0.993, 0.928, 0.922, 1.162, 1.026, 0.957, 1.028, 0.996, 0.971, 1.001, 0.952, 0.888, 0.888, 0.892, 0.914, 0.779, 0.913, 1.002, 1.224, 1.299, 0.903, 0.9, 0.963, 0.962, 0.996, 1.046, 1.074, 0.968, 0.983, 0.969, 1.041, 1.044, 0.987, 0.92, 0.88, 0.903, 0.907, 0.943, 0.95, 0.915, 0.904], "tinder": [1.061, 1.01, 1.028, 0.979, 0.986, 0.936, 0.943, 1.026, 0.926, 0.946, 0.939, 0.926, 0.927, 1.042, 0.94, 0.957, 0.944, 0.943, 0.934, 0.964, 0.998, 0.993, 1.036, 0.957, 1.014, 0.994, 0.997, 0.995, 0.987, 1.026, 0.998, 0.983, 1.008, 0.991, 0.976, 1.016, 1.001, 1.055, 1.059, 1.01, 0.998, 0.992, 0.966, 0.981, 0.986, 0.945, 0.984, 0.992, 0.959, 0.98, 1.036, 1.025], "ozempic": [1.038, 0.988, 0.985, 0.953, 1.022, 1.003, 0.99, 1.07, 1.106, 1.143, 1.155, 1.194, 1.077, 1.187, 1.09, 1.109, 1.082, 1.101, 1.057, 1.108, 1.216, 1.169, 1.11, 1.122, 1.035, 1.033, 1.036, 0.986, 0.938, 0.995, 0.996, 0.933, 0.958, 0.905, 0.891, 0.865, 0.803, 0.894, 0.902, 0.894, 0.859, 0.889, 0.889, 0.834, 0.831, 0.903, 0.864, 0.88, 0.898, 0.939, 0.915, 0.943], "ex": [1.004, 0.998, 1.001, 0.984, 1.033, 1.007, 1.028, 0.997, 1.007, 0.997, 0.965, 1.022, 1.004, 1.017, 1.02, 0.998, 0.977, 0.962, 1.009, 0.961, 0.99, 1.031, 1.003, 1.018, 0.983, 1.014, 0.947, 0.995, 1.028, 0.962, 1.04, 1.041, 1.024, 1.01, 0.969, 0.972, 0.955, 0.948, 0.948, 0.98, 0.974, 0.944, 0.944, 0.942, 0.925, 0.972, 0.969, 0.994, 1.062, 1.032, 0.991, 1.061]}, "spikes": {"vasectomy": [24, 24, 26, 29, 29, 23, 25, 23, 54, 39, 32, 28, 23, 26, 32, 63, 100, 45, 38, 32, 30, 28, 28, 29, 24, 25, 24, 25, 26, 26, 26, 30, 26, 25, 24], "engagement ring": [22, 20, 19, 21, 20, 21, 21, 24, 23, 23, 24, 26, 25, 25, 31, 23, 100, 34, 24, 23, 22, 25, 26, 23, 23, 22, 23, 26, 26, 26, 30, 27, 27, 32, 33], "breakup": [43, 43, 49, 44, 47, 47, 52, 49, 50, 47, 45, 45, 47, 43, 100, 49, 45, 46, 47, 45, 43, 45, 47, 44, 43, 43, 44, 45, 46, 45, 42, 43, 42, 42, 39]}, "ripple": {"terms": [["wedding dress", "Wedding dress", "aes"], ["botox", "Botox", "aes"], ["lip filler", "Lip filler", "aes"], ["glass skin", "Glass skin", "aes"], ["korean skincare", "Korean skincare", "aes"], ["prada", "Prada", "ret"], ["cerulean", "“Cerulean”", "ret"], ["playstation 5", "PS5", "ret"], ["stuffed animal", "Stuffed animal", "ret"], ["ikea", "IKEA", "ret"], ["ozempic", "Ozempic", "rx"], ["wegovy", "Wegovy", "rx"], ["zepbound", "Zepbound", "rx"], ["adderall", "Adderall", "rx"], ["melatonin", "Melatonin", "rx"], ["therapist near me", "Therapist near me", "hc"], ["anxiety", "Anxiety", "hc"], ["urgent care", "Urgent care", "hc"], ["heat stroke", "Heat stroke", "hc"], ["gym near me", "Gym near me", "hc"]], "M": {"Swift–Kelce wedding": [[0.185, 0.964], [-0.043, 0.107], [-0.095, 0.018], [-0.588, 0.0], [-0.298, 0.0], [-0.504, 0.009], [-0.238, 0.009], [-0.025, 0.33], [-0.146, 0.009], [-0.277, 0.0], [0.054, 0.777], [0.076, 0.661], [0.127, 0.777], [0.018, 0.402], [-0.153, 0.009], [-0.146, 0.0], [-0.174, 0.0], [-0.034, 0.205], [0.729, 0.964], [-0.216, 0.0]], "BTS Arirang comeback": [[-0.013, 0.205], [0.057, 0.768], [0.162, 0.902], [0.871, 1.0], [0.048, 0.58], [1.069, 1.0], [0.268, 0.946], [0.622, 0.973], [-0.04, 0.107], [0.216, 0.982], [-0.028, 0.598], [-0.047, 0.366], [-0.098, 0.188], [0.108, 0.848], [0.094, 0.866], [-0.146, 0.0], [0.222, 0.991], [0.099, 0.804], [0.582, 0.938], [-0.29, 0.0]], "World Cup final": [[-0.217, 0.0], [0.021, 0.491], [-0.056, 0.107], [-0.744, 0.0], [-0.379, 0.0], [-0.351, 0.009], [-0.118, 0.17], [-0.453, 0.0], [-0.128, 0.018], [-0.207, 0.009], [0.093, 0.857], [0.061, 0.652], [-0.003, 0.348], [0.01, 0.375], [-0.158, 0.009], [-0.004, 0.179], [-0.224, 0.0], [0.033, 0.607], [-0.041, 0.223], [-0.138, 0.0]], "Devil Wears Prada 2": [[-0.004, 0.295], [-0.058, 0.089], [0.077, 0.759], [-0.08, 0.116], [-0.016, 0.33], [1.833, 1.0], [0.58, 0.973], [0.032, 0.491], [0.103, 0.786], [0.151, 0.964], [-0.096, 0.339], [-0.086, 0.268], [-0.048, 0.33], [0.045, 0.589], [0.007, 0.295], [0.252, 0.982], [0.093, 0.812], [-0.019, 0.295], [-0.296, 0.009], [0.195, 0.973]], "GTA VI launch": [[-0.013, 0.205], [0.028, 0.554], [0.026, 0.482], [-0.098, 0.089], [-0.074, 0.179], [-0.048, 0.188], [0.29, 0.946], [0.981, 1.0], [-0.004, 0.259], [0.074, 0.777], [-0.051, 0.482], [-0.062, 0.33], [-0.27, 0.018], [0.029, 0.464], [-0.087, 0.045], [0.061, 0.589], [-0.055, 0.125], [0.055, 0.705], [-0.05, 0.188], [-0.065, 0.045]], "Punch the monkey": [[0.169, 0.982], [0.054, 0.866], [-0.066, 0.161], [0.235, 0.946], [-0.084, 0.286], [-0.018, 0.5], [-0.001, 0.527], [0.102, 0.696], [1.098, 1.0], [0.141, 0.973], [-0.144, 0.357], [-0.104, 0.339], [-0.056, 0.357], [-0.011, 0.357], [0.024, 0.598], [0.145, 0.973], [0.132, 0.902], [0.009, 0.58], [0.04, 0.554], [0.115, 0.911]], "Beckham family statement": [[-0.0, 0.518], [-0.011, 0.393], [-0.22, 0.0], [0.12, 0.795], [-0.036, 0.42], [-0.065, 0.304], [0.137, 0.812], [0.093, 0.67], [-0.1, 0.107], [-0.002, 0.5], [-0.214, 0.116], [0.231, 0.938], [0.002, 0.491], [-0.109, 0.054], [-0.054, 0.134], [-0.06, 0.161], [-0.013, 0.42], [0.007, 0.571], [-0.025, 0.473], [0.083, 0.839]]}}, "fans": [["World Cup final", 0.61, 0.89, -0.02], ["BTS comeback", 0.81, 0.8, 0.13], ["Devil Wears Prada 2", 0.65, 0.76, -0.01], ["Swift–Kelce wedding", 0.28, 0.74, -0.05], ["Beckham statement", 0.52, 0.73, 0.06], ["GTA VI", 0.52, 0.69, -0.03], ["Punch the monkey", 0.29, 0.48, 0.01]], "rivals": [["DoorDash vs Uber Eats", 0.19, 0.66], ["Hinge vs Tinder", 0.23, 0.69], ["Dunkin’ vs Starbucks", 0.43, 0.51], ["Sephora vs Ulta", 0.6, 0.5]], "flips": [["Rolex", "Uber Eats", 0.93, "The most matched couple in America. Big-city money doesn’t cook."], ["Astrology", "Matcha", 0.82, "Mercury is in retrograde and so is the oat-milk budget."], ["PlayStation", "Pregnancy test", 0.8, "We report. You decide."], ["Camping", "Audible", 0.73, "The tent is for nature. The earbuds are for book 6 of the fantasy series."], ["Mortgage rates", "Podcasts", 0.73, "Can’t afford the house. Can listen to people explain why."], ["Bourbon", "Disney World", 0.63, "The happiest place on earth has a bar tab."], ["Disney World", "Camping", -0.62, "Two kinds of vacation. Opposite states."], ["Sephora", "Fishing license", -0.86, "The most opposite pair we measured. Pick a side."]], "hist": {"bins": [-0.8, -0.75, -0.7, -0.65, -0.6, -0.55, -0.5, -0.45, -0.4, -0.35, -0.3, -0.25, -0.2, -0.15, -0.1, -0.05, 0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85], "real": [7, 22, 21, 28, 45, 36, 72, 59, 75, 93, 105, 94, 114, 119, 109, 129, 110, 136, 97, 115, 104, 100, 117, 104, 87, 85, 81, 69, 65, 57, 33, 34, 21], "null": [0.0, 0.0, 0.0, 0.0, 0.0, 0.3, 1.3, 4.1, 12.5, 29.2, 60.1, 105.5, 175.3, 240.2, 305.7, 342.9, 343.1, 306.1, 242.4, 172.4, 108.0, 59.9, 28.9, 12.0, 4.5, 1.3, 0.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "states": [{"n": "Alabama", "a": "AL", "x": 0.197, "y": 0.06, "top": [["Ulta", 2], ["Chick-fil-A", 2], ["Morgan Wallen", 2]]}, {"n": "Alaska", "a": "AK", "x": 0.396, "y": 0.757, "top": [["Anime", 1], ["Tinder", 1], ["Cruise", 1]]}, {"n": "Arizona", "a": "AZ", "x": 0.763, "y": 0.286, "top": [["AMC Theatres", 2], ["Tesla", 4], ["Pickleball", 4]]}, {"n": "Arkansas", "a": "AR", "x": 0.16, "y": 0.279, "top": [["Walmart", 1], ["Puppies", 3], ["Keto", 4]]}, {"n": "California", "a": "CA", "x": 1.0, "y": 0.424, "top": [["Tesla", 1], ["Trader Joe’s", 1], ["SKIMS", 1]]}, {"n": "Colorado", "a": "CO", "x": 0.789, "y": 0.629, "top": [["Botox", 2], ["Kindle", 3], ["Whole Foods", 3]]}, {"n": "Connecticut", "a": "CT", "x": 0.844, "y": 0.466, "top": [["Whole Foods", 2], ["Bad Bunny", 3], ["Dunkin’", 3]]}, {"n": "Delaware", "a": "DE", "x": 0.458, "y": 0.265, "top": [["NFL", 3], ["Espresso martini", 5], ["DoorDash", 5]]}, {"n": "Florida", "a": "FL", "x": 0.731, "y": 0.082, "top": [["Rolex", 1], ["Uber Eats", 1], ["Botox", 1]]}, {"n": "Georgia", "a": "GA", "x": 0.622, "y": 0.023, "top": [["Chick-fil-A", 1], ["DoorDash", 2], ["AMC Theatres", 3]]}, {"n": "Hawaii", "a": "HI", "x": 0.708, "y": 0.474, "top": [["Costco", 1], ["Lululemon", 1], ["Matcha", 1]]}, {"n": "Idaho", "a": "ID", "x": 0.366, "y": 0.685, "top": [["Keto", 1], ["Crossfit", 2], ["Audible", 3]]}, {"n": "Illinois", "a": "IL", "x": 0.803, "y": 0.393, "top": [["SKIMS", 4], ["Uber Eats", 5], ["Chess", 6]]}, {"n": "Indiana", "a": "IN", "x": 0.284, "y": 0.353, "top": [["Bourbon", 3], ["IMAX", 4], ["Morgan Wallen", 6]]}, {"n": "Iowa", "a": "IA", "x": 0.158, "y": 0.624, "top": [["Crockpot", 2], ["Golf", 5], ["NASCAR", 7]]}, {"n": "Kansas", "a": "KS", "x": 0.658, "y": 0.477, "top": [["Crossfit", 1], ["Yoga", 1], ["Taylor Swift", 1]]}, {"n": "Kentucky", "a": "KY", "x": 0.212, "y": 0.258, "top": [["Bourbon", 1], ["NASCAR", 4], ["PlayStation", 4]]}, {"n": "Louisiana", "a": "LA", "x": 0.368, "y": 0.009, "top": [["DoorDash", 1], ["Disney World", 2], ["Bourbon", 2]]}, {"n": "Maine", "a": "ME", "x": 0.309, "y": 0.849, "top": [["Dungeons & Dragons", 1], ["Hunting license", 3], ["Dunkin’", 4]]}, {"n": "Maryland", "a": "MD", "x": 0.764, "y": 0.216, "top": [["Love Island", 3], ["Uber Eats", 6], ["Chick-fil-A", 7]]}, {"n": "Massachusetts", "a": "MA", "x": 0.929, "y": 0.563, "top": [["Whole Foods", 1], ["Hinge", 1], ["Trader Joe’s", 2]]}, {"n": "Michigan", "a": "MI", "x": 0.522, "y": 0.376, "top": [["Morgan Wallen", 3], ["Comic-Con", 4], ["DoorDash", 8]]}, {"n": "Minnesota", "a": "MN", "x": 0.518, "y": 0.699, "top": [["Golf", 2], ["Fishing license", 4], ["Hinge", 7]]}, {"n": "Mississippi", "a": "MS", "x": 0.114, "y": 0.0, "top": [["Ford F-150", 1], ["PlayStation", 2], ["Walmart", 3]]}, {"n": "Missouri", "a": "MO", "x": 0.361, "y": 0.375, "top": [["Air fryer", 1], ["Taylor Swift", 2], ["Bourbon", 6]]}, {"n": "Montana", "a": "MT", "x": 0.254, "y": 0.851, "top": [["Fishing license", 1], ["Camping", 2], ["Ford F-150", 3]]}, {"n": "Nebraska", "a": "NE", "x": 0.286, "y": 0.511, "top": [["Golf", 3], ["Air fryer", 5], ["Crockpot", 8]]}, {"n": "Nevada", "a": "NV", "x": 0.776, "y": 0.242, "top": [["Starbucks", 1], ["Tesla", 2], ["Uber Eats", 3]]}, {"n": "New Hampshire", "a": "NH", "x": 0.49, "y": 0.731, "top": [["Espresso martini", 2], ["Kindle", 4], ["Air fryer", 5]]}, {"n": "New Jersey", "a": "NJ", "x": 0.942, "y": 0.304, "top": [["Bad Bunny", 1], ["AMC Theatres", 1], ["Love Island", 2]]}, {"n": "New Mexico", "a": "NM", "x": 0.458, "y": 0.426, "top": [["Ford F-150", 2], ["Comic-Con", 2], ["Tarot", 2]]}, {"n": "New York", "a": "NY", "x": 0.965, "y": 0.46, "top": [["Pilates", 1], ["Sephora", 1], ["Rolex", 2]]}, {"n": "North Carolina", "a": "NC", "x": 0.497, "y": 0.191, "top": [["NASCAR", 2], ["Chick-fil-A", 5], ["Cruise", 9]]}, {"n": "North Dakota", "a": "ND", "x": 0.122, "y": 0.615, "top": [["NFL", 1], ["Tinder", 3], ["Golf", 4]]}, {"n": "Ohio", "a": "OH", "x": 0.379, "y": 0.329, "top": [["Crockpot", 4], ["Bourbon", 4], ["DoorDash", 5]]}, {"n": "Oklahoma", "a": "OK", "x": 0.277, "y": 0.26, "top": [["Ford F-150", 4], ["PlayStation", 4], ["Anime", 5]]}, {"n": "Oregon", "a": "OR", "x": 0.685, "y": 0.747, "top": [["Tarot", 1], ["Keto", 2], ["Camping", 2]]}, {"n": "Pennsylvania", "a": "PA", "x": 0.56, "y": 0.388, "top": [["Puppies", 2], ["NFL", 4], ["AMC Theatres", 5]]}, {"n": "Rhode Island", "a": "RI", "x": 0.745, "y": 0.496, "top": [["Love Island", 1], ["Comic-Con", 1], ["IMAX", 1]]}, {"n": "South Carolina", "a": "SC", "x": 0.337, "y": 0.067, "top": [["Morgan Wallen", 1], ["Golf", 1], ["NASCAR", 3]]}, {"n": "South Dakota", "a": "SD", "x": 0.082, "y": 0.718, "top": [["NFL", 2], ["Crockpot", 3], ["Ford F-150", 7]]}, {"n": "Tennessee", "a": "TN", "x": 0.393, "y": 0.148, "top": [["Morgan Wallen", 4], ["Bourbon", 5], ["Crossfit", 6]]}, {"n": "Texas", "a": "TX", "x": 0.695, "y": 0.095, "top": [["Ulta", 1], ["Matcha", 5], ["Lululemon", 5]]}, {"n": "Utah", "a": "UT", "x": 0.684, "y": 0.665, "top": [["Pickleball", 1], ["Kindle", 1], ["Dungeons & Dragons", 2]]}, {"n": "Vermont", "a": "VT", "x": 0.48, "y": 1.0, "top": [["Letterboxd", 1], ["Hunting license", 2], ["Tinder", 2]]}, {"n": "Virginia", "a": "VA", "x": 0.698, "y": 0.322, "top": [["Chess", 6], ["Sci-fi books", 6], ["Reddit", 7]]}, {"n": "Washington", "a": "WA", "x": 0.866, "y": 0.684, "top": [["Reddit", 1], ["Steam Deck", 1], ["Costco", 2]]}, {"n": "West Virginia", "a": "WV", "x": 0.0, "y": 0.36, "top": [["Hunting license", 1], ["Crockpot", 1], ["NASCAR", 1]]}, {"n": "Wisconsin", "a": "WI", "x": 0.331, "y": 0.667, "top": [["Air fryer", 5], ["NFL", 6], ["Golf", 7]]}]};
 (function(){
 const NS="http://www.w3.org/2000/svg";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1544,19 +1586,19 @@ const LABEL={"ugly sweater":"Ugly sweater","pumpkin spice":"Pumpkin spice","espr
 })();
 
 /* ---------- CALENDAR ---------- */
-const NOTES={"ugly sweater":"10.4× a normal week, first week of December. The most seasonal word we tested. Retailers: you have one week.",
+const NOTES={"ugly sweater":"10.4× a normal week in the second week of December, and about 9× the weeks either side. The most seasonal word we tested.",
 "pumpkin spice":"4.1× in the last week of August. Fall starts when the latte says it does.",
 "espresso martini":"3.1× at Christmas, and the drink is searched 3.7× more than in 2021. December is a cocktail.",
 "flu symptoms":"2.7× at Christmas week. The family visit is also an infection network.",
 "sunscreen":"2.1× in mid-June. Florida, apparently, every week.",
 "hangover cure":"1.67× the week of January 1. Shocking no one.",
-"planet fitness":"1.6× New Year’s week. By February, a feeling.",
-"sad lamp":"1.6× in mid-January. The darkest weeks, measured.",
+"planet fitness":"1.6× New Year’s week, and about the same again in late May. By February, a feeling.",
+"sad lamp":"Jumps the week the clocks fall back and peaks in late November at 2.7×. The darkest weeks, measured.",
 "engagement ring":"1.33× Christmas week. Proposal season is real.",
 "wedding venue":"1.17× the week after Christmas. Yes, the next week.",
-"divorce lawyer":"Peaks in mid-June at 1.20×. January, the so-called Divorce Month, runs below normal.",
-"how to quit my job":"1.25× in the last week of August. The Sunday scaries of summer.",
-"resume template":"1.23× in mid-September. Three weeks after “how to quit my job.”",
+"divorce lawyer":"Peaks in early summer, about 1.15× from mid-June to mid-July. January, the so-called Divorce Month, runs below normal.",
+"how to quit my job":"1.25× in late August, tied with mid-May. The Sunday scaries of summer.",
+"resume template":"1.23× in mid-September, about a month after “how to quit my job.”",
 "burnout":"1.17× in late February. The New Year’s energy wears off right on schedule.",
 "pregnancy test":"1.14× in early April.",
 "baby names":"1.14× in mid-May.",
@@ -1583,7 +1625,7 @@ const NOTES={"ugly sweater":"10.4× a normal week, first week of December. The m
   el("line",{x1:L,y1:Y,x2:R,y2:Y,stroke:INK,"stroke-width":2},s);
   for(let w=0;w<52;w++)el("circle",{cx:L+w*cw+cw/2,cy:Y,r:2.2,fill:"#C9C2B2"},s);
   MON.forEach((m,i)=>txt(s,L+i*(52/12)*cw,Y+30,m,{"font-size":10.5}));
-  const M=[[51,"Engagement ring","Christmas week · 1.33×",BLUE,-1],[0,"Wedding venue","New Year’s week · 1.17×",BLUE,1],[14,"Wedding dress","April · 1.14×",BLUE,-1],[24,"Divorce lawyer","mid-June · 1.20×",CORAL,1]];
+  const M=[[51,"Engagement ring","Christmas week · 1.33×",BLUE,-1],[0,"Wedding venue","New Year’s week · 1.17×",BLUE,1],[29,"Wedding dress","late July · 1.17×",BLUE,-1],[26,"Divorce lawyer","early summer · 1.15×",CORAL,1]];
   M.forEach(([w,a,b,c,up],i)=>{const x=L+w*cw+cw/2;el("line",{x1:x,y1:Y,x2:x,y2:up>0?Y-40:Y+54,stroke:c,"stroke-width":1.6,"stroke-dasharray":"3 4"},s);
     el("circle",{cx:x,cy:Y,r:9,fill:c,class:"pop",style:`--d:${.3+i*.2}`},s);
     const anchor=w>45?"end":w<3?"start":"middle";const xo=0;txt(s,x+xo,Y+up*-70,a.toUpperCase(),{fill:INK,"font-size":13,"text-anchor":anchor});
@@ -1683,7 +1725,7 @@ const NOTES={"ugly sweater":"10.4× a normal week, first week of December. The m
 })();
 
 /* ---------- SHUFFLE ---------- */
-(function(){const s=$("#shufViz");const keep=[1,4,8];const pos=[2,7,5];
+(function(){const s=$("#shufViz");const keep=[1,4,6,8];const pos=[2,7,0,5];
   for(let i=0;i<10;i++){el("circle",{cx:30+i*42,cy:50,r:13,fill:keep.includes(i)?CORAL:BLUE,class:"pop",style:`--d:${.1+i*.04}`},s)}
   for(let i=0;i<10;i++){const k=pos.indexOf(i);el("circle",{cx:30+i*42,cy:200,r:13,fill:k>=0?CORAL:"#C9C2B2",class:"pop",style:`--d:${.6+i*.04}`},s)}
   keep.forEach((a,k)=>el("path",{d:`M${30+a*42} 64 C ${30+a*42} 130, ${30+pos[k]*42} 120, ${30+pos[k]*42} 186`,fill:"none",stroke:CORAL,"stroke-width":2,class:"draw",style:`--len:200;--d:${1+k*.15}`},s));
@@ -1773,7 +1815,7 @@ function smooth(P){let d=`M${P[0][0]} ${P[0][1]}`;for(let i=0;i<P.length-1;i++){
   const tip=G(s);up(tip,.2);
   E("polygon",{points:`158,${WL} 196,74 214,92 242,52 286,${WL}`,fill:"#fff",stroke:"#fff","stroke-width":2,"stroke-linejoin":"round"},tip);
   E("polygon",{points:`242,52 286,${WL} 252,${WL} 236,96`,fill:"#DCE5FB"},tip);
-  TX(s,222,30,"11 FREE SLIDES","lb",{fill:"#fff","text-anchor":"middle"});
+  TX(s,222,30,"13 FREE SLIDES","lb",{fill:"#fff","text-anchor":"middle"});
   E("line",{x1:222,y1:36,x2:230,y2:56,stroke:"#fff","stroke-width":1.4,"stroke-dasharray":"3 5"},s);
   /* waves */
   const wv=G(s,{class:"wave"});let d=`M0 ${WL}`;for(let x=0;x<560;x+=40)d+=` q10 -7 20 0 t20 0`;
@@ -1787,7 +1829,7 @@ function smooth(P){let d=`M${P[0][0]} ${P[0][1]}`;for(let i=0;i<P.length-1;i++){
   TX(s,8,58,"you are here","an",{fill:"#fff"});
   E("path",{d:`M40 66 Q34 86 50 ${WL-26}`,fill:"none",stroke:"#fff","stroke-width":1.4,"stroke-dasharray":"3 5"},s);
   /* locked treasures */
-  const L=[["the 49-state atlas",190,184],["brand-day lift",232,226],["the filler-fear index",150,270],["GLP-1 × aesthetics",200,314],["the 2027 watchlist",222,360]];
+  const L=[["the 49-state atlas",190,184],["brand-day lift",232,226],["the filler-fear index",150,270],["GLP-1 × aesthetics",200,314],["the 2027 forecast",222,360]];
   L.forEach(([t,x,y],i)=>{const g=G(s);up(g,.5+i*.15);E("circle",{cx:x,cy:y,r:13,fill:CORAL},g);lockIcon(g,x,y-1,"#fff",CORAL);
     TX(g,x+20,y+5,t,"an",{fill:"#fff","font-size":16})});
   TX(s,8,WL+22,"SURFACE",'lb',{fill:"rgba(255,255,255,.6)"});TX(s,8,300,"DEEPER",'lb',{fill:"rgba(255,255,255,.45)"});TX(s,8,420,"THE BRIEFING",'lb',{fill:CORAL});
@@ -1864,25 +1906,24 @@ function smooth(P){let d=`M${P[0][0]} ${P[0][1]}`;for(let i=0;i<P.length-1;i++){
   const an=TX(s,300,GR-40,"(nobody here is shouting)","an",{fill:INK,"text-anchor":"middle",opacity:.8});up(an,1.3);
 })();
 
-/* 5. SEESAW: the problem vs the fix */
-(function(){const s=document.getElementById("hxSaw");if(!s)return;const FX=240,FY=236;
+/* 5. SEESAW: the problem vs the fixes */
+(function(){const s=document.getElementById("hxSaw");if(!s)return;const FX=240,FY=236,K=2.0;
   const yA=G(s,{class:"yA"}),yB=G(s,{class:"yB"});
-  TX(yA,FX,52,"2024","bg",{fill:"#fff","text-anchor":"middle"});TX(yA,FX,80,"the problem was heavier","an",{fill:"#fff","text-anchor":"middle"});
-  TX(yB,FX,52,"2026","bg",{fill:CORAL,"text-anchor":"middle"});TX(yB,FX,80,"the fix is heavier","an",{fill:"#fff","text-anchor":"middle"});
-  const pl=G(s,{class:"tilt"});
+  TX(yA,FX,40,"2024","bg",{fill:"#fff","text-anchor":"middle"});TX(yA,FX,68,"fixes 1.7 : 1 worry","an",{fill:"#fff","text-anchor":"middle"});
+  TX(yB,FX,40,"2026","bg",{fill:CORAL,"text-anchor":"middle"});TX(yB,FX,68,"fixes 6.3 : 1 worry","an",{fill:"#fff","text-anchor":"middle"});
+  const pl=G(s,{class:"tilt2"});
   E("rect",{x:36,y:FY-8,width:408,height:10,rx:5,fill:"#fff"},pl);
-  /* left: ozempic face box */
-  E("rect",{x:52,y:FY-80,width:124,height:72,rx:10,fill:"rgba(255,255,255,.08)",stroke:"#fff","stroke-width":2.4},pl);
-  TX(pl,114,FY-52,"“OZEMPIC","lb",{fill:"#fff","text-anchor":"middle"});TX(pl,114,FY-36,"FACE”","lb",{fill:"#fff","text-anchor":"middle"});
-  const la=TX(pl,114,FY-16,"13.6","sm",{fill:"#fff","text-anchor":"middle",class:"sm yA"});const lb2=TX(pl,114,FY-16,"6.9","sm",{fill:"#fff","text-anchor":"middle",class:"sm yB"});
-  /* right: sculptra */
-  E("rect",{x:304,y:FY-80,width:124,height:72,rx:10,fill:CORAL,stroke:"#fff","stroke-width":2.4},pl);
-  TX(pl,366,FY-44,"SCULPTRA","lb",{fill:"#fff","text-anchor":"middle"});
-  TX(pl,366,FY-16,"9.1","sm",{fill:"#fff","text-anchor":"middle",class:"sm yA"});TX(pl,366,FY-16,"16.7","sm",{fill:"#fff","text-anchor":"middle",class:"sm yB"});
-  /* fulcrum */
+  const oz=(g,v)=>{const h=v*K;E("rect",{x:56,y:FY-8-h,width:116,height:h,rx:8,fill:"rgba(255,255,255,.12)",stroke:"#fff","stroke-width":2.4},g);
+    TX(g,114,FY-16-h,"“OZEMPIC FACE”","lb",{fill:"#fff","text-anchor":"middle"})};
+  const F=[["SCULPTRA",[12.3,22.5],CORAL],["SKIN BOOSTER",[2.5,14.0],YEL],["MORPHEUS8",[6.9,7.4],"#8fb0ff"],["RADIESSE",[3.3,7.3],"#ff9a85"],["FILLER",[6.7,7.4],"#fff"]];
+  const fx=(g,yi)=>{let y=FY-8;F.forEach(([n,v,c])=>{const h=v[yi]*K;y-=h;E("rect",{x:300,y,width:128,height:h,fill:c,stroke:INK,"stroke-width":1.2},g);
+      if(h>=13)TX(g,364,y+h/2+4,n,"lb",{fill:INK,"text-anchor":"middle","font-size":9})});
+    TX(g,364,y-8,"THE FIXES","lb",{fill:"#fff","text-anchor":"middle"})};
+  const pA=G(pl,{class:"yA"}),pB=G(pl,{class:"yB"});oz(pA,18.2);fx(pA,0);oz(pB,9.3);fx(pB,1);
   E("polygon",{points:`${FX},${FY} ${FX-30},${FY+50} ${FX+30},${FY+50}`,fill:"#fff"},s);
   E("line",{x1:20,y1:FY+50,x2:460,y2:FY+50,stroke:"#fff","stroke-width":2},s);
-  TX(s,FX,FY+76,"YEARLY SEARCH INTEREST, SAME CHART","lb",{fill:"rgba(255,255,255,.7)","text-anchor":"middle"});
+  TX(s,FX,FY+72,"YEARLY SEARCH INTEREST, SAME SCALE","lb",{fill:"rgba(255,255,255,.7)","text-anchor":"middle"});
+  TX(s,FX,FY+88,"FILLER = CHEEK + UNDER-EYE FILLER","lb",{fill:"rgba(255,255,255,.55)","text-anchor":"middle","font-size":8});
 })();
 
 /* 6. SALMON: swimming up the waterfall */
@@ -1897,7 +1938,7 @@ function smooth(P){let d=`M${P[0][0]} ${P[0][1]}`;for(let i=0;i<P.length-1;i++){
   /* Sculptra's level */
   const sl=B-h(16.7);E("line",{x1:250,y1:sl,x2:470,y2:sl,stroke:CORAL,"stroke-width":2,"stroke-dasharray":"4 6"},s);
   TX(s,254,sl-8,"SCULPTRA’S LEVEL","lb",{fill:CORAL});
-  TX(s,30,64,"50×","bg",{fill:INK});TX(s,32,86,"PDRN SEARCHES SINCE 2024","lb",{fill:INK});
+  TX(s,30,64,"48×","bg",{fill:INK});TX(s,32,86,"PDRN SEARCHES SINCE 2024, FROM NEAR ZERO","lb",{fill:INK});
   const an=TX(s,160,130,"jumped right past sculptra →","an",{fill:INK});up(an,.9);
   /* the salmon */
   const f=G(s);const body=G(f,{transform:"scale(1.25)"});
@@ -1991,7 +2032,7 @@ function person(p,x,y,s,fill,stroke){const g=G(p);E("circle",{cx:x,cy:y-s*2.35,r
   E("rect",{x:140,y:GR-180,width:98,height:26,rx:6,fill:INK},sh);TX(sh,189,GR-162,"PROFHILO","lb",{fill:"#fff","text-anchor":"middle"});
   const sign=G(sh,{class:"bob"});E("path",{d:`M176 ${GR-112} L189 ${GR-128} L202 ${GR-112}`,fill:"none",stroke:INK,"stroke-width":1.4},sign);
   E("rect",{x:151,y:GR-112,width:76,height:30,rx:3,fill:YEL,stroke:INK,"stroke-width":1.6},sign);
-  TX(sign,189,GR-99,"SOON","lb",{fill:INK,"text-anchor":"middle","font-size":8.5});TX(sign,189,GR-88,"FDA REVIEW","lb",{fill:INK,"text-anchor":"middle","font-size":6.5,textLength:62,lengthAdjust:"spacingAndGlyphs"});
+  TX(sign,189,GR-99,"NOT YET","lb",{fill:INK,"text-anchor":"middle","font-size":8.5});TX(sign,189,GR-88,"FDA-APPROVED","lb",{fill:INK,"text-anchor":"middle","font-size":6.5,textLength:62,lengthAdjust:"spacingAndGlyphs"});
   for(let i=0;i<8;i++){const g=G(s,{class:"walk"});g.style.animationDelay=(i*.08)+"s";up(person(g,136-i*15,GR,6.2,i%3===0?CORAL:INK),.25+i*.06)}
   TX(s,6,GR+24,"~63,000 SEARCHES","lb",{fill:INK});TX(s,6,GR+42,"before it’s even approved","an",{fill:INK,"font-size":16});
   /* right: the famous sign, the empty shelf */
@@ -2032,7 +2073,7 @@ function person(p,x,y,s,fill,stroke){const g=G(p);E("circle",{cx:x,cy:y-s*2.35,r
     E("rect",{x:x+12,y:GR-80,width:22,height:20,fill:YEL,stroke:INK,"stroke-width":1.4},g);E("rect",{x:x+w-34,y:GR-80,width:22,height:20,fill:YEL,stroke:INK,"stroke-width":1.4},g);
     TX(g,x+w/2,GR-104,lab,"lb",{fill:W,"text-anchor":"middle"});
     E("rect",{x:x+w/2-26,y:GR-178,width:52,height:20,rx:10,fill:W},g);TX(g,x+w/2,GR-164,grow,"lb",{fill:INK,"text-anchor":"middle"});};
-  house(10,108,CORAL,"SCULPTRA","×2.5",.1);house(362,108,BLUE,"FACELIFT","×2",.3);
+  house(10,108,CORAL,"SCULPTRA","×2.3",.1);house(362,108,BLUE,"FACELIFT","UP",.3);
   /* the fence */
   for(let i=0;i<7;i++)E("path",{d:`M${196+i*14} ${GR} v-30 l5 -7 l5 7 v30`,fill:W,stroke:INK,"stroke-width":1.2},s);
   E("line",{x1:192,y1:GR-18,x2:294,y2:GR-18,stroke:INK,"stroke-width":1.4},s);
@@ -2079,7 +2120,7 @@ E("rect",{x:188,y:GR-122,width:132,height:26,rx:6,fill:INK},booth);TX(booth,254,
 const arm=G(booth,{class:"bob"});E("line",{x1:282,y1:GR-30,x2:336,y2:GR-30,stroke:INK,"stroke-width":4},arm);for(let k=0;k<3;k++)E("rect",{x:292+k*14,y:GR-33,width:7,height:6,fill:CORAL},arm);
 TX(booth,254,GR-14,"$","nm",{fill:"#fff","text-anchor":"middle","font-size":20});
 for(let i=0;i<6;i++){const g=G(s,{class:"walk"});g.style.animationDelay=(i*.09)+"s";up(person(g,206-i*24,GR,8.2,i%2?BLUE:INK),.45+i*.07)}
-TX(s,10,GR+26,"×3.4 SINCE 2022","lb",{fill:INK});TX(s,10,GR+44,"and now even with mewing","an",{fill:INK,"font-size":16});
+TX(s,10,GR+26,"×3.3 SINCE 2022","lb",{fill:INK});TX(s,10,GR+44,"and now even with mewing","an",{fill:INK,"font-size":16});
 })();
 </script>
 <script>
@@ -2095,42 +2136,86 @@ for(let y=GR-19;y>24;y-=19)E("line",{x1:6,y1:y,x2:16,y2:y,stroke:INK,"stroke-wid
 E("line",{x1:6,y1:GR,x2:474,y2:GR,stroke:INK,"stroke-width":2},s);
 E("line",{x1:16,y1:GR-B,x2:470,y2:GR-B,stroke:INK,"stroke-width":1.4,"stroke-dasharray":"5 4"},s);
 TX(s,466,GR-B-6,"2025 HEIGHT","lb",{fill:INK,"text-anchor":"end"},8);
-const K=[["PDRN","",4.74,BLUE],["SKIN","BOOSTER",3.47,BLUE],["PEPTIDES","",2.71,BLUE],["BOTOX","",1.06,INK],["OZEMPIC","FACE",.84,CORAL],["BUCCAL","FAT",.78,CORAL],["SALMON","SPERM",.25,CORAL]];
+const K=[["PDRN","",4.74,BLUE],["SKIN","BOOSTER",3.47,BLUE],["PEPTIDES","",2.71,BLUE],["BOTOX","",1.06,INK],["OZEMPIC","FACE",.84,CORAL],["BUCCAL","FAT",.78,CORAL],["SALMON","SPERM",.14,CORAL]];
 K.forEach(([n1,n2,r,c],i)=>{const x=48+i*64,h=Math.max(Math.min(B*r,186),12),g=up(G(s),.15+i*.08);
  const hr=Math.min(10,h*.28),bw=Math.max(14,Math.min(26,h*.5));
  E("circle",{cx:x,cy:GR-h+hr,r:hr,fill:c},g);
  E("rect",{x:x-bw/2,y:GR-h+hr*2+2,width:bw,height:h-hr*2-2,rx:Math.min(bw/2,10),fill:c},g);
  if(r>1.2)E("path",{d:`M${x-6} ${GR-h-4} l-5 -5 M${x+6} ${GR-h-4} l5 -5 M${x} ${GR-h-6} v-7`,stroke:YEL,"stroke-width":2,"stroke-linecap":"round",fill:"none"},g);
  TX(g,x,GR+15,n1,"lb",{fill:INK,"text-anchor":"middle"},7.5);if(n2)TX(g,x,GR+25,n2,"lb",{fill:INK,"text-anchor":"middle"},7.5);
- TX(g,x,GR+46,"×"+(r>=1.5?r.toFixed(1):r.toFixed(2)),"nm",{fill:c,"text-anchor":"middle"},15);
+ TX(g,x,GR+46,r<.2?"≈0":"×"+(r>=1.5?r.toFixed(1):r.toFixed(2)),"nm",{fill:c,"text-anchor":"middle"},15);
 });
 TX(s,300,44,"Same wall. One year later.","an",{fill:INK,"text-anchor":"middle"},16);
 })();
 </script>
 <script>
-/* 2027: the road of meetings */
-(function(){const s=document.getElementById("hxRoad");if(!s)return;
+/* 2027: the search weather board */
+(function(){const s=document.getElementById("hxCast");if(!s)return;
 const NS="http://www.w3.org/2000/svg",INK="#0B1A2E",CORAL="#FF5A3C",BLUE="#1F4FE0",YEL="#FFC83D",W="#fff";
 const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
 const TX=(p,x,y,t,cls,a,fs)=>{const e=E("text",Object.assign({x,y,class:cls},a||{}),p);if(fs)e.style.fontSize=fs+"px";e.textContent=t;return e};
 const G=(p,a)=>E("g",a||{},p);const up=(n,d)=>{n.classList.add("up");n.style.setProperty("--dl",d+"s");return n};
-const road="M20 250 C120 250 120 180 220 180 S340 110 250 90 S120 60 200 36 L460 36";
-E("path",{d:road,fill:"none",stroke:INK,"stroke-width":26,"stroke-linecap":"round","stroke-linejoin":"round"},s);
-E("path",{d:road,fill:"none",stroke:W,"stroke-width":2,"stroke-dasharray":"8 8"},s);
-const F=[[40,250,"JAN","IMCAS · PARIS",-1],[150,214,"MAR","AAD · SAN FRANCISCO",1],[232,178,"APR","AMWC · CANNES",-1],[318,112,"APR","AESTHETIC MEET · MIAMI",1],[180,70,"APR","MED SPA SHOW · VEGAS",-1],[380,36,"SEP","AAFPRS · AUSTIN",1]];
-F.forEach(([x,y,m,n,side],i)=>{const g=up(G(s),.15+i*.1);
- E("line",{x1:x,y1:y-4,x2:x,y2:y-40,stroke:W,"stroke-width":2},g);
- E("path",{d:`M${x} ${y-40} l${side*18} 6 l${-side*18} 6 Z`,fill:i%2?CORAL:YEL},g);
- const tx=x+side*24,anc=side>0?"start":"end";
- TX(g,tx,y-30,m,"nm",{fill:YEL,"text-anchor":anc},12);TX(g,tx,y-18,n,"lb",{fill:W,"text-anchor":anc},7.5);
+/* board */
+E("rect",{x:8,y:14,width:464,height:250,rx:14,fill:W,stroke:INK,"stroke-width":2},s);
+E("rect",{x:8,y:14,width:464,height:40,rx:14,fill:INK},s);E("rect",{x:8,y:40,width:464,height:14,fill:INK},s);
+TX(s,240,41,"2027 SEARCH FORECAST","nm",{fill:W,"text-anchor":"middle"},18);
+E("line",{x1:240,y1:264,x2:240,y2:284,stroke:INK,"stroke-width":3},s);E("rect",{x:200,y:282,width:80,height:8,rx:4,fill:INK},s);
+const sun=(g,x,y)=>{for(let k=0;k<8;k++){const a=k*Math.PI/4;E("line",{x1:x+Math.cos(a)*15,y1:y+Math.sin(a)*15,x2:x+Math.cos(a)*21,y2:y+Math.sin(a)*21,stroke:YEL,"stroke-width":3,"stroke-linecap":"round"},g)}E("circle",{cx:x,cy:y,r:11,fill:YEL,stroke:INK,"stroke-width":1.5},g)};
+const cloud=(g,x,y,f)=>{E("path",{d:`M${x-20} ${y+8} a9 9 0 0 1 4-17 a12 12 0 0 1 22-3 a9 9 0 0 1 14 9 a8 8 0 0 1 -2 11 Z`,fill:f||"#E7ECF5",stroke:INK,"stroke-width":1.5},g)};
+const rain=(g,x,y)=>{cloud(g,x,y-4,"#B9C3D6");for(const dx of[-12,0,12])E("line",{x1:x+dx-2,y1:y+10,x2:x+dx-6,y2:y+20,stroke:BLUE,"stroke-width":2.5,"stroke-linecap":"round"},g)};
+const COL=[[86,"SUNNY",sun,[["PDRN","+40%"],["SKINVIVE","+30%"],["LYMPHATIC","+15%"]],BLUE],
+           [240,"CLOUDY",cloud,[["PEPTIDES","FLAT"],["BOTOX","FLAT"],["TIRZEPATIDE","FLAT"]],INK],
+           [394,"RAINY",rain,[["EXOSOMES","−45%"],["OZEMPIC FACE","−35%"],["MORPHEUS8","−25%"]],CORAL]];
+COL.forEach(([x,lab,ic,rows,c],i)=>{const g=up(G(s),.15+i*.15);
+ if(i)E("line",{x1:x-77,y1:66,x2:x-77,y2:252,stroke:INK,"stroke-width":1,"stroke-dasharray":"3 4",opacity:.4},g);
+ ic(g,x,88);TX(g,x,128,lab,"lb",{fill:INK,"text-anchor":"middle"},9);
+ rows.forEach(([n,v],j)=>{const y=156+j*36;TX(g,x,y,n,"lb",{fill:INK,"text-anchor":"middle"},8.5);TX(g,x,y+17,v,"nm",{fill:c,"text-anchor":"middle"},16)});
 });
-const car=G(s,{class:"bob"});const cx=70,cy=268;
-E("rect",{x:cx,y:cy-14,width:40,height:14,rx:4,fill:CORAL,stroke:INK,"stroke-width":1.5},car);
-E("path",{d:`M${cx+8} ${cy-14} l6 -9 h14 l6 9`,fill:W,stroke:INK,"stroke-width":1.5},car);
-for(const dx of[9,31])E("circle",{cx:cx+dx,cy,r:5,fill:INK},car);
-E("rect",{x:cx+22,y:cy-36,width:18,height:6,rx:2,fill:YEL,stroke:INK,"stroke-width":1.2,transform:`rotate(-28 ${cx+22} ${cy-30})`},car);
-E("line",{x1:cx+22,y1:cy-24,x2:cx+24,y2:cy-31,stroke:INK,"stroke-width":1.5},car);
-TX(s,470,280,"2027","nm",{fill:W,"text-anchor":"end"},28);
+})();
+/* peptides vs Botox, one chart */
+(function(){const s=document.getElementById("hxPep");if(!s)return;
+const NS="http://www.w3.org/2000/svg",INK="#0B1A2E",CORAL="#FF5A3C",BLUE="#1F4FE0",YEL="#FFC83D",W="#fff";
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const TX=(p,x,y,t,cls,a,fs)=>{const e=E("text",Object.assign({x,y,class:cls},a||{}),p);if(fs)e.style.fontSize=fs+"px";e.textContent=t;return e};
+const G=(p,a)=>E("g",a||{},p);const up=(n,d)=>{n.classList.add("up");n.style.setProperty("--dl",d+"s");return n};
+const P=[7,7,6,6,6,6,6,6,6,6,5,6,8,8,8,8,8,8,8,8,8,7,7,8,10,9,9,10,9,9,9,9,8,9,9,9,11,12,13,14,14,16,21,20,19,21,27,31,41,41,61,71,66,61,56,46,39,41,32,30];
+const B=[24,28,27,26,25,24,23,24,23,24,26,24,27,28,29,28,28,28,27,26,26,27,30,27,29,29,29,30,28,27,28,26,26,27,30,28,29,31,32,32,31,31,33,31,29,31,34,30,34,36,39,38,36,34,33,31,29,28,29,30];
+const X0=34,X1=462,Y0=232,SC=2.6,x=i=>X0+i*(X1-X0)/(P.length-1),y=v=>Y0-v*SC;
+E("line",{x1:X0,y1:Y0,x2:X1,y2:Y0,stroke:INK,"stroke-width":2},s);
+for(let k=0;k<5;k++){const xx=x(k*12);E("line",{x1:xx,y1:Y0,x2:xx,y2:Y0+5,stroke:INK,"stroke-width":1.4},s);TX(s,xx+3,Y0+18,String(2022+k),"lb",{fill:INK},8)}
+const line=(A,c,w)=>E("path",{d:A.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join(" "),fill:"none",stroke:c,"stroke-width":w,"stroke-linejoin":"round","stroke-linecap":"round"},s);
+up(line(B,BLUE,3.5),.15);const pl=up(line(P,CORAL,4.5),.3);
+TX(s,x(6),y(B[6])-10,"BOTOX","lb",{fill:BLUE},9);TX(s,x(14),y(P[14])-9,"PEPTIDES","lb",{fill:CORAL},9);
+TX(s,x(0),y(B[0])+30,"3 to 1","an",{fill:INK},15);
+const pk=51,g=up(G(s),.6);
+E("circle",{cx:x(pk),cy:y(P[pk]),r:6,fill:YEL,stroke:INK,"stroke-width":1.5},g);
+TX(g,x(pk)-10,y(P[pk])-12,"April: ~2× Botox","an",{fill:INK,"text-anchor":"end"},15);
+const cr=47,g2=up(G(s),.75);E("circle",{cx:x(cr),cy:y(P[cr]),r:4.5,fill:W,stroke:INK,"stroke-width":1.5},g2);
+TX(g2,x(cr)-14,y(P[cr])-34,"Dec 2025: passes it","lb",{fill:INK,"text-anchor":"end"},8);E("line",{x1:x(cr)-12,y1:y(P[cr])-30,x2:x(cr)-3,y2:y(P[cr])-5,stroke:INK,"stroke-width":1},g2);
+const g3=up(G(s),.9);TX(g3,X1,y(30)+34,"Dec: level","lb",{fill:INK,"text-anchor":"end"},8);
+})();
+/* method: the sieve */
+(function(){const s=document.getElementById("hxSieve");if(!s)return;
+const NS="http://www.w3.org/2000/svg",INK="#0B1A2E",CORAL="#FF5A3C",BLUE="#1F4FE0",YEL="#FFC83D",W="#fff";
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const TX=(p,x,y,t,cls,a,fs)=>{const e=E("text",Object.assign({x,y,class:cls},a||{}),p);if(fs)e.style.fontSize=fs+"px";e.textContent=t;return e};
+const G=(p,a)=>E("g",a||{},p);const up=(n,d)=>{n.classList.add("up");n.style.setProperty("--dl",d+"s");return n};
+let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+/* pile of dots on top */
+const g0=up(G(s),.1);for(let i=0;i<120;i++)E("circle",{cx:110+rnd()*160,cy:22+rnd()*34,r:3,fill:i%3?BLUE:CORAL,opacity:.85},g0);
+TX(g0,290,40,"2,556 pairs","nm",{fill:INK},18);
+const sieve=(g,y,w,lab,sub)=>{const x=190-w/2;E("path",{d:`M${x} ${y} h${w} l-16 26 h${-(w-32)} Z`,fill:"#F2F4F8",stroke:INK,"stroke-width":2},g);
+ for(let k=1;k<10;k++)E("circle",{cx:x+16+k*(w-32)/10,cy:y+20,r:2.2,fill:INK},g);
+ E("rect",{x:x-6,y:y-5,width:w+12,height:7,rx:3.5,fill:INK},g);
+ TX(g,190+w/2+16,y+12,lab,"lb",{fill:INK},9);TX(g,190+w/2+16,y+28,sub,"an",{fill:CORAL},14)};
+const g1=up(G(s),.25);sieve(g1,72,220,"SHUFFLE TEST","301 beat luck");
+for(let i=0;i<14;i++)E("circle",{cx:150+rnd()*80,cy:110+rnd()*22,r:3,fill:i%3?BLUE:CORAL},g1);
+const g2=up(G(s),.45);sieve(g2,142,170,"PLACEBO + HIDDEN TESTS","fewer still");
+for(let i=0;i<5;i++)E("circle",{cx:172+rnd()*36,cy:182+rnd()*16,r:3,fill:i%2?BLUE:CORAL},g2);
+const g3=up(G(s),.65);
+E("path",{d:"M126 212 h128 a64 56 0 0 1 -128 0 Z",fill:YEL,stroke:INK,"stroke-width":2},g3);
+for(const[cx,cy]of[[172,222],[186,226],[200,221],[193,234],[179,236]])E("circle",{cx,cy,r:4,fill:CORAL,stroke:INK,"stroke-width":1},g3);
+TX(g3,190,290,"what you’ll read","an",{fill:INK,"text-anchor":"middle"},17);
 })();
 </script>
 </body></html>
