@@ -382,3 +382,8 @@ footer .legal .container{display:flex;flex-wrap:wrap;justify-content:space-betwe
   .grid4 .price p{font-size:14.5px}
   .perks span{padding:10px 16px;font-size:14.5px}
 }
+/* hero stock video (Pexels 5944680, free license) */
+.hero-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;z-index:0;filter:saturate(.85) contrast(1.05)}
+.hero-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(8,20,36,.62) 0%,rgba(8,20,36,.48) 45%,rgba(8,20,36,.82) 100%),radial-gradient(ellipse at center,rgba(8,20,36,.15) 0%,rgba(8,20,36,.55) 100%)}
+.hero .orbs{z-index:1;opacity:.35;mix-blend-mode:screen}
+@media (prefers-reduced-motion:reduce){.hero-vid{display:none}.hero{background:#081424 url("https://images.pexels.com/videos/5944680/pexels-photo-5944680.jpeg?auto=compress&w=1600") center/cover}}
