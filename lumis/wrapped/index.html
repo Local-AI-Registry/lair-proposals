@@ -542,7 +542,8 @@ body.gated .lk{display:none!important}
 .sw{font-size:clamp(20px,1.9vw,27px)!important;margin-top:6px}.t-blue .sw{color:#fff}.t-coral .sw{color:var(--ink)}
 .fanpair{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:14px}.fanpair figure{margin:0}.fanpair figcaption{font:800 15px/1.1 var(--head);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}.fanpair figcaption small{display:block;font:500 12.5px/1.3 var(--body-f,inherit);text-transform:none;letter-spacing:0;opacity:.75;margin-top:3px}
 .fanpair .usm{width:100%;display:block}.fanpair ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:8px 0 0;counter-reset:f}.fanpair li{counter-increment:f;font:700 12.5px/1 var(--head);padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.14)}.fanpair li::before{content:counter(f) ". ";opacity:.7}.fanpair li.y{background:var(--coral)}.fanpair li.y::after{content:" ✓"}
-.fanscore{font-size:18px;margin:14px 0 0}.fanscore b{font:800 22px/1 var(--head)}.fanscore span{opacity:.5;margin:0 6px}
+.fanscore{font-size:18px;margin:14px 0 0}.fanclue{font-size:16px;margin:6px 0 0;opacity:.95}.fanclue b{font:800 12px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;margin-right:4px}.fanclue b+b,.fanclue b:not(:first-child){margin-left:8px}
+.fanwhy{margin-top:16px;background:#fff;color:var(--ink);border-radius:16px;padding:16px 20px;box-shadow:6px 6px 0 var(--ink);max-width:900px}.fanwhy .tag{color:var(--coral)}.fanwhy p{margin:6px 0 0;font-size:16.5px;line-height:1.45}.fanscore b{font:800 22px/1 var(--head)}.fanscore span{opacity:.5;margin:0 6px}
 @media(max-width:760px){.fanpair{grid-template-columns:1fr;gap:16px}}
 .hb{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:12px;margin:9px 0;font:700 13px/1.2 var(--head)}
 .hb .tr{height:14px;border-radius:99px;background:rgba(11,26,46,.08);overflow:hidden}
@@ -1078,7 +1079,9 @@ body.gated .lk{display:none!important}
       <figure><figcaption>What really happened <small>actual searches</small></figcaption><svg class="usm" id="fanReal" role="img" aria-label="Map of the actual fan states"></svg><ol id="fanTA"></ol></figure>
     </div>
     <p class="fanscore rv" id="fanScore" aria-live="polite"></p>
-    <p class="hand rv sw" style="--d:.3">(your next customer list is hiding in someone’s grocery list. that’s the whole trick.)</p>
+    <p class="fanclue rv" id="fanClue"></p>
+    <div class="fanwhy rv" style="--d:.3"><span class="tag">Why this matters</span><p>We never looked at GTA searches to find GTA fans. PlayStation, puppies and Walmart did it, and Kentucky, West Virginia, Indiana, Oklahoma and Mississippi came back 5 for 5. Swap “GTA” for your treatment, and that’s how we’d find your next market before you have a single patient there.</p></div>
+    <p class="hand rv sw" style="--d:.35">(give us your 10 best locations. we’ll name the next 10.)</p>
     <p class="src">Each state was hidden in turn and guessed by a ridge model trained on the other 48, from about 80 everyday searches (Google Trends, Dec 2025–Dec 13, 2026; Wyoming and DC excluded). Score: 1 = perfect guess, 0 = no better than guessing the average. Shuffled data never scored above 0.13.</p>
   </div>
 </section>
@@ -2341,7 +2344,7 @@ const si=k=>`<svg viewBox="0 0 24 24"><path d="${LOGO[k]}"/></svg>`;
   const N={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
   const ab=Object.fromEntries(Object.entries(N).map(([k,v])=>[v,k]));
   const col=(v,top)=>v==null?"#2A4BC9":top?CORAL:mix("#3558E0","#FFFFFF",Math.pow(v,1.6));
-  const sc=document.getElementById("fanScore"),tg=document.getElementById("fanTG"),ta=document.getElementById("fanTA");
+  const CL={"GTA VI": ["PlayStation, puppies, Walmart, Morgan Wallen", "yoga, Reddit, Trader Joe’s"], "World Cup final": ["astrology, Reddit, matcha, Tesla", "crockpots, hunting licenses"], "Devil Wears Prada 2": ["Bad Bunny, Pilates, Trader Joe’s, SKIMS", "hunting licenses, crockpots, Walmart"], "BTS comeback": ["matcha, Korean skincare, Tesla, Rolex", "crockpots, hunting licenses"], "Swift–Kelce wedding": ["espresso martinis, wedding dresses, Weight Watchers, podcasts", "Ulta, PlayStation"], "Beckham statement": ["yoga, Trader Joe’s, Bad Bunny, Reddit", "Walmart, Ford F-150"], "Punch the monkey": ["Bad Bunny, Trader Joe’s, Whole Foods", "nothing strong. everybody loved the monkey"]},cl=document.getElementById("fanClue");const sc=document.getElementById("fanScore"),tg=document.getElementById("fanTG"),ta=document.getElementById("fanTA");
   stepper(sec,document.getElementById("fanTabs"),D,d=>{
     const G=new Set(d.tg.map(n=>ab[n])),A=new Set(d.ta.map(n=>ab[n]));
     mg.paint(a=>col(d.g[a],G.has(a)));mr.paint(a=>col(d.r[a],A.has(a)));
@@ -2349,7 +2352,7 @@ const si=k=>`<svg viewBox="0 0 24 24"><path d="${LOGO[k]}"/></svg>`;
     tg.innerHTML=d.tg.map(n=>`<li class="${d.ta.includes(n)?"y":""}">${n}</li>`).join("");
     ta.innerHTML=d.ta.map(n=>`<li class="${d.tg.includes(n)?"y":""}">${n}</li>`).join("");
     const v=d.s>=.8?"spot on":d.s>=.7?"very close":d.s>=.6?"close":"rough";
-    sc.innerHTML=`<b>${hit} of 5</b> top states guessed right <span>·</span> overall score <b>${d.s.toFixed(2)}</b> (${v})`;
+    cl.innerHTML=CL[d.lab]?`<b>The clues:</b> ${CL[d.lab][0]}. <b>Not fans:</b> ${CL[d.lab][1]}.`:"";sc.innerHTML=`<b>${hit} of 5</b> top states guessed right <span>·</span> overall score <b>${d.s.toFixed(2)}</b> (${v})`;
   });
 })();
 
