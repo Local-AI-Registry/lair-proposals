@@ -25,7 +25,7 @@
   /* ---------------- screen: the download button ---------------- */
   function screenMode() {
     var css = document.createElement("style");
-    css.textContent = "body.gated .pdfb{display:none!important}.shr.pdfb span{white-space:nowrap}.pdfb[aria-busy=true]{opacity:.6;pointer-events:none}";
+    css.textContent = "body:not(.has-lead) .pdfb,body.gated .pdfb{display:none!important}.shr.pdfb span{white-space:nowrap}.pdfb[aria-busy=true]{opacity:.6;pointer-events:none}";
     document.head.appendChild(css);
     function addButtons() {
       var share = document.querySelector('.hd .ctl [data-share-open="header"]');
@@ -42,6 +42,14 @@
       document.querySelectorAll("[data-pdf]").forEach(function (b) { b.addEventListener("click", function () { getPdf(b); }); });
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addButtons); else addButtons();
+    // the button is for readers who gave their details, not for ?unlock=1 links
+    var check = function () { document.body.classList.toggle("has-lead", hasLead()); };
+    check(); new MutationObserver(check).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  function hasLead() {
+    var l = null; try { l = JSON.parse(localStorage.getItem("lumis_wrapped_lead") || "null"); } catch (e) {}
+    return !!(l && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(l.email || "") && (l.first_name || "").trim() && (l.last_name || "").trim() && (l.business || "").trim());
   }
 
   async function getPdf(btn) {
@@ -102,9 +110,9 @@
 
     function build() {
       var main = document.querySelector("main");
-      if (document.body.classList.contains("gated")) {
+      if (document.body.classList.contains("gated") || (!BUILD && !hasLead())) {
         var m = document.createElement("div"); m.className = "pgmsg";
-        m.innerHTML = "Unlock the full report first, then download it from the page.<br><a href=\"" + location.pathname + "\">Back to 2026 Wrapped →</a>";
+        m.innerHTML = "Add your name, business and email on the page to unlock the report, then download it from there.<br><a href=\"" + location.pathname + "\">Back to 2026 Wrapped →</a>";
         document.body.appendChild(m); window.PRINT_READY = true; return;
       }
       var skip = { gate: 1 };
