@@ -622,6 +622,40 @@ body.gated .lk{display:none!important}
 .sterm{display:flex;align-items:center;gap:10px;font:800 clamp(18px,1.8vw,22px)/1 var(--head);text-transform:uppercase;letter-spacing:-.005em;margin-bottom:6px}
 .sterm svg{width:36px;height:36px;flex:none}
 #seis .headrow .px{display:none}
+
+.arch{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:22px}
+.acard{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:12px 14px 14px;box-shadow:5px 5px 0 var(--ink);display:flex;flex-direction:column;gap:6px}
+.acard.weak{background:var(--paper);box-shadow:5px 5px 0 var(--sand)}
+.acard svg.ill{width:100%;height:auto;max-height:92px}
+.acard h3{font:800 18px/1 var(--head);text-transform:uppercase;letter-spacing:-.01em;margin:2px 0 0}
+.acard .vs{font-size:11.5px;line-height:1.3;opacity:.7;min-height:2.6em}
+.acard .tl{font:700 13px/1.25 var(--head);color:var(--coral2);min-height:2.5em}
+.abar{display:grid;grid-template-columns:1fr 34px;gap:6px;align-items:center;font:700 12px/1.1 var(--head)}
+.abar .tk{grid-column:1/-1;position:relative;height:9px;border-radius:5px;background:#EEE9DD;margin:-2px 0 4px}
+.abar .tk i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--coral)}
+.abar .tk i.lo{background:#B9B2A2}
+.abar .tk em{position:absolute;top:-4px;bottom:-4px;left:60%;border-left:2px dashed var(--ink)}
+.abar span:last-of-type{text-align:right}
+.acard .least{font-size:11.5px;border-top:1.5px dashed rgba(11,26,46,.35);padding-top:6px;margin-top:auto}
+.dict{display:grid;gap:10px}
+.drow{display:grid;grid-template-columns:1fr 64px;gap:4px 12px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;box-shadow:4px 4px 0 var(--ink)}
+.drow .pw{font:800 clamp(17px,1.7vw,21px)/1 var(--head);text-transform:uppercase;letter-spacing:-.01em}
+.drow .cw{font-size:13px;opacity:.7}
+.drow .x{grid-row:1/3;grid-column:2;font:800 clamp(24px,2.4vw,32px)/1 var(--head);color:var(--coral);text-align:right;letter-spacing:-.03em}
+.drow .bars{display:grid;gap:3px}.drow .bars i{display:block;height:8px;border-radius:4px;background:var(--coral)}.drow .bars i.c{background:#B9B2A2;min-width:3px}
+.jw{display:grid;gap:8px;margin-top:8px}
+.jw div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13.5px;line-height:1.3}
+.jw b{font:800 14px/1.2 var(--head);text-transform:uppercase}.jw small{opacity:.7}.jw .n{grid-row:1/3;grid-column:2;font:800 20px/1 var(--head);color:var(--blue)}
+.askb{display:inline-block;background:var(--ink);color:#fff;border-radius:18px 18px 18px 4px;padding:12px 16px;font:700 clamp(15px,1.5vw,18px)/1.3 var(--head);margin-bottom:10px}
+.askb b{color:var(--coral)}
+.srcbar{margin-top:14px}
+#aescal .stat{grid-template-columns:118px 1fr}#aescal .stat b{font-size:34px!important}#aescal .hand{font-size:clamp(18px,1.7vw,22px)}
+.srcbar .lbl{font:800 11px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.srcbar .row{display:flex;height:30px;border-radius:8px;overflow:hidden;border:2px solid var(--ink)}
+.srcbar .row div{display:flex;align-items:center;padding:0 8px;font:800 11.5px/1 var(--head);white-space:nowrap;overflow:hidden;color:#fff}
+@media(max-width:1100px){.arch{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.arch{grid-template-columns:1fr 1fr}.acard .vs,.acard .tl{min-height:0}}
+@media(max-width:460px){.arch{grid-template-columns:1fr}.acard svg.ill{max-height:64px}.srcbar .row div{font-size:10px;padding:0 4px}}
 </style></head>
 <body data-theme="white">
 <div class="prog" id="prog"></div>
@@ -788,9 +822,9 @@ body.gated .lk{display:none!important}
         <li><i>2</i>Prada 2: twenty years later, America googled “cerulean”</li>
         <li><i>3</i>The K-pop map is a K-beauty map</li>
         <li><i>4</i>Aesthetics, wrapped: what 14 million aesthetics searches said</li>
-        <li><i>5</i>Ask ChatGPT twice. Get a different town</li>
+        <li><i>5</i>We asked ChatGPT where to get Botox. 96 times</li>
       </ul></div>
-      <p class="hand rv" style="--d:.25;color:var(--ink)">(plus 2,556 search pairs and your state’s top genre.)</p>
+      <p class="hand rv" style="--d:.25;color:var(--ink)">(plus patient types, the booking calendar and your state’s top treatment.)</p>
     </div>
     <div class="rv" style="--d:.2">
       <div class="lf" id="gateBox">
@@ -957,12 +991,12 @@ body.gated .lk{display:none!important}
 </section>
 
 <!-- 17 FLIP GAME -->
-<section class="s t-white" id="flip" data-theme="white" data-chap="Ch. 04 · Guess the couple">
+<section class="s t-white dotbg" id="types" data-theme="white" data-chap="Ch. 04 · Patient types">
   <div class="w">
-    <div class="eb rv"><span class="ch">Ch. 04</span><span class="lb">2,556 couples · tap to flip</span></div>
-    <h2 class="mega md rv" style="--d:.1">Same states. Different searches<span class="dot"></span></h2>
-    <div class="flipgrid rv" style="--d:.2" id="flips"></div>
-    <p class="src">Spearman correlation across 49 states, Dec 2025–Dec 2026. 1 means the states line up identically, −1 means exact opposites. State-level patterns, not individuals.</p>
+    <div class="eb rv"><span class="ch">Ch. 04</span><span class="lb">Patient types · 5 vibes × 12 treatments</span></div>
+    <h2 class="mega md rv" style="--d:.1">Tell us your vibe. We’ll guess your treatment<span class="dot"></span></h2>
+    <div class="arch rv" style="--d:.2" id="archGrid"></div>
+    <p class="src">Each vibe is the average state ranking of its searches. Bars show how closely its map matches each treatment’s map (Spearman, 49 states, Dec 2025–Dec 2026). Past the dashed line at 0.6 is where luck runs out (next slide). State patterns, not people.</p>
   </div>
 </section>
 
@@ -1000,8 +1034,8 @@ body.gated .lk{display:none!important}
     <div class="stack">
       <div class="eb rv"><span class="ch">Ch. 05</span><span class="lb">Your state, wrapped</span></div>
       <h2 class="mega md rv" style="--d:.1">Your state’s top genre<span class="dot"></span></h2>
-      <p class="lead rv" style="--d:.15">Where each state ranks highest of all 49, out of 59 everyday searches. Hawaii is #1 for Costco. West Virginia is #1 for hunting licenses, crockpots and NASCAR, all at once.</p>
-      <svg class="usm rv" style="--d:.2;max-width:540px" id="stMap" role="img" aria-label="A clickable map of the US. Pick a state to see its top searches."></svg>
+      <p class="lead rv" style="--d:.15">Where each state ranks highest of all 49: 59 everyday searches, 11 treatments, 5 patient types. Hawaii is #1 for Costco and PDRN. Utah is #1 for chemical peels.</p>
+      <svg class="usm rv" style="--d:.2;max-width:540px" id="stMap" role="img" aria-label="A clickable map of the US. Pick a state to see its top searches, top treatment and patient type."></svg>
       <p class="src">We left out searches about money, health, faith and family planning. Cheeky, not cruel.</p>
     </div>
     <div class="rv" style="--d:.25"><div class="stcard" id="stCard"></div></div>
@@ -1065,19 +1099,43 @@ body.gated .lk{display:none!important}
   </div>
 </section>
 
-<!-- AES 3 BRAND DAYS -->
-<section class="s t-paper" id="aesdays" data-theme="white" data-chap="Special edition · Brand days">
+<!-- PATIENT WORDS -->
+<section class="s t-paper dotbg" id="words" data-theme="white" data-chap="Special edition · Patient words">
   <div class="w">
-    <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Launches, brand days, headlines</span></div>
-    <h2 class="mega md rv" style="--d:.1">Brand days are a rollercoaster<span class="dot"></span></h2>
-    <div class="g2" style="margin-top:18px;align-items:center;grid-template-columns:1.5fr 1fr">
-      <div class="rv" style="--d:.15"><svg class="hx" id="hxCoaster" viewBox="0 0 520 330" role="img" aria-label="A rollercoaster riding weekly Juvederm searches in August: up to a peak on Juvederm Day week, 65 percent above normal, then down below normal the week after."></svg><p class="cap">Juvéderm searches, week by week, August 2026</p></div>
+    <div class="eb rv"><span class="ch">Special edition</span><span class="lb">What patients type vs. what the chart says</span></div>
+    <h2 class="mega md rv" style="--d:.1">Nobody searches “lateral canthal lines”<span class="dot"></span></h2>
+    <div class="g2" style="margin-top:20px;grid-template-columns:1.35fr 1fr;align-items:start">
+      <div class="rv" style="--d:.15"><div class="dict" id="dict"></div></div>
       <div class="stack rv" style="--d:.2">
-        <div class="card ev"><span class="tag">Nov 18 · Botox Cosmetic Day</span><div class="dl">+24%</div><p class="body" style="font-size:14px">A smaller hill, and a gentler drop (−9%). A brand everyone already knows has less to pull forward.</p></div>
-        <div class="card ev"><span class="tag">Apr 12 · Hormone therapy’s comeback</span><div class="dl">+13%</div><p class="body" style="font-size:14px">“Menopause” had its biggest week of the year, as “hormone therapy is back” stories kept coming after the FDA dropped its boxed warning.</p></div>
+        <p class="lead" style="margin:0">Monthly US searches. Patients say crow’s feet 106 times for every one “lateral canthal lines.” Write the menu in their words.</p>
+        <div class="card"><span class="tag">Where the jargon wins</span>
+          <div class="jw" id="jwin"></div>
+        </div>
+        <p class="hand c-blue">(the jargon wins once patients have learned it.)</p>
       </div>
     </div>
-    <div class="lockrow" style="margin-top:18px"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Did the day add patients, or borrow them from next month?</span><span class="bl">net lift ██% · payback █ wks · by state</span></div>
+    <p class="src">Google Ads average monthly US searches, Dec 2025–Nov 2026. “Salmon sperm facial” is too rare to measure.</p>
+  </div>
+</section>
+
+<!-- AES 3 BRAND DAYS -->
+<section class="s t-paper" id="aescal" data-theme="white" data-chap="Special edition · Booking calendar">
+  <div class="w">
+    <div class="eb rv"><span class="ch">Special edition</span><span class="lb">The aesthetics booking calendar</span></div>
+    <h2 class="mega md rv" style="--d:.1">Spring is aesthetics season. September is nap time<span class="dot"></span></h2>
+    <div class="g2" style="margin-top:16px;align-items:center;grid-template-columns:1.45fr 1fr">
+      <div class="rv" style="--d:.15"><svg class="hx" id="hxCal" viewBox="0 0 560 380" role="img" aria-label="A calendar heat map of 16 treatments by month. Most are hottest from February to May and coolest in September. Laser hair removal peaks in June. LED masks peak in December."></svg>
+        <div class="legend"><span><i style="background:#1F4FE0"></i>Quieter than usual</span><span><i style="background:#FF5A3C"></i>Busier than usual</span><span><i style="background:#fff;border:2px solid #0B1A2E"></i>Peak month</span></div></div>
+      <div class="stack rv" style="--d:.2">
+        <div class="stat"><b style="font-size:32px">14 of 16</b><span>treatments peak February to May. Lasers go first, in February, before the sun.</span></div>
+        <div class="stat"><b style="font-size:32px">Sept.</b><span>The low point for 7 of 16, more than any other month. Back-to-school beats Botox.</span></div>
+        <div class="stat"><b style="font-size:32px">June</b><span>Laser hair removal peaks. A few months too late for this summer.</span></div>
+        <div class="stat"><b style="font-size:32px">+54%</b><span>LED face masks in December. It’s a gift now.</span></div>
+        <p class="hand" style="margin-top:6px">(brand days spike too: Juvéderm Day +65% for a week, then a dip. Botox’s biggest week, 2022–25: the one before Thanksgiving.)</p>
+      </div>
+    </div>
+    <div class="lockrow" style="margin-top:14px"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Which week to run your promo, for your state</span><span class="bl">best week ██ · lift ██% · by state</span></div>
+    <p class="src">Weekly Google Trends, Jan 2022–Nov 2026, each month vs. that treatment’s yearly average (trend removed).</p>
   </div>
 </section>
 
@@ -1256,7 +1314,7 @@ body.gated .lk{display:none!important}
       <a class="cta2 rv" style="--d:.2;margin-top:6px" href="../contact/?topic=aesthetics-briefing">Request the aesthetics briefing →</a>
     </div>
     <div class="stack rv" style="--d:.2">
-      <p class="lead">The numbers on the last twelve slides came from public search data and public filings. What we keep for brands and practices is what that data <i>does</i> when you stack it.</p>
+      <p class="lead">The numbers on the last thirteen slides came from public search data and public filings. What we keep for brands and practices is what that data <i>does</i> when you stack it.</p>
       <ul class="brief" style="list-style:none;padding:0;margin:0">
         <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>The 49-state atlas for every toxin and filler brand<small>Weekly since 2022, with each brand’s rising and falling states</small></div></li>
         <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>Event lift for every brand day, launch and campaign<small>How much was new demand, how much was borrowed</small></div></li>
@@ -1285,15 +1343,25 @@ body.gated .lk{display:none!important}
 </section>
 
 <!-- 24 SHUFFLE -->
-<section class="s t-white" id="shuffle" data-theme="white" data-chap="Ch. 07 · Shuffle mode">
-  <div class="w g2">
-    <div class="stack">
-      <div class="eb rv"><span class="ch">Ch. 07</span><span class="lb">Shuffle mode</span></div>
-      <h2 class="mega md rv" style="--d:.1">Ask ChatGPT twice. Get a different town<span class="dot"></span></h2>
-      <p class="lead rv" style="--d:.15">Same local question, asked a median of 39 minutes apart: only <b>29%</b> of the businesses it named show up both times (8ight.AI study). One AI answer is a sample, not a ranking.</p>
-      <a class="top-btn rv" style="--d:.25;color:var(--ink);border-color:var(--ink)" href="https://localairegistry.com/research/how-often-ai-recommends-your-business/">How to measure it →</a>
+<section class="s t-white" id="aiask" data-theme="white" data-chap="Ch. 07 · We asked ChatGPT">
+  <div class="w">
+    <div class="eb rv"><span class="ch">Ch. 07</span><span class="lb">96 questions · 12 cities · names withheld</span></div>
+    <h2 class="mega md rv" style="--d:.1">Ask AI twice. Two-thirds of the names change<span class="dot"></span></h2>
+    <div class="g2" style="margin-top:18px;align-items:start;grid-template-columns:1.1fr 1fr">
+      <div class="rv" style="--d:.15">
+        <div class="askb"><span>“Where should I get <b id="askT">Botox</b> in <b id="askC">Denver</b>?”</span></div>
+        <svg class="hx" id="hxAsk" viewBox="0 0 460 250" role="img" aria-label="Who ChatGPT names, by treatment. Botox: mostly dermatologists, then med spas. Lip filler: mostly med spas. Sculptra: dermatologists and med spas. Facelift: only plastic surgeons."></svg>
+        <div class="legend" id="askLeg"></div>
+      </div>
+      <div class="stack rv" style="--d:.2">
+        <div class="stat"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="24" r="12" fill="#FF5A3C"/><circle cx="31" cy="24" r="12" fill="none" stroke="#0B1A2E" stroke-width="2.5"/></svg><div><b>1 in 3</b><span>businesses named both times we asked. Same question, same day.</span></div></div>
+        <div class="stat"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="18" width="32" height="24" rx="3" fill="#1F4FE0"/><path d="M6 18 L24 6 L42 18Z" fill="#0B1A2E"/><rect x="20" y="28" width="8" height="14" fill="#fff"/></svg><div><b>2 of 246</b><span>business websites showed up in more than one city. AI names local independents.</span></div></div>
+        <div class="stat"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l5.6 11.8 12.9 1.6-9.5 8.9 2.4 12.8L24 33.9 12.6 40.1 15 27.3 5.5 18.4l12.9-1.6z" fill="#FFC83D" stroke="#0B1A2E" stroke-width="2"/></svg><div><b>81</b><span>Google reviews for the typical business it named. 37% had under 50.</span></div></div>
+        <div class="stat"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="4" fill="#fff" stroke="#0B1A2E" stroke-width="2.5"/><path d="M15 18l4 4 8-9M15 31l4 4 8-9" fill="none" stroke="#2F9E6E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>94%</b><span>of answers said “board-certified.” 89% said to check before-and-afters or past work.</span></div></div>
+      </div>
     </div>
-    <div class="rv" style="--d:.2"><svg class="viz" id="shufViz" viewBox="0 0 440 260" role="img" aria-label="Two rows of ten businesses; three appear in both answers."></svg></div>
+    <div class="srcbar rv" style="--d:.3" id="askSrc"></div>
+    <p class="src">ChatGPT with web search, Dec 17, 2026: “Where should I get [Botox / lip filler / Sculptra / a facelift] in [city]?” in 12 US cities, each asked twice. 446 businesses named. Business types are as listed on Google. A third of all citations went to one surgeons’ society’s find-a-surgeon pages.</p>
   </div>
 </section>
 
@@ -1313,20 +1381,7 @@ body.gated .lk{display:none!important}
 </section>
 
 <!-- 26 PLOT TWISTS -->
-<section class="s t-white" id="twists" data-theme="white" data-chap="Ch. 08 · Plot twists">
-  <div class="w">
-    <div class="eb rv"><span class="ch">Ch. 08</span><span class="lb">Plot twists from the 2026 studies</span></div>
-    <div class="headrow"><h2 class="mega md rv" style="--d:.1">Things your category assumes. <span class="c-mute">Things the data says</span><span class="dot"></span></h2><svg class="px" data-px="twist" aria-label="A dot-matrix question mark"></svg></div>
-    <div class="tx rv" style="--d:.2;margin-top:26px">
-      <div class="h">The data</div><div class="h">The assumption</div>
-      <div class="hu">PDRN out-searched Sculptra 2.7 to 1, mostly as a skincare serum</div><div class="li"><span>New ingredients start in the clinic</span></div>
-      <div class="hu"><span>From 2021 to 2025, Botox’s biggest week was the one <b>before</b> Thanksgiving</span></div><div class="li"><span>Beauty peaks at New Year</span></div>
-      <div class="hu">Thanksgiving, not New Year’s Eve, is the top day for “liquor store near me”</div><div class="li"><span>NYE is the party</span></div>
-      <div class="hu">The Pilates map matches the Botox map (0.81), and so do Tesla and Rolex</div><div class="li"><span>Botox is its own audience</span></div>
-      <div class="hu">13 of 14 viral “search twins” failed our state and age tests</div><div class="li"><span>Correlation = insight</span></div>
-    </div>
-  </div>
-</section>
+
 
 <!-- PARTNER: referral interest (inside the full report) -->
 <section class="s t-blue dotbg partner" id="partner" data-theme="blue" data-chap="Partners">
@@ -1626,9 +1681,7 @@ const NOTES={"ugly sweater":"10.4× a normal week in the second week of December
 })();
 
 /* ---------- FLIP GAME ---------- */
-(function(){const g=$("#flips");DATA.flips.forEach(([a,b,r,j],i)=>{const d=document.createElement("button");d.className="flip";d.setAttribute("aria-label",`${a} and ${b}: tap to reveal`);
-  d.innerHTML=`<div class="in2"><div class="fc"><small>Couple ${pad(i+1)}</small><p>${a}<br><span style="color:var(--coral)">×</span> ${b}</p><small>Guess: −1 to 1</small></div><div class="bc"><b class="r">${r>0?"+":"−"}${Math.abs(r).toFixed(2)}</b><span>${j}</span></div></div>`;
-  d.onclick=()=>d.classList.toggle("on");g.appendChild(d)})})();
+
 
 /* ---------- NULL HISTOGRAM ---------- */
 (function(){const s=$("#nullViz"),H=DATA.hist,L=20,R=450,B=280,bw=(R-L)/H.real.length;const mx=Math.max(...H.null);
@@ -1678,12 +1731,7 @@ const NOTES={"ugly sweater":"10.4× a normal week in the second week of December
 })();
 
 /* ---------- SHUFFLE ---------- */
-(function(){const s=$("#shufViz");const keep=[1,4,6,8];const pos=[2,7,0,5];
-  for(let i=0;i<10;i++){el("circle",{cx:30+i*42,cy:50,r:13,fill:keep.includes(i)?CORAL:BLUE,class:"pop",style:`--d:${.1+i*.04}`},s)}
-  for(let i=0;i<10;i++){const k=pos.indexOf(i);el("circle",{cx:30+i*42,cy:200,r:13,fill:k>=0?CORAL:"#C9C2B2",class:"pop",style:`--d:${.6+i*.04}`},s)}
-  keep.forEach((a,k)=>el("path",{d:`M${30+a*42} 64 C ${30+a*42} 130, ${30+pos[k]*42} 120, ${30+pos[k]*42} 186`,fill:"none",stroke:CORAL,"stroke-width":2,class:"draw",style:`--len:200;--d:${1+k*.15}`},s));
-  txt(s,10,20,"ASK #1",{fill:INK,"font-size":11});txt(s,10,240,"ASK #2, 39 MIN LATER",{fill:INK,"font-size":11});
-})();
+
 
 /* ---------- END LOGO FROM DOTS ---------- */
 (function(){const s=$("#endlogo");const inL=(x,y)=>{/* L-shape polygon test (approx) */const P=[[14,86],[14,10],[39.3,35.3],[38,62],[64.7,60.7],[90,86]];let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c};
@@ -1768,7 +1816,7 @@ function smooth(P){let d=`M${P[0][0]} ${P[0][1]}`;for(let i=0;i<P.length-1;i++){
   const tip=G(s);up(tip,.2);
   E("polygon",{points:`158,${WL} 196,74 214,92 242,52 286,${WL}`,fill:"#fff",stroke:"#fff","stroke-width":2,"stroke-linejoin":"round"},tip);
   E("polygon",{points:`242,52 286,${WL} 252,${WL} 236,96`,fill:"#DCE5FB"},tip);
-  TX(s,222,30,"12 FREE SLIDES","lb",{fill:"#fff","text-anchor":"middle"});
+  TX(s,222,30,"13 FREE SLIDES","lb",{fill:"#fff","text-anchor":"middle"});
   E("line",{x1:222,y1:36,x2:230,y2:56,stroke:"#fff","stroke-width":1.4,"stroke-dasharray":"3 5"},s);
   /* waves */
   const wv=G(s,{class:"wave"});let d=`M0 ${WL}`;for(let x=0;x<560;x+=40)d+=` q10 -7 20 0 t20 0`;
@@ -2212,11 +2260,77 @@ const si=k=>`<svg viewBox="0 0 24 24"><path d="${LOGO[k]}"/></svg>`;
   st=>{m.paint(a=>seq(MAPS[st.k][a],"#1B2A41",st.c));cap.textContent=st.cap})})();
 
 /* Your state, wrapped */
+
+/* Patient types */
+(function(){const g=document.getElementById("archGrid");if(!g)return;
+const I={
+pil:`<rect x="10" y="62" width="100" height="10" rx="5" fill="#2F9E6E"/><circle cx="110" cy="67" r="9" fill="#2F9E6E" stroke="#0B1A2E" stroke-width="2"/><path d="M120 30 h30 l-4 36 h-22z" fill="#fff" stroke="#0B1A2E" stroke-width="2"/><path d="M122 40 h26 l-2 24 h-22z" fill="#9BC27A"/><path d="M146 26 l8 -14" stroke="#0B1A2E" stroke-width="3" stroke-linecap="round"/><circle cx="52" cy="26" r="9" fill="#F2C1A6" stroke="#0B1A2E" stroke-width="2"/><path d="M44 22 q8 -12 17 -2 l4 -6" fill="#0B1A2E" stroke="#0B1A2E" stroke-width="2"/><path d="M52 35 l-4 22 M52 40 l-22 -10 M52 40 l22 -10 M48 57 l-14 5 M48 57 l16 5" stroke="#0B1A2E" stroke-width="3.5" stroke-linecap="round"/>`,
+boba:`<path d="M30 22 h36 l-5 52 h-26z" fill="#F4E3CF" stroke="#0B1A2E" stroke-width="2"/><rect x="27" y="16" width="42" height="7" rx="3" fill="#FF5A3C" stroke="#0B1A2E" stroke-width="2"/><path d="M52 16 l8 -14" stroke="#1F4FE0" stroke-width="5" stroke-linecap="round"/><g fill="#0B1A2E"><circle cx="40" cy="66" r="3.5"/><circle cx="48" cy="68" r="3.5"/><circle cx="56" cy="66" r="3.5"/><circle cx="44" cy="60" r="3.5"/><circle cx="53" cy="60" r="3.5"/></g><rect x="100" y="40" width="30" height="34" rx="6" fill="#FF5A3C" stroke="#0B1A2E" stroke-width="2"/><rect x="108" y="18" width="14" height="22" rx="3" fill="#0B1A2E"/><path d="M106 48 q8 6 18 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+city:`<g fill="#1F4FE0" stroke="#0B1A2E" stroke-width="2"><rect x="10" y="28" width="22" height="46"/><rect x="34" y="12" width="20" height="62"/><rect x="56" y="34" width="18" height="40"/></g><g fill="#FFC83D"><rect x="16" y="36" width="5" height="5"/><rect x="24" y="46" width="5" height="5"/><rect x="40" y="22" width="5" height="5"/><rect x="40" y="40" width="5" height="5"/><rect x="61" y="44" width="5" height="5"/></g><path d="M92 36 h48 l-4 38 h-40z" fill="#fff" stroke="#0B1A2E" stroke-width="2"/><path d="M104 36 q0 -18 12 -18 q12 0 12 18" fill="none" stroke="#0B1A2E" stroke-width="3"/><rect x="92" y="48" width="48" height="8" fill="#FF5A3C"/>`,
+tan:`<rect x="22" y="34" width="34" height="40" rx="8" fill="#E8A25A" stroke="#0B1A2E" stroke-width="2"/><rect x="30" y="20" width="18" height="14" fill="#0B1A2E"/><path d="M48 24 h12" stroke="#0B1A2E" stroke-width="4"/><g fill="#E8A25A"><circle cx="70" cy="18" r="2.5"/><circle cx="76" cy="26" r="2"/><circle cx="72" cy="10" r="2"/><circle cx="80" cy="16" r="2.5"/></g><path d="M92 50 q24 -22 52 0" fill="#fff" stroke="#0B1A2E" stroke-width="2.5"/><circle cx="118" cy="46" r="7" fill="#0B1A2E"/><g stroke="#0B1A2E" stroke-width="2.5" stroke-linecap="round"><path d="M96 46 l-6 -8M104 41 l-3 -10M113 38 l-1 -11M123 38 l2 -11M132 41 l4 -10M140 46 l6 -8"/></g><path d="M100 66 q18 10 36 0 q-18 -6 -36 0z" fill="#FF5A3C" stroke="#0B1A2E" stroke-width="2"/>`,
+brunch:`<path d="M20 14 h50 l-25 30z" fill="#6B3E2A" stroke="#0B1A2E" stroke-width="2"/><path d="M27 18 h36" stroke="#F4E3CF" stroke-width="4"/><path d="M45 44 v26 M32 72 h26" stroke="#0B1A2E" stroke-width="3" stroke-linecap="round"/><g fill="#3A2216"><ellipse cx="40" cy="17" rx="3" ry="2"/><ellipse cx="47" cy="16" rx="3" ry="2"/><ellipse cx="54" cy="17" rx="3" ry="2"/></g><ellipse cx="118" cy="62" rx="32" ry="10" fill="#fff" stroke="#0B1A2E" stroke-width="2"/><ellipse cx="112" cy="56" rx="12" ry="8" fill="#fff" stroke="#0B1A2E" stroke-width="2"/><circle cx="112" cy="56" r="5" fill="#FFC83D"/><rect x="128" y="50" width="16" height="8" rx="3" fill="#C9733A" stroke="#0B1A2E" stroke-width="1.5"/>`};
+const A=[
+ {k:"pil",n:"Pilates girl",vs:"pilates · Lululemon · matcha · hot yoga",tl:"Skin quality first. Then a facelift.",top:[["Facelift",.88],["PDRN",.87],["Microneedling",.83]],lo:["Lip flip",-.18]},
+ {k:"boba",n:"Boba & nails",vs:"boba near me · nail salon · lash extensions",tl:"Skin-first, K-beauty curious.",top:[["Microneedling",.73],["Korean skincare",.73],["PDRN",.71]],lo:["Lip flip",.19]},
+ {k:"city",n:"Big-city shopper",vs:"Sephora · SKIMS · Uber Eats · Rolex",tl:"Was into PDRN before it was cool.",top:[["PDRN",.84],["Facelift",.78],["HydraFacial",.76]],lo:["Lip flip",-.14]},
+ {k:"tan",n:"Spray tan & lashes",vs:"spray tan · lash extensions",tl:"All about the lips. The Pilates girl’s opposite.",top:[["Lip flip",.64],["Lip filler",.42],["Chemical peel",.10]],lo:["Facelift",-.22]},
+ {k:"brunch",n:"Boozy brunch",vs:"espresso martini · bottomless brunch · White Claw",tl:"Brunch is everywhere. So it predicts nothing.",top:[["HydraFacial",.51],["Facelift",.51],["Sculptra",.48]],lo:["Lip flip",-.27],weak:1}];
+const f=v=>(v<0?"−":"")+Math.abs(v).toFixed(2).replace(/^0/,"");
+g.innerHTML=A.map(a=>`<div class="acard${a.weak?" weak":""}"><svg class="ill" viewBox="0 0 160 80" aria-hidden="true">${I[a.k]}</svg><h3>${a.n}</h3><div class="vs">${a.vs}</div><div class="tl">${a.tl}</div>`+
+ a.top.map(([t,v])=>`<div class="abar"><span>${t}</span><span>${f(v)}</span><div class="tk"><i class="${v<.6?"lo":""}" style="width:${Math.max(0,v)*100}%"></i><em></em></div></div>`).join("")+
+ `<div class="least">${a.weak?"<b>No match beats luck.</b> ":""}Least likely: <b>${a.lo[0]}</b> (${f(a.lo[1])})</div></div>`).join("")})();
+
+/* Patient words */
+(function(){const d=document.getElementById("dict");if(!d)return;
+const W=[["Crow’s feet Botox",22200,"lateral canthal lines",210,"106×"],["Double chin",33100,"submental fat",1300,"25×"],["Bunny lines",3600,"nasalis Botox",210,"17×"],["Turkey neck",40500,"platysmal bands",5400,"7.5×"],["Smoker’s lines",2900,"perioral lines",720,"4×"],["Vampire facial",18100,"PRP facial",6600,"2.7×"]];
+const n=v=>v.toLocaleString("en-US");
+d.innerHTML=W.map(([p,pv,c,cv,x])=>`<div class="drow"><div class="pw">${p} <small style="font:600 12px var(--body);text-transform:none;opacity:.6">${n(pv)}/mo</small></div><div class="x">${x}</div><div><div class="bars"><i style="width:100%"></i><i class="c" style="width:${cv/pv*100}%"></i></div><div class="cw">not “${c}” · ${n(cv)}/mo</div></div></div>`).join("");
+const J=[["Nasolabial folds","49,500","vs. smile lines 33,100"],["Hyaluronidase","9,900","vs. dissolve filler 1,600"],["Glabellar lines","5,400","vs. 11 lines 1,900"],["PDRN","60,500","vs. salmon sperm facial: barely any"]];
+document.getElementById("jwin").innerHTML=J.map(([a,b,c])=>`<div><b>${a}</b><span class="n">${b}</span><small>${c}</small></div>`).join("")})();
+
+/* We asked ChatGPT */
+(function(){const s=document.getElementById("hxAsk");if(!s)return;const NS="http://www.w3.org/2000/svg";
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const C={Dermatologist:"#1F4FE0","Med spa":"#FF5A3C","Plastic surgeon":"#0B1A2E","Other clinic":"#B9B2A2"};
+const R=[["Botox",[52,40,17,10]],["Lip filler",[28,54,24,8]],["Sculptra",[36,31,17,12]],["A facelift",[0,0,117,0]]];
+const K=Object.keys(C),L=110,Wd=340;
+R.forEach(([t,v],i)=>{const y=14+i*58,tot=v.reduce((a,b)=>a+b,0);let x=L;
+  const tx=E("text",{x:0,y:y+25,fill:"#0B1A2E","font-family":"var(--head)","font-weight":800,"font-size":15},s);tx.textContent=t.toUpperCase();
+  v.forEach((n,j)=>{if(!n)return;const w=n/tot*Wd;const r=E("rect",{x,y,width:w,height:38,fill:C[K[j]],stroke:"#fff","stroke-width":2},s);
+    if(w>40){const l=E("text",{x:x+w/2,y:y+24,"text-anchor":"middle",fill:j==3?"#0B1A2E":"#fff","font-family":"var(--head)","font-weight":800,"font-size":13},s);l.textContent=Math.round(n/tot*100)+"%"}x+=w})});
+document.getElementById("askLeg").innerHTML=K.map(k=>`<span><i style="background:${C[k]}"></i>${k}</span>`).join("");
+const src=[["Medical bodies & regulators",43,"#0B1A2E"],["Clinic websites",34,"#1F4FE0"],["Review & directory sites",21,"#FF5A3C"],["Other",2,"#B9B2A2"]];
+document.getElementById("askSrc").innerHTML=`<div class="lbl">What it cites</div><div class="row">`+src.map(([l,v,c])=>`<div style="width:${v}%;background:${c}" title="${l} ${v}%">${v>8?v+"%":""}</div>`).join("")+`</div><div class="legend" style="margin-top:8px">`+src.map(([l,v,c])=>`<span><i style="background:${c}"></i>${l} ${v}%</span>`).join("")+`</div>`;
+const T=["Botox","lip filler","Sculptra","a facelift"],Cs=["Denver","Miami","Austin","Boston","Nashville","Phoenix"];let i=0;
+const RMq=matchMedia("(prefers-reduced-motion: reduce)").matches||!!window.LPRINT;
+if(!RMq)setInterval(()=>{i++;document.getElementById("askT").textContent=T[i%4];document.getElementById("askC").textContent=Cs[i%6]},2400)})();
+
+/* Booking calendar */
+(function(){const s=document.getElementById("hxCal");if(!s)return;const NS="http://www.w3.org/2000/svg";
+const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const D={"BBL laser": [1.242, 1.294, 1.277, 1.101, 0.872, 0.751, 0.728, 0.765, 0.898, 1.032, 1.066, 0.975], "CO2 laser": [1.172, 1.176, 1.175, 1.131, 1.008, 0.931, 0.846, 0.808, 0.859, 0.911, 0.968, 1.015], "lip filler": [1.07, 1.147, 1.088, 1.03, 0.98, 0.988, 1.008, 0.958, 0.864, 0.866, 0.955, 1.046], "Botox": [1.002, 1.076, 1.09, 1.062, 1.034, 0.985, 0.995, 0.95, 0.923, 0.943, 1.004, 0.937], "masseter botox": [1.041, 1.152, 1.184, 1.148, 1.019, 0.978, 0.951, 0.88, 0.818, 0.856, 0.976, 0.997], "under eye filler": [1.073, 1.144, 1.197, 1.05, 1.013, 0.957, 0.94, 0.897, 0.862, 0.87, 0.967, 1.032], "Morpheus8": [1.049, 1.175, 1.268, 1.144, 1.08, 1.0, 0.927, 0.885, 0.85, 0.842, 0.879, 0.901], "chemical peel": [1.094, 1.149, 1.207, 1.123, 1.038, 0.948, 0.865, 0.82, 0.868, 0.915, 0.978, 0.996], "mini facelift": [1.071, 1.101, 1.16, 1.127, 0.992, 0.922, 0.969, 0.924, 0.875, 0.954, 0.925, 0.978], "microneedling": [1.07, 1.126, 1.177, 1.191, 1.082, 0.998, 0.922, 0.872, 0.837, 0.856, 0.928, 0.941], "Sculptra": [1.007, 1.061, 1.115, 1.144, 1.066, 0.999, 0.988, 0.931, 0.904, 0.918, 0.949, 0.916], "Coolsculpting": [0.917, 1.081, 1.164, 1.213, 1.154, 1.156, 1.132, 1.002, 0.858, 0.785, 0.773, 0.766], "deep plane facelift": [1.05, 0.998, 1.053, 1.051, 1.148, 1.142, 1.029, 1.013, 0.865, 0.879, 0.862, 0.91], "Emsculpt": [0.936, 1.057, 1.13, 1.171, 1.27, 1.194, 1.121, 0.973, 0.852, 0.785, 0.75, 0.761], "laser hair removal": [0.983, 0.981, 1.046, 1.113, 1.128, 1.175, 1.121, 0.983, 0.84, 0.834, 0.863, 0.934], "LED face mask": [1.179, 0.992, 1.019, 1.27, 1.167, 0.877, 0.745, 0.574, 0.609, 0.765, 1.259, 1.544]};
+const LAB={"BBL laser":"BBL laser","CO2 laser":"CO2 laser","lip filler":"Lip filler","Botox":"Botox","masseter botox":"Masseter Botox","under eye filler":"Under-eye filler","Morpheus8":"Morpheus8","chemical peel":"Chemical peel","mini facelift":"Mini facelift","microneedling":"Microneedling","Sculptra":"Sculptra","Coolsculpting":"CoolSculpting","deep plane facelift":"Deep plane facelift","Emsculpt":"Emsculpt","laser hair removal":"Laser hair removal","LED face mask":"LED face mask"};
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const mix=(a,b,t)=>{t=Math.max(0,Math.min(1,t));const A=hex(a),B=hex(b);return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")};
+const col=v=>v>=1?mix("#FFFFFF","#FF5A3C",(v-1)/.3):mix("#FFFFFF","#1F4FE0",(1-v)/.25);
+const keys=Object.keys(D).sort((a,b)=>{const pa=D[a].indexOf(Math.max(...D[a])),pb=D[b].indexOf(Math.max(...D[b]));return ((pa+11)%12)-((pb+11)%12)||a.localeCompare(b)});
+const M="JFMAMJJASOND".split(""),L=140,cw=33,ch=21;
+M.forEach((m,j)=>{const t=E("text",{x:L+j*cw+cw/2,y:12,"text-anchor":"middle",fill:"#0B1A2E","font-family":"var(--head)","font-weight":800,"font-size":12},s);t.textContent=m});
+keys.forEach((k,i)=>{const y=20+i*ch,v=D[k],pk=v.indexOf(Math.max(...v));
+  const t=E("text",{x:L-8,y:y+14,"text-anchor":"end",fill:"#0B1A2E","font-family":"var(--head)","font-weight":700,"font-size":12},s);t.textContent=LAB[k]||k;
+  v.forEach((x,j)=>{E("rect",{x:L+j*cw+1,y:y+1,width:cw-2,height:ch-2,rx:4,fill:col(x),class:"pop",style:`--d:${(.1+j*.04+i*.01).toFixed(2)}`},s)});
+  E("rect",{x:L+pk*cw+1,y:y+1,width:cw-2,height:ch-2,rx:4,fill:"none",stroke:"#0B1A2E","stroke-width":2.2},s)});
+E("rect",{x:L+8*cw-1,y:16,width:cw+2,height:keys.length*ch+8,rx:6,fill:"none",stroke:"#0B1A2E","stroke-width":1.5,"stroke-dasharray":"4 3"},s);
+})();
+
+/* Your state: aesthetics add-on */
+window.ST_AES={"AL":["Chemical peel",9,"",17],"AK":["PDRN",14,"Boba & nails",13],"AZ":["Lip filler",1,"Big-city shopper",8],"AR":["Lip flip",5,"Spray tan & lashes",9],"CA":["Facelift",1,"Pilates girl",1],"CO":["Microneedling",1,"Boba & nails",7],"CT":["Sculptra",10,"Boozy brunch",5],"DE":["PDRN",14,"Boozy brunch",2],"FL":["Botox",1,"Big-city shopper",2],"GA":["Chemical peel",9,"Big-city shopper",10],"HI":["PDRN",1,"Boba & nails",2],"ID":["Lip flip",5,"Spray tan & lashes",1],"IL":["PDRN",10,"Big-city shopper",7],"IN":["Morpheus8",31,"Spray tan & lashes",15],"IA":["Chemical peel",34,"",23],"KS":["Chemical peel",2,"Pilates girl",12],"KY":["Lip flip",1,"Spray tan & lashes",7],"LA":["Morpheus8",10,"",17],"ME":["Lip flip",15,"",30],"MD":["HydraFacial",9,"Big-city shopper",12],"MA":["Botox",6,"Pilates girl",4],"MI":["HydraFacial",19,"",20],"MN":["Lip flip",10,"Boozy brunch",15],"MS":["Lip flip",4,"",34],"MO":["Lip flip",20,"Spray tan & lashes",11],"MT":["HydraFacial",16,"Spray tan & lashes",10],"NE":["Laser hair removal",6,"Spray tan & lashes",12],"NV":["HydraFacial",2,"Boba & nails",1],"NH":["Sculptra",16,"Spray tan & lashes",6],"NJ":["Botox",2,"Pilates girl",3],"NM":["Lip filler",4,"Boba & nails",4],"NY":["Facelift",3,"Big-city shopper",1],"NC":["Laser hair removal",20,"",19],"ND":["Lip flip",10,"Spray tan & lashes",8],"OH":["Lip filler",26,"",21],"OK":["Lip flip",2,"Spray tan & lashes",4],"OR":["Sculptra",9,"",17],"PA":["Laser hair removal",19,"Boozy brunch",4],"RI":["Laser hair removal",2,"Boozy brunch",12],"SC":["Chemical peel",6,"Boozy brunch",13],"SD":["Lip flip",29,"",38],"TN":["Lip flip",5,"Spray tan & lashes",4],"TX":["HydraFacial",4,"Boba & nails",3],"UT":["Chemical peel",1,"Spray tan & lashes",2],"VT":["Facelift",17,"",18],"VA":["Morpheus8",10,"Pilates girl",14],"WA":["PDRN",4,"Pilates girl",6],"WV":["Lip filler",10,"Spray tan & lashes",3],"WI":["Laser hair removal",32,"",20]};
+
 (function(){const sec=document.getElementById("state"),svg=document.getElementById("stMap");if(!svg)return;const card=document.getElementById("stCard");const S=DATA.states,by={};S.forEach(s=>by[s.a]=s);
   const pad=n=>String(n).padStart(2,"0");let sel="NY";
   const m=USMap(svg,{click:a=>{if(by[a]){sel=a;draw()}},none:"#F0F1F4"});sec.__map=m;
   function draw(){m.paint(a=>!by[a]?null:a===sel?CORAL:"#DDE4F2");const st=by[sel];
-    card.innerHTML=`<div class="top"><span>${st.n} · 2026 Wrapped</span><span>rank of 49</span></div><h3>${st.top[0][0]}<span class="dot"></span></h3>`+st.top.map((t,i)=>`<div class="song${i===0?" now":""}"><span class="n">${pad(i+1)}</span><div><b>${t[0]}</b><small>${i===0?"Your top genre":"On repeat"}</small></div><small>#${t[1]}</small></div>`).join("")}
+    const ae=(window.ST_AES||{})[sel];card.innerHTML=`<div class="top"><span>${st.n} · 2026 Wrapped</span><span>rank of 49</span></div><h3>${st.top[0][0]}<span class="dot"></span></h3>`+st.top.map((t,i)=>`<div class="song${i===0?" now":""}"><span class="n">${pad(i+1)}</span><div><b>${t[0]}</b><small>${i===0?"Your top genre":"On repeat"}</small></div><small>#${t[1]}</small></div>`).join("")+(ae?`<div class="song" style="border-top:1.5px dashed rgba(255,255,255,.35);border-radius:0;margin-top:6px;padding-top:12px"><span class="n">✦</span><div><b>${ae[0]}</b><small>Your top treatment</small></div><small>#${ae[1]}</small></div><div class="song"><span class="n">♥</span><div><b>${ae[2]||"A bit of everything"}</b><small>Your patient type</small></div><small>${ae[2]?"#"+ae[3]:""}</small></div>`:"")}
   new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){m.carry();setTimeout(draw,RM?0:60)}}),{threshold:.35}).observe(sec);draw()})();
 
 /* Rival brands */
