@@ -60,3 +60,24 @@ Until step 3, the page still unlocks for readers but no lead is sent.
 5. Open `/lumis/wrapped/dashboard/`, enter the passcode. `?demo=1` shows the QA sample data without a backend.
 
 Limits: screenshots are detected from desktop keyboard shortcuts only (phones give no signal); location comes from the IP; one person on two devices counts twice until they leave their email on both; ad blockers can stop tracking, so counts are a floor.
+
+## Lumis Wrapped PDF (numbered, watermarked copies)
+
+The report lives on the web; the PDF is the take-away. Once a reader unlocks, a **PDF** button appears in the header and on the last slide.
+
+- **With the backend live** it calls `POST /pdf`. The function checks the email came through the gate, stamps a copy for that reader and downloads it. Each copy gets:
+  - a copy number (e.g. `No. LW-7K3F9Q`) small in every footer;
+  - the reader's name, business and email in the PDF's hidden metadata and as invisible text on every page;
+  - a QR code and "See it move" link on every page, carrying the reader's code, so anyone who opens a forwarded copy and clicks shows up in the dashboard as "Shared link (PDF)" credited to that reader.
+  Every copy is logged in `pdf_downloads` (copy number → person), so a leaked copy can be traced from its number. Set `PDF_SHOW_NAME=1` to also print "Prepared for <name>, <business>" in the footer.
+- **Without the backend** (or if it fails) the button opens `?print=1`, the same layout, and the browser's print dialog. Logo and credit line on every page, no per-reader stamp.
+
+Every page, either way, carries the Lumis logo, "© 2026 Lumis Cognition · Share it with credit" and the link. Copying more than a sentence from the web page adds a source line with the link.
+
+**Set up (once, and again whenever the page changes):**
+1. Run `supabase/schema.sql` (adds `pdf_downloads`).
+2. Build the master: `node lumis/wrapped/tools/build-pdf.js` → `lumis/wrapped/tools/out/lumis-2026-wrapped.pdf` and `manifest.json` (git ignores this folder).
+3. In Supabase Storage create a **private** bucket `wrapped` and upload both files. Never put the master on the public site: it would skip the gate and the watermark.
+4. Optional secrets: `PDF_LINK_BASE` (where PDF links land; defaults to the page's canonical URL), `PDF_SHOW_NAME=1`, `PDF_BUCKET`.
+
+Limits: stamping takes about 1 to 1.7 s of CPU per copy, close to the edge-function CPU limit. If it times out the reader still gets the browser-print version. Watermarks deter and trace; they can't stop someone determined from re-typing or screenshotting.

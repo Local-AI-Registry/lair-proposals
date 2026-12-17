@@ -2,11 +2,16 @@
 //   POST /verify-start   POST /verify-check   POST /events   GET /proposal
 //   GET /dashboard (x-dash-key)   GET /approve?key=&do=approve|skip   POST /cron (x-cron-key)
 //   POST /lead   (Lumis Wrapped email gate + referral partners; emails each lead to LEADS_TO)
+//   POST /pdf    (Lumis Wrapped PDF: a copy stamped for the reader who unlocked; master in Storage, see pdfstamp.ts)
 //   POST /wt     (Lumis page analytics events)   GET /wdash?days=30 (x-dash-key; analytics for the dashboard)
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TWILIO_SID, TWILIO_TOKEN, TWILIO_VERIFY_SID,
 //      TWILIO_FROM, SLACK_WEBHOOK, RESEND_KEY, MAIL_FROM, DASH_KEY, CRON_KEY, FN_URL, POSTHOG_PROJECT_URL,
-//      LEADS_TO (default hello@lumiscognition.com), IPINFO_TOKEN (optional, city-level location for analytics)
+//      LEADS_TO (default hello@lumiscognition.com), IPINFO_TOKEN (optional, city-level location for analytics),
+//      PDF_BUCKET (default wrapped), PDF_LINK_BASE (optional: where PDF links land), PDF_SHOW_NAME (1 = print the reader's name in the footer)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { PDFDocument, StandardFonts, PDFName, PDFString, PDFDict, PDFArray, rgb } from "https://esm.sh/pdf-lib@1.17.1";
+import qrcode from "https://esm.sh/qrcode-generator@1.4.4";
+import { stampPdf } from "./pdfstamp.ts";
 import { HEAT, HOT, PAUSE_SECONDS, VISIT_IDLE_MIN, AUTO_SEND, MAX_ONE_PER_HOURS, FAQ } from "./config.ts";
 
 const env = (k: string) => Deno.env.get(k) || "";
@@ -14,7 +19,7 @@ const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
 const ORIGINS = ["https://proposals.localairegistry.com", "https://lumiscognition.com", "https://www.lumiscognition.com", "http://localhost:8000"];
 const cors = (req: Request) => {
   const o = req.headers.get("origin") || "";
-  return { "access-control-allow-origin": ORIGINS.includes(o) ? o : ORIGINS[0], "access-control-allow-headers": "content-type,x-dash-key", "access-control-allow-methods": "GET,POST,OPTIONS", "vary": "origin" };
+  return { "access-control-allow-origin": ORIGINS.includes(o) ? o : ORIGINS[0], "access-control-allow-headers": "content-type,x-dash-key", "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-expose-headers": "x-copy", "vary": "origin" };
 };
 const json = (req: Request, b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json", ...cors(req) } });
 const normPhone = (p: string) => { const d = p.replace(/\D/g, ""); return d.length === 10 ? "+1" + d : d.length === 11 && d[0] === "1" ? "+" + d : "+" + d; };
@@ -97,6 +102,17 @@ async function geo(ip: string, req: Request) {
   return out;
 }
 const WT_TYPES = new Set(["open", "tick", "away", "back", "blur", "focus", "reach", "sec", "gate_view", "click", "copy", "shot", "share", "share_open", "share_done", "share_cancel", "unlock", "partner", "leave"]);
+
+/* ---------- Wrapped PDF master (Storage bucket PDF_BUCKET: lumis-2026-wrapped.pdf + manifest.json) ---------- */
+let pdfCache: { bytes: Uint8Array; manifest: any; at: number } | null = null;
+async function pdfMaster() {
+  if (pdfCache && Date.now() - pdfCache.at < 10 * 60e3) return pdfCache;
+  const bucket = env("PDF_BUCKET") || "wrapped";
+  const [p, m] = await Promise.all([db.storage.from(bucket).download("lumis-2026-wrapped.pdf"), db.storage.from(bucket).download("manifest.json")]);
+  if (p.error || m.error || !p.data || !m.data) return null;
+  pdfCache = { bytes: new Uint8Array(await p.data.arrayBuffer()), manifest: JSON.parse(await m.data.text()), at: Date.now() };
+  return pdfCache;
+}
 
 /* ---------- routes ---------- */
 Deno.serve(async (req) => {
@@ -224,6 +240,28 @@ Deno.serve(async (req) => {
       return json(req, { ok: true });
     }
 
+    if (route === "pdf") {
+      const b = JSON.parse((await req.text()) || "{}");
+      const em = String(b.email || "").trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return json(req, { error: "Unlock the report first." }, 403);
+      // only people who came through the gate get a copy
+      const { data: lead } = await db.from("leads").select("id,first_name,last_name,business,email").eq("email", em).order("at", { ascending: false }).limit(1).maybeSingle();
+      if (!lead) return json(req, { error: "Unlock the report first." }, 403);
+      const hour = new Date(Date.now() - 3600e3).toISOString();
+      const { count } = await db.from("pdf_downloads").select("copy", { count: "exact", head: true }).eq("email", em).gte("at", hour);
+      if ((count || 0) >= 10) return json(req, { error: "Too many downloads. Try again in an hour." }, 429);
+      const master = await pdfMaster();
+      if (!master) return json(req, { error: "PDF not ready." }, 503);
+      const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", rnd = crypto.getRandomValues(new Uint8Array(6));
+      const copy = "LW-" + Array.from(rnd, (n) => A[n % A.length]).join("");
+      const vid = String(b.vid || "").replace(/[^\w-]/g, "").slice(0, 40);
+      const name = [lead.first_name, lead.last_name].filter(Boolean).join(" ") || em;
+      const out = await stampPdf(master.bytes, master.manifest, { copy, ref: vid || copy, name, business: lead.business || "", email: em, date: new Date().toISOString().slice(0, 10) },
+        { PDFLib: { PDFDocument, StandardFonts, PDFName, PDFString, PDFDict, PDFArray, rgb }, qrcode, visibleName: env("PDF_SHOW_NAME") === "1", linkBase: env("PDF_LINK_BASE") || undefined });
+      await db.from("pdf_downloads").insert({ copy, lead_id: lead.id, email: em, vid, sid: String(b.sid || "").slice(0, 40), page: String(b.page || "").slice(0, 60), ip: clientIp(req), ua: (req.headers.get("user-agent") || "").slice(0, 300) });
+      return new Response(out, { headers: { "content-type": "application/pdf", "content-disposition": 'attachment; filename="Lumis-2026-Wrapped.pdf"', "x-copy": copy, ...cors(req) } });
+    }
+
     if (route === "wt") {
       const b = JSON.parse((await req.text()) || "{}");
       const vid = String(b.vid || "").slice(0, 40), sid = String(b.sid || "").slice(0, 40);
@@ -264,7 +302,8 @@ Deno.serve(async (req) => {
       const vids = [...new Set((sessions || []).map((x) => x.vid))];
       const visitors: any[] = [];
       for (let i = 0; i < vids.length; i += 200) { const { data } = await db.from("wt_visitors").select("*").in("vid", vids.slice(i, i + 200)); visitors.push(...(data || [])); }
-      return json(req, { page, days, sessions: sessions || [], events, visitors });
+      const { data: pdfs } = await db.from("pdf_downloads").select("copy,email,vid,sid,at").gte("at", since).order("at", { ascending: true }).limit(5000);
+      return json(req, { page, days, sessions: sessions || [], events, visitors, pdfs: pdfs || [] });
     }
 
     if (route === "cron") {

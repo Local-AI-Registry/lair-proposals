@@ -66,7 +66,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .people tbody tr:hover,.people tbody tr:focus{background:#FBF9F4;outline:none}
 .who b{display:block}.who span{color:var(--mute);font-size:13px}
 .empty{color:var(--mute);font-size:14px;padding:8px 0}
-.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:12px}
 .mini div{background:#FBF9F4;border-radius:12px;padding:10px 12px}
 .mini b{display:block;font:800 22px/1 var(--head)}
 .mini span{font-size:12px;color:var(--mute)}
@@ -155,7 +155,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <h2>Is it spreading?</h2>
     <p class="q">Share-button clicks, and visits that came from a shared link.</p>
     <div class="grid2">
-      <div class="card"><h3>Shares by channel</h3><p class="hint">Each click on a share option.</p><div id="shares"></div></div>
+      <div class="card"><h3>Shares by channel</h3><p class="hint">Each click on a share option, PDF downloads, and visits that came from a PDF.</p><div id="shares"></div></div>
       <div class="card"><h3>Who brought people in</h3><p class="hint">Visits that arrived through someone’s share link.</p><div id="sharers"></div></div>
     </div>
 
@@ -190,7 +190,7 @@ const clock = ms => { const s = Math.floor((ms || 0) / 1000); return Math.floor(
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const slideIdx = Object.fromEntries(SLIDES.map((s, i) => [s[0], i]));
 const slideName = id => { const s = SLIDES[slideIdx[id]]; return s ? s[1] : id; };
-const CH = { linkedin: "LinkedIn", x: "X", facebook: "Facebook", whatsapp: "WhatsApp", email: "Email", copy: "Copy link", native: "Phone share sheet" };
+const CH = { linkedin: "LinkedIn", x: "X", facebook: "Facebook", whatsapp: "WhatsApp", email: "Email", copy: "Copy link", native: "Phone share sheet", pdf: "PDF" };
 
 let RAW = null, PEOPLE = [], DAYS = 30, DEMO = false;
 const key = () => sessionStorage.getItem("wt_key") || localStorage.getItem("wt_key") || "";
@@ -240,7 +240,7 @@ function build(raw) {
       unlocked: all.some(e => e.type === "unlock") || p.sessions.some(s => (s.evs.find(e => e.type === "open") || {}).data?.unlocked),
       unlockedHere: all.some(e => e.type === "unlock"), partner: all.some(e => e.type === "partner"),
       sawGate: reached.has(GATE) || all.some(e => e.type === "gate_view"),
-      shares: all.filter(e => e.type === "share"), shareOpens: all.filter(e => e.type === "share_open").length,
+      shares: all.filter(e => e.type === "share"), shareOpens: all.filter(e => e.type === "share_open").length, pdfs: all.filter(e => e.type === "pdf").length,
       shots: all.filter(e => e.type === "shot"), aways: all.filter(e => e.type === "away"), blurs: all.filter(e => e.type === "blur"),
       awayMs: all.filter(e => e.type === "back" || e.type === "focus").reduce((a, e) => a + (e.data.away_ms || 0), 0),
       copies: all.filter(e => e.type === "copy"), clicks: all.filter(e => e.type === "click"),
@@ -307,7 +307,7 @@ function render() {
   /* D. spreading */
   const byCh = {}; for (const p of F) for (const e of p.shares) byCh[e.data.ch] = (byCh[e.data.ch] || 0) + 1;
   const opens = F.reduce((a, p) => a + p.shareOpens, 0);
-  $("#shares").innerHTML = `<div class="mini"><div><b>${opens}</b><span>opened the share menu</span></div><div><b>${shareClicks}</b><span>picked a channel</span></div><div><b>${fromShares}</b><span>visits from shared links</span></div></div>` + bars(Object.entries(byCh).sort((a, b) => b[1] - a[1]).map(([c, k]) => [CH[c] || c, k]));
+  $("#shares").innerHTML = `<div class="mini"><div><b>${opens}</b><span>opened the share menu</span></div><div><b>${shareClicks}</b><span>picked a channel</span></div><div><b>${fromShares}</b><span>visits from shared links</span></div><div><b>${F.reduce((a, p) => a + p.pdfs, 0)}</b><span>PDF downloads</span></div><div><b>${F.filter(p => p.sources.some(x => /\(PDF\)|^pdf$/.test(x))).length}</b><span>visits from a PDF</span></div></div>` + bars(Object.entries(byCh).sort((a, b) => b[1] - a[1]).map(([c, k]) => [CH[c] || c, k]));
   const byRef = {}; for (const p of PEOPLE) for (const r of p.refBy) (byRef[r] = byRef[r] || new Set()).add(p.vid);
   const refRows = Object.entries(byRef).map(([r, set]) => { const s = PEOPLE.find(p => p.vid === r); return [s ? (s.name || s.email || "Anonymous reader") : "Unknown reader", set.size, null, "", r]; }).filter(r => !n || F.some(p => p.vid === r[4]) || F.some(p => byRef[r[4]].has(p.vid))).sort((a, b) => b[1] - a[1]);
   $("#sharers").innerHTML = refRows.length ? bars(refRows) + '<p class="hint" style="margin:10px 0 0">People who arrived through each person’s link.</p>' : '<p class="empty">No visits from shared links yet.</p>';
@@ -339,6 +339,7 @@ function evText(e) {
     case "shot": return [`Possible screenshot on ${slideName(d.slide)} (${d.how})`, "hl"];
     case "share_open": return ["Opened the share menu", ""];
     case "share": return [`Shared via ${CH[d.ch] || d.ch}`, "hl2"];
+    case "pdf": return [`Downloaded the PDF${d.mode === "stamped" ? " (their own numbered copy)" : " (printed from the browser)"}`, "hl2"];
     case "share_done": return ["Finished sharing from the phone share sheet", ""];
     case "share_cancel": return ["Closed the phone share sheet without sharing", ""];
     case "leave": return [`Left the page (got to slide ${(d.max ?? 0) + 1} of ${d.of || SLIDES.length})`, ""];

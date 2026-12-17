@@ -5,6 +5,7 @@
    With no api it keeps working locally and sends nothing. Window.LT is the public handle. */
 (function () {
   "use strict";
+  if (window.LPRINT) return;                 // print layout: no analytics
   var cfg = function () { return window.LUMIS_LEADS || {}; };
   var store = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },

@@ -124,6 +124,14 @@ alter table wt_sessions enable row level security;
 alter table wt_events enable row level security;
 alter table wt_visitors enable row level security;
 
+-- Lumis Wrapped PDF copies (route POST /pdf). One row per stamped copy; "copy" is printed on every page.
+create table if not exists pdf_downloads (
+  copy text primary key, lead_id uuid references leads(id), email text not null,
+  vid text, sid text, page text, ip text, ua text, at timestamptz default now()
+);
+create index if not exists pdf_downloads_email_at on pdf_downloads (email, at);
+alter table pdf_downloads enable row level security;
+
 -- First proposal on this system.
 insert into proposals (slug, company, rep_name, rep_email, offer_at, offer_text, gate, contact_name)
 values ('usdp', 'U.S. Dermatology Partners', 'Steve Lee', 'steve@localairegistry.com',
