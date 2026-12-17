@@ -516,6 +516,35 @@ body.gated .lk{display:none!important}
 #ltToast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:600px){.hd .shr span{display:none}.hd .shr{width:36px;padding:0;justify-content:center;margin-right:2px}}
 .lf .fine a{color:inherit}
+
+/* ---------- aesthetics special edition ---------- */
+.hb{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:12px;margin:9px 0;font:700 13px/1.2 var(--head)}
+.hb .tr{height:14px;border-radius:99px;background:rgba(11,26,46,.08);overflow:hidden}
+.t-ink .hb .tr,.t-blue .hb .tr{background:rgba(255,255,255,.14)}
+.hb .tr i{display:block;height:100%;border-radius:99px;background:var(--coral)}
+.hb .tr i.mu{background:var(--ink);opacity:.45}.t-ink .hb .tr i.mu,.t-blue .hb .tr i.mu{background:#fff;opacity:.55}
+.hb b{text-align:right;font-variant-numeric:tabular-nums}
+.t-coral .hb .tr{background:rgba(11,26,46,.12)}.t-coral .hb .tr i{background:var(--ink)}.t-coral .hb .tr i.mu{background:#fff;opacity:.85}
+.turf{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+.turf div{border-top:1.6px solid currentColor;padding-top:8px;font-size:14px;line-height:1.35}
+.turf div b{display:block;font:800 11px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;margin-bottom:5px}
+.lockrow{position:relative;margin-top:14px;border:1.6px dashed currentColor;border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;font:700 12px/1.3 var(--head);letter-spacing:.08em;text-transform:uppercase}
+.lockrow .bl{flex:1;filter:blur(4.5px);opacity:.55;user-select:none;letter-spacing:.02em;text-transform:none;font-weight:600;white-space:nowrap;overflow:hidden}
+.lockrow svg{flex:none}
+.wk{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:10px}
+.wk div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font:700 10.5px/1.2 var(--head);gap:5px}
+.wk div i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:rgba(11,26,46,.18)}
+.wk div.on i{background:var(--coral)}.wk div.af i{background:var(--ink)}
+.wk div span{opacity:.65;letter-spacing:.06em}
+.ev h4{font:800 15px/1.2 var(--head);text-transform:uppercase;letter-spacing:.02em;margin:0}
+.ev .dl{font:800 clamp(30px,3.2vw,44px)/1 var(--head);letter-spacing:-.03em;margin:8px 0 2px}
+.brief li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.18);font-size:16px;line-height:1.4}
+.brief li svg{flex:none;margin-top:3px}
+.brief li small{display:block;opacity:.6;font-size:13px;margin-top:2px}
+.cta2{display:inline-flex;align-items:center;gap:10px;margin-top:26px;background:var(--coral);color:#fff;border-radius:99px;padding:15px 22px 14px;font:800 12px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;box-shadow:0 8px 22px rgba(255,90,60,.35)}
+.cta2:hover{filter:brightness(1.06)}
+.src{font-size:11.5px;line-height:1.5;opacity:.6;margin-top:18px;max-width:760px}
+@media(max-width:860px){.hb{grid-template-columns:80px 1fr 46px}.wk{height:96px}#aestox .w>*,#aesfear .w>*,#aesnew .w>*,#aesbrief .w>*{min-width:0}.lockrow .bl{display:none}}
 </style></head>
 <body data-theme="white">
 <div class="prog" id="prog"></div>
@@ -670,7 +699,7 @@ body.gated .lk{display:none!important}
         <li><i>1</i>Swift × Kelce: the wedding nobody saw, and everybody searched</li>
         <li><i>2</i>Prada 2: twenty years later, America googled “cerulean”</li>
         <li><i>3</i>The K-pop map is a K-beauty map</li>
-        <li><i>4</i>DoorDash or Uber Eats? Your state already decided</li>
+        <li><i>4</i>Aesthetics, wrapped: what 14 million injectable searches said</li>
         <li><i>5</i>Ask ChatGPT twice. Get a different town</li>
       </ul></div>
       <p class="hand rv" style="--d:.25;color:var(--ink)">(plus 2,556 search twins and your state’s top genre.)</p>
@@ -678,7 +707,7 @@ body.gated .lk{display:none!important}
     <div class="rv" style="--d:.2">
       <div class="lf" id="gateBox">
         <h3>Read the full report</h3>
-        <p class="sm">Seven more chapters, every chart, every test. Takes ten seconds.</p>
+        <p class="sm">Seven more chapters, an aesthetics special edition, every chart. Takes ten seconds.</p>
         <form id="gateForm" novalidate>
           <div class="row">
             <div><label for="g_first">First name</label><input id="g_first" name="first_name" autocomplete="given-name" required></div>
@@ -936,6 +965,152 @@ body.gated .lk{display:none!important}
       <div class="card rv" style="--d:.3;transform:rotate(1.5deg)"><span class="tag">Starbucks states</span><p style="font-size:14.5px"><b>Washington, Hawaii, California, Nevada, Oregon.</b><br>Leans with: Costco, matcha, pickleball, Tesla, keto.</p></div>
       <p class="body rv" style="--d:.35;grid-column:1/-1">Stacked fit 0.53 vs. 0.43 for the best single search. Across states, the two brands’ own maps barely relate (r = 0.01). It isn’t “coffee states.” It’s two different lives.</p>
     </div>
+  </div>
+</section>
+
+
+<!-- AES 1 OPENER -->
+<section class="s t-ink dotbg" id="aes" data-theme="ink" data-chap="Special edition · Aesthetics">
+  <span class="stk co" style="--r:-5deg;right:var(--pad);top:104px">For the injectors</span>
+  <div class="w">
+    <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Aesthetics, wrapped</span></div>
+    <h2 class="mega lg rv" style="--d:.1">14 million injectable searches. This is the surface<span class="dot"></span></h2>
+    <p class="hand rv" style="--d:.2;margin-top:20px">(the deep end is in the brand briefing.)</p>
+    <p class="lead rv" style="--d:.3;margin-top:18px">We tracked every major toxin and filler brand, every scare and every launch of 2026, week by week and state by state. Here’s what we’re comfortable giving away.</p>
+    <div class="statrow rv" style="--d:.35">
+      <div><b>~2M</b><span>searches for “botox” in 12 months</span></div>
+      <div><b>~2M</b><span>more for “botox near me”</span></div>
+      <div><b>+42%</b><span>Botox search interest since 2021</span></div>
+      <div><b>+78%</b><span>“med spa” since 2021</span></div>
+    </div>
+    <p class="body rv" style="--d:.4;margin-top:20px">Almost one in two Botox searches ends in “near me.” That’s the question people now ask AI, too. <a href="#ai" style="color:inherit" class="ul">Chapter 7</a> shows who it answers with.</p>
+  </div>
+</section>
+
+<!-- AES 2 TOX SHARE -->
+<section class="s t-white" id="aestox" data-theme="white" data-chap="Special edition · Toxins">
+  <div class="w g2 top">
+    <div class="stack">
+      <div class="eb rv"><span class="ch">Special edition</span><span class="lb">The toxin brands</span></div>
+      <h2 class="mega md rv" style="--d:.1">Botox is a verb. Five rivals split 12%<span class="dot"></span></h2>
+      <p class="lead rv" style="--d:.15">Share of US brand-name neurotoxin searches, Dec 2025 to Dec 2026. Six FDA-approved cosmetic toxins; one name people actually type.</p>
+      <div class="rv" style="--d:.2"><div class="hb"><span>Botox</span><span class="tr"><i style="width:100.0%"></i></span><b>88.1%</b></div><div class="hb"><span>Dysport</span><span class="tr"><i class=mu style="width:6.6%"></i></span><b>5.8%</b></div><div class="hb"><span>Xeomin</span><span class="tr"><i class=mu style="width:2.8%"></i></span><b>2.5%</b></div><div class="hb"><span>Daxxify</span><span class="tr"><i class=mu style="width:2.5%"></i></span><b>2.2%</b></div><div class="hb"><span>Jeuveau</span><span class="tr"><i class=mu style="width:1.5%"></i></span><b>1.1%</b></div><div class="hb"><span>Letybo</span><span class="tr"><i class=mu style="width:1.5%"></i></span><b>0.4%</b></div></div>
+      <p class="hand rv" style="--d:.25">(and relfydess, still awaiting FDA approval after a second rejection on june 30, was searched about 8,000 times anyway.)</p>
+    </div>
+    <div class="stack rv" style="--d:.25">
+      <p class="kick">Every challenger has a home turf</p>
+      <p class="body">Where each brand over-indexes on search, relative to its national average:</p>
+      <div class="turf">
+        <div><b>Daxxify</b>Oklahoma, Mississippi, Tennessee, Arkansas</div>
+        <div><b>Jeuveau</b>Pennsylvania, Oklahoma, Arizona</div>
+        <div><b>Dysport</b>Kentucky, Florida, Idaho, Colorado</div>
+        <div><b>Xeomin</b>Nevada, Florida, California</div>
+        <div><b>Letybo</b>New Mexico, Nevada, Florida</div>
+        <div><b>Botox</b>Florida, Colorado, New Jersey, California</div>
+      </div>
+      <div class="lockrow"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>All 49 states · 6 brands · weekly since 2021</span><span class="bl">Oklahoma ██ · Nevada ███ · Ohio █ · Utah ████</span></div>
+      <p class="body" style="font-size:14px">Masseter (“jaw”) Botox is its own map: New York, New Jersey, California, Massachusetts. About 900,000 searches a year.</p>
+    </div>
+  </div>
+</section>
+
+<!-- AES 3 BRAND DAYS -->
+<section class="s t-paper" id="aesdays" data-theme="white" data-chap="Special edition · Brand days">
+  <div class="w">
+    <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Launches, brand days, headlines</span></div>
+    <h2 class="mega md rv" style="--d:.1">Brand days work. Then comes the week after<span class="dot"></span></h2>
+    <div class="g3" style="margin-top:28px">
+      <div class="card ev rv" style="--d:.15"><span class="tag">Aug 19 · Juvéderm Day</span><h4>The spike</h4><div class="dl">+65%</div><p class="body" style="font-size:14px">Juvéderm searches that week vs. the two before. The week after: <b>−30%</b>.</p><div class="wk" role="img" aria-label="Weekly search interest"><div><b>40</b><i style="height:45%"></i><span>Aug 2</span></div><div><b>46</b><i style="height:52%"></i><span>Aug 9</span></div><div class="on"><b>71</b><i style="height:80%"></i><span>Aug 16</span></div><div class="af"><b>30</b><i style="height:34%"></i><span>Aug 23</span></div><div><b>31</b><i style="height:35%"></i><span>Aug 30</span></div></div></div>
+      <div class="card ev rv" style="--d:.2"><span class="tag">Nov 18 · Botox Cosmetic Day</span><h4>Smaller, stickier</h4><div class="dl">+24%</div><p class="body" style="font-size:14px">Botox searches that week. The week after: <b>−9%</b>. A brand everyone already knows has less to pull forward.</p><div class="wk" role="img" aria-label="Weekly search interest"><div><b>65</b><i style="height:63%"></i><span>Nov 1</span></div><div><b>69</b><i style="height:67%"></i><span>Nov 8</span></div><div class="on"><b>83</b><i style="height:80%"></i><span>Nov 15</span></div><div class="af"><b>61</b><i style="height:59%"></i><span>Nov 22</span></div><div><b>66</b><i style="height:64%"></i><span>Nov 29</span></div></div></div>
+      <div class="card ev rv" style="--d:.25"><span class="tag">Jun 30 · Relfydess, FDA</span><h4>The headline nobody searched</h4><div class="dl">0</div><p class="body" style="font-size:14px">Measurable change in search after Galderma’s second FDA rejection. Trade press noticed; patients didn’t. Investors did: shares fell 5.6%.</p></div>
+    </div>
+    <div class="lockrow rv" style="--d:.3;margin-top:22px"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Did the day add patients, or borrow them from next month?</span><span class="bl">net lift ██% · payback █ wks · by state</span></div>
+    <p class="hand rv" style="--d:.35;margin-top:14px">(that’s the question we answer in the brand briefing.)</p>
+  </div>
+</section>
+
+<!-- AES 4 FILLER FEAR -->
+<section class="s t-coral dotbg" id="aesfear" data-theme="coral" data-chap="Special edition · Filler fear">
+  <span class="stk ik" style="--r:6deg;right:var(--pad);top:104px">Loud ≠ big</span>
+  <div class="w g2 top">
+    <div class="stack">
+      <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Filler fear</span></div>
+      <h2 class="mega md rv" style="--d:.1">Filler fear is loud. Filler demand is louder<span class="dot"></span></h2>
+      <p class="lead rv" style="--d:.15">For every search about dissolving filler or filler migration, Americans ran <b>19</b> for lip filler.</p>
+      <div class="rv" style="--d:.2">
+        <div class="hb"><span>Lip filler</span><span class="tr"><i style="width:100.0%"></i></span><b>63.7</b></div>
+        <div class="hb"><span>Sculptra</span><span class="tr"><i class=mu style="width:41.0%"></i></span><b>26.1</b></div>
+        <div class="hb"><span>Dissolve</span><span class="tr"><i class=mu style="width:3.0%"></i></span><b>1.9</b></div>
+        <div class="hb"><span>Migration</span><span class="tr"><i class=mu style="width:2.2%"></i></span><b>1.4</b></div>
+        <div class="hb"><span>Zombie</span><span class="tr"><i class=mu style="width:1.5%"></i></span><b>~0</b></div>
+        <p class="cap">Average weekly Google Trends interest, 2026, same chart</p>
+      </div>
+    </div>
+    <div class="stack rv" style="--d:.25">
+      <div class="card" style="background:rgba(255,255,255,.35)"><span class="tag">Since 2021</span><p style="font-size:15px;line-height:1.45">Lip filler interest is up <b>88%</b>. Searches for dissolving filler have been flat since 2023. The fear is real, but it isn’t growing with the market.</p></div>
+      <div class="card" style="background:rgba(255,255,255,.35)"><span class="tag">“Zombie filler”</span><p style="font-size:15px;line-height:1.45">Cadaver-fat filler got coverage everywhere from spring through summer, with spikes the weeks of Mar 29, Jun 7 and Aug 16. About <b>3,400</b> searches all year. Lip filler: about <b>800,000</b>.</p></div>
+      <div class="card" style="background:rgba(255,255,255,.35)"><span class="tag">Fear lives where filler lives</span><p style="font-size:15px;line-height:1.45">“Dissolve filler” peaks in California, Nevada, Arizona and Utah, largely the same states that lead on lip filler. Peak fear week of the year: May 24.</p></div>
+      <div class="lockrow"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>The filler-fear index, weekly, by state</span><span class="bl">AZ ██ · NV ███ · UT █</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- AES 5 GLP-1 + MIDLIFE -->
+<section class="s t-blue dotbg" id="aesglp" data-theme="blue" data-chap="Special edition · GLP-1s & midlife">
+  <div class="w">
+    <div class="eb rv"><span class="ch">Special edition</span><span class="lb">GLP-1s, menopause and the face</span></div>
+    <h2 class="mega md rv" style="--d:.1">America stopped googling the problem and started googling the fix<span class="dot"></span></h2>
+    <div class="g3" style="margin-top:28px">
+      <div class="card rv" style="--d:.15"><span class="tag">Ozempic face</span><b style="display:block;font:800 clamp(34px,3.6vw,50px)/1 var(--head);letter-spacing:-.03em">−49%</b><p style="font-size:14.5px;line-height:1.45;margin-top:8px">Searches peaked in 2024 and halved by 2026. Over the same stretch, <b>Sculptra</b> (the volume-restoring biostimulator) roughly tripled since 2021.</p></div>
+      <div class="card rv" style="--d:.2"><span class="tag">Two different maps</span><b style="display:block;font:800 clamp(34px,3.6vw,50px)/1 var(--head);letter-spacing:-.03em">r = −0.46</b><p style="font-size:14.5px;line-height:1.45;margin-top:8px">States that search Zepbound most (Missouri, New Hampshire, New Jersey) are not filler states. GLP-1 patients aren’t automatically injectables patients. Yet.</p></div>
+      <div class="card rv" style="--d:.25"><span class="tag">Ozempic face is a midlife search</span><b style="display:block;font:800 clamp(34px,3.6vw,50px)/1 var(--head);letter-spacing:-.03em">r = +0.48</b><p style="font-size:14.5px;line-height:1.45;margin-top:8px">It tracks perimenopause across states (Vermont and Oregon lead both), not GLP-1 searches (r ≈ 0).</p></div>
+    </div>
+    <div class="g2 top" style="margin-top:22px">
+      <p class="body rv" style="--d:.3;opacity:.95">Perimenopause was searched about <b>half as often as Botox</b> this year, and “menopause” peaked in April, as hormone therapy made its comeback after the FDA dropped its boxed warnings. That’s the biggest audience in aesthetics that most brands still don’t speak to.</p>
+      <div class="lockrow rv" style="--d:.35;align-self:start"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Which GLP-1 states convert to aesthetics first</span><span class="bl">2027 · ██ states · ███ timing</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- AES 6 NEW KIDS -->
+<section class="s t-white dotbg" id="aesnew" data-theme="white" data-chap="Special edition · What’s next">
+  <div class="w g2">
+    <div class="stack">
+      <div class="eb rv"><span class="ch">Special edition</span><span class="lb">The salmon in the room</span></div>
+      <h2 class="mega md rv" style="--d:.1">Salmon sperm out-searched Sculptra 2.6 to 1<span class="dot"></span></h2>
+      <p class="lead rv" style="--d:.15">PDRN, the DNA fragments behind the “salmon sperm facial” Jennifer Aniston and the Kardashians made famous, barely registered before 2024. In 2026 it grew almost <b>5×</b> on 2025.</p>
+      <p class="hand rv" style="--d:.2">(not a new audience, though.)</p>
+    </div>
+    <div class="stack rv" style="--d:.2">
+      <div class="card"><span class="tag">Who’s searching it</span><p style="font-size:15px;line-height:1.45">PDRN follows the Botox map (r = +0.61): Hawaii, California, Florida, Washington, New Jersey. It’s an add-on for people already in the chair, not a way in for people who aren’t.</p></div>
+      <div class="statrow">
+        <div><b>~5×</b><span>PDRN, 2026 vs. 2025</span></div>
+        <div><b>3.3×</b><span>Sculptra since 2021</span></div>
+        <div><b>9,000+</b><span>practices carrying Letybo by mid-2026, 16 months after launch</span></div>
+      </div>
+      <div class="lockrow"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>The 2027 watchlist: 12 terms rising before the press notices</span><span class="bl">█████ · ███████ · ████</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- AES 7 BRIEFING -->
+<section class="s t-ink" id="aesbrief" data-theme="ink" data-chap="Special edition · The brand briefing">
+  <div class="w g2 top">
+    <div class="stack">
+      <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Below the surface</span></div>
+      <h2 class="mega md rv" style="--d:.1">You’ve seen the free part<span class="dot"></span></h2>
+      <p class="lead rv" style="--d:.15">Everything on the last six slides came from public search data. What we keep for brands and practices is what that data <i>does</i> when you stack it.</p>
+      <a class="cta2 rv" style="--d:.25" href="../contact/?topic=aesthetics-briefing">Request the aesthetics briefing →</a>
+      <p class="src rv" style="--d:.3">Sources: Google Trends and Google Ads search estimates via DataForSEO, US, Dec 2025 to Dec 2026 (5-year comparisons from Dec 2021). Shares and comparisons use Trends interest on a shared chart; counts are rounded Google Ads estimates. Event dates from company releases (Allergan Aesthetics, Galderma, Hugel) and press coverage. r = correlation across 49 states, Wyoming and DC excluded as small-sample outliers. Brand names belong to their owners; no affiliation implied.</p>
+    </div>
+    <ul class="brief rv" style="--d:.2;list-style:none;padding:0;margin:0">
+      <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>The 49-state atlas for every toxin and filler brand<small>Weekly since 2021, with each brand’s rising and falling states</small></div></li>
+      <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>Event lift for every brand day, launch and campaign<small>How much was new demand, how much was borrowed</small></div></li>
+      <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>The filler-fear index<small>Which fears move bookings, which only move headlines</small></div></li>
+      <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>GLP-1 × aesthetics overlap<small>Where weight-loss patients become injectables patients</small></div></li>
+      <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>The midlife audience map<small>Perimenopause, menopause and skin, by state</small></div></li>
+      <li><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><div>What AI recommends when patients ask<small>Which practices and brands get named, city by city</small></div></li>
+    </ul>
   </div>
 </section>
 
