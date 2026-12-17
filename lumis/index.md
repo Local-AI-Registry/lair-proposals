@@ -213,7 +213,6 @@ For clinicians and enterprise
 ### Cliq
 
 Clinicians keep their profile current, check in at events and talks, and list the searches they want to be found for. The more they add, the better AI understands their presence, and the more likely it is to recommend them.
-For brands: injector-level data on the services and brands clinicians prefer, before it shows up in sales.
 See Cliq →
 
 In 30 minutes
