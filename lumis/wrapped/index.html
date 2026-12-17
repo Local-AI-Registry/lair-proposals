@@ -33,8 +33,13 @@ p,li{text-wrap:pretty}
 .hd::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--hb,#fff);opacity:0;transition:opacity .3s,background .4s}
 body.scrolled .hd::before{opacity:1}
 body[data-theme=ink]{--hb:rgba(11,26,46,.86)}body[data-theme=blue]{--hb:rgba(31,79,224,.88)}body[data-theme=coral]{--hb:rgba(255,90,60,.9)}
-.brand{display:flex;align-items:center;gap:9px;font:700 16px/1 var(--head);color:inherit;text-decoration:none;white-space:nowrap}
-.brand svg{width:20px;height:20px}
+.brand{display:flex;align-items:center;gap:10px;font:800 18px/1 var(--head);color:inherit;text-decoration:none;white-space:nowrap}
+.brand svg{width:24px;height:24px}
+.cvbrand{display:inline-flex;align-items:center;gap:14px;color:var(--ink);text-decoration:none;margin-bottom:6px}
+.cvbrand svg{width:52px;height:52px;flex:none}
+.cvbrand b{display:block;font:800 clamp(24px,2.4vw,32px)/1 var(--head);letter-spacing:-.02em}
+.cvbrand small{display:block;font:700 11px/1 var(--head);letter-spacing:.18em;text-transform:uppercase;opacity:.65;margin-top:7px}
+@media(max-width:700px){.cvbrand svg{width:42px;height:42px}}
 .hd .chap{font:700 11px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hd .ctl{margin-left:auto;display:flex;align-items:center;gap:6px}
 .hd .num{font:700 12px/1 var(--head);letter-spacing:.08em;font-variant-numeric:tabular-nums;min-width:54px;text-align:center}
@@ -678,7 +683,7 @@ body.gated .lk{display:none!important}
   <a class="stk ik" href="#aesteaser" style="--r:4deg;right:calc(var(--pad) + 8px);top:150px;text-decoration:none">+ 14M aesthetics searches</a>
   <div class="w g2">
     <div class="stack">
-      <div class="eb rv"><span class="ch">Lumis Cognition</span><span class="lb">Research, 2026</span></div>
+      <a class="cvbrand rv" href="../" aria-label="Lumis Cognition home"><svg viewBox="14 10 76 76" aria-hidden="true"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="#1F4FE0"/><path d="M14 86 L14 66 L34 86 Z" fill="#FF5A3C"/></svg><span><b>Lumis Cognition</b><small>Research · 2026</small></span></a>
       <h1 class="mega hero-h rv" style="--d:.1">2026<br>Wrapped<span class="dot"></span></h1>
       <p class="lead rv" style="--d:.2">Five years of America’s search bar. 49 states. 7,583 AI answers. <b>14 million aesthetics searches.</b> Seven of the year’s biggest pop-culture moments, tested like a drug trial. This is what people did when they thought nobody was watching.</p>
       <p class="hand c-blue rv" style="--d:.3">(we were watching. respectfully.)</p>
