@@ -103,6 +103,27 @@ create table if not exists leads (
 create index if not exists leads_email_at on leads (email, at);
 alter table leads enable row level security;
 
+-- Lumis page analytics (routes POST /wt and GET /wdash).
+create table if not exists wt_sessions (
+  sid text primary key, vid text not null, page text,
+  ip text, city text, region text, country text, tz text,
+  ua text, lang text, screen text, vp text, touch boolean,
+  url text, referrer text, utm jsonb default '{}'::jsonb, ref_by text,
+  at timestamptz default now()
+);
+create index if not exists wt_sessions_page_at on wt_sessions (page, at);
+create table if not exists wt_events (
+  id bigserial primary key, sid text not null, vid text not null,
+  type text not null, ms integer, data jsonb default '{}'::jsonb, at timestamptz default now()
+);
+create index if not exists wt_events_sid on wt_events (sid, at);
+create table if not exists wt_visitors (
+  vid text primary key, email text, first_name text, last_name text, business text, updated_at timestamptz default now()
+);
+alter table wt_sessions enable row level security;
+alter table wt_events enable row level security;
+alter table wt_visitors enable row level security;
+
 -- First proposal on this system.
 insert into proposals (slug, company, rep_name, rep_email, offer_at, offer_text, gate, contact_name)
 values ('usdp', 'U.S. Dermatology Partners', 'Steve Lee', 'steve@localairegistry.com',

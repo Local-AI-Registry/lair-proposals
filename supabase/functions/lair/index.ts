@@ -2,9 +2,10 @@
 //   POST /verify-start   POST /verify-check   POST /events   GET /proposal
 //   GET /dashboard (x-dash-key)   GET /approve?key=&do=approve|skip   POST /cron (x-cron-key)
 //   POST /lead   (Lumis Wrapped email gate + referral partners; emails each lead to LEADS_TO)
+//   POST /wt     (Lumis page analytics events)   GET /wdash?days=30 (x-dash-key; analytics for the dashboard)
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TWILIO_SID, TWILIO_TOKEN, TWILIO_VERIFY_SID,
 //      TWILIO_FROM, SLACK_WEBHOOK, RESEND_KEY, MAIL_FROM, DASH_KEY, CRON_KEY, FN_URL, POSTHOG_PROJECT_URL,
-//      LEADS_TO (default hello@lumiscognition.com)
+//      LEADS_TO (default hello@lumiscognition.com), IPINFO_TOKEN (optional, city-level location for analytics)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { HEAT, HOT, PAUSE_SECONDS, VISIT_IDLE_MIN, AUTO_SEND, MAX_ONE_PER_HOURS, FAQ } from "./config.ts";
 
@@ -83,6 +84,19 @@ function heat(s: ReturnType<typeof summarize>, forwards: number) {
     + (s.pricingSec / 60) * HEAT.pricingMinute + s.pricingBacks * HEAT.pricingScrollBack + s.copies * HEAT.copy + s.clicks * HEAT.ctaClick + forwards * HEAT.forward;
   return Math.min(100, Math.round(n));
 }
+
+/* ---------- page analytics (Lumis Wrapped) ---------- */
+const clientIp = (req: Request) => (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "").split(",")[0].trim();
+async function geo(ip: string, req: Request) {
+  const out = { city: "", region: "", country: req.headers.get("cf-ipcountry") || req.headers.get("x-country") || "" };
+  if (ip && env("IPINFO_TOKEN")) {
+    const r = await fetch(`https://ipinfo.io/${encodeURIComponent(ip)}?token=${env("IPINFO_TOKEN")}`).catch(() => null);
+    const j = r && r.ok ? await r.json().catch(() => ({})) : {};
+    out.city = j.city || ""; out.region = j.region || ""; out.country = j.country || out.country;
+  }
+  return out;
+}
+const WT_TYPES = new Set(["open", "tick", "away", "back", "blur", "focus", "reach", "sec", "gate_view", "click", "copy", "shot", "share", "share_open", "share_done", "share_cancel", "unlock", "partner", "leave"]);
 
 /* ---------- routes ---------- */
 Deno.serve(async (req) => {
@@ -208,6 +222,49 @@ Deno.serve(async (req) => {
       await email(env("LEADS_TO") || "hello@lumiscognition.com", subject, lines.join("\n") + "\n\nReply to this email to write back to them.", em);
       if (kind === "partner") await slack(`New referral partner interest: ${name}${row.business ? " (" + row.business + ")" : ""}, ${em}. Works with ${row.who || "?"}, ${row.volume || "?"} intros.`);
       return json(req, { ok: true });
+    }
+
+    if (route === "wt") {
+      const b = JSON.parse((await req.text()) || "{}");
+      const vid = String(b.vid || "").slice(0, 40), sid = String(b.sid || "").slice(0, 40);
+      if (!vid || !sid || !Array.isArray(b.events)) return json(req, { error: "bad" }, 400);
+      const ip = clientIp(req);
+      if (b.meta || Number(b.seq) === 0) {
+        const m = b.meta || {}; const g = await geo(ip, req);
+        await db.from("wt_sessions").upsert({ sid, vid, page: String(b.page || "").slice(0, 60), ip, city: g.city, region: g.region, country: g.country,
+          tz: String(m.tz || "").slice(0, 60), ua: String(m.ua || "").slice(0, 400), lang: String(m.lang || "").slice(0, 20), screen: String(m.screen || "").slice(0, 20),
+          vp: String(m.vp || "").slice(0, 20), touch: !!m.touch, url: String(m.url || "").slice(0, 500), referrer: String(m.referrer || "").slice(0, 500),
+          utm: m.utm && typeof m.utm === "object" ? m.utm : {}, ref_by: String(m.ref_by || "").slice(0, 40) }, { onConflict: "sid", ignoreDuplicates: true });
+      }
+      const who = b.who && typeof b.who === "object" ? b.who : null;
+      const signup = b.events.find((e: any) => e && (e.t === "unlock" || e.t === "partner") && e.d && e.d.email);
+      const w = signup ? signup.d : who;
+      if (w && w.email) {
+        await db.from("wt_visitors").upsert({ vid, email: String(w.email).toLowerCase().slice(0, 200), first_name: String(w.first_name || "").slice(0, 80),
+          last_name: String(w.last_name || "").slice(0, 80), business: String(w.business || "").slice(0, 160), updated_at: new Date().toISOString() }, { onConflict: "vid" });
+      }
+      const rows = b.events.slice(0, 200).filter((e: any) => e && WT_TYPES.has(e.t)).map((e: any) => ({ sid, vid, type: e.t, ms: Math.max(0, Math.round(Number(e.ms) || 0)),
+        data: JSON.parse(JSON.stringify(e.d || {}).slice(0, 2000) || "{}") }));
+      if (rows.length) await db.from("wt_events").insert(rows);
+      return json(req, { ok: true });
+    }
+
+    if (route === "wdash") {
+      if (!env("DASH_KEY") || req.headers.get("x-dash-key") !== env("DASH_KEY")) return json(req, { error: "Wrong passcode." }, 401);
+      const days = Math.min(365, Math.max(1, Number(url.searchParams.get("days")) || 30));
+      const page = url.searchParams.get("page") || "wrapped-2026";
+      const since = new Date(Date.now() - days * 864e5).toISOString();
+      const { data: sessions } = await db.from("wt_sessions").select("*").eq("page", page).gte("at", since).order("at", { ascending: true }).limit(20000);
+      const sids = (sessions || []).map((x) => x.sid);
+      const events: any[] = [];
+      for (let i = 0; i < sids.length; i += 200) {
+        const { data } = await db.from("wt_events").select("sid,vid,type,ms,data,at").in("sid", sids.slice(i, i + 200)).order("at", { ascending: true }).limit(50000);
+        events.push(...(data || []));
+      }
+      const vids = [...new Set((sessions || []).map((x) => x.vid))];
+      const visitors: any[] = [];
+      for (let i = 0; i < vids.length; i += 200) { const { data } = await db.from("wt_visitors").select("*").in("vid", vids.slice(i, i + 200)); visitors.push(...(data || [])); }
+      return json(req, { page, days, sessions: sessions || [], events, visitors });
     }
 
     if (route === "cron") {
