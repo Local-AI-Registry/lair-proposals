@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Modern Vision | Simply wake up &amp; see</title>
+<meta name="description" content="Modern Vision, formerly Laser Eye Center of Silicon Valley. LASIK, SMILE, EVO ICL and lens replacement in San Jose and Pleasanton.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F6F5F2; --white:#FFFFFF; --ink:#0E1116; --body:#3B414B; --muted:#5D6470; --line:rgba(14,17,22,.12);
+  --dawn:linear-gradient(90deg,#E9B79B,#C9B6D3 50%,#93AED6);
+  --serif:"Instrument Serif", Georgia, serif; --sans:"Inter Tight", system-ui, sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1); --ease-io:cubic-bezier(.76,0,.18,1); --pad:clamp(22px,5vw,80px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:400 19px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+.wrap{max-width:1380px;margin:0 auto;padding:0 var(--pad)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;line-height:1;text-wrap:balance}
+h2{font-size:clamp(46px,6.6vw,104px)}
+em{font-style:italic}
+p{text-wrap:pretty}
+.label{display:inline-flex;align-items:center;gap:12px;font:500 13px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.label::before{content:"";width:28px;height:1px;background:var(--dawn)}
+.on-dark .label{color:rgba(255,255,255,.82)}
+.lede{font-size:clamp(19px,1.45vw,22px);color:var(--body);max-width:32em}
+
+.btn{display:inline-flex;align-items:center;gap:14px;min-height:56px;padding:0 30px;border-radius:999px;font:500 16px/1 var(--sans);letter-spacing:.01em;text-decoration:none;transition:background .4s var(--ease),transform .4s var(--ease)}
+.btn svg{width:18px;height:18px;transition:transform .4s var(--ease)}
+.btn:hover svg{transform:translateX(4px)}
+.btn-ink{background:var(--ink);color:#fff}.btn-ink:hover{background:#000}
+.btn-white{background:#fff;color:var(--ink)}.btn-white:hover{background:#F1F1F1}
+.tlink{font:500 16px/1 var(--sans);text-decoration:none;display:inline-flex;gap:10px;align-items:center;padding:14px 0;border-bottom:1px solid currentColor}
+
+/* NAV */
+.nav{position:fixed;inset:0 0 auto;z-index:50;color:#fff;transition:background .5s var(--ease),color .5s var(--ease),box-shadow .5s var(--ease),transform .5s var(--ease)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:84px}
+.nav.solid{background:rgba(246,245,242,.86);-webkit-backdrop-filter:saturate(1.4) blur(18px);backdrop-filter:saturate(1.4) blur(18px);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none}
+.mark svg{width:26px;height:26px}
+.mark b{font:400 26px/1 var(--serif);letter-spacing:-.01em}
+.nav ul{display:flex;gap:36px;list-style:none}
+.nav ul a{font-size:15px;font-weight:500;text-decoration:none;opacity:.85}.nav ul a:hover{opacity:1}
+.nav .right{display:flex;align-items:center;gap:24px}
+.nav .phone{font-size:15px;font-weight:500;text-decoration:none}
+.nav .btn{min-height:44px;padding:0 22px;font-size:15px;background:rgba(255,255,255,.16);color:inherit;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+.nav.solid .btn{background:var(--ink);color:#fff;box-shadow:none}
+
+/* HERO */
+.hero{position:relative;height:100vh;height:100svh;min-height:660px;overflow:hidden;color:#fff;background:#8FA6C6}
+.hero .media{position:absolute;inset:0;filter:blur(26px) saturate(.9);transform:scale(1.12);transition:filter 2.6s var(--ease),transform 3.4s var(--ease)}
+.hero.focus .media{filter:blur(0) saturate(1);transform:scale(1)}
+.hero video,.hero .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,58,92,.28) 0%,rgba(40,58,92,0) 26%,rgba(24,30,52,0) 44%,rgba(24,30,52,.42) 72%,rgba(14,18,30,.62) 100%)}
+.hero .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 var(--pad) clamp(56px,10vh,110px)}
+.hero .center .label{color:rgba(255,255,255,.88);margin-bottom:26px}
+@media (max-width:700px){.hero .center .label::before{display:none}.hero .center .label{font-size:12px;letter-spacing:.16em}}
+.hero h1{font-size:clamp(66px,10.4vw,168px);line-height:.92;letter-spacing:-.03em;text-shadow:0 2px 40px rgba(20,30,60,.18)}
+.hero h1 .ln{display:block;overflow:hidden;padding:0 .04em .08em}
+.hero h1 .ln span{display:block;transform:translateY(105%);transition:transform 1.5s var(--ease)}
+.hero.focus h1 .ln span{transform:none}
+.hero.focus h1 .ln:nth-child(2) span{transition-delay:.12s}
+.hero .sub{margin-top:26px;font-size:clamp(18px,1.5vw,21px);max-width:30em;color:rgba(255,255,255,.92)}
+.hero .bottom{position:absolute;left:0;right:0;bottom:0;padding-bottom:clamp(36px,6vh,64px)}
+.hero .bottom .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:30px}
+.hero .former{font-size:15px;color:rgba(255,255,255,.86);max-width:16em}
+.hero .former b{display:block;font:400 30px/1.05 var(--serif);color:#fff;margin-bottom:8px;letter-spacing:-.01em}
+.fade{opacity:0;transform:translateY(14px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
+.hero.focus .fade{opacity:1;transform:none}
+.hero.focus .f1{transition-delay:.5s}.hero.focus .f2{transition-delay:.7s}.hero.focus .f3{transition-delay:.9s}
+.hero .actions{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-top:36px;justify-content:center}
+.hero .tlink{color:#fff}
+
+/* STATEMENT */
+.statement{padding:clamp(120px,18vh,220px) 0 clamp(70px,10vh,120px)}
+.statement p.big{font:400 clamp(40px,5.4vw,86px)/1.06 var(--serif);letter-spacing:-.02em;max-width:15em;margin-top:40px}
+.statement .w{color:rgba(14,17,22,.14);transition:color .45s ease}
+.statement .w.on{color:var(--ink)}
+.statement .w.it{font-style:italic}
+.statement .w.it.on{background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* FOCUS SLIDER */
+.focuswrap{padding:0 0 clamp(110px,15vh,170px)}
+.focuswrap .head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:44px}
+.focuswrap .head h2{max-width:7em}
+.lens{position:relative;height:min(84vh,860px);min-height:460px;border-radius:28px;overflow:hidden;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:#B9C6D2}
+.lens img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.lens .soft{filter:blur(16px) saturate(.85) brightness(1.04);transform:scale(1.06);clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.lens .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:1px;background:rgba(255,255,255,.9);transform:translateX(-.5px)}
+.lens .knob{position:absolute;top:50%;left:var(--x,50%);width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 10px 40px rgba(0,0,0,.18);display:grid;place-items:center;color:#fff}
+.lens .knob svg{width:30px;height:30px}
+.lens .tag{position:absolute;bottom:26px;font:500 14px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#fff;padding:12px 18px;border-radius:999px;background:rgba(10,14,22,.32);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.lens .tag.l{left:26px}.lens .tag.r{right:26px}
+.lens:focus-visible{outline:3px solid #93AED6;outline-offset:4px}
+.caption{margin-top:18px;font-size:14px;color:var(--muted)}
+
+/* STATS */
+.stats{padding-bottom:clamp(110px,15vh,170px)}
+.stats .row{display:flex;border-top:1px solid var(--line)}
+.stats .cell{flex:1;padding:40px 26px 0 0}
+.stats .cell+.cell{padding-left:26px;border-left:1px solid var(--line)}
+.stats b{display:block;font:400 clamp(52px,5.8vw,92px)/1 var(--serif);letter-spacing:-.03em;white-space:nowrap}
+.stats span{display:block;margin-top:14px;color:var(--body);font-size:17px;max-width:14em}
+
+/* FULL BLEED */
+.bleed{position:relative;overflow:hidden;color:#fff}
+.bleed .bg{position:absolute;left:0;top:-7%;width:100%;height:114%;object-fit:cover;will-change:transform}
+.bleed .tint{position:absolute;inset:0}
+
+/* PATHS */
+.paths-hero{height:clamp(520px,80vh,860px)}
+.paths-hero .tint{background:linear-gradient(0deg,rgba(8,20,36,.55) 0%,rgba(8,20,36,.08) 55%,rgba(8,20,36,0) 100%)}
+.paths-hero .content{position:absolute;inset:auto 0 0;padding-bottom:clamp(50px,9vh,100px)}
+.paths-hero p{margin-top:22px;max-width:28em;font-size:clamp(19px,1.5vw,22px);color:rgba(255,255,255,.92)}
+.paths{padding:clamp(70px,10vh,110px) 0 clamp(110px,15vh,170px)}
+.cards{display:flex;gap:clamp(18px,2.4vw,32px)}
+.card{flex:1;background:var(--white);border-radius:28px;padding:clamp(30px,3.6vw,52px);box-shadow:0 1px 0 rgba(14,17,22,.04),0 30px 60px -40px rgba(14,17,22,.25)}
+.card .age{font:400 clamp(60px,6vw,96px)/1 var(--serif);letter-spacing:-.03em}
+.card .age small{font:500 14px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:18px}
+.card h3{font-size:clamp(28px,2.4vw,36px);margin-top:16px;line-height:1.1}
+.card p.d{color:var(--body);margin-top:12px;font-size:18px}
+.card ul{list-style:none;margin-top:30px}
+.card li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 0;border-top:1px solid var(--line);font-size:18px}
+.card li span{color:var(--muted);font-size:15px;white-space:nowrap}
+.card li b{font-weight:500}
+.money{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;margin-top:36px}
+.money p{color:var(--body);font-size:17px;max-width:44em}
+
+/* STEPS over Tahoe */
+.steps{min-height:min(100vh,1000px);display:flex;align-items:flex-end}
+.steps .tint{background:linear-gradient(0deg,rgba(6,22,30,.5) 0%,rgba(6,22,30,0) 45%),linear-gradient(180deg,rgba(6,22,30,.38) 0%,rgba(6,22,30,0) 30%)}
+.steps .top{position:absolute;inset:0 0 auto;padding-top:clamp(70px,11vh,120px)}
+.steps .glass{position:relative;width:100%;padding:0 0 clamp(36px,6vh,64px)}
+.steps .panel{display:flex;border-radius:28px;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.steps .s{flex:1;padding:clamp(26px,3vw,44px)}
+.steps .s+.s{border-left:1px solid rgba(255,255,255,.22)}
+.steps .s i{font:italic 400 22px/1 var(--serif);color:rgba(255,255,255,.8)}
+.steps .s h3{font-size:clamp(28px,2.4vw,38px);margin:14px 0 10px}
+.steps .s p{font-size:17px;color:rgba(255,255,255,.9)}
+
+/* VOICES */
+.voices{height:clamp(600px,96vh,1000px)}
+.voices .tint{background:linear-gradient(0deg,rgba(14,10,6,.6) 0%,rgba(14,10,6,.05) 60%)}
+.voices .content{position:absolute;inset:auto 0 0;padding-bottom:clamp(50px,9vh,100px)}
+.quote{position:relative;min-height:2.3em;font:400 clamp(50px,7vw,116px)/1 var(--serif);letter-spacing:-.025em;max-width:11em;margin-top:24px}
+.quote span{position:absolute;left:0;bottom:0;opacity:0;transform:translateY(24px);filter:blur(8px);transition:opacity 1s var(--ease),transform 1s var(--ease),filter 1s var(--ease)}
+.quote span.on{opacity:1;transform:none;filter:blur(0)}
+.who{margin-top:22px;font-size:16px;letter-spacing:.04em;color:rgba(255,255,255,.88);min-height:1.6em}
+.dots{display:flex;gap:10px;margin-top:26px}
+.dots button{width:36px;height:3px;border:0;border-radius:3px;background:rgba(255,255,255,.35);cursor:pointer;padding:0}
+.dots button.on{background:#fff}
+
+/* SURGEONS */
+.team{padding:clamp(110px,15vh,170px) 0}
+.team .head{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;align-items:flex-end;margin-bottom:50px}
+.team .head h2{max-width:8em}
+.docrow{display:flex;align-items:baseline;gap:clamp(18px,3vw,48px);padding:34px 0;border-top:1px solid var(--line);position:relative}
+.docrow:last-of-type{border-bottom:1px solid var(--line)}
+.docrow::after{content:"";position:absolute;left:0;top:-1px;height:1px;width:0;background:var(--dawn);transition:width 1s var(--ease)}
+.docrow:hover::after{width:100%}
+.docrow h3{font-size:clamp(36px,4vw,62px);flex:1 1 44%}
+.docrow .role{flex:0 0 220px;font:500 14px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.docrow p{flex:1 1 34%;color:var(--body);font-size:18px}
+.team .facts{display:flex;gap:clamp(20px,3vw,48px);margin-top:44px;flex-wrap:wrap}
+.team .facts div{flex:1 1 200px}
+.team .facts b{display:block;font:400 30px/1.1 var(--serif)}
+.team .facts span{display:block;margin-top:6px;color:var(--body);font-size:17px}
+
+/* LIVING */
+.living{background:var(--white);padding:clamp(110px,15vh,170px) 0}
+.living .grid{display:flex;gap:clamp(40px,6vw,100px);align-items:center}
+.living .l{flex:1 1 50%}
+.living .r{flex:1 1 50%}
+.living blockquote{font:italic 400 clamp(30px,2.8vw,44px)/1.15 var(--serif);letter-spacing:-.01em;padding-left:28px;border-left:1px solid;border-image:var(--dawn) 1}
+.living blockquote cite{display:block;font:500 13px/1 var(--sans);font-style:normal;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:22px}
+.living ul{list-style:none;margin-top:40px}
+.living li{padding:20px 0;border-top:1px solid var(--line);font-size:18px;color:var(--body)}
+.living li b{color:var(--ink);font-weight:500;display:block;margin-bottom:4px}
+
+/* CTA */
+.first{height:clamp(640px,100vh,1040px)}
+.first .tint{background:linear-gradient(0deg,rgba(14,10,6,.72) 0%,rgba(14,10,6,.25) 55%,rgba(14,10,6,.1) 100%)}
+.first .content{position:absolute;inset:auto 0 0;padding-bottom:clamp(50px,9vh,100px);text-align:center}
+.first h2{font-size:clamp(60px,9vw,150px)}
+.first .lede{color:rgba(255,255,255,.92);margin:22px auto 0}
+.first .actions{display:flex;justify-content:center;gap:28px;align-items:center;flex-wrap:wrap;margin-top:36px}
+.first .tlink{color:#fff}
+.consult{display:flex;justify-content:center;gap:clamp(24px,5vw,80px);margin-top:46px;flex-wrap:wrap;font-size:16px;color:rgba(255,255,255,.88)}
+.consult b{display:block;font:500 13px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:10px}
+
+/* LOCATIONS */
+.locs{padding:clamp(100px,13vh,150px) 0}
+.locrow{display:flex;gap:clamp(18px,2.4vw,32px);margin-top:48px}
+.loc{flex:1;background:var(--white);border-radius:28px;padding:clamp(30px,3.4vw,48px)}
+.loc h3{font-size:clamp(38px,3.6vw,56px)}
+.loc .tag{display:block;margin-top:12px;font:500 13px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.loc p{margin-top:18px;color:var(--body)}
+.loc .links{display:flex;gap:28px;margin-top:18px}
+
+footer{padding:60px 0 120px;border-top:1px solid var(--line);font-size:15px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+footer .mark{color:var(--ink)}
+footer p{margin-top:12px;max-width:34em}
+
+
+/* hero layers */
+.hero .layer{position:absolute;inset:0;transition:opacity 2s var(--ease)}
+.hero .layer.sky{opacity:0}
+.hero.vista .layer.sky{opacity:1}
+.hero .layer.eye video,.hero .layer.eye img{transform-origin:62% 0%;transform:scale(1.28) translateY(-9%)}
+/* LIFE mosaic */
+.life{padding:0 0 clamp(110px,15vh,170px)}
+.life .grid{display:flex;gap:clamp(14px,1.8vw,26px);align-items:flex-start}
+.life figure{position:relative;overflow:hidden;border-radius:24px;flex:1}
+.life figure.tall{flex:1.25;aspect-ratio:4/5}
+.life figure.a{aspect-ratio:4/4.6;margin-top:clamp(60px,10vw,140px)}
+.life figure.b{aspect-ratio:4/5.2;margin-top:clamp(20px,4vw,60px)}
+.life figure img{position:absolute;left:0;top:-7%;width:100%;height:114%;object-fit:cover;will-change:transform;transition:filter 1.2s var(--ease)}
+.life figcaption{position:absolute;left:22px;bottom:20px;right:22px;color:#fff;font:400 clamp(26px,2.2vw,34px)/1.05 var(--serif);text-shadow:0 2px 24px rgba(0,0,0,.25)}
+.life figure::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(0deg,rgba(10,12,16,.45),rgba(10,12,16,0));pointer-events:none}
+.life figcaption{z-index:1}
+.life .head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:48px}
+.life .head h2{max-width:8em}
+/* WAKE */
+.wakeband{height:clamp(560px,92vh,960px)}
+.wakeband .tint{background:linear-gradient(0deg,rgba(18,14,10,.62) 0%,rgba(18,14,10,.1) 55%,rgba(18,14,10,0) 100%)}
+.wakeband .content{position:absolute;inset:auto 0 0;padding-bottom:clamp(56px,10vh,120px)}
+.wakeband h2{max-width:9em}
+.wakeband p{margin-top:22px;max-width:28em;font-size:clamp(19px,1.5vw,22px);color:rgba(255,255,255,.92)}
+/* card photos */
+.card .ph{margin:calc(clamp(30px,3.6vw,52px) * -1) calc(clamp(30px,3.6vw,52px) * -1) 34px;height:clamp(220px,22vw,320px);overflow:hidden;border-radius:28px 28px 0 0}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
+.card:hover .ph img{transform:scale(1.05)}
+/* DOCTOR CARDS */
+.docs{display:flex;gap:clamp(16px,2vw,28px)}
+.doc{flex:1;min-width:0}
+.doc .stage{position:relative;aspect-ratio:4/5;border-radius:28px;overflow:hidden;isolation:isolate}
+.doc .stage .vista{position:absolute;left:-10%;top:-10%;width:120%;height:120%;max-width:none;object-fit:cover;filter:blur(6px) saturate(1.05);transform:scale(1.04);transition:filter 1.2s var(--ease),transform 1.6s var(--ease)}
+.doc .stage::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(255,255,255,.1) 0%,rgba(255,255,255,0) 40%)}
+.doc .stage .person{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;z-index:2;transform:translateY(3%);transition:transform 1.2s var(--ease)}
+.doc .stage::after{content:"";position:absolute;inset:auto 0 0;height:42%;z-index:3;background:linear-gradient(0deg,rgba(10,14,22,.72),rgba(10,14,22,0))}
+.doc .stage .nm{position:absolute;left:26px;right:26px;bottom:24px;z-index:4;color:#fff}
+.doc .stage .nm h3{font-size:clamp(30px,2.6vw,42px);line-height:1}
+.doc .stage .nm span{display:block;margin-top:10px;font:500 13px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.doc:hover .vista{filter:blur(0) saturate(1.1);transform:scale(1)}
+.doc:hover .person{transform:translateY(0)}
+.doc p{margin-top:20px;color:var(--body);font-size:18px;max-width:24em}
+/* LIVING with photo */
+.living .photo{position:relative;flex:1 1 46%;aspect-ratio:4/4.6;border-radius:28px;overflow:hidden}
+.living .photo img{position:absolute;left:0;top:-7%;width:100%;height:114%;object-fit:cover;object-position:62% 50%;will-change:transform}
+@media (max-width:1000px){
+  .docs{flex-direction:column;gap:46px}
+  .doc .stage{max-width:520px}
+  .living .photo{width:100%}
+}
+@media (max-width:700px){
+  .life .grid{flex-direction:column}
+  .life figure,.life figure.tall,.life figure.a,.life figure.b{width:100%;flex:none;margin-top:0;aspect-ratio:4/4.4}
+}
+
+.rv{opacity:0;transform:translateY(30px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.d2{transition-delay:.12s}.d3{transition-delay:.24s}
+
+.mbar{display:none}
+
+@media (max-width:1000px){
+  .nav ul,.nav .phone{display:none}
+  .cards,.locrow{flex-direction:column}
+  .steps .panel{flex-direction:column}
+  .steps .s+.s{border-left:0;border-top:1px solid rgba(255,255,255,.22)}
+  .docrow{flex-wrap:wrap}
+  .docrow h3{flex:1 1 100%}
+  .docrow .role{flex:1 1 100%}
+  .living .grid{flex-direction:column}
+}
+@media (max-width:700px){
+  body{font-size:18px}
+  .nav .wrap{height:68px}
+  .nav .btn{display:none}
+  .hero h1{font-size:clamp(60px,17vw,90px)}
+  .hero .bottom{display:none}
+  .stats .row{flex-wrap:wrap}
+  .stats .cell,.stats .cell+.cell{flex:1 1 50%;padding:28px 14px 28px 0;border-left:0}
+  .stats .row{border-top:1px solid var(--line)}
+  .lens{height:68vh;border-radius:20px}
+  .lens .tag{bottom:16px;font-size:12px;padding:10px 14px}
+  .lens .tag.l{left:14px}.lens .tag.r{right:14px}
+  .steps{min-height:auto;padding-top:46vh}
+  .card li{flex-wrap:wrap}
+  .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:60;gap:10px;transform:translateY(140%);transition:transform .5s var(--ease)}
+  .mbar.show{transform:none}
+  .mbar a{flex:1;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+  .mbar a.call{flex:0 0 56px;padding:0;background:#fff;color:var(--ink)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .hero .media{filter:none;transform:none}
+  .hero h1 .ln span,.fade,.rv{transform:none;opacity:1}
+  .statement .w{color:var(--ink)}
+}
+
+/* ===== FLOW: no boxes, sections melt into each other ===== */
+:root{--fadeT:linear-gradient(to bottom,transparent 0,#000 16%,#000 84%,transparent 100%)}
+.bleed{-webkit-mask-image:var(--fadeT);mask-image:var(--fadeT)}
+.hero{-webkit-mask-image:linear-gradient(to bottom,#000 82%,transparent 100%);mask-image:linear-gradient(to bottom,#000 82%,transparent 100%);background:transparent}
+.bleed+.bleed,.bleed+section,section+.bleed{margin-top:-8vh}
+.bleed .content,.steps .top,.steps .glass{z-index:2}
+.statement{padding-top:clamp(60px,10vh,120px)}
+
+/* life: seamless strip */
+.life .grid{gap:0;align-items:stretch}
+.life{padding-bottom:clamp(60px,8vh,100px)}
+.life .wrap>.grid{margin:0 calc(var(--pad) * -1)}
+@media (min-width:1381px){.life .wrap>.grid{margin:0 calc((100vw - 1380px)/-2 - var(--pad))}}
+.life figure,.life figure.tall,.life figure.a,.life figure.b{border-radius:0;margin-top:0;aspect-ratio:auto;height:min(78vh,760px)}
+.life .grid{-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent 100%),linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,#000 70%,transparent 100%),linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%);mask-composite:intersect}
+.life figure::after{display:none}
+.life figcaption{bottom:auto;top:28px;left:28px}
+
+/* focus slider full bleed */
+.lens{border-radius:0;height:min(92vh,940px);-webkit-mask-image:var(--fadeT);mask-image:var(--fadeT)}
+.lens .tag{bottom:auto;top:18%}
+.focuswrap .head{margin-bottom:0;position:relative;z-index:2}
+.focuswrap{padding-bottom:0}
+.caption{text-align:center;margin-top:0}
+
+/* stats: no rules */
+.stats{padding-top:clamp(50px,7vh,90px)}
+.stats .row{border-top:0}
+.stats .cell+.cell{border-left:0}
+
+/* paths: cards become open columns */
+.card{background:none;box-shadow:none;border-radius:0;padding:0}
+.paths{padding-top:clamp(20px,4vh,50px)}
+.cards{gap:clamp(40px,6vw,110px)}
+.card li{border-top-color:rgba(14,17,22,.08)}
+
+/* steps: no glass box */
+.steps .panel{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0}
+.steps .s{padding:0 clamp(18px,2.4vw,40px) 0 0}
+.steps .s+.s{border-left:0;padding-left:0}
+.steps .tint{background:linear-gradient(0deg,rgba(6,22,30,.72) 0%,rgba(6,22,30,.2) 40%,rgba(6,22,30,0) 60%),linear-gradient(180deg,rgba(6,22,30,.4) 0%,rgba(6,22,30,0) 30%)}
+.steps .glass{padding-bottom:clamp(90px,16vh,170px)}
+
+/* doctors: one continuous vista */
+.team{padding-bottom:clamp(40px,6vh,80px)}
+.team .head{margin-bottom:0}
+.docband{position:relative;margin-top:clamp(10px,2vh,30px)}
+.docband .vista{position:absolute;left:0;top:0;width:100%;height:78%;object-fit:cover;filter:blur(2px) saturate(1.05);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%,#000 62%,transparent 100%)}
+.docband .row{position:relative;display:flex;gap:clamp(16px,3vw,48px);padding-top:clamp(70px,10vh,120px)}
+.doc{flex:1;min-width:0;margin:0}
+.doc .person{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent 99%);mask-image:linear-gradient(to bottom,#000 72%,transparent 99%);transition:transform 1.2s var(--ease)}
+.doc:hover .person{transform:translateY(-1.5%)}
+.doc figcaption{margin-top:-6%;position:relative}
+.doc figcaption h3{font-size:clamp(30px,2.6vw,42px)}
+.doc figcaption .role{display:block;margin-top:10px;font:500 13px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.doc figcaption p{margin-top:14px;color:var(--body);font-size:18px;max-width:24em}
+.team .facts{margin-top:60px}
+
+/* living: photo melts into page */
+.living{background:var(--paper)}
+.living .photo{border-radius:0;-webkit-mask-image:linear-gradient(to right,#000 55%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 12%,#000 85%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,#000 55%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 12%,#000 85%,transparent 100%);mask-composite:intersect}
+.living .grid{margin-left:calc(var(--pad) * -1)}
+.living ul li{border-top-color:rgba(14,17,22,.08)}
+
+/* locations: open columns */
+.loc{background:none;border-radius:0;padding:0}
+.locrow{gap:clamp(40px,6vw,110px)}
+
+footer{border-top:0}
+
+@media (max-width:1000px){
+  .docband .row{flex-direction:column;gap:30px}
+  .docband .vista{height:100%;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 6%,#000 90%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 6%,#000 90%,transparent 100%);opacity:.55}
+  .doc .person{max-width:420px}
+  .living .grid{margin-left:0}
+  .living .photo{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 80%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 80%,transparent 100%)}
+}
+@media (max-width:700px){
+  .life .grid{flex-direction:column}
+  .life figure,.life figure.tall,.life figure.a,.life figure.b{height:62vh}
+  .life .grid{-webkit-mask-image:linear-gradient(to bottom,#000 88%,transparent 100%);mask-image:linear-gradient(to bottom,#000 88%,transparent 100%)}
+  .lens{height:70vh}
+  .steps .s{padding:0 0 22px}
+}
+
+.bleed+section{margin-top:0}
+.team{padding-bottom:clamp(120px,18vh,200px)}
+.paths{padding-top:clamp(30px,5vh,60px)}
+@media (max-width:700px){
+  .steps .tint{background:linear-gradient(0deg,rgba(6,22,30,.86) 0%,rgba(6,22,30,.7) 55%,rgba(6,22,30,.15) 80%,rgba(6,22,30,.3) 100%)}
+  .paths-hero .label{font-size:11px;letter-spacing:.14em}
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="mark" href="#top" aria-label="Modern Vision home">
+      <svg viewBox="0 0 26 26" aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#E9B79B"/><stop offset="1" stop-color="#93AED6"/></linearGradient></defs><circle cx="13" cy="13" r="12" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="13" cy="13" r="5" fill="url(#g)"/></svg>
+      <b>Modern Vision</b>
+    </a>
+    <ul>
+      <li><a href="#paths">Procedures</a></li>
+      <li><a href="#surgeons">Surgeons</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#locations">Locations</a></li>
+    </ul>
+    <div class="right">
+      <a class="phone" href="tel:+14089841010">(408) 984-1010</a>
+      <a class="btn" href="#book">Book a consultation</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero" id="hero">
+  <div class="media">
+    <div class="layer eye"><img src="media/eye.jpg" alt=""><video id="vEye" autoplay muted playsinline preload="auto" poster="media/eye.jpg" aria-hidden="true"><source src="media/eye.mp4" type="video/mp4"></video></div>
+    <div class="layer sky"><img src="media/sky.jpg" alt=""><video id="vSky" muted loop playsinline preload="auto" poster="media/sky.jpg" aria-hidden="true"><source src="media/sky.mp4" type="video/mp4"></video></div>
+  </div>
+  <div class="tint"></div>
+  <div class="center">
+    <span class="label fade">Formerly Laser Eye Center of Silicon Valley</span>
+    <h1><span class="ln"><span>Simply wake up</span></span><span class="ln"><span><em>&amp;&nbsp;see.</em></span></span></h1>
+    <p class="sub fade f1">Modern vision correction in San Jose and Pleasanton. Twenty-five years of experience, always on the newest technology.</p>
+    <div class="actions fade f2">
+      <a class="btn btn-white" href="#book">Book your consultation <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a>
+      <a class="tlink" href="#paths">Find your procedure</a>
+    </div>
+  </div>
+</section>
+
+<section class="statement">
+  <div class="wrap">
+    <span class="label rv">A new category</span>
+    <p class="big" id="statement">Glasses and contacts are old vision. Life is a wide view, and you deserve to see all of it, the moment you open your eyes. This is <i>Modern Vision.</i></p>
+  </div>
+</section>
+
+<section class="life">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="rv">Life, in <em>high&nbsp;definition.</em></h2>
+      <p class="lede rv d2" style="max-width:20em">The view was always there. Now there is nothing between you and&nbsp;it.</p>
+    </div>
+    <div class="grid">
+      <figure class="tall rv"><img class="px" src="media/joy.jpg" alt="A woman laughing in golden sunlight" loading="lazy"><figcaption>Every sunset, in&nbsp;focus.</figcaption></figure>
+      <figure class="a rv d2"><img class="px" src="media/surf.jpg" alt="A smiling surfer carrying his board" loading="lazy"><figcaption>Paddle out. No&nbsp;contacts.</figcaption></figure>
+      <figure class="b rv d3"><img class="px" src="media/couple.jpg" alt="A couple holding hands on the beach" loading="lazy"><figcaption>See every moment&nbsp;together.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="focuswrap">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="rv">See the <em>whole</em> view.</h2>
+      <p class="lede rv d2" style="max-width:21em">Drag across the valley. That is the difference between old vision and&nbsp;modern.</p>
+    </div>
+  </div>
+    <div class="lens rv" id="lens" tabindex="0" role="slider" aria-label="Compare blurred and clear view" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+      <img src="media/yosemite.jpg" alt="Yosemite Valley in sharp focus" loading="lazy">
+      <img class="soft" src="media/yosemite.jpg" alt="" loading="lazy">
+      <div class="bar"></div>
+      <div class="knob" aria-hidden="true"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 9l-6 6 6 6M19 9l6 6-6 6"/></svg></div>
+      <span class="tag l">Old vision</span><span class="tag r">Modern vision</span>
+    </div>
+  <div class="wrap"><p class="caption">Yosemite Valley, California. Illustration only.</p></div>
+</section>
+
+<section class="stats">
+  <div class="wrap">
+    <div class="row">
+      <div class="cell rv"><b data-count="80000" data-suf="+">80,000+</b><span>procedures by founder Dr.&nbsp;Bindi</span></div>
+      <div class="cell rv d2"><b data-count="1000" data-suf="+">1,000+</b><span>five-star reviews on Google and Yelp</span></div>
+      <div class="cell rv d3"><b data-count="25" data-suf="+">25+</b><span>years serving the Bay&nbsp;Area</span></div>
+      <div class="cell rv d3"><b data-count="100" data-suf="+">100+</b><span>NFL players trusted us with their&nbsp;eyes</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="bleed wakeband on-dark" aria-label="Mornings without glasses">
+  <video class="bg px" autoplay muted loop playsinline preload="metadata" poster="media/wake.jpg" aria-hidden="true" style="object-position:30% 50%"><source src="media/wake.mp4" type="video/mp4"></video>
+  <div class="tint"></div>
+  <div class="content"><div class="wrap">
+    <span class="label rv">Simply wake up &amp; see</span>
+    <h2 class="rv d2" style="margin-top:22px">Mornings, without reaching for&nbsp;<em>glasses.</em></h2>
+    <p class="rv d3">No contacts to rinse. No frames on the nightstand. You open your eyes, and the day is already&nbsp;clear.</p>
+  </div></div>
+</section>
+
+<section class="bleed paths-hero on-dark" id="paths">
+  <video class="bg px" autoplay muted loop playsinline preload="metadata" poster="media/coast.jpg" aria-hidden="true"><source src="media/coast.mp4" type="video/mp4"></video>
+  <div class="tint"></div>
+  <div class="content">
+    <div class="wrap">
+      <span class="label rv">Which procedure is right for you</span>
+      <h2 class="rv d2" style="margin-top:22px">It starts with your&nbsp;<em>age.</em></h2>
+      <p class="rv d3">A consultation is the only way to know for sure. This is where most people&nbsp;land.</p>
+    </div>
+  </div>
+</section>
+
+<section class="paths">
+  <div class="wrap">
+    <div class="cards">
+      <article class="card rv">
+        <div class="age"><small>Glasses or contacts for distance</small>18 to 60</div>
+        <p class="d">Nearsighted, farsighted, or living with astigmatism.</p>
+        <ul>
+          <li><b>All-Laser LASIK</b><span>$3,475 per eye</span></li>
+          <li><b>SMILE LASIK</b><span>Included</span></li>
+          <li><b>Epi-LASIK</b><span>Included</span></li>
+          <li><b>EVO ICL</b><span>$4,950 per eye</span></li>
+        </ul>
+      </article>
+      <article class="card rv d2">
+        <div class="age"><small>Readers, bifocals or progressives</small>50+</div>
+        <p class="d">Near vision is fading, with or without a distance prescription.</p>
+        <ul>
+          <li><b>Custom Lens Replacement</b><span>$6,950 per eye</span></li>
+          <li><b>CLR + Light Adjustable Lens</b><span>$7,950 per eye</span></li>
+          <li><b>Modern LASIK, age adjusted</b><span>$3,475 per eye</span></li>
+          <li><b>EVO ICL, approved up to 60</b><span>$4,950 per eye</span></li>
+        </ul>
+      </article>
+    </div>
+    <div class="money rv">
+      <p>One clear price per eye. 0% financing for 24 months, terms up to 60. HSA and FSA eligible. Your exact price is confirmed at your free consultation.</p>
+      <a class="btn btn-ink" href="#book">Find my fit <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<section class="bleed steps on-dark" aria-label="Three steps to clear mornings">
+  <img class="bg px" src="media/tahoe.jpg" alt="A paddleboarder on crystal clear Lake Tahoe" loading="lazy">
+  <div class="tint"></div>
+  <div class="top"><div class="wrap">
+    <span class="label rv">The no glasses, no contacts plan</span>
+    <h2 class="rv d2" style="margin-top:22px;max-width:8em">Three steps to clear&nbsp;<em>mornings.</em></h2>
+  </div></div>
+  <div class="glass"><div class="wrap">
+    <div class="panel rv">
+      <div class="s"><i>One</i><h3>Meet your surgeon</h3><p>Find out if you are a candidate and which option fits your eyes. In person or virtual.</p></div>
+      <div class="s"><i>Two</i><h3>Correct your vision</h3><p>Performed in our own center. Most procedures take under 30&nbsp;minutes.</p></div>
+      <div class="s"><i>Three</i><h3>Enjoy your life</h3><p>Travel lighter. Jump in the lake. Stop buying glasses and&nbsp;contacts.</p></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="team" id="surgeons">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <span class="label rv">Your surgeons</span>
+        <h2 class="rv d2" style="margin-top:22px">We have been <em>patients&nbsp;too.</em></h2>
+      </div>
+      <p class="lede rv d3" style="max-width:20em">Our doctors chose LASIK and EVO ICL for their own&nbsp;eyes.</p>
+    </div>
+  </div>
+  <div class="docband">
+    <img class="vista" src="media/sky.jpg" alt="" loading="lazy">
+    <div class="wrap row">
+      <figure class="doc rv"><img class="person" src="media/doc-bindi.webp" alt="Dr. Craig S. Bindi" loading="lazy"><figcaption><h3>Craig S. Bindi, MD</h3><span class="role">Founder &amp; surgeon</span><p>80,000+ procedures. Team ophthalmologist for the San Francisco 49ers. Born and raised in San Jose, and a LASIK patient&nbsp;himself.</p></figcaption></figure>
+      <figure class="doc rv d2"><img class="person" src="media/doc-koushik.webp" alt="Dr. Sudhinder P. Koushik" loading="lazy"><figcaption><h3>Sudhinder P. Koushik, MD</h3><span class="role">Refractive &amp; lens surgeon</span><p>Performs every procedure we offer, from laser vision to lens&nbsp;replacement.</p></figcaption></figure>
+      <figure class="doc rv d3"><img class="person" src="media/doc-zhu.webp" alt="Dr. Dagny Zhu" loading="lazy"><figcaption><h3>Dagny Zhu, MD</h3><span class="role">Refractive &amp; lens surgeon</span><p>Harvard Medical School. Consults in English, Español and&nbsp;中文.</p></figcaption></figure>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="facts">
+      <div class="rv"><b>3 surgeons, 3 optometrists</b><span>One team, from consultation to follow-up.</span></div>
+      <div class="rv d2"><b>Only this</b><span>No routine exams. No insurance. Just vision&nbsp;correction.</span></div>
+      <div class="rv d3"><b>Three languages</b><span>English, Español and 中文, in person or&nbsp;virtual.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="bleed voices on-dark" aria-label="Patient voices">
+  <img class="bg px" src="media/halfdome.jpg" alt="A hiker on a cliff overlooking Half Dome at sunset" loading="lazy">
+  <div class="tint"></div>
+  <div class="content"><div class="wrap">
+    <span class="label">Now they do what they love</span>
+    <div class="quote" id="quote" aria-live="polite">
+      <span class="on">&ldquo;Everything is in&nbsp;HD.&rdquo;</span>
+      <span>&ldquo;I wanted something that didn&rsquo;t have limitations!&rdquo;</span>
+      <span>&ldquo;My eyes are&nbsp;back!&rdquo;</span>
+      <span>&ldquo;It feels like I&rsquo;m seeing High Definition all the&nbsp;time!&rdquo;</span>
+    </div>
+    <p class="who" id="who">Dihn, Modern Vision patient</p>
+    <div class="dots" id="dots"><button class="on" aria-label="Quote 1"></button><button aria-label="Quote 2"></button><button aria-label="Quote 3"></button><button aria-label="Quote 4"></button></div>
+  </div></div>
+</section>
+
+<section class="living" id="experience">
+  <div class="wrap">
+    <div class="grid">
+      <div class="photo rv"><img class="px" src="media/reading.jpg" alt="A woman reading by a sunlit window" loading="lazy"></div>
+      <div class="r">
+        <span class="label rv">The experience</span>
+        <h2 class="rv d2" style="margin-top:22px;font-size:clamp(44px,5vw,80px)">Not a medical office. <em>A living&nbsp;room.</em></h2>
+        <p class="lede rv d3" style="margin:24px 0 40px">You are greeted by name, walked back personally, and never called from the end of a&nbsp;hallway.</p>
+        <blockquote class="rv">&ldquo;We don&rsquo;t like calling it eye surgery. We think of it as modern vision correction.&rdquo;<cite>The Modern Vision team</cite></blockquote>
+        <ul>
+          <li class="rv"><b>Advanced Vision Analysis</b>More than a million data points, so your plan fits your&nbsp;eyes.</li>
+          <li class="rv d2"><b>Our own center</b>Surgery, consultations and follow-up under one roof in San&nbsp;Jose.</li>
+          <li class="rv d3"><b>The newest technology, first</b>We have invested in what&rsquo;s next for twenty-five&nbsp;years.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bleed first on-dark" id="book" aria-label="Book a consultation">
+  <video class="bg px" autoplay muted loop playsinline preload="metadata" poster="media/bay.jpg" aria-hidden="true"><source src="media/bay.mp4" type="video/mp4"></video>
+  <div class="tint"></div>
+  <div class="content"><div class="wrap">
+    <h2 class="rv">Come to us <em>first.</em></h2>
+    <p class="lede rv d2">A free consultation answers three questions: are you a candidate, which option fits, and what it&nbsp;costs.</p>
+    <div class="actions rv d3">
+      <a class="btn btn-white" href="tel:+14089841010">Book a consultation <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a>
+      <a class="tlink" href="sms:+14086500550">Or text (408) 650-0550</a>
+    </div>
+    <div class="consult rv d3">
+      <div><b>In office</b>San Jose &middot; Pleasanton</div>
+      <div><b>Virtual</b>English &middot; Español &middot; 中文</div>
+    </div>
+  </div></div>
+</section>
+
+<section class="locs" id="locations">
+  <div class="wrap">
+    <span class="label rv">Visit us</span>
+    <h2 class="rv d2" style="margin-top:22px">Two Bay Area&nbsp;<em>centers.</em></h2>
+    <div class="locrow">
+      <div class="loc rv"><h3>San Jose</h3><span class="tag">Main center &middot; Surgery &amp; care</span><p>606 Saratoga Ave<br>San Jose, CA 95129</p><div class="links"><a class="tlink" href="https://maps.google.com/?q=606+Saratoga+Ave+San+Jose+CA+95129" target="_blank" rel="noopener">Directions</a></div></div>
+      <div class="loc rv d2"><h3>Pleasanton</h3><span class="tag">East Bay &middot; Consults &amp; care</span><p>5790 Stoneridge Mall Rd<br>Pleasanton, CA 94588</p><div class="links"><a class="tlink" href="https://maps.google.com/?q=5790+Stoneridge+Mall+Rd+Pleasanton+CA+94588" target="_blank" rel="noopener">Directions</a></div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="mark" href="#top"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="13" cy="13" r="5" fill="#B9B3CF"/></svg><b>Modern Vision</b></a>
+      <p>Formerly Laser Eye Center of Silicon Valley. The Bay Area&rsquo;s home of Modern Vision&trade;.</p>
+    </div>
+    <div>
+      <p>Call (408) 984-1010 &middot; Text (408) 650-0550</p>
+      <p>Website concept by Local AI Registry. Stock video and lifestyle photography from Pexels. Surgeon photos from the practice.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="mbar" id="mbar">
+  <a class="btn btn-ink" href="#book">Book a consultation</a>
+  <a class="btn call" href="tel:+14089841010" aria-label="Call (408) 984-1010"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>
+</div>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hero = document.getElementById('hero');
+  setTimeout(function(){ hero.classList.add('focus'); }, reduce ? 0 : 350);
+  var vEye = document.getElementById('vEye'), vSky = document.getElementById('vSky'), went = false;
+  function toVista(){ if (went) return; went = true; var p = vSky.play(); if (p && p.catch) p.catch(function(){}); hero.classList.add('vista'); }
+  if (reduce) toVista(); else { setTimeout(toVista, 6200); vEye.addEventListener('ended', toVista); }
+
+  var nav = document.getElementById('nav'), mbar = document.getElementById('mbar');
+  function onScroll(){ var y = window.pageYOffset; nav.classList.toggle('solid', y > innerHeight * .85); mbar.classList.toggle('show', y > innerHeight * .6); }
+  addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  var rv = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, {rootMargin:'0px 0px -8% 0px'});
+    rv.forEach(function(el){ io.observe(el); });
+  } else rv.forEach(function(el){ el.classList.add('in'); });
+
+  // statement words
+  var st = document.getElementById('statement'), html = '';
+  st.childNodes.forEach(function(n){ var it = n.nodeType === 1; n.textContent.split(/(\s+)/).forEach(function(t){ if(!t) return; if(/^\s+$/.test(t)){ html += t; return; } html += '<span class="w' + (it ? ' it' : '') + '">' + t + '</span>'; }); });
+  st.innerHTML = html; var words = st.querySelectorAll('.w');
+
+  // count up
+  function fmt(n){ return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  if ('IntersectionObserver' in window && !reduce) {
+    var co = new IntersectionObserver(function(es){ es.forEach(function(e){ if(!e.isIntersecting) return; co.unobserve(e.target);
+      var el = e.target, end = +el.dataset.count, suf = el.dataset.suf, t0 = null;
+      (function step(ts){ if(!ts){ requestAnimationFrame(step); return; } if(!t0) t0 = ts; var p = Math.min(1,(ts-t0)/1700); p = 1 - Math.pow(1-p,4); el.textContent = fmt(Math.round(end*p)) + suf; if(p<1) requestAnimationFrame(step); })();
+    }); }, {threshold:.6});
+    document.querySelectorAll('[data-count]').forEach(function(c){ co.observe(c); });
+  }
+
+  // parallax, hero drift, statement progress
+  var px = document.querySelectorAll('.px'), heroC = hero.querySelector('.center'), ticking = false;
+  function frame(){
+    ticking = false; var vh = innerHeight;
+    if (reduce) return;
+    px.forEach(function(el){ var r = el.parentNode.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return; var p = (r.top + r.height/2 - vh/2)/(vh + r.height); el.style.transform = 'translate3d(0,' + (p * -12).toFixed(2) + '%,0)'; });
+    var y = pageYOffset; if (y < vh) { heroC.style.transform = 'translate3d(0,' + (y * .25) + 'px,0)'; heroC.style.opacity = Math.max(0, 1 - y / (vh * .7)); }
+    var r = st.getBoundingClientRect(), prog = (vh * .85 - r.top) / (r.height + vh * .35), lit = Math.round(Math.max(0, Math.min(1, prog)) * words.length);
+    for (var i = 0; i < words.length; i++) words[i].classList.toggle('on', i < lit);
+  }
+  addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(frame); } }, {passive:true});
+  addEventListener('resize', frame); frame();
+
+  // focus lens
+  var lens = document.getElementById('lens'), drag = false, swept = false;
+  function setX(pct){ pct = Math.max(3, Math.min(97, pct)); lens.style.setProperty('--x', pct + '%'); lens.setAttribute('aria-valuenow', Math.round(pct)); }
+  function fromEvt(e){ var r = lens.getBoundingClientRect(); var cx = e.touches ? e.touches[0].clientX : e.clientX; setX((cx - r.left) / r.width * 100); }
+  lens.addEventListener('pointerdown', function(e){ drag = true; swept = true; fromEvt(e); lens.setPointerCapture && lens.setPointerCapture(e.pointerId); });
+  lens.addEventListener('pointermove', function(e){ if (drag || e.pointerType === 'mouse') { swept = true; fromEvt(e); } });
+  addEventListener('pointerup', function(){ drag = false; });
+  lens.addEventListener('keydown', function(e){ var v = +lens.getAttribute('aria-valuenow'); if (e.key === 'ArrowLeft') setX(v - 5); if (e.key === 'ArrowRight') setX(v + 5); });
+  setX(50);
+  if ('IntersectionObserver' in window && !reduce) {
+    var lo = new IntersectionObserver(function(es){ if (!es[0].isIntersecting || swept) return; lo.disconnect();
+      var t0 = null; (function anim(ts){ if(!ts){ requestAnimationFrame(anim); return; } if(!t0) t0 = ts; if (swept) return; var p = Math.min(1, (ts - t0) / 2600); var e = p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p+2,3)/2; setX(88 - 38 * e + 0 * p); if (p < 1) requestAnimationFrame(anim); })();
+    }, {threshold:.5});
+    lo.observe(lens);
+  }
+
+  // quotes
+  var qs = document.querySelectorAll('#quote span'), who = document.getElementById('who'), dots = document.querySelectorAll('#dots button');
+  var names = ['Dihn, Modern Vision patient','Arlo, Modern Vision patient','Yoel, Modern Vision patient','Janani, Modern Vision patient'], qi = 0, qt;
+  function showQ(i){ qi = i; qs.forEach(function(s, k){ s.classList.toggle('on', k === i); }); dots.forEach(function(d, k){ d.classList.toggle('on', k === i); }); who.textContent = names[i]; }
+  function loop(){ clearInterval(qt); if (!reduce) qt = setInterval(function(){ showQ((qi + 1) % qs.length); }, 4800); }
+  dots.forEach(function(d, k){ d.addEventListener('click', function(){ showQ(k); loop(); }); }); loop();
+
+  // pause offscreen video
+  if ('IntersectionObserver' in window) {
+    var vo = new IntersectionObserver(function(es){ es.forEach(function(e){ var v = e.target; if (e.isIntersecting){ var p = v.play(); if (p && p.catch) p.catch(function(){}); } else v.pause(); }); });
+    document.querySelectorAll('video').forEach(function(v){ vo.observe(v); });
+  }
+})();
+</script>
+</body>
+</html>
