@@ -664,17 +664,14 @@ body.gated .lk{display:none!important}
         <h3>Read the full report</h3>
         <p class="sm">Seven more chapters, every chart, every test. Takes ten seconds.</p>
         <form id="gateForm" novalidate>
-          <label for="g_email">Work email</label>
-          <input id="g_email" name="email" type="email" autocomplete="email" required placeholder="you@company.com">
           <div class="row">
-            <div><label for="g_name">First name</label><input id="g_name" name="name" autocomplete="given-name" placeholder="Optional"></div>
-            <div><label for="g_co">Company</label><input id="g_co" name="company" autocomplete="organization" placeholder="Optional"></div>
+            <div><label for="g_first">First name</label><input id="g_first" name="first_name" autocomplete="given-name" required></div>
+            <div><label for="g_last">Last name</label><input id="g_last" name="last_name" autocomplete="family-name" required></div>
           </div>
-          <label for="g_role">You are</label>
-          <select id="g_role" name="role">
-            <option value="">Pick one (optional)</option>
-            <option>Brand or marketing team</option><option>Agency or consultant</option><option>Clinic, practice or local business</option><option>Investor or analyst</option><option>Press or creator</option><option>Just curious</option>
-          </select>
+          <label for="g_biz">Business name</label>
+          <input id="g_biz" name="business" autocomplete="organization" required>
+          <label for="g_email">Email</label>
+          <input id="g_email" name="email" type="email" autocomplete="email" required placeholder="you@company.com">
           <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button type="submit">Unlock the full report →</button>
           <p class="err" id="gateErr" role="alert"></p>
@@ -1003,10 +1000,11 @@ body.gated .lk{display:none!important}
         <p class="sm">Tell us a little about who you work with. We’ll follow up with partner terms.</p>
         <form id="partnerForm" novalidate>
           <div class="row">
-            <div><label for="p_name">Name</label><input id="p_name" name="name" autocomplete="name" required></div>
-            <div><label for="p_email">Email</label><input id="p_email" name="email" type="email" autocomplete="email" required></div>
+            <div><label for="p_first">First name</label><input id="p_first" name="first_name" autocomplete="given-name" required></div>
+            <div><label for="p_last">Last name</label><input id="p_last" name="last_name" autocomplete="family-name" required></div>
           </div>
-          <label for="p_co">Company</label><input id="p_co" name="company" autocomplete="organization">
+          <label for="p_biz">Business name</label><input id="p_biz" name="business" autocomplete="organization" required>
+          <label for="p_email">Email</label><input id="p_email" name="email" type="email" autocomplete="email" required>
           <div class="row">
             <div><label for="p_who">Who you work with</label>
               <select id="p_who" name="who"><option value="">Pick one</option><option>Brands</option><option>Clinics and med spas</option><option>Local businesses</option><option>Agencies</option><option>Investors or portfolios</option><option>Other</option></select></div>
@@ -1125,14 +1123,17 @@ window.LUMIS_LEADS=window.LUMIS_LEADS||{api:"",page:"wrapped-2026"};
       if(fd.website){onDone(fd);return}            // bot trap
       delete fd.website;fd.email=(fd.email||"").trim();
       if(!ok(fd.email)){err.textContent="That email doesn’t look right.";f.email.focus();return}
-      if(kind==="partner"&&!(fd.name||"").trim()){err.textContent="Add your name so we know who to thank.";f.name.focus();return}
+      for(const [k,msg] of [["first_name","Add your first name."],["last_name","Add your last name."],["business","Add your business name."]]){fd[k]=(fd[k]||"").trim();if(!fd[k]){err.textContent=msg;f[k].focus();return}}
       err.textContent="";const b=f.querySelector("button");b.disabled=true;
       await send(kind,fd);b.disabled=false;onDone(fd)});
   }
   addEventListener("DOMContentLoaded",()=>{
-    const pe=document.getElementById("p_email");if(saved&&saved.email&&pe)pe.value=saved.email;
+    const pf={email:"p_email",first_name:"p_first",last_name:"p_last",business:"p_biz"};
+    const prefill=d=>{if(!d)return;for(const k in pf){const el=document.getElementById(pf[k]);if(el&&!el.value&&d[k])el.value=d[k]}};
+    prefill(saved);
     wire("gateForm","gateErr","wrapped_unlock",fd=>{
-      ls.set(K,JSON.stringify({email:fd.email,at:Date.now()}));if(pe&&!pe.value)pe.value=fd.email;
+      const lead={email:fd.email,first_name:fd.first_name,last_name:fd.last_name,business:fd.business,at:Date.now()};
+      ls.set(K,JSON.stringify(lead));prefill(lead);
       document.body.classList.remove("gated");
       requestAnimationFrame(()=>{const t=document.getElementById("tour");if(t)t.scrollIntoView({behavior:"smooth"})});
     });

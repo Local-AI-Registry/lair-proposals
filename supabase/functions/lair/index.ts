@@ -1,14 +1,16 @@
 // LAIR proposal backend. One Supabase edge function, several routes:
 //   POST /verify-start   POST /verify-check   POST /events   GET /proposal
 //   GET /dashboard (x-dash-key)   GET /approve?key=&do=approve|skip   POST /cron (x-cron-key)
+//   POST /lead   (Lumis Wrapped email gate + referral partners; emails each lead to LEADS_TO)
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TWILIO_SID, TWILIO_TOKEN, TWILIO_VERIFY_SID,
-//      TWILIO_FROM, SLACK_WEBHOOK, RESEND_KEY, MAIL_FROM, DASH_KEY, CRON_KEY, FN_URL, POSTHOG_PROJECT_URL
+//      TWILIO_FROM, SLACK_WEBHOOK, RESEND_KEY, MAIL_FROM, DASH_KEY, CRON_KEY, FN_URL, POSTHOG_PROJECT_URL,
+//      LEADS_TO (default hello@lumiscognition.com)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { HEAT, HOT, PAUSE_SECONDS, VISIT_IDLE_MIN, AUTO_SEND, MAX_ONE_PER_HOURS, FAQ } from "./config.ts";
 
 const env = (k: string) => Deno.env.get(k) || "";
 const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
-const ORIGINS = ["https://proposals.localairegistry.com", "http://localhost:8000"];
+const ORIGINS = ["https://proposals.localairegistry.com", "https://lumiscognition.com", "https://www.lumiscognition.com", "http://localhost:8000"];
 const cors = (req: Request) => {
   const o = req.headers.get("origin") || "";
   return { "access-control-allow-origin": ORIGINS.includes(o) ? o : ORIGINS[0], "access-control-allow-headers": "content-type,x-dash-key", "access-control-allow-methods": "GET,POST,OPTIONS", "vary": "origin" };
@@ -22,10 +24,10 @@ async function slack(text: string) {
   if (!env("SLACK_WEBHOOK")) return;
   await fetch(env("SLACK_WEBHOOK"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) }).catch(() => {});
 }
-async function email(to: string, subject: string, text: string) {
+async function email(to: string, subject: string, text: string, replyTo = "") {
   if (!env("RESEND_KEY") || !to) return;
   await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env("RESEND_KEY"), "content-type": "application/json" },
-    body: JSON.stringify({ from: env("MAIL_FROM"), to, subject, text }) }).catch(() => {});
+    body: JSON.stringify({ from: env("MAIL_FROM"), to, subject, text, ...(replyTo ? { reply_to: replyTo } : {}) }) }).catch(() => {});
 }
 async function sms(to: string, body: string) {
   const auth = "Basic " + btoa(env("TWILIO_SID") + ":" + env("TWILIO_TOKEN"));
@@ -181,6 +183,31 @@ Deno.serve(async (req) => {
       if (v?.is_test) { await email(p.rep_email, `[TEST] ${m.kind}`, m.body); await db.from("messages").update({ status: "sent" }).eq("id", m.id); return new Response("Test mode: sent to the rep only.", { headers: { "content-type": "text/plain" } }); }
       await send(m, p, v);
       return new Response("Approved and sent.", { headers: { "content-type": "text/plain" } });
+    }
+
+    if (route === "lead") {
+      const b = JSON.parse((await req.text()) || "{}");
+      if (b.website) return json(req, { ok: true });                       // bot trap
+      const s = (k: string, n = 200) => String(b[k] ?? "").trim().slice(0, n);
+      const em = s("email").toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return json(req, { error: "That email doesn’t look right." }, 400);
+      const since = new Date(Date.now() - 10 * 60e3).toISOString();
+      const { count } = await db.from("leads").select("id", { count: "exact", head: true }).eq("email", em).gte("at", since);
+      if ((count || 0) >= 5) return json(req, { ok: true });               // quietly drop repeats
+      const kind = b.kind === "partner" ? "partner" : "reader";
+      const row = { kind, page: s("page", 60), email: em, first_name: s("first_name", 80), last_name: s("last_name", 80), business: s("business", 160),
+        who: s("who", 80), volume: s("volume", 40), note: s("note", 2000), url: s("url", 500), referrer: s("referrer", 500),
+        utm: b.utm && typeof b.utm === "object" ? b.utm : {} };
+      await db.from("leads").insert(row);
+      const name = [row.first_name, row.last_name].filter(Boolean).join(" ") || em;
+      const utm = Object.entries(row.utm).map(([k, v]) => `${k}=${v}`).join(", ");
+      const lines = [`Name: ${name}`, `Business: ${row.business || "—"}`, `Email: ${em}`,
+        ...(kind === "partner" ? [`Works with: ${row.who || "—"}`, `Intros in 2027: ${row.volume || "—"}`, `Note: ${row.note || "—"}`] : []),
+        "", `Page: ${row.url || row.page}`, `Came from: ${row.referrer || "direct"}${utm ? ` (${utm})` : ""}`, `At: ${new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" })} PT`];
+      const subject = kind === "partner" ? `Referral partner interest: ${name}${row.business ? ", " + row.business : ""}` : `Wrapped unlock: ${name}${row.business ? ", " + row.business : ""}`;
+      await email(env("LEADS_TO") || "hello@lumiscognition.com", subject, lines.join("\n") + "\n\nReply to this email to write back to them.", em);
+      if (kind === "partner") await slack(`New referral partner interest: ${name}${row.business ? " (" + row.business + ")" : ""}, ${em}. Works with ${row.who || "?"}, ${row.volume || "?"} intros.`);
+      return json(req, { ok: true });
     }
 
     if (route === "cron") {

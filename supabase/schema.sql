@@ -90,6 +90,19 @@ alter table consents enable row level security;
 alter table code_requests enable row level security;
 alter table deadline_log enable row level security;
 
+-- Lumis Wrapped email gate and referral-partner interest (route POST /lead).
+create table if not exists leads (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('reader','partner')),
+  page text, email text not null,
+  first_name text, last_name text, business text,
+  who text, volume text, note text,
+  url text, referrer text, utm jsonb default '{}'::jsonb,
+  at timestamptz default now()
+);
+create index if not exists leads_email_at on leads (email, at);
+alter table leads enable row level security;
+
 -- First proposal on this system.
 insert into proposals (slug, company, rep_name, rep_email, offer_at, offer_text, gate, contact_name)
 values ('usdp', 'U.S. Dermatology Partners', 'Steve Lee', 'steve@localairegistry.com',

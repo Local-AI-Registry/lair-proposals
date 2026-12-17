@@ -37,3 +37,14 @@ Every proposal can get: a text-code gate (name + mobile, Twilio Verify), read tr
 - Test mode: add `?lair_test=1` to a proposal URL. Events are flagged as test, and approved messages go to the rep only.
 - `?lair_off=1` turns tracking off for your own visits.
 - No screenshot detection. Session replay masks all inputs.
+
+## Lumis Wrapped leads (email gate + referral partners)
+
+`lumis/wrapped/` asks for first name, last name, business name and email before the full report, and has a referral-partner form near the end. Each submission goes to `POST /lead` on the same function, which saves it in the `leads` table, emails it to `hello@lumiscognition.com` (replying goes straight to the reader) and pings Slack for partner interest.
+
+1. Run `supabase/schema.sql` again (it only adds the `leads` table).
+2. Redeploy: `supabase functions deploy lair --no-verify-jwt`. Optional: `supabase secrets set LEADS_TO=someone@lumiscognition.com` to send leads elsewhere.
+3. In `lumis/wrapped/index.html`, set `api` in `window.LUMIS_LEADS={api:"",...}` to `https://<project>.supabase.co/functions/v1/lair`.
+4. Test: open the page in a private window, unlock it, and check the inbox. `?unlock=1` on the URL skips the gate for VIP links.
+
+Until step 3, the page still unlocks for readers but no lead is sent.
