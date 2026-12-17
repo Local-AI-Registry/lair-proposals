@@ -237,6 +237,7 @@ Deno.serve(async (req) => {
       const subject = kind === "partner" ? `Referral partner interest: ${name}${row.business ? ", " + row.business : ""}` : `Wrapped unlock: ${name}${row.business ? ", " + row.business : ""}`;
       await email(env("LEADS_TO") || "hello@lumiscognition.com", subject, lines.join("\n") + "\n\nReply to this email to write back to them.", em);
       if (kind === "partner") await slack(`New referral partner interest: ${name}${row.business ? " (" + row.business + ")" : ""}, ${em}. Works with ${row.who || "?"}, ${row.volume || "?"} intros.`);
+      else await slack(`New Wrapped reader: ${name}${row.business ? " (" + row.business + ")" : ""}, ${em}. Came from ${row.referrer || "direct"}${utm ? ` (${utm})` : ""}.`);
       return json(req, { ok: true });
     }
 
