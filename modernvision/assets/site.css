@@ -387,3 +387,4 @@ footer .legal .container{display:flex;flex-wrap:wrap;justify-content:space-betwe
 .hero-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(8,20,36,.62) 0%,rgba(8,20,36,.48) 45%,rgba(8,20,36,.82) 100%),radial-gradient(ellipse at center,rgba(8,20,36,.15) 0%,rgba(8,20,36,.55) 100%)}
 .hero .orbs{z-index:1;opacity:.35;mix-blend-mode:screen}
 @media (prefers-reduced-motion:reduce){.hero-vid{display:none}.hero{background:#081424 url("https://images.pexels.com/videos/5944680/pexels-photo-5944680.jpeg?auto=compress&w=1600") center/cover}}
+@media (max-width:899px){.hero-vid{object-position:27% 45%}}
