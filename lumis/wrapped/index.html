@@ -628,6 +628,7 @@ body.gated .lk{display:none!important}
 .sterm svg{width:36px;height:36px;flex:none}
 #seis .headrow .px{display:none}
 #label .headrow .px{display:none}
+.calsel{margin-top:20px;display:inline-block;font:800 clamp(26px,3vw,40px)/1 var(--head);text-transform:uppercase;letter-spacing:-.02em;border-bottom:4px solid var(--coral);padding-bottom:4px}
 #label .warn{margin:14px 0 0;padding:10px 12px;border:2px solid var(--ink);border-radius:8px;font:700 14px/1.35 var(--head);background:#FFF3EF}#label .warn b{color:var(--coral2);text-transform:uppercase;letter-spacing:.08em;font-size:12px;margin-right:4px}
 
 .arch{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:22px}
@@ -754,9 +755,11 @@ body.gated .lk{display:none!important}
 <!-- 04 CALENDAR INTERACTIVE -->
 <section class="s t-white" id="cal1" data-theme="white" data-chap="Ch. 01 · The calendar">
   <div class="w">
-    <div class="eb rv"><span class="ch">Ch. 01</span><span class="lb">Pick a feeling</span></div>
-    <h2 class="mega md rv" style="--d:.1" id="calTitle">Ugly sweater<span class="dot"></span></h2>
+    <div class="eb rv"><span class="ch">Ch. 01</span><span class="lb">The search calendar · 18 feelings × 52 weeks</span></div>
+    <h2 class="mega md rv" style="--d:.1">Pick a feeling. We’ll tell you which week America has it<span class="dot"></span></h2>
+    <p class="hand c-coral rv" style="--d:.12;margin:6px 0 10px">(tap any search below. yes, even vasectomy.)</p>
     <div class="chiprow rv" style="--d:.15" id="calChips"></div>
+    <div class="calsel rv" style="--d:.18" id="calTitle">Ugly sweater</div>
     <div class="rv" style="--d:.2;margin-top:22px"><svg class="viz" id="calViz" viewBox="0 0 1040 250" role="img" aria-label="Weekly pattern for the selected search"></svg></div>
     <p class="calout rv c-blue" style="--d:.25" id="calNote"></p>
     <p class="src">Each dot is one week of the year: the median, across 2022–2026, of that week’s searches divided by the surrounding 52 weeks. 1× is a normal week.</p>
@@ -1622,12 +1625,12 @@ const NOTES={"ugly sweater":"10.4× a normal week in the second week of December
 "vasectomy":"A quiet January bump (1.07×), and one week in June 2022 that broke the chart. See Ch. 02."};
 (function(){const chips=$("#calChips"),svg=$("#calViz");const keys=Object.keys(NOTES);let curK="ugly sweater";
   keys.forEach(k=>{const b=document.createElement("button");b.textContent=LABEL[k];b.onclick=()=>show(k);b.dataset.k=k;chips.appendChild(b)});
-  function show(k){curK=k;$$("#calChips button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("#calTitle").innerHTML=LABEL[k]+'<span class="dot"></span>';$("#calNote").textContent="("+NOTES[k]+")";
-    svg.innerHTML="";const p=DATA.cover[k],mx=Math.max(...p),L=40,R=1030,T=20,B=210,cw=(R-L)/52;
+  function show(k){curK=k;$$("#calChips button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("#calTitle").textContent=LABEL[k];$("#calNote").textContent="("+NOTES[k]+")";
+    svg.innerHTML="";const p=DATA.cover[k],mx=Math.max(...p),L=96,R=1030,T=20,B=210,cw=(R-L)/52;
     const sy=v=>B-(Math.min(v,mx)/mx)*(B-T);
     el("line",{x1:L,y1:B,x2:R,y2:B,stroke:INK,"stroke-width":2},svg);
     el("line",{x1:L,y1:sy(1),x2:R,y2:sy(1),stroke:INK,"stroke-dasharray":"1 6",opacity:.4},svg);
-    txt(svg,L,sy(1)-6,"1× = A NORMAL WEEK",{"font-size":10});
+    txt(svg,L-12,sy(1)-2,"NORMAL",{"font-size":10,"text-anchor":"end"});txt(svg,L-12,sy(1)+10,"WEEK (1×)",{"font-size":10,"text-anchor":"end"});
     MON.forEach((m,i)=>txt(svg,L+i*(52/12)*cw,B+22,m,{"font-size":10.5}));
     const pk=p.indexOf(mx);
     p.forEach((v,w)=>{const x=L+w*cw+cw/2,n=Math.max(1,Math.round((sy(0)-sy(v))/9));for(let j=0;j<n;j++){el("circle",{cx:x,cy:B-6-j*9,r:3.4,fill:w===pk?CORAL:v>=1?BLUE:"#C9C2B2",class:first?"pop":"",style:`--d:${(w*.012+j*.01).toFixed(3)}`},svg)}});
