@@ -171,7 +171,7 @@ body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
 .t-blue{--pm:#fff;--pa:var(--coral);--pl:rgba(255,255,255,.4)}.t-coral{--pm:#fff;--pa:var(--ink);--pl:rgba(11,26,46,.35)}.t-ink{--pm:#fff;--pa:var(--coral);--pl:rgba(255,255,255,.35)}.t-white,.t-paper{--pm:var(--ink);--pa:var(--coral);--pl:rgba(31,79,224,.55)}
 .headrow{display:flex;align-items:flex-end;gap:clamp(16px,3vw,40px);flex-wrap:wrap}
 .headrow .px{height:clamp(90px,16vw,190px);width:auto}
-body.paged .s:not(.cur){display:none!important}body.paged .s.cur{display:flex}body.paged #strap .w{order:1}body.paged #rocket{position:relative!important;order:2;height:240px!important;margin-top:40px!important;width:100%!important;right:auto!important;bottom:auto!important}
+@media(max-width:700px){#strap .w{order:1}#strap #rocket{position:relative!important;order:2;height:240px!important;margin-top:40px!important;width:100%!important;right:auto!important;bottom:auto!important}}
 .nextb{display:none}
 body.paged .nextb{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;margin:32px 0 0;position:relative;z-index:3;font:800 12px/1.25 var(--head);letter-spacing:.1em;text-transform:uppercase;text-align:left;border:1.6px solid currentColor;border-radius:99px;padding:14px 20px;min-height:50px;color:inherit;background:transparent}
 body.paged .nextb b{font-size:20px;line-height:1}
@@ -224,6 +224,7 @@ body.paged .nextb b{font-size:20px;line-height:1}
 .szoom em{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);background:#FF5A3C;color:#fff;font:700 clamp(10px,1vw,13px)/1 var(--body);font-style:normal;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:99px;white-space:nowrap}
 .sline{position:absolute;z-index:2;left:calc(7px + (100% - 14px)*.60);top:calc(7px + (100% - 14px)*.37);width:16%;height:0;border-top:3px dashed #FF5A3C;transform-origin:0 0;transform:rotate(38deg)}
 @media(max-width:700px){.szoom{width:36%}.szoom em{font-size:8px;padding:3px 6px;letter-spacing:.04em;bottom:10%}}
+@media(max-width:700px){.s{content-visibility:auto;contain-intrinsic-size:auto 900px}}
 /* ============ SLIDES ============ */
 
 /* cover */
@@ -338,7 +339,7 @@ body.paged .nextb b{font-size:20px;line-height:1}
 
 /* chance */
 .million{position:relative;width:100%;max-width:520px;margin-left:auto}
-.million canvas{width:100%;aspect-ratio:1/1;display:block;border-radius:6px;image-rendering:auto}
+.million canvas,.million>img{width:100%;aspect-ratio:1/1;display:block;border-radius:6px;image-rendering:auto}
 .million .ring{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid var(--coral);border-radius:50%}
 .million .ring::after{content:"";position:absolute;inset:-2px;border:2px solid var(--coral);border-radius:50%;animation:ripple 2s ease-out infinite}
 @keyframes ripple{to{transform:scale(3);opacity:0}}
@@ -1228,7 +1229,7 @@ slides.forEach((s,i)=>{const a=document.createElement("a");a.href="#"+s.id;a.tit
 const dots=$$("#rail a");let cur=0;
 const pad=n=>String(n).padStart(2,"0");
 function setCur(i){cur=i;const s=slides[i];document.body.dataset.theme=s.dataset.theme;$("#num").textContent=pad(i+1)+" / "+pad(total);$("#chap").textContent=s.dataset.chap||"";dots.forEach((d,j)=>d.classList.toggle("on",j===i));$("#prog").style.width=((i)/(total-1)*100)+"%"}
-const paged=matchMedia("(max-width:700px)").matches;if(paged)document.body.classList.add("paged");
+const paged=false;
 function show(i,keep){i=Math.max(0,Math.min(total-1,i));slides.forEach((x,j)=>{x.classList.toggle("cur",j===i);x.classList.toggle("vis",j===i)});setCur(i);const s=slides[i];
   if(!keep)scrollTo(0,0);dispatchEvent(new Event("resize"));if(!s.classList.contains("in")){s.classList.add("in");activate(s)}try{history.replaceState(null,"","#"+s.id)}catch(e){}}
 let ticking=false;
@@ -1475,6 +1476,8 @@ $$("svg.px").forEach(pixel);
   for(let i=-span;i<=span;i++)for(let j=-span;j<=span;j++){const X=200+i*13,Y=200+j*13;const isT=i===0&&j===0;z.fillStyle=isT?CORAL:"#B9B2A2";z.beginPath();z.arc(X,Y,isT?7:3.2,0,7);z.fill()}
   z.strokeStyle=CORAL;z.lineWidth=3;z.beginPath();z.arc(200,200,18,0,7);z.stroke();
   z.font="800 22px 'Bricolage Grotesque'";z.fillStyle=INK;z.textAlign="center";z.fillText("you",200,248);
+  const toImg=cv=>{try{cv.toBlob(b=>{if(!b)return;const im=new Image();im.src=URL.createObjectURL(b);im.id=cv.id;im.className=cv.className;im.alt=cv.getAttribute("aria-label")||"";im.decoding="async";im.onload=()=>{cv.replaceWith(im);cv.width=cv.height=1}},"image/png")}catch(e){}};
+  toImg(c);
 })();
 
 /* ---------- CALENDAR 2027 ---------- */
