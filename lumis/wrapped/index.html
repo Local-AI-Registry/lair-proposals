@@ -523,6 +523,11 @@ body.gated .lk{display:none!important}
 .lf .fine a{color:inherit}
 
 /* ---------- aesthetics special edition ---------- */
+#gta .gtatop{align-items:center;grid-template-columns:1.35fr 1fr}#gta .gtatop .md{font-size:clamp(38px,5vw,68px)}#gta .gtatop .lead{margin-top:12px}#gta .gtatop .hand{font-size:clamp(20px,2vw,28px);margin-top:4px}#gta .gtaill{width:100%;max-width:330px;display:block;margin:0 auto}
+#gta .gtarow{margin-top:14px;align-items:stretch}#gta .gtarow svg{width:100%;display:block;margin:6px 0}
+#gta .gsub{font-size:13.5px;line-height:1.4;color:var(--body);margin:0}
+#gta .gk{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:baseline;padding:8px 0;border-top:1px dashed rgba(11,26,46,.2)}
+#gta .gk b{font:800 30px/1 var(--head);letter-spacing:-.03em;color:var(--blue)}#gta .gk span{font-size:13.5px;line-height:1.35}
 .hb{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:12px;margin:9px 0;font:700 13px/1.2 var(--head)}
 .hb .tr{height:14px;border-radius:99px;background:rgba(11,26,46,.08);overflow:hidden}
 .t-ink .hb .tr,.t-blue .hb .tr{background:rgba(255,255,255,.14)}
@@ -606,14 +611,14 @@ body.gated .lk{display:none!important}
 .mtabs button{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 6px;border-radius:999px;border:1.5px solid currentColor;font:800 11px/1 var(--head);letter-spacing:.06em;text-transform:uppercase;color:inherit;background:transparent;cursor:pointer;opacity:.75;transition:all .25s}
 .mtabs button.on{opacity:1;background:#fff;color:var(--ink);border-color:#fff;box-shadow:3px 3px 0 var(--ink)}
 .t-white .mtabs button.on,.t-paper .mtabs button.on{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:3px 3px 0 var(--coral)}
-.mtabs .lg{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;flex:none;font:800 9px/1 var(--head);color:#fff;letter-spacing:0}
-.mtabs .lg svg{width:13px;height:13px;fill:#fff}
+.lgo{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;flex:none;font:800 9px/1 var(--head);color:#fff;letter-spacing:0}
+.lgo svg{width:13px;height:13px;fill:#fff}
 .mcap{font:600 14px/1.4 var(--body,inherit);min-height:1.4em;margin:0;opacity:.9}
 .mleg{display:flex;align-items:center;gap:10px;font:800 11px/1 var(--head);letter-spacing:.06em;text-transform:uppercase}
 .mleg i{flex:1;height:10px;border-radius:5px;max-width:240px}
 .rcard{background:#fff;color:var(--ink);border-radius:18px;padding:20px 22px;box-shadow:8px 8px 0 var(--ink)}
 .rcard h3{display:flex;align-items:center;gap:10px;font:800 clamp(20px,2vw,26px)/1.05 var(--head);text-transform:uppercase;letter-spacing:-.01em;margin:0 0 8px}
-.rcard h3 .lg{width:34px;height:34px}.rcard h3 .lg svg{width:20px;height:20px}
+.rcard h3 .lgo{width:34px;height:34px;font-size:15px;border-radius:9px}.rcard h3 .lgo svg{width:20px;height:20px}
 .rcard .fact{font-size:15px;line-height:1.45;margin:0 0 14px}
 .rcard .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .rcard .two b{display:block;font:800 11px/1.2 var(--head);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
@@ -1007,15 +1012,28 @@ body.gated .lk{display:none!important}
   </div>
 </section>
 
-<!-- 13 GTA + PUNCH + BECKHAM -->
-<section class="s t-paper mo" id="gta" data-theme="white" data-chap="Ch. 03 · GTA, Punch, Beckham">
+<!-- 13 GTA VI -->
+<section class="s t-paper" id="gta" data-theme="white" data-chap="Ch. 03 · GTA VI">
   <div class="w">
-    <div class="eb rv"><span class="ch">Ch. 03</span><span class="lb">Three more, fast</span></div>
-    <div class="g3" style="margin-top:6px">
-      <div class="card rv" style="--d:.1"><span class="pill ik">Nov 15 · GTA VI</span><h3 class="kick" style="margin:4px 0 10px">Beat last year’s Black Friday</h3><b class="bign" style="font-size:72px">3.1×</b><p style="font-size:14.5px">PS5 searches in launch week vs. the same week of 2025, and 2× PS5’s own 2025 Black Friday peak. Fan map (R² .69): Kentucky, West Virginia, Indiana, Oklahoma. It’s the anti-Botox map (−.40) and the anti-yoga map (−.75).</p></div>
-      <div class="card rv" style="--d:.2;transform:rotate(-1.2deg)"><span class="pill co">Feb 22 · Punch the monkey</span><h3 class="kick" style="margin:4px 0 10px">The plushie economy</h3><b class="bign" style="font-size:72px">+110%</b><p style="font-size:14.5px">“Stuffed animal,” above every placebo week. One of its two biggest weeks in five years came because a baby macaque wouldn’t let go of an IKEA orangutan. Punch’s map was the year’s hardest to predict (R² .48): no tribe owned it. Everybody loved the monkey.</p></div>
-      <div class="card rv" style="--d:.3"><span class="pill bl">Jan 18 · The Beckham statement</span><h3 class="kick" style="margin:4px 0 10px">Family drama is coastal</h3><b class="bign" style="font-size:72px">0.73</b><p style="font-size:14.5px">Fan map predicted out of sample. New York, Massachusetts, California, Connecticut. Those states also search yoga (.85), Trader Joe’s (.84) and Botox (.60). The internet reenacted the dance. We counted it.</p></div>
+    <div class="g2 gtatop">
+      <div>
+        <div class="eb rv"><span class="ch">Ch. 03</span><span class="lb">GTA VI · Launch day, Thu Nov 19</span></div>
+        <h2 class="mega md rv" style="--d:.1">America called in sick for GTA<span class="dot"></span></h2>
+        <p class="lead rv" style="--d:.2">GTA VI searches hit <b>7.7×</b> a normal November week. PS5: <b>3.1×</b> the same week last year. And “call in sick” had its two biggest days of the fall.</p>
+        <p class="hand c-coral rv" style="--d:.3">(cough cough. see you monday.)</p>
+      </div>
+      <div class="rv" style="--d:.2"><svg class="gtaill" id="hxPad" viewBox="0 0 360 230" role="img" aria-label="Cartoon of a sick game controller with a thermometer, an ice pack and a box of tissues."></svg></div>
     </div>
+    <div class="g3 gtarow">
+      <div class="card rv" style="--d:.2"><span class="pill ik">The sick day</span><h3 class="kick" style="margin:6px 0 4px">“Call in sick,” daily</h3><p class="gsub">Oct 20 – Dec 10, 2026. Dashed line = a normal weekday.</p><svg id="gtaSick" viewBox="0 0 320 170" role="img" aria-label="Daily searches for call in sick, fall 2026. Launch eve and launch day are the two highest days, about 1.6 times a normal weekday."></svg><p class="gsub"><b>1.6×</b> a normal weekday on launch day. Twitch peaked the same two days.</p></div>
+      <div class="card rv" style="--d:.3"><span class="pill co">The ripple</span><h3 class="kick" style="margin:6px 0 4px">His week vs. hers</h3><p class="gsub">Launch week vs. what that week does in a normal year.</p><svg id="gtaRip" viewBox="0 0 320 272" role="img" aria-label="Change in searches during GTA launch week versus a normal year. Gaming and sick-day searches rose. Searches like girls night, nail salon and divorce lawyer stayed flat."></svg><p class="gsub">She didn’t plan a girls’ night about it. Nobody called a divorce lawyer, either.</p></div>
+      <div class="card gtamk rv" style="--d:.4"><span class="pill bl">The male market</span><h3 class="kick" style="margin:6px 0 12px">Who was searching</h3>
+        <div class="gk"><b>2 in 3</b><span>GTA VI searchers were men. Peak age: 18–24.</span></div>
+        <div class="gk"><b>1 in 3</b><span>were women. Not nothing.</span></div>
+        <div class="gk"><b>−0.40</b><span>The GTA fan map vs. the Botox map. Kentucky, West Virginia, Indiana and Oklahoma led on GTA and lag on Botox.</span></div>
+        <p class="gsub" style="margin-top:10px">For a med spa: about a third of people searching Botox are already men, but the GTA crowd lives where Botox doesn’t. That’s a market nobody is talking to yet.</p></div>
+    </div>
+    <p class="src">Google Trends via DataForSEO. Ripple = launch week (Nov 15–21) vs. the 4 weeks before, divided by the same ratio for that week in 2022–2025. Coral = beat 95% of other 2026 weeks scored the same way. Thanksgiving week is left out. Who was searching: Google Trends demographic panel, Nov–Dec 2026, directional. Punch and Beckham live on the next slides’ fan scores and ripple matrix.</p>
   </div>
 </section>
 
@@ -1038,12 +1056,11 @@ body.gated .lk{display:none!important}
   <div class="w g2">
     <div class="stack">
       <div class="eb rv"><span class="ch">Ch. 03</span><span class="lb">Can everyday searches predict a fandom?</span></div>
-      <h2 class="mega md rv" style="--d:.1">Tell us what a state searches. We’ll tell you what it watched<span class="dot"></span></h2>
-      <p class="lead rv" style="--d:.2">For each moment we hid one state at a time and predicted it from ~80 everyday searches: crockpots, Costco, tarot, Botox, Zepbound. Then we shuffled the states to see what luck scores.</p>
-      <p class="hand rv" style="--d:.3">(luck scores about zero. we scored 0.48 to 0.89.)</p>
+      <h2 class="mega md rv" style="--d:.1">We guessed each state’s fans from its shopping list<span class="dot"></span></h2>
+      <p class="lead rv" style="--d:.2">We hid one state at a time and guessed how big each moment was there, using only everyday searches: Costco, crockpots, tarot, Botox. Then we checked the guess.</p>
+      <p class="hand rv" style="--d:.3">(1.0 = perfect guess. 0 = coin flip. luck never got past 0.13.)</p>
     </div>
-    <div class="rv" style="--d:.2"><svg class="viz" id="fanViz" viewBox="0 0 460 400" role="img" aria-label="For each moment, out-of-sample fit of the best single search versus the stacked model."></svg>
-      <div class="legend" style="color:#fff"><span><i style="background:rgba(255,255,255,.45)"></i>Best single search</span><span><i style="background:#fff"></i>Stack of everyday searches</span><span><i style="background:var(--coral)"></i>Shuffled data (95th pct.)</span></div></div>
+    <div class="rv" style="--d:.2"><svg class="viz" id="fanViz" viewBox="0 0 460 400" role="img" aria-label="How well everyday searches guessed each state's interest in seven 2026 moments, from 0 (coin flip) to 1 (perfect)."></svg></div>
   </div>
 </section>
 
@@ -1124,8 +1141,9 @@ body.gated .lk{display:none!important}
   <div class="w g2" style="align-items:center">
     <div class="stack">
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Aesthetics, wrapped</span></div>
+      <p class="hand c-coral rv" style="--d:.05;margin:2px 0 6px">(okay. you knew we couldn’t help ourselves.)</p>
       <h2 class="mega md rv" style="--d:.1">14 million aesthetics searches. This is the tip<span class="dot"></span></h2>
-      <p class="lead rv" style="--d:.15">We followed every big toxin and filler brand, every scare and every launch of 2026, week by week and state by state. You get the part above the water.</p>
+      <p class="lead rv" style="--d:.15">Aesthetics is our home turf, so we went all the way down. We followed every big toxin and filler brand, every scare and every launch of 2026, week by week and state by state. You get the part above the water.</p>
       <div class="statrow rv" style="--d:.2">
         <div><b>~2M</b><span>searches for “botox”</span></div>
         <div><b>~2M</b><span>more for “botox near me”</span></div>
@@ -1729,17 +1747,56 @@ const NOTES={"ugly sweater":"10.4× a normal week in the second week of December
 })();
 
 /* ---------- FAN MAP SCORES ---------- */
-(function(){const s=$("#fanViz"),F=DATA.fans;const L=150,R=440,T=20,rh=48;const sx=v=>L+Math.max(-.1,v)*(R-L);
-  el("line",{x1:sx(0),y1:T-8,x2:sx(0),y2:T+F.length*rh,stroke:"#fff","stroke-width":2},s);
-  [.25,.5,.75,1].forEach(v=>{el("line",{x1:sx(v),y1:T-8,x2:sx(v),y2:T+F.length*rh,stroke:"#fff","stroke-dasharray":"1 6",opacity:.35},s);txt(s,sx(v),T+F.length*rh+16,v.toFixed(2),{"text-anchor":"middle",fill:"rgba(255,255,255,.7)","font-size":10})});
-  txt(s,R,T+F.length*rh+34,"OUT-OF-SAMPLE R² →",{"text-anchor":"end",fill:"#fff","font-size":10});
-  F.forEach(([lab,b1,st,nl],i)=>{const y=T+i*rh+rh/2;txt(s,L-12,y+4,lab.toUpperCase(),{"text-anchor":"end",fill:"#fff","font-size":10.5,"letter-spacing":1});
-    el("line",{x1:sx(b1),y1:y,x2:sx(st),y2:y,stroke:"#fff","stroke-width":2,opacity:.5,class:"draw",style:`--len:300;--d:${.3+i*.1}`},s);
-    el("rect",{x:sx(nl)-1.5,y:y-9,width:3,height:18,fill:CORAL},s);
-    el("circle",{cx:sx(b1),cy:y,r:6,fill:"rgba(255,255,255,.45)",class:"pop",style:`--d:${.3+i*.1}`},s);
-    el("circle",{cx:sx(st),cy:y,r:9,fill:"#fff",class:"pop",style:`--d:${.5+i*.1}`},s);
-    txt(s,sx(st)+14,y+4,st.toFixed(2),{fill:"#fff","font-size":12,"letter-spacing":0})});
+(function(){const s=$("#fanViz"),F=DATA.fans.slice().sort((a,b)=>b[2]-a[2]);const L=170,R=400,T=34,rh=48;const sx=v=>L+Math.max(0,v)*(R-L);
+  const vd=v=>v>=.8?"Spot on":v>=.7?"Very close":v>=.6?"Close":"Rough";
+  txt(s,sx(0),T-14,"COIN FLIP",{"text-anchor":"middle",fill:"rgba(255,255,255,.75)","font-size":9.5,"letter-spacing":1});
+  txt(s,sx(1),T-14,"PERFECT",{"text-anchor":"middle",fill:"rgba(255,255,255,.75)","font-size":9.5,"letter-spacing":1});
+  [0,1].forEach(v=>el("line",{x1:sx(v),y1:T-6,x2:sx(v),y2:T+F.length*rh-10,stroke:"#fff","stroke-dasharray":"2 5",opacity:.5},s));
+  F.forEach(([lab,b1,st],i)=>{const y=T+i*rh+rh/2-6;txt(s,L-12,y+4,lab.toUpperCase(),{"text-anchor":"end",fill:"#fff","font-size":10.5,"letter-spacing":1});
+    el("rect",{x:sx(0),y:y-9,width:R-L,height:18,rx:9,fill:"rgba(255,255,255,.14)"},s);
+    el("rect",{x:sx(0),y:y-9,width:sx(st)-sx(0),height:18,rx:9,fill:st>=.6?"#fff":"rgba(255,255,255,.55)",class:"grow",style:`--d:${.3+i*.1}`},s);
+    txt(s,R+10,y+1,st.toFixed(2),{fill:"#fff","font-size":13,"font-weight":700});
+    txt(s,R+10,y+13,vd(st),{fill:"rgba(255,255,255,.75)","font-size":9.5})});
 })();
+
+/* ---------- GTA VI ---------- */
+(function(){const s=$("#gtaSick");if(!s)return;
+  const V=[57,72,61,57,42,50,83,55,71,55,56,53,40,87,67,54,58,66,43,46,62,68,54,86,60,53,67,71,70,98,100,69,47,53,62,55,50,27,50,47,52,67,67,70,75,67,49,46,74,68,65,67];
+  const L=8,R=312,T=24,B=140,x=i=>L+i*(R-L)/(V.length-1),y=v=>B-(v/100)*(B-T);
+  el("line",{x1:L,x2:R,y1:y(61),y2:y(61),stroke:"#0B1A2E","stroke-dasharray":"3 4",opacity:.45},s);
+  el("path",{d:"M"+V.map((v,i)=>x(i).toFixed(1)+","+y(v).toFixed(1)).join("L"),fill:"none",stroke:"#0B1A2E","stroke-width":1.8,"stroke-linejoin":"round",class:"draw",style:"--len:900;--d:.4"},s);
+  [29,30].forEach(i=>el("circle",{cx:x(i),cy:y(V[i]),r:5,fill:CORAL,class:"pop",style:"--d:1.4"},s));
+  txt(s,x(30)+8,y(100)+2,"LAUNCH",{fill:CORAL,"font-size":10});
+  [["OCT 20",0],["NOV 19",30],["DEC 10",51]].forEach(([t,i])=>txt(s,x(i),160,t,{"text-anchor":i?i>40?"end":"middle":"start","font-size":9.5}));
+})();
+(function(){const s=$("#gtaRip");if(!s)return;
+  const G=[["HIS SIDE",[["PS5",113,1],["Call in sick",26,1],["Gaming headset",24],["Twitch",18],["Gaming chair",13],["Pizza delivery",-1],["Energy drink",-7]]],
+           ["HER SIDE",[["Nail salon",8],["Girls trip",6],["Spa near me",-1],["Date night ideas",-1],["Wine",-2],["Girls night",-8],["Divorce lawyer",-10]]]];
+  const Z=170,k=2.4,cl=v=>Math.max(-40,Math.min(40,v)),H=16;let yy=12;
+  G.forEach(([h,rows],gi)=>{txt(s,0,yy,h,{fill:gi?"#1F4FE0":CORAL,"font-size":10});yy+=8;
+    el("line",{x1:Z,x2:Z,y1:yy,y2:yy+rows.length*H,stroke:"#0B1A2E",opacity:.35},s);
+    rows.forEach(([n,v,sig],i)=>{const cy=yy+i*H+8,w=cl(v)*k;
+      txt(s,0,cy+4,n,{"font-size":11.5,"letter-spacing":0,fill:"#0B1A2E","font-weight":600});
+      el("rect",{x:w<0?Z+w:Z,y:cy-5,width:Math.max(1.5,Math.abs(w)),height:10,rx:3,fill:sig?CORAL:"#B9B2A2",class:"pop",style:`--d:${.3+i*.06}`},s);
+      txt(s,w<0?Z+w-5:Z+w+5,cy+4,(v>0?"+":v<0?"−":"")+Math.abs(v)+"%"+(v>40?" →":""),{"text-anchor":w<0?"end":"start","font-size":10.5,"letter-spacing":0,fill:sig?CORAL:"#46526A"})});
+    yy+=rows.length*H+16});
+})();
+(function(){const s=$("#hxPad");if(!s)return;s.innerHTML=`
+<g stroke="#0B1A2E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+ <ellipse cx="180" cy="214" rx="150" ry="9" fill="#0B1A2E" opacity=".08" stroke="none"/>
+ <rect x="252" y="122" width="78" height="80" rx="8" fill="#1F4FE0"/><path d="M262 122c6-26 22-30 26-14c4-18 22-14 24 14" fill="#fff"/><rect x="272" y="114" width="38" height="10" rx="3" fill="#0B1A2E"/><path d="M262 160h58" stroke="#fff" opacity=".5"/>
+ <path d="M60 110c-14 0-30 14-34 44c-4 30 6 46 22 46c14 0 22-12 32-26h100c10 14 18 26 32 26c16 0 26-16 22-46c-4-30-20-44-34-44z" fill="#FF5A3C"/>
+ <path d="M54 140h28M68 126v28" stroke="#0B1A2E" stroke-width="7"/>
+ <circle cx="186" cy="132" r="7" fill="#fff"/><circle cx="202" cy="146" r="7" fill="#fff"/><circle cx="170" cy="146" r="7" fill="#fff"/><circle cx="186" cy="160" r="7" fill="#fff"/>
+ <circle cx="96" cy="168" r="11" fill="#0B1A2E"/><circle cx="160" cy="168" r="11" fill="#0B1A2E"/>
+ <circle cx="112" cy="132" r="4" fill="#0B1A2E" stroke="none"/><circle cx="140" cy="132" r="4" fill="#0B1A2E" stroke="none"/>
+ <path d="M114 148q12 -8 24 0" fill="none"/>
+ <rect x="130" y="146" width="40" height="8" rx="4" fill="#fff" transform="rotate(-24 132 150)"/><circle cx="168" cy="150" r="4.5" fill="#FF5A3C" transform="rotate(-24 132 150)"/>
+ <path d="M84 96c8-18 40-26 72-22c22 3 30 12 26 22c-4 8-20 8-50 6c-24-2-44 4-48-6z" fill="#9EC5F0"/>
+ <path d="M190 46h72v28h-72z" fill="#FFE08A" transform="rotate(6 226 60)"/>
+</g>
+<text x="226" y="66" transform="rotate(6 226 60)" text-anchor="middle" font-family="Cormorant, Georgia, serif" font-style="italic" font-size="18" fill="#0B1A2E">sick day</text>
+<g fill="#FF5A3C"><circle cx="50" cy="80" r="3"/><circle cx="36" cy="96" r="2"/><circle cx="214" cy="104" r="2.5"/></g>`})();
 
 /* ---------- FLIP GAME ---------- */
 
@@ -2330,7 +2387,7 @@ function stepper(sec,tabs,steps,show){let i=0,timer=null,user=false;const btns=[
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sec.__map&&sec.__map.carry();setTimeout(()=>go(i),RM?0:60);if(!user&&!RM&&!timer)timer=setInterval(()=>go((i+1)%steps.length),3200)}else stop()}),{threshold:.35});
   io.observe(sec);go(0)}
 const seq=(v,lo,hi)=>v==null?null:mix(lo,hi,.08+v*.92);
-const chip=(bg,inner)=>`<span class="lg" style="background:${bg}">${inner}</span>`;
+const chip=(bg,inner)=>`<span class="lgo" style="background:${bg}">${inner}</span>`;
 const si=k=>`<svg viewBox="0 0 24 24"><path d="${LOGO[k]}"/></svg>`;
 
 
@@ -2467,7 +2524,7 @@ window.ST_AES={"AL":["Chemical peel",9,"",17],"AK":["PDRN",14,"Boba & nails",13]
   stepper(sec,document.getElementById("rivTabs"),R,r=>{
     m.paint(a=>{const v=MAPS[r.k][a];if(v==null)return null;return v>=.5?mix("#E9EEF8",r.ca,(v-.5)*2):mix("#E9EEF8",r.cb,(.5-v)*2)});
     leg.innerHTML=`<span class="rivlg" style="background:${r.ca};width:22px;height:22px">${r.la.startsWith("<svg")?r.la.replace("<svg",'<svg style="width:13px;height:13px;fill:#fff"'):r.la}</span><span>leans ${r.A}</span><i style="background:linear-gradient(90deg,${r.ca},#E9EEF8,${r.cb})"></i><span>leans ${r.B}</span><span class="rivlg" style="background:${r.cb};width:22px;height:22px">${r.lb.startsWith("<svg")?r.lb.replace("<svg",'<svg style="width:13px;height:13px;fill:#fff"'):r.lb}</span>`;
-    const L=(c,x)=>`<span class="lg" style="background:${c}">${x}</span>`;
+    const L=(c,x)=>`<span class="lgo" style="background:${c}">${x}</span>`;
     card.innerHTML=`<div class="rcard"><h3>${L(r.ca,r.la)}${r.A} <span style="opacity:.4">vs</span> ${r.B}${L(r.cb,r.lb)}</h3><p class="fact">${r.fact}</p>
      <div class="two"><div><b style="color:${r.ca==="#111111"||r.ca==="#2B2B2B"?"#111":r.ca}">Leans ${r.A}</b><p>${r.as}.<br><i>Also search:</i> ${r.aa}.</p></div><div><b style="color:${r.cb}">Leans ${r.B}</b><p>${r.bs}.<br><i>Also search:</i> ${r.ba}.</p></div></div>
      <div class="fit"><div><i style="width:${r.f[0]*220}px;opacity:.45"></i>${r.f[0].toFixed(2)} best single search</div><div><i style="width:${r.f[1]*220}px"></i>${r.f[1].toFixed(2)} stacked, in states it never saw</div></div></div>
