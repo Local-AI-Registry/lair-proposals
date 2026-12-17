@@ -754,7 +754,7 @@ body.paged .nextb b{font-size:20px;line-height:1}
     <div class="eb rv"><span class="ch">Ch. 03</span><span class="lb">Why we exist</span></div>
     <h2 class="mega md rv" style="--d:.1">People stopped scrolling.<br><span class="c-mute">They ask AI now.</span></h2>
     <p class="lead rv" style="--d:.2;margin-top:18px">AI names a handful of businesses. Everyone else disappears. We make sure the right ones get named.</p>
-    <svg viewBox="0 0 1000 260" class="viz rv" style="--d:.25;margin:26px 0 6px" id="funnel" aria-label="Many businesses go in, AI names only three, the rest disappear"></svg>
+    <svg viewBox="0 0 1000 260" class="viz rv" style="--d:.25;margin:26px 0 24px;overflow:visible" id="funnel" aria-label="Many businesses go in, AI names only three, the rest disappear"></svg>
     <div class="g3 vmp">
       <div class="card rv" style="--d:.3"><span class="tag">Mission</span><h3>We connect search questions to the businesses and brands who deserve to be the answer.</h3><p>The best med spa. The best surgeon. The best brand. Not the loudest one.</p></div>
       <div class="card rv" style="--d:.38"><span class="tag">Vision</span><h3>Our record is AI's go-to source for recommendations.</h3><p>When AI decides who to recommend, it reads our record and trusts it.</p></div>
@@ -1347,24 +1347,24 @@ $$("svg.px").forEach(pixel);
  function build(){const narrow=s.clientWidth<600;const m=narrow?"n":"w";if(m===mode)return;mode=m;s.innerHTML="";seed=41;
   s.setAttribute("viewBox",narrow?"0 0 360 560":"0 0 1000 260");
   const lab=(x,y,t,c,a,fs)=>{const e=el("text",{x,y,"text-anchor":a||"start","font-family":"Bricolage Grotesque","font-weight":800,"font-size":fs||11,"letter-spacing":2,fill:c||"#5a6474"},s);e.textContent=t};
-  const G=narrow?{dx:[20,320],dy:[34,200],ai:[180,300],slots:[[110,410],[110,460],[110,510]]}:{dx:[20,390],dy:[36,210],ai:[560,140],slots:[[850,70],[850,140],[850,210]]};
-  if(narrow){lab(180,18,"EVERY BUSINESS IN TOWN",null,"middle");lab(232,304,"ONE AI ANSWER","#1F4FE0");lab(180,380,"WHO GETS NAMED",CORAL,"middle")}
+  const G=narrow?{dx:[20,320],dy:[34,200],ai:[180,300],slots:[[124,420],[124,468],[124,516]]}:{dx:[20,390],dy:[36,210],ai:[560,140],slots:[[850,70],[850,140],[850,210]]};
+  if(narrow){lab(180,18,"EVERY BUSINESS IN TOWN",null,"middle");lab(232,304,"ONE AI ANSWER","#1F4FE0");lab(98,394,"WHO GETS NAMED",CORAL)}
   else{lab(10,16,"EVERY BUSINESS IN TOWN");lab(560,16,"ONE AI ANSWER","#1F4FE0","middle");lab(990,16,"WHO GETS NAMED",CORAL,"end")}
   const dots=[];for(let i=0;i<150;i++)dots.push({x:G.dx[0]+rnd()*(G.dx[1]-G.dx[0]),y:G.dy[0]+rnd()*(G.dy[1]-G.dy[0])});
   const pick=[17,64,121];const [ax,ay]=G.ai;
   dots.forEach((d,i)=>{const isP=pick.includes(i);el("circle",{cx:d.x,cy:d.y,r:isP?5:3.4,fill:isP?BLUE:"#B9B2A2",class:isP?"":"fadeout",style:isP?"":`transition:opacity 1s ${(.8+rnd()*1.2).toFixed(2)}s`},s)});
   pick.forEach((i,k)=>{const d=dots[i];const [sx,sy]=G.slots[k];
     el("path",{d:narrow?`M${d.x} ${d.y} C ${d.x} ${d.y+80}, ${ax} ${ay-110}, ${ax} ${ay-44}`:`M${d.x} ${d.y} C ${d.x+120} ${d.y}, ${ax-120} ${ay}, ${ax-44} ${ay}`,fill:"none",stroke:BLUE,"stroke-width":1.6,class:"flow",opacity:.7},s);
-    el("path",{d:narrow?`M${ax} ${ay+44} C ${ax} ${ay+80}, ${sx-60} ${sy}, ${sx-11} ${sy}`:`M${ax+44} ${ay} C ${ax+140} ${ay}, ${sx-90} ${sy}, ${sx-10} ${sy}`,fill:"none",stroke:CORAL,"stroke-width":1.8,class:"draw",style:`--len:340;--d:${1+k*.2}`},s);
+    el("path",{d:narrow?`M${ax} ${ay+44} C ${ax} ${ay+78}, 70 ${ay+60}, 70 ${ay+100} L70 ${sy-18} Q70 ${sy} 88 ${sy} L${sx-11} ${sy}`:`M${ax+44} ${ay} C ${ax+140} ${ay}, ${sx-90} ${sy}, ${sx-10} ${sy}`,fill:"none",stroke:CORAL,"stroke-width":1.8,class:"draw",style:`--len:${narrow?420:340};--d:${1+k*.2}`},s);
     el("circle",{cx:sx,cy:sy,r:11,fill:CORAL,class:"pop",style:`--d:${1.6+k*.2}`},s);
     const t=el("text",{x:sx+20,y:sy+6,"font-family":"Bricolage Grotesque","font-weight":800,"font-size":17,fill:INK,class:"pop",style:`--d:${1.7+k*.2}`},s);t.textContent="Named #"+(k+1)});
   el("circle",{cx:ax,cy:ay,r:44,fill:"#fff",stroke:BLUE,"stroke-width":2},s);
   el("path",{d:`M${ax-20} ${ay-14} h40 a8 8 0 0 1 8 8 v12 a8 8 0 0 1 -8 8 h-24 l-10 8 v-8 h-6 a8 8 0 0 1 -8 -8 v-12 a8 8 0 0 1 8 -8z`,fill:BLUE},s);
   [-12,0,12].forEach(o=>el("circle",{cx:ax+o,cy:ay,r:2.6,fill:"#fff"},s));
-  const t=el("text",{x:narrow?180:210,y:narrow?226:258,"text-anchor":"middle","font-family":"Cormorant","font-style":"italic","font-size":21,fill:"#5a6474"},s);t.textContent="everyone else? invisible.";
+  const t=el("text",{x:narrow?180:210,y:narrow?222:258,"text-anchor":"middle","font-family":"Cormorant","font-style":"italic","font-size":narrow?22:21,fill:"#3d4654",stroke:"#F4F1EA","stroke-width":7,"paint-order":"stroke","stroke-linejoin":"round"},s);t.textContent="everyone else? invisible.";
  }
  build();new ResizeObserver(build).observe(s);
- const st=document.createElement("style");st.textContent="#why.in .fadeout{opacity:.18}";document.head.appendChild(st);
+ const st=document.createElement("style");st.textContent="#why.in .fadeout{opacity:.32}";document.head.appendChild(st);
 })();
 
 /* ---------- CONSTELLATION ---------- */
