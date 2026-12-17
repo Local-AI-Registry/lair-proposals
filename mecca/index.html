@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#0B1A2E">
+<title>Mecca Health: AI visibility audit and proposal | Local AI Registry</title>
+<script>
+(function(){try{if(sessionStorage.getItem('mh_ok')!=='1'){document.documentElement.className+=' locked';}}catch(e){document.documentElement.className+=' locked';}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;1,500&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:#F4F1EA}
+html,body{margin:0;padding:0}
+body{background:#F4F1EA;color:#0B1A2E;font-family:'Hanken Grotesk',Arial,sans-serif;font-size:19px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:#0B1A2E}
+h1,h2,h3{font-family:Cormorant,Georgia,serif;font-weight:500;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:68px;line-height:1.02}
+h2{font-size:50px;line-height:1.06}
+h3{font-size:28px;line-height:1.15}
+p{margin:0 0 14px;text-wrap:pretty}
+em{font-style:italic}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.cap{font-size:14px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#1F4FE0;margin:0 0 14px;display:block}
+.dark .cap{color:#5B7FF0}
+.muted{color:#4E5868}
+.note{font-size:15px;color:#4E5868;line-height:1.5}
+.dark{background:#0B1A2E;color:#F4F1EA}
+.dark a{color:#F4F1EA}
+.dark .muted,.dark .note{color:#B9C4D8}
+.btn{display:inline-block;background:#0B1A2E;color:#F4F1EA !important;text-decoration:none;font-weight:600;font-size:15px;letter-spacing:.16em;text-transform:uppercase;padding:18px 30px;border-radius:2px;min-height:48px;position:relative;overflow:hidden;-webkit-transition:-webkit-transform .3s ease;transition:transform .3s ease}
+.btn:hover{-webkit-transform:translateY(-2px);transform:translateY(-2px)}
+.dark .btn,.gold{background:#5B7FF0 !important;color:#0B1A2E !important}
+.link{font-weight:600;text-decoration:none;border-bottom:1px solid #5B7FF0;padding-bottom:2px}
+.row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -14px}
+.col{min-width:0;padding:0 14px;-webkit-box-flex:1;-webkit-flex:1 1 300px;flex:1 1 300px}
+.mid{-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+section{padding:104px 0;position:relative}
+.head{max-width:760px;margin-bottom:48px}
+.lead{font-size:21px;color:#2E3A4C}
+.dark .lead{color:#DCE3F0}
+.goldline{display:block;width:64px;height:1px;background:#5B7FF0;margin:0 0 22px}
+
+/* gate */
+#gate{display:none}
+.locked #gate{display:-webkit-box;display:-webkit-flex;display:flex;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;background:#0B1A2E;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;padding:20px}
+.locked body{overflow:hidden}
+#gate .box{background:#F4F1EA;padding:40px 28px;max-width:420px;width:100%;text-align:center}
+#gate .wm{display:inline-block;background:#0B1A2E;color:#F4F1EA;font-family:Cormorant,Georgia,serif;font-size:30px;letter-spacing:.18em;padding:10px 18px 8px;margin:0 auto 18px;line-height:1}
+#gate .wm small{display:block;font-family:'Hanken Grotesk',Arial,sans-serif;font-size:10px;letter-spacing:.42em;margin-top:4px;color:#5B7FF0}
+#gate h2{font-size:34px}
+#gate input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:1px solid #B9C1CE;background:#fff;margin:12px 0;min-height:48px;border-radius:2px}
+#gate .err{color:#C2361A;font-size:15px;min-height:22px;margin:0 0 8px}
+#gate .btn{width:100%}
+
+/* promo + header */
+.promo{background:#5B7FF0;color:#0B1A2E;text-align:center;font-size:16px;padding:10px 16px;font-weight:600}
+.promo b{letter-spacing:.16em;margin-right:10px}
+header.bar{background:#0B1A2E;color:#F4F1EA;position:-webkit-sticky;position:sticky;top:0;z-index:40;border-bottom:1px solid #1C2B44}
+header .wrap{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;padding-top:14px;padding-bottom:14px}
+.brand{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#B9C4D8}
+.brand .wmh{font-family:Cormorant,Georgia,serif;font-weight:500;font-size:20px;letter-spacing:.16em;color:#F4F1EA;margin-right:12px}
+header .link{color:#F4F1EA;font-size:14px;letter-spacing:.16em;text-transform:uppercase}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;background:#5B7FF0;width:0}
+
+/* hero */
+.hero{padding:0;overflow:hidden}
+.hero .wrap{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding-top:84px;padding-bottom:96px}
+.hero .txt{-webkit-flex:1 1 480px;flex:1 1 480px;padding-right:44px;min-width:0}
+.hero .pic{-webkit-flex:1 1 380px;flex:1 1 380px;position:relative;min-width:0;max-width:100%}
+.hero .pic .clip{overflow:hidden;position:relative;height:540px}
+.hero .pic img{width:100%;height:100%;object-fit:cover;object-position:center}
+.hero .pic .frame{position:absolute;top:18px;left:18px;right:-18px;bottom:-18px;border:1px solid #5B7FF0;pointer-events:none}
+.hero h1 em{color:#5B7FF0}
+.tldr{list-style:none;padding:0;margin:30px 0 34px}
+.tldr li{display:-webkit-box;display:-webkit-flex;display:flex;padding:12px 0;border-top:1px solid #26375A;font-size:18px}
+.tldr li:last-child{border-bottom:1px solid #26375A}
+.dot{-webkit-flex:0 0 12px;flex:0 0 12px;width:12px;height:12px;border-radius:50%;margin:8px 16px 0 0}
+.g{background:#5BBF8E}.r{background:#E8664A}
+.scrollcue{display:block;margin-top:36px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#7C879A;text-decoration:none}
+.scrollcue span{display:inline-block;margin-left:8px}
+
+/* photo band */
+.band{position:relative;height:440px;overflow:hidden;background:#0B1A2E}
+.band img{position:absolute;left:0;top:-12%;width:100%;height:124%;object-fit:cover;opacity:.55}
+.band .over{position:relative;z-index:2;height:100%;width:100%;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+.band .wrap{width:100%}
+.band h2{color:#F4F1EA;max-width:720px}
+.band h2 em{color:#5B7FF0}
+
+/* quotes */
+.quote{padding:30px 0;border-top:1px solid #DCD5C6}
+.quote blockquote{margin:0 0 12px;font-family:Cormorant,Georgia,serif;font-style:italic;font-size:29px;line-height:1.25;color:#0B1A2E}
+.quote .then{font-size:18px;margin:0}
+.quote .then b{color:#1F4FE0;letter-spacing:.14em;text-transform:uppercase;font-size:13px;display:block;margin-bottom:4px}
+
+/* ranking boards */
+.board{background:#FFFFFF;padding:30px 26px;height:100%}
+.board h3{margin-bottom:6px}
+.rank{list-style:none;padding:0;margin:16px 0 0}
+.rank li{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:10px 8px;border-top:1px solid #E6E1D6;font-size:17px;position:relative}
+.rank .n{font-family:Cormorant,Georgia,serif;font-size:26px;width:38px;color:#7C879A}
+.rank .you{font-weight:700;background:#E7EDFC}
+.rank .you .n{color:#0B1A2E}
+.tag{margin-left:auto;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:2px;background:#E3F4EC;color:#1F7A53}
+.bigmiss{font-family:Cormorant,Georgia,serif;font-size:96px;line-height:1;color:#C2361A;margin:14px 0 6px}
+
+/* method */
+.step{padding:40px 0;border-top:1px solid #26375A;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+.step:last-child{border-bottom:1px solid #26375A}
+.step .num{font-family:Cormorant,Georgia,serif;font-size:72px;line-height:1;color:#5B7FF0;-webkit-flex:0 0 120px;flex:0 0 120px}
+.step .body{-webkit-flex:1 1 340px;flex:1 1 340px;padding-right:32px}
+.step .body h3{color:#F4F1EA;margin-bottom:10px}
+.step .ph{-webkit-flex:0 1 340px;flex:0 1 340px;overflow:hidden}
+.step .ph img{width:100%;height:220px;object-fit:cover}
+.step ul{margin:12px 0 0;padding-left:20px;color:#DCE3F0}
+.step li{margin-bottom:6px}
+
+/* timeline */
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:1px;background:#DCD5C6}
+.tl .fill{position:absolute;left:8px;top:6px;width:1px;background:#5B7FF0;height:0}
+.tl li{position:relative;padding:0 0 28px 40px}
+.tl li:before{content:"";position:absolute;left:2px;top:6px;width:13px;height:13px;border-radius:50%;background:#F4F1EA;border:2px solid #5B7FF0;z-index:2}
+.tl li.goal:before{background:#5B7FF0}
+.tl b{display:block;font-size:18px}
+.tl span{color:#4E5868;font-size:17px}
+
+/* plans */
+.plan{background:#FFFFFF;padding:40px 32px;height:100%}
+.plan.main{background:#0B1A2E;color:#F4F1EA}
+.plan.main .muted,.plan.main .note{color:#B9C4D8}
+.plan.main .cap{color:#5B7FF0}
+.badge{display:inline-block;background:#5B7FF0;color:#0B1A2E;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;margin-bottom:18px}
+.amt{font-family:Cormorant,Georgia,serif;font-size:68px;line-height:1;margin:14px 0 4px}
+.amt s{font-size:34px;color:#7C879A;margin-right:10px}
+.plan ul{padding-left:20px;margin:18px 0 26px}
+.plan li{margin-bottom:8px}
+.plan .btn{width:100%;text-align:center}
+.code{display:inline-block;border:1px dashed #5B7FF0;padding:4px 10px;font-weight:700;letter-spacing:.12em;color:#5B7FF0}
+.later{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;position:relative;overflow:hidden}
+.later .amt{font-size:58px}
+.later .bgimg{position:absolute;right:-40px;bottom:-40px;width:260px;opacity:.14;pointer-events:none}
+
+.seal{width:116px;height:116px;margin:0 auto 14px}
+.seal .ring{-webkit-transform-origin:70px 70px;transform-origin:70px 70px}
+details{border-top:1px solid #DCD5C6;padding:16px 0}
+details:last-of-type{border-bottom:1px solid #DCD5C6}
+summary{cursor:pointer;font-weight:600;font-size:18px}
+details p,details li{font-size:16px;color:#2E3A4C}
+
+.cta{text-align:center;max-width:760px;margin:0 auto}
+.cta h2{font-size:60px;margin-bottom:16px}
+.ctaband{position:relative;overflow:hidden}
+.ctaband .bg{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.22}
+.ctaband .wrap{position:relative;z-index:2}
+
+.sticky{display:none}
+@media (max-width:760px){
+  body{font-size:18px}
+  h1{font-size:44px}
+  h2{font-size:35px}
+  h3{font-size:24px}
+  section{padding:68px 0}
+  .hero .wrap{padding-top:44px;padding-bottom:60px}
+  .hero .txt{padding-right:0;margin-bottom:40px}
+  .hero .pic{-webkit-flex:1 1 100%;flex:1 1 100%}
+  .hero .pic .clip{height:320px}
+  .hero .pic .frame{right:-8px;bottom:-8px;top:10px;left:10px}
+  .band{height:340px}
+  .step .num{-webkit-flex:0 0 100%;flex:0 0 100%;font-size:52px;margin-bottom:8px}
+  .step .body{padding-right:0}
+  .step .ph{-webkit-flex:1 1 100%;flex:1 1 100%;margin-top:20px}
+  .cta h2{font-size:40px}
+  .quote blockquote{font-size:25px}
+  .later .amt{font-size:46px}
+  .brand span{display:none}
+  header .link{display:none}
+  .sticky{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0B1A2E;color:#F4F1EA;padding:10px 14px;font-size:15px;-webkit-transform:translateY(110%);transform:translateY(110%);-webkit-transition:-webkit-transform .4s ease;transition:transform .4s ease}
+  .sticky.on{-webkit-transform:none;transform:none}
+  .sticky .btn{padding:12px 16px;font-size:13px}
+  body{padding-bottom:70px}
+}
+
+/* ---------- motion (JS on only) ---------- */
+@-webkit-keyframes kb{from{-webkit-transform:scale(1.14)}to{-webkit-transform:scale(1)}}
+@keyframes kb{from{transform:scale(1.14)}to{transform:scale(1)}}
+@-webkit-keyframes up{from{opacity:0;-webkit-transform:translateY(22px)}to{opacity:1;-webkit-transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@-webkit-keyframes wipe{from{-webkit-clip-path:inset(0 0 0 100%)}to{-webkit-clip-path:inset(0 0 0 0)}}
+@keyframes wipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@-webkit-keyframes nudge{0%,100%{-webkit-transform:translateY(0)}50%{-webkit-transform:translateY(6px)}}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@-webkit-keyframes shine{from{left:-60%}to{left:130%}}
+@keyframes shine{from{left:-60%}to{left:130%}}
+@-webkit-keyframes spin{to{-webkit-transform:rotate(360deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.js .hero .clip img{-webkit-animation:kb 9s cubic-bezier(.2,.7,.2,1) both;animation:kb 9s cubic-bezier(.2,.7,.2,1) both}
+.js .hero .clip{-webkit-animation:wipe 1.1s cubic-bezier(.7,0,.2,1) .2s both;animation:wipe 1.1s cubic-bezier(.7,0,.2,1) .2s both}
+.js .hero .txt > *{-webkit-animation:up .8s cubic-bezier(.2,.7,.2,1) both;animation:up .8s cubic-bezier(.2,.7,.2,1) both}
+.js .hero .txt > *:nth-child(2){-webkit-animation-delay:.1s;animation-delay:.1s}
+.js .hero .txt > *:nth-child(3){-webkit-animation-delay:.2s;animation-delay:.2s}
+.js .hero .txt > *:nth-child(4){-webkit-animation-delay:.3s;animation-delay:.3s}
+.js .hero .txt > *:nth-child(5){-webkit-animation-delay:.45s;animation-delay:.45s}
+.js .hero .txt > *:nth-child(6){-webkit-animation-delay:.6s;animation-delay:.6s}
+.js .scrollcue span{-webkit-animation:nudge 2s ease-in-out infinite;animation:nudge 2s ease-in-out infinite}
+
+.js .rv{opacity:0;-webkit-transform:translateY(26px);transform:translateY(26px);-webkit-transition:opacity .8s cubic-bezier(.2,.7,.2,1),-webkit-transform .8s cubic-bezier(.2,.7,.2,1);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;-webkit-transform:none;transform:none}
+.js .d1{-webkit-transition-delay:.12s;transition-delay:.12s}
+.js .d2{-webkit-transition-delay:.24s;transition-delay:.24s}
+.js .d3{-webkit-transition-delay:.36s;transition-delay:.36s}
+
+.js .goldline{width:0;-webkit-transition:width 1s cubic-bezier(.2,.7,.2,1) .2s;transition:width 1s cubic-bezier(.2,.7,.2,1) .2s}
+.js .in .goldline,.js .goldline.in{width:64px}
+
+.js .rank li{opacity:0;-webkit-transform:translateX(-14px);transform:translateX(-14px);-webkit-transition:opacity .5s ease,-webkit-transform .5s ease;transition:opacity .5s ease,transform .5s ease}
+.js .in .rank li{opacity:1;-webkit-transform:none;transform:none}
+.js .in .rank li:nth-child(2){-webkit-transition-delay:.12s;transition-delay:.12s}
+.js .in .rank li:nth-child(3){-webkit-transition-delay:.24s;transition-delay:.24s}
+.js .in .rank li:nth-child(4){-webkit-transition-delay:.36s;transition-delay:.36s}
+.js .in .rank li:nth-child(5){-webkit-transition-delay:.48s;transition-delay:.48s}
+.js .in .rank li:nth-child(6){-webkit-transition-delay:.6s;transition-delay:.6s}
+.js .rank .you{overflow:hidden}
+.js .in .rank .you:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0));-webkit-animation:shine 1.2s ease 1.1s 1 both;animation:shine 1.2s ease 1.1s 1 both}
+
+.js .bigmiss{opacity:0;-webkit-transform:scale(.6);transform:scale(.6);-webkit-transition:all .7s cubic-bezier(.3,1.5,.5,1) .3s;transition:all .7s cubic-bezier(.3,1.5,.5,1) .3s}
+.js .in .bigmiss{opacity:1;-webkit-transform:none;transform:none}
+
+.js .ph img,.js .reveal-img{-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0);-webkit-transform:scale(1.08);transform:scale(1.08);-webkit-transition:-webkit-clip-path 1.1s cubic-bezier(.7,0,.2,1),-webkit-transform 1.6s cubic-bezier(.2,.7,.2,1);transition:clip-path 1.1s cubic-bezier(.7,0,.2,1),transform 1.6s cubic-bezier(.2,.7,.2,1)}
+.js .in .ph img,.js .reveal-img.in,.js .in .reveal-img{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0);-webkit-transform:none;transform:none}
+
+.js .draw path.ln{stroke-dasharray:900;stroke-dashoffset:900;-webkit-transition:stroke-dashoffset 1.8s cubic-bezier(.2,.7,.2,1);transition:stroke-dashoffset 1.8s cubic-bezier(.2,.7,.2,1)}
+.js .draw path.ln2{-webkit-transition-delay:.6s;transition-delay:.6s}
+.js .in .draw path.ln,.js .draw.in path.ln{stroke-dashoffset:0}
+.js .draw text{opacity:0;-webkit-transition:opacity .6s ease 1.4s;transition:opacity .6s ease 1.4s}
+.js .in .draw text,.js .draw.in text{opacity:1}
+
+.js .tl li{opacity:0;-webkit-transform:translateY(14px);transform:translateY(14px);-webkit-transition:opacity .5s ease,-webkit-transform .5s ease;transition:opacity .5s ease,transform .5s ease}
+.js .tl li.on{opacity:1;-webkit-transform:none;transform:none}
+.js .tl .fill{-webkit-transition:height .5s ease;transition:height .5s ease}
+
+.js .in .seal .ring{-webkit-animation:spin 24s linear infinite;animation:spin 24s linear infinite}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js *,.js *:before,.js *:after{-webkit-animation:none !important;animation:none !important;-webkit-transition:none !important;transition:none !important}
+  .js .rv,.js .rank li,.js .bigmiss,.js .tl li,.js .draw text{opacity:1 !important;-webkit-transform:none !important;transform:none !important}
+  .js .ph img,.js .reveal-img,.js .hero .clip{-webkit-clip-path:none !important;clip-path:none !important;-webkit-transform:none !important;transform:none !important}
+  .js .draw path.ln{stroke-dashoffset:0 !important}
+  .js .goldline{width:64px}
+  .js .tl .fill{height:100% !important}
+}
+
+.dark .btn,.gold{background:#1F4FE0 !important;color:#fff !important}
+.hero h1 em,.band h2 em{color:#8FAEFF}
+.dark h2 em,.dark h3 em{color:#8FAEFF}
+.dark .cap,.dark .goldline{color:#8FAEFF}
+.code{color:#1F4FE0;border-color:#1F4FE0}
+.dark .code{color:#8FAEFF;border-color:#8FAEFF}
+.tag.miss{background:#FFE7E1;color:#C2361A}
+.rank .miss{font-weight:700;background:#FFE7E1;color:#C2361A}
+.rank .miss .n{color:#C2361A}
+.want{background:#E7EDFC;padding:12px 14px;font-size:16px;margin-top:14px}
+.want b{color:#1F4FE0}
+/* findings */
+.leak{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:40px 0;border-top:1px solid #DCD5C6}
+.leak:last-of-type{border-bottom:1px solid #DCD5C6}
+.leak .num{font-family:Cormorant,Georgia,serif;font-size:64px;line-height:1;color:#C2361A;-webkit-flex:0 0 96px;flex:0 0 96px}
+.leak .body{-webkit-flex:1 1 360px;flex:1 1 360px;padding-right:32px;min-width:0}
+.leak .body h3{margin-bottom:8px}
+.leak .like{font-style:italic;color:#1F4FE0;font-size:18px}
+.leak .art{-webkit-flex:0 1 320px;flex:0 1 320px;min-width:0}
+.leak .art svg{width:100%;height:auto;display:block}
+.stat{font-family:Cormorant,Georgia,serif;font-size:44px;line-height:1;color:#0B1A2E;margin:6px 0 2px}
+/* calculator */
+.calc{background:#0B1A2E;color:#DCE3F0;padding:40px 32px}
+.calc h2{color:#F4F1EA}
+.money{font-family:Cormorant,Georgia,serif;font-size:84px;line-height:1;color:#fff;margin:16px 0 6px}
+.money small{font-family:'Hanken Grotesk',Arial,sans-serif;font-size:20px;color:#B9C4D8}
+.eq{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:18px 0}
+.eq .t{border:1px solid #26375A;padding:10px 14px;margin:4px 0;text-align:center;min-width:92px}
+.eq .t b{display:block;color:#fff;font-size:22px}
+.eq .t span{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#B9C4D8}
+.eq .op{color:#8FAEFF;font-size:22px;padding:0 10px;font-weight:700}
+.calc label{display:block;color:#fff;font-weight:600;margin:18px 0 4px}
+.calc label span{color:#8FAEFF}
+input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-color:#5B7FF0}
+.presets button{background:transparent;color:#fff;border:1px solid #3A4D74;border-radius:2px;padding:10px 14px;margin:4px 6px 4px 0;font:inherit;font-size:15px;min-height:44px;cursor:pointer}
+.presets button.on{background:#1F4FE0;border-color:#1F4FE0}
+.covers{background:#E7EDFC;color:#0B1A2E;padding:14px 16px;margin-top:20px;font-size:17px}
+.wait{border-left:3px solid #E8664A;padding:4px 0 4px 14px;margin-top:18px;color:#fff}
+.calc details{border-color:#26375A}
+.calc summary{color:#fff}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+.tbl th,.tbl td{text-align:left;padding:8px 6px;border-bottom:1px solid #26375A;color:#DCE3F0}
+.tbl th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#B9C4D8}
+.tbl td.n,.tbl th.n{text-align:right}
+@media (max-width:760px){
+  .leak .num{-webkit-flex:0 0 100%;flex:0 0 100%;font-size:48px;margin-bottom:6px}
+  .leak .body{padding-right:0}
+  .leak .art{-webkit-flex:1 1 100%;flex:1 1 100%;margin-top:18px}
+  .money{font-size:60px}
+  .money small{display:block;margin-top:8px}
+  .calc{padding:30px 20px}
+}
+
+/* 11-service wheel (from Bella Body build) */
+.bpgrid{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:10px -9px 0}
+.bpwheel{width:100%;padding:9px}
+.bpcard{width:100%;margin:9px;background:#fff;padding:28px 26px;box-shadow:0 24px 60px -34px rgba(11,26,46,.28)}
+.fw{display:none;width:100%;height:auto}
+.fw .nd{cursor:pointer}
+.fw .nd .c,.fw .nd .hl,.fw .nd .n{-webkit-transition:all .3s;transition:all .3s}
+.fw .nd:hover .c{stroke-width:4}
+.fw .nd.on .hl{opacity:.16}.fw .nd.on .c{stroke-width:5}.fw .nd.on .t{font-weight:800}
+.fw .flow{-webkit-animation:dash 30s linear infinite;animation:dash 30s linear infinite}
+@-webkit-keyframes dash{to{stroke-dashoffset:-300}}@keyframes dash{to{stroke-dashoffset:-300}}
+.chips11{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px}
+.chips11 button{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:calc(50% - 8px);margin:4px;background:#fff;border:1.5px solid #E6E1D6;padding:9px 10px;font:inherit;font-size:16px;color:#0B1A2E;cursor:pointer;min-height:48px;text-align:left}
+.chips11 button b{display:inline-block;width:30px;height:30px;border-radius:50%;border:2px solid #8A5A00;background:#FFF3D6;color:#8A5A00;text-align:center;line-height:26px;font-size:13px;margin-right:8px;-webkit-flex:none;flex:none}
+.chips11 button.m b{border-color:#C2361A;background:#FFE7E1;color:#C2361A}
+.chips11 button.on{border-color:#1F4FE0;background:#EEF2FE}
+.bpk{font-size:15px;font-weight:700;color:#4E5868;margin:0 0 6px}
+.bps{display:inline-block;font-size:14px;font-weight:700;padding:4px 11px;margin-bottom:10px}
+.bps.h{background:#FFF3D6;color:#8A5A00}.bps.m{background:#FFE7E1;color:#C2361A}
+.bpt{font-family:Cormorant,Georgia,serif;font-size:36px;line-height:1.05;margin:0 0 12px;color:#0B1A2E}
+.today{font-size:17px;border-left:3px solid #E8664A;padding:2px 0 2px 12px;color:#0B1A2E}
+.svcl{padding-left:20px;margin:0 0 12px;font-size:17px}.svcl li{margin-bottom:6px}
+.foryou{border-left:3px solid #1F4FE0;background:#F3F7FF;padding:10px 12px;margin:12px 0;font-size:16px;color:#0B1A2E}
+.bpnav{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:flex-end;justify-content:flex-end;margin-top:12px;font-size:15px;color:#4E5868}
+.bpnav .tb{width:48px;height:48px;border-radius:50%;border:1.5px solid #DCE3EE;background:#fff;font-size:18px;cursor:pointer;margin:0 8px;color:#0B1A2E}
+.legend{font-size:16px;color:#4E5868;margin-top:14px}
+.lg{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-1px;margin-right:6px;border:2.5px solid}
+.lg.m{border-color:#C2361A;background:#FFE7E1}.lg.h{border-color:#8A5A00;background:#FFF3D6}.lg.g{border-color:#1F7A53;background:#E3F4EC}
+@media (min-width:880px){.fw{display:block}.chips11{display:none}.bpwheel{width:58%}.bpcard{width:calc(42% - 18px)}}
+.bob{-webkit-animation:none}
+.js .pop{opacity:0;-webkit-transition:opacity .5s ease;transition:opacity .5s ease}.js .in .pop{opacity:1}
+.js .in .pop.p2{-webkit-transition-delay:.3s;transition-delay:.3s}.js .in .pop.p3{-webkit-transition-delay:.6s;transition-delay:.6s}.js .in .pop.p4{-webkit-transition-delay:.9s;transition-delay:.9s}.js .in .pop.p5{-webkit-transition-delay:1.3s;transition-delay:1.3s}
+@media (prefers-reduced-motion:reduce){.js .pop{opacity:1 !important}}
+
+</style>
+</head>
+<body>
+
+<div id="gate" role="dialog" aria-labelledby="gT">
+  <form class="box" id="gform">
+    <div class="wm">MECCA<small>HEALTH</small></div>
+    <h2 id="gT">Hi Dr. Rue. <em>This one's just for&nbsp;you.</em></h2>
+    <p class="note" style="margin-top:10px">Enter the password from Bridgette's text or email.</p>
+    <label for="pw" style="position:absolute;left:-999px">Password</label>
+    <input id="pw" type="password" autocomplete="off" placeholder="Password">
+    <p class="err" id="perr" aria-live="polite"></p>
+    <button class="btn" type="submit">Open my audit</button>
+  </form>
+</div>
+
+<div class="promo"><b>7-DAY OFFER</b>Start by Thursday, Dec&nbsp;24: a free new website, a $15,000&nbsp;value.</div>
+
+<header class="bar">
+  <div class="wrap">
+    <span class="brand"><b class="wmh">MECCA HEALTH</b><span>&times;&nbsp; Local AI Registry</span></span>
+    <a class="link" href="#start">Next step</a>
+  </div>
+  <div class="progress" id="prog"></div>
+</header>
+
+<!-- HERO -->
+<section class="hero dark">
+  <div class="wrap">
+    <div class="txt">
+      <span class="cap">For Dr. Rue Laka &amp; Mark James &middot; Mecca Health, NYC</span>
+      <h1>Hey Dr. Rue. <em>AI describes you. Then names&nbsp;others.</em></h1>
+      <p class="lead" style="margin-top:22px">You told us the goal: more quality patients. Here's what stands in the way, in 20&nbsp;seconds.</p>
+      <ul class="tldr">
+        <li><span class="dot g"></span><span><b>ChatGPT knows you by name.</b> Ask about Mecca and it gets your training&nbsp;right.</span></li>
+        <li><span class="dot g"></span><span><b>Your credentials are what patients want.</b> Double board-certified, including obesity&nbsp;medicine.</span></li>
+        <li><span class="dot r"></span><span><b>0 of 6 AI answers name you</b> when patients ask for a NYC longevity, GLP-1 or hormone&nbsp;doctor.</span></li>
+        <li><span class="dot r"></span><span><b>meccahealth.com is for sale.</b> Type the .com and you land on a GoDaddy&nbsp;page.</span></li>
+      </ul>
+      <a class="btn" href="#start">See the plan</a>
+      <a class="scrollcue" href="#measure">Or read it start to finish <span>&darr;</span></a>
+    </div>
+    <div class="pic rv d2">
+      <svg viewBox="0 0 400 470" role="img" aria-labelledby="hT hD" style="width:100%;height:auto;display:block">
+        <title id="hT">A patient asks ChatGPT for a GLP-1 doctor in NYC</title>
+        <desc id="hD">ChatGPT asks for a board-certified obesity medicine doctor who follows up. That describes Dr. Rue. It then names four other practices. Mecca Health's spot is empty.</desc>
+        <rect x="0" y="10" width="400" height="450" rx="4" fill="#13233D"/>
+        <g class="bob">
+          <rect x="70" y="30" width="260" height="410" rx="34" fill="#F4F1EA"/>
+          <rect x="82" y="44" width="236" height="382" rx="24" fill="#fff"/>
+          <rect x="170" y="54" width="60" height="7" rx="3.5" fill="#0B1A2E"/>
+          <rect x="128" y="76" width="176" height="56" rx="16" fill="#1F4FE0"/>
+          <text x="142" y="99" font-family="Hanken Grotesk,Arial" font-size="16" fill="#fff">GLP-1 doctor in NYC</text>
+          <text x="142" y="119" font-family="Hanken Grotesk,Arial" font-size="16" fill="#fff">who follows up?</text>
+          <rect x="96" y="146" width="208" height="58" rx="10" fill="#E7EDFC"/>
+          <text x="108" y="170" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#1F4FE0">Look for: board-certified</text>
+          <text x="108" y="192" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#1F4FE0">obesity medicine, labs</text>
+          <g class="pop p1"><rect x="96" y="214" width="208" height="34" rx="8" fill="#F4F1EA"/><text x="110" y="237" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">1  Weill Cornell</text></g>
+          <g class="pop p2"><rect x="96" y="254" width="208" height="34" rx="8" fill="#F4F1EA"/><text x="110" y="277" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">2  knownwell</text></g>
+          <g class="pop p3"><rect x="96" y="294" width="208" height="34" rx="8" fill="#F4F1EA"/><text x="110" y="317" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">3  Dr. Ayushi Dixit</text></g>
+          <g class="pop p4"><rect x="96" y="334" width="208" height="34" rx="8" fill="#F4F1EA"/><text x="110" y="357" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">4  Dr.NYC</text></g>
+          <g class="pop p5"><rect x="96" y="376" width="208" height="40" rx="8" fill="#fff" stroke="#E8664A" stroke-width="2.5" stroke-dasharray="6 5"/><text x="200" y="402" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#C2361A">Mecca: not named</text></g>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- MEASURE -->
+<section id="measure">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="goldline"></span>
+      <span class="cap">Step 01 &middot; Baseline</span>
+      <h2>Your first lab panel. <em>Here are the&nbsp;results.</em></h2>
+      <p class="lead" style="margin-top:16px">We asked ChatGPT and Google what your patients ask. Same as a new member's baseline: no judgment, just&nbsp;numbers.</p>
+    </div>
+    <div class="row">
+      <div class="col rv"><div class="board">
+        <h3>ChatGPT, longevity</h3>
+        <p class="note">"Best longevity doctor in NYC? Concierge care, DEXA, VO2 max and a real&nbsp;plan."</p>
+        <ol class="rank">
+          <li><span class="n">1</span>PrimaryMD SoHo</li>
+          <li><span class="n">2</span>Dr. Scott Pearlman</li>
+          <li><span class="n">3</span>Seen Longevity</li>
+          <li><span class="n">4</span>Dr. Ronald Primas</li>
+          <li><span class="n">5</span>Extension Health</li>
+          <li class="miss"><span class="n">&ndash;</span>Mecca Health<span class="tag miss">Not named</span></li>
+        </ol>
+        <p class="want">You offer <b>DEXA, VO2 max and a 3-month plan.</b> That's the exact&nbsp;ask.</p>
+      </div></div>
+      <div class="col rv d1"><div class="board">
+        <h3>ChatGPT, GLP-1s</h3>
+        <p class="note">"A GLP-1 doctor in NYC who follows up, not a pill&nbsp;mill."</p>
+        <ol class="rank">
+          <li><span class="n">1</span>Weill Cornell weight center</li>
+          <li><span class="n">2</span>knownwell</li>
+          <li><span class="n">3</span>Dr. Ayushi Dixit</li>
+          <li><span class="n">4</span>Dr.NYC</li>
+          <li class="miss"><span class="n">&ndash;</span>Mecca Health<span class="tag miss">Not named</span></li>
+        </ol>
+        <p class="want">It told the patient to find <b>a board-certified obesity medicine doctor.</b> That's&nbsp;you.</p>
+      </div></div>
+      <div class="col rv d2"><div class="board">
+        <h3>Google on a phone</h3>
+        <p class="note">"Longevity doctor nyc," searched from New&nbsp;York</p>
+        <div class="bigmiss">0</div>
+        <p style="font-weight:700;margin-bottom:6px">Mecca links on page&nbsp;1.</p>
+        <p class="muted" style="font-size:17px">The map goes to Princeton Longevity Center, Dr. Primas and Extension Health. For "concierge doctor nyc," Dr. Peggy Elango leads with 480&nbsp;reviews.</p>
+      </div></div>
+    </div>
+    <div class="row" style="margin-top:28px">
+      <div class="col rv"><p style="margin:0"><span class="stat">0 of 6</span><br><span class="muted">AI answers that named you. ChatGPT and Perplexity, asked about longevity, concierge care, GLP-1s, hormones, peptides and New Jersey&nbsp;telehealth.</span></p></div>
+      <div class="col rv d1"><p style="margin:0"><span class="stat">18</span><br><span class="muted">Google searches your site shows up for. Every one is your name. None is a service you&nbsp;offer.</span></p></div>
+      <div class="col rv d2"><p style="margin:0"><span class="stat">~39</span><br><span class="muted">Estimated visits a month from Google. The searches you offer get 2,440 a month in New&nbsp;York.</span></p></div>
+    </div>
+    <p class="note rv" style="margin-top:22px">Measured Thursday, December 17, 2026. AI answers shift run to run. Method in Sources below.</p>
+  </div>
+</section>
+
+<!-- PHOTO BAND (no photo: shell can't reach the site's images yet) -->
+<div class="band" style="background:#13233D">
+  <div class="over"><div class="wrap rv">
+    <span class="cap" style="color:#8FAEFF">The gap</span>
+    <h2>AI knows who you are. <em>It just can't confirm what you&nbsp;do.</em></h2>
+  </div></div>
+</div>
+
+<!-- FINDINGS -->
+<section id="leaks">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="goldline"></span>
+      <span class="cap">Step 02 &middot; Diagnosis</span>
+      <h2>Four things AI trips&nbsp;on. <em>All&nbsp;fixable.</em></h2>
+      <p class="lead" style="margin-top:16px">AI cross-checks a practice the way you check a med list. When the facts don't match, it moves on to the next&nbsp;doctor.</p>
+    </div>
+
+    <div class="leak rv">
+      <div class="num">01</div>
+      <div class="body">
+        <h3>Your .com sends patients to GoDaddy.</h3>
+        <p>Your site is meccahealth.co. Anyone who types <b>meccahealth.com</b>, the way most people guess, lands on a page selling that&nbsp;name.</p>
+        <p class="like">Like a wrong number printed on your business&nbsp;card.</p>
+      </div>
+      <div class="art">
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby="l1t"><title id="l1t">A browser at meccahealth.com shows a for-sale sign</title>
+          <rect width="320" height="200" rx="4" fill="#F4F1EA"/>
+          <rect x="20" y="20" width="280" height="160" rx="10" fill="#fff" stroke="#DCD5C6" stroke-width="2"/>
+          <rect x="20" y="20" width="280" height="36" rx="10" fill="#E6E1D6"/><rect x="20" y="44" width="280" height="12" fill="#E6E1D6"/>
+          <rect x="36" y="28" width="200" height="22" rx="11" fill="#fff"/>
+          <text x="48" y="45" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">meccahealth.com</text>
+          <g class="pop p2"><rect x="96" y="80" width="128" height="58" rx="4" fill="#FFE7E1" stroke="#C2361A" stroke-width="2.5"/><text x="160" y="116" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="22" font-weight="700" fill="#C2361A">FOR SALE</text></g>
+          <path d="M160 138v30" stroke="#C2361A" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="leak rv">
+      <div class="num">02</div>
+      <div class="body">
+        <h3>Google has two charts for one&nbsp;patient.</h3>
+        <p>Two Google profiles are both named "Mecca Health." One has your <b>eight 5-star reviews.</b> The other has none. Your site lists no address or phone, so Google can't tell which is&nbsp;real.</p>
+        <p class="like">Two charts for one patient. Neither tells the whole&nbsp;story.</p>
+      </div>
+      <div class="art">
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby="l2t"><title id="l2t">Two Google profiles named Mecca Health, one with 8 reviews and one with none</title>
+          <rect width="320" height="200" rx="4" fill="#F4F1EA"/>
+          <g class="pop p1"><rect x="24" y="34" width="124" height="140" rx="8" fill="#fff" stroke="#DCD5C6" stroke-width="2"/><text x="86" y="66" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">Mecca Health</text><text x="86" y="104" text-anchor="middle" font-family="Cormorant,Georgia,serif" font-size="34" fill="#1F7A53">5.0</text><text x="86" y="128" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" fill="#4E5868">8 reviews</text></g>
+          <g class="pop p2"><rect x="172" y="34" width="124" height="140" rx="8" fill="#fff" stroke="#E8664A" stroke-width="2" stroke-dasharray="6 5"/><text x="234" y="66" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">Mecca Health</text><text x="234" y="104" text-anchor="middle" font-family="Cormorant,Georgia,serif" font-size="34" fill="#C2361A">&ndash;</text><text x="234" y="128" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" fill="#C2361A">0 reviews</text></g>
+          <text x="160" y="196" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">Which one is you?</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="leak rv">
+      <div class="num">03</div>
+      <div class="body">
+        <h3>Your homepage headline says "Featured&nbsp;in."</h3>
+        <p>That's the line Google reads first. Nowhere on the page does it say <b>"longevity doctor"</b> or <b>"GLP-1"</b> in a way it trusts. Pages named "new-page-2" are what Google shows for "mecca medical." The blog is empty. The homepage weighs 13.5 MB and took <b>5.7 seconds</b> to show its main image on&nbsp;desktop.</p>
+        <p class="like">Great care, chart left blank. The next doctor reads it&nbsp;wrong.</p>
+      </div>
+      <div class="art">
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby="l3t"><title id="l3t">Speed score 59 of 100 and a homepage headline that reads Featured in</title>
+          <rect width="320" height="200" rx="4" fill="#F4F1EA"/>
+          <path d="M40 150a60 60 0 01120 0" stroke="#E6E1D6" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <path class="draw" d="M40 150a60 60 0 01120 0" stroke="#E8A13A" stroke-width="14" fill="none" stroke-linecap="round" style="stroke-dasharray:189;stroke-dashoffset:78"/>
+          <text x="100" y="146" text-anchor="middle" font-family="Cormorant,Georgia,serif" font-size="40" fill="#0B1A2E">59</text>
+          <text x="100" y="180" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" fill="#4E5868">Speed score</text>
+          <rect x="186" y="60" width="116" height="80" rx="6" fill="#fff" stroke="#DCD5C6" stroke-width="2"/>
+          <text x="244" y="84" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" fill="#4E5868">Headline:</text>
+          <text x="244" y="116" text-anchor="middle" font-family="Cormorant,Georgia,serif" font-size="24" fill="#C2361A">"Featured in"</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="leak rv">
+      <div class="num">04</div>
+      <div class="body">
+        <h3>Your story changes by the&nbsp;page.</h3>
+        <p>The homepage says online visits in <b>NJ, NV, CA, FL, VA and PA.</b> The FAQ, as AI reads it, says NY, CA, VA, FL and PA. Booking runs through three different systems. AI won't send a New Jersey patient to a doctor whose own pages&nbsp;disagree.</p>
+        <p class="like">Like two med lists that don't match. A careful doctor stops and&nbsp;asks.</p>
+      </div>
+      <div class="art">
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby="l4t"><title id="l4t">Homepage lists six telehealth states. The FAQ lists five, and they differ.</title>
+          <rect width="320" height="200" rx="4" fill="#F4F1EA"/>
+          <text x="24" y="42" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">Homepage</text>
+          <text x="24" y="122" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">FAQ</text>
+          <g font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" text-anchor="middle">
+            <rect x="24" y="54" width="40" height="30" rx="4" fill="#FFE7E1"/><text x="44" y="75" fill="#C2361A">NJ</text>
+            <rect x="70" y="54" width="40" height="30" rx="4" fill="#FFE7E1"/><text x="90" y="75" fill="#C2361A">NV</text>
+            <rect x="116" y="54" width="40" height="30" rx="4" fill="#E7EDFC"/><text x="136" y="75" fill="#1F4FE0">CA</text>
+            <rect x="162" y="54" width="40" height="30" rx="4" fill="#E7EDFC"/><text x="182" y="75" fill="#1F4FE0">FL</text>
+            <rect x="208" y="54" width="40" height="30" rx="4" fill="#E7EDFC"/><text x="228" y="75" fill="#1F4FE0">VA</text>
+            <rect x="254" y="54" width="40" height="30" rx="4" fill="#E7EDFC"/><text x="274" y="75" fill="#1F4FE0">PA</text>
+            <rect x="24" y="134" width="40" height="30" rx="4" fill="#FFE7E1"/><text x="44" y="155" fill="#C2361A">NY</text>
+            <rect x="116" y="134" width="40" height="30" rx="4" fill="#E7EDFC"/><text x="136" y="155" fill="#1F4FE0">CA</text>
+            <rect x="162" y="134" width="40" height="30" rx="4" fill="#E7EDFC"/><text x="182" y="155" fill="#1F4FE0">FL</text>
+            <rect x="208" y="134" width="40" height="30" rx="4" fill="#E7EDFC"/><text x="228" y="155" fill="#1F4FE0">VA</text>
+            <rect x="254" y="134" width="40" height="30" rx="4" fill="#E7EDFC"/><text x="274" y="155" fill="#1F4FE0">PA</text>
+          </g>
+          <text x="24" y="190" font-family="Hanken Grotesk,Arial" font-size="16" fill="#4E5868">Red: only on one page</text>
+        </svg>
+      </div>
+    </div>
+
+    <details class="rv" style="margin-top:28px">
+      <summary>The detail behind these four</summary>
+      <ul>
+        <li>meccahealth.com redirected to a GoDaddy "for sale" page when we checked on December 17, 2026. Worth asking GoDaddy the price; a short name like this is often affordable.</li>
+        <li>A Google search for "mecca health nyc" from New York showed two map listings, both named Mecca Health. One shows 5.0 stars from 8 reviews; the other shows no rating. Our business-listing lookup could not match either one by name or by Dr. Laka's name, a sign the profiles are thin.</li>
+        <li>Homepage checks: page title "Mecca Health" only (12 characters). Main headline tags read "Featured in." Total page weight 13.5 MB. Desktop speed score 59 of 100, main image shown at 5.7 seconds. Search-basics score 100, so the fixes are about content, not broken code.</li>
+        <li>Booking links point to MD-HQ (drruelakapt.md-hq.com). AI search also finds a Cal.com page and care.meccahealth.co. Each lists programs and prices a little differently.</li>
+        <li>The good news: ChatGPT, asked "What is Mecca Health and who is Dr. Rue Laka?", correctly described your board certifications, Boston University, Drexel, Jefferson and Parsley Health. AI can read you. It just isn't connecting you to the searches.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+
+<!-- 11-SERVICE WHEEL -->
+<section id="wheel" style="padding-top:24px">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="goldline"></span>
+      <span class="cap">Your 11-point checkup</span>
+      <h2>Eleven things AI checks. <em>None at full strength&nbsp;yet.</em></h2>
+      <p class="lead" style="margin-top:16px">These are the 11 services we run for every practice. Here's how each one shows up for Mecca today. Tap any one to&nbsp;see.</p>
+      <p class="legend"><span class="lg m"></span>Missing: 4 <span class="lg h" style="margin-left:18px"></span>Half-done: 7 <span class="lg g" style="margin-left:18px"></span>Working: 0</p>
+    </div>
+    <div class="bpgrid bp rv" id="blueprint">
+      <div class="bpwheel"><svg class="fw" viewBox="0 0 760 620" role="group" aria-label="The 11 services, with Mecca Health's status on each today"><circle cx="380" cy="310" r="208" fill="none" stroke="#DCD5C6" stroke-width="2.5" stroke-dasharray="6 9" class="flow"/><line class="sp" data-i="0" x1="380" y1="310" x2="380.0" y2="102.0" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="1" x1="380" y1="310" x2="492.5" y2="135.0" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="2" x1="380" y1="310" x2="569.2" y2="223.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="3" x1="380" y1="310" x2="585.9" y2="339.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="4" x1="380" y1="310" x2="537.2" y2="446.2" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="5" x1="380" y1="310" x2="438.6" y2="509.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="6" x1="380" y1="310" x2="321.4" y2="509.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="7" x1="380" y1="310" x2="222.8" y2="446.2" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="8" x1="380" y1="310" x2="174.1" y2="339.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="9" x1="380" y1="310" x2="190.8" y2="223.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="10" x1="380" y1="310" x2="267.5" y2="135.0" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><circle cx="380" cy="310" r="88" fill="#1F4FE0" opacity=".10"/><circle cx="380" cy="310" r="72" fill="#0B1A2E"/><text x="380" y="304" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" font-family="Hanken Grotesk,Arial">Mecca Health</text><text x="380" y="328" text-anchor="middle" font-size="16" fill="#8FAEFF" font-family="Hanken Grotesk,Arial">one true record</text><g class="nd" data-i="0" tabindex="0" role="button" aria-label="01 Directories"><circle class="hl" cx="380.0" cy="102.0" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="380.0" cy="102.0" r="27" fill="#FFF3D6" stroke="#8A5A00" stroke-width="3"/><text class="n" x="380.0" y="108.0" text-anchor="middle" font-size="17" font-weight="800" fill="#8A5A00" font-family="Hanken Grotesk,Arial">01</text><text class="t" x="380.0" y="62.0" text-anchor="middle" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Directories</text></g><g class="nd" data-i="1" tabindex="0" role="button" aria-label="02 PR"><circle class="hl" cx="492.5" cy="135.0" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="492.5" cy="135.0" r="27" fill="#FFF3D6" stroke="#8A5A00" stroke-width="3"/><text class="n" x="492.5" y="141.0" text-anchor="middle" font-size="17" font-weight="800" fill="#8A5A00" font-family="Hanken Grotesk,Arial">02</text><text class="t" x="538.5" y="103.0" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">PR</text></g><g class="nd" data-i="2" tabindex="0" role="button" aria-label="03 Video"><circle class="hl" cx="569.2" cy="223.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="569.2" cy="223.6" r="27" fill="#FFE7E1" stroke="#C2361A" stroke-width="3"/><text class="n" x="569.2" y="229.6" text-anchor="middle" font-size="17" font-weight="800" fill="#C2361A" font-family="Hanken Grotesk,Arial">03</text><text class="t" x="615.2" y="229.6" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Video</text></g><g class="nd" data-i="3" tabindex="0" role="button" aria-label="04 SEO"><circle class="hl" cx="585.9" cy="339.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="585.9" cy="339.6" r="27" fill="#FFE7E1" stroke="#C2361A" stroke-width="3"/><text class="n" x="585.9" y="345.6" text-anchor="middle" font-size="17" font-weight="800" fill="#C2361A" font-family="Hanken Grotesk,Arial">04</text><text class="t" x="631.9" y="345.6" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">SEO</text></g><g class="nd" data-i="4" tabindex="0" role="button" aria-label="05 Website"><circle class="hl" cx="537.2" cy="446.2" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="537.2" cy="446.2" r="27" fill="#FFF3D6" stroke="#8A5A00" stroke-width="3"/><text class="n" x="537.2" y="452.2" text-anchor="middle" font-size="17" font-weight="800" fill="#8A5A00" font-family="Hanken Grotesk,Arial">05</text><text class="t" x="583.2" y="490.2" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Website</text></g><g class="nd" data-i="5" tabindex="0" role="button" aria-label="06 Reputation"><circle class="hl" cx="438.6" cy="509.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="438.6" cy="509.6" r="27" fill="#FFF3D6" stroke="#8A5A00" stroke-width="3"/><text class="n" x="438.6" y="515.6" text-anchor="middle" font-size="17" font-weight="800" fill="#8A5A00" font-family="Hanken Grotesk,Arial">06</text><text class="t" x="484.6" y="553.6" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Reputation</text></g><g class="nd" data-i="6" tabindex="0" role="button" aria-label="07 Google profile"><circle class="hl" cx="321.4" cy="509.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="321.4" cy="509.6" r="27" fill="#FFE7E1" stroke="#C2361A" stroke-width="3"/><text class="n" x="321.4" y="515.6" text-anchor="middle" font-size="17" font-weight="800" fill="#C2361A" font-family="Hanken Grotesk,Arial">07</text><text class="t" x="275.4" y="553.6" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Google profile</text></g><g class="nd" data-i="7" tabindex="0" role="button" aria-label="08 Photos"><circle class="hl" cx="222.8" cy="446.2" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="222.8" cy="446.2" r="27" fill="#FFF3D6" stroke="#8A5A00" stroke-width="3"/><text class="n" x="222.8" y="452.2" text-anchor="middle" font-size="17" font-weight="800" fill="#8A5A00" font-family="Hanken Grotesk,Arial">08</text><text class="t" x="176.8" y="490.2" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Photos</text></g><g class="nd" data-i="8" tabindex="0" role="button" aria-label="09 Articles"><circle class="hl" cx="174.1" cy="339.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="174.1" cy="339.6" r="27" fill="#FFF3D6" stroke="#8A5A00" stroke-width="3"/><text class="n" x="174.1" y="345.6" text-anchor="middle" font-size="17" font-weight="800" fill="#8A5A00" font-family="Hanken Grotesk,Arial">09</text><text class="t" x="128.1" y="345.6" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Articles</text></g><g class="nd" data-i="9" tabindex="0" role="button" aria-label="10 Best-of guides"><circle class="hl" cx="190.8" cy="223.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="190.8" cy="223.6" r="27" fill="#FFF3D6" stroke="#8A5A00" stroke-width="3"/><text class="n" x="190.8" y="229.6" text-anchor="middle" font-size="17" font-weight="800" fill="#8A5A00" font-family="Hanken Grotesk,Arial">10</text><text class="t" x="144.8" y="229.6" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Best-of guides</text></g><g class="nd" data-i="10" tabindex="0" role="button" aria-label="11 AI monitoring"><circle class="hl" cx="267.5" cy="135.0" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="267.5" cy="135.0" r="27" fill="#FFE7E1" stroke="#C2361A" stroke-width="3"/><text class="n" x="267.5" y="141.0" text-anchor="middle" font-size="17" font-weight="800" fill="#C2361A" font-family="Hanken Grotesk,Arial">11</text><text class="t" x="221.5" y="103.0" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">AI monitoring</text></g></svg><div class="chips11" role="group" aria-label="The 11 services"><button type="button" class="nd h" data-i="0"><b>01</b><span>Directories</span></button><button type="button" class="nd h" data-i="1"><b>02</b><span>PR</span></button><button type="button" class="nd m" data-i="2"><b>03</b><span>Video</span></button><button type="button" class="nd m" data-i="3"><b>04</b><span>SEO</span></button><button type="button" class="nd h" data-i="4"><b>05</b><span>Website</span></button><button type="button" class="nd h" data-i="5"><b>06</b><span>Reputation</span></button><button type="button" class="nd m" data-i="6"><b>07</b><span>Google profile</span></button><button type="button" class="nd h" data-i="7"><b>08</b><span>Photos</span></button><button type="button" class="nd h" data-i="8"><b>09</b><span>Articles</span></button><button type="button" class="nd h" data-i="9"><b>10</b><span>Best-of guides</span></button><button type="button" class="nd m" data-i="10"><b>11</b><span>AI monitoring</span></button></div></div>
+      <div class="bpcard" aria-live="polite">
+        <p class="bpk" id="bpK">Service 01 of 11</p>
+        <span class="bps h" id="bpS">Half-done today</span>
+        <h3 class="bpt" id="bpT">Directory listings</h3>
+        <p class="today" id="bpD"></p>
+        <ul class="svcl" id="bpL"></ul>
+        <div class="foryou" id="bpY"></div>
+        <div class="bpnav"><button type="button" class="tb" id="bpPrev" aria-label="Previous service">&larr;</button><span id="bpN">1 / 11</span><button type="button" class="tb" id="bpNext" aria-label="Next service">&rarr;</button></div>
+      </div>
+    </div>
+    <noscript><p class="note">Turn on JavaScript to tap through each service. The full list is in the plan below.</p></noscript>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section class="paper" id="worth" style="padding-top:0;background:#F4F1EA">
+  <div class="wrap">
+    <div class="calc rv">
+      <span class="cap" style="color:#8FAEFF">What getting picked is worth</span>
+      <h2>Being the answer could&nbsp;add</h2>
+      <div class="money" aria-live="polite"><span id="rev">$23,570</span> <small>/ month in new programs</small></div>
+      <p>if you win your share of the 2,440 New York searches for what you&nbsp;offer.</p>
+      <div class="eq" aria-label="How we calculate it">
+        <div class="t"><b id="sv">488</b><span>searches won</span></div>
+        <div class="op" aria-hidden="true">&times;</div>
+        <div class="t"><b>2.3%</b><span>book</span></div>
+        <div class="op" aria-hidden="true">=</div>
+        <div class="t"><b id="pt">11.2</b><span>new patients</span></div>
+        <div class="op" aria-hidden="true">&times;</div>
+        <div class="t"><b id="pr2">$2,100</b><span>per patient</span></div>
+      </div>
+      <label for="share">Your share of those searches: <span id="shv">20%</span></label>
+      <input type="range" id="share" min="5" max="100" step="5" value="20">
+      <label for="price" style="margin-top:8px">What a new patient is worth to you: <span id="pv">$2,100</span></label>
+      <input type="range" id="price" min="500" max="3000" step="10" value="2100">
+      <div class="presets" role="group" aria-label="Your programs">
+        <button type="button" data-p="660">Mecca Method $660</button>
+        <button type="button" data-p="1000">Concierge visit $1,000</button>
+        <button type="button" data-p="2100" class="on">Primary care, 6 mo $2,100</button>
+        <button type="button" data-p="2700">Weight program, 6 mo $2,700</button>
+      </div>
+      <p class="wait">Each month you wait is about <b id="wait">$23,570</b> in patients AI sends to PrimaryMD, Extension Health and the others it&nbsp;names.</p>
+      <div class="covers"><b>Two weight-program patients</b> ($5,400 for six months) cover a month of the Authority&nbsp;plan.</div>
+      <p class="note" style="margin-top:16px;color:#B9C4D8">Prices are your own, from your booking page. 2.3% is the average lead-to-customer rate (Ruler Analytics). Estimates, not a promise.</p>
+      <details>
+        <summary>See all 9 searches</summary>
+        <table class="tbl" id="kw"><thead><tr><th>Search</th><th class="n">Per month</th></tr></thead><tbody>
+          <tr><td>concierge medicine nyc</td><td class="n">590</td></tr>
+          <tr><td>medical weight loss nyc</td><td class="n">590</td></tr>
+          <tr><td>functional medicine doctor nyc</td><td class="n">590</td></tr>
+          <tr><td>peptide therapy nyc</td><td class="n">210</td></tr>
+          <tr><td>trt nyc</td><td class="n">140</td></tr>
+          <tr><td>semaglutide nyc</td><td class="n">110</td></tr>
+          <tr><td>hormone replacement therapy nyc</td><td class="n">90</td></tr>
+          <tr><td>longevity clinic nyc</td><td class="n">70</td></tr>
+          <tr><td>longevity doctor nyc</td><td class="n">50</td></tr>
+          <tr><td><b>Total</b></td><td class="n"><b>2,440</b></td></tr>
+        </tbody></table>
+        <p class="note" style="margin-top:10px;color:#B9C4D8">Google Ads monthly volumes for New York State, DataForSEO, Dec 17, 2026. "Concierge doctor nyc" left out because Google counts it as the same search as "concierge medicine nyc." Patients in your other telehealth states are not counted, so this is conservative.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- WHY NOW -->
+<section class="dark">
+  <div class="wrap">
+    <div class="row mid">
+      <div class="col rv">
+        <span class="goldline"></span>
+        <span class="cap">Why now</span>
+        <h2>AI names a short list. <em>The spots fill&nbsp;once.</em></h2>
+        <p class="lead" style="margin-top:18px">ChatGPT named four or five practices per answer. Today it recommends about 1.2% of local businesses at&nbsp;all.</p>
+        <p>Local searchers using AI went from 6% to 45% in one year. Those patients arrive having already picked their&nbsp;doctor.</p>
+        <p>Think of it like muscle on a GLP-1. It's built early, and it stays with steady work. Every month adds pages, press, reviews and listings that agree. A practice that starts later has to out-build all of&nbsp;it.</p>
+        <p class="muted">That makes you harder to move out. Not impossible, which is why the work keeps&nbsp;going.</p>
+        <p style="margin-top:22px"><b>One longevity practice in Lower Manhattan.</b> We only take&nbsp;one.<br><span class="muted">Lower Manhattan spot: open as of December 17,&nbsp;2026.</span></p>
+      </div>
+      <div class="col rv d1">
+        <svg class="draw" viewBox="0 0 460 330" role="img" aria-labelledby="hsT hsD" style="width:100%;height:auto">
+          <title id="hsT">Your head start compounds</title>
+          <desc id="hsD">Two lines over 12 months. Mecca starts now and keeps climbing. A practice starting in month 6 stays behind.</desc>
+          <line x1="40" y1="270" x2="440" y2="270" stroke="#26375A" stroke-width="2"/>
+          <path class="ln" d="M40 262 C120 240 170 190 240 150 S360 70 440 44" fill="none" stroke="#5B7FF0" stroke-width="4" stroke-linecap="round"/>
+          <path class="ln ln2" d="M240 266 C300 256 350 220 440 180" fill="none" stroke="#7C879A" stroke-width="4" stroke-linecap="round"/>
+          <text x="440" y="26" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="22" font-weight="700" fill="#8FAEFF">Mecca, starting now</text>
+          <text x="440" y="160" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="20" fill="#B9C4D8">Late starter</text>
+          <text x="40" y="300" font-family="Hanken Grotesk,Arial" font-size="20" fill="#B9C4D8">Month 1</text>
+          <text x="440" y="300" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="20" fill="#B9C4D8">Month 12</text>
+        </svg>
+        <p class="note" style="margin-top:8px">Illustration, not a forecast.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METHOD -->
+<section class="dark" style="padding-top:0" id="method">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="goldline"></span>
+      <span class="cap">Step 03 &middot; The plan</span>
+      <h2>Labs. Protocol. <em>Follow-up.</em></h2>
+      <p class="lead" style="margin-top:16px">It's how you run the Mecca Method. We run your marketing the same&nbsp;way.</p>
+    </div>
+    <div class="step rv">
+      <div class="num">01</div>
+      <div class="body">
+        <h3>Labs: we just ran them.</h3>
+        <p class="muted">The panel above is your baseline. We re-run it every month so you see the trend, not a&nbsp;snapshot.</p>
+      </div>
+    </div>
+    <div class="step rv">
+      <div class="num">02</div>
+      <div class="body">
+        <h3>Protocol: one set of facts, everywhere.</h3>
+        <ul>
+          <li>Buy and forward meccahealth.com. Merge the two Google profiles. Add your address and&nbsp;phone.</li>
+          <li>New website, off Squarespace, fast on a phone. One booking path, one price&nbsp;list.</li>
+          <li>A page for each program: GLP-1s, peptides, hormones, gut testing, DEXA and VO2 max, the Mecca&nbsp;Method.</li>
+          <li>Your telehealth states stated the same way on every page and&nbsp;listing.</li>
+          <li>Press release on your practice and credentials. Explainer videos that answer what patients ask&nbsp;AI.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="step rv">
+      <div class="num">03</div>
+      <div class="body">
+        <h3>Follow-up: a monthly report in plain words.</h3>
+        <p class="muted">Where AI names you, where Google ranks you, and what we do next. Then we&nbsp;adjust.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section>
+  <div class="wrap">
+    <div class="row">
+      <div class="col rv">
+        <span class="goldline"></span>
+        <span class="cap">Your first 90 days</span>
+        <h2>Live in 30 days. <em>Named by day&nbsp;90.</em></h2>
+        <p class="lead" style="margin-top:16px">Start this week, and the quick fixes land before New&nbsp;Year's.</p>
+      </div>
+      <div class="col rv d1">
+        <ol class="tl" id="tl" style="margin-top:8px">
+          <span class="fill" aria-hidden="true"></span>
+          <li><b>Week 1: kickoff</b><span>Steve and Bridgette map your programs, states and voice with you and&nbsp;Mark.</span></li>
+          <li><b>Week 1: quick fixes</b><span>The .com forwarded, duplicate Google profile merged, address and phone&nbsp;added.</span></li>
+          <li><b>Days 1 to 30: new site</b><span>Off Squarespace, a page per program, live and&nbsp;fast.</span></li>
+          <li><b>Month 2: press and listings</b><span>Practice press release. Listings matched across your telehealth&nbsp;states.</span></li>
+          <li><b>Month 3: videos and reviews</b><span>Explainers out. A simple review ask after every&nbsp;visit.</span></li>
+          <li class="goal"><b>Day 90: the goal</b><span>Named by AI and on page 1 of Google for the programs we pick&nbsp;together.</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICE -->
+<section id="start" style="padding-top:40px">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="goldline"></span>
+      <span class="cap">Your plan</span>
+      <h2>One team. <em>Month to&nbsp;month.</em></h2>
+      <p class="lead" style="margin-top:16px">Like a membership: no contract, cancel any month. The website is free if you start this&nbsp;week.</p>
+    </div>
+    <div class="row">
+      <div class="col rv"><div class="plan main">
+        <span class="badge">We recommend &middot; free site through Dec 24</span>
+        <span class="cap" style="margin-bottom:0">Authority</span>
+        <h3 style="color:#F4F1EA">Everything, done for you</h3>
+        <div class="amt">$5,000</div>
+        <p class="muted">a month. Month to month, no contract.</p>
+        <ul>
+          <li><b>New website, free.</b> A $15,000 value when you start by Thursday, December 24,&nbsp;2026.</li>
+          <li>Every fix above, including the .com and Google&nbsp;profiles</li>
+          <li>Program pages, weekly articles and 2 explainer videos a&nbsp;month</li>
+          <li>Press releases, Google listing and review replies&nbsp;managed</li>
+          <li>Monthly report in plain&nbsp;words</li>
+        </ul>
+        <a class="btn gold" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03" target="_blank" rel="noopener">Start Authority</a>
+      </div></div>
+      <div class="col rv d1"><div class="plan">
+        <span class="cap" style="margin-bottom:0">Own Your Market</span>
+        <h3>The essentials</h3>
+        <div class="amt" style="font-size:58px">$3,000</div>
+        <p class="muted">a month. Month to month, no contract.</p>
+        <ul>
+          <li>Every fix above, including the .com and Google&nbsp;profiles</li>
+          <li>Program pages and a monthly&nbsp;article</li>
+          <li>Google listing and review replies&nbsp;managed</li>
+          <li>Monthly report in plain&nbsp;words</li>
+          <li>Website rebuild not included ($15,000 on its&nbsp;own)</li>
+        </ul>
+        <a class="link" href="https://buy.stripe.com/9B6fZhgrHesi5ia0YrejK01" target="_blank" rel="noopener">Start Own Your Market</a>
+      </div></div>
+    </div>
+
+    <div class="rv" style="text-align:center;padding-top:56px">
+      <svg class="seal" viewBox="0 0 140 140" role="img" aria-label="90-day guarantee seal"><circle cx="70" cy="70" r="64" fill="#0B1A2E"/><g class="ring"><circle cx="70" cy="70" r="53" fill="none" stroke="#8FAEFF" stroke-width="1.5" stroke-dasharray="3 6"/></g><text x="70" y="74" text-anchor="middle" font-family="Cormorant,Georgia,serif" font-size="44" fill="#8FAEFF">90</text><text x="70" y="98" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="14" letter-spacing="3" fill="#F4F1EA">DAYS</text></svg>
+      <h3>Named by AI in 90 days, or we work&nbsp;free.*</h3>
+      <p class="muted" style="max-width:560px;margin:10px auto 0">If AI isn't naming Mecca for the programs we agree on by day 90, we keep working at no charge until it&nbsp;does.</p>
+      <p class="note" style="max-width:560px;margin:10px auto 0">*As long as your accounts stay in good standing and drafts are approved within 3 business days. If a platform suspends a listing, the clock pauses until it's&nbsp;restored.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="dark" style="padding:80px 0">
+  <div class="wrap">
+    <div class="row">
+      <div class="col rv">
+        <span class="cap">Who you'll work with</span>
+        <p><b>Steve Lee</b> &middot; <span class="muted">Founder. Ex-Google search, Microsoft, Spotify, Chase.</span></p>
+        <p><b>Bridgette DeBrino</b> &middot; <span class="muted">Your main contact. 14 years helping run medical&nbsp;practices.</span></p>
+        <p><b>Kody Muffoletto</b> &middot; <span class="muted">Your contact since April.</span></p>
+        <p><b>Caron Cooper</b> &middot; <span class="muted">Runs the team doing the work.</span></p>
+      </div>
+      <div class="col rv d1">
+        <span class="cap">What we've done for others</span>
+        <p><b>Launch release on Yahoo Finance.</b> <span class="muted">For you: Mecca and your two board certifications,&nbsp;announced.</span></p>
+        <p><b>#1 YouTube explainer for its topic.</b> <span class="muted">For you: "GLP-1s without losing muscle," in your&nbsp;words.</span></p>
+        <p><b>Blog post live in 5 days.</b> <span class="muted">For you: a page for every&nbsp;program.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="ctaband dark">
+  <div class="wrap">
+    <div class="cta rv">
+      <span class="cap">Your next step</span>
+      <h2>Ready? <em>Claim the spot.</em></h2>
+      <p class="lead">Start by Thursday, December 24, 2026 and the new website is free. Bridgette books your kickoff right&nbsp;after.</p>
+      <p style="margin:28px 0"><a class="btn" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03" target="_blank" rel="noopener">Start for $5,000 a month</a></p>
+      <p class="note">Secure checkout by Stripe. Cancel any&nbsp;month.</p>
+      <p>Questions first? Text or call Bridgette &middot; <b>(561)&nbsp;436-0607</b> &middot; <a class="link" href="mailto:bridgette@localairegistry.com?subject=Mecca%20Health%20audit">bridgette@localairegistry.com</a></p>
+      <p class="note">Offer valid through Thursday, December 24, 2026. After that, the website is $15,000 on its&nbsp;own.</p>
+    </div>
+  </div>
+</section>
+
+<section style="padding:56px 0 80px">
+  <div class="wrap" style="max-width:860px">
+    <details>
+      <summary>Sources and method</summary>
+      <ul>
+        <li>Your Calendly booking for today's call (Dec 17, 2026): main goal, more quality patients.</li>
+        <li>DataForSEO, December 17, 2026, ChatGPT (gpt-5.5, web search on): "Who is the best longevity doctor in New York City? I want someone who does concierge care, labs like DEXA and VO2 max, and a real plan." Named PrimaryMD SoHo, Dr. Scott Pearlman, Seen Longevity, Dr. Ronald Primas and Extension Health. Mecca not named.</li>
+        <li>Same day, ChatGPT: "I want a doctor in NYC who prescribes GLP-1s like semaglutide or tirzepatide and actually follows up with me, not just a pill mill." Named Weill Cornell Comprehensive Weight Control Center, knownwell, Dr. Ayushi Dixit and Dr.NYC, and advised a board-certified obesity medicine practice. Mecca not named.</li>
+        <li>Same day, ChatGPT: a New Jersey patient asking for a telehealth longevity doctor with hormones, GLP-1s and a membership. Named six New Jersey practices. Mecca not named.</li>
+        <li>Same day, Perplexity (sonar, web search on): "Best concierge medicine practice in Manhattan for longevity and primary care?" and "Where can I get peptide therapy and hormone replacement from a real doctor in New York City?" Eleven practices named in all. Mecca not named.</li>
+        <li>Same day, ChatGPT: "What is Mecca Health in New York and who is Dr. Rue Laka?" Correct description, citing meccahealth.co and LinkedIn.</li>
+        <li>DataForSEO, December 17, 2026: Google mobile results from New York for "longevity doctor nyc," "concierge doctor nyc" and "mecca health nyc"; ranked keywords and traffic estimate for meccahealth.co; Lighthouse test and page checks of the homepage; Google Ads volumes for New York State.</li>
+        <li>meccahealth.com checked December 17, 2026: redirects to a GoDaddy "for sale" page. Program prices from Mecca Health's Cal.com booking page.</li>
+        <li>BrightLocal Local Consumer Review Survey (2026): AI use for local search, 6% to 45%. SOCi Local Visibility Index (2026): ChatGPT recommends about 1.2% of local businesses. Ruler Analytics: 2.3% average conversion.</li>
+        <li>The head-start chart illustrates how work compounds. It is not a forecast.</li>
+      </ul>
+      <p class="note">AI is evolving every day, and Local AI Registry's dedicated local AI research team is always figuring out the best approach.</p>
+    </details>
+  </div>
+</section>
+
+<div class="sticky" id="sticky"><span>Free website through Dec 24.</span><a class="btn gold" href="#start">Next step</a></div>
+
+<script>
+(function(){
+  var d=document, root=d.documentElement, w=window;
+  var PW='mecca', SLUG='mecca';
+  var TRACK_URL='https://script.google.com/macros/s/AKfycbxq7jo6LKMG9JS-O1EVCrNLRlaU6fvfrMOKzqLITe-DkDS6SiuR1s4ds4yB9MYYaQgQ/exec';
+
+  function track(ev){
+    try{
+      if(location.hostname.indexOf('localairegistry.com')<0) return;
+      if(location.search.indexOf('team=1')>-1){ localStorage.setItem('lair_team','1'); }
+      if(localStorage.getItem('lair_team')==='1') return;
+      var i=new Image(); i.src=TRACK_URL+'?p='+encodeURIComponent(SLUG)+'&e='+ev+'&t='+(new Date().getTime());
+    }catch(e){}
+  }
+
+  var f=d.getElementById('gform');
+  if(f){ f.onsubmit=function(e){ if(e&&e.preventDefault) e.preventDefault();
+    var v=(d.getElementById('pw').value||'').replace(/^\s+|\s+$/g,'').toLowerCase();
+    if(v===PW){ try{sessionStorage.setItem('mh_ok','1');}catch(x){} root.className=root.className.replace(/\s*locked/g,''); track('unlock'); }
+    else { d.getElementById('perr').innerHTML='That password didn\'t work. Check Bridgette\'s text.'; track('wrong'); }
+    return false; }; }
+  track('open');
+
+  root.className+=' js';
+  var reduce=w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function addIn(el){ var c=el.getAttribute('class')||''; if(c.indexOf(' in')<0 && c.indexOf('in ')!==0) el.setAttribute('class',c+' in'); }
+  var els=d.querySelectorAll('.rv, .reveal-img');
+  if('IntersectionObserver' in w && !reduce){
+    var io=new IntersectionObserver(function(en){ for(var i=0;i<en.length;i++){ if(en[i].isIntersecting){ addIn(en[i].target); io.unobserve(en[i].target);} } },{rootMargin:'0px 0px -10% 0px'});
+    for(var i=0;i<els.length;i++) io.observe(els[i]);
+  } else { for(var j=0;j<els.length;j++) addIn(els[j]); }
+
+
+  function $(id){ return d.getElementById(id); }
+  /* 11-service wheel */
+  var BP={"K": ["Directory listings", "Press releases", "Video", "SEO", "Website care", "Reputation", "Google profile", "Photo labeling", "Independent articles", "Best-of guides", "AI monitoring"], "S": [1, 1, 0, 0, 1, 1, 0, 1, 1, 1, 0], "P": [1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1], "D": ["Zocdoc, Workup and LinkedIn list you, each a little differently. Our listing check couldn’t match you by name.", "Press logos sit on your site. None came up in the 6 AI answers we ran.", "No YouTube explainers of yours surfaced. Another NYC obesity doctor’s GLP-1 videos did.", "18 searches find your site. Every one is your name. Zero are services.", "Squarespace, a 13.5 MB homepage, speed 59 of 100. Placeholder pages like new-page-2 still live.", "5.0 stars from 8 reviews. The top concierge doctor on Google’s map has 480.", "Two profiles named Mecca Health. One has your reviews. One is empty.", "Program photos have the words baked into the picture. AI can’t read those.", "Your blog page is empty. A podcast interview and a Workup listing are most of what AI finds.", "AI cited lists like Haute MD and Healthspan Map. Neither answer named you.", "Nobody is tracking it yet. Your baseline today: 0 of 6 answers."], "L": [["About 40 directories built and managed for you", "Synced every week from your Google profile", "Your telehealth states listed the same everywhere"], ["A press release every quarter", "Runs on sites AI reads, like Yahoo Finance"], ["Short explainer videos on YouTube, 2 a month", "Made for AI to read, not a big shoot for you"], ["A map of every search new patients make", "A page per program, in words AI repeats", "Code on your site that tells AI what you offer"], ["New site off Squarespace, fast on a phone", "Monthly speed, security and update checks"], ["A simple review ask after every visit", "Every review answered in your voice", "Bad reviews flagged to you first"], ["Duplicate profile merged, address and phone added", "Posts 3 times a week from your own content"], ["Every photo labeled so AI knows what it shows", "Real clinic and team photos, not just stock"], ["Features on independent editorial sites", "Good links added, spammy ones removed"], ["Placement in best-of guides AI quotes", "Kept current as guides update"], ["A monthly report with proof of every AI answer", "Wrong facts found and fixed"]], "Y": ["one Mecca record, so a New Jersey patient sees the same facts everywhere.", "your two board certifications and Parsley Health background, told where AI listens.", "“GLP-1s without losing muscle,” explained by an obesity medicine doctor.", "“GLP-1 doctor NYC” and “longevity doctor NYC” built as your signature searches.", "one booking path and one price list, so nothing contradicts.", "your 5-star rating turned into a count that competes.", "one profile everyone lands on, with your eight reviews on it.", "photos of you and your team, labeled so AI knows they’re Mecca in NYC.", "a story on the family-practice values behind Mecca, with links AI trusts.", "“best concierge doctors in NYC” lists, with your name on them.", "we re-run today’s six questions every month and show you."]};
+  var bpSel=0, nds=d.querySelectorAll('.bp .nd'), sps=d.querySelectorAll('.bp .sp'), bpAuto=!reduce;
+  function esc2(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  function bp(i){
+    bpSel=(i+11)%11;
+    $('bpK').innerHTML='Service '+(bpSel<9?'0':'')+(bpSel+1)+' of 11 &middot; '+(BP.P[bpSel]?'in both plans':'in Authority');
+    var miss=BP.S[bpSel]===0; $('bpS').className='bps '+(miss?'m':'h'); $('bpS').innerHTML=miss?'Missing today':'Half-done today';
+    $('bpT').innerHTML=esc2(BP.K[bpSel]);
+    $('bpD').innerHTML='<b>Today:</b> '+esc2(BP.D[bpSel]);
+    var h=''; for(var k=0;k<BP.L[bpSel].length;k++) h+='<li>'+esc2(BP.L[bpSel][k])+'</li>';
+    $('bpL').innerHTML=h;
+    $('bpY').innerHTML='<b>For you:</b> '+esc2(BP.Y[bpSel]);
+    $('bpN').innerHTML=(bpSel+1)+' / 11';
+    for(var n=0;n<nds.length;n++){ var ix=+nds[n].getAttribute('data-i'), on=ix===bpSel;
+      if(nds[n].tagName.toLowerCase()==='button') nds[n].className='nd '+(BP.S[ix]===0?'m':'h')+(on?' on':''); else nds[n].setAttribute('class','nd'+(on?' on':'')); }
+    for(var q=0;q<sps.length;q++){ var on2=+sps[q].getAttribute('data-i')===bpSel; sps[q].setAttribute('stroke',on2?'#1F4FE0':'rgba(11,26,46,.10)'); sps[q].setAttribute('stroke-width',on2?'3':'1.5'); sps[q].setAttribute('stroke-dasharray',on2?'2 6':''); }
+  }
+  for(var n2=0;n2<nds.length;n2++){
+    nds[n2].onclick=function(){ bp(+this.getAttribute('data-i')); bpAuto=false; };
+    nds[n2].onkeydown=function(e){ if(e.keyCode===13||e.keyCode===32){ if(e.preventDefault) e.preventDefault(); bp(+this.getAttribute('data-i')); bpAuto=false; } };
+  }
+  $('bpPrev').onclick=function(){ bp(bpSel-1); bpAuto=false; }; $('bpNext').onclick=function(){ bp(bpSel+1); bpAuto=false; };
+  bp(0);
+  setInterval(function(){ if(bpAuto && d.visibilityState!=='hidden'){ var r=$('blueprint').getBoundingClientRect(); if(r.top<w.innerHeight && r.bottom>0) bp(bpSel+1); } },5000);
+
+  /* Calculator */
+  var SEARCHES=2440, CONV=0.023;
+  function money(n){ n=Math.round(n); var s=String(n), out=''; while(s.length>3){ out=','+s.slice(-3)+out; s=s.slice(0,-3);} return '$'+s+out; }
+  function comma(n){ return money(n).slice(1); }
+  var shr=$('share'), prc=$('price'), pbs=d.querySelectorAll('.presets button');
+  function calc(){
+    var sh=+shr.value/100, p=+prc.value, won=SEARCHES*sh, pts=won*CONV, t=pts*p;
+    $('rev').innerHTML=money(t); $('wait').innerHTML=money(t);
+    $('sv').innerHTML=comma(won); $('pt').innerHTML=pts.toFixed(1);
+    $('pr2').innerHTML=money(p); $('pv').innerHTML=money(p); $('shv').innerHTML=Math.round(sh*100)+'%';
+    for(var i=0;i<pbs.length;i++) pbs[i].className=(+pbs[i].getAttribute('data-p')===p)?'on':'';
+  }
+  if(shr){ shr.oninput=shr.onchange=calc; prc.oninput=prc.onchange=calc; }
+  for(var b=0;b<pbs.length;b++){ pbs[b].onclick=function(){ prc.value=this.getAttribute('data-p'); calc(); track('calc'); }; }
+  calc();
+
+  /* timeline: light up as you scroll */
+  var tl=d.getElementById('tl'), items=tl?tl.getElementsByTagName('li'):[], fill=tl?tl.querySelector('.fill'):null;
+  /* scroll effects */
+  var prog=d.getElementById('prog'), sticky=d.getElementById('sticky');
+  var pars=d.querySelectorAll('.par'), ticking=false;
+  function onScroll(){
+    ticking=false;
+    var y=w.pageYOffset||root.scrollTop, vh=w.innerHeight, h=(d.body.scrollHeight-vh)||1;
+    if(prog) prog.style.width=Math.min(100,(y/h)*100)+'%';
+    if(sticky){ if(y>vh*0.8){ if(sticky.className.indexOf(' on')<0) sticky.className+=' on'; } else sticky.className=sticky.className.replace(' on',''); }
+    if(reduce) return;
+    for(var p=0;p<pars.length;p++){ var r=pars[p].parentNode.getBoundingClientRect(); if(r.bottom>0&&r.top<vh){ var o=(r.top+r.height/2-vh/2)*-0.12; pars[p].style.webkitTransform=pars[p].style.transform='translateY('+o+'px)'; } }
+    if(tl){ var last=-1; for(var k=0;k<items.length;k++){ var rr=items[k].getBoundingClientRect(); if(rr.top<vh*0.82){ if(items[k].className.indexOf('on')<0) items[k].className+=' on'; last=k; } }
+      if(fill){ var tr=tl.getBoundingClientRect(); var hh=last<0?0:(items[last].getBoundingClientRect().top-tr.top+10); fill.style.height=Math.max(0,hh)+'px'; } }
+  }
+  function req(){ if(!ticking){ ticking=true; (w.requestAnimationFrame||function(cb){setTimeout(cb,16);})(onScroll); } }
+  if(reduce && tl){ for(var q=0;q<items.length;q++) items[q].className+=' on'; }
+  w.addEventListener('scroll',req,false); w.addEventListener('resize',req,false); onScroll();
+})();
+</script>
+</body>
+</html>
