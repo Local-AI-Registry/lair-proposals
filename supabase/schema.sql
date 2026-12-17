@@ -132,6 +132,14 @@ create table if not exists pdf_downloads (
 create index if not exists pdf_downloads_email_at on pdf_downloads (email, at);
 alter table pdf_downloads enable row level security;
 
+-- The edge function writes with the service role. New Supabase projects don't grant it table access
+-- by default, so without these lines every insert fails quietly.
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
+
 -- First proposal on this system.
 insert into proposals (slug, company, rep_name, rep_email, offer_at, offer_text, gate, contact_name)
 values ('usdp', 'U.S. Dermatology Partners', 'Steve Lee', 'steve@localairegistry.com',
