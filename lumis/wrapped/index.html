@@ -523,7 +523,19 @@ body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
 .fanpair{grid-template-columns:1fr 1fr!important;gap:10px!important}.fanpair figure{margin:0}.fanpair ol{font-size:10.5px}
 #hxCrowd,#hxIce,#hxSalmon,#hxGossip,#hxChest,#hxMirror,#hxDeals,#hxTease,#aiViz,#hxWed{max-height:34svh;width:auto;max-width:100%;margin-inline:auto;display:block}
 }
-@media(max-width:600px){.bag{grid-template-columns:72px repeat(5,1fr);gap:6px 5px}.bag>span{font-size:9px;letter-spacing:.02em}.bag>b{font-size:12px}}
+/* Phone polish pass 2: no stickers over headlines, full eyebrow labels, readable small type */
+@media(max-width:700px){
+.s>.stk,.s>.seal{display:none!important}
+.eb{flex-wrap:nowrap;align-items:flex-start;white-space:normal;overflow:visible}.eb .ch{flex:none}.eb .lb{flex:1 1 auto;min-width:0;align-items:flex-start;overflow:visible;white-space:normal;letter-spacing:.1em;line-height:1.35;font-size:11px;padding-top:4px}.eb .lb::before{flex:none;margin-top:4px}
+.so-k{font-size:11px!important;letter-spacing:.12em}
+.stcard .top{font-size:10.5px}
+.mages .ma{font-size:10.5px!important}
+.fanscore{font-size:17px}.fanscore span{display:block;height:0;overflow:hidden}
+.mix{grid-template-columns:minmax(0,1fr)!important;padding:16px 18px}.mix>*{min-width:0}
+.mix .mixchips{margin-inline:-18px;padding-inline:18px}
+#seisRow,#gta .gtarow,#archGrid,#bts .g2>.stack.rv,#prada .g2>.stack:nth-child(2),#aesdeals .g2>.stack.rv,#aesfear .g2>.stack.rv,#aeslift .g2>.stack>div.rv:not(.eb),#aesyoy .yoy,#aes2027 .fcx,#aes2027 .fcr-l,#dict,#method .rules,#label .lessons{align-items:flex-start}
+}
+@media(max-width:600px){.bag{grid-template-columns:72px repeat(5,1fr);gap:6px 5px}.bag>span{font-size:10.5px;letter-spacing:0}.bag>b{font-size:12px}}
 .t-coral .card{background:#fff;border-color:var(--ink);box-shadow:6px 6px 0 var(--ink);color:var(--ink)}
 .fanlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .fanlist span{font:800 10.5px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;padding:6px 9px 5px;border-radius:99px;background:rgba(11,26,46,.08)}
