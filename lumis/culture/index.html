@@ -1315,6 +1315,13 @@ $$("svg.px").forEach(pixel);
   document.querySelectorAll(".s svg").forEach(g=>{if(g.querySelectorAll("*").length>110)g.classList.add("lay")});
   document.querySelectorAll(".s *").forEach(e=>{const bs=getComputedStyle(e).boxShadow;if(bs&&bs!=="none"&&/\d+px \d+px [1-9]\d*px/.test(bs))e.style.boxShadow="none"});
 })();
+
+/* JS tween for SVG geometry (Safari can't CSS-transition cx/cy/width) */
+function tween(el,attrs,dur,delay,ease){const from={};for(const k in attrs)from[k]=parseFloat(el.getAttribute(k))||0;
+  ease=ease||(t=>1-Math.pow(1-t,3));const t0=performance.now()+delay*1000;
+  function f(now){const t=Math.min(1,Math.max(0,(now-t0)/(dur*1000)));const e=ease(t);for(const k in attrs)el.setAttribute(k,from[k]+(attrs[k]-from[k])*e);if(t<1)requestAnimationFrame(f)}
+  requestAnimationFrame(f)}
+const backOut=t=>{const c=1.4;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
 /* ---------- COVER GLOBE ---------- */
 (function(){
   const c=$("#globe");const N=520;const P=[];const g=Math.PI*(3-Math.sqrt(5));
@@ -1418,9 +1425,9 @@ $$("svg.px").forEach(pixel);
     el("path",{d:`M${x-12} 116 L${x+12} 108`,stroke:CORAL,"stroke-width":3,"stroke-linecap":"round",class:"pop",style:`--d:${.4+k*.15}`},s)});
   const nodes=[];for(let i=0;i<34;i++){const k=i%3;const x0=xs[k],y0=280-rnd()*90;const tx=40+rnd()*360,ty=20+rnd()*80;nodes.push({x0,y0,tx,ty,k})}
   const g=el("g",{},s);
-  const lines=[];for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const a=nodes[i],b=nodes[j];if(Math.hypot(a.tx-b.tx,a.ty-b.ty)<62&&a.k!==b.k)lines.push(el("line",{x1:a.tx,y1:a.ty,x2:b.tx,y2:b.ty,stroke:BLUE,"stroke-width":1,opacity:0,style:"transition:opacity 1s 1.8s"},g))}
-  const cs=nodes.map((n,i)=>el("circle",{cx:n.x0,cy:n.y0,r:4,fill:[BLUE,CORAL,GREEN][n.k],style:`transition:cx 1.4s cubic-bezier(.3,1.2,.4,1) ${.5+i*.025}s, cy 1.4s cubic-bezier(.3,1.2,.4,1) ${.5+i*.025}s`},g));
-  onIn.v3=()=>{cs.forEach((c,i)=>{c.setAttribute("cx",nodes[i].tx);c.setAttribute("cy",nodes[i].ty)});lines.forEach(l=>l.setAttribute("opacity",".45"))};
+  const lines=[];for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const a=nodes[i],b=nodes[j];if(Math.hypot(a.tx-b.tx,a.ty-b.ty)<62&&a.k!==b.k)lines.push(el("line",{x1:a.tx,y1:a.ty,x2:b.tx,y2:b.ty,stroke:BLUE,"stroke-width":1,style:"opacity:0;transition:opacity 1s 1.8s"},g))}
+  const cs=nodes.map((n,i)=>el("circle",{cx:n.x0,cy:n.y0,r:4,fill:[BLUE,CORAL,GREEN][n.k],},g));
+  onIn.v3=()=>{cs.forEach((c,i)=>tween(c,{cx:nodes[i].tx,cy:nodes[i].ty},1.4,.5+i*.025,backOut));lines.forEach(l=>l.style.opacity=".45")};
 })();
 
 /* ---------- WEIRD GRIDS ---------- */
@@ -1453,12 +1460,12 @@ $$("svg.px").forEach(pixel);
   t(210,116,">",{"font-size":38,fill:CORAL,"text-anchor":"middle","letter-spacing":0});
   t(20,250,"SWEAT THE LAST 5%");
   el("rect",{x:20,y:266,width:400,height:26,rx:13,fill:"rgba(255,255,255,.12)"},s);
-  const fill=el("rect",{x:20,y:266,width:0,height:26,rx:13,fill:"#fff",style:"transition:width 1.6s cubic-bezier(.3,.7,.2,1) .4s"},s);
-  const last=el("rect",{x:400,y:266,width:0,height:26,rx:13,fill:CORAL,style:"transition:width .6s cubic-bezier(.3,1.6,.4,1) 2.1s"},s);
+  const fill=el("rect",{x:20,y:266,width:0,height:26,rx:13,fill:"#fff"},s);
+  const last=el("rect",{x:400,y:266,width:0,height:26,rx:13,fill:CORAL},s);
   for(let i=0;i<20;i++)el("circle",{cx:30+i*20,cy:279,r:1.6,fill:INK,opacity:.35},s);
   t(400,316,"95% → 100%",{"text-anchor":"middle",fill:CORAL,"font-size":12});
   t(220,360,"THEN CELEBRATE LIKE ABSOLUTE IDIOTS.",{"text-anchor":"middle",fill:"#fff"});
-  onIn.v6=()=>{fill.setAttribute("width",380);last.setAttribute("x",380);last.setAttribute("width",40)};
+  onIn.v6=()=>{tween(fill,{width:380},1.6,.4);tween(last,{x:380,width:40},.6,2.1,backOut)};
 })();
 
 /* ---------- ARROWS (row) ---------- */
