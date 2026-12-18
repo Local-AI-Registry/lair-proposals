@@ -765,6 +765,172 @@ html:not(.print) #cover .hero-h{translate:calc(var(--x,0) * -40px) 0}
 @media print{.nextup{display:none}.kwi{transform:none!important}.hand.wr{clip-path:none!important}}
 html.print .nextup{display:none}html.print .kwi{transform:none!important}html.print .hand.wr{clip-path:none!important}
 @media(prefers-reduced-motion:reduce){.kwi{transform:none!important;transition:none}.hand.wr{clip-path:none!important}.sto *{animation:none!important}.nextup i{animation:none}}
+/* ---- takeaways: one format per idea ---- */
+.tq{--tk-ink:#0B1A2E;max-width:470px;margin:18px 0 4px;color:var(--tk-ink);font:500 16px/1.45 var(--text);position:relative}
+.tq p{margin:0}
+.tq .q-k{font:800 10.5px/1 var(--head);letter-spacing:.16em;text-transform:uppercase}
+.tq .q-hw{font-family:var(--disp);font-style:italic;font-weight:600}
+.tq.tqc{background:#fff;border:2px solid var(--tk-ink);border-radius:14px;box-shadow:5px 5px 0 var(--tk-ink)}
+.t-ink .tq.tqc,.t-blue .tq.tqc,.t-coral .tq.tqc{box-shadow:5px 5px 0 rgba(0,0,0,.35)}
+/* stamp */
+.tq-stamp{padding:20px 22px 18px;border:2px dashed currentColor;border-radius:12px;color:inherit}
+.tq-stamp .q-mark{position:absolute;top:-15px;right:18px;transform:rotate(-6deg);padding:5px 10px;border:2.5px solid var(--coral);color:var(--coral);background:#fff;border-radius:6px;font:800 12px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;box-shadow:0 0 0 3px #fff}
+.tq-stamp p{font:700 clamp(18px,1.6vw,21px)/1.35 var(--head);letter-spacing:-.01em}
+/* calendar */
+.tq-cal{overflow:hidden}
+.tq-cal .q-top{background:var(--coral);color:#fff;padding:9px 16px;display:flex;justify-content:space-between}
+.tq-cal .q-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:14px 16px 4px}
+.tq-cal .q-wk span{display:grid;place-items:center;height:38px;border:1.5px solid rgba(11,26,46,.15);border-radius:8px;font:800 13px var(--head);position:relative}
+.tq-cal .q-wk .q-yes{border:2.5px solid var(--coral);color:var(--coral);border-radius:50%}
+.tq-cal .q-wk .q-no{color:rgba(11,26,46,.35)}
+.tq-cal .q-wk .q-no::after{content:"";position:absolute;left:18%;right:18%;top:50%;border-top:2.5px solid var(--tk-ink);transform:rotate(-30deg)}
+.tq-cal .q-lg{display:flex;justify-content:space-between;padding:0 16px;font:700 11px var(--head);color:rgba(11,26,46,.55)}
+.tq-cal .q-lg b{color:var(--coral)}
+.tq-cal p{padding:10px 16px 16px;font-weight:600}
+/* push notification */
+.tq-push{background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:20px;padding:14px 16px;display:grid;grid-template-columns:40px 1fr;gap:4px 12px;box-shadow:0 14px 40px rgba(11,26,46,.18);border:1px solid rgba(11,26,46,.08)}
+.tq-push .q-ic{grid-row:span 2;width:40px;height:40px;border-radius:10px;background:var(--ink);display:grid;place-items:center}
+.tq-push .q-hd{display:flex;justify-content:space-between;font:700 12px var(--head);color:rgba(11,26,46,.55)}
+.tq-push .q-hd b{color:var(--coral);letter-spacing:.12em;text-transform:uppercase;font-size:11px}
+.tq-push p{font-weight:600}
+/* receipt */
+.tq-rc{background:#fff;padding:18px 20px 22px;font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:14px;line-height:1.5;filter:drop-shadow(4px 5px 0 rgba(11,26,46,.18));--z:10px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--z) 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--z) 100%;padding-bottom:28px;max-width:400px}
+.tq-rc .q-k{display:block;text-align:center;padding-bottom:10px;border-bottom:1.5px dashed rgba(11,26,46,.4);margin-bottom:10px;font-size:12px}
+.tq-rc .q-row{display:flex;justify-content:space-between;gap:12px}
+.tq-rc .q-row s{opacity:.5}
+.tq-rc .q-row span:first-child{white-space:nowrap}
+.tq-rc .q-row span:last-child{text-align:right}
+.tq-tab .q-no{white-space:nowrap;display:inline-block}
+.tq-rc .q-tot{border-top:1.5px dashed rgba(11,26,46,.4);margin-top:10px;padding-top:10px;font-weight:700}
+/* rx */
+.tq-rx{background:#FBFAF6;border:1.5px solid rgba(11,26,46,.25);border-radius:6px;padding:16px 20px 16px 22px;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:rotate(-1.2deg);}
+.tq-rx .q-hd{display:flex;align-items:flex-end;gap:14px;border-bottom:2px solid var(--tk-ink);padding-bottom:8px;margin-bottom:10px}
+.tq-rx .q-rx{font:800 38px/0.8 var(--disp);font-style:italic;color:var(--coral)}
+.tq-rx .q-who{font:600 12px/1.3 var(--text);color:rgba(11,26,46,.6)}
+.tq-rx .q-who b{display:block;color:var(--tk-ink);font:800 13px var(--head)}
+.tq-rx p{font:italic 600 21px/28px var(--disp);color:#163BAF;background:repeating-linear-gradient(transparent 0 27px,rgba(31,79,224,.16) 27px 28px)}
+.tq-rx .q-ft{display:flex;justify-content:space-between;margin-top:12px;font:700 11px var(--head);color:rgba(11,26,46,.55);letter-spacing:.06em;text-transform:uppercase}
+.tq-rx .q-sig{font:italic 600 18px var(--disp);text-transform:none;letter-spacing:0;color:var(--tk-ink)}
+/* margin note */
+.tq-mg{display:grid;grid-template-columns:54px 1fr;gap:6px;align-items:start;color:inherit}
+.tq-mg svg{width:54px;height:60px;color:var(--coral)}
+.tq-mg p{font:italic 600 clamp(20px,1.9vw,25px)/1.25 var(--disp)}
+.tq-mg p em{font-style:inherit;background:linear-gradient(transparent 62%,rgba(255,90,60,.45) 62% 92%,transparent 92%)}
+/* split verdict */
+.tq-split{display:grid;grid-template-columns:1fr 1fr;gap:0;overflow:hidden}
+.tq-split>div{padding:16px 16px 18px}
+.tq-split>div+div{background:var(--tk-ink);color:#fff}
+.tq-split .q-q{font:600 14px/1.3 var(--text);opacity:.75;display:block;margin-bottom:8px}
+.tq-split .q-a{font:800 clamp(19px,1.8vw,23px)/1.05 var(--head);text-transform:uppercase;letter-spacing:-.01em}
+.tq-split>div:first-child .q-a{color:var(--coral)}
+/* sticky note */
+.tq-sticky{background:#FFE27A;padding:24px 22px 22px;max-width:360px;transform:rotate(1.6deg);box-shadow:0 14px 22px -10px rgba(11,26,46,.45);border-radius:2px 2px 18px 2px}
+.tq-sticky::before{content:"";position:absolute;top:-11px;left:50%;width:92px;height:24px;transform:translateX(-50%) rotate(-3deg);background:rgba(255,255,255,.55);border:1px solid rgba(11,26,46,.08)}
+.tq-sticky p{font:italic 600 22px/1.25 var(--disp)}
+/* rosette */
+.tq-ros{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;padding:14px 18px 14px 14px}
+.tq-ros svg{width:76px;height:96px}
+.tq-ros p{font:700 17px/1.35 var(--head)}
+/* whisper */
+.tq-wh{border:2px dashed rgba(255,255,255,.75);border-radius:22px 22px 22px 4px;padding:16px 20px;color:#fff}
+.tq-wh .q-k{display:block;margin-bottom:6px;font-family:var(--disp);font-style:italic;font-size:22px;letter-spacing:0;text-transform:none;opacity:.8}
+.tq-wh p{font:600 18px/1.4 var(--text)}
+.tq-wh::after{content:"";position:absolute;left:-2px;bottom:-16px;width:22px;height:16px;border-left:2px dashed rgba(255,255,255,.75);transform:skewX(30deg);transform-origin:top}
+/* marker */
+.tq-mk p{font:800 clamp(20px,2vw,26px)/1.3 var(--head);letter-spacing:-.015em}
+.tq-mk mark{background:linear-gradient(100deg,transparent 2%,#FFD84A 4% 96%,transparent 98%);padding:0 .1em;color:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.tq-mk .q-k{display:block;margin-bottom:8px;color:var(--coral)}
+/* menu */
+.tq-menu{background:#FBF8F0;border:1.5px solid var(--tk-ink);outline:1.5px solid var(--tk-ink);outline-offset:4px;padding:18px 22px;text-align:center;max-width:400px;margin-left:5px}
+.tq-menu .q-k{display:block;letter-spacing:.3em}
+.tq-menu .q-it{display:flex;align-items:baseline;gap:8px;margin:12px 0 4px;font:italic 600 21px var(--disp)}
+.tq-menu .q-it s{color:rgba(11,26,46,.45);font-size:17px}
+.tq-menu .q-it .q-dt{flex:1;border-bottom:2px dotted rgba(11,26,46,.35)}
+.tq-menu .q-it b{font:800 17px var(--head);font-style:normal;color:var(--coral);text-transform:uppercase}
+.tq-menu p{font-size:14.5px;color:rgba(11,26,46,.75);border-top:1px solid rgba(11,26,46,.2);padding-top:10px;margin-top:10px}
+/* postcard */
+.tq-pc{display:grid;grid-template-columns:1fr 92px;gap:14px;padding:18px;background:#fff;border-radius:6px;box-shadow:0 12px 30px rgba(11,26,46,.18);border:1px solid rgba(11,26,46,.12);background-image:linear-gradient(90deg,transparent calc(100% - 115px),rgba(11,26,46,.15) calc(100% - 115px) calc(100% - 114px),transparent calc(100% - 114px))}
+.tq-pc p{font:italic 600 21px/1.3 var(--disp);padding-right:16px}
+.tq-pc .q-st{width:80px;height:92px;border:3px dotted var(--coral);display:grid;place-items:center;align-content:center;font:800 22px/1 var(--head);color:var(--coral);justify-self:end;position:relative}
+.tq-pc .q-st small{display:block;font-size:9px;letter-spacing:.14em;color:var(--tk-ink);margin-top:4px}
+.tq-pc .q-pm{position:absolute;left:-58px;bottom:-30px;width:64px;height:64px;border:2px solid rgba(31,79,224,.7);border-radius:50%;display:grid;place-items:center;font:800 10px/1.1 var(--head);color:rgba(31,79,224,.85);transform:rotate(-14deg);text-align:center;background:rgba(255,255,255,.6)}
+.tq-pc .q-ww{font:700 11px var(--head);letter-spacing:.12em;text-transform:uppercase;color:rgba(11,26,46,.5);margin-top:10px;display:block;font-style:normal}
+/* redline press release */
+.tq-pr{background:#fff;padding:18px 20px;border:1px solid rgba(11,26,46,.2);box-shadow:0 10px 26px rgba(11,26,46,.14)}
+.tq-pr .q-k{display:inline-block;position:relative;color:rgba(11,26,46,.55)}
+.tq-pr .q-k::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;border-top:3px solid var(--coral);transform:rotate(-2deg)}
+.tq-pr .q-fix{font:italic 700 21px var(--disp);color:var(--coral);margin-left:10px}
+.tq-pr .q-ln{height:7px;background:rgba(11,26,46,.12);border-radius:4px;margin:10px 0}
+.tq-pr .q-ln:nth-child(3){width:80%}
+.tq-pr p{font:700 17px/1.4 var(--head);margin-top:12px}
+/* polaroids */
+.tq-pol{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.tq-pol figure{margin:0;background:#fff;padding:8px 8px 30px;box-shadow:0 10px 20px rgba(11,26,46,.28);width:132px;position:relative}
+.tq-pol figure:first-child{transform:rotate(-4deg)}
+.tq-pol figure:nth-child(2){transform:rotate(3deg);margin-top:8px}
+.tq-pol figure i{display:block;aspect-ratio:1;background:radial-gradient(circle at 50% 40%,#CBBFA8 0 20%,transparent 21%),radial-gradient(ellipse 46% 34% at 50% 100%,#CBBFA8 0 98%,transparent 100%),#E8E2D4}
+.tq-pol figure:nth-child(2) i{background:radial-gradient(circle at 50% 40%,#E9B9A0 0 20%,transparent 21%),radial-gradient(ellipse 46% 34% at 50% 100%,#E9B9A0 0 98%,transparent 100%),#FBEFE6}
+.tq-pol figcaption{position:absolute;bottom:6px;left:0;right:0;text-align:center;font:italic 600 17px var(--disp);color:var(--tk-ink)}
+.tq-pol p{flex:1 1 190px;font:700 18px/1.35 var(--head);color:var(--tk-ink);align-self:center}
+/* tabloid */
+.tq-tab{background:#F1EDE3;color:var(--tk-ink);padding:16px 20px 20px;transform:rotate(-1deg);box-shadow:0 14px 30px rgba(0,0,0,.3);clip-path:polygon(0 3%,4% 0,9% 2%,15% 0,22% 2%,30% 0,38% 2%,47% 0,55% 2%,63% 0,71% 2%,80% 0,88% 2%,95% 0,100% 2%,100% 97%,95% 100%,88% 98%,80% 100%,71% 98%,63% 100%,55% 98%,47% 100%,38% 98%,30% 100%,22% 98%,15% 100%,9% 98%,4% 100%,0 97%)}
+.tq-tab .q-mh{display:flex;justify-content:space-between;border-bottom:3px double var(--tk-ink);padding-bottom:6px;font:800 11px var(--head);letter-spacing:.2em;text-transform:uppercase}
+.tq-tab .q-hl{font:800 clamp(30px,3vw,40px)/.95 var(--head);text-transform:uppercase;letter-spacing:-.03em;margin:10px 0 2px;position:relative;display:inline-block}
+.tq-tab .q-hl::after{content:"";position:absolute;inset:-6px -10px;border:3px solid var(--coral);border-radius:50%;transform:rotate(-3deg)}
+.tq-tab .q-no{font:italic 700 22px var(--disp);color:var(--coral);margin-left:16px}
+.tq-tab p{font:500 15.5px/1.45 Georgia,serif;margin-top:12px;max-width:40ch}
+/* his & hers search bars */
+.tq-sb{display:grid;gap:10px}
+.tq-sb .q-bar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:#fff;border:2px solid var(--tk-ink);border-radius:999px;padding:8px 10px 8px 16px;box-shadow:3px 3px 0 var(--tk-ink)}
+.tq-sb .q-who{font:800 10px var(--head);letter-spacing:.14em;text-transform:uppercase;color:rgba(11,26,46,.5)}
+.tq-sb .q-q{font:600 16px var(--text)}
+.tq-sb .q-tg{font:800 11px var(--head);letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:#ECE6D6}
+.tq-sb .q-tg.q-hot{background:var(--coral);color:#fff}
+.tq-sb p{font:italic 600 22px/1.25 var(--disp);margin-top:4px;color:inherit}
+/* shelf tag */
+.tq-tag{display:flex;align-items:stretch;max-width:430px;filter:drop-shadow(4px 4px 0 rgba(11,26,46,.85))}
+.tq-tag .q-tip{width:34px;background:var(--coral);clip-path:polygon(100% 0,100% 100%,0 50%);position:relative}
+.tq-tag .q-tip::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;right:8px;top:calc(50% - 4.5px)}
+.tq-tag .q-bd{flex:1;background:var(--coral);color:#fff;padding:14px 18px;border-radius:0 10px 10px 0}
+.tq-tag .q-bd .q-k{opacity:.85}
+.tq-tag .q-row{display:flex;justify-content:space-between;align-items:baseline;font:800 18px/1.3 var(--head);margin-top:6px}
+.tq-tag .q-row span:last-child{font:700 11px var(--head);letter-spacing:.12em;text-transform:uppercase;background:#fff;color:var(--coral);padding:3px 7px;border-radius:5px}
+.tq-tag .q-row.q-two{opacity:.7}.tq-tag .q-row.q-two span:last-child{background:transparent;color:#fff;border:1.5px solid #fff}
+.tq-tag p{font-size:14.5px;margin-top:8px;font-weight:600}
+/* hello my name is */
+.tq-hello{background:#E8362B;border-radius:16px;padding:10px 0 0;max-width:360px;text-align:center;color:#fff;box-shadow:0 10px 24px rgba(11,26,46,.25);transform:rotate(-2deg)}
+.tq-hello .q-h1{font:800 34px/1 var(--head);letter-spacing:.02em}
+.tq-hello .q-h2{font:700 12px var(--head);letter-spacing:.18em;text-transform:uppercase;padding:2px 0 10px;display:block}
+.tq-hello .q-nm{background:#fff;color:var(--tk-ink);padding:14px 18px 12px;margin:0 0 14px;font:italic 700 30px/1.1 var(--disp)}
+.tq-hello .q-nm s{color:rgba(11,26,46,.4);font-size:22px;display:block;text-decoration-color:var(--coral);text-decoration-thickness:3px}
+.tq-hello p{font:600 14.5px/1.4 var(--text);padding:0 18px 16px}
+/* bet slip */
+.tq-bet{background:#fff;border-radius:10px;overflow:hidden;max-width:420px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+.tq-bet .q-top{background:#FFC93C;padding:10px 16px;display:flex;justify-content:space-between}
+.tq-bet .q-row{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 16px;border-bottom:1.5px dashed rgba(11,26,46,.25);font:700 16px var(--head)}
+.tq-bet .q-row small{display:block;font:500 12.5px var(--text);color:rgba(11,26,46,.55)}
+.tq-bet .q-pk{align-self:center;font:800 11px var(--head);letter-spacing:.12em;padding:6px 10px;border-radius:6px;background:var(--ink);color:#fff}
+.tq-bet .q-pk.q-no{background:transparent;color:var(--tk-ink);border:1.5px solid var(--tk-ink)}
+.tq-bet p{padding:10px 16px 14px;font:italic 600 19px var(--disp)}
+/* AI answer */
+.tq-ai{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.tq-ai .q-hd{display:flex;align-items:center;gap:8px;font:800 12px var(--head);letter-spacing:.06em;margin-bottom:8px}
+.tq-ai .q-hd svg{width:18px;height:18px}
+.tq-ai p{font:500 16px/1.5 var(--text)}
+.tq-ai .q-src{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.tq-ai .q-src .q-k{color:rgba(11,26,46,.5)}
+.tq-ai .q-src span:not(.q-k){font:600 12.5px var(--text);padding:5px 10px;border-radius:999px;background:#EEF1F8}
+.tq-ai .q-src span.q-on{background:var(--coral);color:#fff}
+.tq-ai .q-src span.q-off{text-decoration:line-through;opacity:.45}
+/* calendar invite */
+.tq-inv{display:grid;grid-template-columns:6px 1fr;overflow:hidden}
+.tq-inv::before{content:"";background:var(--blue)}
+.tq-inv>div{padding:14px 18px}
+.tq-inv .q-t{font:800 18px/1.25 var(--head)}
+.tq-inv .q-m{display:flex;gap:14px;flex-wrap:wrap;font:600 13px var(--text);color:rgba(11,26,46,.6);margin:6px 0 10px}
+.tq-inv .q-m b{color:var(--blue)}
+.tq-inv p{font:italic 600 19px/1.3 var(--disp);border-top:1px solid rgba(11,26,46,.12);padding-top:10px}
+@media(max-width:700px){.tq{max-width:100%}.tq-tab p{max-width:none}.tq-split .q-a{font-size:18px}}
 </style></head>
 <body data-theme="white">
 <div class="prog" id="prog"></div>
@@ -849,7 +1015,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
       <div class="eb rv"><span class="ch">00</span><span class="lb">How we did this</span></div>
       <h2 class="mega md rv" style="--d:.1">This isn’t a list of fun facts<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">Anyone can find two lines that move together. <b>One match can be luck. Many matches that agree, and survive testing, are a signal.</b></p>
-      <p class="hand c-coral rv sw" style="--d:.3">(next time someone shows you one spooky chart, ask what happened when they shuffled it.)</p>
+      <div class="tq tq-stamp  rv" style="--d:.3" role="note" aria-label="Rule of thumb"><span class="q-mark" aria-hidden="true">Rule of thumb</span><p>Next time someone shows you one spooky chart, ask what happened when they shuffled it.</p></div>
       <svg class="hx rv" id="hxCorr" viewBox="0 0 460 300" style="--d:.2;max-width:460px" role="img" aria-label="A correlation lesson. Three small dot charts: 1 means two searches rise and fall together, 0 means no link, minus 1 means opposites. Below, for the Swift and Kelce wedding: the best single search predicts where it was searched at 0.28, a stack of about 80 everyday searches at 0.74, and shuffled luck at about zero."></svg>
     </div>
     <div class="stack rv" style="--d:.2">
@@ -876,7 +1042,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
     <div class="eb rv"><span class="ch">Ch. 01</span><span class="lb">The search calendar · 18 feelings × 52 weeks</span></div>
     <h2 class="mega md rv" style="--d:.1">Pick a feeling. We’ll tell you which week America has it<span class="dot"></span></h2>
     <p class="hand c-coral rv" style="--d:.12;margin:6px 0 10px">(tap any search below. yes, even vasectomy.)</p>
-      <p class="hand c-coral rv sw" style="--d:.3">(run the campaign the week they search it, not the week the agency had open.)</p>
+      <div class="tq tq-cal tqc rv" style="--d:.3" role="note" aria-label="Takeaway"><div class="q-top"><span class="q-k">Your media calendar</span><span class="q-k" aria-hidden="true">One week</span></div><div class="q-wk" aria-hidden="true"><span>M</span><span>T</span><span class="q-yes">W</span><span>T</span><span class="q-no">F</span><span>S</span><span>S</span></div><div class="q-lg" aria-hidden="true"><span><b>○</b> they search</span><span>✕ agency had open</span></div><p>Run the campaign the week they search it, not the week the agency had open.</p></div>
     <div class="chiprow rv" style="--d:.15" id="calChips"></div>
     <div class="calsel rv" style="--d:.18" id="calTitle">Ugly sweater</div>
     <div class="rv" style="--d:.2;margin-top:22px"><svg class="viz" id="calViz" viewBox="0 0 1040 250" role="img" aria-label="Weekly pattern for the selected search"></svg></div>
@@ -893,7 +1059,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
     <div class="eb rv"><span class="ch">Ch. 02</span><span class="lb">Search is a seismograph</span></div>
     <div class="headrow"><h2 class="mega md rv" style="--d:.1">One ruling. One breakup. One ring<span class="dot"></span></h2><svg class="px" data-px="wave" aria-label="A dot-matrix seismograph line"></svg></div>
     <p class="lead rv" style="--d:.15;margin-top:14px">The news shows up in the search bar the same week it happens. Each line is one search, week by week. The coral dot is where America lost it.</p>
-      <p class="hand c-coral rv sw" style="--d:.3">(the news hits search the same week. if your crisis plan needs a month of meetings, it’s a postmortem.)</p>
+      <div class="tq tq-push  rv" style="--d:.3" role="note" aria-label="Takeaway"><span class="q-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 4h4v11h10v5H5z" fill="#fff"/><path d="M5 15h4v5H5z" fill="#FF5A3C"/></svg></span><span class="q-hd"><b>Breaking</b><span>now</span></span><p>The news hits search the same week. If your crisis plan needs a month of meetings, it’s a postmortem.</p></div>
     <div class="g3 rv" style="--d:.2;margin-top:26px" id="seisRow"></div>
     <p class="src">Weekly Google Trends, US. “× normal” compares the spike week with the same week in other years after removing each search’s own trend. Timing is a fact. Cause is our read.</p>
   </div>
@@ -907,7 +1073,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
       <div class="eb rv"><span class="ch">Aesthetics</span><span class="lb">A taste of the special edition</span></div>
       <h2 class="mega md rv" style="--d:.1">The news talks pillow face. America searches lip filler<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">“Pillow face” hit about <b>60,000</b> searches a month in fall 2024. It’s back near <b>5,000</b>, down about 90%. Lip filler still gets about <b>74,000</b> a month. <b>The scare word made the news. The treatment kept the search bar.</b></p>
-      <p class="hand c-coral rv sw" style="--d:.3">(write for the 74,000 searching lip filler, not the headline. scare words fade in a year.)</p>
+      <div class="tq tq-rc  rv" style="--d:.3" role="note" aria-label="Takeaway: write for the 74,000 searching lip filler, not the headline. Scare words fade in a year."><span class="q-k">Takeaway</span><div class="q-row"><span>Write for</span><span>74,000 searching lip filler</span></div><div class="q-row"><span>Not for</span><span><s>the headline</s></span></div><div class="q-tot">Scare words fade in a year.</div></div>
       <div class="tease rv" style="--d:.2"><p class="tlab">Also inside the aesthetics special edition</p><ul><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Botox is a verb: six toxin brands, one word</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Sculptra, the facelift and Denise Richards</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Evolus × Profhilo, Obagi, SKINVIVE’s neck, Boey</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Looksmaxxing: guys google the hack, women google the Botox</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>2025’s trends one year later, and our 2027 search forecast</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>“Ozempic face”: 201,000 searches, 1 in 200 shopping</span></li><li><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>The salmon that swam upstream: PDRN</span></li></ul></div>
       <a class="cta2 rv" style="--d:.25" href="#gate">Unlock the aesthetics edition ↓</a>
     </div>
@@ -963,7 +1129,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
       <div class="eb rv"><span class="ch">Ch. 03</span><span class="lb">The 2026 tour</span></div>
       <div class="headrow"><h2 class="mega md rv" style="--d:.1">2026, tested like a drug trial<span class="dot"></span></h2><svg class="px" data-px="flask" aria-label="A dot-matrix lab flask"></svg></div>
       <p class="lead rv" style="--d:.2">Seven moments everyone talked about. For each one we asked two questions:</p>
-      <p class="hand c-coral rv sw" style="--d:.3">(before you buy a moment, check if it moves your market or just your feed.)</p>
+      <div class="tq tq-rx  rv" style="--d:.3" role="note" aria-label="Prescription"><div class="q-hd"><span class="q-rx" aria-hidden="true">Rx</span><span class="q-who"><b>For: your marketing plan</b>Take before every trend</span></div><p>Before you buy a moment, check if it moves your market or just your feed.</p><div class="q-ft"><span>Refills: unlimited</span><span class="q-sig">Lumis research</span></div></div>
       <ul class="looks rv" style="--d:.25">
         <li><span><b>Ripple:</b> what else moved that week? Beauty, pharma, healthcare, retail. Each lift is checked against the same week in other years and against 112 random “placebo” weeks.</span></li>
         <li><span><b>Fan map:</b> which states cared most, what else do those states search, and can we predict the map from everyday searches alone?</span></li>
@@ -1072,7 +1238,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
   <div class="w">
     <span class="when rv">Mar 15 · BTS “Arirang”  ·  Jul 19 · World Cup final</span>
     <h2 class="mega md rv" style="--d:.1">The K-pop map is a K-beauty map. <span class="c-mute">The World Cup map is a city map<span class="dot"></span></span></h2>
-      <p class="hand c-coral rv sw" style="--d:.3">(selling K-beauty? start in the K-pop states: Hawaii, Nevada, California. same map, maybe not the same fans.)</p>
+      <div class="tq tq-mg  rv" style="--d:.3" role="note" aria-label="Margin note"><svg viewBox="0 0 54 60" aria-hidden="true"><path d="M46 56C20 52 8 38 10 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3 17l7-11 8 10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><p>selling K-beauty? start in the K-pop states: Hawaii, Nevada, California. same map, maybe not the same fans.</p></div>
    <div class="g2 top" style="margin-top:18px">
     <div class="stack">
       <div class="mtabs rv" style="--d:.15" id="btsTabs"></div>
@@ -1125,7 +1291,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
   <div class="w">
     <div class="eb rv"><span class="ch">Ch. 03</span><span class="lb">The ripple matrix</span></div>
     <h2 class="mega md rv" style="--d:.1">Pop culture moves beauty and retail. <span class="c-mute">It barely touches prescriptions</span><span class="dot"></span></h2>
-      <p class="hand c-coral rv sw" style="--d:.3">(selling cerulean? ride the moment. selling prescriptions? keep your budget.)</p>
+      <div class="tq tq-split tqc rv" style="--d:.3" role="note" aria-label="Selling cerulean? Ride the moment. Selling prescriptions? Keep your budget."><div><span class="q-q">Selling cerulean?</span><span class="q-a">Ride the moment</span></div><div><span class="q-q">Selling prescriptions?</span><span class="q-a">Keep your budget</span></div></div>
     <div class="mx rv" style="--d:.2;margin-top:22px"><svg id="mxViz" viewBox="0 0 1040 370" role="img" aria-label="Matrix of seven 2026 moments by twenty searches. Coral dots mark lifts that beat 95% of placebo weeks."></svg></div>
     <div class="legend"><span><i style="background:var(--coral)"></i>Lift that beat ≥95% of placebo weeks</span><span><i style="background:#B9B2A2"></i>Moved, but chance could explain it</span><span><i style="background:rgba(11,26,46,.12)"></i>Flat or down</span></div>
     <div class="g2 top" style="margin-top:20px">
@@ -1162,7 +1328,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
     <div class="arch rv" style="--d:.2" id="archGrid"></div>
     <div class="mix rv" style="--d:.25" id="mixer">
       <div><h3>Mix your own vibe</h3><p class="hand c-coral" style="margin:2px 0 10px;font-size:20px">(tap a few. the math re-runs live. or tap a card above to remix it.)</p>
-      <p class="hand c-coral rv sw" style="--d:.3">(opening in a Pilates-heavy state? lead with facelift consults, not lip flips. we map places, not people.)</p><div class="mixchips" id="mixChips"></div></div>
+      <div class="tq tq-sticky  rv" style="--d:.3" role="note" aria-label="Sticky note"><p>opening in a Pilates-heavy state? lead with facelift consults, not lip flips. we map places, not people.</p></div><div class="mixchips" id="mixChips"></div></div>
       <div class="mixout" id="mixOut" aria-live="polite"></div>
     </div>
     <p class="src">Each vibe is the average state ranking of its searches. Bars show how closely its map matches each treatment’s map (Spearman, 49 states, Dec 2025–Dec 2026). Past the dashed line at 0.6 is where luck runs out (next slide). The mixer averages the state rankings of whatever you pick and recomputes live. State patterns, not people.</p>
@@ -1192,7 +1358,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
       <p class="lead rv" style="--d:.15">Feed 72 everyday searches from 49 states into one model and two directions explain <b>49% of everything</b>.</p>
       <ul class="looks rv" style="--d:.2"><li><span><b>Left → right (31%):</b> crockpot, F-150, hunting license → matcha, Sephora, Reddit.</span></li><li><span><b>Bottom → top (18%):</b> Chick-fil-A, DoorDash, cruises → camping, Audible, D&amp;D, Tinder.</span></li></ul>
       <p class="hand c-blue rv" style="--d:.3">(every fandom in this Wrapped sits somewhere on this chart. hover a state.)</p>
-      <p class="hand c-coral rv sw" style="--d:.3">(find your state’s corner first: matcha-and-Sephora or crockpot-and-F-150. then write two ads, not one.)</p>
+      <div class="tq tq-mg  rv" style="--d:.3" role="note" aria-label="Margin note"><svg viewBox="0 0 54 60" aria-hidden="true"><path d="M46 56C20 52 8 38 10 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3 17l7-11 8 10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><p>find your state’s corner first: matcha-and-Sephora or crockpot-and-F-150. then write two ads, not one.</p></div>
     </div>
     <div class="rv" style="--d:.2"><svg class="viz" id="axViz" viewBox="0 0 560 480" role="img" aria-label="Scatter of 49 states on two search axes."></svg><p class="cap" id="axCap">Hover or tap a state</p></div>
   </div>
@@ -1205,7 +1371,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
       <div class="eb rv"><span class="ch">Ch. 05</span><span class="lb">Your state, wrapped</span></div>
       <h2 class="mega md rv" style="--d:.1">Your state’s top genre<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">Where each state ranks highest of all 49: 59 everyday searches, 11 treatments, 5 patient types. Hawaii is #1 for Costco and PDRN. Utah is #1 for chemical peels.</p>
-      <p class="hand c-coral rv sw" style="--d:.3">(opening a second location? start where your treatment is already #1.)</p>
+      <div class="tq tq-ros tqc rv" style="--d:.3" role="note" aria-label="Takeaway"><svg viewBox="0 0 76 96" aria-hidden="true"><path d="M24 50l-10 40 13-7 8 12 6-40zM52 50l10 40-13-7-8 12-6-40z" fill="#1F4FE0"/><circle cx="38" cy="34" r="30" fill="#FF5A3C"/><circle cx="38" cy="34" r="23" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/><text x="38" y="44" text-anchor="middle" fill="#fff" style="font:800 26px var(--head)">#1</text></svg><p>Opening a second location? Start where your treatment is already #1.</p></div>
       <svg class="usm rv" style="--d:.2;max-width:540px" id="stMap" role="img" aria-label="A clickable map of the US. Pick a state to see its top searches, top treatment and patient type."></svg>
       <p class="src">We left out searches about money, health, faith and family planning. Cheeky, not cruel.</p>
     </div>
@@ -1220,7 +1386,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
     <div class="stack">
       <div class="eb rv"><span class="ch">Ch. 06</span><span class="lb">Rival brands, head to head</span></div>
       <h2 class="mega md rv" style="--d:.1">Every brand rivalry is a map<span class="dot"></span></h2>
-      <p class="hand c-coral rv sw" style="--d:.3">(your rival’s loudest state is rarely yours. spend where they’re quiet.)</p>
+      <div class="tq tq-wh  rv" style="--d:.3" role="note" aria-label="Takeaway"><span class="q-k" aria-hidden="true">psst.</span><p>Your rival’s loudest state is rarely yours. Spend where they’re quiet.</p></div>
       <div class="mtabs rv" style="--d:.15" id="rivTabs"></div>
       <svg class="usm rv" style="--d:.2;max-width:480px" id="rivMap" role="img" aria-label="A map of the US colored by which brand each state leans toward, switching between DoorDash vs Uber Eats, Dunkin’ vs Starbucks, Sephora vs Ulta and Hinge vs Tinder."></svg>
       <div class="mleg" id="rivLeg"></div>
@@ -1256,7 +1422,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">The toxin brands</span></div>
       <h2 class="mega md rv" style="--d:.1">Botox is a verb<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">There are six FDA-approved wrinkle toxins. When people search for one, <b>88 out of 100</b> type the same word.</p>
-      <p class="hand rv" style="--d:.2">(stock whichever toxin you like. your patients will still google “botox.” put the word on the page.)</p>
+      <div class="tq tq-mk  rv" style="--d:.3" role="note" aria-label="Takeaway"><span class="q-k">Do this today</span><p>Stock whichever toxin you like. Your patients will still google “botox.” <mark>Put the word on the page.</mark></p></div>
       <div class="rv" style="--d:.25">
         <p class="kick" style="font-size:15px">Every challenger has a home turf</p>
         <div class="turf">
@@ -1284,7 +1450,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
         <div class="card"><span class="tag">Where the jargon wins</span>
           <div class="jw" id="jwin"></div>
         </div>
-        <p class="hand c-blue">(swap “lateral canthal lines” for “crow’s feet” on your menu. your search traffic will send flowers.)</p>
+        <div class="tq tq-menu  rv" style="--d:.3" role="note" aria-label="Takeaway: swap “lateral canthal lines” for “crow’s feet” on your menu. Your search traffic will send flowers."><span class="q-k">Menu</span><div class="q-it"><s>Lateral canthal lines</s><span class="q-dt"></span><b>Crow’s feet</b></div><p>Swap the jargon for their words. Your search traffic will send flowers.</p></div>
       </div>
     </div>
     <p class="src">Google Ads average monthly US searches, Dec 2025–Nov 2026. “Salmon sperm facial” is too rare to measure.</p>
@@ -1304,7 +1470,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
         <div class="stat"><b style="font-size:32px">Sept.</b><span>The low point for 7 of 16, more than any other month. Back-to-school season, it seems, beats Botox.</span></div>
         <div class="stat"><b style="font-size:32px">June</b><span>Laser hair removal peaks. A few months too late for this summer.</span></div>
         <div class="stat"><b style="font-size:32px">3.7×</b><span>LED face mask searches last December vs. a normal month. Looks like it’s a gift now.</span></div>
-        <p class="hand" style="margin-top:6px">(spend your marketing budget in february. take your vacation in september.)</p>
+        <div class="tq tq-pc  rv" style="--d:.3" role="note" aria-label="Postcard: spend your marketing budget in February. Take your vacation in September."><p>Spend your marketing budget in February. Take your vacation in September.<span class="q-ww">Wish you were here · Lumis</span></p><span class="q-st" aria-hidden="true">FEB<small>Spend</small><span class="q-pm">SEPT<br>OUT OF<br>OFFICE</span></span></div>
       </div>
     </div>
     <div class="lockrow" style="margin-top:14px"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Which week to run your promo, for your state</span><span class="bl">best week ██ · lift ██% · by state</span></div>
@@ -1319,7 +1485,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
     <div class="stack">
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">The year’s industry headlines</span></div>
       <h2 class="mega md rv" style="--d:.1">Big news doesn’t always reach the search bar<span class="dot"></span></h2>
-      <p class="hand c-coral rv sw" style="--d:.3">(launch news is for investors. patients need a reason to search. give them one.)</p>
+      <div class="tq tq-pr  rv" style="--d:.3" role="note" aria-label="Takeaway"><span class="q-k">For immediate release</span><span class="q-fix" aria-hidden="true">for patients?</span><div class="q-ln" aria-hidden="true"></div><div class="q-ln" aria-hidden="true"></div><p>Launch news is for investors. Patients need a reason to search. Give them one.</p></div>
       <svg class="hx rv" id="hxDeals" viewBox="0 0 480 330" style="--d:.15" role="img" aria-label="Two little shops. Left: a closed door marked Profhilo, not yet FDA-approved, with a line of people already waiting. Right: a big Obagi sign over an almost empty shelf with one small box marked saypha and a tumbleweed rolling by."></svg>
     </div>
     <div class="stack rv" style="--d:.2">
@@ -1339,7 +1505,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
     <div class="stack">
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Filler fear</span></div>
       <h2 class="mega md rv" style="--d:.1">Scare words spike and fade. “Before and after” doesn’t<span class="dot"></span></h2>
-      <p class="hand c-coral rv sw" style="--d:.3">(put your real before-and-afters on the page. that question outlasts every scare word.)</p>
+      <div class="tq tq-pol  rv" style="--d:.3" role="note" aria-label="Takeaway"><figure aria-hidden="true"><i></i><figcaption>before</figcaption></figure><figure aria-hidden="true"><i></i><figcaption>after</figcaption></figure><p>Put your real before-and-afters on the page. That question outlasts every scare word.</p></div>
       <svg class="hx rv" id="hxMirror" viewBox="0 0 480 330" style="--d:.15" role="img" aria-label="A woman looks into a mirror. Thought bubbles rise around her, sized by how often each worry is searched: lip filler before and after, filler face, pillow face, natural lip filler, botched lip filler, subtle lip filler and overfilled lips."></svg>
     </div>
     <div class="stack rv" style="--d:.25">
@@ -1361,7 +1527,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Sculptra and the facelift</span></div>
       <h2 class="mega md rv" style="--d:.1">Same states. Different shoppers<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">Sculptra grew <b>2.5×</b> since 2022, deep plane facelifts <b>5×</b>, and 8 of their top 12 states match. But Botox shares 6 of those 8. That’s where aesthetics money lives, not one patient. Sculptra shoppers compare <b>Radiesse</b>. Facelift shoppers compare <b>surgeons</b>.</p>
-      <p class="hand c-coral rv sw" style="--d:.3">(same zip codes, different shoppers. sell Sculptra against Radiesse, not against the scalpel.)</p>
+      <div class="tq tq-rx  rv" style="--d:.3" role="note" aria-label="Prescription"><div class="q-hd"><span class="q-rx" aria-hidden="true">Rx</span><span class="q-who"><b>For: your Sculptra campaign</b>Take as directed</span></div><p>Same zip codes, different shoppers. Sell Sculptra against Radiesse, not against the scalpel.</p><div class="q-ft"><span>Substitutions: see below</span><span class="q-sig">Lumis research</span></div></div>
       <div class="rv" style="--d:.2;display:grid;gap:12px"><div class="card" style="background:rgba(255,255,255,.06);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.5)"><span class="tag" style="color:var(--coral)">The fight</span><p style="font-size:15px;line-height:1.45">Some surgeons say Sculptra can leave scar-like tissue that makes a later facelift harder. Others say the evidence is thin. Patients barely ask: about <b>50 searches a month</b> for “Sculptra scar tissue,” vs. 110,000 for Sculptra. It’s a surgeons’ debate.</p></div>
       <div class="card" style="background:rgba(255,255,255,.06);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.5)"><span class="tag" style="color:var(--coral)">Mar 20 · Denise Richards</span><p style="font-size:15px;line-height:1.45">Two days after she showed her facelift, Google searches for “facelift” ran about <b>70% above</b> a normal day. Her name made up about a quarter of facelift searches at the peak.</p></div></div>
       
@@ -1380,7 +1546,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">GLP-1s and the face</span></div>
       <h2 class="mega md rv" style="--d:.1">“Ozempic face” is gossip, not a shopping list<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">People google “Ozempic face” to ask what it is, see before-and-afters and check which celebrity has it. <b>About 1 in 200</b> searches asks how to fix it. Searches pairing it with Sculptra or filler are too small for Google to count.</p>
-      <p class="hand c-coral rv sw" style="--d:.3">(don’t build a campaign on a tabloid word. 199 of every 200 people searching it aren’t shopping.)</p>
+      <div class="tq tq-tab  rv" style="--d:.3" role="note" aria-label="Takeaway"><div class="q-mh"><span>The Daily Search</span><span aria-hidden="true">Late edition</span></div><span class="q-hl">“Ozempic face!”</span><span class="q-no" aria-hidden="true">not a lead</span><p>Don’t build a campaign on a tabloid word. 199 of every 200 people searching it aren’t shopping.</p></div>
       <ul class="looks rv" style="--d:.2;list-style:none;padding:0;margin:0">
         <li>It spikes on celebrity news: Olivia Wilde and Kelly Osbourne this year, Sharon Osbourne and Scott Disick in 2024. Overall it’s down 49% since 2024.</li>
         <li>It isn’t searched where GLP-1s are. We checked its state map against Ozempic, Wegovy, Zepbound, Mounjaro, semaglutide and tirzepatide: no positive link to any of them. Its top states (New Hampshire, Alaska, Vermont) are small and northern; Mounjaro’s are in the South.</li>
@@ -1411,7 +1577,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">Looksmaxxing</span></div>
       <h2 class="mega md rv" style="--d:.1">Guys google the jaw hack. Women google the jaw Botox<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">“Looksmaxxing” searches <b>tripled</b> in 2026 and mewing, the free jaw exercise, fell <b>83%</b> from its 2024 high. Masseter Botox held steady at about <b>75,000</b> a month. Different crowds: about <b>6 in 10</b> people searching mewing or looksmaxxing are men. About <b>2 in 3</b> searching masseter Botox are women.</p>
-      <p class="hand c-coral rv sw" style="--d:.3">(his jaw searches are a trend. hers are a treatment. only one of them books.)</p>
+      <div class="tq tq-sb  rv" style="--d:.3" role="note" aria-label="Takeaway"><div class="q-bar"><span class="q-who">Him</span><span class="q-q">looksmaxxing</span><span class="q-tg">Trend</span></div><div class="q-bar"><span class="q-who">Her</span><span class="q-q">masseter botox</span><span class="q-tg q-hot">Treatment</span></div><p>His jaw searches are a trend. Hers are a treatment. Only one of them books.</p></div>
       <ul class="looks rv" style="--d:.2;list-style:none;padding:0;margin:0">
         <li>About 950,000 searches for masseter Botox this year, busiest in January (resolution season, we suspect).</li>
         <li>Jawline filler barely moved. Searches lean toward slimming the jaw, not building it.</li>
@@ -1429,7 +1595,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
       <div class="eb rv"><span class="ch">Special edition</span><span class="lb">The salmon in the room</span></div>
       <h2 class="mega md rv" style="--d:.1">The salmon swam upstream<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">PDRN, the salmon DNA behind the “salmon sperm facial” Jennifer Aniston and Kim Kardashian made famous, barely existed in search before 2024. In 2026 it out-searched Sculptra <b>2.7 to 1</b>, mostly as skincare: the top related searches are PDRN serums and creams, not injections.</p>
-      <p class="hand c-coral rv sw" style="--d:.3">(stock the PDRN serum before you sell the PDRN injection. they’re shopping skincare first.)</p>
+      <div class="tq tq-tag  rv" style="--d:.3" role="note" aria-label="Takeaway: stock the PDRN serum before you sell the PDRN injection. They’re shopping skincare first."><span class="q-tip" aria-hidden="true"></span><div class="q-bd"><span class="q-k">Shelf order</span><div class="q-row"><span>PDRN serum</span><span>Stock first</span></div><div class="q-row q-two"><span>PDRN injection</span><span>Then</span></div><p>They’re shopping skincare first.</p></div></div>
       <div class="card rv" style="--d:.2"><span class="tag">Who’s searching it</span><p style="font-size:15px;line-height:1.45">PDRN follows the Botox map (r = +0.61): Hawaii, California, Florida, Washington. The same states, now searching it as skincare.</p></div>
       <div class="lockrow"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>The 2027 watchlist: 12 terms rising before the press notices</span><span class="bl">█████ · ███████ · ████</span></div>
     </div>
@@ -1446,7 +1612,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
       <h2 class="mega md rv" style="--d:.1">Peptides out-searched Botox<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">Botox led peptides about 2 to 1 at the end of 2022. In 2026, <b>peptides out-searched Botox</b> (by a lot in Google Ads counts, by a little in Google Trends), peaking in spring, around when the FDA said it would reconsider limits on 12 of them. Meanwhile, 2025’s cute nicknames faded.</p>
       <svg class="hx rv" id="hxPep" viewBox="0 0 480 270" style="--d:.2;max-width:420px" role="img" aria-label="Two lines on one chart from 2022 to 2026. Botox stays steady. Peptides start far below, climb past Botox in December 2025, peak at nearly twice Botox in April 2026, and slide back to meet it in December."></svg>
-      <p class="hand c-coral rv sw" style="--d:.3">(bet on the ingredient, not the nickname. nicknames don’t make it to year two.)</p>
+      <div class="tq tq-hello  rv" style="--d:.3" role="note" aria-label="Takeaway"><span class="q-h1" aria-hidden="true">HELLO</span><span class="q-h2" aria-hidden="true">my name is</span><div class="q-nm" aria-hidden="true"><s>the nickname</s>the ingredient</div><p>Bet on the ingredient, not the nickname. Nicknames don’t make it to year two.</p></div>
     </div>
     <div class="stack rv yoy" style="--d:.2">
       <div class="card"><span class="tag">Kept climbing</span><p><b>Peptides 3.9×</b> after doubling in 2025. <b>PDRN 3.5×</b>, mostly serums. <b>Lymphatic drainage 3.8×</b>. (“Skin booster” looked like 3.5×, but that was one skincare serum; the treatment itself was flat.)</p></div>
@@ -1467,7 +1633,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
       <h2 class="mega md rv" style="--d:.1">The 2027 search forecast<span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">50 aesthetics searches, forecast from where each ended 2026 and how fast it was moving. No hunches.</p>
       <div class="fc33 rv" style="--d:.2"><b>33<small>/37</small></b><span>When we tested the method blind on 2026, it called the direction of 33 of the 37 searches that moved.</span></div>
-      <p class="hand rv sw" style="--d:.3">(stock up on PDRN. skip the exosome launch party.)</p>
+      <div class="tq tq-bet  rv" style="--d:.3" role="note" aria-label="Takeaway"><div class="q-top"><span class="q-k">2027 · Bet slip</span><span class="q-k" aria-hidden="true">No. 0001</span></div><div class="q-row"><span>PDRN<small>Stock up</small></span><span class="q-pk">Back it</span></div><div class="q-row"><span>Exosome launch party<small>Skip it</small></span><span class="q-pk q-no">Pass</span></div><p>Stock up on PDRN. Skip the exosome launch party.</p></div>
     </div>
     <div class="stack rv" style="--d:.2">
       <svg class="hx" id="hxCast" viewBox="0 0 480 300" style="max-width:600px;width:100%" role="img" aria-label="A TV weather board titled 2027 search forecast. Sunny: PDRN up about 40 percent, SKINVIVE up about 30 percent, lymphatic drainage up about 15 percent. Cloudy, holding steady: peptides, Botox and tirzepatide. Rainy: exosomes down about 45 percent, Morpheus8 down about 25 percent, Ozempic face down about 35 percent."></svg>
@@ -1508,7 +1674,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
       <div class="eb rv"><span class="ch">Ch. 07</span><span class="lb">The new front door</span></div>
       <h2 class="mega md rv" style="--d:.1">AI answers first. <span class="c-mute">You’re rarely the source</span><span class="dot"></span></h2>
       <p class="lead rv" style="--d:.15">In our spring sample of 271 trending local-business searches, <b>76.4%</b> showed a Google AI answer before any link, the most of any topic and over 5× the 13.7% average. News outlets supplied 67.5% of the links it cited. Businesses’ own sites: 6.5%.</p>
-      <p class="hand rv" style="--d:.2">(if your site isn’t feeding the AI answer, a news site is. pitch the news site.)</p>
+      <div class="tq tq-ai  rv" style="--d:.3" role="note" aria-label="Takeaway"><div class="q-hd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 5 5 9 10 10-5 1-9 5-10 10-1-5-5-9-10-10 5-1 9-5 10-10z" fill="#1F4FE0"/></svg>AI overview</div><p>If your site isn’t feeding the AI answer, a news site is. Pitch the news site.</p><div class="q-src" aria-hidden="true"><span class="q-k">Sources</span><span class="q-on">a news site</span><span class="q-off">your site</span></div></div>
       <a class="top-btn rv" style="--d:.3" href="https://localairegistry.com/research/local-answer-gap/">Read The Local Answer Gap →</a>
     </div>
     <div class="rv" style="--d:.2"><svg class="viz" id="aiViz" viewBox="0 0 440 380" role="img" aria-label="Who Google's AI cites for local businesses: news 67.5%, the business 6.5%, directories 0.5%."></svg></div>
@@ -1520,7 +1686,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
   <div class="w">
     <div class="eb rv"><span class="ch">Ch. 07</span><span class="lb">96 questions · 12 cities · names withheld</span></div>
     <h2 class="mega md rv" style="--d:.1">Ask AI twice. Two-thirds of the names change<span class="dot"></span></h2>
-      <p class="hand c-coral rv sw" style="--d:.3">(ask AI about your business twice a month. if you only show up once, you don’t really show up.)</p>
+      <div class="tq tq-inv tqc rv" style="--d:.3" role="note" aria-label="Takeaway: ask AI about your business twice a month. If you only show up once, you don’t really show up."><div><div class="q-t">Ask AI about your business</div><div class="q-m"><span><b>↻</b> Repeats every 2 weeks</span><span>2 checks a month</span></div><p>If you only show up once, you don’t really show up.</p></div></div>
     <div class="g2" style="margin-top:18px;align-items:start;grid-template-columns:1.1fr 1fr">
       <div class="rv" style="--d:.15">
         <div class="askb"><span>“Where should I get <b id="askT">Botox</b> in <b id="askC">Denver</b>?”</span></div>
