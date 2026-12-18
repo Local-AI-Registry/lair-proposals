@@ -225,6 +225,8 @@ body.paged .nextb b{font-size:20px;line-height:1}
 .sline{position:absolute;z-index:2;left:calc(7px + (100% - 14px)*.60);top:calc(7px + (100% - 14px)*.37);width:16%;height:0;border-top:3px dashed #FF5A3C;transform-origin:0 0;transform:rotate(38deg)}
 @media(max-width:700px){.szoom{width:36%}.szoom em{font-size:8px;padding:3px 6px;letter-spacing:.04em;bottom:10%}}
 @media(max-width:700px){[style*="position:sticky"]{position:static!important}}
+body.paged .s:not(.cur){display:none!important}body.paged .s.cur{display:flex}
+.flip-hint{display:none}body.paged .flip-hint{display:block;text-align:center;font:700 11px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;opacity:.55;margin:18px 0 0}
 /* ============ SLIDES ============ */
 
 /* cover */
@@ -1229,12 +1231,12 @@ slides.forEach((s,i)=>{const a=document.createElement("a");a.href="#"+s.id;a.tit
 const dots=$$("#rail a");let cur=0;
 const pad=n=>String(n).padStart(2,"0");
 function setCur(i){cur=i;const s=slides[i];document.body.dataset.theme=s.dataset.theme;$("#num").textContent=pad(i+1)+" / "+pad(total);$("#chap").textContent=s.dataset.chap||"";dots.forEach((d,j)=>d.classList.toggle("on",j===i));$("#prog").style.width=((i)/(total-1)*100)+"%"}
-const paged=false;
-function show(i,keep){i=Math.max(0,Math.min(total-1,i));slides.forEach((x,j)=>{x.classList.toggle("cur",j===i);x.classList.toggle("vis",j===i)});setCur(i);const s=slides[i];
-  if(!keep)scrollTo(0,0);dispatchEvent(new Event("resize"));if(!s.classList.contains("in")){s.classList.add("in");activate(s)}try{history.replaceState(null,"","#"+s.id)}catch(e){}}
+const paged=matchMedia("(max-width:700px)").matches;if(paged)document.body.classList.add("paged");
+function show(i,keep,bottom){i=Math.max(0,Math.min(total-1,i));slides.forEach((x,j)=>{x.classList.toggle("cur",j===i);x.classList.toggle("vis",j===i)});setCur(i);const s=slides[i];
+  if(bottom)requestAnimationFrame(()=>scrollTo(0,document.documentElement.scrollHeight));else if(!keep)scrollTo(0,0);dispatchEvent(new Event("resize"));if(!s.classList.contains("in")){s.classList.add("in");activate(s)}try{history.replaceState(null,"","#"+s.id)}catch(e){}}
 let ticking=false;
 const touch=matchMedia("(hover:none) and (pointer:coarse)").matches;
-if(touch){slides.forEach(s=>{s.classList.add("vis","in")});setTimeout(()=>slides.forEach(s=>activate(s)),50)}
+if(touch&&!paged){slides.forEach(s=>{s.classList.add("vis","in")});setTimeout(()=>slides.forEach(s=>activate(s)),50)}
 function check(){ticking=false;if(paged)return;const H=innerHeight;let best=-1;
   slides.forEach((s,i)=>{const r=s.getBoundingClientRect();
     if(!touch){const on=r.bottom>-100&&r.top<H+100;s.classList.toggle("vis",on);
@@ -1247,8 +1249,13 @@ setInterval(check,400);setTimeout(check,0);
 if(paged){
   slides.forEach((x,i)=>{if(i===total-1)return;const b=document.createElement("button");b.className="nextb";b.innerHTML="<span>Next: "+(slides[i+1].dataset.chap||"")+"</span><b>→</b>";b.addEventListener("click",()=>show(i+1));(x.querySelector(".w")||x).appendChild(b)});
   document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const k=slides.findIndex(x=>"#"+x.id===a.getAttribute("href"));if(k>=0){e.preventDefault();show(k)}});
-  let sx=0,sy=0;addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-  addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>70&&Math.abs(dy)<60)show(cur+(dx<0?1:-1))},{passive:true});
+  let sx=0,sy=0,atB=false,atT=false;const edge=()=>{const d=document.documentElement;atB=d.scrollHeight-(scrollY+innerHeight)<10;atT=scrollY<4};
+  addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;edge()},{passive:true});
+  addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Math.abs(dx)>70&&Math.abs(dy)<60){show(cur+(dx<0?1:-1));return}
+    if(atB&&dy<-50&&cur<total-1){show(cur+1);return}
+    if(atT&&dy>70&&cur>0&&scrollY<4){show(cur-1,false,true)}},{passive:true});
+  slides.forEach((x,i)=>{if(i===total-1)return;const h=document.createElement("p");h.className="flip-hint";h.textContent="keep scrolling ↓";(x.querySelector(".w")||x).appendChild(h)});
   const k0=slides.findIndex(x=>"#"+x.id===location.hash);setTimeout(()=>show(k0>=0?k0:0,true),0);
 }
 const go=i=>{if(paged){show(i);return}i=Math.max(0,Math.min(total-1,i));slides[i].scrollIntoView({behavior:reduce?"auto":"smooth"})};
