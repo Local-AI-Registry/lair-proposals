@@ -1174,12 +1174,12 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
   <div class="w g2">
     <div class="stack">
       <div class="eb rv"><span class="ch">Ch. 04</span><span class="lb">Why we’re allowed to say any of this</span></div>
-      <h2 class="mega md rv" style="--d:.1">Luck tops out at 0.6. <span class="c-coral">301 couples beat it</span><span class="dot"></span></h2>
+      <h2 class="mega md rv" style="--d:.1">Luck tops out at 0.6. <span class="c-coral">301 couples <span style="white-space:nowrap">beat it<span class="dot"></span></span></span></h2>
       <p class="lead rv" style="--d:.2">We shuffled the states 50 times and ran all 2,556 pairs again. Random couples pile up near zero and almost never pass ±0.6. The real ones spread out like they mean it.</p>
       <p class="hand rv" style="--d:.3">(if an insight can’t beat 0.6, it’s a horoscope with a logo.)</p>
     </div>
     <div class="rv" style="--d:.2"><svg class="viz" id="nullViz" viewBox="0 0 460 330" role="img" aria-label="Histogram of real pair correlations versus shuffled pairs."></svg>
-      <div class="legend" style="color:#fff"><span><i style="background:#fff"></i>Real pairs</span><span><i style="background:rgba(255,255,255,.3)"></i>Shuffled pairs</span><span><i style="background:var(--coral)"></i>Beyond luck’s reach</span></div></div>
+      <div class="legend" style="color:#fff"><span><i style="background:#fff"></i>Real pairs</span><span><i style="background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.5);border-radius:2px"></i>Shuffled pairs</span><span><i style="background:var(--coral)"></i>Beyond luck’s reach</span></div></div>
   </div>
 </section>
 
@@ -1855,10 +1855,13 @@ const NOTES={"ugly sweater":"10.4× a normal week in the second week of December
 
 /* ---------- NULL HISTOGRAM ---------- */
 (function(){const s=$("#nullViz"),H=DATA.hist,L=20,R=450,B=280,bw=(R-L)/H.real.length;const mx=Math.max(...H.null);
+  const X=v=>L+(v-H.bins[0])/(H.bins[H.bins.length-1]-H.bins[0])*(R-L),U=240/mx;
+  let d=`M${L} ${B}`;H.null.forEach((n,i)=>{const y=B-n*U;d+=`L${L+i*bw} ${y.toFixed(1)}L${L+(i+1)*bw} ${y.toFixed(1)}`});d+=`L${R} ${B}Z`;
+  el("path",{d,fill:"rgba(255,255,255,.13)",stroke:"rgba(255,255,255,.5)","stroke-width":1.2,"stroke-linejoin":"round"},s);
+  [-.6,.6].forEach(v=>el("line",{x1:X(v),y1:B,x2:X(v),y2:60,stroke:CORAL,"stroke-width":1.6,"stroke-dasharray":"4 4"},s));
+  H.real.forEach((n,i)=>{const lo=H.bins[i],hi=H.bins[i+1];const out=lo>=.6-1e-9||hi<=-.6+1e-9;const x=L+i*bw+bw/2;
+    const nr=Math.round(n*U/10);for(let k=0;k<nr;k++)el("circle",{cx:x,cy:B-6-k*10,r:3,fill:out?CORAL:"#fff",class:"pop",style:`--d:${(.2+i*.02+k*.01).toFixed(2)}`},s)});
   el("line",{x1:L,y1:B,x2:R,y2:B,stroke:"#fff","stroke-width":2},s);
-  H.real.forEach((n,i)=>{const lo=H.bins[i],hi=H.bins[i+1];const out=lo>=.6||hi<=-.6;const x=L+i*bw+bw/2;
-    const nn=Math.round(H.null[i]/mx*24);for(let k=0;k<nn;k++)el("circle",{cx:x-3,cy:B-6-k*10,r:2.6,fill:"rgba(255,255,255,.28)"},s);
-    const nr=Math.round(n/mx*24);for(let k=0;k<nr;k++)el("circle",{cx:x+3,cy:B-6-k*10,r:2.6,fill:out?CORAL:"#fff",class:"pop",style:`--d:${(.2+i*.02+k*.01).toFixed(2)}`},s)});
   [-.6,0,.6].forEach(v=>{const x=L+(v-H.bins[0])/(H.bins[H.bins.length-1]-H.bins[0])*(R-L);txt(s,x,B+18,(v>0?"+":"")+v,{"text-anchor":"middle",fill:"rgba(255,255,255,.75)","font-size":11})});
   txt(s,(L+R)/2,B+38,"CORRELATION ACROSS 49 STATES →",{"text-anchor":"middle",fill:"#fff","font-size":10});
   const t=el("text",{x:R-4,y:40,"text-anchor":"end","font-family":"Cormorant","font-style":"italic","font-size":20,fill:"rgba(255,255,255,.8)"},s);t.textContent="luck lives in the middle";
