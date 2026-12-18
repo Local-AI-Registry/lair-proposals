@@ -168,6 +168,8 @@ body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
 
 /* cover */
 #cover{background:#fff}
+.cvchips{display:none}
+@media(max-width:700px){#cover>.stk{display:none!important}.cvchips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px}.cvchips>*{font:800 10px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;padding:8px 12px 7px;border-radius:99px;text-decoration:none;white-space:nowrap}.cvchips .co{background:var(--coral);color:#fff}.cvchips .ik{background:var(--ink);color:#fff}}
 #cover .g2{grid-template-columns:1fr 1.15fr}
 #globe{width:100%;aspect-ratio:1/1;max-width:680px;margin-left:auto;display:block}
 .hud{position:absolute;font:700 10.5px/1.2 var(--head);letter-spacing:.14em;text-transform:uppercase;background:#fff;border:1.3px solid var(--ink);border-radius:10px;padding:8px 10px;box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
@@ -905,6 +907,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
       <a class="cvbrand rv" href="../" aria-label="Lumis Cognition home"><svg viewBox="14 10 76 76" aria-hidden="true"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="#1F4FE0"/><path d="M14 86 L14 66 L34 86 Z" fill="#FF5A3C"/></svg><span><b>Lumis Cognition</b><small>Research · 2026</small></span></a>
       <h1 class="mega hero-h rv" style="--d:.1">2026<br>Wrapped<span class="dot"></span></h1>
       <p class="lead rv" style="--d:.2">One year of America’s search bar. Seven big moments, tested like a drug trial. Plus <b>14 million aesthetics searches.</b></p>
+      <div class="cvchips rv" style="--d:.25"><span class="co">Free · CC BY 4.0</span><a class="ik" href="#aesteaser">+ 14M aesthetics searches</a></div>
       <p class="hand c-blue rv" style="--d:.3">(we were watching. respectfully.)</p>
       <div class="scrollcue rv" style="--d:.4"><span></span>Scroll to start the story</div>
     </div>
