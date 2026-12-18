@@ -76,7 +76,7 @@ body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
 .s.t-ink.dotbg{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='1.3' fill='rgba(255,255,255,.11)'/%3E%3C/svg%3E")}
 .s.t-blue.dotbg{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='1.3' fill='rgba(255,255,255,.15)'/%3E%3C/svg%3E")}
 .s.t-coral.dotbg{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='1.3' fill='rgba(11,26,46,.13)'/%3E%3C/svg%3E")}
-.s:not(.vis) *,.s:not(.vis)::before,.s:not(.vis)::after{animation-play-state:paused!important}
+@media (hover:hover){.s:not(.vis) *,.s:not(.vis)::before,.s:not(.vis)::after{animation-play-state:paused!important}}
 .stars{position:absolute;inset:0;z-index:0;pointer-events:none}
 
 /* type */
@@ -160,7 +160,7 @@ body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
 @keyframes flow{to{stroke-dashoffset:-18}}
 .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
 @keyframes pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.6);opacity:0}}
-@media (hover:none) and (pointer:coarse){*,*::before,*::after{animation:none!important}.rv{opacity:1!important;transform:none!important;transition:none!important}.draw{stroke-dashoffset:0!important;transition:none!important}.pop{transform:none!important;transition:none!important}.px circle{transform:none!important;opacity:1!important;transition:none!important}}
+@media (hover:none) and (pointer:coarse){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1!important;transform:none!important;transition:none!important}.draw{stroke-dashoffset:0!important;transition:none!important}.pop{transform:none!important;transition:none!important}.px circle{transform:none!important;opacity:1!important;transition:none!important}}
 @media(prefers-reduced-motion:reduce){.rv,.draw,.pop{transition:none!important;opacity:1;transform:none;stroke-dashoffset:0}.flow,.pulse,.seal.spin svg{animation:none}}
 
 .px circle{transform:translate(var(--x),var(--y));opacity:0;transition:transform 1.3s cubic-bezier(.2,.8,.2,1) var(--dd),opacity .5s var(--dd)}
@@ -1233,9 +1233,12 @@ const paged=false;
 function show(i,keep){i=Math.max(0,Math.min(total-1,i));slides.forEach((x,j)=>{x.classList.toggle("cur",j===i);x.classList.toggle("vis",j===i)});setCur(i);const s=slides[i];
   if(!keep)scrollTo(0,0);dispatchEvent(new Event("resize"));if(!s.classList.contains("in")){s.classList.add("in");activate(s)}try{history.replaceState(null,"","#"+s.id)}catch(e){}}
 let ticking=false;
+const touch=matchMedia("(hover:none) and (pointer:coarse)").matches;
+if(touch){slides.forEach(s=>{s.classList.add("vis","in")});setTimeout(()=>slides.forEach(s=>activate(s)),50)}
 function check(){ticking=false;if(paged)return;const H=innerHeight;let best=-1;
-  slides.forEach((s,i)=>{const r=s.getBoundingClientRect();const on=r.bottom>-100&&r.top<H+100;s.classList.toggle("vis",on);
-    if(r.top<H*.92&&r.bottom>H*.05){if(!s.classList.contains("in")){s.classList.add("in");activate(s)}}
+  slides.forEach((s,i)=>{const r=s.getBoundingClientRect();
+    if(!touch){const on=r.bottom>-100&&r.top<H+100;s.classList.toggle("vis",on);
+    if(r.top<H*.92&&r.bottom>H*.05){if(!s.classList.contains("in")){s.classList.add("in");activate(s)}}}
     if(r.top<=H*.5&&r.bottom>H*.5)best=i});
   if(best>=0&&best!==cur)setCur(best)}
 const req=()=>{if(!ticking){ticking=true;requestAnimationFrame(check)}};
@@ -1486,7 +1489,7 @@ $$("svg.px").forEach(pixel);
   z.strokeStyle=CORAL;z.lineWidth=3;z.beginPath();z.arc(200,200,18,0,7);z.stroke();
   z.font="800 22px 'Bricolage Grotesque'";z.fillStyle=INK;z.textAlign="center";z.fillText("you",200,248);
   const toImg=cv=>{try{cv.toBlob(b=>{if(!b)return;const im=new Image();im.src=URL.createObjectURL(b);im.id=cv.id;im.className=cv.className;im.alt=cv.getAttribute("aria-label")||"";im.decoding="async";im.onload=()=>{cv.replaceWith(im);cv.width=cv.height=1}},"image/png")}catch(e){}};
-  toImg(c);
+  if(matchMedia("(hover:none) and (pointer:coarse)").matches){const sm=document.createElement("canvas");sm.width=sm.height=900;sm.getContext("2d").drawImage(c,0,0,900,900);sm.id=c.id;sm.className=c.className;sm.setAttribute("aria-label",c.getAttribute("aria-label")||"");c.replaceWith(sm);c.width=c.height=1;toImg(sm)}else toImg(c);
 })();
 
 /* ---------- CALENDAR 2027 ---------- */
