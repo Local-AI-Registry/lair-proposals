@@ -23,7 +23,7 @@ Data point 2.2×
 ### jump in US searches for “prior authorization”
 
 From 22,200 a month on average to 49,500 in November 2026. Access friction shows up in search.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 0 of 286 2027 Part D formularies listed the drug Long-term care report, CMS file, Dec 2026
 95% of prior authorizations approved when the team worked them Long-term care report, Dec 2026
@@ -272,11 +272,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov health insurance med
 Small but rising Big and growing Small and steady Big and steady drug coupons medicare part d patient assistance program health insurance prior authorization
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing +234% US searches for “prior authorization” are up 234% in a year.
 14,800 in December 2025, 49,500 in November 2026. Access friction shows up in search before it shows up in abandoned scripts.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

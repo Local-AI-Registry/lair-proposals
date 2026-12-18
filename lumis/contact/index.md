@@ -23,7 +23,7 @@ Data point 5,400
 ### US searches a month for “drug coupons”
 
 Every question people search is a signal someone could act on. Bring us yours.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 ### Talk to our team
 
@@ -106,11 +106,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 Small but rising Big and growing Small and steady Big and steady drug coupons ai search ai in healthcare competitor analysis market research data analytics
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 1.8× US searches for “drug coupons” swing 1.8× between Dec and Nov.
 From 4,400 a month to 8,100. The way people look for answers is changing fast. The brands that notice early will be the ones AI names.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

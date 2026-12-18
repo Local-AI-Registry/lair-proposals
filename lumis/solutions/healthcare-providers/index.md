@@ -23,7 +23,7 @@ Data point 5.0M
 ### US searches for “urgent care near me” in December 2025
 
 Winter brings the year’s peak. Locations that are found when demand spikes fill their schedules.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 7 in 100 category searchers asked for the launch brand by name Toxin launch playbook, Nov 2026
 0 of 4 AI tools named the challenger for its biggest category question Dermal filler report, Dec 2026
@@ -258,11 +258,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov urgent care near me 
 Small but rising Big and growing Small and steady Big and steady dermatologist near me clinical trials near me pharmacy near me doctor near me urgent care near me
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 1.5× US searches for “urgent care near me” swing 1.5× between Feb and Dec.
 From 3,350,000 a month to 5,000,000. Every “near me” search is a patient choosing a provider. Most brands never see it.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

@@ -23,7 +23,7 @@ Data point 22,200
 ### US searches for “clinical trials near me” in January 2026
 
 Patients look for trials and treatments themselves. Medical teams need to know what they find.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 0 of 20 AI answers to nursing-home questions named the drug Long-term care report, Dec 2026
 4 of 4 AI assistants named a rival brand first Specialty pharma report, Dec 2026
@@ -258,11 +258,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov health insurance med
 Small but rising Big and growing Small and steady Big and steady clinical trials near me prior authorization drug coupons medicare part d patient assistance program health insurance
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 2.2× US searches for “clinical trials near me” swing 2.2× between Jul and Jan.
 From 9,900 a month to 22,200. Access friction shows up in search before it shows up in abandoned scripts.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

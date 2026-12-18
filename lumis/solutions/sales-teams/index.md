@@ -23,7 +23,7 @@ Data point 14,800
 ### US searches a month for “pharmaceutical sales rep”
 
 The field is still a career people seek out. Giving reps better lists makes it a better one.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 16× gap in scripts per search between a strong and a weak state Specialty pharma report, Dec 2026
 21,940 practices mapped for the same launch Toxin launch playbook, Nov 2026
@@ -258,11 +258,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov pharmaceutical sales
 Small but rising Big and growing Small and steady Big and steady sales forecasting consumer behavior omnichannel marketing brand strategy pharmaceutical sales rep
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing +50% US searches for “pharmaceutical sales rep” are up 50% in a year.
 12,100 in December 2025, 18,100 in November 2026. The teams that plan on live demand outrun the ones planning on last year.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

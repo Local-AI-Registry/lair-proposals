@@ -23,7 +23,7 @@ Data point 246,000
 ### US searches for “med spa near me” in October 2026
 
 Every “near me” question now has an AI answer too. The businesses it names get the visit.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 Overview
 
@@ -192,11 +192,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov botox near me lip fi
 Small but rising Big and growing Small and steady Big and steady botox near me lip filler dermal fillers laser hair removal near me med spa near me
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 2.7× US searches for “med spa near me” swing 2.7× between Dec and Oct.
 From 90,500 a month to 246,000. Aesthetic demand is local and seasonal. The practices people find in that month win the year.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

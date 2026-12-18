@@ -23,7 +23,7 @@ Data point 8,100
 ### US searches for “patient assistance program” in October 2026
 
 Nearly double the yearly average of 4,400. Cost questions spike when coverage changes.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 0 of 286 2027 Part D formularies listed the drug Long-term care report, CMS file, Dec 2026
 95% of prior authorizations approved when the team worked them Long-term care report, Dec 2026
@@ -258,11 +258,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov health insurance med
 Small but rising Big and growing Small and steady Big and steady prior authorization drug coupons medicare part d health insurance patient assistance program
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 2.2× US searches for “patient assistance program” swing 2.2× between May and Oct.
 From 3,600 a month to 8,100. Access friction shows up in search before it shows up in abandoned scripts.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

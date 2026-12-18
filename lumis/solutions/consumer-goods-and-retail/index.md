@@ -23,7 +23,7 @@ Data point 246,000
 ### US searches for “skin care” in November 2026
 
 Up from 110,000 in June. Category demand leads the shelf by season.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 0.71 match between beauty retail search growth and a toxin maker’s sales growth Med Spa Search Signals, Nov 2026
 0.68 match between Sephora and Botox searches across 50 states Med Spa Search Signals, Nov 2026
@@ -258,11 +258,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov sephora near me pila
 Small but rising Big and growing Small and steady Big and steady pilates near me lasik hair transplant sephora near me skin care
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing +22% US searches for “skin care” are up 22% in a year.
 201,000 in December 2025, 246,000 in November 2026. Category searches lead the shelf. The brands that watch them move first.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

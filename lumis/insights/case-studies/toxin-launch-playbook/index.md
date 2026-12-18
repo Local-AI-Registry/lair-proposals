@@ -22,7 +22,7 @@ Data point 246,000
 ### US searches for “botox near me” in October 2026
 
 The category leader’s name is a generic term. A launch brand has to earn its own.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 Toxin launch · Launch playbook Names removed
 
@@ -30,7 +30,7 @@ Toxin launch · Launch playbook Names removed
 21,940 practices mapped
 7 in 100 category searchers asked for the brand by name
 
-Sources: Google Ads volume via DataForSEO, Google Business Profiles, public KOL ties, November 2026.
+Sources: Google Ads volume, Google Business Profiles, public KOL ties, November 2026.
 
 Background
 
@@ -104,11 +104,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov botox near me lip fi
 Small but rising Big and growing Small and steady Big and steady lip filler med spa near me dermal fillers laser hair removal near me botox near me
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 1.8× US searches for “botox near me” swing 1.8× between Dec and Oct.
 From 135,000 a month to 246,000. Aesthetic demand is local and seasonal. The practices people find in that month win the year.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

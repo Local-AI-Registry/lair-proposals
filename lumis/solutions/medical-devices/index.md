@@ -23,7 +23,7 @@ Data point 60,500
 ### US searches a month for “hair transplant”
 
 Procedure demand peaks at 74,000 in some months. Patients search for the procedure before the provider.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 16× gap in scripts per search between a strong and a weak state Specialty pharma report, Dec 2026
 21,940 practices mapped for the same launch Toxin launch playbook, Nov 2026
@@ -258,11 +258,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov urgent care near me 
 Small but rising Big and growing Small and steady Big and steady hair transplant dermatologist near me clinical trials near me pharmacy near me doctor near me urgent care near me
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing -18% US searches for “hair transplant” are down 18% in a year.
 74,000 in December 2025, 60,500 in November 2026. Every “near me” search is a patient choosing a provider. Most brands never see it.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

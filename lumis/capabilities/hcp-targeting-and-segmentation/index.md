@@ -23,7 +23,7 @@ Data point 135,000
 ### US searches a month for “doctor near me”
 
 Patients start with a search for a nearby provider. That demand sits around specific practices, not deciles.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 16× gap in scripts per search between a strong and a weak state Specialty pharma report, Dec 2026
 7.4× → 1.2× brand searches per rival search, 2023 to 2026 Specialty pharma report, Dec 2026
@@ -272,11 +272,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov urgent care near me 
 Small but rising Big and growing Small and steady Big and steady dermatologist near me clinical trials near me pharmacy near me urgent care near me doctor near me
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 142K Americans search “doctor near me” about 142K times a month.
 Peaking at 165,000 in Jan. Every “near me” search is a patient choosing a provider. Most brands never see it.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

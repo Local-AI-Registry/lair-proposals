@@ -23,7 +23,7 @@ Data point 2.74M
 ### US searches a month for “pharmacy near me”
 
 Demand is local and constant. The question for the field is which territories hold the most of it.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 16× gap in scripts per search between a strong and a weak state Specialty pharma report, Dec 2026
 72% of an Alzheimer’s drug’s Medicaid scripts came from 5 states Long-term care report, Dec 2026
@@ -272,11 +272,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov urgent care near me 
 Small but rising Big and growing Small and steady Big and steady dermatologist near me clinical trials near me doctor near me urgent care near me pharmacy near me
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 1.5× US searches for “pharmacy near me” swing 1.5× between Feb and May.
 From 1,830,000 a month to 2,740,000. Every “near me” search is a patient choosing a provider. Most brands never see it.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

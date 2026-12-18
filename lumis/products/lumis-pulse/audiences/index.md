@@ -23,7 +23,7 @@ Data point 450,000
 ### US searches a month for “pilates near me”
 
 Lifestyle searches like this one move with aesthetic demand state by state. They show who is behind it.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 0.81 match between Pilates and med spa searches across 49 states Med Spa Search Signals, Nov 2026
 0.68 match between Sephora and Botox searches across 50 states Med Spa Search Signals, Nov 2026
@@ -258,11 +258,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov sephora near me pila
 Small but rising Big and growing Small and steady Big and steady lasik hair transplant sephora near me skin care pilates near me
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 454K Americans search “pilates near me” about 454K times a month.
 Peaking at 550,000 in Jan. Category searches lead the shelf. The brands that watch them move first.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

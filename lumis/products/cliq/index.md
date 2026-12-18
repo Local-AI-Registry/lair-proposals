@@ -24,7 +24,7 @@ Data point 74,000
 ### US searches a month for “lip filler”
 
 Consumers ask by treatment. Which injector they choose is shaped by the clinicians who train and influence them.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 Cliq · Home Demo data
 
@@ -184,11 +184,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov botox near me lip fi
 Small but rising Big and growing Small and steady Big and steady botox near me med spa near me dermal fillers laser hair removal near me lip filler
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 67K Americans search “lip filler” about 67K times a month.
 Peaking at 74,000 in Dec. Aesthetic demand is local and seasonal. The practices people find in that month win the year.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

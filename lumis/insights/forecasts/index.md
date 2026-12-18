@@ -23,7 +23,7 @@ Data point 1,600
 ### US searches a month for “sales forecasting”
 
 Few people search for better forecasts. Most teams do not know a leading signal exists.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 Overview
 
@@ -67,7 +67,7 @@ U.S. brand searches a month
 1,300
 
 Category leader Challenger brand
-Source: Google Ads search volume via DataForSEO, from client reports delivered in November and December 2026. Brands anonymized.
+Source: Google Ads search volume, from client reports delivered in November and December 2026. Brands anonymized.
 
 The data
 
@@ -93,11 +93,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 Small but rising Big and growing Small and steady Big and steady sales forecasting ozempic alzheimer's symptoms eczema treatment migraine treatment tirzepatide
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 2.7× US searches for “sales forecasting” swing 2.7× between Jun and Mar.
 From 880 a month to 2,400. Patients search long before they see a doctor. Brands that plan on that window get there first.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

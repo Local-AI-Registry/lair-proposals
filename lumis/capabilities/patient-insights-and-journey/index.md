@@ -23,7 +23,7 @@ Data point 33,100
 ### US searches for “alzheimer’s symptoms” in November 2026
 
 The journey starts with a symptom search, long before a diagnosis shows up in claims.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 0.81 match between Pilates and med spa searches across 49 states Med Spa Search Signals, Nov 2026
 0.77 match between facelift and divorce searches, month by month Med Spa Search Signals, Nov 2026
@@ -272,11 +272,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 Small but rising Big and growing Small and steady Big and steady ozempic eczema treatment migraine treatment tirzepatide alzheimer's symptoms
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 28K Americans search “alzheimer's symptoms” about 28K times a month.
 Peaking at 33,100 in Dec. Patients search long before they see a doctor. Brands that plan on that window get there first.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

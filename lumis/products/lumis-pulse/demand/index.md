@@ -23,7 +23,7 @@ Data point 6×
 ### swing in monthly searches for “eczema treatment”
 
 From 90,500 in March to 550,000 in May and September 2026. A national annual average hides when demand actually happens.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 7.4× → 1.2× brand searches per rival search, 2023 to 2026 Specialty pharma report, Dec 2026
 7 in 100 category searchers asked for the launch brand by name Toxin launch playbook, Nov 2026
@@ -258,11 +258,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 Small but rising Big and growing Small and steady Big and steady eczema treatment ai search ai in healthcare competitor analysis market research data analytics
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing +22% US searches for “eczema treatment” are up 22% in a year.
 135,000 in December 2025, 165,000 in November 2026. The way people look for answers is changing fast. The brands that notice early will be the ones AI names.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

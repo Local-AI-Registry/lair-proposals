@@ -23,7 +23,7 @@ Data point 1.22M
 ### US searches a month for “sephora near me”
 
 One of the strange pairs in our research: Sephora and Botox searches move together across states.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 Overview
 
@@ -118,11 +118,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov sephora near me pila
 Small but rising Big and growing Small and steady Big and steady pilates near me lasik hair transplant skin care sephora near me
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 1.19M Americans search “sephora near me” about 1.19M times a month.
 Peaking at 1,500,000 in Dec. Category searches lead the shelf. The brands that watch them move first.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

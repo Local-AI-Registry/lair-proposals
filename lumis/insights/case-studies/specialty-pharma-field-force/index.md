@@ -22,7 +22,7 @@ Data point 246,000
 ### US searches a month for “eczema treatment”
 
 Peaking at 550,000. Patient demand for specialty dermatology is large and seasonal.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 Specialty pharma · Field force Names removed
 
@@ -30,7 +30,7 @@ Specialty pharma · Field force Names removed
 16× gap in scripts per search between a strong and a weak state
 4 of 4 AI assistants named a rival first
 
-Sources: CMS Part D and Medicaid data, Open Payments, DataForSEO, company filings, December 2026.
+Sources: CMS Part D and Medicaid data, Open Payments, company filings, December 2026.
 
 Background
 
@@ -104,11 +104,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 Small but rising Big and growing Small and steady Big and steady ozempic alzheimer's symptoms migraine treatment tirzepatide eczema treatment
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 6.1× US searches for “eczema treatment” swing 6.1× between Feb and May.
 From 90,500 a month to 550,000. Patients search long before they see a doctor. Brands that plan on that window get there first.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

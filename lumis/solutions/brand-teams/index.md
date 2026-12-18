@@ -23,7 +23,7 @@ Data point 27,100
 ### US searches a month for “dermal fillers”
 
 Against 74,000 for “lip filler.” People search by treatment and area, not by brand.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 1 : 25 brand searches for a challenger filler against the category leader Dermal filler report, Dec 2026
 7 in 100 category searchers asked for the launch brand by name Toxin launch playbook, Nov 2026
@@ -258,11 +258,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov pharmaceutical sales
 Small but rising Big and growing Small and steady Big and steady dermal fillers sales forecasting consumer behavior omnichannel marketing brand strategy pharmaceutical sales rep
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 28K Americans search “dermal fillers” about 28K times a month.
 Peaking at 33,100 in Jan. The teams that plan on live demand outrun the ones planning on last year.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

@@ -23,7 +23,7 @@ Data point 9,900
 ### US searches a month for “market research”
 
 Research is in demand. Behavior data is the research people do not have to remember to give you.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 11 of 14 quarters our search model landed within 7% of reported revenue Med Spa Search Signals, Nov 2026
 16× gap in scripts per search between a strong and a weak state Specialty pharma report, Dec 2026
@@ -70,7 +70,7 @@ We mapped scripts, searches and field spend state by state, then traced the defa
 0 of 286 2027 Part D formularies listed the drug
 0 of 20 AI answers to nursing-home questions named it
 
-Sources: CMS 2027 formulary file, company filings, AI answers via DataForSEO, December 2026.
+Sources: CMS 2027 formulary file, company filings, AI answers, December 2026.
 
 Dermal filler · US growth
 
@@ -83,7 +83,7 @@ We read the market leader’s discounting, a new rival’s launch and five years
 0 of 4 AI tools named it for “best lip filler”
 2 of 6 facial areas it was approved for
 
-Sources: Google Ads volume and Google Trends via DataForSEO, FDA approvals, competitor filings, December 2026.
+Sources: Google Ads volume and Google Trends, FDA approvals, competitor filings, December 2026.
 
 Specialty pharma · Field force
 
@@ -96,7 +96,7 @@ Search, AI answers, Medicare and Medicaid scripts and Open Payments for every st
 16× gap in scripts per search between a strong and a weak state
 4 of 4 AI assistants named a rival first
 
-Sources: CMS Part D and Medicaid data, Open Payments, DataForSEO, company filings, December 2026.
+Sources: CMS Part D and Medicaid data, Open Payments, company filings, December 2026.
 
 Toxin launch · Launch playbook
 
@@ -109,7 +109,7 @@ Every dollar of the launch budget, traced through each touchpoint to one patient
 21,940 practices mapped
 7 in 100 category searchers asked for the brand by name
 
-Sources: Google Ads volume via DataForSEO, Google Business Profiles, public KOL ties, November 2026.
+Sources: Google Ads volume, Google Business Profiles, public KOL ties, November 2026.
 
 The data
 
@@ -135,11 +135,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 Small but rising Big and growing Small and steady Big and steady ai search ai in healthcare competitor analysis data analytics market research
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing +22% US searches for “market research” are up 22% in a year.
 9,900 in December 2025, 12,100 in November 2026. The way people look for answers is changing fast. The brands that notice early will be the ones AI names.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

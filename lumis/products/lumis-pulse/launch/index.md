@@ -23,7 +23,7 @@ Data point +50%
 ### growth in US searches for “tirzepatide” in a year
 
 From 1,000,000 a month in December 2025 to 1,500,000 in November 2026. Launch demand builds city by city.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 18 launch cities read for one toxin launch Toxin launch playbook, Nov 2026
 21,940 practices mapped for the same launch Toxin launch playbook, Nov 2026
@@ -258,11 +258,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 Small but rising Big and growing Small and steady Big and steady ozempic alzheimer's symptoms eczema treatment migraine treatment tirzepatide
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing +50% US searches for “tirzepatide” are up 50% in a year.
 1,000,000 in December 2025, 1,500,000 in November 2026. Patients search long before they see a doctor. Brands that plan on that window get there first.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

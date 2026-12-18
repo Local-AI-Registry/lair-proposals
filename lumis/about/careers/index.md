@@ -23,7 +23,7 @@ Data point 1,900
 ### US searches a month for “careers in healthcare”
 
 We hire people who want to work on why people buy what they buy.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 Working here
 
@@ -124,11 +124,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov pharmaceutical sales
 Small but rising Big and growing Small and steady Big and steady careers in healthcare sales forecasting consumer behavior omnichannel marketing brand strategy pharmaceutical sales rep
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 2.9× US searches for “careers in healthcare” swing 2.9× between Jun and Sep.
 From 1,000 a month to 2,900. The teams that plan on live demand outrun the ones planning on last year.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

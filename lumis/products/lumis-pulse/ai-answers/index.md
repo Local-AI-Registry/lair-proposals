@@ -23,7 +23,7 @@ Data point 40,500
 ### US searches for “AI search” in November 2026
 
 More than double a year earlier. The answer an assistant gives is becoming the first impression.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 0 of 4 AI tools named the challenger for its biggest category question Dermal filler report, Dec 2026
 0 of 20 AI answers to nursing-home questions named the drug Long-term care report, Dec 2026
@@ -258,11 +258,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 Small but rising Big and growing Small and steady Big and steady ai in healthcare competitor analysis market research data analytics ai search
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 26K Americans search “ai search” about 26K times a month.
 Peaking at 40,500 in Oct. The way people look for answers is changing fast. The brands that notice early will be the ones AI names.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

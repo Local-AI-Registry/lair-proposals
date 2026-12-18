@@ -22,7 +22,7 @@ Data point 823,000
 ### US searches for “health insurance” in May 2026
 
 Against 246,000 in March. Every source we use has rhythms like this, and we document them.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 Overview
 
@@ -139,11 +139,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 Small but rising Big and growing Small and steady Big and steady health insurance ai search ai in healthcare competitor analysis market research data analytics
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing +50% US searches for “health insurance” are up 50% in a year.
 301,000 in December 2025, 450,000 in November 2026. The way people look for answers is changing fast. The brands that notice early will be the ones AI names.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

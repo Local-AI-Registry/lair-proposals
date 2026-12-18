@@ -23,7 +23,7 @@ Data point 110,000
 ### US searches a month for “laser hair removal near me”
 
 Aesthetic demand is cash-pay and local, and it starts with a “near me” question.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 7 in 100 category searchers asked for the launch brand by name Toxin launch playbook, Nov 2026
 1 : 25 brand searches for a challenger filler against the category leader Dermal filler report, Dec 2026
@@ -258,11 +258,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov botox near me lip fi
 Small but rising Big and growing Small and steady Big and steady botox near me lip filler med spa near me dermal fillers laser hair removal near me
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing +22% US searches for “laser hair removal near me” are up 22% in a year.
 90,500 in December 2025, 110,000 in November 2026. Aesthetic demand is local and seasonal. The practices people find in that month win the year.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

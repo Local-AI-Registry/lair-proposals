@@ -22,7 +22,7 @@ Data point 2.2×
 ### growth in US searches for “AI search” in a year
 
 The way people look for answers is changing quickly. So is the work we publish.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 December 2026 · Company
 
@@ -86,11 +86,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 Small but rising Big and growing Small and steady Big and steady ai in healthcare competitor analysis market research data analytics ai search
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 2.2× US searches for “ai search” swing 2.2× between Dec and Oct.
 From 18,100 a month to 40,500. The way people look for answers is changing fast. The brands that notice early will be the ones AI names.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

@@ -22,7 +22,7 @@ Data point 27,100
 ### US searches a month for “alzheimer’s symptoms”
 
 Families search symptoms long before a care decision. That demand is real even when prescribing lags.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 Alzheimer’s drug · Long-term care Names removed
 
@@ -30,7 +30,7 @@ Alzheimer’s drug · Long-term care Names removed
 0 of 286 2027 Part D formularies listed the drug
 0 of 20 AI answers to nursing-home questions named it
 
-Sources: CMS 2027 formulary file, company filings, AI answers via DataForSEO, December 2026.
+Sources: CMS 2027 formulary file, company filings, AI answers, December 2026.
 
 Background
 
@@ -104,11 +104,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 Small but rising Big and growing Small and steady Big and steady ozempic eczema treatment migraine treatment tirzepatide alzheimer's symptoms
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 1.5× US searches for “alzheimer's symptoms” swing 1.5× between Aug and Dec.
 From 22,200 a month to 33,100. Patients search long before they see a doctor. Brands that plan on that window get there first.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

@@ -23,7 +23,7 @@ Data point 18,100
 ### US searches a month for “data analytics”
 
 Plenty of data. The gap is a leading signal joined to it.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 11 of 14 quarters our search model landed within 7% of reported revenue Med Spa Search Signals, Nov 2026
 0.71 match between beauty retail search growth and a toxin maker’s sales growth Med Spa Search Signals, Nov 2026
@@ -275,11 +275,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 Small but rising Big and growing Small and steady Big and steady ai search ai in healthcare competitor analysis market research data analytics
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 20K Americans search “data analytics” about 20K times a month.
 Peaking at 22,200 in Jan. The way people look for answers is changing fast. The brands that notice early will be the ones AI names.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

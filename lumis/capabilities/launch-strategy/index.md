@@ -23,7 +23,7 @@ Data point 60,500
 ### US searches for “weight loss clinic near me” in October 2026
 
 Up from 33,100 the month before. Launch markets heat and cool on a monthly rhythm.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 18 launch cities read for one toxin launch Toxin launch playbook, Nov 2026
 21,940 practices mapped for the same launch Toxin launch playbook, Nov 2026
@@ -272,11 +272,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 Small but rising Big and growing Small and steady Big and steady weight loss clinic near me ozempic alzheimer's symptoms eczema treatment migraine treatment tirzepatide
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 42K Americans search “weight loss clinic near me” about 42K times a month.
 Peaking at 60,500 in Oct. Patients search long before they see a doctor. Brands that plan on that window get there first.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

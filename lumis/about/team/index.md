@@ -22,7 +22,7 @@ Data point 4,400
 ### US searches a month for “brand strategy”
 
 Our team has done the job. We build for the people who have to make the call.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 The team
 
@@ -94,11 +94,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov pharmaceutical sales
 Small but rising Big and growing Small and steady Big and steady sales forecasting consumer behavior omnichannel marketing pharmaceutical sales rep brand strategy
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 4,633 Americans search “brand strategy” about 4,633 times a month.
 Peaking at 6,600 in Mar. The teams that plan on live demand outrun the ones planning on last year.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

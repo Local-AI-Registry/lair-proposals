@@ -88,7 +88,7 @@ Every dollar of the launch budget, traced through each touchpoint to one patient
 21,940 practices mapped
 7 in 100 category searchers asked for the brand by name
 
-Sources: Google Ads volume via DataForSEO, Google Business Profiles, public KOL ties, November 2026.
+Sources: Google Ads volume, Google Business Profiles, public KOL ties, November 2026.
 
 Back to the view ↺
 
@@ -107,7 +107,7 @@ We mapped scripts, searches and field spend state by state, then traced the defa
 0 of 286 2027 Part D formularies listed the drug
 0 of 20 AI answers to nursing-home questions named it
 
-Sources: CMS 2027 formulary file, company filings, AI answers via DataForSEO, December 2026.
+Sources: CMS 2027 formulary file, company filings, AI answers, December 2026.
 
 Back to the view ↺
 
@@ -126,7 +126,7 @@ We read the market leader’s discounting, a new rival’s launch and five years
 0 of 4 AI tools named it for “best lip filler”
 2 of 6 facial areas it was approved for
 
-Sources: Google Ads volume and Google Trends via DataForSEO, FDA approvals, competitor filings, December 2026.
+Sources: Google Ads volume and Google Trends, FDA approvals, competitor filings, December 2026.
 
 Back to the view ↺
 
@@ -145,7 +145,7 @@ Search, AI answers, Medicare and Medicaid scripts and Open Payments for every st
 16× gap in scripts per search between a strong and a weak state
 4 of 4 AI assistants named a rival first
 
-Sources: CMS Part D and Medicaid data, Open Payments, DataForSEO, company filings, December 2026.
+Sources: CMS Part D and Medicaid data, Open Payments, company filings, December 2026.
 
 Back to the view ↺
 
@@ -171,7 +171,7 @@ Searches tell you who people want before sales do. One filler brand learned it w
 0 of 4 AI tools named the challenger for its main question
 7 in 100 category searchers asked for a launch brand by name
 
-Source: Google Ads search volume via DataForSEO, from client reports delivered in November and December 2026. Brands anonymized.
+Source: Google Ads search volume, from client reports delivered in November and December 2026. Brands anonymized.
 U.S. brand searches a month
 33,100
 1,300

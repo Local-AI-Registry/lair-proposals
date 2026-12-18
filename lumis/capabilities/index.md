@@ -23,7 +23,7 @@ Data point 550,000
 ### US searches a month for “ozempic”
 
 One brand name, searched more than half a million times a month. Demand is visible long before it reaches a sales report.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 11 of 14 quarters our search model landed within 7% of reported revenue Med Spa Search Signals, Nov 2026
 16× gap in scripts per search between a strong and a weak state Specialty pharma report, Dec 2026
@@ -173,11 +173,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ai search data analy
 Small but rising Big and growing Small and steady Big and steady ozempic ai search ai in healthcare competitor analysis market research data analytics
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 605K Americans search “ozempic” about 605K times a month.
 Peaking at 673,000 in Dec. The way people look for answers is changing fast. The brands that notice early will be the ones AI names.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

@@ -23,7 +23,7 @@ Data point 74,000
 ### US searches for “lasik” in October 2026
 
 Against a yearly average of 49,500. A competitor’s busy month is visible in public data as it happens.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 $106.8M our Q4 2026 estimate, against guidance of $95M to $102M Med Spa Search Signals, Nov 2026
 7.4× → 1.2× brand searches per rival search, 2023 to 2026 Specialty pharma report, Dec 2026
@@ -289,11 +289,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov pharmaceutical sales
 Small but rising Big and growing Small and steady Big and steady lasik sales forecasting consumer behavior omnichannel marketing brand strategy pharmaceutical sales rep
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 47K Americans search “lasik” about 47K times a month.
 Peaking at 74,000 in Oct. The teams that plan on live demand outrun the ones planning on last year.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

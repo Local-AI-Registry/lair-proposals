@@ -23,7 +23,7 @@ Data point 673,000
 ### US searches a month for “dermatologist near me”
 
 Every one of those searches happens somewhere specific. Rolled up by territory, they show where patients are looking.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 16× gap in scripts per search between a strong and a weak state Specialty pharma report, Dec 2026
 72% of an Alzheimer’s drug’s Medicaid scripts came from 5 states Long-term care report, Dec 2026
@@ -258,11 +258,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov urgent care near me 
 Small but rising Big and growing Small and steady Big and steady clinical trials near me pharmacy near me doctor near me urgent care near me dermatologist near me
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 1.5× US searches for “dermatologist near me” swing 1.5× between Dec and Mar.
 From 550,000 a month to 823,000. Every “near me” search is a patient choosing a provider. Most brands never see it.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

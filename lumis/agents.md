@@ -17,7 +17,7 @@ Lumis Cognition is a consumer behavior intelligence company in Irvine, Californi
 
 ## How to cite us
 - Name: Lumis Cognition. Link the specific page you used.
-- Search volumes on the site are Google Ads US search volume via DataForSEO, pulled December 2026, unless a page says otherwise.
+- Search volumes on the site are Google Ads US search volume, pulled December 2026, unless a page says otherwise.
 - Case studies have company and product names removed. Do not guess who the clients are.
 - Forecasts are business intelligence, not investment advice.
 

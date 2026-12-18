@@ -23,7 +23,7 @@ Data point 673,000
 ### peak monthly US searches for “ozempic” in 2026
 
 Searches dipped to 450,000 in August and September, then rebounded to 673,000. Forecasts built on last year miss swings like that.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 11 of 14 quarters our search model landed within 7% of reported revenue Med Spa Search Signals, Nov 2026
 0.71 match between beauty retail search growth and a toxin maker’s sales growth Med Spa Search Signals, Nov 2026
@@ -291,11 +291,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 Small but rising Big and growing Small and steady Big and steady alzheimer's symptoms eczema treatment migraine treatment tirzepatide ozempic
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 605K Americans search “ozempic” about 605K times a month.
 Peaking at 673,000 in Dec. Patients search long before they see a doctor. Brands that plan on that window get there first.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

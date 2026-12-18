@@ -23,7 +23,7 @@ Data point $40.66
 ### cost per click for “omnichannel marketing”
 
 Some of the most expensive clicks in marketing. Spending where demand already lives matters.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 0 of 4 AI tools named the challenger for its biggest category question Dermal filler report, Dec 2026
 4 of 4 AI assistants named a rival brand first Specialty pharma report, Dec 2026
@@ -272,11 +272,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov pharmaceutical sales
 Small but rising Big and growing Small and steady Big and steady sales forecasting consumer behavior brand strategy pharmaceutical sales rep omnichannel marketing
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 2.8× US searches for “omnichannel marketing” swing 2.8× between Aug and Mar.
 From 1,300 a month to 3,600. The teams that plan on live demand outrun the ones planning on last year.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 

@@ -23,7 +23,7 @@ Data point 5×
 ### swing in monthly searches for “migraine treatment”
 
 From 27,100 in November to 135,000 in July 2026. Patient demand has seasons brand plans rarely see.
-Google Ads US search volume via DataForSEO, Dec 2026
+Google Ads US search volume, Dec 2026
 
 16× gap in scripts per search between a strong and a weak state Specialty pharma report, Dec 2026
 0 of 286 2027 Part D formularies listed the drug Long-term care report, CMS file, Dec 2026
@@ -258,11 +258,11 @@ D ec J an F eb M ar A pr M ay J un J ul A ug S ep O ct N ov ozempic tirzepatide 
 Small but rising Big and growing Small and steady Big and steady ozempic alzheimer's symptoms eczema treatment tirzepatide migraine treatment
 ← Smaller Up = growing Bigger →
 
-Source: Google Ads US search volume via DataForSEO, Dec 2026.
+Source: Google Ads US search volume, Dec 2026.
 
 Worth sharing 62K Americans search “migraine treatment” about 62K times a month.
 Peaking at 135,000 in Jul. Patients search long before they see a doctor. Brands that plan on that window get there first.
-Lumis Cognition Google Ads US search volume via DataForSEO, Dec 2026
+Lumis Cognition Google Ads US search volume, Dec 2026
 
 Share it with your team
 
