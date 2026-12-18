@@ -2151,10 +2151,10 @@ const E=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setA
 const TX=(p,x,y,t,cls,a)=>{const e=E("text",Object.assign({x,y,class:cls},a||{}),p);e.textContent=t;return e};
 const up=(n,d)=>{n.classList.add("up");n.style.setProperty("--dl",d+"s");return n};
 /* lip filler: area to scale (800,000 vs 3,400 means about 15x the radius) */
-const R=145,r=R*Math.sqrt(5400/74000),cx=322,cy=242;
+const R=132,r=R*Math.sqrt(5400/74000),cx=340,cy=226;
 const big=up(E("g",{},s),.2);
 E("circle",{cx,cy,r:R,fill:CORAL,stroke:INK,"stroke-width":2.5},big);
-for(let i=0;i<70;i++){const a=i*2.39996,d=Math.sqrt(i/70)*(R-22);E("circle",{cx:cx+Math.cos(a)*d,cy:cy+Math.sin(a)*d,r:2.2,fill:"#fff",opacity:.35},big)}
+for(let i=0;i<70;i++){const a=i*2.39996,d=Math.sqrt(i/70)*(R-20),px=cx+Math.cos(a)*d,py=cy+Math.sin(a)*d;if(Math.abs(py-(cy+8))<50&&Math.abs(px-cx)<88)continue;E("circle",{cx:cx+Math.cos(a)*d,cy:cy+Math.sin(a)*d,r:2.2,fill:"#fff",opacity:.35},big)}
 TX(big,cx,cy-22,"LIP FILLER","lb",{fill:"#fff","text-anchor":"middle"});
 TX(big,cx,cy+18,"~74,000","nm",{fill:"#fff","text-anchor":"middle","font-size":40});
 TX(big,cx,cy+44,"SEARCHES A MONTH","lb",{fill:"#fff","text-anchor":"middle"});
@@ -2166,15 +2166,15 @@ E("line",{x1:24,y1:46,x2:200,y2:46,stroke:INK,"stroke-width":1.4},ng);
 TX(ng,112,76,"PILLOW","nm",{fill:INK,"text-anchor":"middle","font-size":27});TX(ng,112,103,"FACE?!","nm",{fill:CORAL,"text-anchor":"middle","font-size":27});
 for(let k=0;k<3;k++)E("line",{x1:26,y1:116+k*9,x2:k===2?140:198,y2:116+k*9,stroke:INK,"stroke-width":2,opacity:.25,"stroke-linecap":"round"},ng);
 /* arrow from the headline to the tiny dot */
-const dx=84,dy=318;
-up(E("path",{d:`M150 152 Q160 260 ${dx+r+6} ${dy-6}`,fill:"none",stroke:INK,"stroke-width":1.6,"stroke-dasharray":"3 6"},s),.5);
+const dx=70,dy=296;
+up(E("path",{d:`M182 150 Q196 250 ${dx+r+6} ${dy-6}`,fill:"none",stroke:INK,"stroke-width":1.6,"stroke-dasharray":"3 6"},s),.5);
 up(E("path",{d:`M${dx+r+12} ${dy-16} L${dx+r+5} ${dy-6} L${dx+r+17} ${dy-4}`,fill:"none",stroke:INK,"stroke-width":1.6,"stroke-linecap":"round"},s),.5);
 const dot=up(E("g",{},s),.6);
 E("circle",{cx:dx,cy:dy,r:r+7,fill:"none",stroke:GREEN,"stroke-width":1.5,class:"tw"},dot);
 E("circle",{cx:dx,cy:dy,r,fill:GREEN,stroke:INK,"stroke-width":1.5},dot);
-TX(dot,dx-34,dy+r+18,"PILLOW FACE","lb",{fill:INK});TX(dot,dx-34,dy+r+34,"~5,400 a month, down ~90% from 2024","sm",{fill:INK});
-up(TX(s,12,214,"loud in the news.","an",{fill:INK}),.7);up(TX(s,12,236,"small in the search bar.","an",{fill:INK}),.8);
-TX(s,476,396,"CIRCLES DRAWN TO SCALE","lb",{fill:INK,"text-anchor":"end",opacity:.6,"font-size":9});
+TX(dot,dx-50,dy+r+20,"PILLOW FACE","lb",{fill:INK});TX(dot,dx-50,dy+r+36,"~5,400 a month","sm",{fill:INK});TX(dot,dx-50,dy+r+51,"down ~90% since 2024","sm",{fill:INK});
+up(TX(s,12,214,"loud in the news.","an",{fill:INK}),.7);up(TX(s,12,236,"small in search.","an",{fill:INK}),.8);
+TX(s,cx,cy+R+24,"CIRCLES DRAWN TO SCALE","lb",{fill:INK,"text-anchor":"middle",opacity:.6,"font-size":9});
 })();
 </script>
 <script>
