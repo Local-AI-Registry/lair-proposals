@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumis 2026 Wrapped</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Short link for LinkedIn: lumiscognition.com/li -> the Wrapped page with tracking tags.
+     Tags added to /li itself (e.g. /li?utm_content=post-2) are kept and win. -->
+<script>
+(function(){
+  var a=document.createElement("a");a.href="../wrapped/";
+  var u=new URL(a.href);
+  var d={utm_source:"linkedin",utm_medium:"social",utm_campaign:"wrapped-2026"};
+  for(var k in d)u.searchParams.set(k,d[k]);
+  new URLSearchParams(location.search).forEach(function(v,k){u.searchParams.set(k,v)});
+  u.hash=location.hash;
+  location.replace(u.toString());
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=../wrapped/?utm_source=linkedin&amp;utm_medium=social&amp;utm_campaign=wrapped-2026"></noscript>
+</head>
+<body><p><a id="go" href="../wrapped/?utm_source=linkedin&amp;utm_medium=social&amp;utm_campaign=wrapped-2026">Open Lumis 2026 Wrapped</a></p></body>
+</html>
