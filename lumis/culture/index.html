@@ -86,9 +86,9 @@ body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
 .md{font-size:clamp(38px,6vw,84px);line-height:.92}
 .sm{font-size:clamp(30px,4.2vw,58px);line-height:.95}
 .xs{font-size:clamp(24px,2.6vw,36px);line-height:1}
-.out{color:transparent;-webkit-text-stroke:2px currentColor;-webkit-text-stroke-color:inherit}
-.t-ink .out,.t-blue .out{-webkit-text-stroke-color:#fff}
-.t-white .out,.t-paper .out{-webkit-text-stroke-color:var(--ink)}
+.out{color:var(--blue)}
+.t-ink .out{color:#8fb0ff}.t-blue .out{color:#fff;opacity:.75}
+.t-white .out,.t-paper .out{color:var(--blue)}
 .dot{display:inline-block;width:.19em;height:.19em;border-radius:50%;background:var(--coral);margin-left:.05em;vertical-align:baseline}
 .t-coral .dot{background:#fff}
 .c-coral{color:var(--coral)}.c-blue{color:var(--blue)}.c-mute{color:rgba(11,26,46,.38)}.t-ink .c-mute,.t-blue .c-mute{color:rgba(255,255,255,.45)}
