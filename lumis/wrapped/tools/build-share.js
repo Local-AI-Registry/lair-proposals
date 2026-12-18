@@ -7,6 +7,7 @@ const { chromium } = require("playwright");
 const DIR = path.resolve(__dirname, "..");
 const SKIP = new Set(["cover", "gate", "partner", "talk", "end"]);
 const LIVE = "https://lumiscognition.com/wrapped/";   // make_live.py rewrites this to the live path
+const LOGO = '<svg viewBox="14 10 76 76" width="30" height="30" aria-hidden="true"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="#1F4FE0"/><path d="M14 86 L14 66 L34 86 Z" fill="#FF5A3C"/></svg>';
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 (async () => {
@@ -40,8 +41,10 @@ const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
     await card.setViewportSize({ width: 1200, height: 627 });
     await card.setContent(`<html><body style="margin:0;width:1200px;height:627px;background:${s.bg};display:flex;flex-direction:column;overflow:hidden;font-family:'Bricolage Grotesque',system-ui,sans-serif">
       <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:14px 20px 0"><img src="data:image/png;base64,${shot.toString("base64")}" style="max-width:100%;max-height:100%;object-fit:contain"></div>
-      <div style="height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;color:${fg};font:800 15px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;border-top:1.5px solid ${fg}33">
-        <span>Lumis Cognition · 2026 Wrapped</span><span style="opacity:.7">${esc(s.chap)}</span></div></body></html>`);
+      <div style="height:66px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 24px;color:${fg};border-top:1.5px solid ${fg}33">
+        <span style="display:inline-flex;align-items:center;gap:10px;background:#fff;color:#0B1A2E;border-radius:99px;padding:8px 18px 8px 12px;box-shadow:0 2px 10px rgba(11,26,46,.18);font:800 21px/1 system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap">${LOGO}Lumis Cognition</span>
+        <span style="flex:1;opacity:.7;font:800 13px/1.2 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">2026 Wrapped · ${esc(s.chap)}</span>
+        <span style="font:800 17px/1 system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap">lumiscognition.com</span></div></body></html>`);
     await card.waitForTimeout(150);
     const dst = path.join(DIR, "s", s.id); fs.mkdirSync(dst, { recursive: true });
     await card.screenshot({ path: path.join(dst, "og.jpg"), type: "jpeg", quality: 84 });
