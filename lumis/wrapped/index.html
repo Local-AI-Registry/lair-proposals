@@ -169,6 +169,9 @@ body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
 /* cover */
 #cover{background:#fff}
 .cvtop{display:none}
+.swdots{display:none}
+@media(max-width:700px){.when{letter-spacing:.1em;font-size:10px;text-wrap:balance}}
+@media(max-width:700px){.swdots{display:flex;justify-content:center;gap:2px;margin:6px 0 0}.swdots button{width:19px;height:19px;padding:6px;border:0;border-radius:99px;background:currentColor;background-clip:content-box;opacity:.25;transition:width .25s,opacity .25s;cursor:pointer}.swdots button.on{width:34px;opacity:.85}}
 @media(max-width:389px){.hd .brand{font-size:15px;gap:7px}.hd .ctl{gap:4px}.hd .num{min-width:46px}}
 #cover .cvx{color:inherit;text-decoration:none;background:linear-gradient(var(--coral),var(--coral)) 0 100%/100% 2px no-repeat;padding-bottom:1px}
 @media(max-width:700px){
@@ -1171,7 +1174,6 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
 
 <!-- 11 PRADA -->
 <section class="s t-white dotbg mo" id="prada" data-theme="white" data-chap="Ch. 03 · Prada 2">
-  <span class="stk co" style="--r:-7deg;right:var(--pad);top:104px">That’s all.</span>
   <div class="w g2">
     <div class="stack">
       <span class="when rv">Week of April 26 · The Devil Wears Prada 2</span>
@@ -1194,8 +1196,8 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
 <section class="s t-ink dotbg mo" id="bts" data-theme="ink" data-chap="Ch. 03 · BTS & the World Cup">
   <div class="w">
     <span class="when rv">Mar 15 · BTS “Arirang”  ·  Jul 19 · World Cup final</span>
-    <h2 class="mega md rv" style="--d:.1">The K-pop map is a K-beauty map. <span class="c-mute">The World Cup map is a city map<span class="dot"></span></span></h2>
-    <p class="lead rv" style="--d:.12">The states that search BTS most also search Korean skincare most: a <b>0.85</b> match. But same states isn’t same people. BTS fans skew <b>18–24</b>. Korean skincare shoppers skew <b>25–54</b>. They meet in the middle.</p>
+    <h2 class="mega md rv" style="--d:.1">The K-pop map is a K-beauty map. <span class="c-mute">The World Cup map is a Botox map<span class="dot"></span></span></h2>
+    <p class="lead rv" style="--d:.12">The states that search BTS most also search Korean skincare most: a <b>0.85</b> match. But same states isn’t same people. BTS fans skew <b>18–24</b>. Korean skincare shoppers skew <b>25–54</b>. They meet in the middle. And the states that searched the World Cup final most? They search Botox a lot too.</p>
    <div class="g2 top" style="margin-top:18px">
     <div class="stack">
       <div class="mtabs rv" style="--d:.15" id="btsTabs"></div>
@@ -1205,7 +1207,7 @@ html.print .nextup{display:none}html.print .kwi{transform:none!important}html.pr
     <div class="stack rv" style="--d:.25">
       <div class="proof">
         <div class="card"><span class="tag">BTS states vs. Korean skincare states</span><b>0.85</b><p>Almost the same map. 1.0 would be identical.</p></div>
-        <div class="card"><span class="tag">World Cup states vs. Botox states</span><b>0.68</b><p>Big-city states, on both lists.</p></div>
+        <div class="card"><span class="tag">World Cup states vs. Botox states</span><b>0.68</b><p>Mostly the same states. 1.0 would be identical.</p></div>
       </div>
       <div class="card btsage"><span class="tag">Same states. Different ages.</span>
         <div class="bag" role="img" aria-label="Search interest by age. BTS comeback searches peak at 18 to 24 and fade by 45. Korean skin care searches peak at 35 to 44 and stay high through 54. They overlap most at 25 to 34.">
@@ -1949,17 +1951,17 @@ const NOTES={"ugly sweater":"10.4× a normal week in the second week of December
 (function(){const chips=$("#calChips"),svg=$("#calViz");const keys=Object.keys(NOTES);let curK="ugly sweater";
   keys.forEach(k=>{const b=document.createElement("button");b.textContent=LABEL[k];b.onclick=()=>show(k);b.dataset.k=k;chips.appendChild(b)});
   function show(k){curK=k;$$("#calChips button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("#calTitle").textContent=LABEL[k];$("#calNote").textContent="("+NOTES[k]+")";
-    svg.innerHTML="";const p=DATA.cover[k],mx=Math.max(...p),L=96,R=1030,T=20,B=210,cw=(R-L)/52;
+    svg.innerHTML="";const mob=matchMedia("(max-width:700px)").matches,W=mob?560:1040,H=mob?300:250;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);const p=DATA.cover[k],mx=Math.max(...p),L=mob?46:96,R=W-10,T=mob?30:20,B=H-40,cw=(R-L)/52;
     const sy=v=>B-(Math.min(v,mx)/mx)*(B-T);
     el("line",{x1:L,y1:B,x2:R,y2:B,stroke:INK,"stroke-width":2},svg);
     el("line",{x1:L,y1:sy(1),x2:R,y2:sy(1),stroke:INK,"stroke-dasharray":"1 6",opacity:.4},svg);
-    txt(svg,L-12,sy(1)-2,"NORMAL",{"font-size":10,"text-anchor":"end"});txt(svg,L-12,sy(1)+10,"WEEK (1×)",{"font-size":10,"text-anchor":"end"});
-    MON.forEach((m,i)=>txt(svg,L+i*(52/12)*cw,B+22,m,{"font-size":10.5}));
+    if(mob){const t=txt(svg,0,0,"× A NORMAL WEEK",{"font-size":12,"text-anchor":"middle"});t.setAttribute("transform",`translate(14,${(T+B)/2}) rotate(-90)`);txt(svg,L-6,sy(1)+4,"1×",{"font-size":12,"text-anchor":"end"})}else{txt(svg,L-12,sy(1)-2,"NORMAL",{"font-size":10,"text-anchor":"end"});txt(svg,L-12,sy(1)+10,"WEEK (1×)",{"font-size":10,"text-anchor":"end"})}
+    MON.forEach((m,i)=>txt(svg,L+i*(52/12)*cw,B+22,m,{"font-size":mob?13:10.5}));
     const pk=p.indexOf(mx);
     p.forEach((v,w)=>{const x=L+w*cw+cw/2,n=Math.max(1,Math.round((sy(0)-sy(v))/9));for(let j=0;j<n;j++){el("circle",{cx:x,cy:B-6-j*9,r:3.4,fill:w===pk?CORAL:v>=1?BLUE:"#C9C2B2",class:first?"pop":"",style:`--d:${(w*.012+j*.01).toFixed(3)}`},svg)}});
-    const px=L+pk*cw+cw/2;txt(svg,Math.min(px,R-60),sy(mx)-14,mx.toFixed(2)+"×",{fill:CORAL,"font-size":15,"text-anchor":"middle"});
+    const px=L+pk*cw+cw/2;txt(svg,Math.min(px,R-60),sy(mx)-14,mx.toFixed(2)+"×",{fill:CORAL,"font-size":mob?20:15,"text-anchor":"middle"});
     first=false}
-  let first=true;show(curK);
+  let first=true;show(curK);let lastMob=matchMedia("(max-width:700px)").matches;addEventListener("resize",()=>{const m=matchMedia("(max-width:700px)").matches;if(m!==lastMob){lastMob=m;show(curK)}});
 })();
 
 
@@ -2695,7 +2697,7 @@ document.querySelectorAll(".mega .dot").forEach(d=>{const p=d.previousSibling;if
   stepper(sec,document.getElementById("btsTabs"),[
     {k:"bts",lab:"BTS fans",c:CORAL,cap:"BTS comeback searches by state. Brighter = more."},
     {k:"korean skincare",lab:"Korean skincare",c:CORAL,cap:"Korean skincare. Same states light up: 0.85."},
-    {k:"world cup final",lab:"World Cup final",c:YEL,cap:"World Cup final: the coastal, matcha-and-astrology states."},
+    {k:"world cup final",lab:"World Cup final",c:YEL,cap:"World Cup final: searched most in the same states as Botox, matcha and astrology."},
     {k:"botox",lab:"Botox",c:YEL,cap:"Botox. Close to the World Cup map: 0.68."}],
   st=>{m.paint(a=>seq(MAPS[st.k][a],"#1B2A41",st.c));cap.textContent=st.cap})})();
 
@@ -2852,5 +2854,20 @@ B.forEach(([l1,l2,v,x,y],i)=>{const r=10+Math.sqrt(v)*.34,g=up(E("g",{},s),.15+i
 for(const [x,y,r] of [[262,176,5],[272,162,7.5]])up(E("circle",{cx:x,cy:y,r,fill:W,stroke:INK,"stroke-width":1.6},s),.1);
 TX(s,12,312,"bubbles drawn to scale: monthly searches","lb",{fill:INK,opacity:.65},8);
 })();
+</script>
+<script>
+/* Phone: dots under each side-swipe row; source links sit below the row, not inside it */
+(function(){if(!matchMedia("(max-width:700px)").matches)return;
+const skip=el=>el.matches("#calChips,#btsTabs,#fanTabs,#rivTabs,#liftTabs,.mtabs,.chiprow")||el.tagName.toLowerCase()==="svg";
+function setup(){document.querySelectorAll("main section.s *").forEach(row=>{if(row.__sw||skip(row))return;const cs=getComputedStyle(row);if(!(cs.overflowX==="auto"||cs.overflowX==="scroll")||cs.display!=="flex")return;
+  row.__sw=1;let anchor=row;
+  [...row.children].filter(c=>c.classList.contains("srcl")).forEach(a=>{row.after(a);Object.assign(a.style,{marginTop:"14px",justifySelf:"start",alignSelf:"flex-start",width:"fit-content"})});
+  const items=[...row.children].flatMap(c=>getComputedStyle(c).display==="contents"?[...c.children]:[c]).filter(c=>getComputedStyle(c).display!=="none");if(items.length<2||row.scrollWidth<=row.clientWidth+8)return;
+  const nav=document.createElement("div");nav.className="swdots";nav.setAttribute("aria-hidden","true");
+  items.forEach((it,i)=>{const b=document.createElement("button");b.type="button";b.tabIndex=-1;b.onclick=()=>{row.scrollBy({left:it.getBoundingClientRect().left-row.getBoundingClientRect().left-parseFloat(getComputedStyle(row).paddingLeft||0),behavior:"smooth"})};nav.appendChild(b)});
+  row.after(nav);
+  const upd=()=>{const r0=row.getBoundingClientRect().left;let best=0,bd=1e9;items.forEach((it,i)=>{const d=Math.abs(it.getBoundingClientRect().left-r0);if(d<bd){bd=d;best=i}});if(row.scrollLeft+row.clientWidth>=row.scrollWidth-4)best=items.length-1;[...nav.children].forEach((b,i)=>b.classList.toggle("on",i===best))};
+  row.addEventListener("scroll",upd,{passive:true});upd()})}
+if(document.readyState==="complete")setTimeout(setup,300);else addEventListener("load",()=>setTimeout(setup,300));})();
 </script>
 </body></html>
