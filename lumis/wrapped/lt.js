@@ -147,15 +147,22 @@
     whatsapp: function (u, t) { return "https://wa.me/?text=" + encodeURIComponent(t + " " + u); },
     email: function (u, t) { return "mailto:?subject=" + encodeURIComponent(t) + "&body=" + encodeURIComponent(t + "\n\n" + u); }
   };
-  function shareUrl(ch) {
-    var u = new URL(location.href.split("#")[0].split("?")[0]);
+  var CAN = function (id) { return !!id && (window.LUMIS_SHARE_SLIDES || []).indexOf(id) >= 0; };
+  function shareUrl(ch, slide) {
+    var base = location.href.split("#")[0].split("?")[0].replace(/index\.html$/, "");
+    var u = new URL(slide ? "s/" + slide + "/" : "", base);
     u.searchParams.set("utm_source", ch); u.searchParams.set("utm_medium", "share"); u.searchParams.set("ref", vid);
+    if (slide) u.searchParams.set("utm_content", slide);
     return u.toString();
   }
+  function slideTitle(id) {
+    var h = document.querySelector("#" + id + " .mega");
+    return (h ? h.textContent.replace(/\s+/g, " ").trim() + " " : "") + "(Lumis 2026 Wrapped)";
+  }
   var TITLE = "Lumis 2026 Wrapped: the World Cup map was a Botox map, and 8 more things search told us this year";
-  function doShare(ch, src) {
-    var u = shareUrl(ch);
-    track("share", { ch: ch, from: src || "" }); flush();
+  function doShare(ch, src, slide) {
+    var u = shareUrl(ch, slide), T = slide ? slideTitle(slide) : TITLE;
+    track("share", { ch: ch, from: src || "", slide: slide || "" }); flush();
     if (ch === "copy") {
       var ok = function () { toast("Link copied"); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, function () { prompt("Copy this link", u); });
@@ -163,10 +170,10 @@
       return;
     }
     if (ch === "native") {
-      if (navigator.share) navigator.share({ title: "Lumis 2026 Wrapped", text: TITLE, url: u }).then(function () { track("share_done", { ch: "native" }); }, function () { track("share_cancel", { ch: "native" }); });
+      if (navigator.share) navigator.share({ title: "Lumis 2026 Wrapped", text: T, url: u }).then(function () { track("share_done", { ch: "native" }); }, function () { track("share_cancel", { ch: "native" }); });
       return;
     }
-    var href = SHARE[ch](u, TITLE);
+    var href = SHARE[ch](u, T);
     if (ch === "email") location.href = href; else window.open(href, "_blank", "noopener,width=640,height=640");
   }
   function toast(msg) {
@@ -178,9 +185,13 @@
     var m = document.createElement("div"); m.id = "ltShare"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Share this report"); m.hidden = true;
     var items = [["linkedin", "LinkedIn"], ["x", "X"], ["facebook", "Facebook"], ["whatsapp", "WhatsApp"], ["email", "Email"], ["copy", "Copy link"]];
     if (navigator.share) items.unshift(["native", "Share…"]);
-    m.innerHTML = '<p class="lt-h">Share 2026 Wrapped</p>' + items.map(function (i) { return '<button type="button" data-ch="' + i[0] + '">' + i[1] + "</button>"; }).join("");
+    m.innerHTML = '<div class="lt-sc" role="group" aria-label="What to share"><button type="button" data-sc="slide">This slide</button><button type="button" data-sc="all">Full report</button></div><p class="lt-h">Share 2026 Wrapped</p>' + items.map(function (i) { return '<button type="button" data-ch="' + i[0] + '">' + i[1] + "</button>"; }).join("");
     document.body.appendChild(m);
-    m.addEventListener("click", function (e) { var b = e.target.closest("button[data-ch]"); if (!b) return; doShare(b.getAttribute("data-ch"), m._from); close(); });
+    function scope(s) { m._scope = s; m.querySelectorAll("[data-sc]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-sc") === s); });
+      m.querySelector(".lt-h").textContent = s === "slide" ? "Share this slide" : "Share 2026 Wrapped"; }
+    m.addEventListener("click", function (e) {
+      var sc = e.target.closest("button[data-sc]"); if (sc) { scope(sc.getAttribute("data-sc")); return; }
+      var b = e.target.closest("button[data-ch]"); if (!b) return; doShare(b.getAttribute("data-ch"), m._from, m._scope === "slide" ? m._slide : ""); close(); });
     function close() { m.hidden = true; document.querySelectorAll("[data-share-open]").forEach(function (b) { b.setAttribute("aria-expanded", "false"); }); }
     document.addEventListener("click", function (e) { if (!m.hidden && !m.contains(e.target) && !e.target.closest("[data-share-open]")) close(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !m.hidden) close(); });
@@ -188,6 +199,9 @@
       b.addEventListener("click", function () {
         var open = m.hidden; close(); if (!open) return;
         m._from = b.getAttribute("data-share-open"); m.hidden = false; b.setAttribute("aria-expanded", "true");
+        var sec = b.closest("main > section.s[id]"); m._slide = sec ? sec.id : curSlide;
+        var can = CAN(m._slide); m.querySelector(".lt-sc").style.display = can ? "" : "none";
+        scope(can && (sec || m._from === "header") ? "slide" : "all");
         var r = b.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
         var left = Math.min(Math.max(8, r.right - w), innerWidth - w - 8);
         var top = r.bottom + 8 + h > innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8;

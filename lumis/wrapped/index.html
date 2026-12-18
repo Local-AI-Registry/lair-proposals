@@ -170,6 +170,7 @@ body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
 #cover{background:#fff}
 .cvtop{display:none}
 .swdots{display:none}
+.srcrow{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:6px}.srcrow>*{margin-left:0!important}
 @media(max-width:700px){.when{letter-spacing:.1em;font-size:10px;text-wrap:balance}}
 @media(max-width:700px){.swdots{display:flex;justify-content:center;gap:2px;margin:6px 0 0}.swdots button{width:19px;height:19px;padding:6px;border:0;border-radius:99px;background:currentColor;background-clip:content-box;opacity:.25;transition:width .25s,opacity .25s;cursor:pointer}.swdots button.on{width:34px;opacity:.85}}
 @media(max-width:389px){.hd .brand{font-size:15px;gap:7px}.hd .ctl{gap:4px}.hd .num{min-width:46px}}
@@ -611,6 +612,13 @@ body.gated .lk{display:none!important}
 .endshare{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;margin:26px 0 0;font:500 16px/1.4 var(--text);opacity:.9}
 #ltShare{position:fixed;z-index:90;width:220px;padding:10px;border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 18px 50px rgba(11,26,46,.22),0 0 0 1px rgba(11,26,46,.08)}
 #ltShare[hidden]{display:none}
+#ltShare .lt-sc{display:flex;gap:4px;padding:4px;margin:0 0 6px;border-radius:12px;background:var(--blueT)}
+#ltShare .lt-sc button{flex:1;text-align:center;padding:8px 6px;font:800 11px/1 var(--head);letter-spacing:.08em;text-transform:uppercase;border-radius:9px;opacity:.6}
+#ltShare .lt-sc button.on{background:#fff;opacity:1;box-shadow:0 1px 3px rgba(11,26,46,.15)}
+.slshr{display:inline-flex;align-items:center;gap:6px;margin:16px 0 0 18px;padding:0 0 2px;border:0;border-bottom:1px solid currentColor;background:none;color:inherit;font:800 10px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;opacity:.55;cursor:pointer}
+.slshr:hover,.slshr:focus-visible{opacity:1}.slshr svg{width:11px;height:11px}
+.slshr.solo{margin-left:0}
+
 #ltShare .lt-h{margin:4px 8px 8px;font:800 11px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 #ltShare button{display:block;width:100%;text-align:left;padding:11px 10px;border-radius:10px;border:0;background:none;font:600 15px/1 var(--text);color:var(--ink);cursor:pointer}
 #ltShare button:hover,#ltShare button:focus-visible{background:var(--blueT);outline:none}
@@ -1849,10 +1857,21 @@ window.LUMIS_LEADS=window.LUMIS_LEADS||{api:"https://wuizvwjkxszawqvutceu.supaba
       const lead={email:fd.email,first_name:fd.first_name,last_name:fd.last_name,business:fd.business,at:Date.now()};
       ls.set(K,JSON.stringify(lead));prefill(lead);
       document.body.classList.remove("gated");
-      requestAnimationFrame(()=>{const t=document.getElementById("tour");if(t)t.scrollIntoView({behavior:"smooth"})});
+      requestAnimationFrame(()=>{const t=document.getElementById(window.LUMIS_WANT||"tour");if(t)t.scrollIntoView({behavior:"smooth"})});
     });
     wire("partnerForm","partnerErr","partner",()=>document.getElementById("partnerBox").classList.add("done"));
   });
+})();
+</script>
+<script>
+/* one shareable page per slide (built by tools/build-share.js) */
+window.LUMIS_SHARE_SLIDES=["label","method","cal1","seis","aesteaser","tour","swift","prada","bts","gta","ripple","fans","types","null","axes","state","rivals","aes","aestox","words","aescal","aesdeals","aesfear","aeslift","aesglp","aesmeno","aesnew","aesyoy","aes2027","aesbrief","ai","aiask"];
+(function(){const ic='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2m0 0L5 5m3-3 3 3M3 8v5.5h10V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  LUMIS_SHARE_SLIDES.forEach(id=>{const s=document.getElementById(id);if(!s)return;const b=document.createElement("button");b.type="button";b.className="slshr";b.setAttribute("data-share-open","slide");b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-expanded","false");b.innerHTML=ic+"Share this slide";
+    const src=s.querySelector(".srcl");if(src)src.after(b);else{b.classList.add("solo");(s.querySelector(".w .stack")||s.querySelector(".w")||s).appendChild(b)}});
+  // a shared link to a slide past the gate: show the gate first, then that slide once unlocked
+  const want=(location.hash||"").slice(1),t=want&&document.getElementById(want);
+  if(t&&t.classList.contains("lk")&&document.body.classList.contains("gated")){window.LUMIS_WANT=want;addEventListener("load",()=>{const g=document.getElementById("gate");g&&g.scrollIntoView()})}
 })();
 </script>
 <script src="lt.js"></script>
@@ -2861,7 +2880,7 @@ TX(s,12,312,"bubbles drawn to scale: monthly searches","lb",{fill:INK,opacity:.6
 const skip=el=>el.matches("#calChips,#btsTabs,#fanTabs,#rivTabs,#liftTabs,.mtabs,.chiprow")||el.tagName.toLowerCase()==="svg";
 function setup(){document.querySelectorAll("main section.s *").forEach(row=>{if(row.__sw||skip(row))return;const cs=getComputedStyle(row);if(!(cs.overflowX==="auto"||cs.overflowX==="scroll")||cs.display!=="flex")return;
   row.__sw=1;let anchor=row;
-  [...row.children].filter(c=>c.classList.contains("srcl")).forEach(a=>{row.after(a);Object.assign(a.style,{marginTop:"14px",justifySelf:"start",alignSelf:"flex-start",width:"fit-content"})});
+  {const ls=[...row.children].filter(c=>c.classList.contains("srcl")||c.classList.contains("slshr"));if(ls.length){const d=document.createElement("div");d.className="srcrow";ls.forEach(x=>d.appendChild(x));row.after(d)}}
   const items=[...row.children].flatMap(c=>getComputedStyle(c).display==="contents"?[...c.children]:[c]).filter(c=>getComputedStyle(c).display!=="none");if(items.length<2||row.scrollWidth<=row.clientWidth+8)return;
   const nav=document.createElement("div");nav.className="swdots";nav.setAttribute("aria-hidden","true");
   items.forEach((it,i)=>{const b=document.createElement("button");b.type="button";b.tabIndex=-1;b.onclick=()=>{row.scrollBy({left:it.getBoundingClientRect().left-row.getBoundingClientRect().left-parseFloat(getComputedStyle(row).paddingLeft||0),behavior:"smooth"})};nav.appendChild(b)});
