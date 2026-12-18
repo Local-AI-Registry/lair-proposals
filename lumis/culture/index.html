@@ -224,7 +224,7 @@ body.paged .nextb b{font-size:20px;line-height:1}
 .szoom em{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);background:#FF5A3C;color:#fff;font:700 clamp(10px,1vw,13px)/1 var(--body);font-style:normal;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:99px;white-space:nowrap}
 .sline{position:absolute;z-index:2;left:calc(7px + (100% - 14px)*.60);top:calc(7px + (100% - 14px)*.37);width:16%;height:0;border-top:3px dashed #FF5A3C;transform-origin:0 0;transform:rotate(38deg)}
 @media(max-width:700px){.szoom{width:36%}.szoom em{font-size:8px;padding:3px 6px;letter-spacing:.04em;bottom:10%}}
-@media(max-width:700px){.s{content-visibility:auto;contain-intrinsic-size:auto 900px}}
+@media(max-width:700px){[style*="position:sticky"]{position:static!important}}
 /* ============ SLIDES ============ */
 
 /* cover */
@@ -1302,6 +1302,15 @@ $$("svg.px").forEach(pixel);
   lab(140,BLUE,"LUMIS","COGNITION","ENTERPRISE + STRATEGY","CEO · Aneesh Patel");
   lab(500,CORAL,"LOCAL AI","REGISTRY","LOCAL + EXECUTION","CEO · Steve Lee");
   el("rect",{x:268,y:168,width:104,height:64,rx:12,fill:INK},s);T(320,196,"SEARCH",{"font-size":18,fill:"#fff"});T(320,219,"DATA",{"font-size":18,fill:"#fff"});
+})();
+
+/* phones: swap drawn canvases for plain images so iOS doesn't run out of graphics memory */
+(function(){if(!matchMedia("(hover:none) and (pointer:coarse)").matches)return;
+  const done=new WeakSet();
+  function swap(){document.querySelectorAll(".s.in canvas").forEach(cv=>{if(done.has(cv))return;const sec=cv.closest(".s");if(!sec._inAt)sec._inAt=Date.now();if(Date.now()-sec._inAt<4500||cv.width<4)return;done.add(cv);
+    try{const im=new Image();im.src=cv.toDataURL("image/png");im.id=cv.id;im.className=cv.className;im.setAttribute("style",cv.getAttribute("style")||"");im.alt=cv.getAttribute("aria-label")||"";im.style.width=cv.clientWidth+"px";im.style.height=cv.clientHeight+"px";im.style.display=getComputedStyle(cv).display;
+      im.onload=()=>{cv.replaceWith(im);cv.width=cv.height=1}}catch(e){}})}
+  setInterval(swap,1000);
 })();
 /* ---------- COVER GLOBE ---------- */
 (function(){
