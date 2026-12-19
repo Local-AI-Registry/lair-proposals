@@ -623,6 +623,59 @@ details p{margin:0 0 10px}
 .corows div{padding-right:112px}
 .hq{align-self:start}
 @media (max-width:640px){.seal{width:64px!important;height:64px!important;top:50px!important;right:10px}.corows div{padding-right:80px}.fn{font-size:18px}}
+/* formal letter / term sheet */
+.letter{position:relative;max-width:860px;margin:30px auto 0;background:#FFFEFB;border:1px solid rgba(11,26,46,.18);box-shadow:0 2px 0 rgba(11,26,46,.04),0 30px 60px -20px rgba(11,26,46,.25);padding:clamp(26px,5vw,64px) clamp(20px,5.5vw,72px) 34px;text-align:left;font-family:Georgia,"Times New Roman",serif;color:#1d2433;overflow:hidden;border-radius:4px}
+.letter::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#0B1A2E 0 70%,#1F4FE0 70% 92%,#FF5A3C 92%)}
+.wm{position:absolute;right:-60px;bottom:-40px;width:360px;height:360px;opacity:.035;pointer-events:none}
+.lh{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.lhl{display:flex;gap:14px;align-items:center}
+.lhl svg{width:42px;height:42px;flex:none}
+.lhl b{display:block;font:700 17px/1.1 var(--head);letter-spacing:.22em;color:#0B1A2E}
+.lhl span{display:block;font:500 12px/1.2 var(--head);letter-spacing:.18em;text-transform:uppercase;color:#8C94A3;margin-top:6px}
+.lh address{font-style:normal;font:13px/1.6 var(--text);color:#46526A;text-align:right}
+.lrule{height:4px;border-top:2px solid #0B1A2E;border-bottom:1px solid #0B1A2E;margin:22px 0 24px}
+.lmeta{margin:0 0 26px;display:grid;gap:6px}
+.lmeta div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;font-size:16px}
+.lmeta dt{font:700 11.5px/1.9 var(--head);letter-spacing:.16em;text-transform:uppercase;color:#8C94A3}
+.lmeta dd{margin:0;color:#0B1A2E}
+.lmeta div:last-child dd{font-weight:700}
+.lbody p{font-size:17px;line-height:1.75;margin:0 0 16px;text-wrap:pretty}
+.lbody b{color:#0B1A2E}
+.lkey{border-left:3px solid #1F4FE0;padding:4px 0 4px 18px;font-style:italic;color:#0B1A2E}
+.scheds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:10px 0 26px}
+.sched.wide{margin:6px 0 24px}
+.sched h4{font:700 11.5px/1.3 var(--head);letter-spacing:.16em;text-transform:uppercase;color:#0B1A2E;margin:0 0 8px;padding-bottom:8px;border-bottom:2px solid #0B1A2E}
+.sched h4 span{color:#8C94A3;margin-left:8px}
+.sched table{width:100%;border-collapse:collapse;font-size:15px}
+.sched th{text-align:left;font-weight:400;color:#46526A;padding:9px 12px 9px 0;border-bottom:1px solid rgba(11,26,46,.12);vertical-align:top;width:46%}
+.sched td{color:#0B1A2E;padding:9px 0;border-bottom:1px solid rgba(11,26,46,.12);vertical-align:top}
+.sched table.num td{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--head);font-weight:600}
+.sched tr.tot th,.sched tr.tot td{border-top:2px solid #0B1A2E;border-bottom:3px double #0B1A2E;font-weight:700;color:#0B1A2E}
+.sched tr.tot td{color:#1F4FE0;font-size:17px}
+.sigs{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:6px;padding-right:110px}
+.sigs>div{border-top:1px solid #0B1A2E;padding-top:10px}
+.conf{display:block;font:italic 500 26px/1 var(--disp);color:#1F4FE0;margin:-44px 0 20px}
+.sigs b{display:block;font:700 15px/1.3 var(--head);color:#0B1A2E}
+.sigs span:not(.conf){display:block;font:13px/1.45 var(--text);color:#46526A;margin-top:3px}
+.emboss{position:absolute;right:0;top:-24px;width:100px;height:100px;transform:rotate(-10deg);opacity:.9}
+.lfoot{margin-top:34px;padding-top:12px;border-top:1px solid rgba(11,26,46,.2);font:11.5px/1.5 var(--text);letter-spacing:.04em;color:#8C94A3;text-align:center}
+.letter .lbody+.sigs{margin-top:56px}
+.ts{margin-top:30px}
+.stamp{font:700 14px/1 var(--head);letter-spacing:.24em;text-transform:uppercase;color:#C2361A;border:2px solid #C2361A;border-radius:6px;padding:8px 12px;transform:rotate(6deg);opacity:.85}
+.tstitle{font:400 clamp(26px,3.2vw,34px)/1.15 Georgia,"Times New Roman",serif;color:#0B1A2E;text-align:center;letter-spacing:.01em}
+.tssub{text-align:center;font-size:15px;line-height:1.6;color:#46526A;margin:10px auto 22px;max-width:36em}
+.tsnote{font-size:14px;line-height:1.6;color:#46526A;margin-top:12px;font-style:italic}
+@media (max-width:640px){
+  .lh{flex-direction:column;gap:14px}.lh address{text-align:left}
+  .lhl b{font-size:15px;letter-spacing:.16em}
+  .scheds{grid-template-columns:minmax(0,1fr)}
+  .sigs{grid-template-columns:minmax(0,1fr);padding-right:0;gap:54px;margin-top:60px}
+  .emboss{position:relative;right:auto;top:auto;margin:-20px 0 0 auto;display:block;width:88px;height:88px}
+  .lbody p{font-size:16px}
+  .sched th{width:50%}
+  .stamp{position:absolute;right:18px;top:26px}
+}
+@media (max-width:640px){.stamp{position:static;align-self:flex-start;transform:rotate(-3deg)}}
 </style>
 </head>
 <body>
@@ -693,77 +746,74 @@ details p{margin:0 0 10px}
 <!-- COMPANY -->
 <section class="sec rule" id="company">
   <div class="wrap">
-    <div class="t rv">
-      <span class="eye">Exhibit 1 &#183; Corporate overview</span>
-      <h2><span class="g">Lumis Cognition, LLC.</span> <span class="nw">The company behind</span> the&nbsp;work.</h2>
-      <p class="sub">Lumis Cognition, LLC is a Wyoming limited liability company headquartered in Irvine, California. It runs three arms: Lumis Cognition for enterprise strategy, Local AI Registry for service delivery, and Local AI Capital for strategic&nbsp;investment.</p>
-    </div>
-    <div class="cogrid">
-      <div class="corec rv">
-        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Company record<span class="tag">Official</span></div>
-        <div class="corows">
-          <div><span>Legal name</span><b>Lumis Cognition, LLC</b></div>
-          <div><span>Operating arms</span><b>Lumis Cognition (strategy)<br>Local AI Registry (service)<br>Local AI Capital (investment)</b></div>
-          <div><span>Formed in</span><b>Wyoming, United States</b></div>
-          <div><span>EIN</span><b>99-0478447</b></div>
-          <div><span>Headquarters</span><b>9891 Irvine Center Dr<br>Irvine, CA&nbsp;92618</b></div>
-          <div><span>Front desk</span><b><a href="tel:+12139282348">(213)&nbsp;928-2348</a></b></div>
-          <div><span>Team</span><b><a href="#team">13 locations in 6&nbsp;countries</a></b></div>
-          <div><span>Revenue model</span><b>Recurring monthly&nbsp;subscriptions</b></div>
-          <div><span>Capitalization</span><b>100% bootstrapped, 100% owner-funded. No debt, no outside&nbsp;equity.</b></div>
-          <div><span>Work model</span><b>100% hybrid</b></div>
+    <div class="t rv"><span class="eye">Exhibit 1 &#183; Corporate overview</span></div>
+    <article class="letter rv" aria-label="Letter from Lumis Cognition, LLC: corporate overview">
+      <svg class="wm" viewBox="14 10 76 76" aria-hidden="true"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="#0B1A2E"/></svg>
+      <header class="lh">
+        <div class="lhl"><svg viewBox="14 10 76 76" aria-hidden="true"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="#1F4FE0"/><path d="M14 86 L14 66 L34 86 Z" fill="#FF5A3C"/></svg><div><b>LUMIS COGNITION, LLC</b><span>Strategy &#183; Service &#183; Capital</span></div></div>
+        <address>9891 Irvine Center Drive<br>Irvine, California 92618<br>Front desk (213)&nbsp;928-2348<br>lumiscognition.com</address>
+      </header>
+      <div class="lrule"></div>
+      <dl class="lmeta">
+        <div><dt>Date</dt><dd>December 19, 2026</dd></div>
+        <div><dt>To</dt><dd>Prospective team members and partners</dd></div>
+        <div><dt>Re</dt><dd>Corporate overview, capitalization and operating&nbsp;standards</dd></div>
+      </dl>
+      <div class="lbody">
+        <p>Dear colleague,</p>
+        <p>Lumis Cognition, LLC (the &#8220;Company&#8221;) is a limited liability company organized under the laws of the State of Wyoming (EIN 99&#8209;0478447), with its principal office at 9891 Irvine Center Drive, Irvine,&nbsp;California.</p>
+        <p>The Company operates through three arms: <b>Lumis Cognition</b>, its enterprise strategy arm; <b>Local AI Registry</b>, its service arm; and <b>Local AI Capital</b>, its investment arm. Local AI Capital makes strategic investments only, each chosen to strengthen the Company&#8217;s distribution, data or product. Its portfolio includes&nbsp;Illume.</p>
+        <p>The Company is an AI-native service business powered by a technology platform it owns outright. It does not rely on rented customer relationship software, white-labeled tools or resold third-party&nbsp;products.</p>
+        <p class="lkey">The Company is 100% bootstrapped and 100% owner-funded. It carries no venture capital, no outside equity, no bank loans, no liens, no convertible notes, no SAFEs and no venture debt. Its growth has been funded entirely by revenue and by its owners. We believe this is uncommon, and we regard it as the clearest evidence that the product&nbsp;works.</p>
+      </div>
+      <div class="scheds">
+        <div class="sched">
+          <h4>Schedule A <span>Company record</span></h4>
+          <table>
+            <tr><th>Legal name</th><td>Lumis Cognition, LLC</td></tr>
+            <tr><th>Jurisdiction</th><td>Wyoming, United States</td></tr>
+            <tr><th>EIN</th><td>99&#8209;0478447</td></tr>
+            <tr><th>Principal office</th><td>Irvine, California</td></tr>
+            <tr><th>Operating arms</th><td>Lumis Cognition<br>Local AI Registry<br>Local AI Capital</td></tr>
+            <tr><th>Revenue model</th><td>Recurring monthly subscriptions</td></tr>
+            <tr><th>Team</th><td>13 locations, 6&nbsp;countries</td></tr>
+          </table>
         </div>
-        <svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sealp" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs><circle cx="60" cy="60" r="56" fill="#fff" stroke="#1F4FE0" stroke-width="2"/><circle cx="60" cy="60" r="34" fill="none" stroke="#1F4FE0" stroke-width="1.2" stroke-dasharray="2 3"/><text font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="9.6" letter-spacing="2.2" fill="#1F4FE0"><textPath href="#sealp">LUMIS COGNITION, LLC &#183; WYOMING &#183; IRVINE, CA &#183;</textPath></text><g transform="translate(41 41) scale(.5)"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="#1F4FE0" transform="translate(-14 -10)"/><path d="M14 86 L14 66 L34 86 Z" fill="#FF5A3C" transform="translate(-14 -10)"/></g></svg>
+        <div class="sched">
+          <h4>Schedule B <span>Capital structure</span></h4>
+          <table class="num">
+            <tr><th>Venture capital</th><td>None</td></tr>
+            <tr><th>Outside equity</th><td>None</td></tr>
+            <tr><th>Bank loans</th><td>None</td></tr>
+            <tr><th>Liens</th><td>None</td></tr>
+            <tr><th>Convertible notes</th><td>None</td></tr>
+            <tr><th>SAFEs</th><td>None</td></tr>
+            <tr><th>Venture debt</th><td>None</td></tr>
+            <tr class="tot"><th>Total debt and outside capital</th><td>$0</td></tr>
+          </table>
+        </div>
       </div>
-      <div class="hq rv">
-        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Headquarters<span class="tag">Irvine, CA</span></div>
-        <svg viewBox="0 0 400 260" role="img" aria-label="Illustrated map of Irvine, California, showing headquarters on Irvine Center Drive near the 405, the 5 and the 133.">
-          <rect width="400" height="260" fill="#F4F1EA"/>
-          <path d="M-10 70C80 90 160 130 230 170S360 230 420 236" fill="none" stroke="#fff" stroke-width="16"/><path d="M-10 70C80 90 160 130 230 170S360 230 420 236" fill="none" stroke="#C9D3EE" stroke-width="10"/>
-          <path d="M-10 190C90 172 190 150 270 110S380 40 420 20" fill="none" stroke="#fff" stroke-width="16"/><path d="M-10 190C90 172 190 150 270 110S380 40 420 20" fill="none" stroke="#C9D3EE" stroke-width="10"/>
-          <path d="M248 -10C246 60 250 120 262 270" fill="none" stroke="#fff" stroke-width="12"/><path d="M248 -10C246 60 250 120 262 270" fill="none" stroke="#DADEE6" stroke-width="7"/>
-          <path d="M120 -10L170 270M20 250L400 120" stroke="#E4DCCB" stroke-width="4"/>
-          <g font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="12"><rect x="40" y="70" width="34" height="20" rx="5" fill="#1F4FE0"/><text x="57" y="84.5" text-anchor="middle" fill="#fff">405</text><rect x="44" y="166" width="26" height="20" rx="5" fill="#1F4FE0"/><text x="57" y="180.5" text-anchor="middle" fill="#fff">5</text><rect x="232" y="20" width="34" height="20" rx="5" fill="#fff" stroke="#8C94A3"/><text x="249" y="34.5" text-anchor="middle" fill="#46526A">133</text></g>
-          <circle class="hqpulse" cx="214" cy="150" r="16" fill="none" stroke="#1F4FE0" stroke-width="2"/>
-          <path d="M214 152c-12-14-18-22-18-30a18 18 0 0 1 36 0c0 8-6 16-18 30z" fill="#FF5A3C" stroke="#0B1A2E" stroke-width="1.6"/><circle cx="214" cy="122" r="6" fill="#fff"/>
-          <rect x="104" y="196" width="196" height="44" rx="10" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/><text x="202" y="214" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="13" fill="#0B1A2E">9891 Irvine Center Dr</text><text x="202" y="231" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="12" fill="#46526A">Front desk (213) 928-2348</text>
-        </svg>
+      <div class="lbody">
+        <p>The Company operates on a 100% hybrid model: approximately 90% remote, with the full team meeting in person four times each year at industry conferences for training and culture events. Team members work daily in GitHub and AI tools, so every role includes hands-on AI&nbsp;education.</p>
       </div>
-    </div>
-
-    <div class="capz rv">
-      <div class="capzl">
-        <span class="capk">Capitalization</span>
-        <h3>100% bootstrapped. 100%&nbsp;owner-funded.</h3>
-        <p>No investors, no lenders, no liens. Every dollar of growth was paid for by revenue and by the owner. That's rare, and it's the strongest proof we have that the product works: this company didn't get here on borrowed time or borrowed&nbsp;money.</p>
-        <p class="capq">Built on revenue, <span>not&nbsp;runway.</span></p>
+      <div class="sched wide">
+        <h4>Schedule C <span>Security and compliance</span></h4>
+        <table>
+          <tr><th>Health data</th><td>HIPAA compliant</td></tr>
+          <tr><th>Cyber liability insurance</th><td>$750,000</td></tr>
+          <tr><th>Encryption</th><td>256-bit, bank level</td></tr>
+          <tr><th>Accessibility</th><td>Accessibility standards met</td></tr>
+          <tr><th>Technology platform</th><td>Wholly owned. No rented CRM, no white&nbsp;labeling.</td></tr>
+        </table>
       </div>
-      <div class="capzr"><div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Capital structure<span class="tag">Clean</span></div><div class="capt"><div><span>Venture capital</span><b>None</b></div><div><span>Outside equity</span><b>None</b></div><div><span>Bank loans</span><b>None</b></div><div><span>Liens</span><b>None</b></div><div><span>Convertible notes</span><b>None</b></div><div><span>SAFEs</span><b>None</b></div><div><span>Venture debt</span><b>None</b></div><div><span>Ownership</span><b>100% owner-held</b></div></div><div class="total"><span>Total debt and outside capital</span><b class="bl">$0</b></div></div>
-    </div>
-    <div class="cofacts">
-      <div class="cof rv">
-        <span class="coi"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="#1F4FE0" stroke-width="2"/><path d="M7 20h26M20 7c-6 7-6 19 0 26M20 7c6 7 6 19 0 26" fill="none" stroke="#1F4FE0" stroke-width="1.6"/></svg></span>
-        <h3>100% hybrid</h3>
-        <p>We work 90% remote. The whole team meets in person four times a year at industry conferences, with in-person training and culture events built&nbsp;in.</p>
-        <div class="q4"><span><b>Q1</b>Conference<br>+ training</span><span><b>Q2</b>Conference<br>+ training</span><span><b>Q3</b>Conference<br>+ training</span><span><b>Q4</b>Conference<br>+ training</span></div>
+      <div class="lbody"><p>Respectfully,</p></div>
+      <div class="sigs">
+        <div><span class="conf">/s/ Aneesh Patel</span><b>Aneesh Patel, PharmD</b><span>Co-founder and Chief Executive Officer<br>Lumis Cognition</span></div>
+        <div><span class="conf">/s/ Steve Lee</span><b>Steve Lee</b><span>Co-founder and Chief Executive Officer, Local&nbsp;AI&nbsp;Registry<br>General Partner, Local AI Capital</span></div>
+        <svg class="emboss" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sealp2" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs><circle cx="60" cy="60" r="56" fill="none" stroke="#1F4FE0" stroke-width="2"/><circle cx="60" cy="60" r="50" fill="none" stroke="#1F4FE0" stroke-width=".8"/><circle cx="60" cy="60" r="34" fill="none" stroke="#1F4FE0" stroke-width="1.2" stroke-dasharray="2 3"/><text font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="9.6" letter-spacing="2.2" fill="#1F4FE0"><textPath href="#sealp2">LUMIS COGNITION, LLC &#183; WYOMING &#183; IRVINE, CA &#183;</textPath></text><g transform="translate(41 41) scale(.5)"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="#1F4FE0" transform="translate(-14 -10)"/><path d="M14 86 L14 66 L34 86 Z" fill="#FF5A3C" transform="translate(-14 -10)"/></g></svg>
       </div>
-      <div class="cof rv">
-        <span class="coi"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="9" width="26" height="22" rx="4" fill="none" stroke="#1F4FE0" stroke-width="2"/><path d="M7 15h26" stroke="#1F4FE0" stroke-width="2"/><path d="M13 22l4 3-4 3M20 28h7" fill="none" stroke="#FF5A3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <h3>A platform we own</h3>
-        <p>We are an AI-native service company powered by a technology platform we own outright. Built, not borrowed or&nbsp;rented.</p>
-        <ul class="nos"><li>No rented CRM</li><li>No white-labeled tools</li><li>No reselling someone else's&nbsp;software</li></ul>
-      </div>
-      <div class="cof rv">
-        <span class="coi"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6l12 5v8c0 8-5 13-12 15C13 32 8 27 8 19v-8z" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linejoin="round"/><path d="M15 20l4 4 7-8" fill="none" stroke="#1F4FE0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <h3>Security and compliance</h3>
-        <ul class="yes"><li><b>HIPAA</b> compliant</li><li><b>$750K</b> cyber liability insurance</li><li><b>256-bit</b> bank-level encryption</li><li><b>Accessibility</b> standards met</li></ul>
-      </div>
-      <div class="cof rv">
-        <span class="coi"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 8a12 12 0 0 0-4 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 20 8z" fill="#1F4FE0"/></svg></span>
-        <h3>AI education built in</h3>
-        <p>Every team member works in GitHub and AI tools every day. Whatever your role, you learn to build and work with AI from your first&nbsp;week.</p>
-      </div>
-    </div>
+      <footer class="lfoot">Lumis Cognition, LLC &#183; A Wyoming limited liability company &#183; EIN 99&#8209;0478447 &#183; Page 1 of&nbsp;1</footer>
+    </article>
   </div>
 </section>
 
@@ -964,19 +1014,41 @@ details p{margin:0 0 10px}
       <div class="rate lum"><b>10%</b><h3>Of first-year cash on Lumis deals</h3><p>When someone you introduce signs an enterprise contract with&nbsp;Lumis.</p><div class="eg"><span>Know a brand leader? One intro can be worth more than a year of&nbsp;raises.</span></div></div>
     </div>
     
-    <div class="ue rv">
-      <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Unit economics, per account<span class="tag">Expected values</span></div>
-      <div class="uerows">
-        <div><span>Monthly recurring revenue (MRR)</span><b>$5,000</b></div>
-        <div><span>Annual run rate</span><b>$60,000</b></div>
-        <div><span>Assumed monthly churn</span><b>3%</b></div>
-        <div><span>Expected account life (1 &#247; churn)</span><b>~33 months</b></div>
-        <div><span>Expected lifetime revenue</span><b>~$167K</b></div>
-        <div><span>Sales commission over the account's life</span><b>~$11.2K</b></div>
+    <article class="letter ts rv" aria-label="Summary of principal terms, sales compensation plan">
+      <header class="lh">
+        <div class="lhl"><svg viewBox="14 10 76 76" aria-hidden="true"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="#1F4FE0"/><path d="M14 86 L14 66 L34 86 Z" fill="#FF5A3C"/></svg><div><b>LUMIS COGNITION, LLC</b><span>Sales compensation plan</span></div></div>
+        <div class="stamp">Draft</div>
+      </header>
+      <div class="lrule"></div>
+      <h3 class="tstitle">Summary of Principal Terms</h3>
+      <p class="tssub">Revenue share plan for Local AI Registry and Lumis Cognition. For discussion only. Final terms are set by your signed written&nbsp;plan.</p>
+      <div class="sched wide">
+        <table>
+          <tr><th>Up-front commission</th><td>25% of cash collected in months 1 to 3 of each account you&nbsp;close</td></tr>
+          <tr><th>Residual commission</th><td>5% of cash collected every month after, for as long as the client pays while you are on the&nbsp;team</td></tr>
+          <tr><th>Enterprise referral</th><td>10% of first-year cash collected when an introduction signs an enterprise contract with Lumis&nbsp;Cognition</td></tr>
+          <tr><th>Payment basis</th><td>Cash collected</td></tr>
+          <tr><th>Cap</th><td>None</td></tr>
+          <tr><th>Quota</th><td>None</td></tr>
+          <tr><th>Territory</th><td>None</td></tr>
+          <tr><th>Base salary</th><td>None. Year 1 is the build&nbsp;year</td></tr>
+        </table>
       </div>
-      <div class="total"><span>Commission as a share of lifetime revenue</span><b class="bl">~6.7%</b></div>
-      <p class="stnote">For the company, commission is a variable cost paid on cash collected, so it scales with revenue, not headcount. For you, each account behaves like a small annuity: a front-loaded payout, then a steady monthly cash flow for as long as the client&nbsp;stays.</p>
-    </div>
+      <div class="sched wide">
+        <h4>Annex 1 <span>Illustrative unit economics, per account</span></h4>
+        <table class="num">
+          <tr><th>Monthly recurring revenue (MRR)</th><td>$5,000</td></tr>
+          <tr><th>Annual run rate</th><td>$60,000</td></tr>
+          <tr><th>Assumed monthly churn</th><td>3.0%</td></tr>
+          <tr><th>Expected account life (1 &#247; churn)</th><td>~33 months</td></tr>
+          <tr><th>Expected lifetime revenue</th><td>~$166,700</td></tr>
+          <tr><th>Expected commission over account life</th><td>~$11,200</td></tr>
+          <tr class="tot"><th>Commission as a share of lifetime revenue</th><td>~6.7%</td></tr>
+        </table>
+        <p class="tsnote">Expected values at a constant 3% monthly churn. For the Company, commission is a variable cost paid on cash collected, so it scales with revenue rather than headcount. For the participant, each account behaves like a small annuity: a front-loaded payout, then a steady monthly cash&nbsp;flow.</p>
+      </div>
+      <footer class="lfoot">Lumis Cognition, LLC &#183; Summary of Principal Terms &#183; Draft, non-binding &#183; Page 1 of&nbsp;1</footer>
+    </article>
     <p class="draft rv">Draft plan rates until your written plan is signed. *Paid for as long as the client pays while you're on the team. What happens after you leave is still being set in the draft&nbsp;plan.</p>
     
   </div>
