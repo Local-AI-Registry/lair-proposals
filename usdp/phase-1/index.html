@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>USDP + DermCare: revised Phase 1 | Local AI Registry</title>
+<meta name="claude:search" content="Revised Phase 1 proposal from Local AI Registry for U.S. Dermatology Partners and DermCare, December 2026. Short update after the December 17 meeting: what changed, the four Phase 1 workstreams, eight-week timeline, deliverables, a fixed fee of $275,000 paid in two halves, Phase 2 options, and next steps. Replaces the earlier working-together page.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Revised Phase 1. A short update to the working-together page, same visual system:
+   white ground, paper panels, Registry Blue, Ink, Coral used once at a time. */
+:root{--paper:#F4F1EA;--sand:#E4DCCB;--ink:#0B1A2E;--body:#46526A;--mute:#5a6474;--soft:#8C94A3;--blue:#1F4FE0;--blueT:#E7EDFC;--coral:#FF5A3C;--green:#2F9E6E;--line:rgba(11,26,46,.1);--shadow:0 1px 1px rgba(11,26,46,.04),0 8px 28px rgba(11,26,46,.10);--head:"Bricolage Grotesque",system-ui,sans-serif;--text:"Hanken Grotesk",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--mute);font:17px/1.55 var(--text);overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:var(--blue)}
+h1,h2{font-weight:400;letter-spacing:-.025em;color:var(--ink);text-wrap:balance}
+h1{font-size:clamp(38px,5.6vw,60px);line-height:1.08}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.15}
+h3{font:700 16px/1.3 var(--head);color:var(--ink);letter-spacing:-.005em}
+.g{color:var(--soft)}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+.eye{display:inline-flex;align-items:center;gap:10px;font:700 12px/1.2 var(--head);letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:16px}
+.eye::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 4px rgba(255,90,60,.16)}
+.sec{padding:clamp(56px,7vw,88px) 0}
+.rule{border-top:1px solid var(--line)}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mute);margin-top:16px;max-width:36em;text-wrap:pretty}
+.small{font-size:14px;color:var(--soft);margin-top:14px}
+
+.bar{background:var(--ink);color:#fff;text-align:center;font-size:13px;padding:9px 12px}
+.bar b{font:700 10px/1 var(--head);letter-spacing:.14em;background:var(--blue);border-radius:6px;padding:4px 7px;margin-right:8px;vertical-align:1px}
+.nav{display:flex;align-items:center;justify-content:space-between;max-width:880px;margin:0 auto;padding:14px 20px}
+.logo{display:flex;align-items:center;gap:8px;font:700 17px/1 var(--head);color:var(--ink);letter-spacing:-.01em}
+.logo svg{width:22px;height:22px}
+
+/* what changed */
+.changes{margin-top:28px;display:grid;gap:10px}
+.changes li{display:flex;gap:14px;align-items:flex-start;background:var(--paper);border-radius:16px;padding:14px 18px;color:var(--body)}
+.changes li::before{content:"";flex:none;width:20px;height:20px;margin-top:2px;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat}
+.changes b{color:var(--ink)}
+
+/* workstreams */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
+.card{border:1px solid var(--line);border-radius:18px;padding:20px 22px;background:#fff;box-shadow:var(--shadow)}
+.card .n{font:700 12px/1 var(--head);letter-spacing:.14em;color:var(--blue);margin-bottom:10px;display:block}
+.card ul{margin-top:10px;display:grid;gap:7px}
+.card li{font-size:15px;color:var(--body);padding-left:16px;position:relative}
+.card li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--sand)}
+.card li b{color:var(--ink);font-weight:600}
+
+/* timeline */
+.tl{margin-top:28px;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.tl div{display:grid;grid-template-columns:110px 150px minmax(0,1fr);gap:14px;padding:14px 20px;border-top:1px solid var(--line);font-size:15px;color:var(--body);align-items:baseline}
+.tl div:first-child{border-top:0}
+.tl .w{font:700 12px/1.2 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.tl .d{color:var(--ink);font-weight:600}
+
+/* deliverables */
+.dl{margin-top:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px}
+.dl li{font-size:15.5px;color:var(--body);padding:10px 0;border-top:1px solid var(--line)}
+.dl b{color:var(--ink);display:block;font-weight:600}
+
+/* investment */
+.price{margin-top:28px;background:var(--ink);color:#fff;border-radius:24px;padding:clamp(24px,4vw,36px)}
+.price .big{font:700 clamp(46px,7vw,68px)/1 var(--head);letter-spacing:-.02em}
+.price .big small{display:block;font:500 15px/1.4 var(--text);color:rgba(255,255,255,.7);letter-spacing:0;margin-top:10px}
+.pay{margin-top:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pay div{background:rgba(255,255,255,.07);border-radius:14px;padding:14px 16px;font-size:14px;color:rgba(255,255,255,.75)}
+.pay b{display:block;font:700 22px/1.1 var(--head);color:#fff;margin-bottom:4px}
+.price p{margin-top:18px;font-size:14px;color:rgba(255,255,255,.7)}
+
+/* phase 2 + team */
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.three div{background:var(--paper);border-radius:16px;padding:16px 18px;font-size:14.5px;color:var(--body)}
+.three b{display:block;color:var(--ink);margin-bottom:4px}
+.roles{margin-top:22px;display:grid;gap:0;border-top:1px solid var(--line)}
+.roles li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--body)}
+.roles b{color:var(--ink);font-weight:600}
+.access{margin-top:18px;font-size:15px;color:var(--body)}
+.access b{color:var(--ink)}
+
+/* next steps */
+.close{background:var(--paper);border-radius:28px;margin:0 clamp(8px,1.5vw,20px)}
+.steps{margin-top:22px;display:grid;gap:10px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:14px;align-items:center;font-size:16.5px;color:var(--ink)}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:700 14px/1 var(--head)}
+.contacts{margin-top:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.contacts div{background:#fff;border-radius:16px;padding:16px 18px;font-size:14.5px;color:var(--mute);border:1px solid var(--line)}
+.contacts b{display:block;color:var(--ink);font-size:16px}
+.contacts a{color:var(--mute);text-decoration:none}
+.prev{display:block;text-align:center;font-size:13.5px;color:var(--soft);padding:28px 20px 40px}
+.prev a{color:var(--soft)}
+
+@media (max-width:680px){
+  .grid,.dl,.three,.contacts,.pay{grid-template-columns:1fr}
+  .tl div{grid-template-columns:1fr;gap:2px}
+  .roles li{grid-template-columns:1fr;gap:2px}
+}
+</style>
+<script>
+window.LAIR_PROPOSAL = {
+  slug: "usdp-phase-1",
+  company: "U.S. Dermatology Partners",
+  rep: { name: "Steve Lee", email: "steve@localairegistry.com", slack: "@steve" },
+  deadlines: {},
+  gate: false,
+  api: "",
+  posthogKey: ""
+};
+</script>
+<script src="../../shared/lair-track.js" defer></script>
+</head>
+<body>
+
+<div class="bar"><b>REVISED</b>Phase 1 &middot; U.S. Dermatology Partners + DermCare &middot; December 2026</div>
+<div class="nav">
+  <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 21h-6.2L12 13.6 8.2 21H2z" fill="#1F4FE0"/><path d="M12 2l2.7 5.1H9.3z" fill="#FF5A3C"/></svg>Local AI Registry</span>
+</div>
+
+<main>
+<section class="sec" style="padding-top:clamp(36px,5vw,64px)">
+  <div class="wrap">
+    <span class="eye">Revised Phase 1</span>
+    <h1>One business. <span class="g">One master plan.</span></h1>
+    <p class="lead">Phase 1 is an eight-week engagement that evaluates USDP and DermCare as one group and delivers a master plan for winning in search and AI, with a game plan for every location.</p>
+
+    <h3 style="margin-top:40px">What changed since December 17</h3>
+    <ul class="changes">
+      <li><span><b>One fixed fee</b> for the whole evaluation, not a price per office.</span></li>
+      <li><span><b>Part-time de novos are scoped light.</b> Assessed within their market, with a content and directory approach built for rotating providers.</span></li>
+      <li><span><b>USDP redirect work is out of scope.</b> It&rsquo;s already in place.</span></li>
+      <li><span><b>Analytics match your stack:</b> Mixpanel for USDP, GA4 with Freshpaint for DermCare.</span></li>
+      <li><span><b>DermCare starts from Steve Estevez&rsquo;s view</b> of which brands fold in, tested against the data.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec rule">
+  <div class="wrap">
+    <span class="eye">Scope</span>
+    <h2>Four workstreams, <span class="g">run together.</span></h2>
+    <div class="grid">
+      <div class="card"><span class="n">01</span><h3>Group market assessment</h3>
+        <ul><li>Search and AI demand in every USDP and DermCare market</li><li>Where the group leads, trails or is absent</li><li>Where USDP and DermCare brands compete with each other, as in Sugar Land</li></ul></div>
+      <div class="card"><span class="n">02</span><h3>USDP evaluation</h3>
+        <ul><li><b>Full-time offices:</b> AI visibility, schema, Google profiles, reviews and content</li><li><b>Part-time de novos:</b> a light review of profile, directories and tie-back to USDP, with recommendations that work when providers rotate</li></ul></div>
+      <div class="card"><span class="n">03</span><h3>DermCare integration</h3>
+        <ul><li>Which brands fold in, stay regional or legacy, or stay as surgery brands</li><li>Each call tested against traffic, reviews, links and patient volume</li><li>For fold-ins: redirect approach, destination pages, how reviews and links carry over</li><li>Order and timing of every move, to keep patient flow steady</li></ul></div>
+      <div class="card"><span class="n">04</span><h3>AI visibility baseline</h3>
+        <ul><li>Which AI answers name USDP and DermCare practices today, by market</li><li>How patients now go from an AI answer to a bookable appointment</li><li>A baseline to measure Phase 2 against</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec rule">
+  <div class="wrap">
+    <span class="eye">Timeline</span>
+    <h2>Eight weeks. <span class="g">Readout the week of February&nbsp;22.</span></h2>
+    <div class="tl">
+      <div><span class="w">Weeks 1&ndash;2</span><span class="d">Jan 4 &ndash; Jan 15</span><span>Kickoff, access, AI visibility baseline; Steve Estevez&rsquo;s starting view on DermCare brands</span></div>
+      <div><span class="w">Weeks 3&ndash;6</span><span class="d">Jan 18 &ndash; Feb 12</span><span>Market assessment, USDP evaluation, DermCare integration analysis</span></div>
+      <div><span class="w">Weeks 7&ndash;8</span><span class="d">Feb 15 &ndash; Feb 26</span><span>Master plan, location game plans, readout with Paul</span></div>
+    </div>
+    <p class="small">Google&rsquo;s January core update lands during Phase 1. No sites move in Phase 1, and the plan times the first Phase 2 moves so the update&rsquo;s effects aren&rsquo;t confused with the consolidation&rsquo;s.</p>
+
+    <h3 style="margin-top:40px">What you get</h3>
+    <ul class="dl">
+      <li><b>Master plan</b>Where to grow, which brand leads in each market, the order of moves</li>
+      <li><b>Game plan for every location</b>USDP and DermCare, sized to its situation</li>
+      <li><b>DermCare integration plan</b>Keep, fold or stay regional for each brand, with redirect approach and destination pages</li>
+      <li><b>De novo playbook</b>Listing, directory and content standards for rotating providers</li>
+      <li><b>AI visibility baseline</b>By market, to measure Phase 2 against</li>
+      <li><b>Readout</b>With Jeanne, Steve Estevez and Paul</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec rule">
+  <div class="wrap">
+    <span class="eye">Investment</span>
+    <h2>One fixed fee. <span class="g">Every location.</span></h2>
+    <div class="price">
+      <div class="big">$275,000<small>Phase 1, covering every USDP and DermCare location</small></div>
+      <div class="pay">
+        <div><b>$137,500</b>At kickoff, week of January 4, 2027</div>
+        <div><b>$137,500</b>At the readout, week of February 22, 2027</div>
+      </div>
+      <p>The fee doesn&rsquo;t change with the final location count or the number of DermCare brands that fold in.</p>
+    </div>
+
+    <h3 style="margin-top:40px">Phase 2: execution, priced from the plan</h3>
+    <p class="lead" style="font-size:16px;margin-top:8px">Scoped once you approve the master plan, so you pay only for work it calls for.</p>
+    <div class="three">
+      <div><b>Your teams run it</b>With runbooks per platform and our review of each launch</div>
+      <div><b>We run it</b>As a managed service, with daily then weekly checks after each move</div>
+      <div><b>A mix</b>Split by market or by type of work</div>
+    </div>
+    <p class="small">Exclusivity: we won&rsquo;t work with another dermatology group in any USDP or DermCare market.</p>
+  </div>
+</section>
+
+<section class="sec rule">
+  <div class="wrap">
+    <span class="eye">Working together</span>
+    <h2>We run the analysis. <span class="g">You own the decisions.</span></h2>
+    <ul class="roles">
+      <li><b>Jeanne Cunningham, USDP</b><span>Executive sponsor; approves the master plan</span></li>
+      <li><b>Steve Estevez, DermCare</b><span>Leads DermCare input; sets the starting view on fold-ins</span></li>
+      <li><b>Paul Singh, USDP</b><span>Final readout</span></li>
+      <li><b>Steve Lee and Aneesh Patel, LAIR</b><span>Run the evaluation and build the plan</span></li>
+    </ul>
+    <p class="access"><b>Access we&rsquo;ll need</b>, read-only where possible: Search Console, Bing Webmaster Tools, Google Business Profiles, Mixpanel (USDP), GA4 with Freshpaint (DermCare), website back ends, hosting and DNS, and new-patient and revenue figures by location in aggregate. No patient-level or protected health information at any point.</p>
+  </div>
+</section>
+
+<section class="sec close">
+  <div class="wrap">
+    <span class="eye">Next steps</span>
+    <h2>Kick off the week of January&nbsp;4.</h2>
+    <ol class="steps">
+      <li>Approve this proposal.</li>
+      <li>We send the agreement and a short intake form.</li>
+      <li>Kickoff the week of January 4, 2027.</li>
+    </ol>
+    <div class="contacts">
+      <div><b>Steve Lee</b>Founder and CEO<br><a href="mailto:steve@localairegistry.com">steve@localairegistry.com</a> &middot; (347)&nbsp;292&#8209;9294</div>
+      <div><b>Aneesh Patel, PharmD</b>Co-founder and Chief Growth Officer<br><a href="mailto:aneesh@localairegistry.com">aneesh@localairegistry.com</a> &middot; (856)&nbsp;905&#8209;6889</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<p class="prev">This revision replaces our earlier page. <a href="../working-together/">See the previous version</a>.</p>
+
+</body>
+</html>
