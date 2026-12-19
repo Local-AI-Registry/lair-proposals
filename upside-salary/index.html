@@ -549,6 +549,42 @@ details p{margin:0 0 10px}
 .catch strong{display:block;font:700 clamp(36px,4vw,44px)/1 var(--head);color:var(--ink);letter-spacing:-.02em;margin:6px 0 8px}
 @media (max-width:900px){.capsgrid,.ifgrid{grid-template-columns:minmax(0,1fr)}.capsgrid{max-width:620px;margin:0 auto}}
 @media (max-width:640px){.ycards{grid-template-columns:minmax(0,1fr)}.ycards div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;align-items:center}.ycards small{grid-column:1/-1}.ycards b{grid-row:2/4;margin-top:6px;font-size:40px}.ycards em{margin-top:6px}.chips span{font-size:14px}.ifh{gap:6px 16px;font-size:14.5px}#mline{padding:6px 4px 2px}}
+/* company */
+.cogrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;max-width:1000px;margin:40px auto 0;text-align:left;align-items:stretch}
+.corec,.hq{position:relative;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.corows div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:12px 22px;border-top:1px solid var(--line);align-items:baseline}
+.corows div:first-child{border-top:0}
+.corows span{font:700 11px/1.3 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.corows b{font-size:16px;font-weight:600;color:var(--ink);line-height:1.4}
+.corows a{color:var(--blue);text-decoration:none}
+.seal{position:absolute;right:16px;top:56px;width:92px;height:92px;opacity:.95}
+.js .corec .seal{transform:rotate(-40deg) scale(.6);opacity:0;transition:transform 1s cubic-bezier(.3,1.3,.5,1) .5s,opacity .6s .5s}
+.js .corec.in .seal{transform:rotate(-8deg);opacity:.95}
+.hq svg{display:block;width:100%;height:auto}
+.hqpulse{transform-origin:214px 150px;transform-box:view-box;animation:hqp 2s ease-out infinite}
+@keyframes hqp{0%{transform:scale(.6);opacity:.7}100%{transform:scale(2.4);opacity:0}}
+.cofacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:1000px;margin:16px auto 0;text-align:left}
+.cof{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.coi{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--blueT)}
+.coi svg{width:28px;height:28px}
+.cof h3{font:700 17px/1.25 var(--head);color:var(--ink);margin-top:14px}
+.cof p{font-size:14.5px;line-height:1.5;margin-top:8px}
+.cof ul{list-style:none;margin:10px 0 0;padding:0}
+.cof li{display:flex;gap:8px;align-items:baseline;font-size:14.5px;padding:5px 0;color:var(--ink)}
+.cof .yes li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--blue);transform:translateY(-1px)}
+.cof .nos li::before{content:"\2715";flex:none;font-size:11px;color:#C2361A;font-weight:700}
+.cof li b{font-weight:700;color:var(--blue)}
+.q4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:12px}
+.q4 span{background:var(--paper);border-radius:10px;padding:8px 4px;text-align:center;font-size:10.5px;line-height:1.25;color:var(--mute)}
+.q4 b{display:block;font:700 15px/1 var(--head);color:var(--blue);margin-bottom:4px}
+@media (max-width:900px){.cogrid{grid-template-columns:minmax(0,1fr);max-width:560px}.cofacts{grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px}}
+@media (max-width:640px){.cofacts{grid-template-columns:minmax(0,1fr);max-width:460px}.corows div{grid-template-columns:minmax(0,1fr);gap:3px;padding:12px 18px}.seal{width:72px;height:72px;top:52px;right:10px}.q4 span{font-size:11.5px}}
+@media (prefers-reduced-motion:reduce){.js .corec .seal{transform:rotate(-8deg);opacity:.95}}
+.cofacts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.seal{top:auto!important;bottom:14px}
+.cof li{display:block}
+.cof .yes li::before,.cof .nos li::before{display:inline-block;margin-right:9px}
+@media (max-width:640px){.cofacts{grid-template-columns:minmax(0,1fr)!important}}
 </style>
 </head>
 <body>
@@ -613,6 +649,71 @@ details p{margin:0 0 10px}
       </svg>
     </div>
     <p class="quote rv" style="margin-top:8px">You can't pay rent with <span>someday.</span></p>
+  </div>
+</section>
+
+<!-- COMPANY -->
+<section class="sec rule" id="company">
+  <div class="wrap">
+    <div class="t rv">
+      <span class="eye">The company</span>
+      <h2><span class="g">Lumis Cognition, LLC.</span> <span class="nw">The company behind</span> the&nbsp;work.</h2>
+      <p class="sub">Lumis Cognition, LLC is a Wyoming limited liability company headquartered in Irvine, California. It operates two brands: Lumis Cognition for enterprise strategy, and Local AI Registry for local&nbsp;execution.</p>
+    </div>
+    <div class="cogrid">
+      <div class="corec rv">
+        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Company record<span class="tag">Official</span></div>
+        <div class="corows">
+          <div><span>Legal name</span><b>Lumis Cognition, LLC</b></div>
+          <div><span>Brands</span><b>Lumis Cognition &#183; Local AI&nbsp;Registry</b></div>
+          <div><span>Formed in</span><b>Wyoming, United States</b></div>
+          <div><span>EIN</span><b>99-0478447</b></div>
+          <div><span>Headquarters</span><b>9891 Irvine Center Dr<br>Irvine, CA&nbsp;92618</b></div>
+          <div><span>Front desk</span><b><a href="tel:+12139282348">(213)&nbsp;928-2348</a></b></div>
+          <div><span>Team</span><b><a href="#team">13 locations in 6&nbsp;countries</a></b></div>
+          <div><span>Work model</span><b>100% hybrid</b></div>
+        </div>
+        <svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sealp" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs><circle cx="60" cy="60" r="56" fill="#fff" stroke="#1F4FE0" stroke-width="2"/><circle cx="60" cy="60" r="34" fill="none" stroke="#1F4FE0" stroke-width="1.2" stroke-dasharray="2 3"/><text font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="9.6" letter-spacing="2.2" fill="#1F4FE0"><textPath href="#sealp">LUMIS COGNITION, LLC &#183; WYOMING &#183; IRVINE, CA &#183;</textPath></text><g transform="translate(41 41) scale(.5)"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="#1F4FE0" transform="translate(-14 -10)"/><path d="M14 86 L14 66 L34 86 Z" fill="#FF5A3C" transform="translate(-14 -10)"/></g></svg>
+      </div>
+      <div class="hq rv">
+        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Headquarters<span class="tag">Irvine, CA</span></div>
+        <svg viewBox="0 0 400 260" role="img" aria-label="Illustrated map of Irvine, California, showing headquarters on Irvine Center Drive near the 405, the 5 and the 133.">
+          <rect width="400" height="260" fill="#F4F1EA"/>
+          <path d="M-10 70C80 90 160 130 230 170S360 230 420 236" fill="none" stroke="#fff" stroke-width="16"/><path d="M-10 70C80 90 160 130 230 170S360 230 420 236" fill="none" stroke="#C9D3EE" stroke-width="10"/>
+          <path d="M-10 190C90 172 190 150 270 110S380 40 420 20" fill="none" stroke="#fff" stroke-width="16"/><path d="M-10 190C90 172 190 150 270 110S380 40 420 20" fill="none" stroke="#C9D3EE" stroke-width="10"/>
+          <path d="M248 -10C246 60 250 120 262 270" fill="none" stroke="#fff" stroke-width="12"/><path d="M248 -10C246 60 250 120 262 270" fill="none" stroke="#DADEE6" stroke-width="7"/>
+          <path d="M120 -10L170 270M20 250L400 120" stroke="#E4DCCB" stroke-width="4"/>
+          <g font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="12"><rect x="40" y="70" width="34" height="20" rx="5" fill="#1F4FE0"/><text x="57" y="84.5" text-anchor="middle" fill="#fff">405</text><rect x="44" y="166" width="26" height="20" rx="5" fill="#1F4FE0"/><text x="57" y="180.5" text-anchor="middle" fill="#fff">5</text><rect x="232" y="20" width="34" height="20" rx="5" fill="#fff" stroke="#8C94A3"/><text x="249" y="34.5" text-anchor="middle" fill="#46526A">133</text></g>
+          <circle class="hqpulse" cx="214" cy="150" r="16" fill="none" stroke="#1F4FE0" stroke-width="2"/>
+          <path d="M214 152c-12-14-18-22-18-30a18 18 0 0 1 36 0c0 8-6 16-18 30z" fill="#FF5A3C" stroke="#0B1A2E" stroke-width="1.6"/><circle cx="214" cy="122" r="6" fill="#fff"/>
+          <rect x="104" y="196" width="196" height="44" rx="10" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/><text x="202" y="214" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="13" fill="#0B1A2E">9891 Irvine Center Dr</text><text x="202" y="231" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="12" fill="#46526A">Front desk (213) 928-2348</text>
+        </svg>
+      </div>
+    </div>
+    <div class="cofacts">
+      <div class="cof rv">
+        <span class="coi"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="#1F4FE0" stroke-width="2"/><path d="M7 20h26M20 7c-6 7-6 19 0 26M20 7c6 7 6 19 0 26" fill="none" stroke="#1F4FE0" stroke-width="1.6"/></svg></span>
+        <h3>100% hybrid</h3>
+        <p>We work 90% remote. The whole team meets in person four times a year at industry conferences, with in-person training and culture events built&nbsp;in.</p>
+        <div class="q4"><span><b>Q1</b>Conference<br>+ training</span><span><b>Q2</b>Conference<br>+ training</span><span><b>Q3</b>Conference<br>+ training</span><span><b>Q4</b>Conference<br>+ training</span></div>
+      </div>
+      <div class="cof rv">
+        <span class="coi"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="9" width="26" height="22" rx="4" fill="none" stroke="#1F4FE0" stroke-width="2"/><path d="M7 15h26" stroke="#1F4FE0" stroke-width="2"/><path d="M13 22l4 3-4 3M20 28h7" fill="none" stroke="#FF5A3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <h3>A platform we own</h3>
+        <p>We are an AI-native service company powered by a technology platform we own outright. Built, not borrowed or&nbsp;rented.</p>
+        <ul class="nos"><li>No rented CRM</li><li>No white-labeled tools</li><li>No reselling someone else's&nbsp;software</li></ul>
+      </div>
+      <div class="cof rv">
+        <span class="coi"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6l12 5v8c0 8-5 13-12 15C13 32 8 27 8 19v-8z" fill="none" stroke="#1F4FE0" stroke-width="2" stroke-linejoin="round"/><path d="M15 20l4 4 7-8" fill="none" stroke="#1F4FE0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <h3>Security and compliance</h3>
+        <ul class="yes"><li><b>HIPAA</b> compliant</li><li><b>$750K</b> cyber liability insurance</li><li><b>256-bit</b> bank-level encryption</li><li><b>Accessibility</b> standards met</li></ul>
+      </div>
+      <div class="cof rv">
+        <span class="coi"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 8a12 12 0 0 0-4 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 20 8z" fill="#1F4FE0"/></svg></span>
+        <h3>AI education built in</h3>
+        <p>Every team member works in GitHub and AI tools every day. Whatever your role, you learn to build and work with AI from your first&nbsp;week.</p>
+      </div>
+    </div>
   </div>
 </section>
 
