@@ -151,7 +151,8 @@ body[data-theme=ink] .rail,body[data-theme=blue] .rail{color:#fff}
 
 /* reveal */
 .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0) * 1s)}
-.in .rv{opacity:1;transform:none}
+.in .rv,.pre .rv{opacity:1;transform:none}
+@media (pointer:coarse){.rv{transition-delay:calc(var(--d,0) * .5s);transition-duration:.6s}}
 .draw{stroke-dasharray:var(--len,1200);stroke-dashoffset:var(--len,1200);transition:stroke-dashoffset 1.8s cubic-bezier(.3,.6,.2,1);transition-delay:calc(var(--d,0) * 1s)}
 .in .draw{stroke-dashoffset:0}
 .pop{transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1);transition-delay:calc(var(--d,0) * 1s)}
@@ -1238,7 +1239,7 @@ const touch=matchMedia("(hover:none) and (pointer:coarse)").matches;
 
 function check(){ticking=false;if(paged)return;const H=innerHeight;let best=-1;
   slides.forEach((s,i)=>{const r=s.getBoundingClientRect();
-    {const on=r.bottom>-100&&r.top<H+100;s.classList.toggle("vis",on);
+    {if(r.top<H*1.35&&!s.classList.contains("pre"))s.classList.add("pre");const on=r.bottom>-100&&r.top<H+100;s.classList.toggle("vis",on);
     if(r.top<H*.92&&r.bottom>H*.05){if(!s.classList.contains("in")){s.classList.add("in");activate(s)}}}
     if(r.top<=H*.5&&r.bottom>H*.5)best=i});
   if(best>=0&&best!==cur)setCur(best)}
