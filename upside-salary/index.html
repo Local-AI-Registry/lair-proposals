@@ -443,6 +443,80 @@ details p{margin:0 0 10px}
   .mapfig .fade>rect[opacity]{display:none}
   .mapfig .fade>text[font-size="12.5"]{font-size:21px;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
 }
+/* catches */
+.catch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:1040px;margin:44px auto 0;text-align:left}
+.catch figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.catch svg{display:block;width:100%;max-width:180px;height:auto;margin:0 auto 14px;overflow:visible}
+.catch figcaption{font-size:14.5px;line-height:1.5;color:var(--mute);display:flex;flex-direction:column;flex:1}
+.catch figcaption b{font:700 13px/1.2 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-bottom:6px}
+.catch .here{margin-top:auto;padding-top:12px;border-top:1px dashed var(--sand);color:var(--blue);font-weight:600;margin-top:12px}
+.js .catch figure{opacity:0;transform:translateY(14px)}
+.js .catch.in figure{animation:up .7s cubic-bezier(.2,.7,.2,1) forwards}
+.js .catch.in figure:nth-child(2){animation-delay:.3s}.js .catch.in figure:nth-child(3){animation-delay:.6s}.js .catch.in figure:nth-child(4){animation-delay:.9s}
+.bump{animation:bump 1.6s ease-in-out infinite}
+@keyframes bump{0%,100%{transform:translateY(6px)}45%{transform:translateY(0)}55%{transform:translateY(1px)}}
+.swing2{transform-origin:124px 30px;transform-box:view-box;animation:sw 2.8s ease-in-out infinite}
+.float1{animation:fl1 3s ease-in-out infinite}.float2{animation:fl1 3.4s ease-in-out infinite reverse}
+@keyframes fl1{50%{transform:translateY(-4px)}}
+
+/* bricks */
+.bricks{max-width:600px;margin:36px auto 0}
+.bricks svg{display:block;width:100%;height:auto;overflow:visible}
+.js .bricks .bk{opacity:0;transform:translateY(-26px)}
+.js .bricks.in .bk{animation:drop .45s cubic-bezier(.3,1.3,.5,1) forwards;animation-delay:calc(var(--k) * 150ms + .2s)}
+.js .bricks .capbar{opacity:0;transform:translateY(-30px)}
+.js .bricks.in .capbar{animation:drop .6s cubic-bezier(.3,1.3,.5,1) 1.1s forwards}
+.plus1{animation:fl1 2.4s ease-in-out infinite}
+.yrs{max-width:620px;margin:30px auto 0;text-align:left;border-top:1px solid var(--line)}
+.yrs div{display:flex;align-items:baseline;gap:16px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.yrs b{flex:none;min-width:110px;font:700 32px/1 var(--head);color:var(--ink);letter-spacing:-.02em}
+.yrs b.bl{color:var(--blue)}
+.yrs span{font-size:15.5px;line-height:1.45}
+.yr3{max-width:820px;margin:36px auto 0;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;text-align:left}
+.ylegend{display:flex;flex-wrap:wrap;gap:8px 18px;padding:16px clamp(16px,3vw,26px) 0;font-size:13px}
+.ylegend span{display:inline-flex;align-items:center;gap:7px}
+.ylegend i{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+#ychart{padding:8px clamp(10px,2.4vw,22px) 0}
+#ychart svg{display:block;width:100%;height:auto}
+
+/* coins */
+.coins{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;padding:20px 20px 6px;align-items:end}
+.coins .ck{display:block;font:700 10.5px/1.2 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-bottom:10px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+#big{display:flex;gap:6px}
+#big i{width:56px;height:56px;border-radius:50%;background:var(--blue);border:2px solid #0B1A2E;box-shadow:inset 0 0 0 4px #1F4FE0,inset 0 0 0 5px rgba(255,255,255,.5);display:grid;place-items:center;font:700 11.5px/1 var(--head);color:#fff;font-style:normal}
+#small{display:flex;flex-wrap:wrap;gap:4px}
+#small i{width:15px;height:15px;border-radius:50%;background:#9FB4F2;border:1.5px solid #0B1A2E;display:block}
+.js .coins i{opacity:0;transform:scale(.3)}
+.js .in .coins i{animation:pop .35s cubic-bezier(.3,1.4,.5,1) forwards;animation-delay:calc(var(--k) * 45ms)}
+
+/* job table */
+.cmp.job .hd{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1.1fr);align-items:end;padding:18px 22px 14px;background:#fff;border-bottom:2px solid var(--ink)}
+.cmp.job .hdl{align-self:end}
+.it2{font:italic 500 24px/1.15 var(--disp);color:var(--blue);text-transform:none;letter-spacing:0}
+.cmp.job .hdc{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.cmp.job .hdc svg{width:100%;max-width:190px;height:auto;overflow:visible}
+.cmp.job .hdc b{font:700 12px/1.2 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.cmp.job .hdc.us{background:var(--blueT);border-radius:14px;padding:8px}
+.cmp.job .hdc:not(.us){background:var(--paper);border-radius:14px;padding:8px}
+.wheel{transform-origin:90px 58px;transform-box:view-box;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.belt{animation:fl .8s linear infinite reverse}
+.kk{font:700 12px/1.2 var(--head)!important;letter-spacing:.14em;text-transform:uppercase;color:#C2361A!important}
+.pair div{border:1.5px dashed rgba(11,26,46,.35)!important;box-shadow:none!important}
+
+@media (max-width:900px){.catch{grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px}}
+@media (max-width:640px){
+  .catch{grid-template-columns:minmax(0,1fr);max-width:460px}
+  .catch svg{max-width:220px}
+  .cmp.job .hd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px}
+  .cmp.job .hdl{grid-column:1/-1;text-align:center}
+  .yrs b{min-width:90px;font-size:28px}
+  .coins{grid-template-columns:minmax(0,1fr);gap:14px;padding:18px 14px 6px}
+  #big i{width:60px;height:60px;font-size:12.5px}
+  #small i{width:17px;height:17px}
+  .ylegend{font-size:12.5px}
+}
+@media (prefers-reduced-motion:reduce){.js .catch figure,.js .bricks .bk,.js .bricks .capbar,.js .coins i{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -562,20 +636,26 @@ details p{margin:0 0 10px}
   <div class="wrap">
     <div class="t rv">
       <span class="eye">How pay works today</span>
-      <h2><span class="g">Four parts.</span> <span class="nw">All the risk on you.</span></h2>
-      <p class="sub">Every paycheck is built from the same four pieces. Each one sounds generous. Each one quietly hands the risk back to the person doing the&nbsp;work.</p>
+      <h2><span class="g">The usual deal</span> <span class="nw">has catches.</span></h2>
+      <p class="sub">Salary, bonus, raises and equity each sound generous. Each one quietly hands the risk back to the person doing the&nbsp;work.</p>
     </div>
-    <div class="fig rv">
-      <div class="mock">
-        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>A typical offer letter<span class="tag">Read the fine print</span></div>
-        <div class="seq">
-          <div class="line"><span>Base salary<small>Raises run about 3.5% a&nbsp;year</small></span><span class="st bad">Capped</span></div>
-          <div class="line"><span>Bonus<small>Only about 30% of plans paid above target in&nbsp;2025</small></span><span class="st bad">Maybe</span></div>
-          <div class="line"><span>Equity<small>Four-year vest, one-year&nbsp;cliff</small></span><span class="st bad">Someday</span></div>
-          <div class="line"><span>Benefits<small>Gone the day the job&nbsp;is</small></span><span class="st bad">Leash</span></div>
-        </div>
-        <div class="total"><span>Who carries the risk?</span><b class="c">You</b></div>
-      </div>
+    <div class="catch rv">
+      <figure>
+        <svg viewBox="0 0 160 96" aria-hidden="true"><rect x="24" y="12" width="112" height="22" rx="5" fill="#FF5A3C"/><text x="80" y="27" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="10.5" letter-spacing=".5" fill="#fff">MAX &#8776; 2&#215; TARGET</text><g class="bump"><path d="M80 90V42" stroke="#1F4FE0" stroke-width="3" stroke-linecap="round"/><path d="M71 51l9-10 9 10" fill="none" stroke="#1F4FE0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M60 42l-10-5M100 42l10-5M58 50H46M102 50h12" stroke="#8C94A3" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <figcaption><b>The cap</b>Only 7% of pharma rep incentive plans are uncapped. The average maximum is about 2&#215;&nbsp;target.<span class="here">Here: uncapped.</span></figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 160 96" aria-hidden="true"><path d="M14 18L128 30" stroke="#0B1A2E" stroke-width="3" stroke-linecap="round"/><g class="swing2"><path d="M124 30V50" stroke="#8C94A3" stroke-width="1.4"/><path d="M116 50h16l-8 36z" fill="#FF5A3C"/><path d="M120 50l-3-8M124 50v-9M128 50l3-8" stroke="#2F9E6E" stroke-width="2" stroke-linecap="round"/></g><rect x="24" y="40" width="58" height="22" rx="11" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/><text x="53" y="55" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="10.5" fill="#0B1A2E">MAYBE?</text></svg>
+        <figcaption><b>The bonus</b>About 30% of incentive plans paid above target in&nbsp;2025.<span class="here">Here: a fixed share of cash&nbsp;collected.</span></figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 160 96" aria-hidden="true"><path d="M58 44C58 60 54 70 58 86M108 52C108 66 112 74 108 86" stroke="#8C94A3" stroke-width="1.2" fill="none"/><g class="float1"><ellipse cx="58" cy="26" rx="20" ry="23" fill="#FF5A3C"/><text x="58" y="30" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="10" fill="#fff">+31.5%</text></g><g class="float2"><ellipse cx="108" cy="36" rx="17" ry="19" fill="#8FA9F0"/><text x="108" y="40" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="9.5" fill="#0B1A2E">+29.8%</text></g><text x="58" y="96" text-anchor="middle" class="lab">PRICES</text><text x="108" y="96" text-anchor="middle" class="lab">RAISES</text></svg>
+        <figcaption><b>The raise</b>Raises run about 3.5% a year and have trailed prices since&nbsp;2019.<span class="here">Here: your raise is your next&nbsp;account.</span></figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 160 96" aria-hidden="true"><g transform="rotate(-6 80 50)"><rect x="22" y="26" width="92" height="46" rx="6" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/><text x="68" y="48" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="14" letter-spacing="1" fill="#0B1A2E">EQUITY</text><rect x="40" y="55" width="56" height="11" rx="3" fill="#C4CAD4"/><text x="68" y="63.5" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="7.5" fill="#fff">TRY AGAIN</text><rect x="114" y="26" width="30" height="46" rx="6" fill="none" stroke="#FF5A3C" stroke-width="1.4" stroke-dasharray="3 3"/><text x="129" y="53" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="9" fill="#C2361A">EXIT?</text></g></svg>
+        <figcaption><b>Equity</b>About 3 in 4 venture-backed startups never return investors'&nbsp;cash.<span class="here">Here: cash from month&nbsp;one.</span></figcaption>
+      </figure>
     </div>
     <p class="quote rv">The offer letter says "owner." <span>The math says&nbsp;employee.</span></p>
   </div>
@@ -644,10 +724,10 @@ details p{margin:0 0 10px}
     </div>
     <div class="rates rv">
       <div class="rate"><b>25%</b><h3>Of the first 3 months</h3><p>Of every account you close. Fast money for the work you just&nbsp;did.</p><div class="eg"><span>A $5,000 a month account pays you <b style="display:inline;font:inherit;font-weight:700;color:var(--ink)">$3,750</b> up&nbsp;front.</span></div></div>
-      <div class="rate"><b>5%</b><h3>Of every month after</h3><p>For as long as the client keeps paying. No end date, no&nbsp;cap.</p><div class="eg"><span>That same account adds <b style="display:inline;font:inherit;font-weight:700;color:var(--ink)">$3,000</b> a year, every&nbsp;year.</span></div></div>
+      <div class="rate"><b>5%</b><h3>Of every month after</h3><p>For as long as the client keeps paying. No cap, no quota, no&nbsp;reset.*</p><div class="eg"><span>That same account adds <b style="display:inline;font:inherit;font-weight:700;color:var(--ink)">$3,000</b> a year, every&nbsp;year.</span></div></div>
       <div class="rate lum"><b>10%</b><h3>Of first-year cash on Lumis deals</h3><p>When someone you introduce signs an enterprise contract with&nbsp;Lumis.</p><div class="eg"><span>Know a brand leader? One intro can be worth more than a year of&nbsp;raises.</span></div></div>
     </div>
-    <p class="draft rv">Draft plan rates until your written plan is&nbsp;signed.</p>
+    <p class="draft rv">Draft plan rates until your written plan is signed. *Paid for as long as the client pays while you're on the team. What happens after you leave is still being set in the draft&nbsp;plan.</p>
     <div class="fig rv" style="margin-top:28px">
       <div class="mock">
         <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Your commission statement<span class="tag">One account</span></div>
@@ -656,15 +736,52 @@ details p{margin:0 0 10px}
           <div class="line"><span>Months 1 to 3<small>25% each month</small></span><span class="st ok">$1,250 a month</span></div>
           <div class="line"><span>Month 4 and on<small>5% each month</small></span><span class="st ok">$250 a month</span></div>
         </div>
-        <div class="total"><span>Your first year from one account</span><b class="bl">$5,975</b></div>
+        <div class="total"><span>Your first year from one account</span><b class="bl">$6,000</b></div>
       </div>
       <p class="note">$3,750 up front, then $250 a month for months 4 to 12. And it keeps going in year&nbsp;two.</p>
     </div>
   </div>
 </section>
 
-<!-- RELATIONSHIPS -->
+<!-- CAPS -->
 <section class="sec">
+  <div class="wrap">
+    <div class="t rv">
+      <span class="eye">For people who sell</span>
+      <h2><span class="g">Most sales jobs cap&nbsp;you.</span> <span class="nw">Ours compounds.</span></h2>
+      <p class="sub">A typical injectable rep job pays a base plus a bonus that stops at a cap. We pay you a share of every account you close, every month it&nbsp;stays.</p>
+    </div>
+    <div class="bricks rv">
+      <svg viewBox="0 0 520 330" role="img" aria-label="Two towers of bricks. The typical job stops under a red bonus cap. Your book keeps growing past the cap, one account at a time.">
+        <path d="M40 290H480" stroke="#0B1A2E" stroke-width="2"/>
+        <g id="bkL"></g><g id="bkR"></g>
+        <path d="M70 112H470" stroke="#FF5A3C" stroke-width="1.6" stroke-dasharray="6 6"/>
+        <text x="478" y="116" class="it" style="fill:#C2361A;font-size:19px">the cap</text>
+        <g class="capbar"><rect x="66" y="88" width="148" height="26" rx="5" fill="#FF5A3C" stroke="#0B1A2E" stroke-width="1.6"/><text x="140" y="106" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="12.5" letter-spacing="1" fill="#fff">BONUS CAP</text>
+          <path d="M110 46v26M140 46v26M170 46v26M103 65l7 8 7-8M133 65l7 8 7-8M163 65l7 8 7-8" fill="none" stroke="#0B1A2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g class="plus1"><rect x="360" y="0" width="44" height="24" rx="5" fill="#fff" stroke="#0B1A2E" stroke-width="1.6" transform="rotate(-10 382 12)"/><text x="382" y="17" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="12" fill="#1F4FE0" transform="rotate(-10 382 12)">+1</text></g>
+        <text x="140" y="316" text-anchor="middle" class="lab" style="font-size:13px">BASE + CAPPED BONUS</text>
+        <text x="380" y="316" text-anchor="middle" class="lab" style="font-size:13px;fill:#1F4FE0">YOUR BOOK</text>
+      </svg>
+      <p class="note">Every brick is an account. Every brick keeps&nbsp;paying.</p>
+    </div>
+    <div class="yrs rv">
+      <div><b>$99K</b><span>Year 1. Less than a salaried job: it's the build&nbsp;year.</span></div>
+      <div><b>$155K</b><span>Year 2. Past a typical job at target&nbsp;($144K).</span></div>
+      <div><b class="bl">$190K</b><span>Year 3. Past a typical job at its cap ($187K), still&nbsp;climbing.</span></div>
+    </div>
+    <div class="yr3 rv">
+      <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>The numbers, year by year<span class="tag">Model</span></div>
+      <div class="ylegend"><span><i style="background:#E4DCCB;border:1px solid #0B1A2E"></i>Typical injectable rep job (dashed: bonus&nbsp;cap)</span><span><i style="background:#1F4FE0"></i>You, 2 new accounts a&nbsp;month</span><span><i style="background:#9FB4F2"></i>You, 1 or 4 a&nbsp;month</span></div>
+      <div id="ychart"></div>
+      <p class="cnote">Your pay: Lumis model of the draft plan, $5,000 a month accounts, 3% of accounts cancel each month. Typical job: built from public figures, not any one employer's plan: $100K base plus a $40K target bonus capped at 2&#215;, base up 3.5% a&nbsp;year.</p>
+    </div>
+    <p class="quote rv">The cap stops them. <span>Nothing stops the&nbsp;book.</span></p>
+  </div>
+</section>
+
+<!-- RELATIONSHIPS -->
+<section class="sec rule">
   <div class="wrap">
     <div class="t rv">
       <span class="eye">Your network</span>
@@ -718,11 +835,11 @@ details p{margin:0 0 10px}
     </div>
     <div class="fig rv">
       <div class="mock">
-        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>One account you closed<span class="tag">Each box is a paycheck</span></div>
-        <div class="months" id="months"></div>
-        <div class="mfoot"><span>Dark: 25% months</span><span>Light: 5% months</span></div>
+        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Month after month<span class="tag">One account</span></div>
+        <div class="coins"><div class="cl3"><span class="ck">25% &#183; months 1 to 3</span><div id="big"></div></div><div class="cr3"><span class="ck">5% &#183; $250 every month after</span><div id="small"></div></div></div>
+        <div class="mfoot"><span style="color:var(--blue)">Year 1: $6,000</span><span>Each year after: $3,000</span></div>
       </div>
-      <p class="note">If 3% of clients cancel in a given month, the average client stays about 33 months. That's 3 big paychecks, then about 30&nbsp;more.</p>
+      <p class="note">If 3% of clients cancel in a given month, the average client stays about 33 months. A rep closing 2 accounts a month has about 44 of these paying by year&nbsp;3.</p>
     </div>
     <p class="quote rv">Insurance agents have earned renewals this way for a century. <span>We pay ours&nbsp;monthly.</span></p>
   </div>
@@ -756,25 +873,33 @@ details p{margin:0 0 10px}
   </div>
 </section>
 
-<!-- COMPARE -->
+<!-- JOB SIDE BY SIDE -->
 <section class="sec panel">
   <div class="wrap">
     <div class="t rv">
-      <span class="eye">Side by side</span>
-      <h2><span class="g">Every other way has a&nbsp;catch.</span> <span class="nw">Here it is.</span></h2>
+      <span class="eye">Typical injectable rep vs us</span>
+      <h2><span class="g">The job,</span> <span class="nw">side by side.</span></h2>
+      <p class="sub">Same hustle, different math. One job keeps you on a treadmill. The other keeps&nbsp;spinning.</p>
     </div>
-    <div class="cmp rv">
-      <div class="hd"><span>The deal</span><span>The usual way</span><span>Revenue share</span></div>
-      <div class="r"><b>Salary</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Usual:</span> Raises run about 3.5% a year, and since 2022 they've fallen behind&nbsp;prices</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Revenue share:</span> Your raise is the next account you&nbsp;close</span></span></div>
-      <div class="r"><b>Bonus</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Usual:</span> Only about 30% of incentive plans paid above target in&nbsp;2025</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Revenue share:</span> A published percentage of cash collected. No target to&nbsp;miss.</span></span></div>
-      <div class="r"><b>Equity</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Usual:</span> 3 in 4 venture-backed startups never return investors' cash. Vesting takes 4&nbsp;years.</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Revenue share:</span> Cash from your first month. No exit&nbsp;needed.</span></span></div>
-      <div class="r"><b>Gig work</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Usual:</span> Income stops the day you&nbsp;stop</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Revenue share:</span> A book of accounts that keeps&nbsp;paying</span></span></div>
-      <div class="r"><b>Your network</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Usual:</span> Your contacts become the company's&nbsp;pipeline</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Revenue share:</span> Every intro is credited to you, and paid to&nbsp;you</span></span></div>
-      <div class="r"><b>Where you live</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Usual:</span> Tied to an expensive city and a&nbsp;desk</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Revenue share:</span> Work from a laptop,&nbsp;anywhere</span></span></div>
+    <div class="cmp job rv">
+      <div class="hd"><span class="hdl"><i class="it2">same hustle, different&nbsp;math</i></span>
+        <span class="hdc"><svg viewBox="0 0 200 110" aria-hidden="true"><path d="M30 92h130l14-18" fill="none" stroke="#0B1A2E" stroke-width="2.2" stroke-linejoin="round"/><rect x="34" y="82" width="124" height="8" rx="4" fill="none" stroke="#0B1A2E" stroke-width="1.6"/><path class="belt" d="M40 86h112" stroke="#0B1A2E" stroke-width="3" stroke-dasharray="4 5"/><path d="M174 74L182 22" stroke="#0B1A2E" stroke-width="2.2"/><rect x="172" y="12" width="22" height="12" rx="2" fill="#FF5A3C"/><path class="spinr" d="M118 70a18 18 0 1 0-10-26" fill="none" stroke="#FF5A3C" stroke-width="2.2" stroke-linecap="round"/><path d="M104 40l4 6 6-3" fill="none" stroke="#FF5A3C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><g font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="8.5" fill="#0B1A2E"><rect x="6" y="6" width="74" height="16" rx="8" fill="#fff" stroke="#0B1A2E"/><text x="43" y="17" text-anchor="middle">OFFICE VISITS</text><rect x="88" y="4" width="58" height="16" rx="8" fill="#fff" stroke="#0B1A2E"/><text x="117" y="15" text-anchor="middle">TRAININGS</text><rect x="4" y="30" width="54" height="16" rx="8" fill="#fff" stroke="#0B1A2E"/><text x="31" y="41" text-anchor="middle">DINNERS</text><rect x="6" y="52" width="54" height="16" rx="8" fill="#fff" stroke="#0B1A2E"/><text x="33" y="63" text-anchor="middle">PROMOS</text><text x="78" y="72">RE-WIN</text></g></svg><b>Typical injectable rep</b></span>
+        <span class="hdc us"><svg viewBox="0 0 200 110" aria-hidden="true"><g class="wheel"><circle cx="90" cy="58" r="42" fill="#1F4FE0" stroke="#0B1A2E" stroke-width="2"/><circle cx="90" cy="58" r="30" fill="none" stroke="#fff" stroke-width="1.4" opacity=".5"/><path d="M90 28v60M60 58h60M69 37l42 42M111 37L69 79" stroke="#fff" stroke-width="2.4"/><circle cx="90" cy="58" r="8" fill="#fff" stroke="#0B1A2E" stroke-width="1.6"/></g><path d="M50 30a52 52 0 0 1 50-24" fill="none" stroke="#FF5A3C" stroke-width="2.2" stroke-linecap="round"/><path d="M95 2l6 4-5 5" fill="none" stroke="#FF5A3C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M134 82a52 52 0 0 1-30 22" fill="none" stroke="#FF5A3C" stroke-width="2.2" stroke-linecap="round"/><rect x="138" y="20" width="58" height="18" rx="9" fill="#fff" stroke="#0B1A2E"/><text x="167" y="32.5" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="8.5" fill="#0B1A2E">CHECK-IN</text><text x="168" y="100" text-anchor="middle" class="it" style="font-size:13px;fill:#1F4FE0">keeps spinning</text></svg><b>Lumis + LAIR</b></span></div>
+      <div class="r"><b>Evening and weekend events</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Dinners, lunch-and-learns, trade&nbsp;shows</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> None</span></span></div>
+      <div class="r"><b>Nights and weekends</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Often, to fit around clinic&nbsp;hours</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> No</span></span></div>
+      <div class="r"><b>Competitive selling</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Head to head with rival brands for the same&nbsp;account</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> None. All green&nbsp;space</span></span></div>
+      <div class="r"><b>Upkeep once an account is won</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Constant: visits, trainings, re-winning every&nbsp;quarter</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> Minimal once onboarded. Our team runs the&nbsp;work</span></span></div>
+      <div class="r"><b>Pay ceiling</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Bonus capped, about 2&#215;&nbsp;target</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> Uncapped</span></span></div>
+      <div class="r"><b>Pay from one sale</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Counts toward this year's quota, then&nbsp;resets</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> 5% every month, for the life of the&nbsp;account*</span></span></div>
+      <div class="r"><b>Quota</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Resets every&nbsp;year</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> None in the draft&nbsp;plan</span></span></div>
+      <div class="r"><b>Your network</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Your contacts become the company's&nbsp;pipeline</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> Every intro is credited to you and paid to&nbsp;you</span></span></div>
+      <div class="r"><b>Base salary</b><span class="old"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Typical rep:</span> Yes</span></span><span class="new"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> No. Year 1 is the build&nbsp;year</span></span></div>
+      <div class="r"><b>Benefits</b><span class="old"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Typical rep:</span> Usually</span></span><span class="new"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> Not included in these&nbsp;figures</span></span></div>
     </div>
+    <p class="note" style="max-width:760px;margin-left:auto;margin-right:auto">*Paid for as long as the client pays while you're on the team. What happens after you leave is still being set in the draft plan. Effort comparison reflects how we run accounts, not a measured&nbsp;study.</p>
     <div class="pair">
-      <div class="rv"><b>Not a new idea.</b><p>Insurance agents earn 40 to 90% of a policy's first-year premium, then 2 to 5% renewals for years. We pay the renewal monthly, on subscriptions clients rarely switch&nbsp;off.</p></div>
-      <div class="rv"><b>The honest part.</b><p>Pay moves with your clients. If an account cancels, its share stops. This is pay for your work, with no ownership or&nbsp;vote.</p></div>
+      <div class="rv"><b class="kk">Not a new idea</b><p>Insurance agents earn 40 to 90% of first-year premium, then 2 to 5% renewals for years. We pay the renewal monthly, on subscriptions clients rarely switch&nbsp;off.</p></div>
+      <div class="rv"><b class="kk">The honest part</b><p>No base salary, so year 1 pays less. Upkeep is light, not zero. If an account cancels, its share stops. Figures are cash pay; salaried jobs usually add benefits. Pay, not ownership. Rates are draft until your written plan is&nbsp;signed.</p></div>
     </div>
   </div>
 </section>
@@ -859,14 +984,38 @@ details p{margin:0 0 10px}
 <script>
 {
 const $=id=>document.getElementById(id);
+const P=5000,CH=0.03,N=36;
+function model(n){const pay=new Array(N).fill(0);for(let k=0;k<N;k++)for(let m=k;m<N;m++){const a=m-k;pay[m]+=n*P*(a<3?.25:.05)*Math.pow(1-CH,a)}return pay}
 const d=$('dots');let h='';for(let k=0;k<100;k++){h+=`<i class="${k>=75?'w':''}" style="--k:${k}"></i>`}d.innerHTML=h;
-const mo=$('months');let mh='';for(let k=0;k<33;k++){mh+=`<span class="m${k<3?' up':''}" style="--k:${k}">${k<3?'25%':(k===3?'5%':'')}</span>`}mo.innerHTML=mh;
+$('big').innerHTML=[0,1,2].map(k=>`<i style="--k:${k}">$1,250</i>`).join('');
+$('small').innerHTML=[...Array(30)].map((_,k)=>`<i style="--k:${k+3};${k>21?'opacity:'+(1-(k-21)*.09).toFixed(2):''}"></i>`).join('');
+// bricks
+(function(){const L=$('bkL'),R=$('bkR');let l='',r='';
+ const row=(x,y,w,fill,st,k,odd)=>{let g=`<g class="bk" style="--k:${k}"><rect x="${x}" y="${y}" width="${w}" height="20" rx="3" fill="${fill}" stroke="#0B1A2E" stroke-width="1.5"/>`;
+  const cuts=odd?[w/3,2*w/3]:[w/2];cuts.forEach(c=>g+=`<path d="M${x+c} ${y}v20" stroke="#0B1A2E" stroke-width="1.5"/>`);return g+'</g>'};
+ for(let i=0;i<7;i++)l+=row(90,268-i*22,100,'#E4DCCB','',i,i%2);
+ for(let i=0;i<12;i++)r+=row(330,268-i*22,100,i<6?'#1F4FE0':(i<9?'#5B7FEA':'#9FB4F2'),'',i,i%2);
+ L.innerHTML=l;R.innerHTML=r;})();
+// yearly comparison vs a typical job
+(function(){
+ const job=[0,1,2].map(y=>{const b=100000*Math.pow(1.035,y);return{t:b+40000,c:b+80000}});
+ const mdl=n=>{const p=model(n);return[0,1,2].map(y=>p.slice(y*12,y*12+12).reduce((a,b)=>a+b,0))};
+ const y1=mdl(1),y2=mdl(2),y4=mdl(4);
+ const W=640,H=320,pt=34,pb=44,max=400000,sc=v=>(H-pb-pt)*v/max;
+ let s=`<svg viewBox="0 0 ${W} ${H}">`;
+ [0,100000,200000,300000,400000].forEach(g=>{const y=H-pb-sc(g);s+=`<path d="M50 ${y}H${W}" stroke="rgba(11,26,46,${g?'.07':'.2'})"/><text x="44" y="${y+5}" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="15" fill="#8C94A3">$${g/1000}K</text>`});
+ const gw=(W-66)/3,bw=gw/5.2;
+ [0,1,2].forEach(y=>{const x0=62+y*gw;const bars=[[job[y].t,'#E4DCCB',1],[y1[y],'#9FB4F2'],[y2[y],'#1F4FE0'],[y4[y],'#9FB4F2']];
+  bars.forEach((b,i)=>{const x=x0+i*(bw+6),h=sc(b[0]),yy=H-pb-h;s+=`<rect x="${x}" y="${yy}" width="${bw}" height="${h}" rx="4" fill="${b[1]}" stroke="#0B1A2E" stroke-width="1.4"/>`;
+   if(i===0){const hc=sc(job[y].c);s+=`<rect x="${x}" y="${H-pb-hc}" width="${bw}" height="${hc-h}" rx="4" fill="none" stroke="#FF5A3C" stroke-width="1.6" stroke-dasharray="4 3"/>`;if(y===2)s+=`<text x="${x+bw/2}" y="${H-pb-hc-7}" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="16" fill="#C2361A">cap</text>`}
+   if(i===2||(i===3&&y===2))s+=`<text x="${x+bw/2}" y="${yy-7}" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="16" fill="#0B1A2E">$${Math.round(b[0]/1000)}K</text>`});
+  s+=`<text x="${x0+2*(bw+6)}" y="${H-14}" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="18" fill="#0B1A2E">YEAR ${y+1}</text>`});
+ s+='</svg>';$('ychart').innerHTML=s;})();
 
 // Lumis model of the draft rep plan: 25% of months 1-3, 5% after, 3% cancel a month
-const P=5000,CH=0.03,N=36;
+
 const money=n=>'$'+(Math.round(n/100)*100).toLocaleString('en-US');
 const short=n=>'$'+(n/1000).toFixed(1)+'K';
-function model(n){const pay=new Array(N).fill(0);for(let k=0;k<N;k++)for(let m=k;m<N;m++){const a=m-k;pay[m]+=n*P*(a<3?.25:.05)*Math.pow(1-CH,a)}return pay}
 function render(){
   const n=+$('cv').value;$('cvo').textContent=n;
   const pay=model(n),yr=[0,1,2].map(y=>pay.slice(y*12,y*12+12).reduce((a,b)=>a+b,0)),q=[...Array(12)].map((_,i)=>pay.slice(i*3,i*3+3).reduce((a,b)=>a+b,0));
