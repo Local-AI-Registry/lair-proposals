@@ -228,7 +228,7 @@ body.paged .nextb b{font-size:20px;line-height:1}
 @media(max-width:700px){[style*="position:sticky"]{position:static!important}}
 body.paged .s:not(.cur){display:none!important}body.paged .s.cur{display:flex}
 .flip-hint{display:none}body.paged .flip-hint{display:block;text-align:center;font:700 11px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;opacity:.55;margin:18px 0 0}
-.lay{transform:translateZ(0);backface-visibility:hidden}
+.lay{}
 html{background:#F4F1EA}
 .s h1,.s h2,.s h3{text-wrap:balance}.s p,.s li,.s small{text-wrap:pretty}
 .s p a[href],.s small a[href],.s div>a[href^="http"]:not(.gcta){display:inline-block;padding:12px 2px;margin:-12px -2px}
@@ -241,6 +241,7 @@ html{background:#F4F1EA}
 .pr.us3 .l3 svg{height:clamp(24px,3.6vw,40px)!important;width:auto!important;max-width:100%;display:block}
 @media(max-width:700px){.pr.us3{grid-template-columns:1fr auto 1fr;gap:6px}.pr.us3 .pco{flex-direction:column-reverse;align-items:flex-end}.pr.us3 .pbr{flex-direction:column;align-items:flex-start}.pr.us3 .pbr .nm{align-items:flex-start}.pr.us3 .nm small{white-space:normal}}
 html.scrolling .s *,html.scrolling .s *::before,html.scrolling .s *::after{animation-play-state:paused!important}
+.s.far{visibility:hidden}.s.far *{animation:none!important;transition:none!important}
 /* ============ SLIDES ============ */
 
 /* cover */
@@ -1342,6 +1343,13 @@ const backOut=t=>{const c=1.4;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
 /* phones: freeze looping animations while the finger is scrolling, so Safari spends that time drawing the page */
 (function(){if(!matchMedia("(hover:none) and (pointer:coarse)").matches)return;let t=0;const b=document.documentElement;
   addEventListener("scroll",()=>{if(!t)b.classList.add("scrolling");clearTimeout(t);t=setTimeout(()=>{b.classList.remove("scrolling");t=0},180)},{passive:true});})();
+
+/* phones: only draw the slides near the screen (the rest stay laid out but undrawn), like the one-slide view that never went white */
+(function(){if(!matchMedia("(hover:none) and (pointer:coarse)").matches)return;
+  const secs=[...document.querySelectorAll(".s")];let raf=0;
+  function win(){raf=0;const H=innerHeight;for(const s of secs){const r=s.getBoundingClientRect();const near=r.bottom>-H*1.6&&r.top<H*2.6;s.classList.toggle("far",!near)}}
+  const q=()=>{if(!raf)raf=requestAnimationFrame(win)};
+  addEventListener("scroll",q,{passive:true});addEventListener("resize",q);addEventListener("touchmove",q,{passive:true});setInterval(win,250);win();})();
 /* ---------- COVER GLOBE ---------- */
 (function(){
   const c=$("#globe");const N=520;const P=[];const g=Math.PI*(3-Math.sqrt(5));
