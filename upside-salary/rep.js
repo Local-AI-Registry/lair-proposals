@@ -74,7 +74,7 @@
     var d = doneMap(), list = items();
     list.sort(function (a, b) { var A = a.auto || d[a.k] ? 1 : 0, Bb = b.auto || d[b.k] ? 1 : 0; return A - Bb; });
     $('checks').innerHTML = list.map(function (x) { var on = x.auto || d[x.k];
-      return '<li class="' + (on ? 'on' : '') + (x.star && !on ? ' star' : '') + '"><i>' + (on ? '&#10003;' : x.i) + '</i><span><b>' + x.t + (x.star && !on ? ' <em class="hot">Biggest win</em>' : '') + '</b><em>' + x.d + '</em><small class="xp">+' + x.xp + ' pts' + (x.leads ? ' \u00b7 est. +' + x.leads + ' lead' + (x.leads > 1 ? 's' : '') : '') + '</small></span>' + (on ? '' : '<span class="cka">' + x.a + (x.auto === undefined || x.auto === false ? '<button type="button" class="ckdone" data-mark="' + x.k + '" aria-label="Mark done">Done</button>' : '') + '</span>') + '</li>'; }).join('');
+      return '<li class="' + (on ? 'on' : '') + (x.star && !on ? ' star' : '') + '"><i>' + (on ? '&#10003;' : x.i) + '</i><span><b>' + x.t + (x.star && !on ? ' <em class="hot">Biggest win</em>' : '') + '</b><em>' + x.d + '</em><small class="xp">+' + x.xp + ' pts' + (x.leads ? ' \u00b7 est. +' + x.leads + ' lead' + (x.leads > 1 ? 's' : '') : '') + '</small></span>' + (on ? '' : '<span class="cka">' + x.a + (!('auto' in x) ? '<button type="button" class="ckdone" data-mark="' + x.k + '" aria-label="Mark done">Done</button>' : '') + '</span>') + '</li>'; }).join('');
     var sc = score();
     $('st-done').textContent = sc.n + ' of ' + sc.of;
     var lvl = $('lvl'); if (lvl) {
@@ -222,7 +222,7 @@
   function renderNear() {
     var box = $('nearbox');
     box.innerHTML = '<div class="nhow"><div><i>1</i><b>Pick a type</b><em>We ask AI who it recommends near you.</em></div><div><i>2</i><b>Find who\u2019s missing</b><em>Great reviews, but AI doesn\u2019t name them.</em></div><div><i>3</i><b>Plan the visit</b><em>Call ahead, bring the printout, walk in.</em></div></div>' +
-      '<div class="ntools"><div class="kniche nn">' + NN.map(function (n) { return '<button type="button" data-nn="' + n[0] + '" class="' + (n[0] === NNICHE ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><button type="button" class="dsave" id="nhere">' + (HERE ? '\ud83d\udccd Sorted by where you are' : '\ud83d\udccd Closest to me right now') + '</button></div>' +
+      '<div class="ntools"><div class="kniche nnch">' + NN.map(function (n) { return '<button type="button" data-nn="' + n[0] + '" class="' + (n[0] === NNICHE ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><button type="button" class="dsave" id="nhere">' + (HERE ? '\ud83d\udccd Sorted by where you are' : '\ud83d\udccd Closest to me right now') + '</button></div>' +
       '<div class="mkt" id="mkt"><p class="dsub">\ud83e\udd16 Asking AI who it recommends near you. About 10 seconds...</p></div><div class="nmap" id="nmap"></div><div id="nlist"></div>' +
       '<div id="fdesk"></div>';
     $('nhere').onclick = locate;
@@ -245,7 +245,7 @@
   function row(p, i, good, m) {
     var tel = p.phone ? p.phone.replace(/[^\d+]/g, '') : '', ai = m.source === 'ai', who = srcLabel(m), f = first(), L = shortLink();
     var call = 'Hi, this is ' + f + ' with Local AI Registry. Quick one for the owner or office manager: I asked ' + (ai ? who.split(' and ')[0] : 'Google') + ' for the best ' + m.niche + ' near ' + m.city + ', and ' + p.name + ' didn\u2019t come up, even with ' + (p.reviews ? p.reviews + ' great reviews' : 'your great reviews') + '. I made a one-page printout of what it says. Can I drop it off this week? When are they usually in?';
-    var walk = 'Hi! I\u2019m ' + f + ' with Local AI Registry. I called earlier this week. I asked ' + (ai ? 'ChatGPT' : 'Google') + ' who the best ' + m.niche + ' near here is, and ' + p.name + ' isn\u2019t on the list. Here\u2019s the printout. Who\u2019s the best person to give this to?';
+    var walk = 'Hi! I\u2019m ' + f + ' with Local AI Registry. I called earlier this week. I asked ' + (ai ? who.split(' and ')[0] : 'Google') + ' who the best ' + m.niche + ' near here is, and ' + p.name + ' isn\u2019t on the list. Here\u2019s the printout. Who\u2019s the best person to give this to?';
     var fol = 'Great meeting you today! Here\u2019s that link to grab 20 minutes with our founders, Aneesh and Steve. They\u2019ll show you exactly how we get ' + p.name + ' on that list. Guaranteed: ' + L;
     var meta = esc(p.type || 'Business') + ' &middot; ' + p.mi + ' mi' + (p.rating ? ' &middot; &#9733; ' + (p.rating || 0).toFixed(1) + ' (' + p.reviews + ')' : '');
     if (!good) return '<div class="nrow skip" id="np' + p.id + '"><div class="nn"><i>\u2713</i><div><b>' + esc(p.name) + '</b><span>' + meta + '</span><span class="ntag">Named by ' + esc(p.hits.map(function (h) { return h.engine + ' (#' + h.rank + ')'; }).join(', ')) + '</span></div></div></div>';

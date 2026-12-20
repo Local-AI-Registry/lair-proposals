@@ -4,7 +4,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var money = function (v) { return '$' + Math.round(v).toLocaleString('en-US'); };
   var short = function (v) { return v >= 1e6 ? '$' + (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + 'M' : v >= 1e3 ? '$' + Math.round(v / 1e3) + 'K' : money(v); };
-  var T = null, S = { n: 2, how: 'close', price: 5000, years: 3, keep: false, deal: 250000 };
+  var T = null, S = { n: 1, how: 'close', price: 5000, years: 3, keep: true, deal: 250000 };
 
   function rates() {
     var lead = T.pct_lead, meet = T.pct_lead + T.pct_meet, close = T.pct_lead + T.pct_meet + T.pct_close;
@@ -57,12 +57,12 @@
       (T.pct_lumis > 0 ? '<div><i>\ud83d\udcca</i><b>' + T.pct_lumis + '%</b><span>Lumis brand deals</span><em>of first-year cash when a brand you introduce signs</em></div>' : '') + '</div>' +
 
       '<div class="pcalc"><span class="dkick">\ud83e\uddee Calculator 1 \u00b7 Build your book</span><h3>Every client you add keeps paying you. <span class="g">That\u2019s how it stacks.</span></h3>' +
-      '<label class="plab">New clients a month: <b id="pn">2</b></label><input type="range" id="pnr" min="1" max="10" value="2">' +
+      '<label class="plab">New clients a month: <b id="pn">1</b></label><input type="range" id="pnr" min="1" max="10" value="1">' +
       '<div class="pchips"><span>Quick picks</span><button type="button" data-ppre="1">\ud83c\udf31 Side hustle (1)</button><button type="button" data-ppre="2">\ud83d\udd25 Serious (2)</button><button type="button" data-ppre="4">\ud83d\ude80 All in (4)</button></div>' +
       '<div class="pchips"><span>How you close</span>' + how.map(function (h) { return '<button type="button" data-phow="' + h[0] + '">' + h[1] + ' ' + h[2] + ' (' + h[3] + '%)</button>'; }).join('') + '</div>' +
       '<div class="pchips"><span>Client plan</span><button type="button" data-pprice="5000">$5,000/mo plan</button><button type="button" data-pprice="3500">$3,500/mo plan</button></div>' +
       '<div class="pchips"><span>Look ahead</span><button type="button" data-pyr="1">1 year</button><button type="button" data-pyr="3">3 years</button><button type="button" data-pyr="5">5 years</button></div>' +
-      '<label class="pkeep"><input type="checkbox" id="pkeep"> Be conservative: assume 1 in 5 clients leave each year</label>' +
+      '<label class="pkeep"><input type="checkbox" id="pkeep" checked> Be conservative: assume 1 in 5 clients leave each year</label>' +
       '<div class="pout"><div><b id="pmo">$0</b><span>your monthly check after <i id="pyrs">3 years</i></span></div><div><b id="ptot">$0</b><span>earned along the way</span></div><div><b id="pcl">0</b><span>clients paying you</span></div></div>' +
       '<div id="pchartw"></div></div>' +
 
