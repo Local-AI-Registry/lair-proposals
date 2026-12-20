@@ -150,20 +150,9 @@
   function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   var drawn = false;
   function drawCreatives() {
-    if (!ME || drawn) return; drawn = true;
-    var cap = captions();
-    $('creatives').innerHTML = CREATIVES.map(function (x) { return '<div class="cre"><div class="cimg"><canvas id="cv_' + x.k + '"></canvas></div><div class="cmeta"><b>' + x.kind + '</b><span>' + x.w + ' &times; ' + x.h + '</span></div><div class="cbtns"><button type="button" class="cta" data-dl="' + x.k + '">Download</button>' + copyBtn(cap[x.k], 'Copy caption') + '</div><p class="ccap">' + esc(cap[x.k]) + '</p></div>'; }).join('');
-    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
-      logoImg(function (logo) { CREATIVES.forEach(function (x) { paint($('cv_' + x.k), x, logo); }); });
-    });
+    if (!ME || drawn || !window.OBKit) return; drawn = true;
+    window.OBKit(document.getElementById('creatives'), ME);
   }
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-dl]'); if (!b) return;
-    var k = b.getAttribute('data-dl'), c = $('cv_' + k);
-    c.toBlob(function (blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Local AI Registry ' + k + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }, 'image/png');
-    var d = JSON.parse(localStorage.getItem('ob_checks') || '{}'); d.post = 1; localStorage.setItem('ob_checks', JSON.stringify(d));
-    track('click', { text: 'Download ' + k, sec: 'kit' });
-  });
 
   /* ---------- near me ---------- */
   var nearLoaded = false;
@@ -187,7 +176,7 @@
   function mapIt() {
     var go = function () {
       var a = ME.profile.address, m = L.map('nmap', { scrollWheelZoom: false }).setView([a.lat, a.lng], 12);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18 }).addTo(m);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(m);
       L.circleMarker([a.lat, a.lng], { radius: 9, color: '#FF5A3C', fillColor: '#FF5A3C', fillOpacity: 1, weight: 3 }).addTo(m).bindTooltip('You');
       var pts = [[a.lat, a.lng]];
       NEAR.forEach(function (p, i) { if (!p.lat) return; pts.push([p.lat, p.lng]); L.marker([p.lat, p.lng], { icon: L.divIcon({ className: 'npin', html: '<span>' + (i + 1) + '</span>', iconSize: [26, 26] }) }).addTo(m).bindPopup('<b>' + esc(p.name) + '</b><br>&#9733; ' + (p.rating || 0).toFixed(1) + ' &middot; ' + p.mi + ' mi').on('click', function () { var r = $('np' + i); if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'center' }); r.classList.add('hl'); setTimeout(function () { r.classList.remove('hl'); }, 1500); } }); });
