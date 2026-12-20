@@ -49,6 +49,33 @@ function cleanTerms(t: any): Record<string, string | number> {
   return o;
 }
 
+// Ask an AI assistant (with live web search) what a patient would ask, and pull out the business names it recommends, in order.
+const PLURAL: Record<string, string> = { "med spa": "med spas", "plastic surgeon": "plastic surgeons", "dermatologist": "dermatologists" };
+async function aiAsk(engine: string, niche: string, city: string, st: string) {
+  const prompt = `What are the best ${PLURAL[niche] || niche + "s"} near ${city}${st ? ", " + st : ""}? Give me your top picks as a numbered list, best first. One business name per line, then a dash and one short reason.`;
+  let text = "";
+  if (engine === "ChatGPT") {
+    const r = await fetch("https://api.openai.com/v1/responses", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${env("OPENAI_API_KEY")}` },
+      body: JSON.stringify({ model: env("OB_OPENAI_MODEL") || "gpt-4o-mini", tools: [{ type: "web_search_preview", user_location: { type: "approximate", city, region: st, country: "US" } }], input: prompt }) });
+    const j: any = await r.json();
+    text = j.output_text || (j.output || []).flatMap((o: any) => (o.content || []).map((c: any) => c.text || "")).join("\n");
+  } else {
+    const model = env("OB_AI_SEARCH_MODEL") || "gemini-2.5-flash";
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY") },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }) });
+    const j: any = await r.json();
+    text = (j.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join("\n");
+  }
+  const top: any[] = [];
+  for (const line of text.split("\n")) {
+    const m = line.match(/^\s*(\d{1,2})[.)]\s+(.+)$/); if (!m) continue;
+    let name = m[2].replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*/g, "").split(/\s+[\u2013\u2014-]\s+|:\s/)[0].replace(/\s*\(.*$/, "").trim();
+    if (name && name.length < 90 && !top.some((t) => t.name === name)) top.push({ rank: top.length + 1, name });
+    if (top.length >= 10) break;
+  }
+  return { name: engine, top };
+}
+
 export async function onboard(route: string, req: Request, url: URL, jsonFn: JsonFn) { json = jsonFn; return await obHandle(route, req, url); }
 
 /* ---------- team onboarding (invites, tracking, e-sign) ----------
@@ -516,6 +543,21 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     return json(req, { ok: true, profile: pr, phone: up.phone || inv.phone });
   }
 
+  if (route === "ob-asset-put") {
+    // One-off upload of shared marketing assets (e.g. the Lumis Wrapped reel) to public storage. Same key as the text webhook.
+    const u = new URL(req.url);
+    if (u.searchParams.get("k") !== await obHookKey()) return json(req, { error: "Not allowed." }, 403);
+    const name = String(u.searchParams.get("n") || "").replace(/[^a-zA-Z0-9._-]/g, "");
+    const type = String(u.searchParams.get("ct") || "");
+    if (!name || !/^(video|image)\//.test(type)) return json(req, { error: "Bad file." }, 400);
+    const bytes = new Uint8Array(await req.arrayBuffer());
+    if (bytes.length > 25e6) return json(req, { error: "Too big." }, 400);
+    await db.storage.createBucket("kit", { public: true }).catch(() => null);
+    const { error } = await db.storage.from("kit").upload(name, bytes, { contentType: type, upsert: true });
+    if (error) return json(req, { error: error.message }, 500);
+    return json(req, { ok: true, url: db.storage.from("kit").getPublicUrl(name).data.publicUrl, bytes: bytes.length });
+  }
+
   if (route === "ob-places") {
     // Address autocomplete for the signing step and Account, and "people near me" for signed reps.
     const b = JSON.parse((await req.text()) || "{}");
@@ -558,22 +600,34 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       return json(req, { list, at });
     }
     if (b.action === "market") {
-      // Google's own top 10 for "best <niche> near <city>" around the rep. Used to tell reps who is NOT showing up (good prospects) and to make proof images.
+      // Who AI names today for "best <niche> near <city>" (ChatGPT and/or Gemini, with live web search, like a patient would ask).
+      // Practices AI doesn't name are the rep's best prospects. Falls back to Google Maps' top 10 when no AI key is set.
       if (!inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
       const ad = inv.profile?.address;
       if (!ad || !ad.lat) return json(req, { error: "Add your address in Account first.", need_address: true }, 400);
       const niche = String(b.niche || "med spa").toLowerCase().replace(/[^a-z \-]/g, "").slice(0, 40) || "med spa";
       const parts = String(ad.formatted || "").split(",").map((x: string) => x.trim());
       const city = parts.length >= 3 ? parts[parts.length - 3] : parts[0] || "";
-      const key = niche;
-      const cache = (inv.profile?.market || {})[key];
-      if (cache && cache.at && Date.now() - new Date(cache.at).getTime() < 7 * 864e5) return json(req, cache);
+      const st = parts.length >= 3 ? String(parts[parts.length - 2] || "").split(" ")[0] : "";
+      const hasAI = !!(env("OPENAI_API_KEY") || env("GEMINI_API_KEY"));
+      const cache = (inv.profile?.market || {})[niche];
+      if (cache && cache.at && Date.now() - new Date(cache.at).getTime() < 7 * 864e5 && !(hasAI && cache.source !== "ai")) return json(req, cache);
       const q = `best ${niche} near ${city}`;
-      const j: any = await places("places:searchText", { textQuery: q, maxResultCount: 10, locationBias: { circle: { center: { latitude: ad.lat, longitude: ad.lng }, radius: 16000 } } }, "places.id,places.displayName,places.rating,places.userRatingCount,places.formattedAddress");
-      if (j.error) return json(req, { error: "Couldn't check right now." }, 502);
-      const top = (j.places || []).map((p: any, i: number) => ({ rank: i + 1, id: p.id, name: p.displayName?.text || "", rating: p.rating || 0, reviews: p.userRatingCount || 0, address: p.formattedAddress || "" }));
-      const out = { query: q, city, niche, at: new Date().toISOString(), top };
-      await db.from("ob_invites").update({ profile: { ...(inv.profile || {}), market: { ...(inv.profile?.market || {}), [key]: out } } }).eq("id", inv.id);
+      let out: any;
+      if (hasAI) {
+        const engines = (await Promise.all([
+          env("OPENAI_API_KEY") ? aiAsk("ChatGPT", niche, city, st).catch(() => null) : null,
+          env("GEMINI_API_KEY") ? aiAsk("Gemini", niche, city, st).catch(() => null) : null,
+        ])).filter((x: any) => x && x.top.length);
+        if (engines.length) out = { query: q, city, niche, at: new Date().toISOString(), source: "ai", engines, top: engines[0].top };
+      }
+      if (!out) {
+        const j: any = await places("places:searchText", { textQuery: q, maxResultCount: 10, locationBias: { circle: { center: { latitude: ad.lat, longitude: ad.lng }, radius: 16000 } } }, "places.id,places.displayName,places.rating,places.userRatingCount,places.formattedAddress");
+        if (j.error) return json(req, { error: "Couldn't check right now." }, 502);
+        const top = (j.places || []).map((p: any, i: number) => ({ rank: i + 1, id: p.id, name: p.displayName?.text || "", rating: p.rating || 0, reviews: p.userRatingCount || 0, address: p.formattedAddress || "" }));
+        out = { query: q, city, niche, at: new Date().toISOString(), source: "maps", engines: [{ name: "Google Maps", top }], top };
+      }
+      await db.from("ob_invites").update({ profile: { ...(inv.profile || {}), market: { ...(inv.profile?.market || {}), [niche]: out } } }).eq("id", inv.id);
       return json(req, out);
     }
     return json(req, { error: "Unknown action." }, 400);
