@@ -185,7 +185,7 @@ async function obRepData(inv: any) {
   const clicks = (evs || []).filter((e) => e.type === "ref_click");
   const canceled = new Set((evs || []).filter((e) => e.type === "ref_cancel").map((e) => e.data?.uri));
   const bookings = (evs || []).filter((e) => e.type === "ref_booked" && !canceled.has(e.data?.uri)).map((e) => ({ name: e.data?.name || "", start: e.data?.start || "", at: e.at }));
-  const pr = { ...(inv.profile || {}) }; delete pr.near;
+  const pr = { ...(inv.profile || {}) }; delete pr.near; delete pr.market;
   return { code, rep_link: code ? repLink(code) : "", book_link: code ? bookLink(code) : OB_BOOK(), phone: inv.phone || "", profile: pr,
     stats: { clicks: clicks.length, clicks_week: clicks.filter((e) => Date.now() - new Date(e.at).getTime() < 7 * 864e5).length, last_click: clicks[0]?.at || "", bookings } };
 }
@@ -510,7 +510,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     if (b.instagram !== undefined) pr.instagram = str(b.instagram, 100).replace(/^@/, "");
     if (b.address && b.address.formatted) pr.address = { formatted: str(b.address.formatted, 200), lat: Number(b.address.lat) || null, lng: Number(b.address.lng) || null, place_id: str(b.address.place_id, 200) };
     if (b.phone !== undefined) { const ph = normPhone(String(b.phone)); if (!/^\+1\d{10}$/.test(ph)) return json(req, { error: "Enter a 10-digit US mobile number." }, 400); up.phone = ph; }
-    if (pr.address && inv.profile?.address?.place_id !== pr.address.place_id) delete pr.near;
+    if (pr.address && inv.profile?.address?.place_id !== pr.address.place_id) { delete pr.near; delete pr.market; }
     up.profile = pr;
     await db.from("ob_invites").update(up).eq("id", inv.id);
     return json(req, { ok: true, profile: pr, phone: up.phone || inv.phone });
@@ -540,22 +540,41 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const ad = inv.profile?.address;
       if (!ad || !ad.lat) return json(req, { error: "Add your address in Account to see people near you.", need_address: true }, 400);
       const cached = inv.profile?.near;
-      if (cached && cached.at && Date.now() - new Date(cached.at).getTime() < 7 * 864e5) return json(req, { list: cached.list, at: cached.at });
+      if (cached && cached.at && cached.v === 2 && Date.now() - new Date(cached.at).getTime() < 7 * 864e5) return json(req, { list: cached.list, at: cached.at });
       const fields = "places.id,places.displayName,places.formattedAddress,places.rating,places.userRatingCount,places.websiteUri,places.nationalPhoneNumber,places.googleMapsUri,places.location,places.primaryTypeDisplayName";
       const seen = new Map<string, any>();
-      for (const q of ["med spa", "aesthetic injector Botox", "plastic surgeon", "dermatologist cosmetic"]) {
+      for (const [q, src] of [["med spa", "med spa"], ["aesthetic injector Botox", "med spa"], ["plastic surgeon", "plastic surgeon"], ["dermatologist cosmetic", "dermatologist"]]) {
         const j: any = await places("places:searchText", { textQuery: q, maxResultCount: 20, locationBias: { circle: { center: { latitude: ad.lat, longitude: ad.lng }, radius: 16000 } } }, fields);
-        for (const p of j.places || []) if (!seen.has(p.id)) seen.set(p.id, p);
+        for (const p of j.places || []) if (!seen.has(p.id)) seen.set(p.id, { ...p, _src: src });
       }
       const R = 6371, rad = (x: number) => x * Math.PI / 180;
       const list = [...seen.values()].map((p) => {
         const la = p.location?.latitude, lo = p.location?.longitude;
         const km = la ? 2 * R * Math.asin(Math.sqrt(Math.sin(rad(la - ad.lat) / 2) ** 2 + Math.cos(rad(ad.lat)) * Math.cos(rad(la)) * Math.sin(rad(lo - ad.lng) / 2) ** 2)) : 99;
-        return { id: p.id, name: p.displayName?.text || "", type: p.primaryTypeDisplayName?.text || "", address: p.formattedAddress || "", rating: p.rating || 0, reviews: p.userRatingCount || 0, web: p.websiteUri || "", phone: p.nationalPhoneNumber || "", maps: p.googleMapsUri || "", lat: la, lng: lo, mi: Math.round(km * 0.621 * 10) / 10 };
+        return { id: p.id, name: p.displayName?.text || "", type: p.primaryTypeDisplayName?.text || "", address: p.formattedAddress || "", rating: p.rating || 0, reviews: p.userRatingCount || 0, web: p.websiteUri || "", phone: p.nationalPhoneNumber || "", maps: p.googleMapsUri || "", lat: la, lng: lo, mi: Math.round(km * 0.621 * 10) / 10, src: p._src };
       }).filter((p) => p.mi <= 15 && p.reviews >= 5).sort((a, b) => (b.rating * Math.log10(b.reviews + 1)) - (a.rating * Math.log10(a.reviews + 1))).slice(0, 40);
       const at = new Date().toISOString();
-      await db.from("ob_invites").update({ profile: { ...(inv.profile || {}), near: { at, list } } }).eq("id", inv.id);
+      await db.from("ob_invites").update({ profile: { ...(inv.profile || {}), near: { at, list, v: 2 } } }).eq("id", inv.id);
       return json(req, { list, at });
+    }
+    if (b.action === "market") {
+      // Google's own top 10 for "best <niche> near <city>" around the rep. Used to tell reps who is NOT showing up (good prospects) and to make proof images.
+      if (!inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
+      const ad = inv.profile?.address;
+      if (!ad || !ad.lat) return json(req, { error: "Add your address in Account first.", need_address: true }, 400);
+      const niche = String(b.niche || "med spa").toLowerCase().replace(/[^a-z \-]/g, "").slice(0, 40) || "med spa";
+      const parts = String(ad.formatted || "").split(",").map((x: string) => x.trim());
+      const city = parts.length >= 3 ? parts[parts.length - 3] : parts[0] || "";
+      const key = niche;
+      const cache = (inv.profile?.market || {})[key];
+      if (cache && cache.at && Date.now() - new Date(cache.at).getTime() < 7 * 864e5) return json(req, cache);
+      const q = `best ${niche} near ${city}`;
+      const j: any = await places("places:searchText", { textQuery: q, maxResultCount: 10, locationBias: { circle: { center: { latitude: ad.lat, longitude: ad.lng }, radius: 16000 } } }, "places.id,places.displayName,places.rating,places.userRatingCount,places.formattedAddress");
+      if (j.error) return json(req, { error: "Couldn't check right now." }, 502);
+      const top = (j.places || []).map((p: any, i: number) => ({ rank: i + 1, id: p.id, name: p.displayName?.text || "", rating: p.rating || 0, reviews: p.userRatingCount || 0, address: p.formattedAddress || "" }));
+      const out = { query: q, city, niche, at: new Date().toISOString(), top };
+      await db.from("ob_invites").update({ profile: { ...(inv.profile || {}), market: { ...(inv.profile?.market || {}), [key]: out } } }).eq("id", inv.id);
+      return json(req, out);
     }
     return json(req, { error: "Unknown action." }, 400);
   }
