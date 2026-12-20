@@ -581,7 +581,8 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const { data: inv } = await db.from("ob_invites").select("*").eq("id", id).single();
       const { data: evs } = await db.from("ob_events").select("sid,page,type,ms,data,at,city,region,country,ua").eq("invite_id", id).order("at", { ascending: true }).limit(20000);
       const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,ip,ua,agreement_version,agreement_sha256,terms").eq("invite_id", id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
-      return json(req, { invite: inv, events: evs || [], signature: sig || null, link: inv ? obLink(inv.token) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
+      const { data: leads } = await db.from("ob_leads").select("id,at,updated_at,business,city,contact,phone,how,stage,note").eq("invite_id", id).eq("archived", false).order("updated_at", { ascending: false }).limit(200);
+      return json(req, { leads: leads || [], invite: inv, events: evs || [], signature: sig || null, link: inv ? obLink(inv.token) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
     }
   }
 
@@ -680,6 +681,24 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       if (ok) sent++;
     }
     return json(req, { ok: true, sent });
+  }
+
+  if (route === "ob-board") {
+    // Team leaderboard for signed reps: first name and last initial, points from training, leads and stage progress. No contact details.
+    const b = JSON.parse((await req.text()) || "{}");
+    const inv = await obInvite(String(b.t || ""));
+    if (!inv || !inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
+    const { data: reps } = await db.from("ob_invites").select("id,name,profile").not("signed_at", "is", null).eq("archived", false).limit(500);
+    const { data: lds } = await db.from("ob_leads").select("invite_id,stage").eq("archived", false).limit(5000);
+    const W: Record<string, number> = { talked: 75, intro: 125, booked: 325, signed: 1075, lost: 75 };
+    const rows = (reps || []).map((r: any) => {
+      const tr = (r.profile && r.profile.training) || {}; let pts = 0, passed = 0;
+      for (const [k, v] of Object.entries(tr) as any) { if (k === "final") { if (v.best >= 90) pts += 300; continue; } if (v.best >= 80) { passed++; pts += 150 + (v.best === 100 ? 100 : 0); } }
+      const mine = (lds || []).filter((l: any) => l.invite_id === r.id); for (const l of mine) pts += W[l.stage] || 75;
+      const parts = String(r.profile?.preferred || r.name || "").trim().split(/\s+/);
+      return { me: r.id === inv.id, name: parts[0] + (parts[1] ? " " + parts[1][0] + "." : ""), pts, passed, leads: mine.length, booked: mine.filter((l: any) => l.stage === "booked" || l.stage === "signed").length };
+    }).sort((x: any, y: any) => y.pts - x.pts).slice(0, 50);
+    return json(req, { board: rows });
   }
 
   if (route === "ob-lead") {

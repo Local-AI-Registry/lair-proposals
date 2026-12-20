@@ -387,6 +387,13 @@
     $('ibback').onclick = function () { SEL = null; document.body.classList.remove('ib-sel', 'ib-info'); render(); };
     $('ibinfo').onclick = function () { document.body.classList.toggle('ib-info'); };
   }
+  var STG = { talked: 'Talked', intro: 'Intro sent', booked: 'Call booked', signed: 'Signed', lost: 'Not now' };
+  function leadsBox(L, i) {
+    var tr = (i.profile && i.profile.training) || {}, ks = Object.keys(tr);
+    var trh = ks.length ? '<h3 class="ph">Training</h3><ul class="ptr">' + ks.map(function (k) { var v = tr[k]; return '<li class="' + (v.best >= (k === 'final' ? 90 : 80) ? 'on' : '') + '"><b>' + esc(k.replace(/-/g, ' ')) + '</b><span>' + v.best + '% · ' + v.tries + (v.tries === 1 ? ' try' : ' tries') + '</span></li>'; }).join('') + '</ul>' : '';
+    var lh = L.length ? '<h3 class="ph">Leads (' + L.length + ')</h3><ul class="plead">' + L.map(function (l) { return '<li class="s-' + esc(l.stage) + '"><b>' + esc(l.business) + '</b><em>' + esc(STG[l.stage] || l.stage) + '</em><span>' + esc([l.city, l.contact, l.how, fmtPhone(l.phone)].filter(Boolean).join(' · ')) + '</span>' + (l.note ? '<p>' + esc(l.note) + '</p>' : '') + '</li>'; }).join('') + '</ul>' : (i.signed_at ? '<h3 class="ph">Leads</h3><p class="cs">No leads logged yet.</p>' : '');
+    return trh + lh;
+  }
   function paint(j) {
     var i = Object.assign({}, DATA.invites.find(function (v) { return v.id === j.invite.id; }) || {}, j.invite), evs = j.events || [];
     var replied = evs.some(function (e) { return e.type === 'sms_in'; });
@@ -445,6 +452,7 @@
       '<h3 class="ph">Progress</h3><ol class="psteps">' + steps + '</ol>' +
       (lastEv ? '<h3 class="ph">Where they stopped</h3><div class="peek' + (phone ? ' ph' : '') + '"><div class="pbar"><i></i><i></i><i></i><span>' + (PN[lastEv.page] || lastEv.page) + (lastSec ? ' · ' + esc(lastSec) : '') + '</span></div><div class="pwin"><iframe id="peekf" tabindex="-1" loading="lazy" title="Where they stopped"></iframe></div></div><p class="cs">' + ago(lastEv.at, new Date().toISOString()) + ' on ' + (phone ? 'their phone' : 'a computer') + '</p>' : '') +
       (j.signature ? '<div class="dsig"><b>Signed</b> by ' + esc(j.signature.legal_name) + ' on ' + new Date(j.signature.signed_at).toLocaleString() + '<br><span>IP ' + esc(j.signature.ip || '') + ' · document ' + esc((j.signature.agreement_sha256 || '').slice(0, 12)) + '</span></div>' : '') +
+      leadsBox(j.leads || [], i) +
       '<h3 class="ph">Notes</h3><textarea id="dnotes" rows="3" placeholder="Calls, follow-ups, anything the team should know">' + esc(i.notes || '') + '</textarea><button class="b sm" type="button" id="dsave">Save notes</button>' +
       (i.signed_at ? '' : '<div class="pdanger">' + (i.archived ? '<button class="b sm" type="button" id="darch">Restore invite</button><button class="b sm danger" type="button" id="dkill">Delete forever</button>' : '<button class="b sm danger" type="button" id="darch">Cancel invite</button><span>Their links stop working right away.</span>') + '</div>');
     if (lastEv) {

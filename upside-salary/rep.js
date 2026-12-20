@@ -432,6 +432,18 @@
     if (r && confirm('Remove this lead?')) { var rid = r.getAttribute('data-lrm'); LEADS = (LEADS || []).filter(function (x) { return x.id !== rid; }); LEADN = LEADS.length; drawLeads(); post('ob-lead', { action: 'remove', id: rid }); }
   });
 
+  /* ---------- team leaderboard ---------- */
+  function board() {
+    var el = $('board'); if (!el) return;
+    post('ob-board', {}).then(function (j) {
+      var B = j.board || []; if (!B.length) return;
+      var me = B.findIndex(function (r) { return r.me; });
+      var top = B.slice(0, 5); if (me > 4) top.push(B[me]);
+      el.innerHTML = '<span class="dkick">Team leaderboard</span><h2 class="dh2">' + (me === 0 ? 'You\u2019re #1. Stay there.' : me > 0 ? 'You\u2019re #' + (me + 1) + ' of ' + B.length + '.' : 'Who\u2019s leading') + '</h2><p class="dsub">Points from training, leads you log and calls that get booked. Updates live.</p>' +
+        top.map(function (r) { var k = B.indexOf(r); return '<div class="brow r' + (k + 1) + (r.me ? ' me' : '') + '"><i>' + (k + 1) + '</i><span><b>' + esc(r.name) + (r.me ? ' (you)' : '') + '</b><em>' + r.passed + ' courses \u00b7 ' + r.leads + ' leads \u00b7 ' + r.booked + ' booked</em></span><strong>' + r.pts.toLocaleString() + '</strong></div>'; }).join('');
+    }).catch(function () {});
+  }
+
   /* ---------- More sheet and home-screen install ---------- */
   document.addEventListener('click', function (e) {
     if (e.target.closest('#dmore')) { $('dsheet').hidden = false; return; }
@@ -466,6 +478,7 @@
     ME = me;
     stats(); checks(); renderLinks(); linkedin(); account(); installCard();
     post('ob-lead', { action: 'list' }).then(function (j) { LEADS = j.leads || []; LEADN = LEADS.length; checks(); }).catch(function () {});
+    board();
     show((location.hash || '#home').slice(1));
   });
 })();
