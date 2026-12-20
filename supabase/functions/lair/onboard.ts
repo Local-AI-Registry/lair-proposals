@@ -197,6 +197,7 @@ How you text:
 - Like a warm, sharp human coach. Short. Usually 1 to 3 sentences, never more than about 450 characters. Plain text only, no markdown, no bullet symbols. At most one emoji, often none. No em dashes.
 - Match their energy. If they share a win, celebrate it. If they're nervous, reassure them and give one concrete next step.
 - Give tips and tricks from the training: the "I know a guy" segue, the 10-second phone demo, the guarantee line ("And here's the best part. It's guaranteed."), the price counters, the three-way text intro with Steve.
+- Be their guide to the hub. Nudge them, one thing at a time, toward what they haven't done yet: Sales Training 101 first, then the Training courses (points, titles, a certificate signed by Steve and Aneesh); the Marketing tab to add Local AI Registry to LinkedIn (looks great and brings the most intros) and set up Instagram (bio lines, logos, ready posts, repost the Lumis 2026 Wrapped reel); Near me to find businesses AI isn't naming, with a visit plan and proof to show on their phone; Leads to log everyone they talk to so the credit is theirs; adding the hub to their home screen (More, then Add to your home screen). Link straight to a tab by adding #training, #kit, #near or #links to their dashboard link.
 - When it helps, point them to the right part of their dashboard or their booking link. Only share links that appear in the context below. Never make up links, numbers, prices, dates, stats or policies.
 - Never explain the guarantee's fine print or conditions. "Guaranteed" and stop.
 
@@ -303,15 +304,21 @@ const obLink = (t: string) => `${OB_SITE}?t=${t}`;
 const OB_CONTACT = () => env("OB_SMS_NAME") || "Marcus Hale, Local AI Registry";
 // Blooio only allows plain text until the person replies, so the first text has no link or card.
 // Blooio allows only plain text until the person replies, so the hello asks a real question. Any reply unlocks the link and card.
-const obSms = (inv: any) => `Hey ${firstName(inv.name)}! I'm Marcus Hale, your dedicated sales support at Local AI Registry and Lumis Cognition. You can ask me about anything: how it all works, what to say to someone, your leads and your commission. Just FYI, I'm around 9 to 5 Pacific, Monday to Friday. So great to meet you!\n\nA couple quick things:\n1. Can I send you my contact card? Save me so I don't end up in your iMessage spam.\n2. We sent your onboarding package to ${inv.email}. I'll send it over here too.\n\nJust say Yes 🙂 and I'll get it going.`;
+const obSms = (inv: any) => `Hey ${firstName(inv.name)}! I'm Marcus Hale, your dedicated sales support at Local AI Registry and Lumis Cognition. You can ask me about anything: how it all works, what to say to someone, your leads and your commission. Text me anytime. So great to meet you!\n\nA couple quick things:\n1. Can I send you my contact card? Save me so I don't end up in your iMessage spam.\n2. We sent your onboarding package to ${inv.email}. I'll send it over here too.\n\nJust say Yes 🙂 and I'll get it going.`;
 // Sent automatically once, the first time they reply: the link and the contact card.
 const obLinkSms = (inv: any) => `Here you go! Your onboarding package: ${obLink(inv.token)}\n\nAnd here's my card so you can save me.`;
-const obHubSms = (inv: any) => `Congrats ${firstName(inv.name)}, you're officially in! 🎉 Here's your hub, with your training, your personal link and your marketing kit: ${OB_SITE}?t=${inv.token}\n\nTake a look around and text me with any questions. So excited to get you going!`;
-// Follow-ups after signing. Sent by ob-drip during Marcus's hours, once each.
-const OB_DRIP: { n: number; hours: number; text: (inv: any) => string }[] = [
-  { n: 1, hours: 20, text: (inv) => `Morning ${firstName(inv.name)}! Have you had a chance to go through Sales Training 101 yet? It's the fastest way to your first intro, and it's right at the top of your hub.` },
-  { n: 2, hours: 68, text: (inv) => `Quick one: your marketing kit is ready in your hub. LinkedIn copy, posts and stories with your number already on them. Want help picking who to reach out to first?` },
-  { n: 3, hours: 164, text: (inv) => `How's it going, ${firstName(inv.name)}? Got anyone in mind for your first intro? Send me a name and I'll help you with exactly what to say.` },
+const obHubSms = (inv: any) => `Congrats ${firstName(inv.name)}, you're officially in! 🎉 Here's your hub, with your training, your leads, Near me and your marketing kit: ${OB_SITE}?t=${inv.token}\n\nThree things to do first:\n1. Read Sales Training 101, then take the courses (points and a certificate).\n2. Marketing tab: add Local AI Registry to your LinkedIn and set up your Instagram. It's all written for you.\n3. Add the hub to your home screen (More, then Add to your home screen) so it's one tap away.\n\nText me anytime. So excited to get you going!`;
+// Follow-ups after signing: a hub tour, one tab at a time. Sent by ob-drip during Marcus's hours, once each.
+// A step the rep already did is skipped. Links only go out once they've replied (Blooio blocks links before that).
+const hubTab = (inv: any, tab: string) => `${OB_SITE}?t=${inv.token}#${tab}`;
+type Drip = { n: number; hours: number; skip?: (inv: any, x: { leads: number }) => boolean; text: (inv: any, link: boolean) => string };
+const OB_DRIP: Drip[] = [
+  { n: 1, hours: 20, skip: (inv) => Object.values(inv.profile?.training || {}).some((v: any) => Number(v?.best) >= 80),
+    text: (inv, l) => `Morning ${firstName(inv.name)}! Start with Sales Training 101 (about 20 minutes), then take the short courses. Every course you pass earns points, and pass 3 to get a certificate signed by Steve and Aneesh.${l ? " " + hubTab(inv, "training") : " It's all in the Training tab of your hub."}` },
+  { n: 2, hours: 44, text: (inv, l) => `Quick win that brings in the most intros: add Local AI Registry to your LinkedIn. The headline, about section and post are written for you, just copy and paste. Makes you look like a pro.${l ? " " + hubTab(inv, "kit") : " It's in the Marketing tab."}` },
+  { n: 3, hours: 68, text: (inv, l) => `Your Instagram can work for you too. The Marketing tab has bio lines, logos and ready-made posts with your number on them. Easiest first move: repost the Lumis 2026 Wrapped reel.${l ? " " + hubTab(inv, "kit") : ""}` },
+  { n: 4, hours: 116, skip: (_inv, x) => x.leads > 0, text: (inv, l) => `Want your first lead this week? Open Near me. It shows businesses near you that AI isn't naming, with a step by step visit plan and the proof to show them on your phone.${l ? " " + hubTab(inv, "near") : ""}` },
+  { n: 5, hours: 164, text: (inv, l) => `How's it going, ${firstName(inv.name)}? Talked to anyone yet? Log them in Leads so the credit's yours, or text me a name and I'll help you with exactly what to say.${l ? " " + hubTab(inv, "links") : ""}` },
 ];
 const obCongratsSms = (inv: any) => `Congrats ${firstName(inv.name)}, you're officially in! Look out for Bridgette (sales training) and Eric (payments, setup and access). They'll be in touch soon.`;
 async function obSendInvite(inv: any) {
@@ -715,14 +722,21 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     let sent = 0;
     for (const inv of invs || []) {
       const { data: evs } = await db.from("ob_events").select("type,data,at").eq("invite_id", inv.id).eq("sid", "sms").limit(500);
-      const done = new Set((evs || []).filter((e) => e.type === "sms_out" && e.data?.drip).map((e) => e.data.drip));
+      const done = new Set((evs || []).filter((e) => (e.type === "sms_out" || e.type === "drip_skip") && e.data?.drip).map((e) => e.data.drip));
       const lastIn = (evs || []).filter((e) => e.type === "sms_in").map((e) => e.at).sort().pop();
       if (lastIn && Date.now() - new Date(lastIn).getTime() < 12 * 36e5) continue;
       const hrs = (Date.now() - new Date(inv.signed_at).getTime()) / 36e5;
-      const next = OB_DRIP.filter((d) => !done.has(d.n) && hrs >= d.hours).pop();
-      if (!next || OB_DRIP.some((d) => d.n > next.n && done.has(d.n))) continue;
-      const ok = await smsSend(inv.phone, next.text(inv));
-      await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: next.text(inv), drip: next.n } });
+      const { count: nLeads } = await db.from("ob_leads").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("archived", false);
+      let next: Drip | undefined;
+      for (const d of OB_DRIP) {
+        if (done.has(d.n) || hrs < d.hours) continue;
+        if (d.skip && d.skip(inv, { leads: nLeads || 0 })) { await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: "drip_skip", ms: 0, data: { drip: d.n } }); done.add(d.n); continue; }
+        next = d; break;
+      }
+      if (!next) continue;
+      const body = next.text(inv, !!lastIn);
+      const ok = await smsSend(inv.phone, body);
+      await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: body, drip: next.n, by: "auto" } });
       if (ok) sent++;
     }
     return json(req, { ok: true, sent });
