@@ -341,7 +341,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     const inv = await obInvite(url.searchParams.get("t") || "");
     if (!inv) return json(req, { error: "This link isn't active." }, 404);
     const opened = await obOpened(inv.id);
-    const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,sig_png,company_signed_at").eq("invite_id", inv.id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
+    const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,sig_png,company_signed_at,terms").eq("invite_id", inv.id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
     return json(req, { name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, terms: cleanTerms(inv.terms), opened, signed: sig || null });
   }
 
@@ -380,7 +380,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     if (prev) return json(req, { ok: true, already: true });
     await db.from("ob_signatures").insert({ invite_id: inv.id, legal_name: legal, email: inv.email, sig_png: png,
       consent_text: String(b.consent_text || "").slice(0, 1000), agreement_version: String(b.version || "").slice(0, 40), agreement_sha256: String(b.sha || "").slice(0, 80),
-      company_signed_at: inv.sent_at, terms: cleanTerms(inv.terms), ip: clientIp(req), ua: (req.headers.get("user-agent") || "").slice(0, 300) });
+      company_signed_at: inv.sent_at, terms: { ...cleanTerms(inv.terms), disclosed: { owns: b.disclosed?.owns === true, name: String(b.disclosed?.name || "").trim().slice(0, 120), what: String(b.disclosed?.what || "").trim().slice(0, 200) } }, ip: clientIp(req), ua: (req.headers.get("user-agent") || "").slice(0, 300) });
     const at = new Date().toISOString();
     await db.from("ob_invites").update({ signed_at: at, stage: "signed", last_seen_at: at }).eq("id", inv.id);
     const f = firstName(inv.name), view = OB_SITE + "agreement/?t=" + inv.token;
