@@ -436,7 +436,7 @@
   function board() {
     var el = $('board'); if (!el) return;
     post('ob-board', {}).then(function (j) {
-      var B = j.board || []; if (!B.length) return;
+      var B = j.board || []; if (B.length < 2) return;
       var me = B.findIndex(function (r) { return r.me; });
       var top = B.slice(0, 5); if (me > 4) top.push(B[me]);
       el.innerHTML = '<span class="dkick">Team leaderboard</span><h2 class="dh2">' + (me === 0 ? 'You\u2019re #1. Stay there.' : me > 0 ? 'You\u2019re #' + (me + 1) + ' of ' + B.length + '.' : 'Who\u2019s leading') + '</h2><p class="dsub">Points from training, leads you log and calls that get booked. Updates live.</p>' +
