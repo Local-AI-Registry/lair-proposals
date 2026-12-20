@@ -1,22 +1,22 @@
 /* Shared deal terms: defaults, limits and how they render into the agreement and pages. */
 (function () {
   var F = [
-    // key, label, unit, default, min, max, group
-    ['title', 'Title', 'text', 'Practice Growth Partner', null, null, 'main'],
-    ['pct_intro', 'First 3 months on deals they close', '%', 25, 0, 25, 'main'],
-    ['intro_months', 'How many months', 'mo', 3, 0, 3, 'main'],
-    ['pct_lead', 'Every month after, for as long as they pay', '%', 5, 0, 5, 'main'],
-    ['pct_meet', 'Assisted close extra', '%', 0, 0, 0, 'none'],
-    ['pct_close', 'Independent close extra', '%', 0, 0, 0, 'none'],
-    ['pct_lumis', 'Lumis first-year deals', '%', 10, 0, 10, 'main'],
-    ['lumis_months', 'Lumis: months of client cash counted', 'mo', 12, 0, 12, 'adv'],
-    ['reports_to', 'Reports to', 'text', 'Aneesh Patel, Co-founder and Chief Executive Officer, Lumis Cognition', null, null, 'adv'],
-    ['lead_days', 'Lead credit lasts with no activity', 'days', 60, 30, 60, 'adv'],
-    ['dispute_days', 'Days to raise a payout dispute', 'days', 30, 10, 30, 'adv'],
-    ['refund_days', 'Refund clawback window', 'days', 90, 0, 90, 'adv'],
-    ['notice_days', 'Notice to end without cause', 'days', 30, 0, 30, 'adv'],
-    ['cure_days', 'Days to fix a breach', 'days', 10, 0, 10, 'adv'],
-    ['liab_months', 'Liability cap, months of commissions', 'mo', 12, 0, 12, 'adv']
+    // key, label, unit, default, min, max, group, plain-English help
+    ['title', 'Title', 'text', 'Practice Growth Partner', null, null, 'main', ''],
+    ['pct_lead', 'They refer the business', '%', 5, 0, 5, 'main', 'They hand us a name. We book the meeting, run the demo and close it.'],
+    ['pct_meet', 'Extra if they close with Aneesh or Steve', '%', 5, 0, 5, 'main', 'They set up the meeting and were on it. Aneesh or Steve helped run the demo or close. Adds to the referral, so 10% total.'],
+    ['pct_close', 'Extra if they close on their own', '%', 5, 0, 5, 'main', 'They booked it, ran the demo and got the signature with no help. Adds on top, so 15% total.'],
+    ['pct_intro', 'Tenured bonus', '%', 0, 0, 25, 'main', 'For experienced reps. On deals they close, they get this % of the first months instead of the normal rate.'],
+    ['intro_months', 'Tenured bonus lasts', 'mo', 0, 0, 3, 'main', 'How many of the client\u2019s first monthly payments the tenured bonus covers.'],
+    ['pct_lumis', 'Lumis brand deals', '%', 0, 0, 10, 'main', 'If they introduce a big brand that signs with Lumis Cognition, their % of what the brand pays.'],
+    ['lumis_months', 'Lumis pay lasts', 'mo', 12, 0, 12, 'adv', 'How many months of the brand\u2019s payments their Lumis % applies to.'],
+    ['reports_to', 'Their manager', 'text', 'Aneesh Patel, Co-founder and Chief Executive Officer, Lumis Cognition', null, null, 'adv', 'Who they report to, as written in the agreement.'],
+    ['lead_days', 'A lead stays theirs for', 'days', 60, 30, 60, 'adv', 'If nobody logs a call, email or meeting with a lead for this long, the lead opens up and anyone can claim it.'],
+    ['dispute_days', 'Time to question a payout', 'days', 30, 10, 30, 'adv', 'How long they have to flag a payout they think is wrong.'],
+    ['refund_days', 'Refund take-back window', 'days', 90, 0, 90, 'adv', 'If a client is refunded within this many days of paying, the commission on that payment comes back out of their next payout.'],
+    ['notice_days', 'Notice to walk away', 'days', 30, 0, 30, 'adv', 'Days of written notice either side gives to end the agreement for any reason.'],
+    ['cure_days', 'Time to fix a problem', 'days', 10, 0, 10, 'adv', 'If they break the agreement, how many days they get to fix it before we can end it.'],
+    ['liab_months', 'Liability cap', 'mo', 12, 0, 12, 'adv', 'The most either side can owe the other for a claim, measured in months of their commissions.']
   ];
   var BASE = 5000, FF = 3500;
   function defaults() { var o = {}; F.forEach(function (f) { o[f[0]] = f[3]; }); return o; }

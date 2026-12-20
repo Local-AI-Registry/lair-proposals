@@ -23,12 +23,12 @@ async function geo(ip: string, req: Request) {
 // Deal terms: [key, label, unit, default, min, max]. Keep in step with upside-salary/terms.js.
 const OB_TERMS: [string, string, string, string | number, number | null, number | null][] = [
   ["title", "Title", "text", "Practice Growth Partner", null, null],
-  ["pct_lead", "Every month after", "%", 5, 0, 5],
-  ["pct_meet", "Assisted close extra", "%", 0, 0, 0],
-  ["pct_close", "Independent close extra", "%", 0, 0, 0],
-  ["pct_intro", "First months", "%", 25, 0, 25],
-  ["intro_months", "Months", "mo", 3, 0, 3],
-  ["pct_lumis", "Lumis first-year deals", "%", 10, 0, 10],
+  ["pct_lead", "Refers", "%", 5, 0, 5],
+  ["pct_meet", "Closes with Aneesh or Steve, extra", "%", 5, 0, 5],
+  ["pct_close", "Closes on their own, extra", "%", 5, 0, 5],
+  ["pct_intro", "Tenured bonus", "%", 0, 0, 25],
+  ["intro_months", "Tenured bonus months", "mo", 0, 0, 3],
+  ["pct_lumis", "Lumis brand deals", "%", 0, 0, 10],
   ["lumis_months", "Lumis months counted", "mo", 12, 0, 12],
   ["reports_to", "Reports to", "text", "Aneesh Patel, Co-founder and Chief Executive Officer, Lumis Cognition", null, null],
   ["lead_days", "Lead credit days", "days", 60, 30, 60],

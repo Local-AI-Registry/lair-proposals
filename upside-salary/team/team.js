@@ -162,7 +162,7 @@
       lab.innerHTML = esc(f[1]) + '<span class="tf">' + (money ? '<span class="u">$</span>' : '') +
         '<input id="' + pre + 't_' + k + '" data-k="' + k + '" ' + (txt ? 'autocomplete="off"' : 'type="number" inputmode="decimal" step="any" min="' + f[4] + '" max="' + f[5] + '"') + '>' +
         (!money && !txt ? '<span class="u">' + esc(f[2]) + '</span>' : '') + '</span>' +
-        (txt ? '' : '<span class="tlim">' + (money ? '$' : '') + f[4].toLocaleString() + ' to ' + (money ? '$' : '') + f[5].toLocaleString() + (f[2] === '%' ? '%' : '') + ' · default ' + (money ? '$' : '') + f[3].toLocaleString() + '</span>');
+        (f[7] ? '<span class="thelp">' + esc(f[7]) + '</span>' : '') + (txt ? '' : '<span class="tlim">' + (money ? '$' : '') + f[4].toLocaleString() + ' to ' + (money ? '$' : '') + f[5].toLocaleString() + (f[2] === '%' ? '%' : '') + '</span>');
       groups[g].appendChild(lab);
       lab.querySelector('input').value = vals[k];
     });
@@ -173,17 +173,26 @@
     if (pre === 'i') o.title = $('ititle').value.trim();
     return T.clean(o);
   }
+  var PRESETS = {
+    ref: { pct_lead: 5, pct_meet: 0, pct_close: 0, pct_intro: 0, intro_months: 0, pct_lumis: 0, title: 'Referral Partner' },
+    std: { pct_lead: 5, pct_meet: 5, pct_close: 5, pct_intro: 0, intro_months: 0, pct_lumis: 10, title: 'Practice Growth Partner' },
+    max: { pct_lead: 5, pct_meet: 5, pct_close: 5, pct_intro: 25, intro_months: 3, pct_lumis: 10, title: 'Practice Growth Partner' }
+  };
   function setPreset(which) {
-    var v = which === 'max' ? T.max() : T.defaults();
-    if (which === 'ref') { v.pct_intro = 0; v.intro_months = 0; v.title = 'Referral Partner'; }
+    var v = T.clean(PRESETS[which] || PRESETS.std);
     termInputs('i', v, { main: $('tmain'), adv: $('tadv') });
     $('ititle').value = v.title;
     document.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === which); });
     sumTerms();
   }
   function sumTerms() {
-    var t = readTerms('i'), bonus = t.pct_intro > 0 && t.intro_months > 0;
-    $('tsum').textContent = (bonus ? 'On deals they close: ' + t.pct_intro + '% of the first ' + t.intro_months + ' month' + (t.intro_months > 1 ? 's' : '') + ' ($' + Math.round(50 * t.pct_intro).toLocaleString() + ' a month on a $5,000 client), then ' : 'They earn ') + t.pct_lead + '% every month after, for as long as the client pays.' + (t.pct_lumis > 0 ? ' Lumis first-year deals pay ' + t.pct_lumis + '%.' : '') + ' These are the most anyone can get. You can only lower them.';
+    var t = readTerms('i'), m = function (p) { return '$' + Math.round(50 * p).toLocaleString(); }, L = [];
+    var bonus = t.pct_intro > 0 && t.intro_months > 0, bn = bonus ? ' (' + t.pct_intro + '% for the first ' + t.intro_months + ' month' + (t.intro_months > 1 ? 's' : '') + ', ' + m(t.pct_intro) + ' a month)' : '';
+    L.push('<b>Hands us a name:</b> ' + t.pct_lead + '%, ' + m(t.pct_lead) + ' a month');
+    if (t.pct_meet) L.push('<b>Closes with Aneesh or Steve:</b> ' + (t.pct_lead + t.pct_meet) + '%, ' + m(t.pct_lead + t.pct_meet) + ' a month' + bn);
+    if (t.pct_close) L.push('<b>Closes on their own:</b> ' + T.total(t) + '%, ' + m(T.total(t)) + ' a month' + bn);
+    if (t.pct_lumis) L.push('<b>Brings in a Lumis brand:</b> ' + t.pct_lumis + '% of what the brand pays');
+    $('tsum').innerHTML = '<span class="tsh">On a $5,000 a month client, for as long as it stays:</span>' + L.map(function (x) { return '<span class="tsl">' + x + '</span>'; }).join('');
   }
   if ($('iterms')) {
     setPreset('std');
