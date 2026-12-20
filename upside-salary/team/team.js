@@ -384,12 +384,24 @@
     }).join('');
     var canText = i.phone && !i.archived;
     $('pconv').innerHTML = convHead(i) + '<div class="tl" id="tl">' + tl + '</div>' +
-      (canText ? '<div class="comp"><textarea id="mtxt" rows="1" placeholder="Text ' + esc(first(i.name)) + ' as Marcus"></textarea><button type="button" class="cta" id="msend">Send</button></div><p class="compn" id="compn">' + (replied ? 'Texts go out from Marcus over iMessage.' : 'Until they reply, iMessage only allows plain text. No links yet.') + '</p>' : '<p class="compn">' + (i.archived ? 'Canceled. Restore them to text again.' : 'No phone number, so email only.') + '</p>');
+      (canText ? '<div class="sugg" id="sugg"><button type="button" class="sgbtn" id="sgo">&#10024; Suggest replies</button></div><div class="comp"><textarea id="mtxt" rows="1" placeholder="Text ' + esc(first(i.name)) + ' as Marcus"></textarea><button type="button" class="cta" id="msend">Send</button></div><p class="compn" id="compn">' + (replied ? 'Texts go out from Marcus over iMessage.' : 'Until they reply, iMessage only allows plain text. No links yet.') + '</p>' : '<p class="compn">' + (i.archived ? 'Canceled. Restore them to text again.' : 'No phone number, so email only.') + '</p>');
     bindHead(i);
     var tlEl = $('tl'); tlEl.scrollTop = tlEl.scrollHeight;
     if (canText) {
       var ta = $('mtxt'); ta.addEventListener('input', function () { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; });
       ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('msend').click(); });
+      var lastT = evs.filter(function (e) { return /sms_(in|out)/.test(e.type); }).pop();
+      var suggest = function () {
+        $('sugg').innerHTML = '<span class="sgload">Drafting replies...</span>';
+        api('ob-suggest?id=' + encodeURIComponent(i.id)).then(function (r) {
+          if (SEL !== i.id) return;
+          $('sugg').innerHTML = (r.replies || []).map(function (x) { return '<button type="button" class="sgopt">' + esc(x) + '</button>'; }).join('') + '<button type="button" class="sgbtn" id="sgo">&#8635; New ideas</button>';
+          $('sugg').querySelectorAll('.sgopt').forEach(function (b) { b.onclick = function () { ta.value = b.textContent; ta.dispatchEvent(new Event('input')); ta.focus(); }; });
+          $('sgo').onclick = suggest;
+        }).catch(function (e) { $('sugg').innerHTML = '<span class="sgload">' + esc(e.message) + '</span>'; });
+      };
+      $('sgo').onclick = suggest;
+      if (lastT && lastT.type === 'sms_in') suggest();
       $('msend').onclick = function () {
         var v = ta.value.trim(); if (!v) return; var b = $('msend'); b.disabled = true; b.textContent = 'Sending...';
         api('ob-reply', { method: 'POST', body: JSON.stringify({ id: i.id, text: v }) }).then(function () { select(i.id); })

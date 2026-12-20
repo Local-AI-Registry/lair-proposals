@@ -245,7 +245,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
   }
   if (route === "ob-terms") return json(req, { fields: OB_TERMS });
 
-  if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply", "ob-calendly-setup"].includes(route)) {
+  if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply", "ob-calendly-setup", "ob-suggest"].includes(route)) {
     const me = await obSession(req);
     if (!me) return json(req, { error: "Please sign in again." }, 401);
     if (route === "ob-invite") {
@@ -295,6 +295,43 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       await db.from("ob_events").delete().eq("invite_id", inv.id);
       await db.from("ob_invites").delete().eq("id", inv.id);
       return json(req, { ok: true });
+    }
+    if (route === "ob-suggest") {
+      // AI-drafted replies for Marcus. A person picks one, edits it if needed, and sends it.
+      if (!env("ANTHROPIC_API_KEY")) return json(req, { error: "Add ANTHROPIC_API_KEY in Supabase secrets to turn on suggested replies.", off: true }, 400);
+      const id = url.searchParams.get("id") || "";
+      const { data: inv } = await db.from("ob_invites").select("*").eq("id", id).single();
+      if (!inv) return json(req, { error: "Not found." }, 404);
+      const { data: evs } = await db.from("ob_events").select("type,data,at,page").eq("invite_id", id).order("at", { ascending: true }).limit(3000);
+      const texts = (evs || []).filter((e) => /sms_(in|out)/.test(e.type)).slice(-14).map((e) => `${e.type === "sms_in" ? firstName(inv.name) : "Marcus"}: ${String(e.data?.text || "").slice(0, 600)}`).join("\n");
+      const pagesRead = [...new Set((evs || []).filter((e) => e.type === "open").map((e) => e.page))].join(", ") || "nothing yet";
+      const t = cleanTerms(inv.terms);
+      const code = inv.signed_at ? await ensureCode(inv) : "";
+      const facts = [
+        `Person: ${inv.name}. Role: ${inv.role}, ${inv.emp_type}. Title: ${t.title}. Invited by ${inv.invited_by_name || "the team"}.`,
+        `Status: ${inv.signed_at ? "signed their agreement on " + String(inv.signed_at).slice(0, 10) : inv.first_open_at ? "opened their package but hasn't signed" : "hasn't opened their package yet"}. Pages they've opened: ${pagesRead}.`,
+        `Their onboarding package / hub link: ${OB_SITE}?t=${inv.token}`,
+        inv.signed_at ? `Their personal booking link (credited to them): ${repLink(code)}. Sales Training 101: ${OB_SITE}playbook/?t=${inv.token}` : "",
+        `Company website: localairegistry.com (Local AI Registry). Sister company: Lumis Cognition (lumiscognition.com), consumer behavior data and strategy for brands.`,
+        `What Local AI Registry does: gets local businesses named when people ask AI assistants (ChatGPT, Google AI, Perplexity, Gemini, Claude) for a recommendation. Guaranteed. One team instead of many agencies.`,
+        `People: Aneesh Patel (co-founder, CEO of Lumis Cognition), Steve Lee (co-founder, CEO of Local AI Registry), Bridgette DeBrino (VP Marketing and Sales, runs sales training), Eric Sim (COO, payments, Gusto, email and access). Front desk (213) 928-2348.`,
+        `Marcus Hale is their dedicated sales support, available by text 9 to 5 Pacific, Monday to Friday.`,
+      ].filter(Boolean).join("\n");
+      const sys = `You draft iMessage replies for Marcus Hale, dedicated sales support at Local AI Registry and Lumis Cognition, texting a new sales rep or referral partner.
+Write like a warm, sharp, real person texting: short, plain words, no corporate filler, no em dashes, at most one emoji and usually none.
+Answer exactly what they asked using only the facts given. If you don't know something, say you'll check with the team and get back to them. Never invent prices, pay numbers, policies, dates or promises.
+Never mention terms, conditions or fine print. You may say "Guaranteed" about the outcome, nothing more.
+Write links as plain addresses without https://.
+Return only JSON: {"replies":["...","...","..."]} with three different options: a direct answer, a slightly warmer version, and one that also nudges the next step for where they are.`;
+      const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({ model: env("OB_AI_MODEL") || "claude-sonnet-5-5", max_tokens: 700, system: sys, messages: [{ role: "user", content: `Facts:\n${facts}\n\nConversation so far (oldest first):\n${texts || "(no texts yet)"}\n\nDraft Marcus's next reply.` }] }) }).catch(() => null);
+      const j: any = r ? await r.json().catch(() => ({})) : {};
+      if (!r || !r.ok) return json(req, { error: "Couldn't draft replies right now.", detail: JSON.stringify(j).slice(0, 200) }, 502);
+      const raw = (j.content || []).map((c: any) => c.text || "").join("");
+      let replies: string[] = [];
+      try { replies = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)).replies || []; } catch { replies = []; }
+      replies = replies.map((x) => String(x).replace(/\s*—\s*/g, ", ").replace(/https?:\/\//g, "").trim()).filter(Boolean).slice(0, 3);
+      return json(req, { replies });
     }
     if (route === "ob-calendly-setup") {
       // Subscribes to Calendly bookings for the whole org, using the CALENDLY_TOKEN secret.
