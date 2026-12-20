@@ -143,38 +143,15 @@ async function obOpened(inviteId: string) {
 async function obHandle(route: string, req: Request, url: URL): Promise<Response | null> {
   if (route === "ob-config") return json(req, { google_client_id: env("GOOGLE_CLIENT_ID") || "" });
 
-  if (route === "ob-login") {
-    // Email sign-in link for team members (works until Google sign-in is switched on, and alongside it).
-    const b = JSON.parse((await req.text()) || "{}");
-    const em = String(b.email || "").trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) || !OB_DOMAINS().includes(em.split("@")[1] || "")) return json(req, { error: "Use your Local AI Registry or Lumis work email." }, 403);
-    const since = new Date(Date.now() - 15 * 60e3).toISOString();
-    const { count } = await db.from("ob_sessions").select("token", { count: "exact", head: true }).eq("email", em).eq("pending", true).gte("created_at", since);
-    if ((count || 0) >= 5) return json(req, { error: "Too many sign-in links. Try again in 15 minutes." }, 429);
-    const name = String(b.name || "").trim().slice(0, 80) || em.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-    const tok = token();
-    await db.from("ob_sessions").insert({ token: tok, email: em, name, pending: true, expires_at: new Date(Date.now() + 20 * 60e3).toISOString() });
-    const link = OB_CONSOLE + "?login=" + tok;
-    const ok = await mailHtml(em, "Your sign-in link for the onboarding console", obMail(`Sign in, ${esc(firstName(name))}.`,
-      `<p style="margin:0 0 16px">Tap the button to open the onboarding console. The link works once and expires in 20 minutes.</p>`, { href: link, label: "Sign in to the console" }),
-      `Sign in to the onboarding console (works once, expires in 20 minutes):\n${link.replace("https://", "")}`);
-    return ok ? json(req, { ok: true }) : json(req, { error: "We couldn't send the email. Try again." }, 500);
-  }
-
   if (route === "ob-auth") {
     const b = JSON.parse((await req.text()) || "{}");
     let em = "", name = "", picture = "";
-    if (b.login) {
-      const { data: p } = await db.from("ob_sessions").select("*").eq("token", String(b.login)).eq("pending", true).gt("expires_at", new Date().toISOString()).maybeSingle();
-      if (!p) return json(req, { error: "That sign-in link expired or was already used. Send a new one." }, 401);
-      await db.from("ob_sessions").delete().eq("token", p.token);
-      em = p.email; name = p.name || em;
-    } else if (b.credential && env("GOOGLE_CLIENT_ID")) {
+    if (b.credential && env("GOOGLE_CLIENT_ID")) {
       const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(b.credential));
       const j = r.ok ? await r.json() : {};
       if (j.aud !== env("GOOGLE_CLIENT_ID") || String(j.email_verified) !== "true") return json(req, { error: "Google sign-in failed. Try again." }, 401);
       em = String(j.email).toLowerCase(); name = j.name || j.given_name || em; picture = j.picture || "";
-    } else return json(req, { error: "Sign in with your work email or Google account." }, 401);
+    } else return json(req, { error: "Sign in with your Local AI Registry Google account." }, 401);
     if (!OB_DOMAINS().includes(em.split("@")[1] || "")) return json(req, { error: "This is for the Local AI Registry and Lumis team only. Use your work account." }, 403);
     const tok = token();
     await db.from("ob_sessions").insert({ token: tok, email: em, name, picture, expires_at: new Date(Date.now() + 30 * 864e5).toISOString() });

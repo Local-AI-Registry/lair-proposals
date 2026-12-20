@@ -36,30 +36,20 @@
     $('gerr').textContent = '';
     api('ob-auth', { method: 'POST', body: JSON.stringify({ credential: resp.credential }) }).then(gotSession).catch(function (e) { $('gerr').textContent = e.message; });
   };
-  $('pcform').addEventListener('submit', function (e) {
-    e.preventDefault(); $('gerr').textContent = ''; $('pcbtn').disabled = true; $('pcbtn').textContent = 'Sending...';
-    api('ob-login', { method: 'POST', body: JSON.stringify({ email: $('pcemail').value.trim(), name: $('pcname').value.trim() }) })
-      .then(function () { $('pcsent').hidden = false; $('pcbtn').textContent = 'Link sent'; })
-      .catch(function (x) { $('gerr').textContent = x.message; $('pcbtn').disabled = false; $('pcbtn').textContent = 'Email me a sign-in link'; });
-  });
+
   function boot() {
-    var lg = (location.search.match(/[?&]login=([^&]+)/) || [])[1];
-    if (lg && !DEMO) {
-      history.replaceState(null, '', location.pathname);
-      return api('ob-auth', { method: 'POST', body: JSON.stringify({ login: decodeURIComponent(lg) }) }).then(gotSession).catch(function (x) { $('gerr').textContent = x.message; boot(); });
-    }
     if (sess || DEMO) return load();
     api('ob-config').then(function (c) {
       if (c.google_client_id) {
         var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
         s.onload = function () {
           google.accounts.id.initialize({ client_id: c.google_client_id, callback: window.obGoogle, auto_select: true, ux_mode: 'popup' });
-          google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 280 }); $('pcor').hidden = false;
+          google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 280 });
           google.accounts.id.prompt();
         };
         document.head.appendChild(s);
-      }
-    }).catch(function () {});
+      } else $('gerr').textContent = 'Google sign-in is being set up. Try again in a few minutes.';
+    }).catch(function () { $('gerr').textContent = "We couldn't reach the server. Refresh to try again."; });
   }
 
   /* ---------- app ---------- */
