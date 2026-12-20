@@ -165,8 +165,11 @@
     sumTerms();
   }
   function sumTerms() {
-    var t = readTerms('i'), tt = T.total(t), bonus = t.pct_intro > 0 && t.intro_months > 0;
-    $('tsum').textContent = (bonus ? 'When they close, they get ' + t.pct_intro + '% of the first ' + t.intro_months + ' month' + (t.intro_months > 1 ? 's' : '') + ' ($' + Math.round(50 * t.pct_intro).toLocaleString() + ' a month on a $5,000 client). After that, ' : '') + (t.pct_meet === 0 && t.pct_close === 0 ? (bonus ? 'f' : 'F') + 'or each business they refer, they earn ' + t.pct_lead + '% every month it stays' : (bonus ? 'if' : 'If') + ' they bring the lead, book the meeting and close it, they earn ' + tt + '% every month the client stays') + (tt > 0 ? ' ($' + Math.round(50 * tt).toLocaleString() + ' a month)' : '') + '. Each stage pays on its own.' + (t.pct_lumis > 0 ? ' Lumis first-year deals pay ' + t.pct_lumis + '%.' : '');
+    var t = readTerms('i'), bonus = t.pct_intro > 0 && t.intro_months > 0, l = [];
+    if (t.pct_lead) l.push(t.pct_lead + '% when they refer');
+    if (t.pct_meet) l.push((t.pct_lead + t.pct_meet) + '% when they close with Aneesh or Steve');
+    if (t.pct_close) l.push(T.total(t) + '% when they close on their own');
+    $('tsum').textContent = (bonus ? 'Tenured bonus: ' + t.pct_intro + '% of the first ' + t.intro_months + ' month' + (t.intro_months > 1 ? 's' : '') + ' on deals they close. Then ' : 'They earn ') + (l.length ? l.join(', ') : 'nothing ongoing') + ', every month the client stays.' + (t.pct_lumis > 0 ? ' Lumis first-year deals pay ' + t.pct_lumis + '%.' : '');
   }
   if ($('iterms')) {
     setPreset('std');
