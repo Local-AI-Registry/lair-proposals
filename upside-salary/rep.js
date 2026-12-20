@@ -6,6 +6,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var ME = null, NEAR = null;
   function post(path, body) {
+    if (OB.preview && path === 'ob-profile') return Promise.reject(new Error('Preview only. Changes aren\'t saved here.'));
     return fetch(OB.api + path, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(Object.assign({ t: OB.t }, body)) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || j.error) { var e = new Error(j.error || 'Something went wrong.'); e.j = j; throw e; } return j; }); });
   }
@@ -213,6 +214,17 @@
       post('ob-places', { action: 'detail', id: b.getAttribute('data-pid'), session: sess }).then(function (j) { sess = Math.random().toString(36).slice(2); input.value = j.address.formatted; onPick(j.address); }).catch(function () {});
     });
     input.addEventListener('blur', function () { setTimeout(function () { list.hidden = true; }, 200); });
+    // Keyboard: arrows move through suggestions, Enter picks, Escape closes.
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list');
+    input.addEventListener('keydown', function (e) {
+      var opts = [].slice.call(list.querySelectorAll('[data-pid]')); if (list.hidden || !opts.length) return;
+      var cur = opts.indexOf(list.querySelector('.act'));
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); cur = e.key === 'ArrowDown' ? (cur + 1) % opts.length : (cur <= 0 ? opts.length - 1 : cur - 1);
+        opts.forEach(function (o, k) { o.classList.toggle('act', k === cur); }); opts[cur].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && cur > -1) { e.preventDefault(); opts[cur].click(); }
+      else if (e.key === 'Escape') { list.hidden = true; }
+    });
   };
   function account() {
     var pr = ME.profile || {};

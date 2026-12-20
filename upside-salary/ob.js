@@ -10,7 +10,8 @@
   var t = q.get('t');
   // Team preview (?pv=1 from the console): show exactly what they see, but track nothing and keep it off this device's saved link.
   var pv = q.get('pv') === '1';
-  try { if (!pv && sessionStorage.getItem('ob_pv') === '1' && !t) pv = true; } catch (e) {}
+  // Stay in preview while clicking around, even when the link carries the token: same token as the preview started with = still a preview.
+  try { if (!pv && sessionStorage.getItem('ob_pv') === '1' && (!t || t === sessionStorage.getItem('ob_pvt'))) pv = true; } catch (e) {}
   try {
     if (pv) { if (t) sessionStorage.setItem('ob_pvt', t); else t = sessionStorage.getItem('ob_pvt'); sessionStorage.setItem('ob_pv', '1'); }
     else if (t) { localStorage.setItem('ob_t', t); sessionStorage.removeItem('ob_pv'); } else t = localStorage.getItem('ob_t');
@@ -26,7 +27,7 @@
       var h = a.getAttribute('href');
       if (!h || /^(https?:|mailto:|tel:|sms:|#|javascript:)/i.test(h) || h.indexOf('t=') > -1) return;
       var hash = ''; var i = h.indexOf('#'); if (i > -1) { hash = h.slice(i); h = h.slice(0, i); }
-      a.setAttribute('href', h + (h.indexOf('?') > -1 ? '&' : '?') + 't=' + encodeURIComponent(t) + hash);
+      a.setAttribute('href', h + (h.indexOf('?') > -1 ? '&' : '?') + 't=' + encodeURIComponent(t) + (pv ? '&pv=1' : '') + hash);
     });
   }
   function fill(me) {

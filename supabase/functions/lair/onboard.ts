@@ -298,7 +298,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     }
     if (route === "ob-suggest") {
       // AI-drafted replies for Marcus. A person picks one, edits it if needed, and sends it.
-      if (!env("ANTHROPIC_API_KEY")) return json(req, { error: "Add ANTHROPIC_API_KEY in Supabase secrets to turn on suggested replies.", off: true }, 400);
+      if (!env("GEMINI_API_KEY") && !env("ANTHROPIC_API_KEY")) return json(req, { error: "Add GEMINI_API_KEY in Supabase secrets to turn on suggested replies.", off: true }, 400);
       const id = url.searchParams.get("id") || "";
       const { data: inv } = await db.from("ob_invites").select("*").eq("id", id).single();
       if (!inv) return json(req, { error: "Not found." }, 404);
@@ -323,11 +323,23 @@ Answer exactly what they asked using only the facts given. If you don't know som
 Never mention terms, conditions or fine print. You may say "Guaranteed" about the outcome, nothing more.
 Write links as plain addresses without https://.
 Return only JSON: {"replies":["...","...","..."]} with three different options: a direct answer, a slightly warmer version, and one that also nudges the next step for where they are.`;
-      const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: env("OB_AI_MODEL") || "claude-sonnet-5-5", max_tokens: 700, system: sys, messages: [{ role: "user", content: `Facts:\n${facts}\n\nConversation so far (oldest first):\n${texts || "(no texts yet)"}\n\nDraft Marcus's next reply.` }] }) }).catch(() => null);
-      const j: any = r ? await r.json().catch(() => ({})) : {};
-      if (!r || !r.ok) return json(req, { error: "Couldn't draft replies right now.", detail: JSON.stringify(j).slice(0, 200) }, 502);
-      const raw = (j.content || []).map((c: any) => c.text || "").join("");
+      const prompt = `Facts:\n${facts}\n\nConversation so far (oldest first):\n${texts || "(no texts yet)"}\n\nDraft Marcus's next reply.`;
+      let raw = "";
+      if (env("GEMINI_API_KEY")) {
+        // Gemini (free tier from Google AI Studio). Model can be changed with the OB_AI_MODEL secret.
+        const model = env("OB_AI_MODEL") || "gemini-flash-latest";
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY") },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 1200, temperature: 0.7 } }) }).catch(() => null);
+        const j: any = r ? await r.json().catch(() => ({})) : {};
+        if (!r || !r.ok) return json(req, { error: "Couldn't draft replies right now.", detail: JSON.stringify(j).slice(0, 200) }, 502);
+        raw = (j.candidates?.[0]?.content?.parts || []).map((x: any) => x.text || "").join("");
+      } else {
+        const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          body: JSON.stringify({ model: env("OB_AI_MODEL") || "claude-sonnet-5-5", max_tokens: 700, system: sys, messages: [{ role: "user", content: prompt }] }) }).catch(() => null);
+        const j: any = r ? await r.json().catch(() => ({})) : {};
+        if (!r || !r.ok) return json(req, { error: "Couldn't draft replies right now.", detail: JSON.stringify(j).slice(0, 200) }, 502);
+        raw = (j.content || []).map((c: any) => c.text || "").join("");
+      }
       let replies: string[] = [];
       try { replies = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)).replies || []; } catch { replies = []; }
       replies = replies.map((x) => String(x).replace(/\s*—\s*/g, ", ").replace(/https?:\/\//g, "").trim()).filter(Boolean).slice(0, 3);
