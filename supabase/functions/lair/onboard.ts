@@ -82,7 +82,24 @@ async function aiAsk(engine: string, niche: string, city: string, st: string) {
 // Rates are estimates (USD per 1M tokens); change them with secrets if Google's prices change.
 const AI_IN = () => Number(env("OB_AI_IN_RATE") || 1.5), AI_OUT = () => Number(env("OB_AI_OUT_RATE") || 7.5), AI_GROUND = () => Number(env("OB_AI_GROUND_RATE") || 14) / 1000;
 const AI_ALERT_TO = () => env("OB_AI_ALERT") ? env("OB_AI_ALERT").split(",").map((x) => x.trim()).filter(Boolean) : OB_TEAM();
+// Busy or rate-limited models are retried, then the next model is tried, so a busy signal never leaves a rep without an answer.
 async function gemini(kind: string, body: any, model = env("OB_AI_MODEL") || "gemini-flash-latest"): Promise<{ ok: boolean; text: string; j: any }> {
+  const chain = [model, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-lite-latest"].filter((m, i, a) => a.indexOf(m) === i);
+  let last: any = { ok: false, text: "", j: {} };
+  for (const m of chain) {
+    for (let k = 0; k < 2; k++) {
+      last = await geminiOnce(kind, body, m);
+      if (last.ok) return last;
+      const msg = String(last.j?.error?.message || "") + " " + String(last.j?.error?.status || "") + " " + String(last.j?.error?.code || "");
+      if (/prepay|credit|billing|API key|permission|invalid/i.test(msg) && !/demand|overload|unavailable|503|429|RESOURCE_EXHAUSTED/i.test(msg)) return last;
+      if (!/demand|overload|unavailable|503|500|429|RESOURCE_EXHAUSTED|not found|404/i.test(msg)) break;
+      if (/not found|404/i.test(msg)) break;
+      await new Promise((r) => setTimeout(r, 1500 * (k + 1)));
+    }
+  }
+  return last;
+}
+async function geminiOnce(kind: string, body: any, model: string): Promise<{ ok: boolean; text: string; j: any }> {
   const grounded = !!(body.tools || []).some((t: any) => t.google_search);
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY") }, body: JSON.stringify(body) }).catch(() => null);
   const j: any = r ? await r.json().catch(() => ({})) : {};
