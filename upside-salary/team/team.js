@@ -96,7 +96,7 @@
       var dots = PAGES.map(function (p) { var v = pg[p[0]]; var on = v && (v.opens || v.ms); return '<span class="pd' + (on ? ' on' : '') + '" title="' + p[1] + (v && v.ms ? ': ' + dur(v.ms) : '') + '"><i></i>' + p[1] + (v && v.ms ? ' <em>' + dur(v.ms) + '</em>' : '') + '</span>'; }).join('');
       var flags = []; if (i.copies) flags.push(i.copies + ' copied'); if (i.shots) flags.push(i.shots + ' screenshot' + (i.shots > 1 ? 's' : '')); if (i.aways) flags.push(i.aways + ' tab switches');
       return '<article class="row" data-id="' + i.id + '">' +
-        '<div class="rtop"><div class="rwho"><b>' + esc(i.name) + '</b><span>' + esc(i.email) + (i.phone ? ' · ' + esc(i.phone) : '') + '</span></div>' +
+        '<div class="rtop"><div class="rwho"><b>' + esc(i.name) + '</b><span>' + esc(i.email) + (i.phone ? ' · ' + esc(fmtPhone(i.phone)) : '') + '</span></div>' +
         '<div class="rchips"><span class="inviter" title="Invited by">' + av(byName(i)) + 'Invited by ' + esc(first(byName(i))) + '</span><span class="chip">' + esc(i.role) + '</span><span class="chip t">' + esc(i.emp_type) + '</span><span class="tchip" title="What they earn">' + esc(T.short(i.terms)) + '</span></div></div>' +
         '<div class="rstat ' + st.c + '"><span class="dot"></span>' + st.t + '<span class="rsub">Sent ' + ago(i.sent_at, now) + (i.last_seen_at ? ' · last seen ' + ago(i.last_seen_at, now) : '') + (i.city ? ' · ' + esc(i.city) : '') + '</span></div>' +
         '<div class="pdots">' + dots + '<span class="pcount"><span class="pseg">' + PAGES.map(function (p) { var v = pg[p[0]]; return '<i' + (v && (v.opens || v.ms) ? ' class="on"' : '') + '></i>'; }).join('') + '</span>' + PAGES.filter(function (p) { var v = pg[p[0]]; return v && (v.opens || v.ms); }).length + ' of ' + PAGES.length + ' pages opened' + (i.active_ms ? ' · ' + dur(i.active_ms) + ' reading' : '') + '</span></div>' +
@@ -199,7 +199,7 @@
     ok = fieldErr($('iname'), b.name.split(' ').length < 2 ? 'Add their first and last name.' : '') && ok;
     ok = fieldErr($('iemail'), !EMAIL_RE.test(b.email) ? "That email doesn't look right." : '') && ok;
     var pd = b.phone.replace(/\D/g, ''); ok = fieldErr($('iphone'), pd && pd.length !== 10 ? 'Enter a 10-digit US mobile number.' : '') && ok;
-    if (!ok) { $('ierr').textContent = 'Fix the highlighted fields.'; return; }
+    if (!ok) { $('ierr').textContent = 'Fix the highlighted fields.'; var bad = document.querySelector('#invform .bad'); if (bad) { bad.scrollIntoView({ block: 'center', behavior: 'smooth' }); bad.focus({ preventScroll: true }); } return; }
     b.phone = pd ? '+1' + pd : '';
     $('ibtn').disabled = true; $('ibtn').textContent = 'Sending...';
     api('ob-invite', { method: 'POST', body: JSON.stringify(b) }).then(function (j) {
@@ -244,7 +244,7 @@
       }).reverse().join('');
       var st = status(i, new Date().toISOString());
       $('dbody').innerHTML = '<span class="eye">' + esc(i.role) + ' · ' + esc(i.emp_type) + '</span><h2 class="dn" id="dname">' + esc(i.name) + '</h2>' +
-        '<p class="cs">' + esc(i.email) + (i.phone ? ' · ' + esc(i.phone) : '') + '</p><p class="cs"><span class="inviter">' + av(byName(i)) + 'Invited by ' + esc(byName(i)) + ' on ' + new Date(i.sent_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</span></p><p class="rstat ' + st.c + '"><span class="dot"></span>' + st.t + '</p>' +
+        '<p class="cs">' + esc(i.email) + (i.phone ? ' · ' + esc(fmtPhone(i.phone)) : '') + '</p><p class="cs"><span class="inviter">' + av(byName(i)) + 'Invited by ' + esc(byName(i)) + ' on ' + new Date(i.sent_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</span></p><p class="rstat ' + st.c + '"><span class="dot"></span>' + st.t + '</p>' +
         '<div class="dact">' + (i.phone ? '<a class="b" href="' + smsHref(i.phone, i.signed_at ? j.congrats_sms : j.sms) + '">' + (i.signed_at ? 'Text congrats' : 'Text the link') + '</a>' : '') + '<button class="b" type="button" id="dcopy">Copy their link</button><button class="b" type="button" id="darch">' + (i.archived ? 'Restore' : 'Archive') + '</button></div>' +
         (j.signature ? '<div class="dsig"><b>Signed</b> by ' + esc(j.signature.legal_name) + ' on ' + new Date(j.signature.signed_at).toLocaleString() + '<br><span>IP ' + esc(j.signature.ip || '') + ' · document ' + esc((j.signature.agreement_sha256 || '').slice(0, 12)) + '</span></div>' : '') +
         '<h3 class="dh">Title and pay</h3>' + (i.signed_at ? '<p class="cs">' + esc(T.clean(i.terms).title) + ' · ' + esc(T.short(i.terms)) + '. Locked because they signed.</p>' :
