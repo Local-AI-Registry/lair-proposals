@@ -603,6 +603,14 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     }
   }
 
+  if (route === "ob-ai-ping") {
+    // Health check for the AI chain (same secret as the webhook). Returns which model answered.
+    if (url.searchParams.get("k") !== await obHookKey()) return json(req, { ok: false }, 403);
+    const t0 = Date.now(); const g = await gemini("ping", { contents: [{ role: "user", parts: [{ text: "Reply with the single word OK." }] }], generationConfig: { maxOutputTokens: 20 } });
+    const { data: rows } = await db.from("ob_ai_usage").select("at,model,ok,err").eq("kind", "ping").order("at", { ascending: false }).limit(8);
+    return json(req, { ok: g.ok, text: g.text, ms: Date.now() - t0, tries: rows || [] });
+  }
+
   if (route === "ob-hook") {
     // Blooio webhook: their replies, plus delivered and read receipts. The secret k in the URL proves it came from our registration.
     if (url.searchParams.get("k") !== await obHookKey()) return json(req, { ok: false }, 403);
