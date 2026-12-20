@@ -96,13 +96,13 @@
   var C = [
     { k: 'ai-basics', level: 'Foundations', title: 'How AI search works', sub: 'Why people ask AI now, and how it picks who to name.', mins: 8, art: 'ask',
       lessons: [
-        { t: 'People still Google. They read the AI answer.', art: 'ask', body: ['Google now puts an AI answer at the top of the page. Plenty of people also open ChatGPT or Gemini and just ask: \u201cWho\u2019s the best near me?\u201d', 'Either way, AI doesn\u2019t give ten options. It names a few, and people go with what it says.'], stat: ['2.5B', 'people see Google\u2019s AI answers every month.', 'Google CEO Sundar Pichai, Google I/O, May 2026'] },
+        { t: 'Local search is AI search now.', art: 'ask', body: ['Search Google for a local business and 3 in 4 times an AI answer sits at the top. Plenty of people skip Google and open ChatGPT or Gemini to ask: \u201cWho\u2019s the best near me?\u201d', 'Either way, AI doesn\u2019t give ten options. It names a few, and people go with what it says.'], stat: ['3 in 4', 'Google searches for a local business now show an AI answer at the top.', 'The Local Answer Gap, Local AI Registry research, LAIR-R-2026-001'] },
         { t: 'Ten links became one answer.', art: 'links', body: ['Old Google gave you a page of links to compare. AI gives you a short answer with a few names in it.', 'If a business isn\u2019t one of those names, it\u2019s invisible to that person, no matter how good it is.'], say: 'Search used to be a list. Now it\u2019s an answer. If you\u2019re not in the answer, you don\u2019t exist.' },
         { t: 'Where the answer comes from.', art: 'rag', body: ['For local questions, AI looks things up right then: the business\u2019s website, its reviews, directories like Yelp and Apple Maps, local news and best-of guides.', 'It reads, compares, and names the businesses it feels most sure about.'] },
         { t: 'Why some businesses get named.', art: 'match', body: ['AI recommends what it can confirm. Same name, address, hours and services everywhere. Specific reviews. Other sites talking about you.', 'Mixed signals make AI unsure, and unsure means not named. That\u2019s the problem we fix.'], say: 'AI only recommends what it\u2019s sure about. We make it sure about you.' }
       ],
       quiz: [
-        { q: 'A friend says, \u201cPeople still just Google stuff.\u201d What\u2019s the best reply?', a: ['\u201cTrue, Google is all that matters.\u201d', '\u201cThey do, and Google now puts an AI answer on top that 2.5 billion people see every month. Plus about half of adults used AI to find a local business last month.\u201d', '\u201cGoogle is dead.\u201d', '\u201cI don\u2019t really know.\u201d'], c: 1, why: 'Agree, then show the shift with one real number. Never overstate it.' },
+        { q: 'A friend says, \u201cPeople still just Google stuff.\u201d What\u2019s the best reply?', a: ['\u201cTrue, Google is all that matters.\u201d', '\u201cThey do, and 3 in 4 local searches on Google now show an AI answer first. Plus about half of adults used AI to find a local business last month.\u201d', '\u201cGoogle is dead.\u201d', '\u201cI don\u2019t really know.\u201d'], c: 1, why: 'Agree, then show the shift with one real number. Never overstate it.' },
         { q: 'When someone asks AI for the best med spa nearby, what do they usually get?', a: ['Ten blue links', 'A map with every med spa', 'A short answer naming a few businesses', 'An ad'], c: 2, why: 'AI answers by naming a few. That\u2019s why being one of them matters so much.' },
         { q: 'Why might AI skip a great practice?', a: ['It doesn\u2019t pay for ads', 'Its info is inconsistent and nobody writes about it, so AI isn\u2019t sure', 'It has too many reviews', 'AI picks at random'], c: 1, why: 'AI names what it can confirm. Inconsistent info and no outside mentions leave it unsure.' },
         { type: 'order', q: 'Put the steps in order: how AI answers \u201cbest dentist near me.\u201d', items: ['Someone asks the question', 'AI searches the web', 'AI reads websites, reviews and directories', 'AI compares what it found', 'AI names a few businesses'], why: 'Ask, search, read, compare, name. We shape what it reads.' },
@@ -169,8 +169,9 @@
       ] },
     { k: 'stats', level: 'Memorize', title: 'Stats to memorize', sub: 'Real numbers with real sources. Know five, use one at a time.', mins: 6, art: 'zero',
       lessons: [
-        { t: 'The six to know cold.', art: 'zero', cards: [
-          ['2.5B', 'people see Google\u2019s AI answers (AI Overviews) every month.', 'Google CEO Sundar Pichai, Google I/O, May 2026'],
+        { t: 'The ones to know cold.', art: 'zero', cards: [
+          ['3 in 4', 'Google searches for a local business show an AI answer at the top. 5 times more than other searches.', 'The Local Answer Gap, LAIR research'],
+          ['2.5B', 'people see Google\u2019s AI answers every month.', 'Google CEO Sundar Pichai, I/O 2026'],
           ['47%', 'of US adults used AI to find a local business in the past month.', 'Yext, 2026'],
           ['52%', 'of consumers used an AI tool to find a local business in the last 30 days, up from 9% the year before.', 'SOCi Local Discovery Index, 2026'],
           ['58%', 'fewer clicks to the #1 Google result when an AI Overview appears.', 'Ahrefs, Dec 2025 data'],
@@ -185,6 +186,7 @@
           body: ['Use these to show you understand their business, not to lecture.'] }
       ],
       quiz: [
+        { q: 'How often does a Google search for a local business now show an AI answer at the top?', a: ['1 in 10', '1 in 4', '3 in 4', 'Never'], c: 2, why: '3 in 4. That\u2019s our own research, The Local Answer Gap. Local searches get an AI answer 5 times more often than other searches.' },
         { q: 'About what share of US adults used AI to find a local business in the past month (Yext, 2026)?', a: ['5%', '20%', '47%', '90%'], c: 2, why: '47%. About half. Say \u201cabout half\u201d and name the source.' },
         { q: 'How much do AI Overviews cut clicks to the #1 Google result (Ahrefs)?', a: ['About 10%', 'About 25%', 'About 58%', 'About 99%'], c: 2, why: 'About 58%. The answer sits on top, and fewer people scroll.' },
         { q: 'How many people used ChatGPT each week as of February 2026?', a: ['9 million', '90 million', '900 million', '9 billion'], c: 2, why: '900 million weekly users, per OpenAI.' },
