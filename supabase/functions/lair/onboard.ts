@@ -89,9 +89,9 @@ const obLink = (t: string) => `${OB_SITE}?t=${t}`;
 const OB_CONTACT = () => env("OB_SMS_NAME") || "Marcus Hale, Local AI Registry";
 // Blooio only allows plain text until the person replies, so the first text has no link or card.
 // Blooio allows only plain text until the person replies, so the hello asks a real question. Any reply unlocks the link and card.
-const obSms = (inv: any) => `Hey ${firstName(inv.name)}, Marcus here from Local AI Registry and Lumis Cognition. ${inv.invited_by_name ? inv.invited_by_name.trim() + " just" : "We just"} sent your onboarding package to your email. Welcome aboard!\n\nI'm your sales support, so text me anytime you have a question. Did the email come through okay?`;
-// One follow-up after they reply: the link, who Marcus is, and his card attached.
-const obLinkSms = (inv: any) => `Thanks ${firstName(inv.name)}! Here's your package so it's handy on your phone: ${obLink(inv.token)}\n\nI'm your day-to-day person for anything: how it works, what to say to someone, your leads and commission, sales aids for a prospect. I'm around 9 to 5 Pacific, Monday to Friday. My card's attached so you can save me.`;
+const obSms = (inv: any) => `Hey ${firstName(inv.name)}! I'm Marcus Hale, your dedicated sales support at Local AI Registry and Lumis Cognition. You can ask me about anything: how it all works, what to say to someone, your leads and your commission. Just FYI, I'm around 9 to 5 Pacific, Monday to Friday. So great to meet you!\n\nA couple quick things:\n1. Can I send you my contact card? Save me so I don't end up in your iMessage spam.\n2. We sent your onboarding package to ${inv.email}. I'll send it over here too.\n\nJust say Yes 🙂 and I'll get it going.`;
+// Sent automatically once, the first time they reply: the link and the contact card.
+const obLinkSms = (inv: any) => `Here you go! Your onboarding package: ${obLink(inv.token)}\n\nAnd here's my card so you can save me.`;
 const obCongratsSms = (inv: any) => `Congrats ${firstName(inv.name)}, you're officially in! Look out for Bridgette (sales training) and Eric (payments, setup and access). They'll be in touch soon.`;
 async function obSendInvite(inv: any) {
   const f = esc(firstName(inv.name)), by = esc(inv.invited_by_name || "The team");
