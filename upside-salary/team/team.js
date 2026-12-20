@@ -107,8 +107,7 @@
         '<div class="pdots">' + dots + '<span class="pcount"><span class="pseg">' + PAGES.map(function (p) { var v = pg[p[0]]; return '<i' + (v && (v.opens || v.ms) ? ' class="on"' : '') + '></i>'; }).join('') + '</span>' + PAGES.filter(function (p) { var v = pg[p[0]]; return v && (v.opens || v.ms); }).length + ' of ' + PAGES.length + ' pages opened' + (i.active_ms ? ' · ' + dur(i.active_ms) + ' reading' : '') + '</span></div>' +
         (i.active_ms || flags.length ? '<p class="rmeta">' + (i.active_ms ? 'Reading time ' + dur(i.active_ms) : '') + (flags.length ? (i.active_ms ? ' · ' : '') + flags.join(' · ') : '') + '</p>' : '') +
         (function () { var x = insight(i, now)[0]; return '<p class="rins ' + x.c + '"><b>' + x.h + '.</b> ' + esc(x.t) + '</p>'; })() +
-        '<div class="ract">' + (i.signed_at ? '<select class="stg" aria-label="Stage">' + ['signed', 'training', 'active', 'paused'].map(function (s) { return '<option value="' + s + '"' + (i.stage === s ? ' selected' : '') + '>' + s[0].toUpperCase() + s.slice(1) + '</option>'; }).join('') + '</select>' : '') +
-        '<button type="button" class="cta sm det">Details</button><button type="button" class="b pv">See what they see</button>' + '</div>' +
+        '<div class="ract">' + '<button type="button" class="cta sm det">Details</button><button type="button" class="b pv">See what they see</button>' + '</div>' +
         '</article>';
     }).join('');
   }
