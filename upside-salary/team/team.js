@@ -202,9 +202,10 @@
     if (t.pct_lumis) p.push(t.pct_lumis + '% on Lumis brands'); return p.join(', ');
   }
   function review() {
-    var t = readTerms('i'), kind = (document.querySelector('#invform .kind.on b') || {}).textContent || 'Custom pay';
+    var t = readTerms('i'), pb = document.querySelector('#invform .kind[data-preset="' + LASTP + '"] b'), pv = T.clean(PRESETS[LASTP] || {}), edited = ['pct_lead', 'pct_meet', 'pct_close', 'pct_intro', 'intro_months', 'pct_lumis', 'lumis_months'].some(function (k) { return +pv[k] !== +t[k]; }), kind = (pb ? pb.textContent : 'Custom pay') + (edited ? ' (edited)' : '');
     var rows = [['Name', $('iname').value], ['Email', $('iemail').value], ['Mobile', $('iphone').value || 'None, email only'], ['Role', kind + ' · ' + $('itype').value], ['Title', $('ititle').value || $('ititlesel').value], ['Reports to', $('ireports').selectedOptions[0].textContent], ['Pay', payPlain(t)]];
-    $('review').innerHTML = rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') +
+    var go = { Name: 1, Email: 1, Mobile: 1, Role: 2, Title: 3, 'Reports to': 3, Pay: 3 };
+    $('review').innerHTML = rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b>' + (go[r[0]] ? '<button type="button" class="redit" data-goto="' + go[r[0]] + '"' + (r[0] === 'Pay' ? ' data-open="pct"' : '') + '>Edit</button>' : '') + '</div>'; }).join('') +
       '<p class="cs">They get a branded welcome email' + ($('iphone').value ? ' and two texts, a welcome and an intro from Marcus,' : '') + ' with their own onboarding&nbsp;package.</p>';
   }
   $('invopen').onclick = function () { openInv(true); };
@@ -214,6 +215,7 @@
   $('ianother').onclick = function () { resetInv(); capNote(); goStep(1); };
   $('inext').onclick = function () { if (STEP === 1 && !step1ok()) return; goStep(STEP + 1); };
   $('iback').onclick = function () { goStep(Math.max(1, STEP - 1)); };
+  $('review').addEventListener('click', function (e) { var b = e.target.closest('[data-goto]'); if (!b) return; var n = +b.getAttribute('data-goto'); goStep(n); if (b.getAttribute('data-open') === 'pct') { var d = document.querySelector('#iterms details.tadv'); if (d) { d.open = true; setTimeout(function () { d.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); } } });
   $('invform').addEventListener('click', function (e) { if (e.target === $('invform')) openInv(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('invform').classList.contains('open')) openInv(false); if (e.key === 'Enter' && $('invform').classList.contains('open') && STEP < 4 && e.target.tagName === 'INPUT') { e.preventDefault(); $('inext').click(); } });
   document.querySelectorAll('#invform .kind').forEach(function (k) { k.addEventListener('click', function () { $('irole').value = k.getAttribute('data-preset') === 'ref' ? 'Referral partner' : 'Sales rep'; }); });
@@ -272,9 +274,12 @@
   var PRESETS = {
     ref: { pct_lead: 5, pct_meet: 0, pct_close: 0, pct_intro: 0, intro_months: 0, pct_lumis: 0, title: 'Referral Partner' },
     std: { pct_lead: 5, pct_meet: 5, pct_close: 5, pct_intro: 0, intro_months: 0, pct_lumis: 10, title: 'Practice Growth Partner' },
-    max: { pct_lead: 5, pct_meet: 5, pct_close: 5, pct_intro: 25, intro_months: 3, pct_lumis: 10, title: 'Practice Growth Partner' }
+    max: { pct_lead: 5, pct_meet: 5, pct_close: 5, pct_intro: 25, intro_months: 3, pct_lumis: 10, title: 'Practice Growth Partner' },
+    ind: { pct_lead: 5, pct_meet: 0, pct_close: 5, pct_intro: 0, intro_months: 0, pct_lumis: 10, lumis_months: 12, title: 'Practice Growth Partner' }
   };
+  var LASTP = 'std';
   function setPreset(which) {
+    LASTP = PRESETS[which] ? which : 'std';
     var v = T.clean(PRESETS[which] || PRESETS.std);
     termInputs('i', v, { main: $('tmain'), adv: $('tadv') });
     setTitle(v.title);
@@ -294,8 +299,15 @@
     setPreset('std');
     $('irole').addEventListener('change', function () { setPreset($('irole').value === 'Referral partner' ? 'ref' : 'std'); });
     document.querySelectorAll('[data-preset]').forEach(function (b) { b.addEventListener('click', function () { setPreset(b.getAttribute('data-preset')); }); });
-    $('iterms').addEventListener('input', function (e) { if (e.target.closest('#tmain')) document.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.remove('on'); }); sumTerms(); });
-    $('iterms').addEventListener('change', function (e) { var el = e.target; if (el.type === 'number' && el.value !== '') { var n = Math.min(+el.max, Math.max(+el.min, +el.value)); if (n !== +el.value) el.value = n; } sumTerms(); });
+    $('iterms').addEventListener('input', function (e) {
+      var el = e.target;
+      // Hard limits: a value outside the allowed range is pulled back right away, with a note saying why.
+      if (el.type === 'number' && el.value !== '') { var v = +el.value, lo = +el.min, hi = +el.max, n = Math.min(hi, Math.max(lo, v)); var note = el.closest('label').querySelector('.tlim');
+        if (n !== v) { el.value = n; if (note) { note.classList.add('hit'); note.textContent = (v > hi ? 'Max is ' : 'Min is ') + (v > hi ? hi : lo) + (el.closest('label').querySelector('.u') && el.closest('label').querySelector('.u').textContent === '%' ? '%' : '') + '. Set to that.'; clearTimeout(el._t); el._t = setTimeout(function () { note.classList.remove('hit'); note.textContent = lo + ' to ' + hi + (el.closest('label').querySelector('.u') && el.closest('label').querySelector('.u').textContent === '%' ? '%' : ''); }, 2200); } } }
+      if (el.closest('#tmain')) { document.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.remove('on'); }); $('ikindnote') && ($('ikindnote').hidden = false); }
+      sumTerms();
+    });
+    $('iterms').addEventListener('change', function (e) { var el = e.target; if (el.type === 'number' && el.value === '') el.value = el.min; if (el.type === 'number' && el.value !== '') { var n = Math.min(+el.max, Math.max(+el.min, +el.value)); if (n !== +el.value) el.value = n; } sumTerms(); });
   }
   $('invform').addEventListener('submit', function (e) {
     e.preventDefault(); $('ierr').textContent = '';

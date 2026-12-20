@@ -1,3 +1,4 @@
+window.OBIcon = window.OBIcon || function () { return ""; };
 /* Rep dashboard (after signing): tabs, get-started checklist, personal link and stats,
    copy-and-paste scripts, LinkedIn copy, downloadable posts and stories, people near me, account. */
 (function () {

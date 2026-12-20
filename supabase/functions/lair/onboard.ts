@@ -184,7 +184,7 @@ async function marcusAI(inv: any, inbound: string) {
   const code = await ensureCode(inv);
   const ctx = [
     `Rep: ${inv.name} (first name ${firstName(inv.name)}). Title: ${terms.title || "Practice Growth Partner"}. ${inv.signed_at ? "Signed their agreement." : "Has NOT signed their agreement yet. Their onboarding package: " + obLink(inv.token)}`,
-    `Their pay (from their agreement): ${lead}% when they refer, ${meet}% when they close with Aneesh or Steve, ${close}% when they close on their own, every month the client pays.${Number(terms.pct_intro) > 0 ? ` Tenured bonus: ${terms.pct_intro}% of the first ${terms.intro_months} months on deals they close.` : ""}${Number(terms.pct_lumis) > 0 ? ` Lumis brand intros: ${terms.pct_lumis}% of first-year cash.` : ""}`,
+    `Their pay (from their agreement): ${lead}% when they refer, ${meet > lead ? `${meet}% when they close with Aneesh or Steve, ` : ""}${close > meet ? `${close}% when they close on their own` : ""}, every month the client pays.${Number(terms.pct_intro) > 0 ? ` Tenured bonus: ${terms.pct_intro}% of the first ${terms.intro_months} months on deals they close.` : ""}${Number(terms.pct_lumis) > 0 ? ` Lumis brand intros: ${terms.pct_lumis}% of first-year cash.` : ""}`,
     `Their dashboard (training, pay calculators, marketing kit, Near me): ${OB_SITE}?t=${inv.token}`,
     `Their personal booking link (bookings are credited to them): ${repLink(code)}`,
     `Steve's number for three-way texts: (347) 292-9294.`,
