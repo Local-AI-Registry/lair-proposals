@@ -472,14 +472,14 @@
     } else if (ios && !other) {
       where = 'bottom'; steps = step(1, G.dots, 'Tap <b>\u2022\u2022\u2022</b> next to the address bar.') + step(2, G.share, 'Tap <b>Share</b>.') + step(3, G.add, 'Scroll down, tap <b>Add to Home Screen</b>.') + step(4, G.tog, 'Keep <b>Open as Web App</b> on, then tap <b>Add</b>.');
     } else if (ios) {
-      where = 'top'; steps = step(1, G.share, 'Tap the <b>Share</b> icon ' + (chrome ? 'in the address bar, top right.' : 'by the address bar.')) + step(2, G.add, 'Tap <b>Add to Home Screen</b>. Scroll down if you don\u2019t see it.') + step(3, G.tog, 'Tap <b>Add</b>.');
+      where = chrome ? 'top right' : 'top'; steps = step(1, G.share, 'Tap the <b>Share</b> icon ' + (chrome ? 'in the address bar, top right.' : 'by the address bar.')) + step(2, G.add, 'Tap <b>Add to Home Screen</b>. Scroll down if you don\u2019t see it.') + step(3, G.tog, 'Tap <b>Add</b>.');
     } else if (android) {
-      where = 'top'; steps = step(1, G.vdots, 'Tap <b>\u22ee</b> at the top right.') + step(2, G.add, 'Tap <b>Add to Home screen</b> or <b>Install app</b>.') + step(3, G.tog, 'Tap <b>Install</b>.');
+      where = 'top right'; steps = step(1, G.vdots, 'Tap <b>\u22ee</b> at the top right.') + step(2, G.add, 'Tap <b>Add to Home screen</b> or <b>Install app</b>.') + step(3, G.tog, 'Tap <b>Install</b>.');
     } else {
       title = 'Put your hub on your phone'; where = '';
       steps = step(1, G.share, 'Open this page on your phone. Text yourself the link below.') + step(2, G.add, 'On your phone, tap <b>More</b>, then <b>Add to your home screen</b>.');
     }
-    var ov = document.createElement('div'); ov.className = 'pinst' + (where ? ' at-' + where : '');
+    var ov = document.createElement('div'); ov.className = 'pinst' + (where ? ' at-' + where.replace(' ', ' at-') : '') + (ios && other && !chrome ? ' noarrow' : '');
     ov.innerHTML = (where ? '<div class="parrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7"/></svg></div>' : '') +
       '<div class="pib"><div class="pihead"><img src="icon-180.png" alt="" width="56" height="56"><div><b>' + title + '</b><em>Opens like an app. One tap to Near me, leads and training.</em></div></div><ol class="psteps2">' + steps + '</ol>' +
       (where ? '' : '<button type="button" class="dsave" data-copy="' + esc(location.href.split('#')[0]) + '">Copy my hub link</button>') +
