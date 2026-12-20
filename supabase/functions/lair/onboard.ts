@@ -23,20 +23,20 @@ async function geo(ip: string, req: Request) {
 // Deal terms: [key, label, unit, default, min, max]. Keep in step with upside-salary/terms.js.
 const OB_TERMS: [string, string, string, string | number, number | null, number | null][] = [
   ["title", "Title", "text", "Practice Growth Partner", null, null],
-  ["pct_lead", "Brings the lead", "%", 5, 0, 5],
-  ["pct_meet", "Books or joins the meeting", "%", 5, 0, 5],
-  ["pct_close", "Runs the demo and closes", "%", 5, 0, 5],
-  ["pct_intro", "Closer bonus, first months", "%", 0, 0, 25],
-  ["intro_months", "Bonus months", "mo", 0, 0, 3],
-  ["pct_lumis", "Lumis first-year deals", "%", 0, 0, 10],
+  ["pct_lead", "Every month after", "%", 5, 0, 5],
+  ["pct_meet", "Assisted close extra", "%", 0, 0, 0],
+  ["pct_close", "Independent close extra", "%", 0, 0, 0],
+  ["pct_intro", "First months", "%", 25, 0, 25],
+  ["intro_months", "Months", "mo", 3, 0, 3],
+  ["pct_lumis", "Lumis first-year deals", "%", 10, 0, 10],
   ["lumis_months", "Lumis months counted", "mo", 12, 0, 12],
   ["reports_to", "Reports to", "text", "Aneesh Patel, Co-founder and Chief Executive Officer, Lumis Cognition", null, null],
-  ["lead_days", "Lead credit days", "days", 60, 30, 180],
-  ["dispute_days", "Dispute days", "days", 30, 10, 90],
+  ["lead_days", "Lead credit days", "days", 60, 30, 60],
+  ["dispute_days", "Dispute days", "days", 30, 10, 30],
   ["refund_days", "Clawback days", "days", 90, 0, 90],
-  ["notice_days", "Notice days", "days", 30, 0, 90],
-  ["cure_days", "Cure days", "days", 10, 0, 30],
-  ["liab_months", "Liability months", "mo", 12, 0, 24],
+  ["notice_days", "Notice days", "days", 30, 0, 30],
+  ["cure_days", "Cure days", "days", 10, 0, 10],
+  ["liab_months", "Liability months", "mo", 12, 0, 12],
 ];
 function cleanTerms(t: any): Record<string, string | number> {
   const o: Record<string, string | number> = {}; t = t && typeof t === "object" ? t : {};

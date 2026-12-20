@@ -148,18 +148,15 @@
   }
   function setPreset(which) {
     var v = which === 'max' ? T.max() : T.defaults();
-    if (which === 'ref') { v.pct_meet = 0; v.pct_close = 0; v.title = 'Referral Partner'; }
+    if (which === 'ref') { v.pct_intro = 0; v.intro_months = 0; v.title = 'Referral Partner'; }
     termInputs('i', v, { main: $('tmain'), adv: $('tadv') });
     $('ititle').value = v.title;
     document.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === which); });
     sumTerms();
   }
   function sumTerms() {
-    var t = readTerms('i'), bonus = t.pct_intro > 0 && t.intro_months > 0, l = [];
-    if (t.pct_lead) l.push(t.pct_lead + '% when they refer');
-    if (t.pct_meet) l.push((t.pct_lead + t.pct_meet) + '% when they close with Aneesh or Steve');
-    if (t.pct_close) l.push(T.total(t) + '% when they close on their own');
-    $('tsum').textContent = (bonus ? 'Tenured bonus: ' + t.pct_intro + '% of the first ' + t.intro_months + ' month' + (t.intro_months > 1 ? 's' : '') + ' on deals they close. Then ' : 'They earn ') + (l.length ? l.join(', ') : 'nothing ongoing') + ', every month the client stays.' + (t.pct_lumis > 0 ? ' Lumis first-year deals pay ' + t.pct_lumis + '%.' : '');
+    var t = readTerms('i'), bonus = t.pct_intro > 0 && t.intro_months > 0;
+    $('tsum').textContent = (bonus ? 'On deals they close: ' + t.pct_intro + '% of the first ' + t.intro_months + ' month' + (t.intro_months > 1 ? 's' : '') + ' ($' + Math.round(50 * t.pct_intro).toLocaleString() + ' a month on a $5,000 client), then ' : 'They earn ') + t.pct_lead + '% every month after, for as long as the client pays.' + (t.pct_lumis > 0 ? ' Lumis first-year deals pay ' + t.pct_lumis + '%.' : '') + ' These are the most anyone can get. You can only lower them.';
   }
   if ($('iterms')) {
     setPreset('std');
