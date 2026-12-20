@@ -921,6 +921,17 @@ body.ob-in .obfinal{display:block!important}
 .obhello{font:700 clamp(22px,3vw,28px)/1.2 var(--head)!important;color:var(--ink)!important;margin:0 0 16px!important}
 .obfinal .obstep{display:block;margin:26px 0 14px}
 .obfinal .cta{margin-top:0!important}
+
+.mypay{max-width:760px;margin:22px auto 8px;background:#fff;border:1.5px solid #1F4FE0;border-radius:18px;padding:20px 22px;text-align:left}
+.mypay .k{display:block;font:600 12px 'Bricolage Grotesque',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#1F4FE0;margin-bottom:12px}
+.mypay .k span{letter-spacing:inherit}
+.mypay .mpg{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mypay .mpg b{display:block;font:500 30px 'Hanken Grotesk',sans-serif;color:#0B1A2E;margin-bottom:4px}
+.mypay .mpg span{font-size:15px;color:#4A5565;line-height:1.45}
+.mypay .mpn{font-size:13.5px;color:#5B6675;margin:14px 0 0}
+body.ob-in .mypay[hidden]{display:none!important}
+@media(max-width:600px){.mypay .mpg{grid-template-columns:1fr}}
+.mypay .lb{display:block;font-style:normal;font-size:13px;font-weight:600;color:#0B1A2E;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -944,6 +955,14 @@ body.ob-in .obfinal{display:block!important}
       <a class="back" href="../">&#8592; Team hub</a><br><span class="pill"><i><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>The Upside Salary &#183; Compensation memorandum</span>
       <h1 style="margin-top:22px"><span class="g">Sweat equity is a&nbsp;promise.</span> We pay&nbsp;cash.</h1>
       <p class="sub">We don't hand out equity. We pay you a share of the revenue you bring in, every month the client stays. Your income grows with the book you build, not with someone else's&nbsp;exit.</p>
+    </div>
+    <div class="mypay ob-only rv">
+      <span class="k">Your package, <span data-ob="first">there</span></span>
+      <div class="mpg">
+        <div><em class="lb">Local AI Registry</em><b data-term-txt="lair">Up to 15%</b><span data-term-txt="lairsub">5% for the lead, 5% for the meeting, 5% for the close. Every month the business&nbsp;stays.</span></div>
+        <div data-term-hide-zero="pct_lumis"><em class="lb">Lumis Cognition</em><b data-term-txt="lumis">10%</b><span data-term-txt="lumissub">Of first-year cash when a brand you introduce&nbsp;signs.</span></div>
+      </div>
+      <p class="mpn">These are your terms. They're in your agreement. The examples below show how the model works at the program's top&nbsp;rates.</p>
     </div>
     <div class="ill rv">
       <svg viewBox="60 66 440 250" role="img" aria-label="A balance scale. One side holds a single equity ticket that says someday. The other holds a stack of monthly payouts. The payouts outweigh the ticket.">
