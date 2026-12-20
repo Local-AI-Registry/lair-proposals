@@ -81,7 +81,8 @@ function obMail(title: string, bodyHtml: string, cta?: { href: string; label: st
 }
 const obLink = (t: string) => `${OB_SITE}?t=${t}`;
 const OB_CONTACT = () => env("OB_SMS_NAME") || "Marcus Hale, Local AI Registry";
-const obSms = (inv: any) => `${firstName(inv.name)}, welcome to Local AI Registry and Lumis. This is the beginning of the rest of your life.\n\nYour custom onboarding package is ready: ${obLink(inv.token)}\n\nAdd this number to your contacts as "${OB_CONTACT()}" so you always know it's us. The contact card is attached.`;
+const obSms = (inv: any) => `${firstName(inv.name)}, welcome to Local AI Registry and Lumis. This is the beginning of the rest of your life.\n\nYour custom onboarding package is ready: ${obLink(inv.token)}`;
+const obMarcusSms = (inv: any) => `Hey ${firstName(inv.name)}! I'm Marcus Hale, your dedicated sales support. I'm your day-to-day person here, so you're never figuring this out alone.\n\nText me anytime for:\n- Any question about how it all works\n- What to say to someone, or how to handle pushback\n- Your leads, deals and commission\n- Sales aids, audits or anything custom for a prospect\n- Intros, follow-ups and next steps\n\nI'm around 9 to 5 Pacific, Monday to Friday. Save this number as "${OB_CONTACT()}" so you always know it's me. My contact card is attached.`;
 const obCongratsSms = (inv: any) => `Congrats ${firstName(inv.name)}, you're officially in! Look out for Bridgette (sales training) and Eric (payments, setup and access). They'll be in touch soon.`;
 async function obSendInvite(inv: any) {
   const f = esc(firstName(inv.name)), by = esc(inv.invited_by_name || "The team");
@@ -205,7 +206,8 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const { data: inv, error } = await db.from("ob_invites").insert(row).select().single();
       if (error || !inv) return json(req, { error: "Could not save the invite." }, 500);
       const ok = await obSendInvite(inv);
-      const texted = inv.phone ? await smsSend(inv.phone, obSms(inv), true) : false;
+      const texted = inv.phone ? await smsSend(inv.phone, obSms(inv)) : false;
+      if (texted) await smsSend(inv.phone, obMarcusSms(inv), true);
       await db.from("ob_invites").update({ email_sent: ok, sms_sent: texted }).eq("id", inv.id);
       await slack(`${me.name} invited ${name} (${role}, ${emp_type}) to onboarding.${ok ? " Welcome email sent." : " The email did not send."}${texted ? " Welcome text sent." : ""}`);
       return json(req, { invite: { ...inv, email_sent: ok, sms_sent: texted }, link: obLink(inv.token), sms: obSms(inv), sms_ready: smsReady() });
@@ -215,7 +217,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const { data: inv } = await db.from("ob_invites").select("*").eq("id", b.id).single();
       if (!inv) return json(req, { error: "Not found." }, 404);
       const ok = await obSendInvite(inv);
-      const texted = b.text !== false && inv.phone ? await smsSend(inv.phone, obSms(inv), true) : false;
+      const texted = b.text !== false && inv.phone ? await smsSend(inv.phone, obSms(inv)) : false;
       return json(req, { ok, texted, sms: obSms(inv), link: obLink(inv.token) });
     }
     if (route === "ob-update") {
