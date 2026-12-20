@@ -25,7 +25,8 @@ export async function onboard(route: string, req: Request, url: URL, jsonFn: Jso
 /* ---------- team onboarding (invites, tracking, e-sign) ----------
    Secrets: GOOGLE_CLIENT_ID (Sign in with Google), TEAM_DOMAINS (comma list of work domains allowed to sign in),
    OB_NOTIFY (comma list of team emails told when someone signs), OB_FROM (sender, on a Resend-verified domain). */
-const OB_SITE = "https://proposals.localairegistry.com/upside-salary/";
+const OB_SITE = "https://salesops.localairegistry.com/join/";
+const OB_CONSOLE = "https://salesops.localairegistry.com/";
 const OB_DOMAINS = () => (env("TEAM_DOMAINS") || "localairegistry.com,lumiscognition.com").split(",").map((d) => d.trim().toLowerCase()).filter(Boolean);
 const OB_TEAM = () => env("OB_NOTIFY").split(",").map((d) => d.trim()).filter(Boolean);
 const OB_FROM = () => env("OB_FROM") || env("MAIL_FROM");
@@ -224,7 +225,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       `Congrats, ${f}. You're officially in.\n\nYour agreement is signed and the team just got the news. Look out for:\n\nBridgette DeBrino, VP of Marketing and Sales: your sales training.\nEric Sim, COO: your payments, operations and access (Gusto, email, systems).\n\n${view.replace("https://", "")}`, inv.invited_by_email || "");
     await mailHtml(OB_TEAM(), `${inv.name} just signed their agreement`, obMail(`${esc(inv.name)} just signed.`,
       `<p style="margin:0 0 12px">${esc(inv.name)} (${esc(inv.role)}, ${esc(inv.emp_type)}) signed their agreement on ${new Date(at).toLocaleString("en-US", { timeZone: "America/Los_Angeles" })} PT.</p><p style="margin:0 0 12px">Email: ${esc(inv.email)}${inv.phone ? "<br>Phone: " + esc(inv.phone) : ""}<br>Invited by: ${esc(inv.invited_by_name || "")}</p><p style="margin:0">Next: Bridgette starts sales training. Eric sets up payments, email and access. Send the congrats text from the dashboard.</p>`,
-      { href: OB_SITE + "team/", label: "Open the team dashboard" }), `${inv.name} just signed their agreement. Bridgette: sales training. Eric: payments, email and access.`);
+      { href: OB_CONSOLE, label: "Open the team dashboard" }), `${inv.name} just signed their agreement. Bridgette: sales training. Eric: payments, email and access.`);
     await slack(`:tada: ${inv.name} (${inv.role}, ${inv.emp_type}) just signed their agreement. Bridgette, sales training is yours. Eric, payments, email and access are yours.`);
     return json(req, { ok: true, signed_at: at });
   }

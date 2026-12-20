@@ -17,7 +17,7 @@ import { HEAT, HOT, PAUSE_SECONDS, VISIT_IDLE_MIN, AUTO_SEND, MAX_ONE_PER_HOURS,
 
 const env = (k: string) => Deno.env.get(k) || "";
 const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
-const ORIGINS = ["https://proposals.localairegistry.com", "https://lumiscognition.com", "https://www.lumiscognition.com", "http://localhost:8000"];
+const ORIGINS = ["https://salesops.localairegistry.com", "https://proposals.localairegistry.com", "https://lumiscognition.com", "https://www.lumiscognition.com", "http://localhost:8000"];
 const cors = (req: Request) => {
   const o = req.headers.get("origin") || "";
   return { "access-control-allow-origin": ORIGINS.includes(o) ? o : ORIGINS[0], "access-control-allow-headers": "content-type,x-dash-key,x-ob-session", "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-expose-headers": "x-copy", "vary": "origin" };
