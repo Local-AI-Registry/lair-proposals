@@ -167,7 +167,7 @@
         { q: 'An owner asks, \u201cHow will I know it\u2019s working?\u201d Best answer?', a: ['\u201cTrust us.\u201d', '\u201cEvery month you get real screenshots of what AI says about you, plus what we fixed.\u201d', '\u201cYour traffic will go up.\u201d', '\u201cYou\u2019ll feel it.\u201d'], c: 1, why: 'AI monitoring with screenshot proof. It\u2019s what sets us apart.' },
         { q: 'Nobody writes about the practice anywhere. Which spokes help most?', a: ['Website and photos', 'PR, independent articles and best-of guides', 'Google profile only', 'None, that\u2019s normal'], c: 1, why: 'Other sites talking about you is one of the strongest signals.' }
       ] },
-    { k: 'stats', level: 'Memorize', title: 'Stats to memorize', sub: 'Real numbers with real sources. Know five, use one at a time.', mins: 6, art: 'zero',
+    { k: 'stats', level: 'Memorize', title: 'Stats to memorize', sub: 'Real numbers with real sources: growth, trust and conversion. Use one at a time.', mins: 10, art: 'zero',
       lessons: [
         { t: 'The ones to know cold.', art: 'zero', cards: [
           ['3 in 4', 'Google searches for a local business show an AI answer at the top. 5 times more than other searches.', 'The Local Answer Gap, LAIR research'],
@@ -178,6 +178,23 @@
           ['900M', 'people used ChatGPT every week as of February 2026.', 'OpenAI, via TechCrunch'],
           ['75%', 'of people who used AI to find a business checked Google or Maps before contacting it. Listings still matter.', 'BrightLocal, July 2026'] ],
           body: ['Tap a card to flip it. Say the number, then the source. \u201cAbout half of US adults used AI to find a local business last month. That\u2019s from Yext\u2019s 2026 study.\u201d', 'Never round up, never make one up. A wrong number kills trust faster than no number.'] },
+        { t: 'Everyone is searching with AI now.', art: 'ask', cards: [
+          ['9% \u2192 52%', 'used AI to find a local business in the last 30 days, 2025 vs 2026. Almost 6x in one year.', 'SOCi Local Discovery Index, 2026'],
+          ['6% \u2192 45%', 'use ChatGPT or other AI for local business recommendations, up in one year.', 'BrightLocal Local Consumer Review Survey, 2026'],
+          ['83% \u2192 71%', 'use Google for local recommendations. Google is losing share to AI.', 'BrightLocal, 2026'],
+          ['1B', 'people use ChatGPT every month.', 'Sensor Tower via Reuters, May 2026'] ],
+          body: ['The shift happened in one year. Lead with the jump: \u201cLast year about 1 in 10 people used AI to find a local business. This year it\u2019s about half.\u201d'] },
+        { t: 'People trust what AI says.', art: 'reviews', cards: [
+          ['20% vs 19%', 'of people completely trust AI tools like ChatGPT, the same as experts and more than friends and family.', 'Boston Consulting Group, via eMarketer'],
+          ['76%', 'trust an AI gift recommendation as much as one from a friend.', 'Zeta Global survey of 2,000 Americans'],
+          ['75%', 'of people who use AI to find a business still check Google or Maps first. Your listings have to match.', 'BrightLocal, July 2026'] ],
+          body: ['Be honest about trust. AI is trusted about as much as experts, and people still double-check. That\u2019s why every listing has to say the same thing, and that\u2019s exactly what we fix.'] },
+        { t: 'AI customers are ready to buy.', art: 'funnel', cards: [
+          ['3x', 'more likely to become a lead when a visitor comes from AI. Study of 97 websites and 29M visits.', 'Orbit Media, 2026'],
+          ['3x', 'higher conversion from AI visitors than from search and social.', 'Microsoft Clarity study'],
+          ['31%', 'higher conversion from ChatGPT visitors than regular Google visitors, across 94 online stores.', 'Visibility Labs, via Search Engine Land'],
+          ['1 in 15', 'sources an AI answer cites is the business\u2019s own website. The rest is what others say about you.', 'The Local Answer Gap, LAIR research'] ],
+          body: ['Why it converts: AI already did the comparing. By the time someone calls, they\u2019ve been told you\u2019re the one.'], say: 'When AI names you, the customer shows up already sold.' },
         { t: 'Industry numbers owners respect.', art: 'funnel', cards: [
           ['$1M+', 'average revenue per med spa location.', 'AmSpa, 2026'],
           ['$17B+', 'annual revenue of the medical aesthetics industry.', 'AmSpa'],
@@ -190,6 +207,9 @@
         { q: 'About what share of US adults used AI to find a local business in the past month (Yext, 2026)?', a: ['5%', '20%', '47%', '90%'], c: 2, why: '47%. About half. Say \u201cabout half\u201d and name the source.' },
         { q: 'How much do AI Overviews cut clicks to the #1 Google result (Ahrefs)?', a: ['About 10%', 'About 25%', 'About 58%', 'About 99%'], c: 2, why: 'About 58%. The answer sits on top, and fewer people scroll.' },
         { q: 'How many people used ChatGPT each week as of February 2026?', a: ['9 million', '90 million', '900 million', '9 billion'], c: 2, why: '900 million weekly users, per OpenAI.' },
+        { q: 'In one year, the share of people using AI to find a local business went from about 9% to what (SOCi 2026)?', a: ['12%', '25%', '52%', '90%'], c: 2, why: '52%. Almost 6x in a single year.' },
+        { q: 'Visitors who come from AI are about how much more likely to become a lead (Orbit Media)?', a: ['The same', '3x', '100x', 'Less likely'], c: 1, why: '3x. AI already did the comparing, so they show up ready.' },
+        { q: 'An owner says, \u201cNobody trusts AI.\u201d Best reply?', a: ['\u201cEveryone trusts it completely.\u201d', '\u201cA BCG study found people trust AI about as much as experts, and more than friends and family. They do double-check, so your info has to match everywhere.\u201d', '\u201cYou\u2019re wrong.\u201d', '\u201cMaybe.\u201d'], c: 1, why: 'Real number, honest framing, then tie it to what we fix.' },
         { q: 'Average revenue per med spa location (AmSpa 2026)?', a: ['$100K', '$1M+', '$10M', '$50K'], c: 1, why: '$1M+. These are real businesses with real budgets.' },
         { q: 'An owner asks where your number came from, and you\u2019re not sure. Best move?', a: ['Make up a source', 'Say \u201cI\u2019ll send you the source,\u201d and ask Marcus', 'Change the subject', 'Say \u201ceveryone knows that\u201d'], c: 1, why: 'Honesty wins. Marcus has every source.' }
       ] },
