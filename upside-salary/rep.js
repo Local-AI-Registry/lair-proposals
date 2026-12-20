@@ -459,7 +459,7 @@
     // Proven guide (add-to-homescreen, MIT): detects every phone, browser and in-app browser and shows that browser's real buttons with a bouncing arrow.
     try {
       if (!window.A2H && window.AddToHomeScreen) window.A2H = window.AddToHomeScreen({ appName: 'LAIR Hub', appNameDisplay: 'standalone', appIconUrl: 'icon-180.png', assetUrl: 'a2h/img/', maxModalDisplayCount: -1, displayOptions: { showMobile: true, showDesktop: true }, allowClose: true, showArrow: true });
-      if (window.A2H) { window.A2H.show('en'); return; }
+      if (window.A2H && !/Instagram|FBAN|FBAV|LinkedInApp|GSA\//i.test(navigator.userAgent)) { window.A2H.show('en'); return; }
     } catch (e) {}
     var ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /android/i.test(ua);
     var other = /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|GSA\/|Instagram|FBAN|FBAV|LinkedInApp/i.test(ua), chrome = /CriOS/.test(ua), inapp = /Instagram|FBAN|FBAV|LinkedInApp|GSA\//i.test(ua);
