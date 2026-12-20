@@ -455,13 +455,35 @@
   function install() {
     track('click', { text: 'Add to home screen', sec: 'dash' });
     if (BIP) { BIP.prompt(); BIP = null; return; }
-    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    var ov = document.createElement('div'); ov.className = 'pinst';
-    ov.innerHTML = '<div class="pib"><b>Put your hub on your home screen</b><p>One tap to Near me, your leads and your training. It opens like an app.</p><ol>' +
-      (ios ? '<li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with the arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>'
-        : '<li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>\u22ee</b> menu at the top right.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>') +
-      '</ol><button type="button" class="cta">Got it</button></div>';
-    ov.addEventListener('click', function (x) { if (x.target === ov || x.target.closest('button')) ov.remove(); }); document.body.appendChild(ov);
+    var ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /android/i.test(ua);
+    var other = /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|GSA\/|Instagram|FBAN|FBAV|LinkedInApp/i.test(ua), chrome = /CriOS/.test(ua), inapp = /Instagram|FBAN|FBAV|LinkedInApp|GSA\//i.test(ua);
+    var G = {
+      dots: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+      vdots: '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
+      share: '<svg viewBox="0 0 24 24" class="st"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-1"/></svg>',
+      add: '<svg viewBox="0 0 24 24" class="st"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+      tog: '<span class="ptog"><i></i></span>'
+    };
+    var step = function (n, g, html) { return '<li><span class="pn">' + n + '</span><span class="pg">' + g + '</span><span class="pt">' + html + '</span></li>'; };
+    var steps, where = 'top', title = 'Add your hub to your home screen';
+    if (ios && inapp) {
+      where = 'top'; steps = step(1, G.dots, 'Tap the <b>menu</b> in the corner of this screen.') + step(2, G.share, 'Tap <b>Open in browser</b> or <b>Open in Safari</b>.') + step(3, G.add, 'Then come back to More and tap <b>Add to your home screen</b>.');
+    } else if (ios && !other) {
+      where = 'bottom'; steps = step(1, G.dots, 'Tap <b>\u2022\u2022\u2022</b> next to the address bar.') + step(2, G.share, 'Tap <b>Share</b>.') + step(3, G.add, 'Scroll down, tap <b>Add to Home Screen</b>.') + step(4, G.tog, 'Keep <b>Open as Web App</b> on, then tap <b>Add</b>.');
+    } else if (ios) {
+      where = 'top'; steps = step(1, G.share, 'Tap the <b>Share</b> icon ' + (chrome ? 'in the address bar, top right.' : 'by the address bar.')) + step(2, G.add, 'Tap <b>Add to Home Screen</b>. Scroll down if you don\u2019t see it.') + step(3, G.tog, 'Tap <b>Add</b>.');
+    } else if (android) {
+      where = 'top'; steps = step(1, G.vdots, 'Tap <b>\u22ee</b> at the top right.') + step(2, G.add, 'Tap <b>Add to Home screen</b> or <b>Install app</b>.') + step(3, G.tog, 'Tap <b>Install</b>.');
+    } else {
+      title = 'Put your hub on your phone'; where = '';
+      steps = step(1, G.share, 'Open this page on your phone. Text yourself the link below.') + step(2, G.add, 'On your phone, tap <b>More</b>, then <b>Add to your home screen</b>.');
+    }
+    var ov = document.createElement('div'); ov.className = 'pinst' + (where ? ' at-' + where : '');
+    ov.innerHTML = (where ? '<div class="parrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7"/></svg></div>' : '') +
+      '<div class="pib"><div class="pihead"><img src="icon-180.png" alt="" width="56" height="56"><div><b>' + title + '</b><em>Opens like an app. One tap to Near me, leads and training.</em></div></div><ol class="psteps2">' + steps + '</ol>' +
+      (where ? '' : '<button type="button" class="dsave" data-copy="' + esc(location.href.split('#')[0]) + '">Copy my hub link</button>') +
+      '<button type="button" class="cta pok">Got it</button></div>';
+    ov.addEventListener('click', function (x) { if (x.target === ov || x.target.closest('.pok')) ov.remove(); }); document.body.appendChild(ov);
   }
   function installCard() {
     if (standalone() || !$('checks') || $('pcard')) return;
