@@ -58,12 +58,14 @@ async function aiAsk(engine: string, niche: string, city: string, st: string) {
     const r = await fetch("https://api.openai.com/v1/responses", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${env("OPENAI_API_KEY")}` },
       body: JSON.stringify({ model: env("OB_OPENAI_MODEL") || "gpt-4o-mini", tools: [{ type: "web_search_preview", user_location: { type: "approximate", city, region: st, country: "US" } }], input: prompt }) });
     const j: any = await r.json();
+    if (!r.ok || j.error) throw new Error("ChatGPT: " + (j.error?.message || r.status));
     text = j.output_text || (j.output || []).flatMap((o: any) => (o.content || []).map((c: any) => c.text || "")).join("\n");
   } else {
     const model = env("OB_AI_SEARCH_MODEL") || "gemini-flash-latest";
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY") },
       body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }) });
     const j: any = await r.json();
+    if (!r.ok || j.error) throw new Error("Gemini: " + (j.error?.message || r.status));
     text = (j.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join("\n");
   }
   const top: any[] = [];
@@ -613,11 +615,11 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const cache = (inv.profile?.market || {})[niche];
       if (cache && cache.at && Date.now() - new Date(cache.at).getTime() < 7 * 864e5 && !(hasAI && cache.source !== "ai")) return json(req, cache);
       const q = `best ${niche} near ${city}`;
-      let out: any;
+      let out: any; const aiErr: string[] = [];
       if (hasAI) {
         const engines = (await Promise.all([
-          env("OPENAI_API_KEY") ? aiAsk("ChatGPT", niche, city, st).catch(() => null) : null,
-          env("GEMINI_API_KEY") ? aiAsk("Gemini", niche, city, st).catch(() => null) : null,
+          env("OPENAI_API_KEY") ? aiAsk("ChatGPT", niche, city, st).catch((e) => { aiErr.push(String(e.message || e)); return null; }) : null,
+          env("GEMINI_API_KEY") ? aiAsk("Gemini", niche, city, st).catch((e) => { aiErr.push(String(e.message || e)); return null; }) : null,
         ])).filter((x: any) => x && x.top.length);
         if (engines.length) out = { query: q, city, niche, at: new Date().toISOString(), source: "ai", engines, top: engines[0].top };
       }
@@ -625,9 +627,9 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
         const j: any = await places("places:searchText", { textQuery: q, maxResultCount: 10, locationBias: { circle: { center: { latitude: ad.lat, longitude: ad.lng }, radius: 16000 } } }, "places.id,places.displayName,places.rating,places.userRatingCount,places.formattedAddress");
         if (j.error) return json(req, { error: "Couldn't check right now." }, 502);
         const top = (j.places || []).map((p: any, i: number) => ({ rank: i + 1, id: p.id, name: p.displayName?.text || "", rating: p.rating || 0, reviews: p.userRatingCount || 0, address: p.formattedAddress || "" }));
-        out = { query: q, city, niche, at: new Date().toISOString(), source: "maps", engines: [{ name: "Google Maps", top }], top };
+        out = { query: q, city, niche, at: new Date().toISOString(), source: "maps", engines: [{ name: "Google Maps", top }], top, ai_error: aiErr.join("; ") || undefined };
       }
-      await db.from("ob_invites").update({ profile: { ...(inv.profile || {}), market: { ...(inv.profile?.market || {}), [niche]: out } } }).eq("id", inv.id);
+      if (!(hasAI && out.source !== "ai")) await db.from("ob_invites").update({ profile: { ...(inv.profile || {}), market: { ...(inv.profile?.market || {}), [niche]: out } } }).eq("id", inv.id);
       return json(req, out);
     }
     return json(req, { error: "Unknown action." }, 400);
