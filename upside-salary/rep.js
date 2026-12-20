@@ -17,13 +17,14 @@
   function track(t, d) { try { OB.track(t, d || {}); } catch (e) {} }
 
   /* ---------- tabs ---------- */
-  var TABS = ['home', 'training', 'links', 'kit', 'near', 'account'];
+  var TABS = ['home', 'training', 'pay', 'links', 'kit', 'near', 'account'];
   function show(tab) {
     if (TABS.indexOf(tab) < 0) tab = 'home';
     document.querySelectorAll('.dpane').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== tab; });
     document.querySelectorAll('#dtabs [data-tab]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-tab') === tab); a.setAttribute('aria-current', a.getAttribute('data-tab') === tab ? 'page' : 'false'); });
     if (tab === 'near') loadNear();
     if (tab === 'kit') drawCreatives();
+    if (tab === 'pay' && window.OBPay) OBPay($('payroot'), ME);
     window.scrollTo(0, 0);
     track('click', { text: 'Tab: ' + tab, sec: 'dash' });
   }
@@ -39,22 +40,57 @@
   });
 
   /* ---------- home ---------- */
-  function checks() {
-    var s = ME.stats || {}, pr = ME.profile || {}, seen = OB.seen || {};
-    var done = JSON.parse(localStorage.getItem('ob_checks') || '{}');
-    var items = [
-      { k: 'card', t: 'Save Marcus to your contacts', d: 'So his texts never land in spam.', a: '<a class="cpy" href="' + 'https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard" data-mark="card">Save contact</a>' },
-      { k: 'training', t: 'Go through Sales Training 101', d: 'About 20 minutes. Everything for your first intro.', a: '<a class="cpy" href="playbook/">Open</a>', auto: !!(seen.training || (ME.opened && ME.opened.training)) },
-      { k: 'linkedin', t: 'Update your LinkedIn', d: 'Headline and About, ready to paste.', a: '<a class="cpy" href="#kit" data-mark="linkedin">Open kit</a>' },
-      { k: 'post', t: 'Share your first post', d: 'Your number is already on it.', a: '<a class="cpy" href="#kit" data-mark="post">Get posts</a>' },
-      { k: 'send', t: 'Send your link to 3 people', d: 'Bookings from it are credited to you.', a: '<a class="cpy" href="#links">My link</a>', auto: (s.clicks || 0) >= 3 },
-      { k: 'address', t: 'Add your address', d: 'Unlocks practices near you.', a: '<a class="cpy" href="#account">Add</a>', auto: !!(pr.address && pr.address.lat) }
+  /* Get-started checklist with points. Est. leads are rough, motivational guesses, labeled "est." */
+  var SOC = { lairIg: 'https://www.instagram.com/localairegistry/', lumisIg: 'https://www.instagram.com/lumiscognition/', lairLi: 'https://www.linkedin.com/company/local-ai-registry', lumisLi: 'https://www.linkedin.com/company/lumis-cognition/' };
+  var LEVELS = [[0, 'Rookie', '\ud83c\udf31'], [300, 'Rising Star', '\u2b50'], [700, 'Pro', '\ud83d\udd25'], [1200, 'Closer', '\ud83d\udcbc'], [1700, 'Legend', '\ud83c\udfc6']];
+  function items() {
+    var s2 = ME.stats || {}, pr = ME.profile || {}, seen = OB.seen || {};
+    return [
+      { k: 'li_job', star: 1, xp: 300, leads: 3, i: '\ud83d\udcbc', t: 'Add Local AI Registry to your LinkedIn', d: 'Your #1 move. People in your network see it and reach out. Takes 3 minutes.', a: '<a class="cpy" href="#kit" data-go="li">Show me how</a>' },
+      { k: 'card', xp: 50, i: '\ud83d\udcc7', t: 'Save Marcus to your contacts', d: 'So his texts never land in spam.', a: '<a class="cpy" href="https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard" data-mark="card">Save contact</a>' },
+      { k: 'training', xp: 150, leads: 1, i: '\ud83c\udf93', t: 'Go through Sales Training 101', d: 'About 20 minutes. Everything for your first intro.', a: '<a class="cpy" href="playbook/">Open</a>', auto: !!(seen.training || (ME.opened && ME.opened.training)) },
+      { k: 'igsetup', xp: 200, leads: 2, i: '\ud83d\udcf8', t: 'Get your Instagram ready', d: 'Bio, link, highlights. A 10-minute guide, step by step.', a: '<a class="cpy" href="#kit">Start</a>' },
+      { k: 'f_lair_ig', xp: 25, i: '\u2705', t: 'Follow @localairegistry on Instagram', d: 'Then turn on post notifications so you can repost fast.', a: '<a class="cpy" href="' + SOC.lairIg + '" target="_blank" rel="noopener" data-mark="f_lair_ig">Follow</a>' },
+      { k: 'f_lumis_ig', xp: 25, i: '\ud83d\udcca', t: 'Follow @lumiscognition on Instagram', d: 'Our research arm. Great stuff to repost.', a: '<a class="cpy" href="' + SOC.lumisIg + '" target="_blank" rel="noopener" data-mark="f_lumis_ig">Follow</a>' },
+      { k: 'f_lair_li', xp: 25, i: '\ud83d\udd17', t: 'Follow Local AI Registry on LinkedIn', d: 'And like or repost our next update.', a: '<a class="cpy" href="' + SOC.lairLi + '" target="_blank" rel="noopener" data-mark="f_lair_li">Follow</a>' },
+      { k: 'f_lumis_li', xp: 25, i: '\ud83d\udd17', t: 'Follow Lumis Cognition on LinkedIn', d: 'Brand leaders follow this page.', a: '<a class="cpy" href="' + SOC.lumisLi + '" target="_blank" rel="noopener" data-mark="f_lumis_li">Follow</a>' },
+      { k: 'lumispost', xp: 100, leads: 1, i: '\ud83d\udd01', t: 'Repost Lumis 2026 Wrapped', d: 'The reel people love to share. One tap to your story.', a: '<a class="cpy" href="#kit" data-go="lumis">Repost</a>' },
+      { k: 'post', xp: 150, leads: 2, i: '\ud83d\udce3', t: 'Share your first Guaranteed post', d: 'Your name and number are already on it.', a: '<a class="cpy" href="#kit">Get posts</a>' },
+      { k: 'send', xp: 150, leads: 1, i: '\ud83d\udce8', t: 'Send your link to 3 people', d: 'Bookings from it are credited to you.', a: '<a class="cpy" href="#links">My link</a>', auto: (s2.clicks || 0) >= 3 },
+      { k: 'address', xp: 25, i: '\ud83d\udccd', t: 'Add your address', d: 'Unlocks businesses near you.', a: '<a class="cpy" href="#account">Add</a>', auto: !!(pr.address && pr.address.lat) },
+      { k: 'visit', xp: 250, leads: 2, i: '\ud83d\udeaa', t: 'Visit your first business from Near me', d: 'Call ahead, bring the printout, walk in.', a: '<a class="cpy" href="#near">Near me</a>' }
     ];
-    var n = 0;
-    $('checks').innerHTML = items.map(function (x) { var on = x.auto || done[x.k]; if (on) n++; return '<li class="' + (on ? 'on' : '') + '"><i>' + (on ? '&#10003;' : '') + '</i><span><b>' + x.t + '</b><em>' + x.d + '</em></span>' + (on ? '' : x.a) + '</li>'; }).join('');
-    $('st-done').textContent = n + ' of ' + items.length;
   }
-  document.addEventListener('click', function (e) { var m = e.target.closest('[data-mark]'); if (!m) return; var d = JSON.parse(localStorage.getItem('ob_checks') || '{}'); d[m.getAttribute('data-mark')] = 1; localStorage.setItem('ob_checks', JSON.stringify(d)); setTimeout(checks, 300); });
+  function doneMap() { try { return JSON.parse(localStorage.getItem('ob_checks') || '{}'); } catch (e) { return {}; } }
+  function score() {
+    var d = doneMap(), xp = 0, leads = 0, n = 0, list = items();
+    list.forEach(function (x) { if (x.auto || d[x.k]) { xp += x.xp; leads += x.leads || 0; n++; } });
+    var s2 = ME.stats || {}; xp += (s2.clicks || 0) * 5 + (s2.bookings || []).length * 500;
+    var lv = LEVELS[0], nx = null; LEVELS.forEach(function (l, i) { if (xp >= l[0]) { lv = l; nx = LEVELS[i + 1] || null; } });
+    return { xp: xp, leads: leads, n: n, of: list.length, lv: lv, nx: nx };
+  }
+  var LASTXP = null;
+  function checks() {
+    var d = doneMap(), list = items();
+    list.sort(function (a, b) { var A = a.auto || d[a.k] ? 1 : 0, Bb = b.auto || d[b.k] ? 1 : 0; return A - Bb; });
+    $('checks').innerHTML = list.map(function (x) { var on = x.auto || d[x.k];
+      return '<li class="' + (on ? 'on' : '') + (x.star && !on ? ' star' : '') + '"><i>' + (on ? '&#10003;' : x.i) + '</i><span><b>' + x.t + (x.star && !on ? ' <em class="hot">Biggest win</em>' : '') + '</b><em>' + x.d + '</em><small class="xp">+' + x.xp + ' pts' + (x.leads ? ' \u00b7 est. +' + x.leads + ' lead' + (x.leads > 1 ? 's' : '') : '') + '</small></span>' + (on ? '' : '<span class="cka">' + x.a + (x.auto === undefined || x.auto === false ? '<button type="button" class="ckdone" data-mark="' + x.k + '" aria-label="Mark done">Done</button>' : '') + '</span>') + '</li>'; }).join('');
+    var sc = score();
+    $('st-done').textContent = sc.n + ' of ' + sc.of;
+    var lvl = $('lvl'); if (lvl) {
+      var pct = sc.nx ? Math.round((sc.xp - sc.lv[0]) / (sc.nx[0] - sc.lv[0]) * 100) : 100;
+      lvl.innerHTML = '<span class="lvi">' + sc.lv[2] + '</span><span class="lvt"><b>' + sc.lv[1] + '</b><em>' + sc.xp.toLocaleString() + ' points' + (sc.nx ? ' \u00b7 ' + (sc.nx[0] - sc.xp) + ' to ' + sc.nx[1] : ' \u00b7 top level') + '</em><span class="lvbar"><i style="width:' + pct + '%"></i></span></span><span class="lvl2"><b>+' + sc.leads + '</b><em>est. leads unlocked</em></span>';
+    }
+    if (LASTXP != null && sc.xp > LASTXP) xpToast('+' + (sc.xp - LASTXP) + ' points' + (sc.lv[1] !== LASTLV ? ' \u00b7 You\u2019re now a ' + sc.lv[1] + '! ' + sc.lv[2] : ' \ud83c\udf89'));
+    LASTXP = sc.xp; LASTLV = sc.lv[1];
+  }
+  var LASTLV = null;
+  function xpToast(m) { var el = document.getElementById('xptoast'); if (!el) { el = document.createElement('div'); el.id = 'xptoast'; el.className = 'ktoast xpt'; document.body.appendChild(el); } el.textContent = m; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 2600); }
+  window.OBXP = function () { if (ME) checks(); };
+  document.addEventListener('click', function (e) {
+    var m = e.target.closest('[data-mark]'); if (m) { var d = doneMap(); d[m.getAttribute('data-mark')] = 1; localStorage.setItem('ob_checks', JSON.stringify(d)); setTimeout(checks, 300); }
+    var g = e.target.closest('[data-go]'); if (g) { var w = g.getAttribute('data-go'); setTimeout(function () { if (w === 'li' && $('lihead')) $('lihead').scrollIntoView({ behavior: 'smooth' }); if (w === 'lumis') { var b = document.querySelector('[data-lane="lumis"]'); if (b) b.click(); } }, 400); }
+  });
   function stats() {
     var s = ME.stats || {};
     ['st-clicks', 'st-clicks2'].forEach(function (id) { if ($(id)) $(id).textContent = s.clicks || 0; });
@@ -68,19 +104,19 @@
   function scripts() {
     var L = shortLink(), f = first(), ph = fmtPhone(ME.phone);
     return [
-      { g: 'In person and on the phone' },
-      { h: 'Call ahead (to the front desk)', b: 'Hi, this is ' + f + ' with Local AI Registry. Quick one for the owner or office manager: I searched "best med spa near" your area on Google today and your practice wasn\'t in the top 10, even with your reviews. I\'d love to drop off the list in person this week. Is there a good time they\'re usually in?' },
-      { h: 'If they ask "Is this a sales call?"', b: 'Honestly, yes, but a short one. I\'m bringing a free printout of who Google and AI recommend near you, and your practice isn\'t on it yet. Five minutes, and you keep the printout either way.' },
-      { h: 'Walk-in opener', b: 'Hi! I\'m ' + f + ' with Local AI Registry. I\'m not here to sell you ads. I looked up who Google and ChatGPT recommend near here, and you\'re not on the list. Here\'s the printout. Who\'s the best person to leave it with?' },
-      { h: 'Voicemail', b: 'Hi, it\'s ' + f + ' with Local AI Registry. I checked who Google recommends for your type of practice nearby, and you\'re not in the top 10 yet. I\'ll text over the list so you can see it. ' + (ph ? 'My number is ' + ph + '.' : '') + ' Talk soon.' },
-      { h: 'Text after a drop-in', b: 'Great meeting you today! Here\'s the link to grab 20 minutes with our founders, Aneesh and Steve. They\'ll walk you through exactly how we get you on that list: ' + L },
-      { g: 'Texts, DMs and email' },
-      { h: 'Text to a practice owner you know', b: 'Hey! Random question. Have you checked if ChatGPT recommends your practice when someone asks for the best ' + 'injector near them? I just joined a team that gets practices named by AI. Guaranteed. Worth a quick look: ' + L },
-      { h: 'Text after you mention it in person', b: 'Great seeing you! Here\'s the link I mentioned to grab time with Aneesh and Steve. They\'ll show you exactly where you show up in AI today: ' + L },
-      { h: 'Instagram or Facebook DM', b: 'Love what you\'re doing with the practice! Quick one: when people ask ChatGPT or Google AI for the best med spa nearby, does yours come up? My team gets practices named by AI. Guaranteed. Here\'s a 20-minute call if you\'re curious: ' + L },
-      { h: 'LinkedIn message', b: 'Hi! I work with Local AI Registry. We help practices get named when patients ask AI tools like ChatGPT and Google for a recommendation. Guaranteed. If that\'s on your radar this year, here\'s a quick call with our founders: ' + L },
-      { h: 'Email', b: 'Subject: Is AI recommending your practice?\n\nHi,\n\nMore patients are asking ChatGPT and Google AI who to see instead of scrolling search results. I recently joined Local AI Registry, and we get practices named in those answers. Guaranteed.\n\nIf you\'d like to see where you stand today, you can grab 20 minutes with our founders here:\n' + L + '\n\nBest,\n' + fullName() + (ph ? '\n' + ph : '') },
-      { h: 'Follow-up a few days later', b: 'Hey, just bumping this in case it got buried. Happy to answer anything first, or you can book a quick call here: ' + L }
+      { g: '\ud83d\udeb6 In person and on the phone', sub: 'For businesses you find in Near me. Do them in this order.' },
+      { i: '\ud83d\udcde', h: 'Call ahead (to the front desk)', w: 'A day or two before you visit', b: 'Hi, this is ' + f + ' with Local AI Registry. Quick one for the owner or office manager: I asked ChatGPT who the best ' + 'med spa near here is, and your practice didn\'t come up, even with your reviews. I put together a one-page printout of what it says. Can I drop it off this week? When are they usually in?' },
+      { i: '\ud83e\udd14', h: 'If they ask "Is this a sales call?"', w: 'Be honest. It works.', b: 'Honestly, yes, but a short one. I\'m bringing a free printout of who AI recommends near you, and you\'re not on it yet. You keep the printout either way.' },
+      { i: '\ud83d\udeaa', h: 'Walk-in opener', w: 'At the front desk. Smile, slow down.', b: 'Hi! I\'m ' + f + ' with Local AI Registry. I\'m not here to sell ads. I asked ChatGPT who the best ' + 'med spa near here is, and you\'re not on its list. Here\'s the printout. Who\'s the best person to give this to?' },
+      { i: '\ud83c\udf99\ufe0f', h: 'Voicemail', w: 'Under 20 seconds', b: 'Hi, it\'s ' + f + ' with Local AI Registry. I asked ChatGPT who it recommends near you, and your practice isn\'t on the list yet. I\'ll text you what it said. ' + (ph ? 'My number is ' + ph + '.' : '') + ' Talk soon.' },
+      { i: '\ud83d\udcac', h: 'Text after a drop-in', w: 'Same day, within a few hours', b: 'Great meeting you today! Here\'s where you can grab 20 minutes with our founders, Aneesh and Steve. They\'ll show you exactly how we get you on that list. Guaranteed: ' + L },
+      { g: '\ud83d\udcf1 Texts, DMs and email', sub: 'For people you already know.' },
+      { i: '\ud83d\udcac', h: 'Text to an owner you know', w: 'Friends, past clients, your own providers', b: 'Hey! Random question. Have you checked if ChatGPT recommends your practice when someone asks for the best one nearby? I just joined a team that gets businesses named by AI. Guaranteed. Worth a quick look: ' + L },
+      { i: '\ud83d\udc4b', h: 'Text after you mention it in person', w: 'Right after the conversation', b: 'Great seeing you! Here\'s the link I mentioned to grab time with Aneesh and Steve. They\'ll show you where you show up in AI today: ' + L },
+      { i: '\ud83d\udcf8', h: 'Instagram DM', w: 'After you\'ve liked a few of their posts', b: 'Love what you\'re doing with the practice! Quick one: when people ask ChatGPT for the best spot nearby, does yours come up? My team gets businesses named by AI. Guaranteed. Want me to check for you?' },
+      { i: '\ud83d\udcbc', h: 'LinkedIn message', w: 'Owners and managers in your network', b: 'Hi! I work with Local AI Registry. We get businesses named when people ask AI tools like ChatGPT and Google for a recommendation. Guaranteed. If that\'s on your radar this year, here\'s 20 minutes with our founders: ' + L },
+      { i: '\u2709\ufe0f', h: 'Email', w: 'When you have their email', b: 'Subject: Is AI recommending your business?\n\nHi,\n\nMore people now ask ChatGPT and Google AI who to see instead of scrolling search results. I recently joined Local AI Registry, and we get local businesses named in those answers. Guaranteed.\n\nHappy to show you where you stand today. Here\'s a link to grab 20 minutes with our founders:\n' + L + '\n\nThanks,\n' + fullName() + (ph ? '\n' + ph : '') },
+      { i: '\ud83d\udd01', h: 'Follow-up a few days later', w: 'If you haven\'t heard back', b: 'Hey, just bumping this in case it got buried. Happy to answer anything first, or you can book a quick call here: ' + L }
     ];
   }
   function renderLinks() {
@@ -90,7 +126,7 @@
     if (window.QRCode && link() && !$('qr').hasChildNodes()) new QRCode($('qr'), { text: link(), width: 132, height: 132, colorDark: '#0B1A2E', colorLight: '#ffffff' });
     var bk = (ME.stats && ME.stats.bookings) || [];
     $('bookings').innerHTML = bk.length ? bk.map(function (b) { return '<div class="brow"><b>' + esc(b.name || 'Someone') + '</b><span>' + (b.start ? 'Call on ' + new Date(b.start).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Booked ' + new Date(b.at).toLocaleDateString()) + '</span></div>'; }).join('') : '<p class="dsub">No bookings yet. Send your link to a few people you know and they\'ll show up here. Marcus will text you the moment someone books.</p>';
-    $('scripts').innerHTML = scripts().map(function (x, i) { if (x.g) return '<h3 class="dh3">' + x.g + '</h3>'; return '<div class="scr"><div class="scrh"><b>' + x.h + '</b>' + copyBtn(x.b) + '</div><p>' + esc(x.b).replace(/\n/g, '<br>') + '</p></div>'; }).join('');
+    var open = 0; $('scripts').innerHTML = scripts().map(function (x) { if (x.g) return '<div class="scg"><h3>' + x.g + '</h3><p>' + x.sub + '</p></div>'; return '<details class="scr2"' + (open++ === 0 ? ' open' : '') + '><summary><i>' + x.i + '</i><span><b>' + x.h + '</b><em>' + x.w + '</em></span></summary><p>' + esc(x.b).replace(/\n/g, '<br>') + '</p><div class="scbtn">' + copyBtn(x.b, 'Copy message') + '</div></details>'; }).join('');
   }
 
   /* ---------- marketing kit ---------- */
@@ -159,14 +195,15 @@
   function drawCreatives() {
     if (!ME || drawn || !window.OBKit) return; drawn = true;
     window.OBKit(document.getElementById('creatives'), ME);
+    if (window.OBSocial) OBSocial(document.getElementById('social'), ME);
   }
 
-  /* ---------- near me: who's NOT in Google's top 10 = who to visit ---------- */
-  var nearLoaded = false, NNICHE = 'med spa', MARKET = {}, MAP = null;
-  var NN = [['med spa', 'Med spas and injectors'], ['plastic surgeon', 'Plastic surgeons'], ['dermatologist', 'Dermatologists']];
+  /* ---------- near me: ask AI who it recommends nearby; businesses it doesn't name are the best visits ---------- */
+  var nearLoaded = false, NNICHE = 'med spa', MARKET = {}, MAP = null, HERE = null, LASTM = null, LASTL = [];
+  var NN = [['med spa', '\ud83d\udc89 Med spas'], ['plastic surgeon', '\ud83e\ude7a Plastic surgeons'], ['dermatologist', '\u2728 Dermatologists']];
   function loadNear() {
     if (!ME || nearLoaded) return; nearLoaded = true;
-    var box = $('nearbox'); box.innerHTML = '<p class="dsub">Finding practices near you...</p>';
+    var box = $('nearbox'); box.innerHTML = '<p class="dsub">Finding businesses near you...</p>';
     post('ob-places', { action: 'near' }).then(function (j) { NEAR = j.list || []; renderNear(); })
       .catch(function (e) { nearLoaded = false; box.innerHTML = '<div class="nempty"><b>' + esc(e.message) + '</b>' + (e.j && e.j.need_address ? '<a class="cta" href="#account">Add your address</a>' : '') + '</div>'; });
   }
@@ -174,51 +211,107 @@
     if (MARKET[niche]) return Promise.resolve(MARKET[niche]);
     return post('ob-places', { action: 'market', niche: niche }).then(function (j) { MARKET[niche] = j; return j; });
   }
-  function norm(n) { return String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function norm(n) { return String(n || '').toLowerCase().replace(/&/g, 'and').replace(/\b(the|med ?spa|medspa|llc|inc|md|facs|of|and|clinic|center|aesthetics?|plastic|surgery|dermatology|skin|beauty|wellness)\b/g, ' ').replace(/[^a-z0-9]/g, ''); }
+  function named(p, m) {
+    var a = norm(p.name), hits = [];
+    (m.engines || []).forEach(function (e) { (e.top || []).forEach(function (t) { var b = norm(t.name); if ((p.id && t.id === p.id) || (a && b && (a.indexOf(b) > -1 || b.indexOf(a) > -1) && Math.min(a.length, b.length) >= 4)) hits.push({ engine: e.name, rank: t.rank }); }); });
+    return hits;
+  }
+  function dist(a, b) { var R = 3958.8, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dn = (b.lng - a.lng) * r, x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dn / 2) * Math.sin(dn / 2); return 2 * R * Math.asin(Math.sqrt(x)); }
+  function srcLabel(m) { return m.source === 'ai' ? m.engines.map(function (e) { return e.name; }).join(' and ') : 'Google Maps'; }
   function renderNear() {
     var box = $('nearbox');
-    box.innerHTML = '<div class="kniche nn">' + NN.map(function (n) { return '<button type="button" data-nn="' + n[0] + '" class="' + (n[0] === NNICHE ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="mkt" id="mkt"><p class="dsub">Checking Google\'s top 10...</p></div><div class="nmap" id="nmap"></div><div id="nlist"></div>';
+    box.innerHTML = '<div class="nhow"><div><i>1</i><b>Pick a type</b><em>We ask AI who it recommends near you.</em></div><div><i>2</i><b>Find who\u2019s missing</b><em>Great reviews, but AI doesn\u2019t name them.</em></div><div><i>3</i><b>Plan the visit</b><em>Call ahead, bring the printout, walk in.</em></div></div>' +
+      '<div class="ntools"><div class="kniche nn">' + NN.map(function (n) { return '<button type="button" data-nn="' + n[0] + '" class="' + (n[0] === NNICHE ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><button type="button" class="dsave" id="nhere">' + (HERE ? '\ud83d\udccd Sorted by where you are' : '\ud83d\udccd Closest to me right now') + '</button></div>' +
+      '<div class="mkt" id="mkt"><p class="dsub">\ud83e\udd16 Asking AI who it recommends near you. About 10 seconds...</p></div><div class="nmap" id="nmap"></div><div id="nlist"></div>' +
+      '<div id="fdesk"></div>';
+    $('nhere').onclick = locate;
+    $('fdesk').innerHTML = frontDesk();
     market(NNICHE).then(function (m) {
-      var ids = {}, names = {}; (m.top || []).forEach(function (p) { ids[p.id] = p.rank; names[norm(p.name)] = p.rank; });
-      var list = NEAR.filter(function (p) { return (p.src || 'med spa') === NNICHE; }).map(function (p) { return Object.assign({ rank: ids[p.id] || names[norm(p.name)] || 0 }, p); });
-      var prospects = list.filter(function (p) { return !p.rank; }), top = list.filter(function (p) { return p.rank; });
-      var when = new Date(m.at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
-      $('mkt').innerHTML = '<div class="mkth"><div><span class="dkick">Google\'s top 10 today</span><b>&ldquo;' + esc(m.query) + '&rdquo;</b><em>Checked ' + when + '. Practices on this list already show up, so skip them for now.</em></div><button type="button" class="cpy" id="mktimg">Share this list</button></div>' +
-        '<ol class="mktl">' + (m.top || []).map(function (p) { return '<li><i>' + p.rank + '</i><span>' + esc(p.name) + '</span><em>&#9733; ' + (p.rating || 0).toFixed(1) + '</em></li>'; }).join('') + '</ol>';
-      $('mktimg').onclick = function () { proof(m, null); };
-      var row = function (p, i, good) {
-        var intro = 'Hi! I looked up "' + m.query + '" on Google today and ' + p.name + ' wasn\'t in the top 10, even with ' + (p.reviews ? p.reviews + ' great reviews' : 'great reviews') + '. My team gets practices like yours named by Google and AI tools like ChatGPT. Guaranteed. Can I show you the list? ' + shortLink();
-        return '<div class="nrow' + (good ? '' : ' skip') + '" id="np' + p.id + '"><div class="nn"><i>' + (i + 1) + '</i><div><b>' + esc(p.name) + '</b><span>' + esc(p.type || 'Practice') + ' &middot; ' + p.mi + ' mi &middot; &#9733; ' + (p.rating || 0).toFixed(1) + ' (' + p.reviews + ')</span>' +
-          (good ? '<span class="ntag good">Not in Google\'s top 10. Great prospect.</span>' : '<span class="ntag">Already #' + p.rank + ' on Google. Skip for now.</span>') + '</div></div>' +
-          '<div class="nbtns">' + (good ? '<button type="button" class="cpy" data-proof="' + esc(p.id) + '">Proof image</button>' + copyBtn(intro, 'Copy intro') : '') + (p.phone ? '<a class="cpy" href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">Call</a>' : '') + (p.web ? '<a class="cpy" href="' + esc(p.web) + '" target="_blank" rel="noopener">Website</a>' : '') + (p.maps ? '<a class="cpy" href="' + esc(p.maps) + '" target="_blank" rel="noopener">Directions</a>' : '') + '</div></div>';
-      };
-      $('nlist').innerHTML = '<h3 class="dh3">Best prospects: great reviews, but not showing up (' + prospects.length + ')</h3>' + (prospects.length ? prospects.map(function (p, i) { return row(p, i, true); }).join('') : '<p class="dsub">Everyone nearby is already in the top 10. Try another type above.</p>') +
-        (top.length ? '<details class="nskip"><summary>Already in Google\'s top 10 (' + top.length + ')</summary>' + top.map(function (p, i) { return row(p, i, false); }).join('') + '</details>' : '');
-      $('nlist').querySelectorAll('[data-proof]').forEach(function (b) { b.onclick = function () { var p = list.filter(function (x) { return x.id === b.getAttribute('data-proof'); })[0]; proof(m, p); }; });
+      LASTM = m;
+      var list = NEAR.filter(function (p) { return (p.src || 'med spa') === NNICHE; }).map(function (p) { var h = named(p, m); return Object.assign({ hits: h }, p, HERE && p.lat ? { mi: Math.round(dist(HERE, p) * 10) / 10 } : {}); });
+      if (HERE) list.sort(function (a, b) { return a.mi - b.mi; });
+      LASTL = list;
+      var prospects = list.filter(function (p) { return !p.hits.length; }), top = list.filter(function (p) { return p.hits.length; });
+      var when = new Date(m.at).toLocaleDateString([], { month: 'short', day: 'numeric' }), lab = srcLabel(m), ai = m.source === 'ai';
+      $('mkt').innerHTML = '<div class="mkth"><div><span class="dkick">' + (ai ? '\ud83e\udd16 What AI recommends today' : '\ud83d\uddfa\ufe0f Google Maps top 10 today') + '</span><b>We asked ' + esc(lab) + ': &ldquo;' + esc(m.query) + '?&rdquo;</b><em>Checked ' + when + '. Businesses on this list already show up, so skip them for now.</em></div><button type="button" class="cpy" id="mktimg">Share this list</button></div>' +
+        (m.engines || []).map(function (e) { return '<div class="mkte"><span class="mken">' + esc(e.name) + ' said</span><ol class="mktl">' + (e.top || []).map(function (p) { return '<li><i>' + p.rank + '</i><span>' + esc(p.name) + '</span></li>'; }).join('') + '</ol></div>'; }).join('');
+      $('mktimg').onclick = function () { proof(m, null, 'share'); };
+      $('nlist').innerHTML = '<h3 class="dh3">\ud83c\udfaf Your best visits: great reviews, but ' + (ai ? 'AI doesn\u2019t name them' : 'not in the top 10') + ' (' + prospects.length + ')</h3>' + (prospects.length ? prospects.map(function (p, i) { return row(p, i, true, m); }).join('') : '<p class="dsub">Everyone nearby already shows up. Try another type above.</p>') +
+        (top.length ? '<details class="nskip"><summary>Already named by ' + esc(lab) + ' (' + top.length + '). Skip these for now.</summary>' + top.map(function (p, i) { return row(p, i, false, m); }).join('') + '</details>' : '');
       mapIt(prospects, top);
     }).catch(function (e) { $('mkt').innerHTML = '<p class="dsub">' + esc(e.message) + '</p>'; });
   }
-  document.addEventListener('click', function (e) { var b = e.target.closest('[data-nn]'); if (!b) return; NNICHE = b.getAttribute('data-nn'); renderNear(); });
-  /* Proof image: Google's real top 10 for the search, with the practice called out as missing. */
-  function proof(m, p) {
-    var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d'), F = "'Hanken Grotesk', Arial, sans-serif", BF = "'Bricolage Grotesque', Arial, sans-serif";
+  function row(p, i, good, m) {
+    var tel = p.phone ? p.phone.replace(/[^\d+]/g, '') : '', ai = m.source === 'ai', who = srcLabel(m), f = first(), L = shortLink();
+    var call = 'Hi, this is ' + f + ' with Local AI Registry. Quick one for the owner or office manager: I asked ' + (ai ? who.split(' and ')[0] : 'Google') + ' for the best ' + m.niche + ' near ' + m.city + ', and ' + p.name + ' didn\u2019t come up, even with ' + (p.reviews ? p.reviews + ' great reviews' : 'your great reviews') + '. I made a one-page printout of what it says. Can I drop it off this week? When are they usually in?';
+    var walk = 'Hi! I\u2019m ' + f + ' with Local AI Registry. I called earlier this week. I asked ' + (ai ? 'ChatGPT' : 'Google') + ' who the best ' + m.niche + ' near here is, and ' + p.name + ' isn\u2019t on the list. Here\u2019s the printout. Who\u2019s the best person to give this to?';
+    var fol = 'Great meeting you today! Here\u2019s that link to grab 20 minutes with our founders, Aneesh and Steve. They\u2019ll show you exactly how we get ' + p.name + ' on that list. Guaranteed: ' + L;
+    var meta = esc(p.type || 'Business') + ' &middot; ' + p.mi + ' mi' + (p.rating ? ' &middot; &#9733; ' + (p.rating || 0).toFixed(1) + ' (' + p.reviews + ')' : '');
+    if (!good) return '<div class="nrow skip" id="np' + p.id + '"><div class="nn"><i>\u2713</i><div><b>' + esc(p.name) + '</b><span>' + meta + '</span><span class="ntag">Named by ' + esc(p.hits.map(function (h) { return h.engine + ' (#' + h.rank + ')'; }).join(', ')) + '</span></div></div></div>';
+    return '<div class="nrow" id="np' + p.id + '"><div class="nn"><i>' + (i + 1) + '</i><div><b>' + esc(p.name) + '</b><span>' + meta + '</span><span class="ntag good">\ud83c\udfaf Not named by ' + esc(who) + '. Great visit.</span></div></div>' +
+      '<div class="nbtns">' + (tel ? '<a class="cpy" href="tel:' + esc(tel) + '">\ud83d\udcde Call</a>' : '') + (p.maps ? '<a class="cpy" href="' + esc(p.maps) + '" target="_blank" rel="noopener">\ud83e\udded Directions</a>' : '') + (p.web ? '<a class="cpy" href="' + esc(p.web) + '" target="_blank" rel="noopener">\ud83c\udf10 Website</a>' : '') + '</div>' +
+      '<details class="nplan"><summary>\ud83d\uddfa\ufe0f Plan my visit, step by step</summary><ol class="npl">' +
+        '<li><i>\ud83d\udcde</i><div><b>1. Call ahead</b><em>A day or two before. Ask for the owner or office manager, and when they\u2019re usually in. Ask the front desk person\u2019s name and write it down.</em><p class="npq">' + esc(call) + '</p><div class="nbtns">' + copyBtn(call, 'Copy what to say') + (tel ? '<a class="cpy" href="tel:' + esc(tel) + '">Call now</a>' : '') + '</div></div></li>' +
+        '<li><i>\ud83d\udda8\ufe0f</i><div><b>2. Get your printout</b><em>One page showing what ' + esc(who) + ' says when someone asks for the best ' + esc(m.niche) + ' near ' + esc(m.city) + ', dated today, with ' + esc(p.name) + ' marked as missing. It\u2019s real, it\u2019s free, and it does the talking for you. Print it, or text it to them after you call.</em><div class="nbtns"><button type="button" class="cta" data-proof="' + esc(p.id) + '" data-pmode="print">Print it</button><button type="button" class="cpy" data-proof="' + esc(p.id) + '" data-pmode="share">Text or save it</button></div></div></li>' +
+        '<li><i>\ud83d\udeaa</i><div><b>3. Walk in</b><em>Best times: Tuesday to Thursday, 10 to 11:30am or 2 to 4pm. Use the front desk person\u2019s name. Hand over the printout first, talk second.</em><p class="npq">' + esc(walk) + '</p><div class="nbtns">' + copyBtn(walk, 'Copy what to say') + '</div></div></li>' +
+        '<li><i>\ud83d\udcac</i><div><b>4. Follow up the same day</b><em>Text the person you met. Your link books a call with Aneesh and Steve, credited to you.</em><p class="npq">' + esc(fol) + '</p><div class="nbtns">' + copyBtn(fol, 'Copy the text') + '<button type="button" class="cta" data-mark="visit">I visited \u2713</button></div></div></li>' +
+      '</ol></details></div>';
+  }
+  function frontDesk() {
+    var tips = [
+      ['\u23f0', 'Go at the right time', 'Tuesday to Thursday, 10 to 11:30am or 2 to 4pm. Never Monday morning, lunch, or Friday afternoon.'],
+      ['\ud83c\udfaf', 'Ask for the right person', 'At med spas the owner is often an injector with patients all day. Ask for the office or practice manager. They run the calendar.'],
+      ['\ud83d\udcdb', 'Learn the front desk person\u2019s name', 'Ask it on the call, write it down, use it when you walk in. They\u2019re your champion, not your blocker.'],
+      ['\ud83c\udf81', 'Lead with the gift, not the ask', 'Hand over the printout first. \u201cThis is for the owner, it\u2019s what ChatGPT says about you.\u201d People pass along useful things.'],
+      ['\u2753', '\u201cWhat\u2019s this regarding?\u201d', 'Say: \u201cIt\u2019s about how patients find you when they ask AI. I brought a printout. It takes two minutes.\u201d'],
+      ['\ud83d\uded1', '\u201cWe already have a marketing company\u201d', 'Say: \u201cPerfect. This is a great thing to ask them about. If they can\u2019t guarantee it, we can.\u201d'],
+      ['\ud83d\udcdd', '\u201cCan you just leave it?\u201d', 'Yes, happily. Write \u201cCall me\u201d with your name and number on it, and ask when the owner is usually in.'],
+      ['\ud83d\udd01', 'Come back within 48 hours', 'Most yeses come on the second visit. Bring coffee for the front desk if you can.'],
+      ['\u2764\ufe0f', 'Do your homework first', 'Like 3 of their Instagram posts and read their newest reviews. Compliment something specific.'],
+      ['\ud83d\ude45', 'Never pitch the front desk', 'Your only goal is a name, a time, and the printout in the right hands.']
+    ];
+    return '<h3 class="dh3">\ud83d\udee1\ufe0f Getting past the front desk</h3><p class="dsub">The front desk decides if the owner ever hears your name. Make their day easier, not harder.</p><div class="fdk">' + tips.map(function (t) { return '<div><i>' + t[0] + '</i><span><b>' + t[1] + '</b><em>' + t[2] + '</em></span></div>'; }).join('') + '</div>';
+  }
+  function locate() {
+    var b = $('nhere'); if (!navigator.geolocation) { b.textContent = 'Location isn\u2019t available here'; return; }
+    b.textContent = 'Finding you...';
+    navigator.geolocation.getCurrentPosition(function (pos) { HERE = { lat: pos.coords.latitude, lng: pos.coords.longitude }; track('click', { text: 'Near me: use my location', sec: 'near' }); renderNear(); },
+      function () { b.textContent = 'Allow location in your browser to use this'; }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-nn]'); if (b) { NNICHE = b.getAttribute('data-nn'); renderNear(); return; }
+    var pb = e.target.closest('[data-proof]'); if (pb && LASTM) { var p = LASTL.filter(function (x) { return x.id === pb.getAttribute('data-proof'); })[0]; proof(LASTM, p, pb.getAttribute('data-pmode')); }
+  });
+  /* The printout: what AI said for the search, dated, with the business called out as missing. */
+  function proof(m, p, mode) {
+    var W = 1275, H = 1650, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d'), F = "'Hanken Grotesk', Arial, sans-serif", BF = "'Bricolage Grotesque', Arial, sans-serif";
+    var e = (m.engines || [])[0] || { name: 'Google Maps', top: m.top || [] }, ai = m.source === 'ai';
     c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
-    c.fillStyle = '#FF5A3C'; c.beginPath(); c.arc(99, 129, 9, 0, 7); c.fill(); c.fillStyle = '#1F4FE0'; c.font = '700 28px ' + BF; c.fillText('GOOGLE\'S TOP 10 TODAY', 122, 140);
-    c.fillStyle = '#0B1A2E'; c.font = '400 54px ' + F; var q = '\u201c' + m.query + '\u201d'; c.fillText(q.length > 34 ? q.slice(0, 33) + '\u2026\u201d' : q, 90, 225);
-    c.fillStyle = '#8C94A3'; c.font = '400 28px ' + F; c.fillText('Checked ' + new Date(m.at).toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' }), 90, 275);
-    (m.top || []).slice(0, 10).forEach(function (t, i) { var y = 340 + i * 72; c.fillStyle = i % 2 ? '#fff' : '#F6F7F9'; c.fillRect(70, y - 46, W - 140, 66); c.fillStyle = '#1F4FE0'; c.font = '700 30px ' + F; c.fillText(String(t.rank), 96, y); c.fillStyle = '#0B1A2E'; c.font = '400 32px ' + F; var nm = t.name.length > 40 ? t.name.slice(0, 39) + '\u2026' : t.name; c.fillText(nm, 150, y); });
-    var by = 340 + 10 * 72 + 20;
-    if (p) { c.fillStyle = '#FDEDEA'; c.fillRect(70, by - 10, W - 140, 120); c.fillStyle = '#B42318'; c.font = '700 30px ' + F; c.fillText('Not on the list:', 96, by + 38); c.fillStyle = '#0B1A2E'; c.font = '700 36px ' + F; c.fillText(p.name.length > 38 ? p.name.slice(0, 37) + '\u2026' : p.name, 96, by + 86); }
-    c.fillStyle = '#0B1A2E'; c.font = '700 40px ' + BF; c.fillText(fmtPhone(ME.phone) ? 'Text ' + first() + ' ' + fmtPhone(ME.phone) : fullName(), 90, H - 110);
-    c.fillStyle = '#46526A'; c.font = '400 28px ' + F; c.fillText('Local AI Registry \u00b7 We get practices named by Google and AI. Guaranteed.', 90, H - 64);
+    c.fillStyle = '#FF5A3C'; c.beginPath(); c.arc(109, 139, 10, 0, 7); c.fill(); c.fillStyle = '#1F4FE0'; c.font = '700 30px ' + BF; c.fillText((ai ? 'WHAT ' + e.name.toUpperCase() + ' SAYS' : 'GOOGLE MAPS TOP 10').replace("'", ''), 134, 150);
+    c.fillStyle = '#8C94A3'; c.font = '400 60px ' + F; c.fillText('We asked:', 100, 250);
+    c.fillStyle = '#0B1A2E'; c.font = '400 60px ' + F; var q = '\u201c' + m.query.replace(/^best/, 'Best') + '?\u201d'; c.fillText(q.length > 40 ? q.slice(0, 39) + '\u2026' : q, 100, 330);
+    c.fillStyle = '#8C94A3'; c.font = '400 30px ' + F; c.fillText('Asked ' + new Date(m.at).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }), 100, 385);
+    (e.top || []).slice(0, 10).forEach(function (t, i) { var y = 470 + i * 78; c.fillStyle = i % 2 ? '#fff' : '#F6F7F9'; c.fillRect(80, y - 50, W - 160, 72); c.fillStyle = '#1F4FE0'; c.font = '700 32px ' + F; c.fillText(String(t.rank), 110, y); c.fillStyle = '#0B1A2E'; c.font = '400 34px ' + F; var nm = t.name.length > 48 ? t.name.slice(0, 47) + '\u2026' : t.name; c.fillText(nm, 170, y); });
+    var by = 470 + Math.min(10, (e.top || []).length) * 78 + 30;
+    if (p) { c.fillStyle = '#FDEDEA'; c.fillRect(80, by - 10, W - 160, 140); c.fillStyle = '#B42318'; c.font = '700 32px ' + F; c.fillText('Not on the list:', 110, by + 44); c.fillStyle = '#0B1A2E'; c.font = '700 42px ' + F; c.fillText(p.name.length > 42 ? p.name.slice(0, 41) + '\u2026' : p.name, 110, by + 100); }
+    c.fillStyle = '#E3E7EE'; c.fillRect(100, H - 250, W - 200, 2);
+    c.fillStyle = '#8C94A3'; c.font = '400 54px ' + F; c.fillText('We get you on this list.', 100, H - 170); c.fillStyle = '#0B1A2E'; c.fillText('Guaranteed.', 730, H - 170);
+    c.fillStyle = '#0B1A2E'; c.font = '700 36px ' + BF; c.fillText(fullName() + (fmtPhone(ME.phone) ? ' \u00b7 ' + fmtPhone(ME.phone) : ''), 100, H - 95);
+    c.fillStyle = '#46526A'; c.font = '400 28px ' + F; c.fillText('Local AI Registry \u00b7 localairegistry.com', 100, H - 52);
+    track('click', { text: 'Printout ' + (mode || '') + ' ' + (p ? p.name : m.niche), sec: 'near' });
+    if (mode === 'print') {
+      var url = cv.toDataURL('image/png'), w = window.open('', '_blank');
+      if (!w) return;
+      w.document.write('<!doctype html><title>' + esc(p ? p.name : m.query) + '</title><style>@page{size:letter;margin:0}body{margin:0}img{width:100%;display:block}</style><img src="' + url + '" onload="setTimeout(function(){print()},300)">'); w.document.close();
+      return;
+    }
     cv.toBlob(function (blob) {
-      var f = new File([blob], 'Google top 10 ' + (p ? p.name : m.niche) + '.png', { type: 'image/png' });
-      var cap = p ? 'Here\'s Google\'s top 10 for "' + m.query + '" today. ' + p.name + ' isn\'t on it yet. Happy to show you how we fix that: ' + shortLink() : 'Google\'s top 10 for "' + m.query + '" today.';
-      try { navigator.clipboard.writeText(cap); } catch (e) {}
+      var f = new File([blob], 'What AI says ' + (p ? p.name : m.niche).replace(/[^A-Za-z0-9 ]/g, '') + '.png', { type: 'image/png' });
+      var cap = p ? 'Hi! Here\u2019s what ' + (ai ? e.name : 'Google') + ' says when someone asks for the best ' + m.niche + ' near ' + m.city + ' today. ' + p.name + ' isn\u2019t on it yet. We get businesses on this list. Guaranteed. Happy to show you how: ' + shortLink() : 'What ' + (ai ? e.name : 'Google') + ' recommends for "' + m.query + '" today.';
+      try { navigator.clipboard.writeText(cap); } catch (x) {}
       if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function () {});
       else { var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }
-      track('click', { text: 'Proof image ' + (p ? p.name : m.niche), sec: 'near' });
     }, 'image/png');
   }
   function mapIt(prospects, top) {
@@ -226,9 +319,9 @@
       var a = ME.profile.address; if (MAP) { MAP.remove(); MAP = null; }
       var m = MAP = L.map('nmap', { scrollWheelZoom: false }).setView([a.lat, a.lng], 12);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(m);
-      L.circleMarker([a.lat, a.lng], { radius: 9, color: '#0B1A2E', fillColor: '#0B1A2E', fillOpacity: 1, weight: 3 }).addTo(m).bindTooltip('You');
-      var pts = [[a.lat, a.lng]];
-      var pin = function (p, i, good) { if (!p.lat) return; pts.push([p.lat, p.lng]); L.marker([p.lat, p.lng], { icon: L.divIcon({ className: 'npin' + (good ? ' good' : ' skip'), html: '<span>' + (good ? i + 1 : '') + '</span>', iconSize: [26, 26] }) }).addTo(m).bindPopup('<b>' + esc(p.name) + '</b><br>' + (good ? 'Not in Google\'s top 10' : 'Already #' + p.rank)).on('click', function () { var r = document.getElementById('np' + p.id); if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'center' }); r.classList.add('hl'); setTimeout(function () { r.classList.remove('hl'); }, 1500); } }); };
+      var me2 = HERE || a; L.circleMarker([me2.lat, me2.lng], { radius: 9, color: '#fff', fillColor: HERE ? '#1F4FE0' : '#0B1A2E', fillOpacity: 1, weight: 3 }).addTo(m).bindTooltip(HERE ? 'You, right now' : 'Your address');
+      var pts = [[me2.lat, me2.lng]];
+      var pin = function (p, i, good) { if (!p.lat) return; pts.push([p.lat, p.lng]); L.marker([p.lat, p.lng], { icon: L.divIcon({ className: 'npin' + (good ? ' good' : ' skip'), html: '<span>' + (good ? i + 1 : '') + '</span>', iconSize: [26, 26] }) }).addTo(m).bindPopup('<b>' + esc(p.name) + '</b><br>' + (good ? 'Not named by AI. Great visit.' : 'Already named')).on('click', function () { var r = document.getElementById('np' + p.id); if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'center' }); r.classList.add('hl'); setTimeout(function () { r.classList.remove('hl'); }, 1500); } }); };
       top.forEach(function (p, i) { pin(p, i, false); }); prospects.forEach(function (p, i) { pin(p, i, true); });
       if (pts.length > 1) m.fitBounds(pts, { padding: [24, 24], maxZoom: 13 });
     };

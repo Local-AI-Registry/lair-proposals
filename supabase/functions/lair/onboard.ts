@@ -60,7 +60,7 @@ async function aiAsk(engine: string, niche: string, city: string, st: string) {
     const j: any = await r.json();
     text = j.output_text || (j.output || []).flatMap((o: any) => (o.content || []).map((c: any) => c.text || "")).join("\n");
   } else {
-    const model = env("OB_AI_SEARCH_MODEL") || "gemini-2.5-flash";
+    const model = env("OB_AI_SEARCH_MODEL") || "gemini-flash-latest";
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY") },
       body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }) });
     const j: any = await r.json();
