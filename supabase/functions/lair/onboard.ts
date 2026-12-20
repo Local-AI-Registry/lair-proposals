@@ -94,6 +94,15 @@ async function obSendInvite(inv: any) {
 /* Texts: TextBee (your own Android phone as the gateway, 300 free a month) or Textbelt (pay per text). Whichever key is set. */
 async function smsSend(to: string, body: string) {
   if (!to) return false;
+  if (env("BLOOIO_KEY")) {
+    // iMessage (blue bubble) via Blooio; one idempotency key per recipient + text so retries don't double-send.
+    const idem = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(to + "|" + body)))).slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
+    const r = await fetch(`https://api.blooio.com/v2/api/chats/${encodeURIComponent(to)}/messages`, { method: "POST",
+      headers: { authorization: `Bearer ${env("BLOOIO_KEY")}`, "content-type": "application/json", "idempotency-key": "ob-" + idem },
+      body: JSON.stringify({ text: body }) }).catch(() => null);
+    if (r && r.ok) return true;
+    if (r) console.log("blooio send failed", r.status, (await r.text().catch(() => "")).slice(0, 300));
+  }
   if (env("TEXTBEE_KEY") && env("TEXTBEE_DEVICE")) {
     const r = await fetch(`https://api.textbee.dev/api/v1/gateway/devices/${env("TEXTBEE_DEVICE")}/send-sms`, { method: "POST",
       headers: { "x-api-key": env("TEXTBEE_KEY"), "content-type": "application/json" }, body: JSON.stringify({ recipients: [to], message: body }) }).catch(() => null);
@@ -107,7 +116,7 @@ async function smsSend(to: string, body: string) {
   }
   return false;
 }
-const smsReady = () => !!((env("TEXTBEE_KEY") && env("TEXTBEE_DEVICE")) || env("TEXTBELT_KEY"));
+const smsReady = () => !!(env("BLOOIO_KEY") || (env("TEXTBEE_KEY") && env("TEXTBEE_DEVICE")) || env("TEXTBELT_KEY"));
 async function obSession(req: Request) {
   const t = req.headers.get("x-ob-session") || "";
   if (!t) return null;
