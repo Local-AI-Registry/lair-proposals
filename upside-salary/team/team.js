@@ -119,7 +119,7 @@
     var read = t.some(function (e) { return e.type === 'sms_read'; }), deliv = t.some(function (e) { return e.type === 'sms_delivered'; });
     var html = t.map(function (e, k) {
       var tm = new Date(e.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), d = e.data || {};
-      if (e.type === 'sms_out' || e.type === 'sms_fail') return '<div class="bub out' + (e.type === 'sms_fail' ? ' fail' : '') + '"><p>' + esc(d.text || '').replace(/\n/g, '<br>') + (d.card ? '<span class="card">Contact card: Marcus Hale</span>' : '') + '</p><time>' + tm + (e.type === 'sms_fail' ? ' · did not send' : k === lastOut ? (read ? ' · Read' : deliv ? ' · Delivered' : ' · Sent') : '') + '</time></div>';
+      if (e.type === 'sms_out' || e.type === 'sms_fail') return '<div class="bub out' + (e.type === 'sms_fail' ? ' fail' : '') + '"><p>' + esc(d.text || '').replace(/\n/g, '<br>') + (d.card ? '<span class="vc">&#128100; Contact card: Marcus Hale</span>' : '') + '</p><time>' + tm + (e.type === 'sms_fail' ? ' · did not send' : k === lastOut ? (read ? ' · Read' : deliv ? ' · Delivered' : ' · Sent') : '') + '</time></div>';
       if (e.type === 'sms_in') return '<div class="bub in"><p>' + esc(d.text || '') + '</p><time>' + tm + '</time></div>';
       return '';
     }).join('');
@@ -146,7 +146,7 @@
     if (!sel) return;
     var i = sel.i, replied = (i.texts || []).some(function (e) { return e.type === 'sms_in'; });
     var evs = (i.texts || []).map(function (e) { return { type: e.type, at: e.at, data: { text: e.text, card: e.card } }; });
-    $('mpane').innerHTML = '<div class="mph"><button type="button" class="mback" id="mback" aria-label="Back">&#8249;</button><span class="ma"></span><div><b>' + esc(i.name) + '</b><br><span>' + esc(fmtPhone(i.phone)) + ' · texting as Marcus Hale</span></div><button type="button" class="b" id="mdet" style="margin-left:auto">Details</button></div>' +
+    $('mpane').innerHTML = '<div class="mph"><button type="button" class="mback" id="mback" aria-label="Back">&#8249;</button><div><b>' + esc(i.name) + '</b><br><span>' + esc(fmtPhone(i.phone)) + ' · texting as Marcus Hale</span></div><button type="button" class="b" id="mdet" style="margin-left:auto">Details</button></div>' +
       (evs.length ? thread(evs).replace(/<p class="cs">[^<]*<\/p>$/, '') : '<div class="thread"><p class="cs mempty">No texts yet. Use Resend in Details to send Marcus\'s hello.</p></div>') +
       '<div class="mbox"><textarea id="mtxt" rows="1" placeholder="Text as Marcus"></textarea><button type="button" class="cta" id="msend">Send</button></div>' +
       '<p class="mnote">' + (replied ? 'They replied, so links and cards will go through.' : 'Until they reply, iMessage only allows plain text. No links yet.') + '</p>';
