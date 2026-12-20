@@ -133,7 +133,26 @@
   $('fchips').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; FILTER = b.getAttribute('data-f'); render(); });
   $('q').addEventListener('input', render); $('fby').addEventListener('change', render);
   $('rows').addEventListener('click', function (e) { var b = e.target.closest('.pr'); if (!b) return; select(b.getAttribute('data-id')); });
-  document.querySelectorAll('.ibtabs [data-view]').forEach(function (b) { b.onclick = function () { VIEW = b.getAttribute('data-view'); document.querySelectorAll('.ibtabs [data-view]').forEach(function (x) { x.classList.toggle('on', x === b); }); $('vinbox').hidden = VIEW !== 'inbox'; $('vpipe').hidden = VIEW !== 'pipe'; }; });
+  /* AI credit card (Pipeline tab): estimated Gemini balance, burn rate and run-out date. */
+  function aiCard() {
+    var money = function (v) { return '$' + (Math.round(v * 100) / 100).toFixed(2); };
+    api('ob-ai-status').then(function (f) {
+      $('ai-bal').textContent = f.balance == null ? 'Not logged' : money(f.balance);
+      $('ai-day').textContent = money(f.perDay || 0);
+      $('ai-left').textContent = f.daysLeft == null ? (f.balance == null ? 'Log a top-up' : 'No spend yet') : (f.daysLeft < 1 ? 'Today' : Math.floor(f.daysLeft) + ' days' + (f.runsOut ? ' (' + f.runsOut + ')' : ''));
+      $('ai-calls').textContent = f.calls || 0;
+      $('ai-left').parentNode.classList.toggle('low', f.daysLeft != null && f.daysLeft <= 10);
+      var e = f.lastError; $('ai-err').hidden = !(e && /prepay|credit|billing|quota|exhaust/i.test(e.err || '') && Date.now() - new Date(e.at).getTime() < 864e5);
+      if (!$('ai-err').hidden) $('ai-err').textContent = 'Gemini is out of credit right now. Marcus auto-replies and the AI check are paused until you top up.';
+      $('ai-auto').textContent = f.auto ? 'Marcus auto-replies are on. If anyone on the team replies from the console, Marcus stays quiet for 30 minutes.' : 'Marcus auto-replies are off.';
+    }).catch(function () {});
+  }
+  if ($('aitop')) $('aitop').onsubmit = function (e) {
+    e.preventDefault(); var v = +$('ai-usd').value; if (!(v > 0)) { $('ai-usd').focus(); return; }
+    var b = this.querySelector('.cta'); b.textContent = 'Saving...';
+    api('ob-ai-topup', { method: 'POST', body: JSON.stringify({ usd: v }) }).then(function () { b.textContent = 'Logged'; $('ai-usd').value = ''; aiCard(); setTimeout(function () { b.textContent = 'Log top-up'; }, 1600); }).catch(function () { b.textContent = 'Log top-up'; });
+  };
+  document.querySelectorAll('.ibtabs [data-view]').forEach(function (b) { b.onclick = function () { VIEW = b.getAttribute('data-view'); if (VIEW === 'pipe') aiCard(); document.querySelectorAll('.ibtabs [data-view]').forEach(function (x) { x.classList.toggle('on', x === b); }); $('vinbox').hidden = VIEW !== 'inbox'; $('vpipe').hidden = VIEW !== 'pipe'; }; });
   document.querySelectorAll('.kpi').forEach(function (b) { b.onclick = function () { FILTER = { all: 'all', unopened: 'unopened', opened: 'opened', signed: 'signed' }[b.getAttribute('data-f')] || 'all'; document.querySelector('.ibtabs [data-view="inbox"]').click(); render(); }; });
 
   /* ---------- invite flow: a short step-by-step dialog ---------- */
