@@ -32,6 +32,19 @@
   function fill(me) {
     document.body.classList.add('ob-in', me.emp_type === 'W-2' ? 'ob-w2' : 'ob-1099');
     if (me.signed) document.body.classList.add('ob-signed');
+    // Rep dashboard: Marcus's number and the earnings calculator.
+    if (me.marcus_phone) {
+      var d = String(me.marcus_phone).replace(/\D/g, '').slice(-10), f = d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : me.marcus_phone;
+      document.querySelectorAll('[data-ob-marcus-fmt]').forEach(function (el) { el.textContent = f; });
+      document.querySelectorAll('[data-ob-marcus-sms]').forEach(function (el) { el.href = 'sms:+1' + d; });
+    }
+    var dcn = document.getElementById('dcn');
+    if (dcn && window.OBTerms) {
+      var tt = OBTerms.clean(me.terms || {}), rate = OBTerms.total(tt), intro = tt.pct_intro > rate ? tt.pct_intro : 0, im = intro ? Math.min(12, tt.intro_months || 0) : 0;
+      var money = function (v) { return '$' + Math.round(v).toLocaleString('en-US'); };
+      var calc = function () { var n = +dcn.value; document.getElementById('dcnv').textContent = n; var m = n * 5000 * rate / 100; document.getElementById('dcm').textContent = money(m); document.getElementById('dcy').textContent = money(n * 5000 * (intro * im + rate * (12 - im)) / 100); };
+      dcn.addEventListener('input', calc); calc();
+    }
     // Sticky "Sign your agreement" pill on every page until they sign (not on the agreement page itself).
     if (!me.signed && me.emp_type !== 'W-2' && page !== 'agreement' && !document.querySelector('.obstick')) {
       var a = document.createElement('a'); a.className = 'obstick'; a.href = base + 'agreement/#sign';
