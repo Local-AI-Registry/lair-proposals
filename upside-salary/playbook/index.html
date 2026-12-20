@@ -889,6 +889,41 @@ a.pfr em{display:block;font-style:normal;font:700 13px/1 var(--head);color:var(-
 @media (max-width:900px){.steps,.bp,.defs,.after{grid-template-columns:repeat(2,minmax(0,1fr))}.convs,.intros{grid-template-columns:minmax(0,1fr);max-width:560px}.pbtoc{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.facts3,.gl,.dodont{grid-template-columns:minmax(0,1fr)}.demo{grid-template-columns:minmax(0,1fr)}.demo .phone{max-width:150px;margin:0 auto}.bp{grid-template-columns:minmax(0,1fr)}.bt{font-size:19px}.bt2{font-size:18px}}
 @media (max-width:420px){.steps,.defs,.after{grid-template-columns:minmax(0,1fr)}}
+.ctr{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:center;max-width:960px;margin:34px auto 0;background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:var(--shadow);text-align:left}
+.ctr .k{font:700 11px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--coral)}
+.ctr h3{font:700 24px/1.2 var(--head);color:var(--ink);margin-top:10px}
+.ctr .say{font:italic 500 clamp(20px,2.2vw,23px)/1.4 var(--disp);color:var(--ink);margin-top:12px;border-left:3px solid var(--blue);padding-left:14px}
+.ctr .tip{font-size:15px;line-height:1.5;margin-top:12px}
+.ctri svg{display:block;width:100%;height:auto;overflow:visible}
+.vt{font:600 12.5px/1 var(--text);fill:#0B1A2E}
+.beam2{transform-origin:160px 90px;transform-box:view-box;transform:rotate(-12deg)}
+.ctri.in .beam2{animation:tip2 1s cubic-bezier(.3,1.4,.5,1) 2.6s forwards}
+@keyframes tip2{to{transform:rotate(10deg)}}
+.cn{opacity:0;transform:translateY(-70px)}
+.ctri.in .cn{animation:drop .5s cubic-bezier(.3,1.3,.5,1) forwards;animation-delay:calc(.4s + var(--k)*.4s)}
+.vd{transition:transform 1s cubic-bezier(.6,0,.3,1),opacity 1s}
+.ctri.in .vd{animation:merge 1.1s cubic-bezier(.6,0,.3,1) forwards;animation-delay:calc(.8s + var(--k)*.15s)}
+@keyframes merge{60%{opacity:1}to{transform:translate(var(--x),var(--y)) scale(.4);opacity:0}}
+.one{opacity:.25;transform:scale(.92);transform-box:fill-box;transform-origin:center}
+.ctri.in .one{animation:pop .6s cubic-bezier(.2,1.4,.4,1) 2.2s forwards}
+.objs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:960px;margin:22px auto 0;text-align:left}
+.obj{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+.obj .o{font:700 17px/1.3 var(--head);color:var(--ink);margin:0}
+.obj .c{font-size:15.5px;line-height:1.5;margin:10px 0 0;padding:10px 14px;background:var(--blueT);color:var(--ink);border-radius:14px 14px 14px 4px}
+.obj.you .c{background:var(--paper)}
+.tri3{max-width:420px;margin:30px auto 0}
+.tri3 svg{display:block;width:100%;height:auto;overflow:visible}
+.tri3 .ln1,.tri3 .ln2{stroke-dashoffset:0;animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.tri3 .ln3{stroke-dasharray:220;stroke-dashoffset:220}
+.tri3.in .ln3{animation:draw 1s ease 1.6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.tri3 .bub1,.tri3 .bub2,.tri3 .bub3{opacity:0;transform:scale(.6);transform-box:fill-box;transform-origin:center}
+.tri3.in .bub1{animation:pop .5s cubic-bezier(.2,1.4,.4,1) .4s forwards}
+.tri3.in .bub2{animation:pop .5s cubic-bezier(.2,1.4,.4,1) .9s forwards}
+.tri3.in .bub3{animation:pop .5s cubic-bezier(.2,1.4,.4,1) 2.4s forwards}
+@media (max-width:760px){.ctr{grid-template-columns:minmax(0,1fr)}.objs{grid-template-columns:minmax(0,1fr);max-width:560px}.vt{font-size:14px}}
+.ot{font:700 17px/1 var(--head);fill:#fff}
 a.lumis{color:var(--ink)}
 .back{display:inline-flex;align-items:center;min-height:44px;font:600 15px/1 var(--text);color:var(--blue);text-decoration:none;margin-bottom:10px}
 .fw2{max-width:640px;margin:36px auto 0}
@@ -925,6 +960,25 @@ a.lumis{color:var(--ink)}
 .morel.dk a{color:var(--ink);border-color:var(--line);background:#fff}
 @media (max-width:760px){.lmg2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.earn2{grid-template-columns:minmax(0,1fr)}.fn2{font-size:26px}.fs2{font-size:13px}}
+.agr h3{font:700 17px/1.3 var(--head);color:var(--ink);margin:28px 0 8px;letter-spacing:-.005em}
+.agr h4{font:700 15.5px/1.3 var(--head);color:var(--ink);margin:18px 0 6px}
+.agr p,.agr li{font-size:15.5px;line-height:1.65;color:#1d2433;margin:8px 0}
+.agr ul{margin:6px 0 6px 0;padding-left:22px}
+.agr b{color:var(--ink)}
+.agt{font:400 clamp(26px,3.4vw,34px)/1.15 Georgia,serif;color:var(--ink);text-align:center;margin:30px 0 0}
+.ags{text-align:center;font:700 12px/1 var(--head)!important;letter-spacing:.16em;text-transform:uppercase;color:var(--blue)!important;margin-top:10px!important}
+.lhl{display:flex;align-items:center;gap:12px}
+.lhl svg{width:34px;height:34px}
+.lhl b{display:block;font:800 15px/1.1 var(--head);letter-spacing:.14em;color:var(--ink)}
+.lhl span{display:block;font:700 10.5px/1.3 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-top:4px}
+.tstamp{position:absolute;top:0;right:0;border:2px solid #C2361A;color:#C2361A;border-radius:6px;padding:5px 10px;font:800 12px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;transform:rotate(4deg)}
+.fillin{background:#FFF3C4;padding:0 3px;border-radius:3px}
+.agsig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:16px}
+.agsig div{display:flex;flex-direction:column;gap:10px;font:15px/1.4 var(--text);color:var(--ink)}
+.agsig b{font:800 12px/1 var(--head);letter-spacing:.14em;text-transform:uppercase}
+.agsig .ln{border-bottom:1px solid rgba(11,26,46,.35);padding-top:16px;font-size:12px;color:var(--soft)}
+@media (max-width:600px){.agsig{grid-template-columns:minmax(0,1fr)}.tstamp{position:static;align-self:flex-start}}
+@media print{.agr .fillin{background:none}.morel{display:none!important}}
 </style>
 </head>
 <body>
@@ -1135,20 +1189,66 @@ a.lumis{color:var(--ink)}
   <div class="wrap">
     <div class="t rv">
       <span class="eye">When they push back</span>
-      <h2><span class="g">Easy answers.</span> <span class="nw">No sales&nbsp;voice.</span></h2>
+      <h2><span class="g">"$5,000 a month?"</span> <span class="nw">Yep. Here's&nbsp;why.</span></h2>
+      <p class="sub">Price is the first thing you'll hear. Don't flinch. You have two easy counters, and both are&nbsp;true.</p>
     </div>
-    <div class="faq rv">
-      <details open><summary>"Is this just SEO?"</summary><p>"SEO gets you into Google's list of links. This gets you named in the answer itself. Different game, and most agencies aren't playing it&nbsp;yet."</p></details>
-      <details><summary>"I already have an agency."</summary><p>"Keep them if you like them. Just ask one question: are we named in ChatGPT? If not, that's the&nbsp;gap."</p></details>
-      <details><summary>"How much is it?"</summary><p>"One plan, $5,000 a month, and the website is included. It starts with a free AI visibility audit, so you see where you stand&nbsp;first."</p></details>
-      <details><summary>"Does it actually work?"</summary><p>"It's guaranteed. And the audit is free, so you see the problem before you spend a&nbsp;dime."</p></details>
-      <details><summary>"I'm too busy right now."</summary><p>"Totally. It's a quick call, and they do the work. Want me to just send the calendar&nbsp;link?"</p></details>
-      <details><summary>Your worry: "I'm not technical."</summary><p>Neither are they. Your job is the intro, not the explanation. If a question gets deep, say: "Great question for Steve." That's a perfect&nbsp;answer.</p></details>
-      <details><summary>Your worry: "I don't want to sound salesy."</summary><p>Then don't sell. Share. "I know a guy" is a favor, not a pitch. You're helping a friend fix a problem they didn't know they&nbsp;had.</p></details>
+
+    <div class="ctr rv">
+      <div class="ctrt"><span class="k">Counter 1</span><h3>It pays for itself, and&nbsp;then&nbsp;some.</h3>
+        <p class="say">"Yeah, it's $5K. What's one new customer worth to you? Being the name AI gives out means new people find you every month. You spend money to make way more&nbsp;money."</p>
+        <p class="tip">Then do the math with them. Ask what one new customer is worth and how many a month would cover it. Let them say the number out&nbsp;loud.</p></div>
+      <div class="ctri an">
+        <svg viewBox="0 0 320 240" role="img" aria-label="A balance. On the left, one block labeled $5K. On the right, new customer coins drop in one by one until the right side outweighs the left.">
+          <path d="M160 214V92" stroke="#0B1A2E" stroke-width="3" stroke-linecap="round"/><path d="M120 216h80" stroke="#0B1A2E" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="160" cy="90" r="6" fill="#0B1A2E"/>
+          <g class="beam2"><path d="M50 90H270" stroke="#0B1A2E" stroke-width="3" stroke-linecap="round"/>
+            <g><path d="M50 90l-30 52h60z" fill="none" stroke="#8C94A3" stroke-width="1.6"/><path d="M14 142h72" stroke="#0B1A2E" stroke-width="3" stroke-linecap="round"/><rect x="26" y="112" width="48" height="28" rx="6" fill="#FF5A3C"/><text x="50" y="131" text-anchor="middle" class="bt">$5K</text></g>
+            <g><path d="M270 90l-30 52h60z" fill="none" stroke="#8C94A3" stroke-width="1.6"/><path d="M234 142h72" stroke="#0B1A2E" stroke-width="3" stroke-linecap="round"/>
+              <g class="cn" style="--k:0"><circle cx="252" cy="130" r="10" fill="#1F4FE0"/><path d="M248 130l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+              <g class="cn" style="--k:1"><circle cx="274" cy="130" r="10" fill="#1F4FE0"/><path d="M270 130l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+              <g class="cn" style="--k:2"><circle cx="296" cy="130" r="10" fill="#1F4FE0"/><path d="M292 130l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+              <g class="cn" style="--k:3"><circle cx="263" cy="111" r="10" fill="#1F4FE0"/><path d="M259 111l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+              <g class="cn" style="--k:4"><circle cx="285" cy="111" r="10" fill="#1F4FE0"/><path d="M281 111l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+            </g></g>
+          <text x="270" y="36" text-anchor="middle" class="bt2">New customers</text><text x="50" y="36" text-anchor="middle" class="bt2">The cost</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="ctr rv">
+      <div class="ctrt"><span class="k">Counter 2</span><h3>It can actually save them&nbsp;money.</h3>
+        <p class="say">"Honestly? You might save money. You can fire your PR firm, your website company, your SEO agency and your video guy. They do it all, in one, for one&nbsp;price."</p>
+        <p class="tip">Ask them to add up what they pay those vendors today. Let the total do the&nbsp;talking.</p></div>
+      <div class="ctri an">
+        <svg viewBox="0 0 320 240" role="img" aria-label="Six separate vendor cards, PR, Website, SEO, Video, Listings and Reviews, slide together into one Local AI Registry box with one price.">
+          <g class="vd" style="--k:0;--x:110px;--y:52px"><rect x="10" y="14" width="86" height="30" rx="8" fill="#fff" stroke="#8C94A3"/><text x="53" y="34" text-anchor="middle" class="vt">PR firm</text></g>
+          <g class="vd" style="--k:1;--x:0px;--y:52px"><rect x="117" y="14" width="86" height="30" rx="8" fill="#fff" stroke="#8C94A3"/><text x="160" y="34" text-anchor="middle" class="vt">Website</text></g>
+          <g class="vd" style="--k:2;--x:-110px;--y:52px"><rect x="224" y="14" width="86" height="30" rx="8" fill="#fff" stroke="#8C94A3"/><text x="267" y="34" text-anchor="middle" class="vt">SEO agency</text></g>
+          <g class="vd" style="--k:3;--x:110px;--y:10px"><rect x="10" y="56" width="86" height="30" rx="8" fill="#fff" stroke="#8C94A3"/><text x="53" y="76" text-anchor="middle" class="vt">Video</text></g>
+          <g class="vd" style="--k:4;--x:0px;--y:10px"><rect x="117" y="56" width="86" height="30" rx="8" fill="#fff" stroke="#8C94A3"/><text x="160" y="76" text-anchor="middle" class="vt">Listings</text></g>
+          <g class="vd" style="--k:5;--x:-110px;--y:10px"><rect x="224" y="56" width="86" height="30" rx="8" fill="#fff" stroke="#8C94A3"/><text x="267" y="76" text-anchor="middle" class="vt">Reviews</text></g>
+          <path d="M160 100v26" stroke="#1F4FE0" stroke-width="2.4" stroke-dasharray="4 4"/><path d="M152 120l8 10 8-10" fill="none" stroke="#1F4FE0" stroke-width="2.4" stroke-linecap="round"/>
+          <g class="one"><rect x="40" y="140" width="240" height="84" rx="16" fill="#1F4FE0"/><g transform="translate(149 150) scale(.22)"><path d="M50 10 L92 86 L64 86 L50 58 L36 86 L8 86 Z" fill="#fff"/><path d="M50 10 L61 30 L39 30 Z" fill="#FF5A3C"/></g><text x="160" y="206" text-anchor="middle" class="ot">One team. One price.</text></g>
+        </svg>
+      </div>
+    </div>
+
+    <h3 class="tsub2 rv">Every other pushback, with the&nbsp;counter</h3>
+    <div class="objs">
+      <div class="obj rv"><p class="o">"Is this just SEO?"</p><p class="c">"SEO gets you on a list of links. This gets you named in the answer itself. Different game, and most agencies aren't playing it&nbsp;yet."</p></div>
+      <div class="obj rv"><p class="o">"I already have an agency."</p><p class="c">"Ask them one thing: are we named in ChatGPT? If the answer is no, you're paying for last year's&nbsp;internet."</p></div>
+      <div class="obj rv"><p class="o">"I tried SEO before. It didn't&nbsp;work."</p><p class="c">"That's why this is guaranteed. And the audit is free, so you see exactly where you stand before you spend a&nbsp;dime."</p></div>
+      <div class="obj rv"><p class="o">"Is AI really that&nbsp;big?"</p><p class="c">"Ask your kids how they find a restaurant. Then let's ask ChatGPT about your business, right&nbsp;now."</p></div>
+      <div class="obj rv"><p class="o">"I'll just do it myself with&nbsp;ChatGPT."</p><p class="c">"ChatGPT can't make itself recommend you. It's 11 jobs across your site, Google, reviews, press and more. That's what the team&nbsp;does."</p></div>
+      <div class="obj rv"><p class="o">"We're busy enough right&nbsp;now."</p><p class="c">"Love that. Busy is the best time to lock in your spot, before a competitor becomes the name AI gives&nbsp;out."</p></div>
+      <div class="obj rv"><p class="o">"I need to think about&nbsp;it."</p><p class="c">"Totally. Start with the free audit. It's a quick call, and you'll have something real to think&nbsp;about."</p></div>
+      <div class="obj rv"><p class="o">"Send me some&nbsp;info."</p><p class="c">"Better: I'll put you on a text with Steve. He'll show you what AI says about you, live. Way more useful than a&nbsp;PDF."</p></div>
+      <div class="obj rv you"><p class="o">Your worry: "I'm not&nbsp;technical."</p><p class="c">Neither are they. Your job is the intro. If it gets deep, say "Great question for Steve." That's a perfect&nbsp;answer.</p></div>
+      <div class="obj rv you"><p class="o">Your worry: "I don't want to sound&nbsp;salesy."</p><p class="c">Don't sell. Share. "I know a guy" is a favor. You're helping a friend fix a problem they didn't know they&nbsp;had.</p></div>
     </div>
     <div class="dodont rv">
-      <div class="do"><b>Do</b><ul><li>Ask questions first</li><li>Show the phone demo</li><li>Make the intro fast, same day</li><li>Let us do the selling</li></ul></div>
-      <div class="dont"><b>Don't</b><ul><li>Promise numbers or dates</li><li>Explain fine print</li><li>Pretend to be the expert</li><li>Mass-text your contacts</li></ul></div>
+      <div class="do"><b>Do</b><ul><li>Ask questions first</li><li>Show the phone demo</li><li>Let them do the money math</li><li>Make the intro fast, same day</li></ul></div>
+      <div class="dont"><b>Don't</b><ul><li>Promise numbers or dates</li><li>Explain fine print</li><li>Apologize for the price</li><li>Mass-text your contacts</li></ul></div>
     </div>
   </div>
 </section>
@@ -1160,6 +1260,17 @@ a.lumis{color:var(--ink)}
       <span class="eye">What to do next</span>
       <h2><span class="g">Make the intro.</span> <span class="nw">That's the&nbsp;job.</span></h2>
       <p class="sub">Pick one. Copy it, fill in the blanks, send it. The three-way text works&nbsp;best.</p>
+    </div>
+    <div class="tri3 an">
+      <svg viewBox="0 0 420 220" role="img" aria-label="You start a group text with your contact and Steve. Messages flow between all three, then you step back.">
+        <path class="ln1" d="M210 52L90 168" stroke="#1F4FE0" stroke-width="2.4" stroke-dasharray="6 6"/><path class="ln2" d="M210 52L330 168" stroke="#1F4FE0" stroke-width="2.4" stroke-dasharray="6 6"/><path class="ln3" d="M100 176H320" stroke="#FF5A3C" stroke-width="3"/>
+        <g><circle cx="210" cy="44" r="30" fill="#0B1A2E"/><text x="210" y="50" text-anchor="middle" class="bt">You</text></g>
+        <g><circle cx="80" cy="176" r="30" fill="#fff" stroke="#1F4FE0" stroke-width="2.4"/><text x="80" y="182" text-anchor="middle" class="bt2">Them</text></g>
+        <g><circle cx="340" cy="176" r="30" fill="#1F4FE0"/><text x="340" y="182" text-anchor="middle" class="bt">Steve</text></g>
+        <g class="bub3"><rect x="160" y="140" width="100" height="28" rx="14" fill="#FF5A3C"/><text x="210" y="159" text-anchor="middle" class="bt" style="font-size:13px">They talk</text></g>
+        <g class="bub1"><rect x="96" y="82" width="74" height="26" rx="13" fill="#fff" stroke="#0B1A2E"/><text x="133" y="100" text-anchor="middle" class="vt">"Meet Steve"</text></g>
+        <g class="bub2"><rect x="252" y="82" width="74" height="26" rx="13" fill="#fff" stroke="#0B1A2E"/><text x="289" y="100" text-anchor="middle" class="vt">"Meet them"</text></g>
+      </svg>
     </div>
     <div class="intros">
       <div class="intro rv best"><span class="rk">Best</span><h3>Start a three-way&nbsp;text</h3>
