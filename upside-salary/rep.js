@@ -149,7 +149,7 @@
   }
   var CREATIVES = [
     { k: 'post1', w: 1080, h: 1080, kind: 'Instagram post', lead: 'Is AI recommending', head: 'your practice?', sub: 'We get practices named by AI. Guaranteed.' },
-    { k: 'post2', w: 1080, h: 1350, kind: 'Feed post (tall)', lead: 'Patients stopped Googling.', head: 'They ask AI.', sub: 'Let\u2019s make sure it names you. Guaranteed.' },
+    { k: 'post2', w: 1080, h: 1350, kind: 'Feed post (tall)', lead: 'People still Google.', head: 'They read the AI answer.', sub: 'Let\u2019s make sure it names you. Guaranteed.' },
     { k: 'story1', w: 1080, h: 1920, kind: 'Story', lead: 'Patients ask AI who to see.', head: 'Does it say you?', sub: 'I can get your practice named. Guaranteed.' }
   ];
   function captions() {
