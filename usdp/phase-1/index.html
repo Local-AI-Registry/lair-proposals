@@ -37,6 +37,14 @@ h3{font:700 16px/1.3 var(--head);color:var(--ink);letter-spacing:-.005em}
 .logo{display:flex;align-items:center;gap:8px;font:700 17px/1 var(--head);color:var(--ink);letter-spacing:-.01em}
 .logo svg{width:22px;height:22px}
 
+.brands{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:34px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.brands small{font:700 11px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--soft);width:100%}
+.brands img{display:block;height:auto}
+.brands .usdp{width:190px}
+.brands .dcm{width:92px}
+.brands .plus{font:400 26px/1 var(--text);color:var(--soft)}
+@media (max-width:680px){.brands .usdp{width:150px}.brands .dcm{width:74px}.brands{gap:14px}}
+
 /* what changed */
 .changes{margin-top:28px;display:grid;gap:10px}
 .changes li{display:flex;gap:14px;align-items:flex-start;background:var(--paper);border-radius:16px;padding:14px 18px;color:var(--body)}
@@ -124,6 +132,7 @@ window.LAIR_PROPOSAL = {
 <main>
 <section class="sec" style="padding-top:clamp(36px,5vw,64px)">
   <div class="wrap">
+    <div class="brands"><small>Prepared for</small><img class="usdp" src="img/usdp-logo.png" width="904" height="248" alt="U.S. Dermatology Partners"><span class="plus" aria-hidden="true">+</span><img class="dcm" src="img/dermcare-logo.png" width="198" height="110" alt="DermCare Management"></div>
     <span class="eye">Revised Phase 1</span>
     <h1>One business. <span class="g">One master plan.</span></h1>
     <p class="lead">Phase 1 is an eight-week engagement that evaluates USDP and DermCare as one group and delivers a master plan for winning in search and AI, with a game plan for every location.</p>
