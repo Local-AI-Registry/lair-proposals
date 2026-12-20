@@ -112,7 +112,7 @@
   function ticks(c, x, y, items, size, a, white) {
     var px = x; c.save(); c.globalAlpha = a == null ? 1 : a;
     items.forEach(function (it) { c.strokeStyle = white ? '#fff' : BLUE; c.lineWidth = size * 0.14; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(px, y - size * 0.32); c.lineTo(px + size * 0.28, y - size * 0.06); c.lineTo(px + size * 0.75, y - size * 0.62); c.stroke();
-      c.font = '400 ' + size + 'px ' + H; c.fillStyle = white ? 'rgba(255,255,255,.86)' : BODY; c.fillText(it, px + size * 1.05, y); px += size * 1.05 + c.measureText(it).width + size * 1.2; });
+      c.font = '400 ' + size + 'px ' + H; c.textAlign = 'left'; c.fillStyle = white ? 'rgba(255,255,255,.86)' : BODY; c.fillText(it, px + size * 1.05, y); px += size * 1.05 + c.measureText(it).width + size * 1.2; });
     c.restore();
   }
   function lockup(c, x, y, size, white) { laiEmblem(c, x, y - size * 0.92, size, white); text(c, 'Local AI Registry', x + size * 1.25, y, { size: size * 0.95, w: 700, f: B, col: white ? '#fff' : INK }); }
@@ -130,7 +130,7 @@
     { k: 'hero', name: 'Get named by AI', video: 8, sizes: ['post', 'square', 'story'],
       cap: function () { return 'When people nearby ask AI where to go, my team makes sure it names your business. Guaranteed.' + lairCta(); },
       draw: function (c, W, Hh, t) {
-        bg(c, W, Hh, '#fff'); var st = Hh > 1500, sq = Hh <= 1080, cy = st ? 720 : sq ? 300 : 470, fs = sq ? 96 : 104;
+        bg(c, W, Hh, '#fff'); var st = Hh > 1500, sq = Hh <= 1080, fs = sq ? 96 : st ? 116 : 106, bh = 200 + fs * 1.18 + (sq ? 380 : 450), cy = Math.round((Hh - (st ? 200 : 130) - bh) / 2 + 200 + (st ? 40 : 10));
         // badge
         var ba = seg(t, 0, 0.12); c.save(); c.globalAlpha = ba; c.font = '400 28px ' + H; var bt = 'For local businesses', bw = c.measureText(bt).width + 110; rr(c, (W - bw) / 2, cy - 200, bw, 60, 30); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = LINE; c.lineWidth = 2; c.stroke();
         c.beginPath(); c.arc((W - bw) / 2 + 36, cy - 170, 16, 0, 7); c.fillStyle = BLUE; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3.5; c.beginPath(); c.moveTo((W - bw) / 2 + 29, cy - 170); c.lineTo((W - bw) / 2 + 34, cy - 165); c.lineTo((W - bw) / 2 + 43, cy - 176); c.stroke();
@@ -218,29 +218,6 @@
           });
         });
         signoff(c, W, Hh, seg(t, 0.74, 0.88));
-      } },
-    { k: 'receipt', name: 'The record', video: 7, sizes: ['post', 'story', 'square'],
-      cap: function () { return 'Every AI. One team. ChatGPT, Gemini, Google AI, Perplexity and Claude. You shouldn\u2019t need five agencies to show up in all of them. Guaranteed.' + lairCta(); },
-      draw: function (c, W, Hh, t) {
-        bg(c, W, Hh, PAPER); var st = Hh > 1500, sq = Hh <= 1080, top = st ? 250 : 150;
-        eyebrow(c, 'On the record', 90, top, BLUE, seg(t, 0, 0.1));
-        text(c, 'Every AI. One team.', 90, top + (sq ? 110 : 130), { size: sq ? 76 : 88, f: C, w: 500, col: INK, a: seg(t, 0.04, 0.2), max: W - 180 });
-        var items = ['ChatGPT', 'Gemini', 'Google AI', 'Perplexity', 'Claude'], ih = sq ? 64 : st ? 96 : 78, ry = top + (sq ? 180 : 230), rh = 90 + items.length * ih + 110, p = seg(t, 0.14, 0.3);
-        c.save(); c.globalAlpha = p; c.translate(0, (1 - p) * 40); c.shadowColor = 'rgba(11,26,46,.10)'; c.shadowBlur = 40; c.shadowOffsetY = 14; rr(c, 90, ry, W - 180, rh, 26); c.fillStyle = '#fff'; c.fill(); c.restore();
-        c.save(); c.translate(0, (1 - p) * 40);
-        text(c, 'Your business', 130, ry + 70, { size: 34, w: 700, f: B, col: INK, a: p });
-        items.forEach(function (it, i) {
-          var a = seg(t, 0.3 + i * 0.07, 0.38 + i * 0.07), y = ry + 90 + i * ih;
-          c.globalAlpha = a; c.setLineDash([8, 8]); c.strokeStyle = '#E4DCCB'; c.lineWidth = 2; c.beginPath(); c.moveTo(130, y); c.lineTo(W - 130, y); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
-          text(c, it, 130, y + ih * 0.62, { size: sq ? 32 : 36, col: INK, a: a });
-          text(c, 'Named', W - 130, y + ih * 0.62, { size: sq ? 30 : 34, w: 600, col: BLUE, align: 'right', a: a });
-        });
-        var ty = ry + 90 + items.length * ih, ta = seg(t, 0.68, 0.8);
-        c.globalAlpha = ta; rr(c, 90, ty, W - 180, rh - (ty - ry), 0); c.fillStyle = PAPER; c.fillRect(92, ty + 2, W - 184, rh - (ty - ry) - 4); c.globalAlpha = 1;
-        text(c, 'Total', 130, ty + 70, { size: 36, col: INK, a: ta });
-        text(c, 'Guaranteed.', W - 130, ty + 70, { size: 48, w: 600, col: BLUE, align: 'right', a: ta });
-        c.restore();
-        signoff(c, W, Hh, seg(t, 0.8, 0.92));
       } },
     { k: 'meet', name: 'Meet me', video: 6, sizes: ['square', 'post', 'story'],
       cap: function () { return 'Some news: I\u2019m now a ' + (D.title || 'Practice Growth Partner') + ' with @localairegistry. We get local businesses named when people ask AI who to see. Guaranteed. Know an owner who should hear this? Send them my way.' + lairCta(); },
@@ -362,7 +339,7 @@
       '<p class="kpc">On a computer? Share saves the image to Downloads. Or <button type="button" class="klink" data-act="qr">open this on your phone</button>.</p><div class="kqr" id="kqr" hidden></div>' +
       '<div class="kbar"><div class="kseg" role="tablist"><button type="button" data-lane="lair" class="' + (LANE === 'lair' ? 'on' : '') + '">Local AI Registry</button><button type="button" data-lane="lumis" class="' + (LANE === 'lumis' ? 'on' : '') + '">Lumis Cognition</button></div>' +
       (LANE === 'lair' ? '<label class="knich">Posting for<select data-nsel>' + NICHES.map(function (n) { return '<option value="' + n[0] + '"' + (n[0] === NICHE ? ' selected' : '') + '>' + n[1] + '</option>'; }).join('') + '</select></label>' : '') + '</div>' +
-      '<p class="klead">' + (LANE === 'lair' ? 'For business owners. One message, shown eight ways: Guaranteed.' : 'For brand and marketing leaders. Real numbers from the Lumis research team.') + '</p>' +
+      '<p class="klead">' + (LANE === 'lair' ? 'For business owners. One message, shown many ways: Guaranteed.' : 'For brand and marketing leaders. Real numbers from the Lumis research team.') + '</p>' +
       '<div class="kgrid">' + lane.map(card).join('') + '</div>';
     lane.forEach(function (tpl) { draw(root.querySelector('[data-k="' + tpl.k + '"]'), tpl); });
   }

@@ -682,6 +682,34 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     return json(req, { ok: true, sent });
   }
 
+  if (route === "ob-lead") {
+    // The rep's own leads: add, update stage, list. A lead stays theirs for 60 days after the last touch.
+    const b = JSON.parse((await req.text()) || "{}");
+    const inv = await obInvite(String(b.t || ""));
+    if (!inv || !inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
+    const str = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
+    const STAGES = ["talked", "intro", "booked", "signed", "lost"];
+    if (b.action === "add") {
+      const business = str(b.business, 120); if (business.length < 2) return json(req, { error: "Add the business name." }, 400);
+      const ph = b.phone ? normPhone(String(b.phone)) : "";
+      const row = { invite_id: inv.id, business, place_id: str(b.place_id, 200) || null, city: str(b.city, 80), contact: str(b.contact, 80), phone: /^\+1\d{10}$/.test(ph) ? ph : "", how: str(b.how, 40), stage: STAGES.includes(b.stage) ? b.stage : "talked", note: str(b.note, 500) };
+      if (row.place_id) { const { data: dup } = await db.from("ob_leads").select("id").eq("invite_id", inv.id).eq("place_id", row.place_id).eq("archived", false).limit(1); if (dup && dup[0]) return json(req, { ok: true, id: dup[0].id, dup: true }); }
+      const { data, error } = await db.from("ob_leads").insert(row).select("id").single();
+      if (error) return json(req, { error: "Couldn't save that lead." }, 500);
+      await slack(`${inv.name} logged a lead: ${business}${row.city ? " (" + row.city + ")" : ""}, stage: ${row.stage}${row.note ? ". Note: " + row.note : ""}`);
+      return json(req, { ok: true, id: data.id });
+    }
+    if (b.action === "stage") {
+      if (!STAGES.includes(b.stage)) return json(req, { error: "Pick a stage." }, 400);
+      await db.from("ob_leads").update({ stage: b.stage, updated_at: new Date().toISOString() }).eq("id", str(b.id, 60)).eq("invite_id", inv.id);
+      if (b.stage === "booked" || b.stage === "signed") await slack(`${inv.name} moved ${str(b.business, 80) || "a lead"} to ${b.stage}.`);
+      return json(req, { ok: true });
+    }
+    if (b.action === "remove") { await db.from("ob_leads").update({ archived: true }).eq("id", str(b.id, 60)).eq("invite_id", inv.id); return json(req, { ok: true }); }
+    const { data: list } = await db.from("ob_leads").select("id,at,updated_at,business,city,contact,phone,how,stage,note").eq("invite_id", inv.id).eq("archived", false).order("updated_at", { ascending: false }).limit(300);
+    return json(req, { leads: list || [] });
+  }
+
   if (route === "ob-profile") {
     // The rep edits their own info from Account.
     const b = JSON.parse((await req.text()) || "{}");
@@ -695,6 +723,17 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     if (b.address && b.address.formatted) pr.address = { formatted: str(b.address.formatted, 200), lat: Number(b.address.lat) || null, lng: Number(b.address.lng) || null, place_id: str(b.address.place_id, 200) };
     if (b.phone !== undefined) { const ph = normPhone(String(b.phone)); if (!/^\+1\d{10}$/.test(ph)) return json(req, { error: "Enter a 10-digit US mobile number." }, 400); up.phone = ph; }
     if (pr.address && inv.profile?.address?.place_id !== pr.address.place_id) { delete pr.near; delete pr.market; }
+    // Training scores (best score per course), so the team can see progress and certificates.
+    if (b.training && typeof b.training === "object") {
+      const tr: Record<string, unknown> = { ...(pr.training || {}) };
+      for (const [k, v] of Object.entries(b.training as Record<string, any>).slice(0, 30)) {
+        if (!/^[a-z0-9-]{2,30}$/.test(k) || !v) continue;
+        const best = Math.max(0, Math.min(100, Math.round(Number(v.best) || 0)));
+        const prev: any = tr[k] || {};
+        tr[k] = { best: Math.max(best, Number(prev.best) || 0), tries: Math.min(999, Number(v.tries) || 1), at: new Date().toISOString() };
+      }
+      pr.training = tr;
+    }
     up.profile = pr;
     await db.from("ob_invites").update(up).eq("id", inv.id);
     return json(req, { ok: true, profile: pr, phone: up.phone || inv.phone });

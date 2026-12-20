@@ -6,7 +6,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var ME = null, NEAR = null;
   function post(path, body) {
-    if (OB.preview && path === 'ob-profile') return Promise.reject(new Error('Preview only. Changes aren\'t saved here.'));
+    if (OB.preview && (path === 'ob-profile' || (path === 'ob-lead' && body.action !== 'list'))) return Promise.reject(new Error('Preview only. Changes aren\'t saved here.'));
     return fetch(OB.api + path, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(Object.assign({ t: OB.t }, body)) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || j.error) { var e = new Error(j.error || 'Something went wrong.'); e.j = j; throw e; } return j; }); });
   }
@@ -25,6 +25,10 @@
     if (tab === 'near') loadNear();
     if (tab === 'kit') drawCreatives();
     if (tab === 'pay' && window.OBPay) OBPay($('payroot'), ME);
+    if (tab === 'training' && window.OBTrain) OBTrain.mount($('academy'), ME);
+    if (tab === 'links') loadLeads();
+    var dm = $('dmore'); if (dm) dm.classList.toggle('on', ['pay', 'kit', 'account'].indexOf(tab) > -1);
+    var sh = $('dsheet'); if (sh) sh.hidden = true;
     window.scrollTo(0, 0);
     track('click', { text: 'Tab: ' + tab, sec: 'dash' });
   }
@@ -48,7 +52,7 @@
     return [
       { k: 'li_job', star: 1, xp: 300, leads: 3, i: OBIcon('brief'), t: 'Add Local AI Registry to your LinkedIn', d: 'Your #1 move. People in your network see it and reach out. Takes 3 minutes.', a: '<a class="cpy" href="#kit" data-go="li">Show me how</a>' },
       { k: 'card', xp: 50, i: OBIcon('card'), t: 'Save Marcus to your contacts', d: 'So his texts never land in spam.', a: '<a class="cpy" href="https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard" data-mark="card">Save contact</a>' },
-      { k: 'training', xp: 150, leads: 1, i: OBIcon('cap'), t: 'Go through Sales Training 101', d: 'About 20 minutes. Everything for your first intro.', a: '<a class="cpy" href="playbook/">Open</a>', auto: !!(seen.training || (ME.opened && ME.opened.training)) },
+      { k: 'training', xp: 150, leads: 1, i: OBIcon('cap'), t: 'Pass your first training course', d: 'Short lessons, a quiz, and points for every course you pass.', a: '<a class="cpy" href="#training">Start</a>', auto: !!(window.OBTrain && OBTrain.passedAny()) },
       { k: 'igsetup', xp: 200, leads: 2, i: OBIcon('camera'), t: 'Get your Instagram ready', d: 'Bio, link, highlights. A 10-minute guide, step by step.', a: '<a class="cpy" href="#kit">Start</a>' },
       { k: 'f_lair_ig', xp: 25, i: OBIcon('check'), t: 'Follow @localairegistry on Instagram', d: 'Then turn on post notifications so you can repost fast.', a: '<a class="cpy" href="' + SOC.lairIg + '" target="_blank" rel="noopener" data-mark="f_lair_ig">Follow</a>' },
       { k: 'f_lumis_ig', xp: 25, i: OBIcon('chart'), t: 'Follow @lumiscognition on Instagram', d: 'Our research arm. Great stuff to repost.', a: '<a class="cpy" href="' + SOC.lumisIg + '" target="_blank" rel="noopener" data-mark="f_lumis_ig">Follow</a>' },
@@ -65,7 +69,7 @@
   function score() {
     var d = doneMap(), xp = 0, leads = 0, n = 0, list = items();
     list.forEach(function (x) { if (x.auto || d[x.k]) { xp += x.xp; leads += x.leads || 0; n++; } });
-    var s2 = ME.stats || {}; xp += (s2.clicks || 0) * 5 + (s2.bookings || []).length * 500;
+    var s2 = ME.stats || {}; xp += (s2.clicks || 0) * 5 + (s2.bookings || []).length * 500 + (window.OBTrain ? OBTrain.points() : 0) + LEADN * 75;
     var lv = LEVELS[0], nx = null; LEVELS.forEach(function (l, i) { if (xp >= l[0]) { lv = l; nx = LEVELS[i + 1] || null; } });
     return { xp: xp, leads: leads, n: n, of: list.length, lv: lv, nx: nx };
   }
@@ -84,7 +88,7 @@
     if (LASTXP != null && sc.xp > LASTXP) xpToast('+' + (sc.xp - LASTXP) + ' points' + (sc.lv[1] !== LASTLV ? ' \u00b7 You\u2019re now a ' + sc.lv[1] + '! ' + sc.lv[2] : ' '));
     LASTXP = sc.xp; LASTLV = sc.lv[1];
   }
-  var LASTLV = null;
+  var LASTLV = null, LEADN = 0;
   function xpToast(m) { var el = document.getElementById('xptoast'); if (!el) { el = document.createElement('div'); el.id = 'xptoast'; el.className = 'ktoast xpt'; document.body.appendChild(el); } el.textContent = m; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 2600); }
   window.OBXP = function () { if (ME) checks(); };
   document.addEventListener('click', function (e) {
@@ -252,10 +256,10 @@
     return '<div class="nrow" id="np' + p.id + '"><div class="nn"><i>' + (i + 1) + '</i><div><b>' + esc(p.name) + '</b><span>' + meta + '</span><span class="ntag good">Not named by ' + esc(who) + '. Great visit.</span></div></div>' +
       '<div class="nbtns">' + (tel ? '<a class="cpy" href="tel:' + esc(tel) + '">Call</a>' : '') + (p.maps ? '<a class="cpy" href="' + esc(p.maps) + '" target="_blank" rel="noopener">Directions</a>' : '') + (p.web ? '<a class="cpy" href="' + esc(p.web) + '" target="_blank" rel="noopener">Website</a>' : '') + '</div>' +
       '<details class="nplan"><summary>Plan my visit, step by step</summary><ol class="npl">' +
-        '<li><i></i><div><b>1. Call ahead</b><em>A day or two before. Ask for the owner or office manager, and when they\u2019re usually in. Ask the front desk person\u2019s name and write it down.</em><p class="npq">' + esc(call) + '</p><div class="nbtns">' + copyBtn(call, 'Copy what to say') + (tel ? '<a class="cpy" href="tel:' + esc(tel) + '">Call now</a>' : '') + '</div></div></li>' +
-        '<li><i></i><div><b>2. Get your printout</b><em>One page showing what ' + esc(who) + ' says when someone asks for the best ' + esc(m.niche) + ' near ' + esc(m.city) + ', dated today, with ' + esc(p.name) + ' marked as missing. It\u2019s real, it\u2019s free, and it does the talking for you. Print it, or text it to them after you call.</em><div class="nbtns"><button type="button" class="cta" data-proof="' + esc(p.id) + '" data-pmode="print">Print it</button><button type="button" class="cpy" data-proof="' + esc(p.id) + '" data-pmode="share">Text or save it</button></div></div></li>' +
-        '<li><i></i><div><b>3. Walk in</b><em>Best times: Tuesday to Thursday, 10 to 11:30am or 2 to 4pm. Use the front desk person\u2019s name. Hand over the printout first, talk second.</em><p class="npq">' + esc(walk) + '</p><div class="nbtns">' + copyBtn(walk, 'Copy what to say') + '</div></div></li>' +
-        '<li><i></i><div><b>4. Follow up the same day</b><em>Text the person you met. Your link books a call with Aneesh and Steve, credited to you.</em><p class="npq">' + esc(fol) + '</p><div class="nbtns">' + copyBtn(fol, 'Copy the text') + '<button type="button" class="cta" data-mark="visit">I visited \u2713</button></div></div></li>' +
+        '<li><i>' + OBIcon('phone') + '</i><div><b>1. Call ahead</b><em>A day or two before. Ask for the owner or office manager, and when they\u2019re usually in. Ask the front desk person\u2019s name and write it down.</em><p class="npq">' + esc(call) + '</p><div class="nbtns">' + copyBtn(call, 'Copy what to say') + (tel ? '<a class="cpy" href="tel:' + esc(tel) + '">Call now</a>' : '') + '</div></div></li>' +
+        '<li><i>' + OBIcon('print') + '</i><div><b>2. Get your printout</b><em>One page showing what ' + esc(who) + ' says when someone asks for the best ' + esc(m.niche) + ' near ' + esc(m.city) + ', dated today, with ' + esc(p.name) + ' marked as missing. It\u2019s real, it\u2019s free, and it does the talking for you. Print it, or text it to them after you call.</em><div class="nbtns"><button type="button" class="cta" data-proof="' + esc(p.id) + '" data-pmode="print">Print it</button><button type="button" class="cpy" data-proof="' + esc(p.id) + '" data-pmode="show">Show on my phone</button><button type="button" class="cpy" data-proof="' + esc(p.id) + '" data-pmode="share">Text or save it</button></div></div></li>' +
+        '<li><i>' + OBIcon('door') + '</i><div><b>3. Walk in</b><em>Best times: Tuesday to Thursday, 10 to 11:30am or 2 to 4pm. Use the front desk person\u2019s name. Hand over the printout first, talk second.</em><p class="npq">' + esc(walk) + '</p><div class="nbtns">' + copyBtn(walk, 'Copy what to say') + '</div></div></li>' +
+        '<li><i>' + OBIcon('chat') + '</i><div><b>4. Follow up the same day</b><em>Text the person you met. Your link books a call with Aneesh and Steve, credited to you.</em><p class="npq">' + esc(fol) + '</p><div class="nbtns">' + copyBtn(fol, 'Copy the text') + '<button type="button" class="cta" data-mark="visit" data-loglead="' + esc(p.id) + '">I visited, log the lead</button></div></div></li>' +
       '</ol></details></div>';
   }
   function frontDesk() {
@@ -281,6 +285,7 @@
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-nn]'); if (b) { NNICHE = b.getAttribute('data-nn'); renderNear(); return; }
+    var lg = e.target.closest('[data-loglead]'); if (lg && LASTM) { var lp = LASTL.filter(function (x) { return x.id === lg.getAttribute('data-loglead'); })[0]; if (lp) addLead({ business: lp.name, place_id: lp.id, city: LASTM.city, phone: lp.phone || '', how: 'Walk-in', stage: 'talked' }, true); }
     var pb = e.target.closest('[data-proof]'); if (pb && LASTM) { var p = LASTL.filter(function (x) { return x.id === pb.getAttribute('data-proof'); })[0]; proof(LASTM, p, pb.getAttribute('data-pmode')); }
   });
   /* The printout: what AI said for the search, dated, with the business called out as missing. */
@@ -300,6 +305,11 @@
     c.fillStyle = '#0B1A2E'; c.font = '700 36px ' + BF; c.fillText(fullName() + (fmtPhone(ME.phone) ? ' \u00b7 ' + fmtPhone(ME.phone) : ''), 100, H - 95);
     c.fillStyle = '#46526A'; c.font = '400 28px ' + F; c.fillText('Local AI Registry \u00b7 localairegistry.com', 100, H - 52);
     track('click', { text: 'Printout ' + (mode || '') + ' ' + (p ? p.name : m.niche), sec: 'near' });
+    if (mode === 'show') {
+      var ov = document.createElement('div'); ov.className = 'pshow'; ov.innerHTML = '<img alt="What AI says" src="' + cv.toDataURL('image/png') + '"><button type="button" class="cta">Done</button>';
+      ov.addEventListener('click', function () { ov.remove(); document.body.classList.remove('kmodal-on'); }); document.body.appendChild(ov); document.body.classList.add('kmodal-on');
+      return;
+    }
     if (mode === 'print') {
       var url = cv.toDataURL('image/png'), w = window.open('', '_blank');
       if (!w) return;
@@ -375,10 +385,87 @@
     };
   }
 
+  /* ---------- leads ---------- */
+  var STG = [['talked', 'Talked'], ['intro', 'Intro sent'], ['booked', 'Call booked'], ['signed', 'Signed'], ['lost', 'Not now']];
+  var LEADS = null;
+  function loadLeads() {
+    var box = $('leads'); if (!box) return;
+    if (!LEADS) box.innerHTML = '<p class="dsub">Loading your leads...</p>';
+    post('ob-lead', { action: 'list' }).then(function (j) { LEADS = j.leads || []; LEADN = LEADS.length; drawLeads(); checks(); }).catch(function (x) { box.innerHTML = '<p class="dsub">' + esc(x.message) + '</p>'; });
+  }
+  function drawLeads(msg) {
+    var box = $('leads'), L = LEADS || [];
+    var cnt = {}; STG.forEach(function (s) { cnt[s[0]] = 0; }); L.forEach(function (l) { cnt[l.stage] = (cnt[l.stage] || 0) + 1; });
+    box.innerHTML = '<div class="lfun">' + STG.slice(0, 4).map(function (s) { return '<div><b>' + cnt[s[0]] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div>' +
+      '<details class="ladd"' + (L.length ? '' : ' open') + '><summary><span class="cta">+ Log a lead</span><em>Takes 20 seconds. Logged leads are yours for 60 days, and +75 points each.</em></summary><form id="lform" class="lform" autocomplete="off">' +
+      '<label>Business name<input name="business" required placeholder="Glow Med Spa"></label>' +
+      '<label>City<input name="city" placeholder="Irvine"></label>' +
+      '<label>Who you talked to<input name="contact" placeholder="Dana, office manager"></label>' +
+      '<label>Their phone<input name="phone" inputmode="tel" placeholder="(949) 555-0123"></label>' +
+      '<label>How you met<select name="how"><option>Walk-in</option><option>Phone call</option><option>Someone I know</option><option>Instagram or LinkedIn</option><option>Event</option><option>Other</option></select></label>' +
+      '<label>Where it stands<select name="stage">' + STG.slice(0, 4).map(function (s) { return '<option value="' + s[0] + '">' + s[1] + '</option>'; }).join('') + '</select></label>' +
+      '<label class="lwide">Notes<textarea name="note" rows="2" placeholder="Owner is in Thursdays. Interested, wants to see the audit."></textarea></label>' +
+      '<button type="submit" class="cta">Save lead</button><span class="lerr" id="lerr"></span></form></details>' +
+      (msg ? '<p class="lok">' + esc(msg) + '</p>' : '') +
+      (L.length ? '<div class="llist">' + L.map(function (l) {
+        return '<div class="lcard s-' + esc(l.stage) + '"><div class="lct"><b>' + esc(l.business) + '</b><span>' + esc([l.city, l.contact, l.how].filter(Boolean).join(' \u00b7 ')) + '</span>' + (l.note ? '<em>' + esc(l.note) + '</em>' : '') + '</div>' +
+          '<div class="lstg">' + STG.map(function (s) { return '<button type="button" data-lstage="' + s[0] + '" data-lid="' + esc(l.id) + '" class="' + (l.stage === s[0] ? 'on' : '') + '">' + s[1] + '</button>'; }).join('') + '</div>' +
+          '<div class="lact">' + (l.phone ? '<a class="cpy" href="sms:' + esc(l.phone) + '&body=' + encodeURIComponent('Hi! Here\u2019s that link to grab 20 minutes with our founders: ' + shortLink()) + '">Text my link</a><a class="cpy" href="tel:' + esc(l.phone) + '">Call</a>' : '') + '<button type="button" class="cpy" data-lrm="' + esc(l.id) + '">Remove</button></div></div>';
+      }).join('') + '</div>' : '<p class="dsub">No leads yet. Visit a business from Near me, or log anyone you\u2019ve talked to.</p>');
+  }
+  function addLead(b, fromNear) {
+    b.action = 'add';
+    return post('ob-lead', b).then(function (j) { xpToast(j.dup ? 'Already in your leads' : '+75 points \u00b7 Lead logged'); LEADS = null; if (fromNear) { post('ob-lead', { action: 'list' }).then(function (k) { LEADS = k.leads || []; LEADN = LEADS.length; checks(); }); } else loadLeads(); })
+      .catch(function (x) { xpToast(x.message); });
+  }
+  document.addEventListener('submit', function (e) {
+    if (e.target.id !== 'lform') return; e.preventDefault();
+    var f = e.target, b = {}; ['business', 'city', 'contact', 'phone', 'how', 'stage', 'note'].forEach(function (k) { b[k] = f.elements[k].value; });
+    if (b.phone && b.phone.replace(/\D/g, '').length < 10) { $('lerr').textContent = 'Add a 10-digit phone, or leave it blank.'; return; }
+    f.querySelector('button').disabled = true; addLead(b);
+    track('click', { text: 'Lead logged', sec: 'leads' });
+  });
+  document.addEventListener('click', function (e) {
+    var s = e.target.closest('[data-lstage]');
+    if (s) { var id = s.getAttribute('data-lid'), st = s.getAttribute('data-lstage'), l = (LEADS || []).filter(function (x) { return x.id === id; })[0]; if (l) { l.stage = st; drawLeads(); } post('ob-lead', { action: 'stage', id: id, stage: st, business: l ? l.business : '' }); if (st === 'booked' || st === 'signed') xpToast(st === 'signed' ? 'Signed! The team will reach out about your payout.' : 'Call booked. Nice work.'); return; }
+    var r = e.target.closest('[data-lrm]');
+    if (r && confirm('Remove this lead?')) { var rid = r.getAttribute('data-lrm'); LEADS = (LEADS || []).filter(function (x) { return x.id !== rid; }); LEADN = LEADS.length; drawLeads(); post('ob-lead', { action: 'remove', id: rid }); }
+  });
+
+  /* ---------- More sheet and home-screen install ---------- */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#dmore')) { $('dsheet').hidden = false; return; }
+    if (e.target.closest('#dshx') || e.target.id === 'dsheet') { $('dsheet').hidden = true; return; }
+    if (e.target.closest('#dinstall') || e.target.closest('[data-install]')) { e.preventDefault(); $('dsheet').hidden = true; install(); }
+  });
+  var BIP = null; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); BIP = e; });
+  function standalone() { return matchMedia('(display-mode: standalone)').matches || navigator.standalone; }
+  function install() {
+    track('click', { text: 'Add to home screen', sec: 'dash' });
+    if (BIP) { BIP.prompt(); BIP = null; return; }
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    var ov = document.createElement('div'); ov.className = 'pinst';
+    ov.innerHTML = '<div class="pib"><b>Put your hub on your home screen</b><p>One tap to Near me, your leads and your training. It opens like an app.</p><ol>' +
+      (ios ? '<li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with the arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>'
+        : '<li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>\u22ee</b> menu at the top right.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>') +
+      '</ol><button type="button" class="cta">Got it</button></div>';
+    ov.addEventListener('click', function (x) { if (x.target === ov || x.target.closest('button')) ov.remove(); }); document.body.appendChild(ov);
+  }
+  function installCard() {
+    if (standalone() || !$('checks') || $('pcard')) return;
+    try { if (localStorage.getItem('ob_inst_x')) return; } catch (e) {}
+    var d = document.createElement('div'); d.id = 'pcard'; d.className = 'pcard';
+    d.innerHTML = '<span class="pci">' + OBIcon('phone') + '</span><span><b>Add your hub to your home screen</b><em>It opens like an app, right to Near me.</em></span><button type="button" class="cta" data-install>Add it</button><button type="button" class="pcx" aria-label="Dismiss">&times;</button>';
+    d.querySelector('.pcx').onclick = function () { d.remove(); try { localStorage.setItem('ob_inst_x', '1'); } catch (e) {} };
+    var lv = $('lvl'); lv.parentNode.insertBefore(d, lv.nextSibling);
+  }
+  if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+
   OB.onMe(function (me) {
     if (!me.signed || !$('dtabs')) return;
     ME = me;
-    stats(); checks(); renderLinks(); linkedin(); account();
+    stats(); checks(); renderLinks(); linkedin(); account(); installCard();
+    post('ob-lead', { action: 'list' }).then(function (j) { LEADS = j.leads || []; LEADN = LEADS.length; checks(); }).catch(function () {});
     show((location.hash || '#home').slice(1));
   });
 })();

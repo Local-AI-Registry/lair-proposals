@@ -53,8 +53,8 @@
     var how = [['refer', OBIcon('users'), 'You refer', R.refer], ['meet', OBIcon('users'), 'You close with Aneesh or Steve', R.meet], ['close', OBIcon('trophy'), 'You close on your own', R.close]].filter(function (h, i) { return i === 0 || h[3] > R.refer || (i === 2 && h[3] > R.meet); });
     root.innerHTML =
       '<div class="prates">' + how.map(function (h) { return '<div><i>' + h[1] + '</i><b>' + h[3] + '%</b><span>' + h[2] + '</span><em>of every payment, every month they stay</em></div>'; }).join('') +
-      (T.pct_intro > 0 && T.intro_months > 0 ? '<div class="pbonus"><i></i><b>' + T.pct_intro + '%</b><span>Tenured bonus</span><em>on the first ' + T.intro_months + ' months of deals you close</em></div>' : '') +
-      (T.pct_lumis > 0 ? '<div><i></i><b>' + T.pct_lumis + '%</b><span>Lumis brand deals</span><em>of first-year cash when a brand you introduce signs</em></div>' : '') + '</div>' +
+      (T.pct_intro > 0 && T.intro_months > 0 ? '<div class="pbonus"><i>' + OBIcon('star') + '</i><b>' + T.pct_intro + '%</b><span>Tenured bonus</span><em>on the first ' + T.intro_months + ' months of deals you close</em></div>' : '') +
+      (T.pct_lumis > 0 ? '<div><i>' + OBIcon('spark') + '</i><b>' + T.pct_lumis + '%</b><span>Lumis brand deals</span><em>of first-year cash when a brand you introduce signs</em></div>' : '') + '</div>' +
 
       '<div class="pcalc"><span class="dkick">Calculator 1 \u00b7 Build your book</span><h3>Every client you add keeps paying you. <span class="g">That\u2019s how it stacks.</span></h3>' +
       '<label class="plab">New clients a month: <b id="pn">1</b></label><input type="range" id="pnr" min="1" max="10" value="1">' +
