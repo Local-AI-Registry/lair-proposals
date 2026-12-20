@@ -32,6 +32,15 @@
   function fill(me) {
     document.body.classList.add('ob-in', me.emp_type === 'W-2' ? 'ob-w2' : 'ob-1099');
     if (me.signed) document.body.classList.add('ob-signed');
+    // Sticky "Sign your agreement" pill on every page until they sign (not on the agreement page itself).
+    if (!me.signed && me.emp_type !== 'W-2' && page !== 'agreement' && !document.querySelector('.obstick')) {
+      var a = document.createElement('a'); a.className = 'obstick'; a.href = base + 'agreement/#sign';
+      a.innerHTML = '<span><b>Ready? Sign your agreement</b><em>Your title and pay are already filled in</em></span><i>&#8594;</i>';
+      a.addEventListener('click', function () { ev('click', { text: 'Sticky: Sign your agreement', sec: 'sticky' }); });
+      document.body.appendChild(a); document.body.classList.add('ob-stick');
+      var fin = document.querySelector('.obfinal');
+      if (fin && window.IntersectionObserver) new IntersectionObserver(function (es) { a.classList.toggle('hide', es[0].isIntersecting); }).observe(fin);
+    }
     if (window.OBTerms) OBTerms.apply(me.terms || {});
     document.querySelectorAll('[data-ob]').forEach(function (el) {
       var k = el.getAttribute('data-ob'); var v = k === 'first' ? me.first_name : k === 'name' ? me.name : k === 'role' ? me.role : k === 'by' ? (me.invited_by || 'The team') : '';

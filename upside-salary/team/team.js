@@ -28,7 +28,7 @@
   function smsHref(phone, body) { var ios = /iPhone|iPad|Mac/i.test(navigator.userAgent); return 'sms:' + (phone || '') + (ios ? '&' : '?') + 'body=' + encodeURIComponent(body); }
 
   /* ---------- sign in ---------- */
-  function showGate() { $('gate').hidden = false; $('app').hidden = true; }
+  function showGate() { $('gate').hidden = false; $('app').hidden = true; document.body.classList.remove('ib-on'); }
   function signOut() { try { localStorage.removeItem('ob_sess'); } catch (e) {} sess = null; showGate(); boot(); }
   $('signout').onclick = signOut;
   function gotSession(j) { sess = j.session; try { localStorage.setItem('ob_sess', sess); } catch (e) {} load(); }
@@ -55,7 +55,7 @@
   /* ---------- app ---------- */
   function load() {
     api('ob-list').then(function (j) {
-      DATA = j; $('gate').hidden = true; $('app').hidden = false;
+      DATA = j; $('gate').hidden = true; $('app').hidden = false; document.body.classList.add('ib-on');
       $('mename').textContent = first(j.me.name) || j.me.email;
       if (j.me.picture) { $('meimg').src = j.me.picture; $('meimg').hidden = false; } else $('meimg').hidden = true;
       render(); capNote();
@@ -67,50 +67,50 @@
     var h = (new Date(now) - new Date(i.sent_at)) / 36e5;
     return { k: 'unopened', t: 'Not opened · ' + span(i.sent_at, now), c: h > 48 ? 'bad' : 'warn' };
   }
+  var SEL = null, VIEW = 'inbox', DET = null;
+  function lastAct(i) { var t = (i.texts || []).filter(function (e) { return /sms_(in|out)/.test(e.type); }).map(function (e) { return e.at; }); return [i.last_seen_at, i.signed_at, i.sent_at].concat(t).filter(Boolean).sort().pop(); }
+  function unread(i) { var t = (i.texts || []).filter(function (e) { return /sms_(in|out)/.test(e.type); }); return t.length && t[t.length - 1].type === 'sms_in'; }
+  function bucket(i, now) { if (i.archived) return 'canceled'; var c = insight(i, now)[0].c; return c === 'amber' || c === 'red' ? 'nudge' : ''; }
   function render() {
-    var now = DATA.now || new Date().toISOString(), inv = (DATA.invites || []).filter(function (i) { return !i.archived; });
+    var now = DATA.now || new Date().toISOString(), all = DATA.invites || [], inv = all.filter(function (i) { return !i.archived; });
+    // Pipeline view numbers
     var n = { all: inv.length, unopened: 0, opened: 0, signed: 0 };
     inv.forEach(function (i) { var s = status(i, now).k; n[s]++; if (s === 'signed') n.opened++; });
     Object.keys(n).forEach(function (k) { $('k-' + k).textContent = n[k]; });
-    $('byw').addEventListener('click', function (e) { var b = e.target.closest('.byr[data-by]'); if (!b) return; var v = b.getAttribute('data-by'); $('fby').value = $('fby').value === v ? '' : v; render(); });
-  document.querySelectorAll('.kpi').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-f') === FILTER); });
     var steps = [['Invited', inv.length], ['Opened', inv.filter(function (i) { return i.first_open_at; }).length], ['Read the pay page', inv.filter(function (i) { return i.pages && i.pages.compensation; }).length], ['Opened agreement', inv.filter(function (i) { return i.pages && i.pages.agreement; }).length], ['Signed', n.signed]];
     $('funnel').innerHTML = steps.map(function (s) { var p = inv.length ? Math.round(s[1] / inv.length * 100) : 0; return '<div class="fr"><span>' + s[0] + '</span><i><b style="width:' + p + '%"></b></i><em>' + s[1] + '</em></div>'; }).join('');
     var by = {}; inv.forEach(function (i) { var k = byName(i); by[k] = by[k] || { n: 0, o: 0, s: 0 }; by[k].n++; if (i.first_open_at) by[k].o++; if (i.signed_at) by[k].s++; });
     var fbv = $('fby').value;
-    $('fby').innerHTML = '<option value="">Anyone on the team</option>' + Object.keys(by).sort().map(function (k) { return '<option' + (k === fbv ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
-    $('byw').innerHTML = '<div class="byr hd"><span>Invited by</span><em>Sent</em><em>Opened</em><em>Signed</em></div>' + Object.keys(by).sort(function (a, b) { return by[b].n - by[a].n; }).map(function (k) { return '<button type="button" class="byr' + (k === fbv ? ' on' : '') + '" data-by="' + esc(k) + '"><span class="who">' + av(k) + '<b>' + esc(k) + '</b></span><em>' + by[k].n + '</em><em>' + by[k].o + '</em><em>' + by[k].s + '</em></button>'; }).join('');
-    var q = $('q').value.toLowerCase(), fr = $('frole').value, ft = $('ftype').value, fs = $('fstage').value, fb = $('fby').value;
-    var list = inv.filter(function (i) {
+    $('fby').innerHTML = '<option value="">Invited by anyone</option>' + Object.keys(by).sort().map(function (k) { return '<option' + (k === fbv ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
+    $('byw').innerHTML = '<div class="byr hd"><span>Invited by</span><em>Sent</em><em>Opened</em><em>Signed</em></div>' + Object.keys(by).sort(function (a, b) { return by[b].n - by[a].n; }).map(function (k) { return '<div class="byr"><span class="who">' + av(k) + '<b>' + esc(k) + '</b></span><em>' + by[k].n + '</em><em>' + by[k].o + '</em><em>' + by[k].s + '</em></div>'; }).join('');
+    // Inbox counts and list
+    var cnt = { all: inv.length, nudge: 0, unopened: n.unopened, opened: inv.filter(function (i) { return i.first_open_at && !i.signed_at; }).length, signed: n.signed, canceled: all.length - inv.length };
+    inv.forEach(function (i) { if (bucket(i, now) === 'nudge') cnt.nudge++; });
+    Object.keys(cnt).forEach(function (k) { var el = $('c-' + k); if (el) el.textContent = cnt[k] || ''; });
+    document.querySelectorAll('#fchips [data-f]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-f') === FILTER); b.hidden = b.getAttribute('data-f') === 'canceled' && !cnt.canceled; });
+    var q = $('q').value.toLowerCase(), fb = $('fby').value;
+    var list = all.filter(function (i) {
+      if (FILTER === 'canceled') { if (!i.archived) return false; } else if (i.archived) return false;
       var s = status(i, now).k;
+      if (FILTER === 'nudge' && bucket(i, now) !== 'nudge') return false;
       if (FILTER === 'unopened' && s !== 'unopened') return false;
-      if (FILTER === 'opened' && !i.first_open_at) return false;
+      if (FILTER === 'opened' && !(i.first_open_at && !i.signed_at)) return false;
       if (FILTER === 'signed' && s !== 'signed') return false;
-      if (fb && byName(i) !== fb) return false; if (fr && i.role !== fr) return false; if (ft && i.emp_type !== ft) return false; if (fs && i.stage !== fs) return false;
-      if (q && (i.name + ' ' + i.email).toLowerCase().indexOf(q) < 0) return false;
+      if (fb && byName(i) !== fb) return false;
+      if (q && (i.name + ' ' + i.email + ' ' + (i.phone || '')).toLowerCase().indexOf(q) < 0) return false;
       return true;
-    });
-    renderMsgs();
+    }).sort(function (a, b) { return (unread(b) - unread(a)) || String(lastAct(b)).localeCompare(String(lastAct(a))); });
     $('empty').hidden = list.length > 0;
-    var gone = (DATA.invites || []).filter(function (i) { return i.archived; });
-    $('trash').hidden = !gone.length; $('trashn').textContent = gone.length;
-    $('trashrows').innerHTML = gone.map(function (i) {
-      return '<div class="trow" data-id="' + i.id + '"><div><b>' + esc(i.name) + '</b><span>' + esc(i.email) + ' · invited by ' + esc(first(byName(i))) + (i.signed_at ? ' · signed, record kept' : '') + '</span></div><div class="tact"><button type="button" class="b restore">Restore</button>' + (i.signed_at ? '' : '<button type="button" class="b danger kill">Delete forever</button>') + '</div></div>';
-    }).join('');
     $('rows').innerHTML = list.map(function (i) {
-      var st = status(i, now), pg = i.pages || {};
-      var dots = PAGES.map(function (p) { var v = pg[p[0]]; var on = v && (v.opens || v.ms); return '<span class="pd' + (on ? ' on' : '') + '" title="' + p[1] + (v && v.ms ? ': ' + dur(v.ms) : '') + '"><i></i>' + p[1] + (v && v.ms ? ' <em>' + dur(v.ms) + '</em>' : '') + '</span>'; }).join('');
-      var flags = []; if (i.copies) flags.push(i.copies + ' copied'); if (i.shots) flags.push(i.shots + ' screenshot' + (i.shots > 1 ? 's' : '')); if (i.aways) flags.push(i.aways + ' tab switches');
-      return '<article class="row" data-id="' + i.id + '">' +
-        '<div class="rtop"><div class="rwho"><b>' + esc(i.name) + '</b><span>' + esc(i.email) + (i.phone ? ' · ' + esc(fmtPhone(i.phone)) : '') + '</span></div>' +
-        '<div class="rchips"><span class="inviter" title="Invited by">' + av(byName(i)) + 'Invited by ' + esc(first(byName(i))) + '</span><span class="chip">' + esc(i.role) + '</span><span class="chip t">' + esc(i.emp_type) + '</span><span class="tchip" title="What they earn">' + esc(T.short(i.terms)) + '</span></div></div>' +
-        '<div class="rstat ' + st.c + '"><span class="dot"></span>' + st.t + '<span class="rsub">Sent ' + ago(i.sent_at, now) + (i.last_seen_at ? ' · last seen ' + ago(i.last_seen_at, now) : '') + (i.city ? ' · ' + esc(i.city) : '') + '</span></div>' +
-        '<div class="pdots">' + dots + '<span class="pcount"><span class="pseg">' + PAGES.map(function (p) { var v = pg[p[0]]; return '<i' + (v && (v.opens || v.ms) ? ' class="on"' : '') + '></i>'; }).join('') + '</span>' + PAGES.filter(function (p) { var v = pg[p[0]]; return v && (v.opens || v.ms); }).length + ' of ' + PAGES.length + ' pages opened' + (i.active_ms ? ' · ' + dur(i.active_ms) + ' reading' : '') + '</span></div>' +
-        (i.active_ms || flags.length ? '<p class="rmeta">' + (i.active_ms ? 'Reading time ' + dur(i.active_ms) : '') + (flags.length ? (i.active_ms ? ' · ' : '') + flags.join(' · ') : '') + '</p>' : '') +
-        (function () { var x = insight(i, now)[0]; return '<p class="rins ' + x.c + '"><b>' + x.h + '.</b> ' + esc(x.t) + '</p>'; })() +
-        '<div class="ract">' + '<button type="button" class="cta sm det">Details</button><button type="button" class="b pv">See what they see</button>' + '</div>' +
-        '</article>';
+      var x = insight(i, now)[0], la = lastAct(i), t = (i.texts || []).filter(function (e) { return /sms_(in|out)/.test(e.type); }).pop();
+      var snip = t ? (t.type === 'sms_in' ? '' : 'Marcus: ') + t.text : x.t;
+      return '<button type="button" class="pr' + (i.id === SEL ? ' on' : '') + (unread(i) ? ' unread' : '') + '" data-id="' + i.id + '">' + av(i.name) +
+        '<span class="prm"><span class="prt"><b>' + esc(i.name) + '</b><time>' + (la ? ago(la, now) : '') + '</time></span>' +
+        '<span class="prs"><i class="dot ' + x.c + '"></i>' + esc(i.archived ? 'Canceled' : x.h) + '</span><span class="prx">' + esc(snip) + '</span></span>' + (unread(i) ? '<span class="badge" aria-label="New reply"></span>' : '') + '</button>';
     }).join('');
+    if (SEL && !all.some(function (i) { return i.id === SEL; })) { SEL = null; }
+    if (!SEL && list.length && !mq.matches) select(list[0].id);
+    document.body.classList.toggle('ib-sel', !!SEL);
   }
   function thread(evs) {
     var t = (evs || []).filter(function (e) { return /^sms_/.test(e.type); });
@@ -125,67 +125,15 @@
     }).join('');
     return '<div class="thread">' + html + '</div><p class="cs">Their link goes out on its own once they reply. Replies also ping Slack.</p>';
   }
-  var MSEL = null;
-  function convo(i) {
-    var t = i.texts || [], last = t.filter(function (e) { return /sms_(out|in|fail)/.test(e.type); }).pop();
-    var st = !t.length ? ['fail', 'Not texted'] : last && last.type === 'sms_fail' ? ['fail', 'Didn\'t send'] : last && last.type === 'sms_in' ? ['new', 'New reply'] : !t.some(function (e) { return e.type === 'sms_in'; }) ? ['wait', t.some(function (e) { return e.type === 'sms_read'; }) ? 'Read, no reply yet' : 'Waiting for reply'] : ['ok', 'Replied'];
-    return { last: last, at: last ? last.at : i.sent_at, st: st };
-  }
-  function renderMsgs() {
-    var list = (DATA.invites || []).filter(function (i) { return !i.archived && i.phone; }).map(function (i) { return { i: i, c: convo(i) }; }).sort(function (a, b) { return String(b.c.at).localeCompare(String(a.c.at)); });
-    $('msgs').hidden = !list.length;
-    if (!list.length) return;
-    var now = DATA.now || new Date().toISOString();
-    if (!MSEL || !list.some(function (x) { return x.i.id === MSEL; })) MSEL = innerWidth > 760 ? list[0].i.id : null;
-    $('mlist').innerHTML = list.map(function (x) {
-      var i = x.i, c = x.c, ini = i.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
-      return '<button type="button" class="mc' + (i.id === MSEL ? ' on' : '') + '" data-id="' + i.id + '"><span class="ma">' + esc(ini) + '</span><span class="mm"><span class="mt"><b>' + esc(i.name) + '</b><time>' + ago(c.at, now) + '</time></span><span class="mp">' + (c.last ? (c.last.type === 'sms_in' ? '' : 'Marcus: ') + esc(c.last.text) : 'No texts yet') + '</span><span class="mst ' + c.st[0] + '">' + c.st[1] + '</span></span></button>';
-    }).join('');
-    var sel = list.find(function (x) { return x.i.id === MSEL; });
-    $('msgs').querySelector('.mwrap').classList.toggle('open', !!sel);
-    if (!sel) return;
-    var i = sel.i, replied = (i.texts || []).some(function (e) { return e.type === 'sms_in'; });
-    var evs = (i.texts || []).map(function (e) { return { type: e.type, at: e.at, data: { text: e.text, card: e.card } }; });
-    $('mpane').innerHTML = '<div class="mph"><button type="button" class="mback" id="mback" aria-label="Back">&#8249;</button><div><b>' + esc(i.name) + '</b><br><span>' + esc(fmtPhone(i.phone)) + ' · texting as Marcus Hale</span></div><button type="button" class="b" id="mdet" style="margin-left:auto">Details</button></div>' +
-      (evs.length ? thread(evs).replace(/<p class="cs">[^<]*<\/p>$/, '') : '<div class="thread"><p class="cs mempty">No texts yet. Use Resend in Details to send Marcus\'s hello.</p></div>') +
-      '<div class="mbox"><textarea id="mtxt" rows="1" placeholder="Text as Marcus"></textarea><button type="button" class="cta" id="msend">Send</button></div>' +
-      '<p class="mnote">' + (replied ? 'They replied, so links and cards will go through.' : 'Until they reply, iMessage only allows plain text. No links yet.') + '</p>';
-    var th = $('mpane').querySelector('.thread'); if (th) th.scrollTop = th.scrollHeight;
-    $('mback').onclick = function () { MSEL = null; renderMsgs(); };
-    $('mdet').onclick = function () { detail(i.id); };
-    $('msend').onclick = function () {
-      var v = $('mtxt').value.trim(); if (!v) return; var b = $('msend'); b.disabled = true; b.textContent = 'Sending...';
-      api('ob-reply', { method: 'POST', body: JSON.stringify({ id: i.id, text: v }) }).then(function () { i.texts = (i.texts || []).concat([{ type: 'sms_out', at: new Date().toISOString(), text: v }]); renderMsgs(); })
-        .catch(function (e) { b.disabled = false; b.textContent = 'Send'; $('mpane').querySelector('.mnote').textContent = e.message; });
-    };
-  }
-  $('mlist').addEventListener('click', function (e) { var b = e.target.closest('.mc'); if (!b) return; MSEL = b.getAttribute('data-id'); renderMsgs(); if (innerWidth <= 760) $('msgs').scrollIntoView({ behavior: 'smooth' }); });
   function pkgLink(i) { return i.link || ('https://salesops.localairegistry.com/join/?t=' + i.token); }
   function preview(i) { window.open(pkgLink(i) + (pkgLink(i).indexOf('?') > -1 ? '&' : '?') + 'pv=1', '_blank', 'noopener'); }
   function invText(i) { return first(i.name) + ', welcome to Local AI Registry and Lumis. This is the beginning of the rest of your life. Your custom onboarding package is ready: ' + pkgLink(i); }
   function congrats(i) { return 'Congrats ' + first(i.name) + ", you're officially in! Look out for Bridgette (sales training) and Eric (payments, setup and access). They'll be in touch soon."; }
-  ['q', 'frole', 'ftype', 'fstage', 'fby'].forEach(function (id) { $(id).addEventListener('input', render); });
-  document.querySelectorAll('.kpi').forEach(function (b) { b.onclick = function () { FILTER = b.getAttribute('data-f'); render(); }; });
-  $('rows').addEventListener('change', function (e) {
-    if (!e.target.classList.contains('stg')) return;
-    var id = e.target.closest('.row').getAttribute('data-id');
-    api('ob-update', { method: 'POST', body: JSON.stringify({ id: id, stage: e.target.value }) }).then(function () { var i = DATA.invites.find(function (x) { return x.id === id; }); if (i) i.stage = e.target.value; });
-  });
-  $('trashrows').addEventListener('click', function (e) {
-    var r = e.target.closest('.trow'); if (!r) return; var id = r.getAttribute('data-id'), b = e.target;
-    var x = DATA.invites.find(function (v) { return v.id === id; });
-    if (b.classList.contains('restore')) api('ob-update', { method: 'POST', body: JSON.stringify({ id: id, archived: false }) }).then(function () { x.archived = false; render(); });
-    if (b.classList.contains('kill')) {
-      if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap again to delete for good'; return; }
-      api('ob-delete', { method: 'POST', body: JSON.stringify({ id: id }) }).then(function () { DATA.invites = DATA.invites.filter(function (v) { return v.id !== id; }); render(); capNote(); }).catch(function (er) { b.textContent = er.message; });
-    }
-  });
-  $('rows').addEventListener('click', function (e) {
-    var row = e.target.closest('.row'); if (!row) return; var id = row.getAttribute('data-id');
-    if (e.target.classList.contains('det')) detail(id);
-    if (e.target.classList.contains('pv')) { var pi = DATA.invites.find(function (x) { return x.id === id; }); if (pi) preview(pi); }
-    if (e.target.classList.contains('resend')) { e.target.textContent = 'Sending...'; api('ob-resend', { method: 'POST', body: JSON.stringify({ id: id }) }).then(function (j) { e.target.textContent = j.ok ? (j.texted ? 'Email and text sent' : 'Email sent') : 'Email failed'; }).catch(function () { e.target.textContent = 'Email failed'; }); }
-  });
+  $('fchips').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; FILTER = b.getAttribute('data-f'); render(); });
+  $('q').addEventListener('input', render); $('fby').addEventListener('change', render);
+  $('rows').addEventListener('click', function (e) { var b = e.target.closest('.pr'); if (!b) return; select(b.getAttribute('data-id')); });
+  document.querySelectorAll('.ibtabs [data-view]').forEach(function (b) { b.onclick = function () { VIEW = b.getAttribute('data-view'); document.querySelectorAll('.ibtabs [data-view]').forEach(function (x) { x.classList.toggle('on', x === b); }); $('vinbox').hidden = VIEW !== 'inbox'; $('vpipe').hidden = VIEW !== 'pipe'; }; });
+  document.querySelectorAll('.kpi').forEach(function (b) { b.onclick = function () { FILTER = { all: 'all', unopened: 'unopened', opened: 'opened', signed: 'signed' }[b.getAttribute('data-f')] || 'all'; document.querySelector('.ibtabs [data-view="inbox"]').click(); render(); }; });
 
   /* ---------- invite flow: a short step-by-step dialog ---------- */
   var mq = window.matchMedia('(max-width: 760px)'), STEP = 1;
@@ -250,7 +198,6 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('invform').classList.contains('open')) openInv(false); if (e.key === 'Enter' && $('invform').classList.contains('open') && STEP < 4 && e.target.tagName === 'INPUT') { e.preventDefault(); $('inext').click(); } });
   document.querySelectorAll('#invform .kind').forEach(function (k) { k.addEventListener('click', function () { $('irole').value = k.getAttribute('data-preset') === 'ref' ? 'Referral partner' : 'Sales rep'; }); });
   document.querySelectorAll('#invform .seg [data-type]').forEach(function (b) { b.onclick = function () { setType(b.getAttribute('data-type')); }; });
-  $('ftog').onclick = function () { var f = $('ftog').closest('.filters'), on = !f.classList.contains('fopen'); f.classList.toggle('fopen', on); $('ftog').setAttribute('aria-expanded', on); };
   function fitMq() { $('pmore').open = !mq.matches; }
   (mq.addEventListener ? mq.addEventListener('change', fitMq) : mq.addListener(fitMq)); fitMq();
 
@@ -348,7 +295,7 @@
       else li.push(['na', 'No phone number, so no text. Email only.']);
       $('sentmsg').textContent = f.replace(/&amp;/g, '&') + ' is on the list. Nothing else to do.';
       $('sentlist').innerHTML = li.map(function (x) { return '<li class="' + x[0] + '"><i>' + (x[0] === 'ok' ? '&#10003;' : x[0] === 'no' ? '!' : '&ndash;') + '</i><span>' + x[1] + '</span></li>'; }).join('');
-      DATA.invites.unshift(Object.assign({ pages: {}, link: j.link }, j.invite)); render(); capNote(); resetInv();
+      DATA.invites.unshift(Object.assign({ pages: {}, texts: [], link: j.link }, j.invite)); FILTER = 'all'; render(); select(j.invite.id); capNote(); resetInv();
     }).catch(function (x) { $('ierr').textContent = x.message; }).finally(function () { $('ibtn').disabled = false; $('ibtn').textContent = 'Send their onboarding package'; });
   });
 
@@ -381,82 +328,116 @@
     } else out.push({ c: 'blue', h: 'Warming up', t: 'Read ' + seen + ' of ' + PAGES.length + ' pages so far. Let them keep going, then check in.' });
     return out;
   }
-  function detail(id) {
-    $('drawer').hidden = false; $('dbody').innerHTML = '<p class="cs">Loading...</p>'; document.body.style.overflow = 'hidden';
-    api('ob-detail?id=' + encodeURIComponent(id)).then(function (j) {
-      var i = j.invite, evs = (j.events || []).filter(function (e) { return !/^sms_/.test(e.type); }), perPage = {}, sess = {};
-      evs.forEach(function (e) { if (e.type === 'tick') perPage[e.page] = (perPage[e.page] || 0) + e.ms; (sess[e.sid] = sess[e.sid] || []).push(e); });
-      var row = (DATA.invites || []).find(function (v) { return v.id === i.id; }) || i;
-      var tl = Object.keys(sess).map(function (sid) {
-        var list = sess[sid], o = list.find(function (e) { return e.type === 'open'; }) || list[0];
-        var read = list.filter(function (e) { return e.type === 'tick'; }).reduce(function (a, e) { return a + e.ms; }, 0);
-        var items = list.filter(function (e) { return e.type !== 'tick'; }).map(function (e) {
-          var d = e.data || {}, what = LABEL[e.type] || e.type, extra = '';
-          if (e.type === 'open') extra = (PN[e.page] || e.page) + ' on ' + device(e.ua) + (e.city ? ' in ' + e.city + (e.region ? ', ' + e.region : '') : '') + (d.ref ? ' · from ' + d.ref.replace(/^https?:\/\//, '').slice(0, 40) : '');
-          else if (e.type === 'depth') extra = d.pct + '%' + (d.sec ? ' (' + d.sec.split(':').pop() + ')' : '');
-          else if (e.type === 'sec') extra = String(d.name || '').split(':').pop();
-          else if (e.type === 'click') extra = '"' + (d.text || d.href || '') + '"' + (d.sec ? ' in ' + d.sec.split(':').pop() : '');
-          else if (e.type === 'outlink') extra = PN[d.key] || d.key;
-          else if (e.type === 'copy' || e.type === 'select') extra = '"' + (d.text || '').slice(0, 140) + '"';
-          else if (d.sec) extra = 'at ' + d.sec.split(':').pop();
-          var hot = /copy|shot|print|signed|outlink/.test(e.type) ? ' hot' : '';
-          return '<li class="ev' + hot + '"><time>' + new Date(e.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '</time><b>' + what + '</b> ' + esc(extra) + '</li>';
-        }).join('');
-        return '<div class="sess"><p class="sh">' + new Date(o.at).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' · ' + (PN[o.page] || o.page) + ' · read ' + dur(read) + '</p><ul>' + items + '</ul></div>';
-      }).reverse().join('');
-
-      var st = status(i, new Date().toISOString()), ins = insight(row);
-      // Journey: pages in the order they first opened them, with time and how far they scrolled.
-      var order = [], depth = {};
-      evs.forEach(function (e) { if (e.type === 'open' && order.indexOf(e.page) < 0) order.push(e.page); if (e.type === 'outlink' && e.data && e.data.key && order.indexOf(e.data.key) < 0) order.push(e.data.key); if (e.type === 'depth') depth[e.page] = Math.max(depth[e.page] || 0, Number(e.data && e.data.pct) || 0); });
-      var lastEv = evs.filter(function (e) { return PATH.hasOwnProperty(e.page) && /open|depth|sec|click|tick|leave/.test(e.type); }).pop();
-      var lastSec = ''; evs.forEach(function (e) { if (lastEv && e.page === lastEv.page && e.data && (e.data.sec || e.data.name)) lastSec = String(e.data.sec || e.data.name).split(':').pop(); });
-      var lastOpen = evs.filter(function (e) { return e.type === 'open'; }).pop();
-      var phone = lastOpen && /iPhone|Android|Mobile/i.test(lastOpen.ua || '');
-      var journey = order.length ? '<ol class="jour">' + order.map(function (k, n) {
-        var stop = lastEv && k === lastEv.page, t = perPage[k] || 0, dp = depth[k] || 0;
-        return '<li class="' + (stop ? 'stop' : '') + '"><b>' + (PN[k] || k) + '</b><span>' + (t ? dur(t) + ' reading' : 'Opened') + (dp ? ' · scrolled ' + dp + '%' : '') + '</span>' + (stop ? '<em>Stopped here</em>' : '') + '</li>';
-      }).join('') + '</ol>' + (PAGES.filter(function (p) { return order.indexOf(p[0]) < 0; }).length ? '<p class="cs">Not opened yet: ' + PAGES.filter(function (p) { return order.indexOf(p[0]) < 0; }).map(function (p) { return p[1]; }).join(', ') + '</p>' : '') : '<p class="cs">They haven\'t opened anything yet.</p>';
-      var shot = lastEv ? '<div class="peek' + (phone ? ' ph' : '') + '"><div class="pbar"><i></i><i></i><i></i><span>' + (PN[lastEv.page] || lastEv.page) + (lastSec ? ' · ' + esc(lastSec) : '') + (depth[lastEv.page] ? ' · ' + depth[lastEv.page] + '% down' : '') + '</span></div><div class="pwin"><iframe id="peekf" tabindex="-1" loading="lazy" title="Where they stopped"></iframe></div></div><p class="cs">Live view of the spot where they last were, ' + ago(lastEv.at, new Date().toISOString()) + ' on ' + (phone ? 'their phone' : 'a computer') + '.</p>' : '';
-      var clicks = evs.filter(function (e) { return e.type === 'click' && e.data && e.data.text; }).map(function (e) { return e.data.text; }).filter(function (v, k, a) { return a.indexOf(v) === k; }).reverse().slice(0, 8);
-      var copies = evs.filter(function (e) { return e.type === 'copy' && e.data && e.data.text; }).map(function (e) { return e.data.text; }).reverse().slice(0, 6);
-      var shots = evs.filter(function (e) { return e.type === 'shot' || e.type === 'print'; }).length;
-      var t = T.clean(i.terms);
-      $('dbody').innerHTML = '<span class="eye">' + esc(i.role) + ' · ' + esc(i.emp_type) + '</span><h2 class="dn" id="dname">' + esc(i.name) + '</h2>' +
-        '<p class="cs">' + esc(i.email) + (i.phone ? ' · ' + esc(fmtPhone(i.phone)) : '') + '</p><p class="cs"><span class="inviter">' + av(byName(i)) + 'Invited by ' + esc(byName(i)) + ' on ' + new Date(i.sent_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</span></p>' +
-        ins.map(function (x) { return '<div class="ins ' + x.c + '"><b>' + x.h + '</b><p>' + esc(x.t) + '</p></div>'; }).join('') +
-        '<div class="dact"><button class="b" type="button" id="dpv">See what they see</button>' + (i.signed_at || i.archived ? '' : '<button class="b" type="button" id="dres">Resend</button>') + (i.signed_at ? '' : i.archived ? '<button class="b" type="button" id="darch">Restore</button>' : '<button class="b danger" type="button" id="darch">Cancel invite</button>') + '</div>' +
-        (lastEv ? '<h3 class="dh">Where they stopped</h3>' + shot : '') +
-        '<h3 class="dh">The path they took</h3>' + journey +
-        (clicks.length ? '<h3 class="dh">What they clicked</h3><ul class="chips2">' + clicks.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' : '') +
-        (copies.length || shots ? '<h3 class="dh">What they saved</h3>' + (shots ? '<p class="cs">' + shots + ' screenshot or print attempt' + (shots > 1 ? 's' : '') + '.</p>' : '') + copies.map(function (c) { return '<blockquote class="cp">' + esc(c) + '</blockquote>'; }).join('') : '') +
-        (i.phone ? '<h3 class="dh">Texts with Marcus</h3>' + thread(j.events) : '') +
-        (j.signature ? '<div class="dsig"><b>Signed</b> by ' + esc(j.signature.legal_name) + ' on ' + new Date(j.signature.signed_at).toLocaleString() + '<br><span>IP ' + esc(j.signature.ip || '') + ' · document ' + esc((j.signature.agreement_sha256 || '').slice(0, 12)) + '</span></div>' : '') +
-        '<h3 class="dh">What we offered</h3><div class="offer"><b>' + esc(t.title) + '</b><span>' + esc(T.short(i.terms)) + '</span><span>Reports to ' + esc(String(t.reports_to || '').split(',')[0]) + '</span></div><p class="cs">' + (i.signed_at ? 'Locked in their signed agreement.' : 'Already sent, so it can\'t be edited. To change it, cancel this invite and send a new one.') + '</p>' +
-        '<h3 class="dh">Notes</h3><textarea id="dnotes" rows="3" placeholder="Calls, follow-ups, anything the team should know">' + esc(i.notes || '') + '</textarea><button class="b" type="button" id="dsave">Save notes</button>' +
-        '<details class="log"><summary>Full activity log</summary>' + (tl || '<p class="cs">Nothing yet.</p>') + '</details>';
-      if (lastEv) {
-        var f = $('peekf'), dp = depth[lastEv.page] || 0, W = phone ? 390 : 1200;
-        f.style.width = W + 'px'; f.style.height = (phone ? 760 : 900) + 'px';
-        var box = f.parentNode, fit = function () { var sc = box.clientWidth / W; f.style.transform = 'scale(' + sc + ')'; box.style.height = Math.round((phone ? 760 : 900) * sc) + 'px'; };
-        fit(); addEventListener('resize', fit);
-        f.onload = function () { try { var d = f.contentDocument, h = d.documentElement.scrollHeight - (phone ? 760 : 900); setTimeout(function () { f.contentWindow.scrollTo(0, Math.max(0, h * dp / 100)); }, 400); } catch (e) {} };
-        f.src = pkgLink(Object.assign({ link: j.link }, i)).replace('/join/?', '/join/' + PATH[lastEv.page] + '?') + '&pv=1';
-      }
-      $('dpv').onclick = function () { preview(Object.assign({ link: j.link }, i)); };
-      if ($('dres')) $('dres').onclick = function () { var b = $('dres'); b.textContent = 'Sending...'; api('ob-resend', { method: 'POST', body: JSON.stringify({ id: i.id }) }).then(function (r) { b.textContent = r.ok ? (r.texted ? 'Email and text sent' : 'Email sent') : 'Email failed'; }).catch(function () { b.textContent = 'Email failed'; }); };
-      $('dsave').onclick = function () { api('ob-update', { method: 'POST', body: JSON.stringify({ id: i.id, notes: $('dnotes').value }) }).then(function () { $('dsave').textContent = 'Saved'; var x = DATA.invites.find(function (v) { return v.id === i.id; }); if (x) x.notes = $('dnotes').value; }); };
-      if ($('darch')) $('darch').onclick = function () {
-        var b = $('darch');
-        if (!i.archived && !b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap again: their links stop working'; return; }
-        api('ob-update', { method: 'POST', body: JSON.stringify({ id: i.id, archived: !i.archived }) }).then(function () { var x = DATA.invites.find(function (v) { return v.id === i.id; }); if (x) x.archived = !i.archived; closeD(); render(); });
-      };
-    }).catch(function (e) { $('dbody').innerHTML = '<p class="gerr">' + esc(e.message) + '</p>'; });
+  /* ---------- selected person: middle (texts + activity) and right (profile + insights) ---------- */
+  function tlItems(i, evs) {
+    var out = [{ at: i.sent_at, k: 'sys', h: 'Invited by ' + esc(byName(i)), sub: esc(T.clean(i.terms).title) + ' · ' + esc(i.role) + ' · ' + esc(i.emp_type) }];
+    var sess = {};
+    evs.forEach(function (e) {
+      if (/^sms_/.test(e.type)) { if (/sms_(out|in|fail)/.test(e.type)) out.push({ at: e.at, k: e.type, e: e }); return; }
+      (sess[e.sid] = sess[e.sid] || []).push(e);
+    });
+    Object.keys(sess).forEach(function (sid) {
+      var L = sess[sid], o = L.find(function (e) { return e.type === 'open'; }) || L[0], pages = [], read = 0, bits = [];
+      L.forEach(function (e) {
+        if (e.type === 'open' && pages.indexOf(PN[e.page] || e.page) < 0) pages.push(PN[e.page] || e.page);
+        if (e.type === 'outlink' && e.data && e.data.key) pages.push(PN[e.data.key] || e.data.key);
+        if (e.type === 'tick') read += e.ms || 0;
+        if (e.type === 'click' && e.data && e.data.text) bits.push('Clicked "' + esc(e.data.text) + '"');
+        if (e.type === 'copy' && e.data && e.data.text) bits.push('<span class="hot">Copied "' + esc(String(e.data.text).slice(0, 90)) + '"</span>');
+        if (e.type === 'shot' || e.type === 'print') bits.push('<span class="hot">' + (e.type === 'shot' ? 'Screenshot shortcut' : 'Printed or saved PDF') + '</span>');
+      });
+      var signed = L.some(function (e) { return e.type === 'signed'; });
+      out.push({ at: o.at, k: 'act', h: (signed ? 'Signed the agreement' : 'Read ' + (pages.join(' → ') || 'the package')), sub: (read ? dur(read) + ' reading · ' : '') + device(o.ua) + (o.city ? ' in ' + esc(o.city) : ''), bits: bits.filter(function (v, k, a) { return a.indexOf(v) === k; }).slice(0, 8), good: signed });
+    });
+    return out.sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
   }
-  function closeD() { $('drawer').hidden = true; document.body.style.overflow = ''; }
-  document.querySelectorAll('[data-close]').forEach(function (el) { el.onclick = closeD; });
-  addEventListener('keydown', function (e) { if (e.key === 'Escape') closeD(); });
-  setInterval(function () { if (!$('app').hidden && $('drawer').hidden && !DEMO) api('ob-list').then(function (j) { DATA = j; render(); }).catch(function () {}); }, 60000);
+  function select(id) {
+    SEL = id; document.body.classList.add('ib-sel'); document.body.classList.remove('ib-info');
+    document.querySelectorAll('#rows .pr').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-id') === id); });
+    var i0 = DATA.invites.find(function (v) { return v.id === id; }); if (!i0) return;
+    $('pconv').innerHTML = convHead(i0) + '<div class="tl"><p class="cs" style="text-align:center">Loading...</p></div>'; $('pinfo').innerHTML = '';
+    bindHead(i0);
+    api('ob-detail?id=' + encodeURIComponent(id)).then(function (j) { if (SEL !== id) return; DET = j; paint(j); }).catch(function (e) { $('pconv').querySelector('.tl').innerHTML = '<p class="gerr">' + esc(e.message) + '</p>'; });
+  }
+  function convHead(i) {
+    var x = insight(i)[0];
+    return '<div class="ch3"><button type="button" class="ibback" id="ibback" aria-label="Back to people">&#8249;</button>' + av(i.name) + '<div class="chn"><b>' + esc(i.name) + '</b><span><i class="dot ' + x.c + '"></i>' + esc(i.archived ? 'Canceled' : x.h) + '</span></div><button type="button" class="b sm" id="ibinfo">Profile</button></div>';
+  }
+  function bindHead(i) {
+    $('ibback').onclick = function () { SEL = null; document.body.classList.remove('ib-sel', 'ib-info'); render(); };
+    $('ibinfo').onclick = function () { document.body.classList.toggle('ib-info'); };
+  }
+  function paint(j) {
+    var i = Object.assign({}, DATA.invites.find(function (v) { return v.id === j.invite.id; }) || {}, j.invite), evs = j.events || [];
+    var replied = evs.some(function (e) { return e.type === 'sms_in'; });
+    var lastOut = -1; evs.forEach(function (e, k) { if (e.type === 'sms_out') lastOut = k; });
+    var read = evs.some(function (e) { return e.type === 'sms_read'; }), deliv = evs.some(function (e) { return e.type === 'sms_delivered'; });
+    var lastOutAt = lastOut > -1 ? evs[lastOut].at : '';
+    var items = tlItems(i, evs), day = '';
+    var tl = items.map(function (it) {
+      var d = new Date(it.at).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }), sep = d !== day ? '<div class="tday">' + d + '</div>' : ''; day = d;
+      var tm = new Date(it.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      if (it.k === 'sms_in') return sep + '<div class="bub in"><p>' + esc(it.e.data.text || '') + '</p><time>' + tm + '</time></div>';
+      if (it.k === 'sms_out' || it.k === 'sms_fail') { var dd = it.e.data || {}; return sep + '<div class="bub out' + (it.k === 'sms_fail' ? ' fail' : '') + '"><span class="who">Marcus</span><p>' + esc(dd.text || '').replace(/\n/g, '<br>') + (dd.card ? '<span class="vc">&#128100; Contact card: Marcus Hale</span>' : '') + '</p><time>' + tm + (it.k === 'sms_fail' ? ' · Didn\'t send' : it.e.at === lastOutAt ? (read ? ' · Read' : deliv ? ' · Delivered' : ' · Sent') : '') + '</time></div>'; }
+      return sep + '<div class="tact' + (it.good ? ' good' : '') + '"><i></i><div><b>' + it.h + '</b><span>' + it.sub + '</span>' + (it.bits && it.bits.length ? '<ul>' + it.bits.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '') + '</div><time>' + tm + '</time></div>';
+    }).join('');
+    var canText = i.phone && !i.archived;
+    $('pconv').innerHTML = convHead(i) + '<div class="tl" id="tl">' + tl + '</div>' +
+      (canText ? '<div class="comp"><textarea id="mtxt" rows="1" placeholder="Text ' + esc(first(i.name)) + ' as Marcus"></textarea><button type="button" class="cta" id="msend">Send</button></div><p class="compn" id="compn">' + (replied ? 'Texts go out from Marcus over iMessage.' : 'Until they reply, iMessage only allows plain text. No links yet.') + '</p>' : '<p class="compn">' + (i.archived ? 'Canceled. Restore them to text again.' : 'No phone number, so email only.') + '</p>');
+    bindHead(i);
+    var tlEl = $('tl'); tlEl.scrollTop = tlEl.scrollHeight;
+    if (canText) {
+      var ta = $('mtxt'); ta.addEventListener('input', function () { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; });
+      ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('msend').click(); });
+      $('msend').onclick = function () {
+        var v = ta.value.trim(); if (!v) return; var b = $('msend'); b.disabled = true; b.textContent = 'Sending...';
+        api('ob-reply', { method: 'POST', body: JSON.stringify({ id: i.id, text: v }) }).then(function () { select(i.id); })
+          .catch(function (e) { b.disabled = false; b.textContent = 'Send'; $('compn').textContent = e.message; });
+      };
+    }
+    info(i, j);
+  }
+  function info(i, j) {
+    var evs = (j.events || []).filter(function (e) { return !/^sms_/.test(e.type); }), perPage = {}, depth = {}, order = [];
+    evs.forEach(function (e) { if (e.type === 'tick') perPage[e.page] = (perPage[e.page] || 0) + e.ms; if (e.type === 'open' && order.indexOf(e.page) < 0) order.push(e.page); if (e.type === 'outlink' && e.data && e.data.key && order.indexOf(e.data.key) < 0) order.push(e.data.key); if (e.type === 'depth') depth[e.page] = Math.max(depth[e.page] || 0, Number(e.data && e.data.pct) || 0); });
+    var lastEv = i.signed_at ? null : evs.filter(function (e) { return PATH.hasOwnProperty(e.page) && /open|depth|sec|click|tick|leave/.test(e.type); }).pop();
+    var lastSec = ''; evs.forEach(function (e) { if (lastEv && e.page === lastEv.page && e.data && (e.data.sec || e.data.name)) lastSec = String(e.data.sec || e.data.name).split(':').pop(); });
+    var lastOpen = evs.filter(function (e) { return e.type === 'open'; }).pop(), phone = lastOpen && /iPhone|Android|Mobile/i.test(lastOpen.ua || '');
+    var ins = insight(i), t = T.clean(i.terms), pg = i.pages || {};
+    var steps = PAGES.map(function (p) { var v = pg[p[0]]; var on = v && (v.opens || v.ms) || order.indexOf(p[0]) > -1; return '<li class="' + (on ? 'on' : '') + (lastEv && lastEv.page === p[0] ? ' stop' : '') + '"><i></i><b>' + p[1] + '</b><span>' + (perPage[p[0]] ? dur(perPage[p[0]]) : on ? 'Opened' : '') + (depth[p[0]] ? ' · ' + depth[p[0]] + '%' : '') + (lastEv && lastEv.page === p[0] ? ' · stopped here' : '') + '</span></li>'; }).join('') +
+      '<li class="' + (i.signed_at ? 'on' : '') + '"><i></i><b>Signed</b><span>' + (i.signed_at ? new Date(i.signed_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '') + '</span></li>';
+    $('pinfo').innerHTML = '<div class="pih"><button type="button" class="ibback2" id="ibclose" aria-label="Back to messages">&#8249; Messages</button>' + av(i.name) + '<h2>' + esc(i.name) + '</h2><p>' + esc(t.title) + '</p>' +
+      '<div class="pact"><button class="b sm" type="button" id="dpv">See what they see</button>' + (i.signed_at || i.archived ? '' : '<button class="b sm" type="button" id="dres">Resend</button>') + '</div></div>' +
+      ins.map(function (x) { return '<div class="ins ' + x.c + '"><b>' + x.h + '</b><p>' + esc(x.t) + '</p></div>'; }).join('') +
+      '<dl class="pdl"><dt>Email</dt><dd>' + esc(i.email) + '</dd>' + (i.phone ? '<dt>Phone</dt><dd>' + esc(fmtPhone(i.phone)) + '</dd>' : '') + '<dt>Invited</dt><dd>' + esc(byName(i)) + ', ' + new Date(i.sent_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</dd><dt>Role</dt><dd>' + esc(i.role) + ' · ' + esc(i.emp_type) + '</dd><dt>Pay</dt><dd>' + esc(T.short(i.terms)) + '</dd><dt>Reports to</dt><dd>' + esc(String(t.reports_to || '').split(',')[0]) + '</dd>' + (i.city ? '<dt>Location</dt><dd>' + esc(i.city) + '</dd>' : '') + '</dl>' +
+      '<h3 class="ph">Progress</h3><ol class="psteps">' + steps + '</ol>' +
+      (lastEv ? '<h3 class="ph">Where they stopped</h3><div class="peek' + (phone ? ' ph' : '') + '"><div class="pbar"><i></i><i></i><i></i><span>' + (PN[lastEv.page] || lastEv.page) + (lastSec ? ' · ' + esc(lastSec) : '') + '</span></div><div class="pwin"><iframe id="peekf" tabindex="-1" loading="lazy" title="Where they stopped"></iframe></div></div><p class="cs">' + ago(lastEv.at, new Date().toISOString()) + ' on ' + (phone ? 'their phone' : 'a computer') + '</p>' : '') +
+      (j.signature ? '<div class="dsig"><b>Signed</b> by ' + esc(j.signature.legal_name) + ' on ' + new Date(j.signature.signed_at).toLocaleString() + '<br><span>IP ' + esc(j.signature.ip || '') + ' · document ' + esc((j.signature.agreement_sha256 || '').slice(0, 12)) + '</span></div>' : '') +
+      '<h3 class="ph">Notes</h3><textarea id="dnotes" rows="3" placeholder="Calls, follow-ups, anything the team should know">' + esc(i.notes || '') + '</textarea><button class="b sm" type="button" id="dsave">Save notes</button>' +
+      (i.signed_at ? '' : '<div class="pdanger">' + (i.archived ? '<button class="b sm" type="button" id="darch">Restore invite</button><button class="b sm danger" type="button" id="dkill">Delete forever</button>' : '<button class="b sm danger" type="button" id="darch">Cancel invite</button><span>Their links stop working right away.</span>') + '</div>');
+    if (lastEv) {
+      var f = $('peekf'), dp = depth[lastEv.page] || 0, W = phone ? 390 : 1200, H = phone ? 760 : 900;
+      f.style.width = W + 'px'; f.style.height = H + 'px';
+      var box = f.parentNode, fit = function () { var sc = box.clientWidth / W; f.style.transform = 'scale(' + sc + ')'; box.style.height = Math.round(H * sc) + 'px'; };
+      requestAnimationFrame(fit);
+      f.onload = function () { try { var h = f.contentDocument.documentElement.scrollHeight - H; setTimeout(function () { f.contentWindow.scrollTo(0, Math.max(0, h * dp / 100)); }, 400); } catch (e) {} };
+      f.src = pkgLink(Object.assign({ link: j.link }, i)).replace('/join/?', '/join/' + PATH[lastEv.page] + '?') + '&pv=1';
+    }
+    $('ibclose').onclick = function () { document.body.classList.remove('ib-info'); };
+    $('dpv').onclick = function () { preview(Object.assign({ link: j.link }, i)); };
+    if ($('dres')) $('dres').onclick = function () { var b = $('dres'); b.textContent = 'Sending...'; api('ob-resend', { method: 'POST', body: JSON.stringify({ id: i.id }) }).then(function (r) { b.textContent = r.ok ? (r.texted ? 'Email and text sent' : 'Email sent') : 'Email failed'; select(i.id); }).catch(function () { b.textContent = 'Email failed'; }); };
+    $('dsave').onclick = function () { api('ob-update', { method: 'POST', body: JSON.stringify({ id: i.id, notes: $('dnotes').value }) }).then(function () { $('dsave').textContent = 'Saved'; var x = DATA.invites.find(function (v) { return v.id === i.id; }); if (x) x.notes = $('dnotes').value; }); };
+    if ($('darch')) $('darch').onclick = function () {
+      var b = $('darch');
+      if (!i.archived && !b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap again to cancel'; return; }
+      api('ob-update', { method: 'POST', body: JSON.stringify({ id: i.id, archived: !i.archived }) }).then(function () { var x = DATA.invites.find(function (v) { return v.id === i.id; }); if (x) x.archived = !i.archived; render(); select(i.id); });
+    };
+    if ($('dkill')) $('dkill').onclick = function () {
+      var b = $('dkill'); if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap again to delete for good'; return; }
+      api('ob-delete', { method: 'POST', body: JSON.stringify({ id: i.id }) }).then(function () { DATA.invites = DATA.invites.filter(function (v) { return v.id !== i.id; }); SEL = null; $('pconv').innerHTML = '<div class="ibempty"><b>Deleted</b><span>They and their activity are gone.</span></div>'; $('pinfo').innerHTML = ''; render(); capNote(); }).catch(function (er) { b.textContent = er.message; });
+    };
+  }
+  setInterval(function () { if (!$('app').hidden && !DEMO && !$('invform').classList.contains('open')) api('ob-list').then(function (j) { var was = DET && DET.events ? DET.events.length : 0; DATA = j; render(); if (SEL && !(document.activeElement && /mtxt|dnotes/.test(document.activeElement.id))) api('ob-detail?id=' + encodeURIComponent(SEL)).then(function (d) { if ((d.events || []).length !== was) { DET = d; paint(d); } }); }).catch(function () {}); }, 30000);
 
   /* ---------- demo data for previews (?demo=1) ---------- */
   function demo(path, opts) {
