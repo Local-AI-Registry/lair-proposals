@@ -460,8 +460,8 @@
     var G = {
       dots: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
       vdots: '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
-      share: '<svg viewBox="0 0 24 24" class="st"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-1"/></svg>',
-      add: '<svg viewBox="0 0 24 24" class="st"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+      share: '<svg viewBox="0 0 24 24" class="pgs"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-1"/></svg>',
+      add: '<svg viewBox="0 0 24 24" class="pgs"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
       tog: '<span class="ptog"><i></i></span>'
     };
     var step = function (n, g, html) { return '<li><span class="pn">' + n + '</span><span class="pg">' + g + '</span><span class="pt">' + html + '</span></li>'; };
