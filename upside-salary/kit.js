@@ -130,7 +130,7 @@
     { k: 'hero', name: 'Get named by AI', video: 8, sizes: ['post', 'square', 'story'],
       cap: function () { return 'When people nearby ask AI where to go, my team makes sure it names your business. Guaranteed.' + lairCta(); },
       draw: function (c, W, Hh, t) {
-        bg(c, W, Hh, '#fff'); var st = Hh > 1500, sq = Hh <= 1080, cy = st ? 620 : sq ? 300 : 380, fs = sq ? 96 : 104;
+        bg(c, W, Hh, '#fff'); var st = Hh > 1500, sq = Hh <= 1080, cy = st ? 720 : sq ? 300 : 470, fs = sq ? 96 : 104;
         // badge
         var ba = seg(t, 0, 0.12); c.save(); c.globalAlpha = ba; c.font = '400 28px ' + H; var bt = 'For local businesses', bw = c.measureText(bt).width + 110; rr(c, (W - bw) / 2, cy - 200, bw, 60, 30); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = LINE; c.lineWidth = 2; c.stroke();
         c.beginPath(); c.arc((W - bw) / 2 + 36, cy - 170, 16, 0, 7); c.fillStyle = BLUE; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3.5; c.beginPath(); c.moveTo((W - bw) / 2 + 29, cy - 170); c.lineTo((W - bw) / 2 + 34, cy - 165); c.lineTo((W - bw) / 2 + 43, cy - 176); c.stroke();
@@ -145,8 +145,8 @@
         text(c, 'When people nearby ask AI where to go, my team makes sure it names your business.', W / 2, cy + fs * 1.18 + 100, { size: sq ? 32 : 36, col: BODY, align: 'center', max: W - 240, lh: 1.4, a: seg(t, 0.4, 0.55) });
         var pa = seg(t, 0.55, 0.7); c.font = '600 34px ' + H; var pl = D.phone ? 'Text me ' + D.phone : 'Message me', pw = c.measureText(pl).width + 34 * 1.6 + 34 * 2.3 * 0.8;
         bluePill(c, (W - pw) / 2, cy + fs * 1.18 + (sq ? 230 : 270), pl, 34, pa);
-        c.font = '400 26px ' + H; var tk = ['HIPAA compliant', 'Exclusive to you', 'Guaranteed'], tw = tk.reduce(function (s2, i) { return s2 + 26 * 2.25 + c.measureText(i).width; }, 0) - 26 * 1.2;
-        ticks(c, (W - tw) / 2, cy + fs * 1.18 + (sq ? 350 : 400), tk, 26, seg(t, 0.65, 0.78));
+        var tz = sq ? 28 : 32; c.font = '400 ' + tz + 'px ' + H; var tk = ['HIPAA compliant', 'Exclusive to you'], tw = tk.reduce(function (s2, i) { return s2 + tz * 2.25 + c.measureText(i).width; }, 0) - tz * 1.2;
+        ticks(c, (W - tw) / 2, cy + fs * 1.18 + (sq ? 350 : 420), tk, tz, seg(t, 0.65, 0.78));
         var fa = seg(t, 0.75, 0.9); c.globalAlpha = fa; lockup(c, 90, Hh - (st ? 120 : 80), 30); c.globalAlpha = 1;
         text(c, D.name + (D.ig ? '  ' + D.ig : ''), W - 90, Hh - (st ? 120 : 80), { size: 28, col: MUTE, align: 'right', a: fa });
       } },
