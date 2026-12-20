@@ -95,7 +95,7 @@
         '<div class="pdots">' + dots + '</div>' +
         (i.active_ms || flags.length ? '<p class="rmeta">' + (i.active_ms ? 'Reading time ' + dur(i.active_ms) : '') + (flags.length ? (i.active_ms ? ' · ' : '') + flags.join(' · ') : '') + '</p>' : '') +
         '<div class="ract"><select class="stg" aria-label="Stage">' + ['invited', 'opened', 'signed', 'training', 'active', 'paused'].map(function (s) { return '<option value="' + s + '"' + (i.stage === s ? ' selected' : '') + '>' + s[0].toUpperCase() + s.slice(1) + '</option>'; }).join('') + '</select>' +
-        '<button type="button" class="b det">Details</button>' + (i.phone ? '<a class="b" href="' + smsHref(i.phone, i.signed_at ? congrats(i) : invText(i)) + '">' + (i.signed_at ? 'Text congrats' : 'Text') + '</a>' : '') + '<button type="button" class="b resend">Resend email</button></div>' +
+        '<button type="button" class="b det">Details</button>' + (i.phone && !DATA.sms_ready ? '<a class="b" href="' + smsHref(i.phone, i.signed_at ? congrats(i) : invText(i)) + '">' + (i.signed_at ? 'Text congrats' : 'Text') + '</a>' : '') + '<button type="button" class="b resend">Resend</button></div>' +
         '</article>';
     }).join('');
   }
@@ -111,7 +111,7 @@
   $('rows').addEventListener('click', function (e) {
     var row = e.target.closest('.row'); if (!row) return; var id = row.getAttribute('data-id');
     if (e.target.classList.contains('det')) detail(id);
-    if (e.target.classList.contains('resend')) { e.target.textContent = 'Sending...'; api('ob-resend', { method: 'POST', body: JSON.stringify({ id: id }) }).then(function (j) { e.target.textContent = j.ok ? 'Email sent' : 'Email failed'; }).catch(function () { e.target.textContent = 'Email failed'; }); }
+    if (e.target.classList.contains('resend')) { e.target.textContent = 'Sending...'; api('ob-resend', { method: 'POST', body: JSON.stringify({ id: id }) }).then(function (j) { e.target.textContent = j.ok ? (j.texted ? 'Email and text sent' : 'Email sent') : 'Email failed'; }).catch(function () { e.target.textContent = 'Email failed'; }); }
   });
 
   /* invite */
@@ -124,9 +124,10 @@
     $('ibtn').disabled = true; $('ibtn').textContent = 'Sending...';
     api('ob-invite', { method: 'POST', body: JSON.stringify(b) }).then(function (j) {
       last = j; $('sent').hidden = false;
-      $('sentmsg').textContent = j.invite.email_sent ? 'Welcome email sent to ' + j.invite.email + '.' : 'Saved, but the email did not send. Copy their link below.';
+      var parts = []; if (j.invite.email_sent) parts.push('email'); if (j.invite.sms_sent) parts.push('text');
+      $('sentmsg').textContent = parts.length ? 'Welcome ' + parts.join(' and ') + ' sent to ' + first(j.invite.name) + '.' : 'Saved, but the email did not send. Copy their link below.';
       $('sentfirst').textContent = first(j.invite.name);
-      $('sendtext').href = smsHref(j.invite.phone, j.sms); $('sendtext').hidden = !j.invite.phone;
+      $('sendtext').href = smsHref(j.invite.phone, j.sms); $('sendtext').hidden = !j.invite.phone || !!j.invite.sms_sent;
       ['iname', 'iemail', 'iphone', 'inote'].forEach(function (id) { $(id).value = ''; });
       DATA.invites.unshift(Object.assign({ pages: {}, link: j.link }, j.invite)); render();
     }).catch(function (x) { $('ierr').textContent = x.message; }).finally(function () { $('ibtn').disabled = false; $('ibtn').textContent = 'Send their onboarding package'; });

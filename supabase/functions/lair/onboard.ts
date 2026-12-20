@@ -24,7 +24,8 @@ export async function onboard(route: string, req: Request, url: URL, jsonFn: Jso
 
 /* ---------- team onboarding (invites, tracking, e-sign) ----------
    Secrets: GOOGLE_CLIENT_ID (Sign in with Google), TEAM_DOMAINS (comma list of work domains allowed to sign in),
-   OB_NOTIFY (comma list of team emails told when someone signs), OB_FROM (sender, on a Resend-verified domain). */
+   OB_NOTIFY (comma list of team emails told when someone signs), OB_FROM (sender, on a Resend-verified domain),
+   TEXTBEE_KEY + TEXTBEE_DEVICE (texts through your own Android phone) or TEXTBELT_KEY (paid per text). */
 const OB_SITE = "https://salesops.localairegistry.com/join/";
 const OB_CONSOLE = "https://salesops.localairegistry.com/";
 const OB_DOMAINS = () => (env("TEAM_DOMAINS") || "localairegistry.com,lumiscognition.com").split(",").map((d) => d.trim().toLowerCase()).filter(Boolean);
@@ -60,6 +61,24 @@ async function obSendInvite(inv: any) {
   const text = `Welcome, ${firstName(inv.name)}. This is the beginning of the rest of your life.\n\n${inv.invited_by_name || "The team"} put together a custom onboarding package just for you: who we are, how you get paid, how to talk about what we do, and your agreement.\n\n${obLink(inv.token).replace("https://", "")}\n\nLocal AI Registry and Lumis Cognition`;
   return await mailHtml(inv.email, `${firstName(inv.name)}, your onboarding package is ready`, html, text, inv.invited_by_email || "");
 }
+
+/* Texts: TextBee (your own Android phone as the gateway, 300 free a month) or Textbelt (pay per text). Whichever key is set. */
+async function smsSend(to: string, body: string) {
+  if (!to) return false;
+  if (env("TEXTBEE_KEY") && env("TEXTBEE_DEVICE")) {
+    const r = await fetch(`https://api.textbee.dev/api/v1/gateway/devices/${env("TEXTBEE_DEVICE")}/send-sms`, { method: "POST",
+      headers: { "x-api-key": env("TEXTBEE_KEY"), "content-type": "application/json" }, body: JSON.stringify({ recipients: [to], message: body }) }).catch(() => null);
+    return !!r && r.ok;
+  }
+  if (env("TEXTBELT_KEY")) {
+    const r = await fetch("https://textbelt.com/text", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ phone: to, message: body, key: env("TEXTBELT_KEY") }) }).catch(() => null);
+    const j = r && r.ok ? await r.json().catch(() => ({})) : {};
+    return !!j.success;
+  }
+  return false;
+}
+const smsReady = () => !!((env("TEXTBEE_KEY") && env("TEXTBEE_DEVICE")) || env("TEXTBELT_KEY"));
 async function obSession(req: Request) {
   const t = req.headers.get("x-ob-session") || "";
   if (!t) return null;
@@ -116,16 +135,18 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const { data: inv, error } = await db.from("ob_invites").insert(row).select().single();
       if (error || !inv) return json(req, { error: "Could not save the invite." }, 500);
       const ok = await obSendInvite(inv);
-      await db.from("ob_invites").update({ email_sent: ok }).eq("id", inv.id);
-      await slack(`${me.name} invited ${name} (${role}, ${emp_type}) to onboarding.${ok ? " Welcome email sent." : " The email did not send."}`);
-      return json(req, { invite: { ...inv, email_sent: ok }, link: obLink(inv.token), sms: obSms(inv) });
+      const texted = inv.phone ? await smsSend(inv.phone, obSms(inv)) : false;
+      await db.from("ob_invites").update({ email_sent: ok, sms_sent: texted }).eq("id", inv.id);
+      await slack(`${me.name} invited ${name} (${role}, ${emp_type}) to onboarding.${ok ? " Welcome email sent." : " The email did not send."}${texted ? " Welcome text sent." : ""}`);
+      return json(req, { invite: { ...inv, email_sent: ok, sms_sent: texted }, link: obLink(inv.token), sms: obSms(inv), sms_ready: smsReady() });
     }
     if (route === "ob-resend") {
       const b = JSON.parse((await req.text()) || "{}");
       const { data: inv } = await db.from("ob_invites").select("*").eq("id", b.id).single();
       if (!inv) return json(req, { error: "Not found." }, 404);
       const ok = await obSendInvite(inv);
-      return json(req, { ok, sms: obSms(inv), link: obLink(inv.token) });
+      const texted = b.text !== false && inv.phone ? await smsSend(inv.phone, obSms(inv)) : false;
+      return json(req, { ok, texted, sms: obSms(inv), link: obLink(inv.token) });
     }
     if (route === "ob-update") {
       const b = JSON.parse((await req.text()) || "{}");
@@ -160,7 +181,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
         }
         return { ...inv, pages, copies, shots, clicks, aways, city, active_ms: Object.values(pages).reduce((a, p) => a + p.ms, 0) };
       });
-      return json(req, { me: { email: me.email, name: me.name, picture: me.picture }, now: new Date().toISOString(), invites: out });
+      return json(req, { me: { email: me.email, name: me.name, picture: me.picture }, now: new Date().toISOString(), invites: out, sms_ready: smsReady() });
     }
     if (route === "ob-detail") {
       const id = url.searchParams.get("id") || "";
@@ -226,6 +247,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     await mailHtml(OB_TEAM(), `${inv.name} just signed their agreement`, obMail(`${esc(inv.name)} just signed.`,
       `<p style="margin:0 0 12px">${esc(inv.name)} (${esc(inv.role)}, ${esc(inv.emp_type)}) signed their agreement on ${new Date(at).toLocaleString("en-US", { timeZone: "America/Los_Angeles" })} PT.</p><p style="margin:0 0 12px">Email: ${esc(inv.email)}${inv.phone ? "<br>Phone: " + esc(inv.phone) : ""}<br>Invited by: ${esc(inv.invited_by_name || "")}</p><p style="margin:0">Next: Bridgette starts sales training. Eric sets up payments, email and access. Send the congrats text from the dashboard.</p>`,
       { href: OB_CONSOLE, label: "Open the team dashboard" }), `${inv.name} just signed their agreement. Bridgette: sales training. Eric: payments, email and access.`);
+    if (inv.phone) await smsSend(inv.phone, obCongratsSms(inv));
     await slack(`:tada: ${inv.name} (${inv.role}, ${inv.emp_type}) just signed their agreement. Bridgette, sales training is yours. Eric, payments, email and access are yours.`);
     return json(req, { ok: true, signed_at: at });
   }

@@ -16,6 +16,7 @@ create table if not exists ob_invites (
   notes text default '',
   invited_by_email text, invited_by_name text,
   email_sent boolean default false,
+  sms_sent boolean default false,
   sent_at timestamptz default now(),
   first_open_at timestamptz, last_seen_at timestamptz,
   signed_at timestamptz,
@@ -44,3 +45,6 @@ alter table ob_events enable row level security;
 alter table ob_signatures enable row level security;
 grant all on ob_sessions, ob_invites, ob_events, ob_signatures to service_role;
 grant all on sequence ob_events_id_seq to service_role;
+
+-- added later: safe to run again
+alter table ob_invites add column if not exists sms_sent boolean default false;
