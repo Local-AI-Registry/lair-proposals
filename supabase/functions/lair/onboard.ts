@@ -80,7 +80,8 @@ function obMail(title: string, bodyHtml: string, cta?: { href: string; label: st
 </table></td></tr></table></body></html>`;
 }
 const obLink = (t: string) => `${OB_SITE}?t=${t}`;
-const obSms = (inv: any) => `${firstName(inv.name)}, welcome to Local AI Registry and Lumis. This is the beginning of the rest of your life. Your custom onboarding package is ready: ${obLink(inv.token)}`;
+const OB_CONTACT = () => env("OB_SMS_NAME") || "Marcus Hale, Local AI Registry";
+const obSms = (inv: any) => `${firstName(inv.name)}, welcome to Local AI Registry and Lumis. This is the beginning of the rest of your life.\n\nYour custom onboarding package is ready: ${obLink(inv.token)}\n\nAdd this number to your contacts as "${OB_CONTACT()}" so you always know it's us. The contact card is attached.`;
 const obCongratsSms = (inv: any) => `Congrats ${firstName(inv.name)}, you're officially in! Look out for Bridgette (sales training) and Eric (payments, setup and access). They'll be in touch soon.`;
 async function obSendInvite(inv: any) {
   const f = esc(firstName(inv.name)), by = esc(inv.invited_by_name || "The team");
@@ -92,14 +93,14 @@ async function obSendInvite(inv: any) {
 }
 
 /* Texts: TextBee (your own Android phone as the gateway, 300 free a month) or Textbelt (pay per text). Whichever key is set. */
-async function smsSend(to: string, body: string) {
+async function smsSend(to: string, body: string, card = false) {
   if (!to) return false;
   if (env("BLOOIO_KEY")) {
     // iMessage (blue bubble) via Blooio; one idempotency key per recipient + text so retries don't double-send.
     const idem = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(to + "|" + body)))).slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
     const r = await fetch(`https://api.blooio.com/v2/api/chats/${encodeURIComponent(to)}/messages`, { method: "POST",
       headers: { authorization: `Bearer ${env("BLOOIO_KEY")}`, "content-type": "application/json", "idempotency-key": "ob-" + idem },
-      body: JSON.stringify({ text: body }) }).catch(() => null);
+      body: JSON.stringify(card && env("OB_SMS_NUMBER") ? { text: body, attachments: [{ url: "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard", name: "Local AI Registry.vcf" }] } : { text: body }) }).catch(() => null);
     if (r && r.ok) return true;
     if (r) console.log("blooio send failed", r.status, (await r.text().catch(() => "")).slice(0, 300));
   }
@@ -179,6 +180,14 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     return json(req, { session: tok, email: em, name, picture });
   }
 
+  if (route === "ob-vcard") {
+    // Contact card attached to the first text, so the number saves as us. Number comes from the OB_SMS_NUMBER secret.
+    const [nm, org] = OB_CONTACT().split(/,\s*/);
+    const parts = (nm || "").split(" ");
+    const v = ["BEGIN:VCARD", "VERSION:3.0", `N:${parts.slice(1).join(" ")};${parts[0] || ""};;;`, `FN:${nm}`, `ORG:${org || "Local AI Registry"}`, "TITLE:Sales support",
+      `TEL;TYPE=CELL,VOICE:${env("OB_SMS_NUMBER")}`, "URL:https://localairegistry.com", "END:VCARD", ""].join("\r\n");
+    return new Response(v, { headers: { "content-type": "text/vcard; charset=utf-8", "content-disposition": 'attachment; filename="Local AI Registry.vcf"', "access-control-allow-origin": "*" } });
+  }
   if (route === "ob-terms") return json(req, { fields: OB_TERMS });
 
   if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend"].includes(route)) {
@@ -196,7 +205,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const { data: inv, error } = await db.from("ob_invites").insert(row).select().single();
       if (error || !inv) return json(req, { error: "Could not save the invite." }, 500);
       const ok = await obSendInvite(inv);
-      const texted = inv.phone ? await smsSend(inv.phone, obSms(inv)) : false;
+      const texted = inv.phone ? await smsSend(inv.phone, obSms(inv), true) : false;
       await db.from("ob_invites").update({ email_sent: ok, sms_sent: texted }).eq("id", inv.id);
       await slack(`${me.name} invited ${name} (${role}, ${emp_type}) to onboarding.${ok ? " Welcome email sent." : " The email did not send."}${texted ? " Welcome text sent." : ""}`);
       return json(req, { invite: { ...inv, email_sent: ok, sms_sent: texted }, link: obLink(inv.token), sms: obSms(inv), sms_ready: smsReady() });
@@ -206,7 +215,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const { data: inv } = await db.from("ob_invites").select("*").eq("id", b.id).single();
       if (!inv) return json(req, { error: "Not found." }, 404);
       const ok = await obSendInvite(inv);
-      const texted = b.text !== false && inv.phone ? await smsSend(inv.phone, obSms(inv)) : false;
+      const texted = b.text !== false && inv.phone ? await smsSend(inv.phone, obSms(inv), true) : false;
       return json(req, { ok, texted, sms: obSms(inv), link: obLink(inv.token) });
     }
     if (route === "ob-update") {
