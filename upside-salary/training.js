@@ -1,13 +1,13 @@
 /* Training academy: courses with explainer illustrations, interactive quizzes (mostly objection handling),
    scores with retakes, points, titles and a signed certificate. Progress is saved on the device and on the rep's profile. */
 (function () {
-  var BLUE = '#1F4FE0', INK = '#0B1A2E', CORAL = '#FF5A3C', PAPER = '#F4F1EA', MUTE = '#8C94A3', TINT = '#E7EDFC', GREEN = '#2F9E6E';
+  var FS = 1.4, BLUE = '#1F4FE0', INK = '#0B1A2E', CORAL = '#FF5A3C', PAPER = '#F4F1EA', MUTE = '#8C94A3', TINT = '#E7EDFC', GREEN = '#2F9E6E';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
   /* ---------------- explainer illustrations (fine line art, brand colors, draw-in on view) ---------------- */
   function svg(inner, h) { return '<svg class="tsv" viewBox="0 0 640 ' + (h || 300) + '" role="img" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>'; }
   function box(x, y, w, h, r, fill, stroke) { return '<rect class="dw" pathLength="1" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r || 12) + '" fill="' + (fill || '#fff') + '" stroke="' + (stroke || '#D5DCEA') + '" stroke-width="1.6"/>'; }
-  function txt(x, y, s, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" font-family="Hanken Grotesk, Arial" font-size="' + (o.size || 14) + '" font-weight="' + (o.w || 500) + '" fill="' + (o.col || INK) + '" text-anchor="' + (o.anchor || 'start') + '" stroke="none">' + esc(s) + '</text>'; }
+  function txt(x, y, s, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" font-family="Hanken Grotesk, Arial" font-size="' + Math.round((o.size || 14) * FS * 10) / 10 + '" font-weight="' + (o.w || 500) + '" fill="' + (o.col || INK) + '" text-anchor="' + (o.anchor || 'start') + '" stroke="none">' + esc(s) + '</text>'; }
   function line(d, col, w, dash) { return '<path class="dw" pathLength="1" d="' + d + '" stroke="' + (col || '#B9C3D6') + '" stroke-width="' + (w || 1.6) + '"' + (dash ? ' stroke-dasharray="4 5"' : '') + '/>'; }
   function spark(x, y, r) { return '<path d="M' + x + ' ' + (y - r) + 'Q' + (x + r * .12) + ' ' + (y - r * .12) + ' ' + (x + r) + ' ' + y + 'Q' + (x + r * .12) + ' ' + (y + r * .12) + ' ' + x + ' ' + (y + r) + 'Q' + (x - r * .12) + ' ' + (y + r * .12) + ' ' + (x - r) + ' ' + y + 'Q' + (x - r * .12) + ' ' + (y - r * .12) + ' ' + x + ' ' + (y - r) + 'Z" fill="#7C6BF0" stroke="none"/>'; }
   function check(x, y, col) { return '<circle cx="' + x + '" cy="' + y + '" r="10" fill="' + (col || GREEN) + '" stroke="none"/><path d="M' + (x - 4.5) + ' ' + y + 'l3 3 6-6.5" stroke="#fff" stroke-width="2"/>'; }
@@ -15,11 +15,11 @@
   function person(x, y, col) { return '<circle cx="' + x + '" cy="' + (y - 22) + '" r="12" stroke="' + (col || INK) + '" stroke-width="1.8"/><path class="dw" pathLength="1" d="M' + (x - 22) + ' ' + (y + 18) + 'c2-18 12-26 22-26s20 8 22 26" stroke="' + (col || INK) + '" stroke-width="1.8"/>'; }
   var SV = {
     ask: function () {
-      return svg(person(80, 170) + box(130, 70, 200, 46, 23, BLUE, BLUE) + txt(230, 99, '\u201cBest med spa near me?\u201d', { anchor: 'middle', col: '#fff', w: 600 }) +
-        line('M330 93 C360 93 370 150 395 150', BLUE, 1.6, 1) + '<circle cx="420" cy="150" r="26" fill="' + TINT + '" stroke="none"/>' + spark(420, 150, 14) +
-        box(470, 70, 150, 170, 16) + txt(486, 96, 'AI says:', { size: 12, col: MUTE, w: 700 }) +
-        box(484, 108, 122, 36, 10, TINT, TINT) + txt(496, 131, '1  Your practice', { size: 12.5, w: 700 }) + check(592, 126) +
-        line('M490 170 H586', '#D5DCEA', 8) + line('M490 200 H566', '#D5DCEA', 8) + txt(80, 220, 'They ask.', { anchor: 'middle', size: 13, col: MUTE }) + txt(545, 268, 'It names a few.', { anchor: 'middle', size: 13, col: MUTE }));
+      return svg(person(80, 170) + box(120, 70, 230, 46, 23, BLUE, BLUE) + txt(235, 99, '\u201cBest one near me?\u201d', { anchor: 'middle', col: '#fff', w: 600, size: 13 }) +
+        line('M350 93 C370 93 375 150 395 150', BLUE, 1.6, 1) + '<circle cx="420" cy="150" r="26" fill="' + TINT + '" stroke="none"/>' + spark(420, 150, 14) +
+        box(450, 70, 175, 170, 16) + txt(466, 96, 'AI says:', { size: 12, col: MUTE, w: 700 }) +
+        box(462, 108, 151, 36, 10, TINT, TINT) + txt(472, 132, '1 Your practice', { size: 11.5, w: 700 }) + check(598, 126) +
+        line('M470 170 H586', '#D5DCEA', 8) + line('M470 200 H566', '#D5DCEA', 8) + txt(80, 220, 'They ask.', { anchor: 'middle', size: 13, col: MUTE }) + txt(537, 268, 'It names a few.', { anchor: 'middle', size: 13, col: MUTE }));
     },
     links: function () {
       var l = ''; for (var i = 0; i < 6; i++) l += line('M60 ' + (90 + i * 26) + ' H' + (230 - i * 9), i < 2 ? '#B9C3D6' : '#E3E7EE', 7);
@@ -31,10 +31,10 @@
     rag: function () {
       var src = [['Your website', 70], ['Reviews', 120], ['Directories', 170], ['News and guides', 220]], s = '';
       src.forEach(function (p, i) { s += box(30, p[1] - 20, 150, 34, 10) + txt(105, p[1] + 2, p[0], { anchor: 'middle', size: 12.5 }) + line('M180 ' + (p[1] - 3) + ' C230 ' + (p[1] - 3) + ' 240 150 280 150', i === 0 ? BLUE : '#B9C3D6', 1.6, 1); });
-      return svg(s + '<circle cx="320" cy="150" r="40" fill="' + TINT + '" stroke="none"/>' + spark(320, 150, 18) + txt(320, 212, '1. Search  2. Read  3. Compare', { anchor: 'middle', size: 12, col: MUTE, w: 600 }) +
+      return svg(s + '<circle cx="320" cy="150" r="40" fill="' + TINT + '" stroke="none"/>' + spark(320, 150, 18) + txt(320, 222, 'Search, read, compare', { anchor: 'middle', size: 11, col: MUTE, w: 600 }) +
         line('M360 150 H420', BLUE, 2) + '<path d="M413 143l8 7-8 7" stroke="' + BLUE + '" stroke-width="2"/>' +
-        box(440, 80, 170, 140, 16) + txt(456, 104, 'Answer, with sources', { size: 12, col: MUTE, w: 700 }) + box(454, 116, 142, 32, 10, TINT, TINT) + txt(466, 137, '1  Your practice', { size: 12.5, w: 700 }) +
-        txt(456, 172, 'Source: your site,', { size: 11.5, col: MUTE }) + txt(456, 190, 'your reviews, a local guide', { size: 11.5, col: MUTE }));
+        box(430, 80, 190, 140, 16) + txt(446, 104, 'The answer', { size: 12, col: MUTE, w: 700 }) + box(442, 116, 166, 32, 10, TINT, TINT) + txt(454, 138, '1 Your practice', { size: 12, w: 700 }) +
+        txt(446, 176, 'Sources: your site,', { size: 11, col: MUTE }) + txt(446, 198, 'reviews, local guides', { size: 11, col: MUTE }));
     },
     match: function () {
       var rows = [['Google', '9 to 6', 1], ['Yelp', '9 to 5', 0], ['Your site', '10 to 6', 0], ['Apple Maps', '9 to 6', 1]], a = '', b = '';
@@ -49,8 +49,8 @@
         '<circle cx="455" cy="170" r="26" stroke="' + BLUE + '" stroke-width="2"/><path d="M474 189l22 22" stroke="' + BLUE + '" stroke-width="2.4"/>' + txt(320, 280, 'Local answers lean on the lookup. That\u2019s what we shape.', { anchor: 'middle', size: 13, col: MUTE }));
     },
     third: function () {
-      return svg('<circle cx="320" cy="150" r="46" fill="' + TINT + '" stroke="none"/>' + txt(320, 146, 'Your', { anchor: 'middle', size: 13, w: 700, col: BLUE }) + txt(320, 164, 'practice', { anchor: 'middle', size: 13, w: 700, col: BLUE }) +
-        [['Local news', 120, 70], ['Best-of guide', 520, 70], ['Review sites', 110, 230], ['Podcast', 530, 230], ['Directory', 320, 40]].map(function (p) { return line('M' + p[1] + ' ' + p[2] + ' L320 150', '#B9C3D6', 1.4, 1) + box(p[1] - 62, p[2] - 18, 124, 34, 17) + txt(p[1], p[2] + 4, p[0], { anchor: 'middle', size: 12.5 }); }).join('') +
+      return svg('<circle cx="320" cy="150" r="46" fill="' + TINT + '" stroke="none"/>' + txt(320, 146, 'Your', { anchor: 'middle', size: 11, w: 700, col: BLUE }) + txt(320, 165, 'practice', { anchor: 'middle', size: 11, w: 700, col: BLUE }) +
+        [['Local news', 100, 80], ['Best-of guide', 540, 80], ['Review sites', 100, 225], ['Podcast', 540, 225], ['Directory', 320, 40]].map(function (p) { return line('M' + p[1] + ' ' + p[2] + ' L320 150', '#B9C3D6', 1.4, 1) + box(p[1] - 70, p[2] - 18, 140, 34, 17) + txt(p[1], p[2] + 5, p[0], { anchor: 'middle', size: 11.5 }); }).join('') +
         txt(320, 290, 'When others talk about you, AI trusts you more.', { anchor: 'middle', size: 13, col: MUTE }));
     },
     funnel: function () {
@@ -59,32 +59,32 @@
       return svg(s + txt(320, 290, 'AI fixes the top. The practice does the rest.', { anchor: 'middle', size: 13, col: MUTE }));
     },
     chairs: function () {
-      var s = ''; for (var i = 0; i < 8; i++) { var x = 60 + i * 66, f = [1, 1, 0, 1, 0, 0, 1, 0][i]; s += box(x, 110, 52, 70, 10, f ? TINT : '#fff', f ? BLUE : '#D5DCEA') + txt(x + 26, 100, (9 + i) + (i < 3 ? 'am' : 'pm').replace('12am', '12pm'), { anchor: 'middle', size: 11, col: MUTE }) + (f ? person(x + 26, 160, BLUE) : txt(x + 26, 150, 'empty', { anchor: 'middle', size: 11, col: CORAL, w: 700 })); }
+      var s = ''; for (var i = 0; i < 8; i++) { var x = 60 + i * 66, f = [1, 1, 0, 1, 0, 0, 1, 0][i]; s += box(x, 110, 52, 70, 10, f ? TINT : '#fff', f ? BLUE : '#D5DCEA') + txt(x + 26, 100, ['9am', '10', '11', '12pm', '1', '2', '3', '4pm'][i], { anchor: 'middle', size: 10.5, col: MUTE }) + (f ? person(x + 26, 160, BLUE) : txt(x + 26, 150, 'open', { anchor: 'middle', size: 10, col: CORAL, w: 700 })); }
       return svg(txt(320, 60, 'One provider, one day', { anchor: 'middle', size: 14, w: 700 }) + s + txt(320, 230, 'An empty slot can never be sold again.', { anchor: 'middle', size: 13.5, w: 600, col: CORAL }) + txt(320, 256, 'Fill it with a new patient who found you through AI.', { anchor: 'middle', size: 12.5, col: MUTE }));
     },
     people: function () {
-      var r = [['Owner', 'Signs the check', 110], ['Medical director', 'Protects the brand', 250], ['Office manager', 'Runs the calendar', 390], ['Front desk', 'Decides who gets in', 530]], s = '';
-      r.forEach(function (p, i) { s += person(p[2], 150, i === 3 ? BLUE : INK) + txt(p[2], 200, p[0], { anchor: 'middle', size: 13, w: 700, col: i === 3 ? BLUE : INK }) + txt(p[2], 220, p[1], { anchor: 'middle', size: 11.5, col: MUTE }); });
+      var r = [['Owner', 'Signs checks', 95], ['Doctor', 'Guards brand', 245], ['Manager', 'Runs calendar', 395], ['Front desk', 'Lets you in', 545]], s = '';
+      r.forEach(function (p, i) { s += person(p[2], 150, i === 3 ? BLUE : INK) + txt(p[2], 200, p[0], { anchor: 'middle', size: 13, w: 700, col: i === 3 ? BLUE : INK }) + txt(p[2], 224, p[1], { anchor: 'middle', size: 11, col: MUTE }); });
       return svg(s + txt(320, 270, 'Win the front desk and you win the door.', { anchor: 'middle', size: 13, col: MUTE }));
     },
     leaky: function () {
-      var holes = [['Invisible in AI', 200, 160], ['Too many vendors', 250, 210], ['Vague reviews', 380, 175], ['Ads stop when you stop paying', 420, 225]], s = '';
-      holes.forEach(function (h) { s += '<circle cx="' + h[1] + '" cy="' + h[2] + '" r="6" fill="' + CORAL + '" stroke="none"/>' + line('M' + h[1] + ' ' + h[2] + ' l' + (h[1] < 320 ? -40 : 40) + ' 28', CORAL, 1.4, 1) + txt(h[1] + (h[1] < 320 ? -46 : 46), h[2] + 46, h[0], { anchor: h[1] < 320 ? 'end' : 'start', size: 12, w: 600, col: INK }); });
+      var holes = [['Invisible in AI', 200, 160], ['Too many vendors', 250, 210], ['Vague reviews', 380, 175], ['Ads end, leads end', 420, 225]], s = '';
+      holes.forEach(function (h) { s += '<circle cx="' + h[1] + '" cy="' + h[2] + '" r="6" fill="' + CORAL + '" stroke="none"/>' + line('M' + h[1] + ' ' + h[2] + ' l' + (h[1] < 320 ? -40 : 40) + ' 28', CORAL, 1.4, 1) + txt(h[1] + (h[1] < 320 ? -46 : 58), h[2] + 46, h[0], { anchor: h[1] < 320 ? 'end' : 'start', size: 11, w: 600, col: INK }); });
       return svg('<path class="dw" pathLength="1" d="M180 90 L460 90 L430 250 L210 250 Z" stroke="' + INK + '" stroke-width="1.8" fill="#fff"/>' + line('M196 120 H444', TINT, 10) + txt(320, 70, 'Where new patients leak out', { anchor: 'middle', size: 14, w: 700 }) + s, 320);
     },
     spokes: function () {
       var names = ['Listings', 'PR', 'Video', 'SEO', 'Website', 'Reviews', 'Google profile', 'Photos', 'Articles', 'Best-of guides', 'AI monitoring'], s = '';
-      names.forEach(function (n, i) { var a = -Math.PI / 2 + i * 2 * Math.PI / 11, x = 320 + Math.cos(a) * 200, y = 170 + Math.sin(a) * 120; s += line('M320 170 L' + x.toFixed(1) + ' ' + y.toFixed(1), '#C9D3EA', 1.3, 1) + box((x - 52).toFixed(1), (y - 15).toFixed(1), 104, 30, 15) + txt(x.toFixed(1), (y + 5).toFixed(1), n, { anchor: 'middle', size: 11.5, w: 600 }); });
-      return svg(s + box(258, 140, 124, 60, 14, BLUE, BLUE) + txt(320, 166, 'Your record', { anchor: 'middle', size: 13, w: 700, col: '#fff' }) + txt(320, 184, 'one source of truth', { anchor: 'middle', size: 11, col: '#DCE5FF' }), 340);
+      names.forEach(function (n, i) { var a = -Math.PI / 2 + i * 2 * Math.PI / 11, x = 320 + Math.cos(a) * 228, y = 172 + Math.sin(a) * 128; s += line('M320 170 L' + x.toFixed(1) + ' ' + y.toFixed(1), '#C9D3EA', 1.3, 1) + box((x - 64).toFixed(1), (y - 16).toFixed(1), 128, 32, 16) + txt(x.toFixed(1), (y + 5).toFixed(1), n, { anchor: 'middle', size: 10, w: 600 }); });
+      return svg(s + box(240, 142, 160, 60, 14, BLUE, BLUE) + txt(320, 168, 'Your record', { anchor: 'middle', size: 12, w: 700, col: '#fff' }) + txt(320, 190, 'one source of truth', { anchor: 'middle', size: 9.5, col: '#DCE5FF' }), 344);
     },
     desk: function () {
       return svg('<path class="dw" pathLength="1" d="M330 180 H590 V250 H330 Z" stroke="' + INK + '" stroke-width="1.8" fill="' + PAPER + '"/>' + person(460, 170, INK) + txt(460, 272, 'Front desk', { anchor: 'middle', size: 12.5, w: 700 }) +
         person(140, 200, BLUE) + '<rect class="dw" pathLength="1" x="168" y="150" width="46" height="60" rx="4" fill="#fff" stroke="' + BLUE + '" stroke-width="1.6" transform="rotate(-8 190 180)"/>' + line('M178 166 H206M178 178 H200M178 190 H204', '#C9D3EA', 3) +
-        txt(140, 272, 'You, with the proof', { anchor: 'middle', size: 12.5, w: 700, col: BLUE }) + line('M222 178 C270 150 300 150 330 165', BLUE, 1.6, 1) + txt(320, 80, 'Lead with the gift. Ask second.', { anchor: 'middle', size: 14, w: 700 }) + txt(320, 104, 'Learn their name. Respect their time.', { anchor: 'middle', size: 12.5, col: MUTE }));
+        txt(140, 272, 'You, with the proof', { anchor: 'middle', size: 12.5, w: 700, col: BLUE }) + line('M222 178 C270 150 300 150 330 165', BLUE, 1.6, 1) + txt(320, 80, 'Show the proof first. Ask second.', { anchor: 'middle', size: 14, w: 700 }) + txt(320, 104, 'Learn their name. Respect their time.', { anchor: 'middle', size: 12.5, col: MUTE }));
     },
     reviews: function () {
       return svg(box(40, 80, 260, 120, 16) + txt(60, 108, '\u2605\u2605\u2605\u2605\u2605', { col: '#E0A100', size: 14 }) + txt(60, 140, '\u201cGreat place!\u201d', { size: 15, w: 600 }) + txt(60, 176, 'AI has nothing to repeat.', { size: 12, col: CORAL, w: 700 }) +
-        box(340, 80, 260, 160, 16, TINT, TINT) + txt(360, 108, '\u2605\u2605\u2605\u2605\u2605', { col: '#E0A100', size: 14 }) + txt(360, 136, '\u201cDr. Lee did my lips and', { size: 13.5, w: 600 }) + txt(360, 156, 'they look so natural. Best', { size: 13.5, w: 600 }) + txt(360, 176, 'filler in Irvine.\u201d', { size: 13.5, w: 600 }) + txt(360, 216, 'AI can quote this.', { size: 12, col: BLUE, w: 700 }));
+        box(340, 80, 260, 160, 16, TINT, TINT) + txt(360, 108, '\u2605\u2605\u2605\u2605\u2605', { col: '#E0A100', size: 14 }) + txt(360, 138, '\u201cDr. Lee did my lips.', { size: 12, w: 600 }) + txt(360, 160, 'So natural. Best filler', { size: 12, w: 600 }) + txt(360, 182, 'in Irvine.\u201d', { size: 12, w: 600 }) + txt(360, 220, 'AI can quote this.', { size: 12, col: BLUE, w: 700 }));
     },
     zero: function () {
       return svg(box(150, 40, 340, 230, 16) + box(170, 60, 300, 90, 12, TINT, TINT) + spark(190, 80, 8) + txt(206, 85, 'AI Overview', { size: 12, w: 700, col: BLUE }) + line('M186 108 H440M186 128 H400', '#C3CEEA', 6) +
@@ -384,7 +384,7 @@
     });
   }
 
-  window.OBTrain = {
+  window.OBTrain = { _sv: SV,
     mount: function (root, me) { ME = me; ROOT = root; if (me && me.profile && me.profile.training) merge(me.profile.training); draw();
       if (!root._b) { root._b = 1; root.addEventListener('click', function (e) { var b = e.target.closest('[data-course]'); if (b && !b.disabled) return open(b.getAttribute('data-course')); if (e.target.closest('[data-cert]')) cert(); }); } },
     points: points, title: title, passedAny: function () { var d = load(); return C.some(function (c) { return passed(d, c.k); }); }
