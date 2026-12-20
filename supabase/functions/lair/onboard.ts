@@ -196,9 +196,9 @@ async function smsSend(to: string, body: string, card = false, tries = 1): Promi
   return false;
 }
 const obHookKey = async () => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ob-hook|" + env("BLOOIO_KEY"))))).slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
-async function obText(inv: any, body: string, card = false, tries = 1) {
+async function obText(inv: any, body: string, card = false, tries = 1, by = "") {
   const ok = await smsSend(inv.phone, body, card, tries);
-  await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: body.slice(0, 1500), card } });
+  await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: body.slice(0, 1500), card, by: by || "auto" } });
   return ok;
 }
 const smsReady = () => !!(env("BLOOIO_KEY") || (env("TEXTBEE_KEY") && env("TEXTBEE_DEVICE")) || env("TEXTBELT_KEY"));
@@ -311,7 +311,12 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       if (!text) return json(req, { error: "Type a message." }, 400);
       const { data: inv } = await db.from("ob_invites").select("*").eq("id", b.id).single();
       if (!inv || !inv.phone) return json(req, { error: "No phone number for this person." }, 400);
-      const ok = await obText(inv, text);
+      // Only links to our own sites can go out as Marcus. Anything else is refused.
+      const SAFE = /(^|\.)(localairegistry\.com|lumiscognition\.com|calendly\.com|gusto\.com)$/i;
+      const hosts = (text.match(/\b(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|net|org|io|ai|co|xyz|app|us|me|tv|info|biz|ly|gg|link|site|online|club|live|shop|store|tk|ru|cn)\b/gi) || []).map((h) => h.replace(/^https?:\/\//i, "").toLowerCase());
+      const bad = hosts.filter((h) => !SAFE.test(h));
+      if (bad.length) return json(req, { error: `Marcus can only send links to our own sites. Remove: ${bad.join(", ")}` }, 400);
+      const ok = await obText(inv, text, false, 1, me?.email || "");
       return json(req, ok ? { ok: true } : { error: "Didn't send. Links only go through after they reply once." }, ok ? 200 : 502);
     }
     if (route === "ob-delete") {
@@ -462,10 +467,11 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       await mailHtml(OB_TEAM(), `${inv.name} texted Marcus`, obMail(`${esc(firstName(inv.name))} sent a text.`,
         `<p style="margin:0 0 12px;font-size:18px;color:#0B1A2E">&ldquo;${esc(String(d.text || "").slice(0, 600))}&rdquo;</p><p style="margin:0">Reply as Marcus from the console.</p>`,
         { href: consoleLink(inv.id), label: "Open the conversation" }, { eyebrow: "New text for Marcus" }), `${inv.name} texted Marcus: "${String(d.text || "")}"\n\nReply: ${consoleLink(inv.id)}`);
-      const { count: sent } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_out").ilike("data->>text", "%" + obLink(inv.token) + "%");
-      if (!sent && !inv.signed_at) {
+      // First time they write back: send the contact card (and their link) if they never got it.
+      const { count: sent } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_out").eq("data->>card", "true");
+      if (!sent) {
         // Answer Blooio right away (it wants a 2xx within 15s) and send in the background with retries.
-        const job = (async () => { await new Promise((ok) => setTimeout(ok, 3000)); await obText(inv, obLinkSms(inv), true, 6); })();
+        const job = (async () => { await new Promise((ok) => setTimeout(ok, 3000)); await obText(inv, inv.signed_at ? obHubSms(inv) + "\n\nAnd here's my card so you can save me." : obLinkSms(inv), true, 6); })();
         // deno-lint-ignore no-explicit-any
         const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job;
       }

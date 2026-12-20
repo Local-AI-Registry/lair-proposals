@@ -42,23 +42,23 @@
   /* ---------- home ---------- */
   /* Get-started checklist with points. Est. leads are rough, motivational guesses, labeled "est." */
   var SOC = { lairIg: 'https://www.instagram.com/localairegistry/', lumisIg: 'https://www.instagram.com/lumiscognition/', lairLi: 'https://www.linkedin.com/company/local-ai-registry', lumisLi: 'https://www.linkedin.com/company/lumis-cognition/' };
-  var LEVELS = [[0, 'Rookie', '\ud83c\udf31'], [300, 'Rising Star', '\u2b50'], [700, 'Pro', '\ud83d\udd25'], [1200, 'Closer', '\ud83d\udcbc'], [1700, 'Legend', '\ud83c\udfc6']];
+  var LEVELS = [[0, 'Rookie', OBIcon('leaf')], [300, 'Rising Star', OBIcon('star')], [700, 'Pro', OBIcon('spark')], [1200, 'Closer', OBIcon('brief')], [1700, 'Legend', OBIcon('trophy')]];
   function items() {
     var s2 = ME.stats || {}, pr = ME.profile || {}, seen = OB.seen || {};
     return [
-      { k: 'li_job', star: 1, xp: 300, leads: 3, i: '\ud83d\udcbc', t: 'Add Local AI Registry to your LinkedIn', d: 'Your #1 move. People in your network see it and reach out. Takes 3 minutes.', a: '<a class="cpy" href="#kit" data-go="li">Show me how</a>' },
-      { k: 'card', xp: 50, i: '\ud83d\udcc7', t: 'Save Marcus to your contacts', d: 'So his texts never land in spam.', a: '<a class="cpy" href="https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard" data-mark="card">Save contact</a>' },
-      { k: 'training', xp: 150, leads: 1, i: '\ud83c\udf93', t: 'Go through Sales Training 101', d: 'About 20 minutes. Everything for your first intro.', a: '<a class="cpy" href="playbook/">Open</a>', auto: !!(seen.training || (ME.opened && ME.opened.training)) },
-      { k: 'igsetup', xp: 200, leads: 2, i: '\ud83d\udcf8', t: 'Get your Instagram ready', d: 'Bio, link, highlights. A 10-minute guide, step by step.', a: '<a class="cpy" href="#kit">Start</a>' },
-      { k: 'f_lair_ig', xp: 25, i: '\u2705', t: 'Follow @localairegistry on Instagram', d: 'Then turn on post notifications so you can repost fast.', a: '<a class="cpy" href="' + SOC.lairIg + '" target="_blank" rel="noopener" data-mark="f_lair_ig">Follow</a>' },
-      { k: 'f_lumis_ig', xp: 25, i: '\ud83d\udcca', t: 'Follow @lumiscognition on Instagram', d: 'Our research arm. Great stuff to repost.', a: '<a class="cpy" href="' + SOC.lumisIg + '" target="_blank" rel="noopener" data-mark="f_lumis_ig">Follow</a>' },
-      { k: 'f_lair_li', xp: 25, i: '\ud83d\udd17', t: 'Follow Local AI Registry on LinkedIn', d: 'And like or repost our next update.', a: '<a class="cpy" href="' + SOC.lairLi + '" target="_blank" rel="noopener" data-mark="f_lair_li">Follow</a>' },
-      { k: 'f_lumis_li', xp: 25, i: '\ud83d\udd17', t: 'Follow Lumis Cognition on LinkedIn', d: 'Brand leaders follow this page.', a: '<a class="cpy" href="' + SOC.lumisLi + '" target="_blank" rel="noopener" data-mark="f_lumis_li">Follow</a>' },
-      { k: 'lumispost', xp: 100, leads: 1, i: '\ud83d\udd01', t: 'Repost Lumis 2026 Wrapped', d: 'The reel people love to share. One tap to your story.', a: '<a class="cpy" href="#kit" data-go="lumis">Repost</a>' },
-      { k: 'post', xp: 150, leads: 2, i: '\ud83d\udce3', t: 'Share your first Guaranteed post', d: 'Your name and number are already on it.', a: '<a class="cpy" href="#kit">Get posts</a>' },
-      { k: 'send', xp: 150, leads: 1, i: '\ud83d\udce8', t: 'Send your link to 3 people', d: 'Bookings from it are credited to you.', a: '<a class="cpy" href="#links">My link</a>', auto: (s2.clicks || 0) >= 3 },
-      { k: 'address', xp: 25, i: '\ud83d\udccd', t: 'Add your address', d: 'Unlocks businesses near you.', a: '<a class="cpy" href="#account">Add</a>', auto: !!(pr.address && pr.address.lat) },
-      { k: 'visit', xp: 250, leads: 2, i: '\ud83d\udeaa', t: 'Visit your first business from Near me', d: 'Call ahead, bring the printout, walk in.', a: '<a class="cpy" href="#near">Near me</a>' }
+      { k: 'li_job', star: 1, xp: 300, leads: 3, i: OBIcon('brief'), t: 'Add Local AI Registry to your LinkedIn', d: 'Your #1 move. People in your network see it and reach out. Takes 3 minutes.', a: '<a class="cpy" href="#kit" data-go="li">Show me how</a>' },
+      { k: 'card', xp: 50, i: OBIcon('card'), t: 'Save Marcus to your contacts', d: 'So his texts never land in spam.', a: '<a class="cpy" href="https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard" data-mark="card">Save contact</a>' },
+      { k: 'training', xp: 150, leads: 1, i: OBIcon('cap'), t: 'Go through Sales Training 101', d: 'About 20 minutes. Everything for your first intro.', a: '<a class="cpy" href="playbook/">Open</a>', auto: !!(seen.training || (ME.opened && ME.opened.training)) },
+      { k: 'igsetup', xp: 200, leads: 2, i: OBIcon('camera'), t: 'Get your Instagram ready', d: 'Bio, link, highlights. A 10-minute guide, step by step.', a: '<a class="cpy" href="#kit">Start</a>' },
+      { k: 'f_lair_ig', xp: 25, i: OBIcon('check'), t: 'Follow @localairegistry on Instagram', d: 'Then turn on post notifications so you can repost fast.', a: '<a class="cpy" href="' + SOC.lairIg + '" target="_blank" rel="noopener" data-mark="f_lair_ig">Follow</a>' },
+      { k: 'f_lumis_ig', xp: 25, i: OBIcon('chart'), t: 'Follow @lumiscognition on Instagram', d: 'Our research arm. Great stuff to repost.', a: '<a class="cpy" href="' + SOC.lumisIg + '" target="_blank" rel="noopener" data-mark="f_lumis_ig">Follow</a>' },
+      { k: 'f_lair_li', xp: 25, i: OBIcon('link'), t: 'Follow Local AI Registry on LinkedIn', d: 'And like or repost our next update.', a: '<a class="cpy" href="' + SOC.lairLi + '" target="_blank" rel="noopener" data-mark="f_lair_li">Follow</a>' },
+      { k: 'f_lumis_li', xp: 25, i: OBIcon('link'), t: 'Follow Lumis Cognition on LinkedIn', d: 'Brand leaders follow this page.', a: '<a class="cpy" href="' + SOC.lumisLi + '" target="_blank" rel="noopener" data-mark="f_lumis_li">Follow</a>' },
+      { k: 'lumispost', xp: 100, leads: 1, i: OBIcon('share'), t: 'Repost Lumis 2026 Wrapped', d: 'The reel people love to share. One tap to your story.', a: '<a class="cpy" href="#kit" data-go="lumis">Repost</a>' },
+      { k: 'post', xp: 150, leads: 2, i: OBIcon('share'), t: 'Share your first Guaranteed post', d: 'Your name and number are already on it.', a: '<a class="cpy" href="#kit">Get posts</a>' },
+      { k: 'send', xp: 150, leads: 1, i: OBIcon('send'), t: 'Send your link to 3 people', d: 'Bookings from it are credited to you.', a: '<a class="cpy" href="#links">My link</a>', auto: (s2.clicks || 0) >= 3 },
+      { k: 'address', xp: 25, i: OBIcon('pin'), t: 'Add your address', d: 'Unlocks businesses near you.', a: '<a class="cpy" href="#account">Add</a>', auto: !!(pr.address && pr.address.lat) },
+      { k: 'visit', xp: 250, leads: 2, i: OBIcon('door'), t: 'Visit your first business from Near me', d: 'Call ahead, bring the printout, walk in.', a: '<a class="cpy" href="#near">Near me</a>' }
     ];
   }
   function doneMap() { try { return JSON.parse(localStorage.getItem('ob_checks') || '{}'); } catch (e) { return {}; } }
@@ -81,7 +81,7 @@
       var pct = sc.nx ? Math.round((sc.xp - sc.lv[0]) / (sc.nx[0] - sc.lv[0]) * 100) : 100;
       lvl.innerHTML = '<span class="lvi">' + sc.lv[2] + '</span><span class="lvt"><b>' + sc.lv[1] + '</b><em>' + sc.xp.toLocaleString() + ' points' + (sc.nx ? ' \u00b7 ' + (sc.nx[0] - sc.xp) + ' to ' + sc.nx[1] : ' \u00b7 top level') + '</em><span class="lvbar"><i style="width:' + pct + '%"></i></span></span><span class="lvl2"><b>+' + sc.leads + '</b><em>est. leads unlocked</em></span>';
     }
-    if (LASTXP != null && sc.xp > LASTXP) xpToast('+' + (sc.xp - LASTXP) + ' points' + (sc.lv[1] !== LASTLV ? ' \u00b7 You\u2019re now a ' + sc.lv[1] + '! ' + sc.lv[2] : ' \ud83c\udf89'));
+    if (LASTXP != null && sc.xp > LASTXP) xpToast('+' + (sc.xp - LASTXP) + ' points' + (sc.lv[1] !== LASTLV ? ' \u00b7 You\u2019re now a ' + sc.lv[1] + '! ' + sc.lv[2] : ' '));
     LASTXP = sc.xp; LASTLV = sc.lv[1];
   }
   var LASTLV = null;
@@ -104,19 +104,19 @@
   function scripts() {
     var L = shortLink(), f = first(), ph = fmtPhone(ME.phone);
     return [
-      { g: '\ud83d\udeb6 In person and on the phone', sub: 'For businesses you find in Near me. Do them in this order.' },
-      { i: '\ud83d\udcde', h: 'Call ahead (to the front desk)', w: 'A day or two before you visit', b: 'Hi, this is ' + f + ' with Local AI Registry. Quick one for the owner or office manager: I asked ChatGPT who the best ' + 'med spa near here is, and your practice didn\'t come up, even with your reviews. I put together a one-page printout of what it says. Can I drop it off this week? When are they usually in?' },
-      { i: '\ud83e\udd14', h: 'If they ask "Is this a sales call?"', w: 'Be honest. It works.', b: 'Honestly, yes, but a short one. I\'m bringing a free printout of who AI recommends near you, and you\'re not on it yet. You keep the printout either way.' },
-      { i: '\ud83d\udeaa', h: 'Walk-in opener', w: 'At the front desk. Smile, slow down.', b: 'Hi! I\'m ' + f + ' with Local AI Registry. I\'m not here to sell ads. I asked ChatGPT who the best ' + 'med spa near here is, and you\'re not on its list. Here\'s the printout. Who\'s the best person to give this to?' },
-      { i: '\ud83c\udf99\ufe0f', h: 'Voicemail', w: 'Under 20 seconds', b: 'Hi, it\'s ' + f + ' with Local AI Registry. I asked ChatGPT who it recommends near you, and your practice isn\'t on the list yet. I\'ll text you what it said. ' + (ph ? 'My number is ' + ph + '.' : '') + ' Talk soon.' },
-      { i: '\ud83d\udcac', h: 'Text after a drop-in', w: 'Same day, within a few hours', b: 'Great meeting you today! Here\'s where you can grab 20 minutes with our founders, Aneesh and Steve. They\'ll show you exactly how we get you on that list. Guaranteed: ' + L },
-      { g: '\ud83d\udcf1 Texts, DMs and email', sub: 'For people you already know.' },
-      { i: '\ud83d\udcac', h: 'Text to an owner you know', w: 'Friends, past clients, your own providers', b: 'Hey! Random question. Have you checked if ChatGPT recommends your practice when someone asks for the best one nearby? I just joined a team that gets businesses named by AI. Guaranteed. Worth a quick look: ' + L },
-      { i: '\ud83d\udc4b', h: 'Text after you mention it in person', w: 'Right after the conversation', b: 'Great seeing you! Here\'s the link I mentioned to grab time with Aneesh and Steve. They\'ll show you where you show up in AI today: ' + L },
-      { i: '\ud83d\udcf8', h: 'Instagram DM', w: 'After you\'ve liked a few of their posts', b: 'Love what you\'re doing with the practice! Quick one: when people ask ChatGPT for the best spot nearby, does yours come up? My team gets businesses named by AI. Guaranteed. Want me to check for you?' },
-      { i: '\ud83d\udcbc', h: 'LinkedIn message', w: 'Owners and managers in your network', b: 'Hi! I work with Local AI Registry. We get businesses named when people ask AI tools like ChatGPT and Google for a recommendation. Guaranteed. If that\'s on your radar this year, here\'s 20 minutes with our founders: ' + L },
-      { i: '\u2709\ufe0f', h: 'Email', w: 'When you have their email', b: 'Subject: Is AI recommending your business?\n\nHi,\n\nMore people now ask ChatGPT and Google AI who to see instead of scrolling search results. I recently joined Local AI Registry, and we get local businesses named in those answers. Guaranteed.\n\nHappy to show you where you stand today. Here\'s a link to grab 20 minutes with our founders:\n' + L + '\n\nThanks,\n' + fullName() + (ph ? '\n' + ph : '') },
-      { i: '\ud83d\udd01', h: 'Follow-up a few days later', w: 'If you haven\'t heard back', b: 'Hey, just bumping this in case it got buried. Happy to answer anything first, or you can book a quick call here: ' + L }
+      { g: 'In person and on the phone', sub: 'For businesses you find in Near me. Do them in this order.' },
+      { i: OBIcon('phone'), h: 'Call ahead (to the front desk)', w: 'A day or two before you visit', b: 'Hi, this is ' + f + ' with Local AI Registry. Quick one for the owner or office manager: I asked ChatGPT who the best ' + 'med spa near here is, and your practice didn\'t come up, even with your reviews. I put together a one-page printout of what it says. Can I drop it off this week? When are they usually in?' },
+      { i: OBIcon('help'), h: 'If they ask "Is this a sales call?"', w: 'Be honest. It works.', b: 'Honestly, yes, but a short one. I\'m bringing a free printout of who AI recommends near you, and you\'re not on it yet. You keep the printout either way.' },
+      { i: OBIcon('door'), h: 'Walk-in opener', w: 'At the front desk. Smile, slow down.', b: 'Hi! I\'m ' + f + ' with Local AI Registry. I\'m not here to sell ads. I asked ChatGPT who the best ' + 'med spa near here is, and you\'re not on its list. Here\'s the printout. Who\'s the best person to give this to?' },
+      { i: OBIcon('mic'), h: 'Voicemail', w: 'Under 20 seconds', b: 'Hi, it\'s ' + f + ' with Local AI Registry. I asked ChatGPT who it recommends near you, and your practice isn\'t on the list yet. I\'ll text you what it said. ' + (ph ? 'My number is ' + ph + '.' : '') + ' Talk soon.' },
+      { i: OBIcon('chat'), h: 'Text after a drop-in', w: 'Same day, within a few hours', b: 'Great meeting you today! Here\'s where you can grab 20 minutes with our founders, Aneesh and Steve. They\'ll show you exactly how we get you on that list. Guaranteed: ' + L },
+      { g: 'Texts, DMs and email', sub: 'For people you already know.' },
+      { i: OBIcon('chat'), h: 'Text to an owner you know', w: 'Friends, past clients, your own providers', b: 'Hey! Random question. Have you checked if ChatGPT recommends your practice when someone asks for the best one nearby? I just joined a team that gets businesses named by AI. Guaranteed. Worth a quick look: ' + L },
+      { i: OBIcon('users'), h: 'Text after you mention it in person', w: 'Right after the conversation', b: 'Great seeing you! Here\'s the link I mentioned to grab time with Aneesh and Steve. They\'ll show you where you show up in AI today: ' + L },
+      { i: OBIcon('camera'), h: 'Instagram DM', w: 'After you\'ve liked a few of their posts', b: 'Love what you\'re doing with the practice! Quick one: when people ask ChatGPT for the best spot nearby, does yours come up? My team gets businesses named by AI. Guaranteed. Want me to check for you?' },
+      { i: OBIcon('brief'), h: 'LinkedIn message', w: 'Owners and managers in your network', b: 'Hi! I work with Local AI Registry. We get businesses named when people ask AI tools like ChatGPT and Google for a recommendation. Guaranteed. If that\'s on your radar this year, here\'s 20 minutes with our founders: ' + L },
+      { i: OBIcon('mail'), h: 'Email', w: 'When you have their email', b: 'Subject: Is AI recommending your business?\n\nHi,\n\nMore people now ask ChatGPT and Google AI who to see instead of scrolling search results. I recently joined Local AI Registry, and we get local businesses named in those answers. Guaranteed.\n\nHappy to show you where you stand today. Here\'s a link to grab 20 minutes with our founders:\n' + L + '\n\nThanks,\n' + fullName() + (ph ? '\n' + ph : '') },
+      { i: OBIcon('share'), h: 'Follow-up a few days later', w: 'If you haven\'t heard back', b: 'Hey, just bumping this in case it got buried. Happy to answer anything first, or you can book a quick call here: ' + L }
     ];
   }
   function renderLinks() {
@@ -200,7 +200,7 @@
 
   /* ---------- near me: ask AI who it recommends nearby; businesses it doesn't name are the best visits ---------- */
   var nearLoaded = false, NNICHE = 'med spa', MARKET = {}, MAP = null, HERE = null, LASTM = null, LASTL = [];
-  var NN = [['med spa', '\ud83d\udc89 Med spas'], ['plastic surgeon', '\ud83e\ude7a Plastic surgeons'], ['dermatologist', '\u2728 Dermatologists']];
+  var NN = [['med spa', 'Med spas'], ['plastic surgeon', 'Plastic surgeons'], ['dermatologist', 'Dermatologists']];
   function loadNear() {
     if (!ME || nearLoaded) return; nearLoaded = true;
     var box = $('nearbox'); box.innerHTML = '<p class="dsub">Finding businesses near you...</p>';
@@ -222,8 +222,8 @@
   function renderNear() {
     var box = $('nearbox');
     box.innerHTML = '<div class="nhow"><div><i>1</i><b>Pick a type</b><em>We ask AI who it recommends near you.</em></div><div><i>2</i><b>Find who\u2019s missing</b><em>Great reviews, but AI doesn\u2019t name them.</em></div><div><i>3</i><b>Plan the visit</b><em>Call ahead, bring the printout, walk in.</em></div></div>' +
-      '<div class="ntools"><div class="kniche nnch">' + NN.map(function (n) { return '<button type="button" data-nn="' + n[0] + '" class="' + (n[0] === NNICHE ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><button type="button" class="dsave" id="nhere">' + (HERE ? '\ud83d\udccd Sorted by where you are' : '\ud83d\udccd Closest to me right now') + '</button></div>' +
-      '<div class="mkt" id="mkt"><p class="dsub">\ud83e\udd16 Asking AI who it recommends near you. About 10 seconds...</p></div><div class="nmap" id="nmap"></div><div id="nlist"></div>' +
+      '<div class="ntools"><div class="kniche nnch">' + NN.map(function (n) { return '<button type="button" data-nn="' + n[0] + '" class="' + (n[0] === NNICHE ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><button type="button" class="dsave" id="nhere">' + (HERE ? 'Sorted by where you are' : 'Closest to me right now') + '</button></div>' +
+      '<div class="mkt" id="mkt"><p class="dsub">Asking AI who it recommends near you. About 10 seconds...</p></div><div class="nmap" id="nmap"></div><div id="nlist"></div>' +
       '<div id="fdesk"></div>';
     $('nhere').onclick = locate;
     $('fdesk').innerHTML = frontDesk();
@@ -234,10 +234,10 @@
       LASTL = list;
       var prospects = list.filter(function (p) { return !p.hits.length; }), top = list.filter(function (p) { return p.hits.length; });
       var when = new Date(m.at).toLocaleDateString([], { month: 'short', day: 'numeric' }), lab = srcLabel(m), ai = m.source === 'ai';
-      $('mkt').innerHTML = '<div class="mkth"><div><span class="dkick">' + (ai ? '\ud83e\udd16 What AI recommends today' : '\ud83d\uddfa\ufe0f Google Maps top 10 today') + '</span><b>We asked ' + esc(lab) + ': &ldquo;' + esc(m.query) + '?&rdquo;</b><em>Checked ' + when + '. Businesses on this list already show up, so skip them for now.</em></div><button type="button" class="cpy" id="mktimg">Share this list</button></div>' +
+      $('mkt').innerHTML = '<div class="mkth"><div><span class="dkick">' + (ai ? 'What AI recommends today' : 'Google Maps top 10 today') + '</span><b>We asked ' + esc(lab) + ': &ldquo;' + esc(m.query) + '?&rdquo;</b><em>Checked ' + when + '. Businesses on this list already show up, so skip them for now.</em></div><button type="button" class="cpy" id="mktimg">Share this list</button></div>' +
         (m.engines || []).map(function (e) { return '<div class="mkte"><span class="mken">' + esc(e.name) + ' said</span><ol class="mktl">' + (e.top || []).map(function (p) { return '<li><i>' + p.rank + '</i><span>' + esc(p.name) + '</span></li>'; }).join('') + '</ol></div>'; }).join('');
       $('mktimg').onclick = function () { proof(m, null, 'share'); };
-      $('nlist').innerHTML = '<h3 class="dh3">\ud83c\udfaf Your best visits: great reviews, but ' + (ai ? 'AI doesn\u2019t name them' : 'not in the top 10') + ' (' + prospects.length + ')</h3>' + (prospects.length ? prospects.map(function (p, i) { return row(p, i, true, m); }).join('') : '<p class="dsub">Everyone nearby already shows up. Try another type above.</p>') +
+      $('nlist').innerHTML = '<h3 class="dh3">Your best visits: great reviews, but ' + (ai ? 'AI doesn\u2019t name them' : 'not in the top 10') + ' (' + prospects.length + ')</h3>' + (prospects.length ? prospects.map(function (p, i) { return row(p, i, true, m); }).join('') : '<p class="dsub">Everyone nearby already shows up. Try another type above.</p>') +
         (top.length ? '<details class="nskip"><summary>Already named by ' + esc(lab) + ' (' + top.length + '). Skip these for now.</summary>' + top.map(function (p, i) { return row(p, i, false, m); }).join('') + '</details>' : '');
       mapIt(prospects, top);
     }).catch(function (e) { $('mkt').innerHTML = '<p class="dsub">' + esc(e.message) + '</p>'; });
@@ -249,29 +249,29 @@
     var fol = 'Great meeting you today! Here\u2019s that link to grab 20 minutes with our founders, Aneesh and Steve. They\u2019ll show you exactly how we get ' + p.name + ' on that list. Guaranteed: ' + L;
     var meta = esc(p.type || 'Business') + ' &middot; ' + p.mi + ' mi' + (p.rating ? ' &middot; &#9733; ' + (p.rating || 0).toFixed(1) + ' (' + p.reviews + ')' : '');
     if (!good) return '<div class="nrow skip" id="np' + p.id + '"><div class="nn"><i>\u2713</i><div><b>' + esc(p.name) + '</b><span>' + meta + '</span><span class="ntag">Named by ' + esc(p.hits.map(function (h) { return h.engine + ' (#' + h.rank + ')'; }).join(', ')) + '</span></div></div></div>';
-    return '<div class="nrow" id="np' + p.id + '"><div class="nn"><i>' + (i + 1) + '</i><div><b>' + esc(p.name) + '</b><span>' + meta + '</span><span class="ntag good">\ud83c\udfaf Not named by ' + esc(who) + '. Great visit.</span></div></div>' +
-      '<div class="nbtns">' + (tel ? '<a class="cpy" href="tel:' + esc(tel) + '">\ud83d\udcde Call</a>' : '') + (p.maps ? '<a class="cpy" href="' + esc(p.maps) + '" target="_blank" rel="noopener">\ud83e\udded Directions</a>' : '') + (p.web ? '<a class="cpy" href="' + esc(p.web) + '" target="_blank" rel="noopener">\ud83c\udf10 Website</a>' : '') + '</div>' +
-      '<details class="nplan"><summary>\ud83d\uddfa\ufe0f Plan my visit, step by step</summary><ol class="npl">' +
-        '<li><i>\ud83d\udcde</i><div><b>1. Call ahead</b><em>A day or two before. Ask for the owner or office manager, and when they\u2019re usually in. Ask the front desk person\u2019s name and write it down.</em><p class="npq">' + esc(call) + '</p><div class="nbtns">' + copyBtn(call, 'Copy what to say') + (tel ? '<a class="cpy" href="tel:' + esc(tel) + '">Call now</a>' : '') + '</div></div></li>' +
-        '<li><i>\ud83d\udda8\ufe0f</i><div><b>2. Get your printout</b><em>One page showing what ' + esc(who) + ' says when someone asks for the best ' + esc(m.niche) + ' near ' + esc(m.city) + ', dated today, with ' + esc(p.name) + ' marked as missing. It\u2019s real, it\u2019s free, and it does the talking for you. Print it, or text it to them after you call.</em><div class="nbtns"><button type="button" class="cta" data-proof="' + esc(p.id) + '" data-pmode="print">Print it</button><button type="button" class="cpy" data-proof="' + esc(p.id) + '" data-pmode="share">Text or save it</button></div></div></li>' +
-        '<li><i>\ud83d\udeaa</i><div><b>3. Walk in</b><em>Best times: Tuesday to Thursday, 10 to 11:30am or 2 to 4pm. Use the front desk person\u2019s name. Hand over the printout first, talk second.</em><p class="npq">' + esc(walk) + '</p><div class="nbtns">' + copyBtn(walk, 'Copy what to say') + '</div></div></li>' +
-        '<li><i>\ud83d\udcac</i><div><b>4. Follow up the same day</b><em>Text the person you met. Your link books a call with Aneesh and Steve, credited to you.</em><p class="npq">' + esc(fol) + '</p><div class="nbtns">' + copyBtn(fol, 'Copy the text') + '<button type="button" class="cta" data-mark="visit">I visited \u2713</button></div></div></li>' +
+    return '<div class="nrow" id="np' + p.id + '"><div class="nn"><i>' + (i + 1) + '</i><div><b>' + esc(p.name) + '</b><span>' + meta + '</span><span class="ntag good">Not named by ' + esc(who) + '. Great visit.</span></div></div>' +
+      '<div class="nbtns">' + (tel ? '<a class="cpy" href="tel:' + esc(tel) + '">Call</a>' : '') + (p.maps ? '<a class="cpy" href="' + esc(p.maps) + '" target="_blank" rel="noopener">Directions</a>' : '') + (p.web ? '<a class="cpy" href="' + esc(p.web) + '" target="_blank" rel="noopener">Website</a>' : '') + '</div>' +
+      '<details class="nplan"><summary>Plan my visit, step by step</summary><ol class="npl">' +
+        '<li><i></i><div><b>1. Call ahead</b><em>A day or two before. Ask for the owner or office manager, and when they\u2019re usually in. Ask the front desk person\u2019s name and write it down.</em><p class="npq">' + esc(call) + '</p><div class="nbtns">' + copyBtn(call, 'Copy what to say') + (tel ? '<a class="cpy" href="tel:' + esc(tel) + '">Call now</a>' : '') + '</div></div></li>' +
+        '<li><i></i><div><b>2. Get your printout</b><em>One page showing what ' + esc(who) + ' says when someone asks for the best ' + esc(m.niche) + ' near ' + esc(m.city) + ', dated today, with ' + esc(p.name) + ' marked as missing. It\u2019s real, it\u2019s free, and it does the talking for you. Print it, or text it to them after you call.</em><div class="nbtns"><button type="button" class="cta" data-proof="' + esc(p.id) + '" data-pmode="print">Print it</button><button type="button" class="cpy" data-proof="' + esc(p.id) + '" data-pmode="share">Text or save it</button></div></div></li>' +
+        '<li><i></i><div><b>3. Walk in</b><em>Best times: Tuesday to Thursday, 10 to 11:30am or 2 to 4pm. Use the front desk person\u2019s name. Hand over the printout first, talk second.</em><p class="npq">' + esc(walk) + '</p><div class="nbtns">' + copyBtn(walk, 'Copy what to say') + '</div></div></li>' +
+        '<li><i></i><div><b>4. Follow up the same day</b><em>Text the person you met. Your link books a call with Aneesh and Steve, credited to you.</em><p class="npq">' + esc(fol) + '</p><div class="nbtns">' + copyBtn(fol, 'Copy the text') + '<button type="button" class="cta" data-mark="visit">I visited \u2713</button></div></div></li>' +
       '</ol></details></div>';
   }
   function frontDesk() {
     var tips = [
-      ['\u23f0', 'Go at the right time', 'Tuesday to Thursday, 10 to 11:30am or 2 to 4pm. Never Monday morning, lunch, or Friday afternoon.'],
-      ['\ud83c\udfaf', 'Ask for the right person', 'At med spas the owner is often an injector with patients all day. Ask for the office or practice manager. They run the calendar.'],
-      ['\ud83d\udcdb', 'Learn the front desk person\u2019s name', 'Ask it on the call, write it down, use it when you walk in. They\u2019re your champion, not your blocker.'],
-      ['\ud83c\udf81', 'Lead with the gift, not the ask', 'Hand over the printout first. \u201cThis is for the owner, it\u2019s what ChatGPT says about you.\u201d People pass along useful things.'],
-      ['\u2753', '\u201cWhat\u2019s this regarding?\u201d', 'Say: \u201cIt\u2019s about how patients find you when they ask AI. I brought a printout. It takes two minutes.\u201d'],
-      ['\ud83d\uded1', '\u201cWe already have a marketing company\u201d', 'Say: \u201cPerfect. This is a great thing to ask them about. If they can\u2019t guarantee it, we can.\u201d'],
-      ['\ud83d\udcdd', '\u201cCan you just leave it?\u201d', 'Yes, happily. Write \u201cCall me\u201d with your name and number on it, and ask when the owner is usually in.'],
-      ['\ud83d\udd01', 'Come back within 48 hours', 'Most yeses come on the second visit. Bring coffee for the front desk if you can.'],
-      ['\u2764\ufe0f', 'Do your homework first', 'Like 3 of their Instagram posts and read their newest reviews. Compliment something specific.'],
-      ['\ud83d\ude45', 'Never pitch the front desk', 'Your only goal is a name, a time, and the printout in the right hands.']
+      [OBIcon('clock'), 'Go at the right time', 'Tuesday to Thursday, 10 to 11:30am or 2 to 4pm. Never Monday morning, lunch, or Friday afternoon.'],
+      [OBIcon('target'), 'Ask for the right person', 'At med spas the owner is often an injector with patients all day. Ask for the office or practice manager. They run the calendar.'],
+      [OBIcon('user'), 'Learn the front desk person\u2019s name', 'Ask it on the call, write it down, use it when you walk in. They\u2019re your champion, not your blocker.'],
+      [OBIcon('gift'), 'Lead with the gift, not the ask', 'Hand over the printout first. \u201cThis is for the owner, it\u2019s what ChatGPT says about you.\u201d People pass along useful things.'],
+      [OBIcon('help'), '\u201cWhat\u2019s this regarding?\u201d', 'Say: \u201cIt\u2019s about how patients find you when they ask AI. I brought a printout. It takes two minutes.\u201d'],
+      [OBIcon('ban'), '\u201cWe already have a marketing company\u201d', 'Say: \u201cPerfect. This is a great thing to ask them about. If they can\u2019t guarantee it, we can.\u201d'],
+      [OBIcon('pen'), '\u201cCan you just leave it?\u201d', 'Yes, happily. Write \u201cCall me\u201d with your name and number on it, and ask when the owner is usually in.'],
+      [OBIcon('share'), 'Come back within 48 hours', 'Most yeses come on the second visit. Bring coffee for the front desk if you can.'],
+      [OBIcon('heart'), 'Do your homework first', 'Like 3 of their Instagram posts and read their newest reviews. Compliment something specific.'],
+      [OBIcon('ban'), 'Never pitch the front desk', 'Your only goal is a name, a time, and the printout in the right hands.']
     ];
-    return '<h3 class="dh3">\ud83d\udee1\ufe0f Getting past the front desk</h3><p class="dsub">The front desk decides if the owner ever hears your name. Make their day easier, not harder.</p><div class="fdk">' + tips.map(function (t) { return '<div><i>' + t[0] + '</i><span><b>' + t[1] + '</b><em>' + t[2] + '</em></span></div>'; }).join('') + '</div>';
+    return '<h3 class="dh3">Getting past the front desk</h3><p class="dsub">The front desk decides if the owner ever hears your name. Make their day easier, not harder.</p><div class="fdk">' + tips.map(function (t) { return '<div><i>' + t[0] + '</i><span><b>' + t[1] + '</b><em>' + t[2] + '</em></span></div>'; }).join('') + '</div>';
   }
   function locate() {
     var b = $('nhere'); if (!navigator.geolocation) { b.textContent = 'Location isn\u2019t available here'; return; }

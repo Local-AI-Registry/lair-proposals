@@ -36,7 +36,7 @@
     $('pmo').textContent = money(last.pay); $('ptot').textContent = money(last.total); $('pcl').textContent = last.clients;
     $('pchartw').innerHTML = chart(d);
     $('pone').textContent = money(perClient);
-    var goals = [['\ud83d\udcf1', 'Your phone bill', 120], ['\ud83d\ude97', 'A car payment', 750], ['\ud83d\uded2', 'Groceries for a family', 1200], ['\ud83c\udfe0', 'Rent', 3000], ['\ud83c\udfe1', 'A mortgage', 5000], ['\ud83d\udcbc', 'A second salary', 10000], ['\ud83c\udf34', 'Never needing a boss again', 20000]];
+    var goals = [[OBIcon('story'), 'Your phone bill', 120], [OBIcon('car'), 'A car payment', 750], [OBIcon('cart'), 'Groceries for a family', 1200], [OBIcon('home'), 'Rent', 3000], [OBIcon('home'), 'A mortgage', 5000], [OBIcon('brief'), 'A second salary', 10000], [OBIcon('sun'), 'Never needing a boss again', 20000]];
     $('pgoals').innerHTML = goals.map(function (g) { var need = Math.max(1, Math.ceil(g[2] / perClient)); return '<div><i>' + g[0] + '</i><span><b>' + need + ' client' + (need > 1 ? 's' : '') + '</b><em>covers ' + g[1].toLowerCase() + ' (' + money(g[2]) + '/mo)</em></span></div>'; }).join('');
     var yrs = [1, 2, 3, 5, 10], full = series(120);
     $('pyears').innerHTML = '<tr><th>After</th><th>Clients paying</th><th>Your monthly check</th><th>Earned so far</th></tr>' + yrs.map(function (y) { var r = full[y * 12 - 1]; return '<tr><td>' + y + ' year' + (y > 1 ? 's' : '') + '</td><td>' + r.clients + '</td><td><b>' + money(r.pay) + '</b></td><td>' + money(r.total) + '</td></tr>'; }).join('');
@@ -50,15 +50,15 @@
     if (!root || root._done || !window.OBTerms) return; root._done = 1;
     T = OBTerms.clean(me.terms || {}); var R = rates();
     if (!T.pct_close) S.how = T.pct_meet ? 'meet' : 'refer';
-    var how = [['refer', '\ud83e\udd1d', 'You refer', R.refer], ['meet', '\ud83d\udc65', 'You close with Aneesh or Steve', R.meet], ['close', '\ud83c\udfc6', 'You close on your own', R.close]].filter(function (h, i) { return i === 0 || h[3] > R.refer || (i === 2 && h[3] > R.meet); });
+    var how = [['refer', OBIcon('users'), 'You refer', R.refer], ['meet', OBIcon('users'), 'You close with Aneesh or Steve', R.meet], ['close', OBIcon('trophy'), 'You close on your own', R.close]].filter(function (h, i) { return i === 0 || h[3] > R.refer || (i === 2 && h[3] > R.meet); });
     root.innerHTML =
       '<div class="prates">' + how.map(function (h) { return '<div><i>' + h[1] + '</i><b>' + h[3] + '%</b><span>' + h[2] + '</span><em>of every payment, every month they stay</em></div>'; }).join('') +
-      (T.pct_intro > 0 && T.intro_months > 0 ? '<div class="pbonus"><i>\ud83d\ude80</i><b>' + T.pct_intro + '%</b><span>Tenured bonus</span><em>on the first ' + T.intro_months + ' months of deals you close</em></div>' : '') +
-      (T.pct_lumis > 0 ? '<div><i>\ud83d\udcca</i><b>' + T.pct_lumis + '%</b><span>Lumis brand deals</span><em>of first-year cash when a brand you introduce signs</em></div>' : '') + '</div>' +
+      (T.pct_intro > 0 && T.intro_months > 0 ? '<div class="pbonus"><i></i><b>' + T.pct_intro + '%</b><span>Tenured bonus</span><em>on the first ' + T.intro_months + ' months of deals you close</em></div>' : '') +
+      (T.pct_lumis > 0 ? '<div><i></i><b>' + T.pct_lumis + '%</b><span>Lumis brand deals</span><em>of first-year cash when a brand you introduce signs</em></div>' : '') + '</div>' +
 
-      '<div class="pcalc"><span class="dkick">\ud83e\uddee Calculator 1 \u00b7 Build your book</span><h3>Every client you add keeps paying you. <span class="g">That\u2019s how it stacks.</span></h3>' +
+      '<div class="pcalc"><span class="dkick">Calculator 1 \u00b7 Build your book</span><h3>Every client you add keeps paying you. <span class="g">That\u2019s how it stacks.</span></h3>' +
       '<label class="plab">New clients a month: <b id="pn">1</b></label><input type="range" id="pnr" min="1" max="10" value="1">' +
-      '<div class="pchips"><span>Quick picks</span><button type="button" data-ppre="1">\ud83c\udf31 Side hustle (1)</button><button type="button" data-ppre="2">\ud83d\udd25 Serious (2)</button><button type="button" data-ppre="4">\ud83d\ude80 All in (4)</button></div>' +
+      '<div class="pchips"><span>Quick picks</span><button type="button" data-ppre="1">Side hustle (1)</button><button type="button" data-ppre="2">Serious (2)</button><button type="button" data-ppre="4">All in (4)</button></div>' +
       '<div class="pchips"><span>How you close</span>' + how.map(function (h) { return '<button type="button" data-phow="' + h[0] + '">' + h[1] + ' ' + h[2] + ' (' + h[3] + '%)</button>'; }).join('') + '</div>' +
       '<div class="pchips"><span>Client plan</span><button type="button" data-pprice="5000">$5,000/mo plan</button><button type="button" data-pprice="3500">$3,500/mo plan</button></div>' +
       '<div class="pchips"><span>Look ahead</span><button type="button" data-pyr="1">1 year</button><button type="button" data-pyr="3">3 years</button><button type="button" data-pyr="5">5 years</button></div>' +
@@ -66,19 +66,19 @@
       '<div class="pout"><div><b id="pmo">$0</b><span>your monthly check after <i id="pyrs">3 years</i></span></div><div><b id="ptot">$0</b><span>earned along the way</span></div><div><b id="pcl">0</b><span>clients paying you</span></div></div>' +
       '<div id="pchartw"></div></div>' +
 
-      '<div class="pcalc"><span class="dkick">\ud83c\udfaf Calculator 2 \u00b7 What it pays for</span><h3>One client pays you <b id="pone">$0</b> a month. <span class="g">Every month they stay.</span></h3><div class="pgoals" id="pgoals"></div></div>' +
+      '<div class="pcalc"><span class="dkick">Calculator 2 \u00b7 What it pays for</span><h3>One client pays you <b id="pone">$0</b> a month. <span class="g">Every month they stay.</span></h3><div class="pgoals" id="pgoals"></div></div>' +
 
-      '<div class="pcalc"><span class="dkick">\ud83d\udcc8 Calculator 3 \u00b7 The long game</span><h3>Stay at your pace for 10 years. <span class="g">Here\u2019s the book you build.</span></h3><div class="ptw"><table class="pyears" id="pyears"></table></div><p class="dsub">Uses your pace from Calculator 1. A residual book is an asset: it keeps paying while you sleep, travel or start the next thing.</p></div>' +
+      '<div class="pcalc"><span class="dkick">Calculator 3 \u00b7 The long game</span><h3>Stay at your pace for 10 years. <span class="g">Here\u2019s the book you build.</span></h3><div class="ptw"><table class="pyears" id="pyears"></table></div><p class="dsub">Uses your pace from Calculator 1. A residual book is an asset: it keeps paying while you sleep, travel or start the next thing.</p></div>' +
 
-      (T.pct_lumis > 0 ? '<div class="pcalc"><span class="dkick">\ud83d\udcca Calculator 4 \u00b7 One Lumis brand deal</span><h3>Know a VP at a brand? <span class="g">One intro can be a year\u2019s pay.</span></h3><label class="plab">Brand deal size: <b id="pdealv">$250,000</b></label><input type="range" id="pdeal" min="50000" max="2000000" step="50000" value="250000"><div class="pout"><div><b id="pdealo">$0</b><span>your ' + T.pct_lumis + '% for one introduction</span></div></div></div>' : '') +
+      (T.pct_lumis > 0 ? '<div class="pcalc"><span class="dkick">Calculator 4 \u00b7 One Lumis brand deal</span><h3>Know a VP at a brand? <span class="g">One intro can be a year\u2019s pay.</span></h3><label class="plab">Brand deal size: <b id="pdealv">$250,000</b></label><input type="range" id="pdeal" min="50000" max="2000000" step="50000" value="250000"><div class="pout"><div><b id="pdealo">$0</b><span>your ' + T.pct_lumis + '% for one introduction</span></div></div></div>' : '') +
 
-      '<h3 class="dh3">\u2705 Why this is real</h3><div class="preal">' +
-      [['\ud83d\udcdd', 'It\u2019s in your signed agreement', 'Your rates are locked in writing. Open it anytime from Account.'],
-       ['\ud83d\udcb5', 'Paid on real cash', 'You earn on money we actually collect from your clients, every month they pay.'],
-       ['\u267e\ufe0f', 'No cap', 'There\u2019s no ceiling on how many clients or how much you earn.'],
-       ['\ud83c\udfe6', 'Paid through Gusto', 'Monthly payouts, with a record of every one. Eric runs it.'],
-       ['\ud83d\udd12', 'Your leads stay yours', 'Log a lead and it\u2019s yours for ' + T.lead_days + ' days. Every booking from your link is tagged to you.'],
-       ['\ud83d\udc40', 'Watch it live', 'Clicks and bookings from your link show up in My link the moment they happen.']]
+      '<h3 class="dh3">Why this is real</h3><div class="preal">' +
+      [[OBIcon('pen'), 'It\u2019s in your signed agreement', 'Your rates are locked in writing. Open it anytime from Account.'],
+       [OBIcon('cash'), 'Paid on real cash', 'You earn on money we actually collect from your clients, every month they pay.'],
+       [OBIcon('infinity'), 'No cap', 'There\u2019s no ceiling on how many clients or how much you earn.'],
+       [OBIcon('bank'), 'Paid through Gusto', 'Monthly payouts, with a record of every one. Eric runs it.'],
+       [OBIcon('lock'), 'Your leads stay yours', 'Log a lead and it\u2019s yours for ' + T.lead_days + ' days. Every booking from your link is tagged to you.'],
+       [OBIcon('eye'), 'Watch it live', 'Clicks and bookings from your link show up in My link the moment they happen.']]
         .map(function (x) { return '<div><i>' + x[0] + '</i><span><b>' + x[1] + '</b><em>' + x[2] + '</em></span></div>'; }).join('') + '</div>' +
       '<p class="pfine">These calculators show how the math works using your rates. Your actual pay is what\u2019s in your agreement.</p>';
     root.addEventListener('input', function (e) {
