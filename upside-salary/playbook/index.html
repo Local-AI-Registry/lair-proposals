@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ob-page="training">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -979,6 +979,89 @@ a.lumis{color:var(--ink)}
 .agsig .ln{border-bottom:1px solid rgba(11,26,46,.35);padding-top:16px;font-size:12px;color:var(--soft)}
 @media (max-width:600px){.agsig{grid-template-columns:minmax(0,1fr)}.tstamp{position:static;align-self:flex-start}}
 @media print{.agr .fillin{background:none}.morel{display:none!important}}
+/* close guarantee seal must not inherit the letter seal */
+.guar .seal{position:static!important;width:44px!important;height:44px!important;transform:none!important;opacity:1!important;top:auto!important;right:auto!important;bottom:auto!important}
+/* onboarding personalization toggles */
+.ob-only,.ob-1099-only,.ob-w2-only,.ob-signed-only{display:none!important}
+body.ob-in .ob-only{display:revert!important}
+body.ob-in .ob-anon-only{display:none!important}
+body.ob-in.ob-1099:not(.ob-signed) .ob-1099-only{display:revert!important}
+body.ob-in.ob-w2 .ob-w2-only{display:revert!important}
+body.ob-in.ob-signed .ob-signed-only{display:revert!important}
+body.ob-signed .ob-unsigned-only{display:none!important}
+.obhello{font:700 clamp(17px,2vw,19px)/1.2 var(--head);color:var(--coral);margin:0 0 14px}
+.obprog{max-width:820px;margin:0 auto 34px;background:var(--paper);border-radius:20px;padding:18px 20px}
+.obpt{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.obpt b{font:700 16px/1.2 var(--head);color:var(--ink)}
+.obpt>span{font:600 14px/1.2 var(--text);color:var(--blue)}
+.obtrack{height:10px;border-radius:99px;background:#fff;border:1px solid var(--line);margin-top:12px;overflow:hidden}
+.obtrack i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),#4C78FF);border-radius:99px;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.obprog p{font-size:14px;margin:10px 0 0}
+.hc{position:relative}
+.hc.done{border-color:rgba(31,79,224,.35)}
+.hc.done::after{content:"";position:absolute;top:-8px;left:-8px;width:26px;height:26px;border-radius:50%;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.2 2.2 4.8-4.9' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:0 0 0 3px #fff}
+.obfinal{display:none}
+body.ob-in .obfinal{display:block!important}
+.obstep{font:700 12px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;color:#FFB4A3;margin:6px 0 12px}
+.obsign-cta{font-size:18px;padding:18px 30px;box-shadow:0 0 0 6px rgba(31,79,224,.25);animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 12px rgba(31,79,224,.08)}}
+.obw2{color:rgba(255,255,255,.85);font-size:16px;line-height:1.55;max-width:30em;margin:0 auto}
+/* signatures */
+.agsig2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:18px}
+.sgc{display:flex;flex-direction:column;gap:12px}
+.sgh{font:800 12px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.sgo{font:600 15px/1.3 var(--text);color:var(--ink)}
+.sgrow{display:flex;flex-direction:column;border-bottom:1px solid rgba(11,26,46,.3);padding-bottom:8px}
+.sgsig{font:400 34px/1.1 'Mrs Saint Delafield','Homemade Apple',cursive;color:#1F3A8A;margin:6px 0 2px}
+.sgl{font:600 13px/1.35 var(--text);color:var(--ink)}
+.sgd{font:12px/1.3 var(--text);color:var(--soft);margin-top:3px}
+.sgblank{display:flex;flex-direction:column;gap:10px}
+.sgblank .ln{border-bottom:1px solid rgba(11,26,46,.35);padding-top:18px;font:12px/1 var(--text);color:var(--soft)}
+.sgdone{display:flex;flex-direction:column;border-bottom:1px solid rgba(11,26,46,.3);padding-bottom:8px}
+.sgdone img{max-width:240px;height:64px;object-fit:contain;object-position:left}
+.sgform{display:flex;flex-direction:column;gap:10px;font-family:var(--text)}
+.sgf{font:700 13px/1.3 var(--head);color:var(--ink);display:flex;flex-direction:column;gap:6px}
+.sgf input{font:16px/1.2 var(--text);padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:48px}
+.sgf input:focus{outline:none;border-color:var(--blue)}
+.pad{position:relative;height:150px;border:1.5px dashed #9FB4F2;border-radius:14px;background:#FAFBFF;touch-action:none}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.padclr{position:absolute;top:8px;right:8px;border:1px solid var(--line);background:#fff;border-radius:8px;font:600 13px/1 var(--text);padding:8px 10px;min-height:36px;color:var(--ink);cursor:pointer}
+.padhint{position:absolute;left:16px;bottom:14px;font:italic 15px/1 var(--text);color:#9FB4F2;pointer-events:none;transition:opacity .3s}
+.sgok{display:flex;gap:10px;align-items:flex-start;font:14px/1.45 var(--text);color:var(--ink);cursor:pointer}
+.sgok input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--blue)}
+.sgerr{color:#C2361A;font:600 14px/1.4 var(--text);min-height:0;margin:0}
+.sgbtn{width:100%;justify-content:center;border:0;cursor:pointer;font-size:17px;min-height:54px}
+.sgbtn:disabled{opacity:.6}
+.fillin.filled{background:none;font-weight:700;color:var(--ink)}
+@media (max-width:700px){.agsig2{grid-template-columns:minmax(0,1fr)}}
+/* congrats */
+.congrats{position:relative;max-width:820px;margin:40px auto 0;background:#fff;border:2px solid var(--blue);border-radius:26px;padding:clamp(26px,5vw,48px) clamp(18px,4vw,40px);text-align:center;overflow:hidden;box-shadow:var(--shadow)}
+.congrats h2{margin-top:10px}
+.cgppl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:26px 0;text-align:left}
+.cgp{display:flex;gap:14px;align-items:flex-start;background:var(--paper);border-radius:18px;padding:16px}
+.cgp img{width:60px;height:60px;border-radius:50%;object-fit:cover;flex:none}
+.cgp b{display:block;font:700 17px/1.2 var(--head);color:var(--ink)}
+.cgp em{display:block;font:700 11px/1.3 var(--head);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-top:4px}
+.cgp span span{display:block;font-size:14.5px;line-height:1.5;margin-top:6px}
+.cgburst{position:absolute;inset:0;pointer-events:none}
+.cgburst i{position:absolute;top:-10px;width:10px;height:16px;border-radius:3px;opacity:0}
+.cgburst i:nth-child(3n){background:var(--coral)}.cgburst i:nth-child(3n+1){background:var(--blue)}.cgburst i:nth-child(3n+2){background:#F5C542}
+.congrats.go .cgburst i{animation:conf 2.6s cubic-bezier(.2,.6,.4,1) forwards}
+.cgburst i:nth-child(1){left:6%;animation-delay:.05s!important}.cgburst i:nth-child(2){left:14%;animation-delay:.3s!important}.cgburst i:nth-child(3){left:22%;animation-delay:.12s!important}.cgburst i:nth-child(4){left:31%;animation-delay:.4s!important}.cgburst i:nth-child(5){left:40%;animation-delay:.2s!important}.cgburst i:nth-child(6){left:49%;animation-delay:.5s!important}.cgburst i:nth-child(7){left:57%;animation-delay:.08s!important}.cgburst i:nth-child(8){left:66%;animation-delay:.35s!important}.cgburst i:nth-child(9){left:74%;animation-delay:.15s!important}.cgburst i:nth-child(10){left:82%;animation-delay:.45s!important}.cgburst i:nth-child(11){left:90%;animation-delay:.25s!important}.cgburst i:nth-child(12){left:96%;animation-delay:.1s!important}
+@keyframes conf{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(520px) rotate(540deg)}}
+@media (max-width:700px){.cgppl{grid-template-columns:minmax(0,1fr)}}
+/* letter tables: stack label over value on phones */
+@media (max-width:560px){
+  .sched table:not(.num),.sched table:not(.num) tbody,.sched table:not(.num) tr,.sched table:not(.num) th,.sched table:not(.num) td{display:block;width:auto!important}
+  .sched table:not(.num) tr{padding:10px 0;border-bottom:1px solid rgba(11,26,46,.12)}
+  .sched table:not(.num) th{border:0;padding:0 0 3px;font:700 11.5px/1.3 var(--head);letter-spacing:.08em;text-transform:uppercase;color:#6B7486}
+  .sched table:not(.num) td{border:0;padding:0;font-size:15.5px;line-height:1.5}
+  .sched table.num th{width:auto;font-size:14px}
+  .sched table.num td{font-size:14.5px;white-space:nowrap}
+}
+.obhello{font:700 clamp(22px,3vw,28px)/1.2 var(--head)!important;color:var(--ink)!important;margin:0 0 16px!important}
+.obfinal .obstep{display:block;margin:26px 0 14px}
+.obfinal .cta{margin-top:0!important}
 </style>
 </head>
 <body>
@@ -1007,7 +1090,7 @@ a.lumis{color:var(--ink)}
       <a href="#how"><b>01</b>How it works</a>
       <a href="#why"><b>02</b>Why now</a>
       <a href="#what"><b>03</b>What we do</a>
-      <a href="#secret"><b>04</b>The secret sauce</a>
+      <a href="#lumis"><b>04</b>Big brands</a>
       <a href="#say"><b>05</b>What to say</a>
       <a href="#push"><b>06</b>Pushback</a>
       <a href="#next"><b>07</b>What to do next</a>
@@ -1063,61 +1146,19 @@ a.lumis{color:var(--ink)}
     <div class="t rv">
       <span class="eye">What Local AI Registry does</span>
       <h2><span class="g">We get businesses</span> <span class="nw">named by&nbsp;AI.</span></h2>
-      <p class="sub">When people ask ChatGPT, Gemini, Perplexity, Claude or Google AI where to go, we make sure the answer includes our client. Guaranteed. We do it with an 11-part plan we built ourselves, called the Local AI&nbsp;Blueprint&#8482;.</p>
+      <p class="sub">When people ask ChatGPT, Gemini, Perplexity, Claude or Google AI where to go, we make sure the answer includes our client. Guaranteed. One team does all of it, and the website is&nbsp;included.</p>
     </div>
     <div class="facts3 rv">
       <div><b>One plan</b><span>$5,000 a month, website&nbsp;included</span></div>
-      <div><b>11 parts</b><span>Replaces a pile of separate&nbsp;vendors</span></div>
+      <div><b>One team</b><span>Does the work of a pile of&nbsp;vendors</span></div>
       <div><b>Guaranteed</b><span>Named when people ask&nbsp;AI</span></div>
     </div>
-    <h3 class="tsub2 rv">The Local AI Blueprint&#8482;, in plain&nbsp;English</h3>
-    <div class="bp rv">
-      <div><b>01</b><h4>AI check-ups</h4><p>Every week we check what AI says about the business, then fix the&nbsp;gaps.</p></div>
-      <div><b>02</b><h4>Google profile</h4><p>Their Google listing, written so AI can read every&nbsp;line.</p></div>
-      <div><b>03</b><h4>Reviews</h4><p>A reply to every review, written so AI picks it&nbsp;up.</p></div>
-      <div><b>04</b><h4>Listings</h4><p>Same name, address and phone everywhere online, kept in&nbsp;sync.</p></div>
-      <div><b>05</b><h4>Photos</h4><p>Labeled so AI knows what's in them and&nbsp;where.</p></div>
-      <div><b>06</b><h4>Press</h4><p>News stories sent to big outlets AI already&nbsp;trusts.</p></div>
-      <div><b>07</b><h4>SEO</h4><p>Connects who they are, what they do and where they&nbsp;are.</p></div>
-      <div><b>08</b><h4>Website</h4><p>A new site built for AI. Included in the&nbsp;price.</p></div>
-      <div><b>09</b><h4>Video</h4><p>Videos with scripts AI can read and&nbsp;repeat.</p></div>
-      <div><b>10</b><h4>Articles</h4><p>Stories placed on the sites AI likes to&nbsp;quote.</p></div>
-      <div><b>11</b><h4>Best-of lists</h4><p>On the "best in town" lists AI pulls answers&nbsp;from.</p></div>
-    </div>
-    <p class="note rv">You don't need to remember all eleven. Just know there's a real plan behind the&nbsp;promise.</p>
-  </div>
-</section>
 
-<!-- SECRET SAUCE -->
-<section class="sec" id="secret">
-  <div class="wrap">
-    <div class="t rv">
-      <span class="eye">The secret sauce, explained simply</span>
-      <h2><span class="g">AI recommends what</span> <span class="nw">it can&nbsp;double-check.</span></h2>
-      <p class="sub">Think of AI as a careful friend. Before it recommends anyone, it looks around. When it finds the same clear facts about a business in lots of places it trusts, it feels safe saying the name. We put those facts everywhere AI looks. We call it Semantic RAG Entity&nbsp;Stacking.</p>
-    </div>
-    <div class="stack an">
-      <svg viewBox="130 8 300 322" role="img" aria-label="Blocks labeled Website, Google, Reviews, Listings, News and Lists stack into a tower. At the top, an AI bubble says: I'm confident. Here's who to go to.">
-        <path d="M110 318H450" stroke="#0B1A2E" stroke-width="2" stroke-linecap="round"/>
-        <g class="blk" style="--k:0"><rect x="170" y="270" width="220" height="44" rx="10" fill="#1F4FE0"/><text x="280" y="298" text-anchor="middle" class="bt">Website</text></g>
-        <g class="blk" style="--k:1"><rect x="170" y="222" width="106" height="44" rx="10" fill="#fff" stroke="#1F4FE0" stroke-width="2"/><text x="223" y="250" text-anchor="middle" class="bt2">Google</text><rect x="284" y="222" width="106" height="44" rx="10" fill="#fff" stroke="#1F4FE0" stroke-width="2"/><text x="337" y="250" text-anchor="middle" class="bt2">Reviews</text></g>
-        <g class="blk" style="--k:2"><rect x="170" y="174" width="106" height="44" rx="10" fill="#fff" stroke="#1F4FE0" stroke-width="2"/><text x="223" y="202" text-anchor="middle" class="bt2">Listings</text><rect x="284" y="174" width="106" height="44" rx="10" fill="#fff" stroke="#1F4FE0" stroke-width="2"/><text x="337" y="202" text-anchor="middle" class="bt2">News</text></g>
-        <g class="blk" style="--k:3"><rect x="198" y="126" width="164" height="44" rx="10" fill="#FF5A3C"/><text x="280" y="154" text-anchor="middle" class="bt">Best-of lists</text></g>
-        <g class="bub"><rect x="150" y="18" width="260" height="74" rx="18" fill="#0B1A2E"/><path d="M270 92l10 14 10-14z" fill="#0B1A2E"/><text x="280" y="50" text-anchor="middle" class="bt">"I'm confident.</text><text x="280" y="74" text-anchor="middle" class="bt">Here's who to go to."</text></g>
-      </svg>
-    </div>
-    <div class="defs rv">
-      <div><b>Semantic</b><span>Written in the words people actually use when they&nbsp;ask.</span></div>
-      <div><b>RAG</b><span>How AI looks things up before it answers. We write so it finds&nbsp;us.</span></div>
-      <div><b>Entity</b><span>The business as one clear "thing": name, place, services,&nbsp;people.</span></div>
-      <div><b>Stacking</b><span>The same facts, in lots of trusted places, all&nbsp;agreeing.</span></div>
-    </div>
-    <div class="plus rv"><span class="q">Say</span><span>"It's like references on a resume. The more trusted places say the same good thing, the more AI believes&nbsp;it."</span></div>
   </div>
 </section>
 
 <!-- LUMIS -->
-<section class="sec panel">
+<section class="sec panel" id="lumis">
   <div class="wrap">
     <div class="t rv">
       <span class="eye">The bigger fish</span>
@@ -1173,7 +1214,7 @@ a.lumis{color:var(--ink)}
 
     <div class="pitch rv">
       <span class="k">If they ask, "So what do they&nbsp;do?"</span>
-      <p>"They get local businesses named when people ask ChatGPT and Google AI where to go. They run an 11-part plan, they rebuild your website as part of it, and it's guaranteed. One person owns your account, start to&nbsp;finish."</p>
+      <p>"They get local businesses named when people ask ChatGPT and Google AI where to go. They rebuild your website as part of it, and it's guaranteed. One person owns your account, start to&nbsp;finish."</p>
       <span class="sm">That's the whole 30-second version. Stop there and make the&nbsp;intro.</span>
     </div>
 
@@ -1239,7 +1280,7 @@ a.lumis{color:var(--ink)}
       <div class="obj rv"><p class="o">"I already have an agency."</p><p class="c">"Ask them one thing: are we named in ChatGPT? If the answer is no, you're paying for last year's&nbsp;internet."</p></div>
       <div class="obj rv"><p class="o">"I tried SEO before. It didn't&nbsp;work."</p><p class="c">"That's why this is guaranteed. And the audit is free, so you see exactly where you stand before you spend a&nbsp;dime."</p></div>
       <div class="obj rv"><p class="o">"Is AI really that&nbsp;big?"</p><p class="c">"Ask your kids how they find a restaurant. Then let's ask ChatGPT about your business, right&nbsp;now."</p></div>
-      <div class="obj rv"><p class="o">"I'll just do it myself with&nbsp;ChatGPT."</p><p class="c">"ChatGPT can't make itself recommend you. It's 11 jobs across your site, Google, reviews, press and more. That's what the team&nbsp;does."</p></div>
+      <div class="obj rv"><p class="o">"I'll just do it myself with&nbsp;ChatGPT."</p><p class="c">"ChatGPT can't make itself recommend you. Getting named takes real work across your whole online presence. That's what the team&nbsp;does."</p></div>
       <div class="obj rv"><p class="o">"We're busy enough right&nbsp;now."</p><p class="c">"Love that. Busy is the best time to lock in your spot, before a competitor becomes the name AI gives&nbsp;out."</p></div>
       <div class="obj rv"><p class="o">"I need to think about&nbsp;it."</p><p class="c">"Totally. Start with the free audit. It's a quick call, and you'll have something real to think&nbsp;about."</p></div>
       <div class="obj rv"><p class="o">"Send me some&nbsp;info."</p><p class="c">"Better: I'll put you on a text with Steve. He'll show you what AI says about you, live. Way more useful than a&nbsp;PDF."</p></div>
@@ -1313,10 +1354,8 @@ calendly.com/steve-localairegistry</div>
     <dl class="gl rv">
       <div><dt>AI visibility</dt><dd>Whether AI names a business when people ask where to&nbsp;go.</dd></div>
       <div><dt>AEO</dt><dd>Answer engine optimization. SEO, but for AI answers instead of Google&nbsp;links.</dd></div>
-      <div><dt>Local AI Blueprint&#8482;</dt><dd>Our 11-part plan that gets a business named by&nbsp;AI.</dd></div>
-      <div><dt>Semantic RAG Entity Stacking</dt><dd>Our method: the same clear facts, in all the places AI checks, so it trusts&nbsp;them.</dd></div>
       <div><dt>Free AI visibility audit</dt><dd>Step one for every business. Shows where they stand&nbsp;today.</dd></div>
-      <div><dt>Lumis Pulse&#8482;</dt><dd>Lumis's data for big brands: searches, AI prompts and people data, joined&nbsp;up.</dd></div>
+      <div><dt>Lumis Pulse&#8482;</dt><dd>Lumis's insights product for big&nbsp;brands.</dd></div>
     </dl>
     <p class="quote rv">You don't need to know how the engine works. <span>Just who needs a&nbsp;ride.</span></p>
   </div>
@@ -1341,6 +1380,7 @@ calendly.com/steve-localairegistry</div>
 
 <script>(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});document.querySelectorAll('.rv,.an').forEach(function(el){io.observe(el)});
 document.querySelectorAll('.cp').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.dataset.t).innerText.replace(/\u00a0/g,' ');var l=b.textContent;function ok(){b.textContent='Copied';b.classList.add('ok');setTimeout(function(){b.textContent=l;b.classList.remove('ok')},1800)}if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok,function(){})}else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}})})})();</script>
+<script src="../ob.js?v=1"></script>
 <script>/* LAIR open tracking */(function(){var team=false;try{if(/[?&]team=1/.test(location.search))localStorage.setItem('lair_team','1');team=localStorage.getItem('lair_team')==='1';}catch(e){}if(team||location.hostname.indexOf('localairegistry.com')<0)return;var s='upside-salary-playbook';try{(new Image()).src='https://script.google.com/macros/s/AKfycbxq7jo6LKMG9JS-O1EVCrNLRlaU6fvfrMOKzqLITe-DkDS6SiuR1s4ds4yB9MYYaQgQ/exec?p='+encodeURIComponent(s)+'&e=open&t='+(+new Date());}catch(e){}})();</script>
 </body>
 </html>

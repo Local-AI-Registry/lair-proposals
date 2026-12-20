@@ -1,0 +1,122 @@
+/* Onboarding: personal link, personalization and reading analytics.
+   A recruit arrives with ?t=<token>. The token is kept on the device and carried on every internal link.
+   Without a token (team preview) nothing is tracked. */
+(function () {
+  var API = 'https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/';
+  var root = document.documentElement;
+  var page = root.getAttribute('data-ob-page') || 'hub';
+  var base = root.getAttribute('data-ob-base') || '../';
+  var q = new URLSearchParams(location.search);
+  var t = q.get('t');
+  try { if (t) localStorage.setItem('ob_t', t); else t = localStorage.getItem('ob_t'); } catch (e) {}
+  if (q.get('team') === '1') { try { localStorage.removeItem('ob_t'); } catch (e) {} t = null; }
+  var OB = window.OB = { t: t, page: page, api: API, me: null };
+  var ready = [];
+  OB.onMe = function (fn) { if (OB.me) fn(OB.me); else ready.push(fn); };
+
+  function carry() {
+    if (!t) return;
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      var h = a.getAttribute('href');
+      if (!h || /^(https?:|mailto:|tel:|sms:|#|javascript:)/i.test(h) || h.indexOf('t=') > -1) return;
+      var hash = ''; var i = h.indexOf('#'); if (i > -1) { hash = h.slice(i); h = h.slice(0, i); }
+      a.setAttribute('href', h + (h.indexOf('?') > -1 ? '&' : '?') + 't=' + encodeURIComponent(t) + hash);
+    });
+  }
+  function fill(me) {
+    document.body.classList.add('ob-in', me.emp_type === 'W-2' ? 'ob-w2' : 'ob-1099');
+    if (me.signed) document.body.classList.add('ob-signed');
+    document.querySelectorAll('[data-ob]').forEach(function (el) {
+      var k = el.getAttribute('data-ob'); var v = k === 'first' ? me.first_name : k === 'name' ? me.name : k === 'role' ? me.role : k === 'by' ? (me.invited_by || 'The team') : '';
+      if (v) el.textContent = v;
+    });
+    var seen = {}; try { seen = JSON.parse(localStorage.getItem('ob_seen') || '{}'); } catch (e) {}
+    Object.keys(me.opened || {}).forEach(function (k) { seen[k] = 1; });
+    seen[page] = 1;
+    try { localStorage.setItem('ob_seen', JSON.stringify(seen)); } catch (e) {}
+    OB.seen = seen;
+    var keys = document.querySelectorAll('[data-ob-key]'); var done = 0, total = 0;
+    keys.forEach(function (el) { if (el.hasAttribute('data-ob-count')) { total++; if (seen[el.getAttribute('data-ob-key')]) done++; } if (seen[el.getAttribute('data-ob-key')]) el.classList.add('done'); });
+    document.querySelectorAll('[data-ob-progress]').forEach(function (el) { el.textContent = done + ' of ' + total; });
+    document.querySelectorAll('[data-ob-bar]').forEach(function (el) { el.style.width = (total ? Math.round(done / total * 100) : 0) + '%'; });
+  }
+
+  /* ---------- tracker ---------- */
+  var sid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  var buf = [], last = Date.now();
+  function ev(type, d, ms) { if (!t) return; buf.push({ t: type, p: page, d: d || {}, ms: ms || 0 }); if (buf.length > 40) flush(); }
+  function flush(beacon) {
+    if (!t || !buf.length) return;
+    var body = JSON.stringify({ t: t, sid: sid, page: page, events: buf.splice(0, buf.length) });
+    try {
+      if (beacon && navigator.sendBeacon) navigator.sendBeacon(API + 'ob-ev', new Blob([body], { type: 'text/plain' }));
+      else fetch(API + 'ob-ev', { method: 'POST', body: body, keepalive: true, headers: { 'content-type': 'text/plain' } }).catch(function () {});
+    } catch (e) {}
+  }
+  function secName(el) {
+    var s = el && el.closest ? el.closest('section') : null; if (!s) return '';
+    var e = s.querySelector('.eye, h2, h1'); return (s.id || '') + (e ? ':' + e.textContent.trim().slice(0, 50) : '');
+  }
+  function current() {
+    var y = innerHeight * 0.4, best = '';
+    document.querySelectorAll('main section').forEach(function (s) { var r = s.getBoundingClientRect(); if (r.top <= y && r.bottom > y) best = secName(s.firstElementChild || s); });
+    return best;
+  }
+  function start() {
+    if (!t) return;
+    ev('open', { ref: document.referrer.slice(0, 200), vp: innerWidth + 'x' + innerHeight, screen: screen.width + 'x' + screen.height, touch: 'ontouchstart' in window, tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), hash: location.hash });
+    flush();
+    var activeAt = Date.now();
+    ['scroll', 'mousemove', 'keydown', 'touchstart'].forEach(function (k) { addEventListener(k, function () { activeAt = Date.now(); }, { passive: true }); });
+    setInterval(function () {
+      if (document.visibilityState !== 'visible') return;
+      ev('tick', { sec: current(), idle: Date.now() - activeAt > 30000 }, 5000);
+    }, 5000);
+    setInterval(function () { flush(); }, 10000);
+    var marks = [25, 50, 75, 90, 100], hit = {};
+    addEventListener('scroll', function () {
+      var h = document.documentElement.scrollHeight - innerHeight; if (h <= 0) return;
+      var pct = Math.round(scrollY / h * 100);
+      marks.forEach(function (m) { if (pct >= m && !hit[m]) { hit[m] = 1; ev('depth', { pct: m, sec: current() }); } });
+    }, { passive: true });
+    var seenSec = {};
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var n = secName(e.target.firstElementChild || e.target); if (n && !seenSec[n]) { seenSec[n] = 1; ev('sec', { name: n }); } } }); }, { threshold: 0.35 });
+      document.querySelectorAll('main section').forEach(function (s) { io.observe(s); });
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a,button,summary,input[type=checkbox],select,.hc,.obj,.conv'); if (!a) return;
+      var d = { text: (a.innerText || a.value || '').trim().replace(/\s+/g, ' ').slice(0, 80), href: a.getAttribute && (a.getAttribute('href') || '').replace(/[?&]t=[^&#]*/, '').slice(0, 160), sec: secName(a) };
+      ev('click', d);
+      var key = a.getAttribute && a.getAttribute('data-ob-key');
+      if (key && /^https?:/.test(a.getAttribute('href') || '')) { ev('outlink', { key: key, href: d.href }); flush(true); try { var s = JSON.parse(localStorage.getItem('ob_seen') || '{}'); s[key] = 1; localStorage.setItem('ob_seen', JSON.stringify(s)); a.classList.add('done'); } catch (x) {} }
+    }, true);
+    document.addEventListener('copy', function () { var s = String(getSelection() || '').trim(); ev('copy', { text: s.slice(0, 300), sec: current() }); });
+    var selT; document.addEventListener('selectionchange', function () {
+      clearTimeout(selT); selT = setTimeout(function () { var s = String(getSelection() || '').trim(); if (s.length >= 12) ev('select', { text: s.slice(0, 300), sec: current() }); }, 1200);
+    });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { ev('away', { sec: current() }); flush(true); } else ev('back', { sec: current() }); });
+    addEventListener('blur', function () { ev('blur', { sec: current() }); });
+    addEventListener('keydown', function (e) {
+      var k = (e.key || '').toLowerCase();
+      if (k === 'printscreen' || (e.metaKey && e.shiftKey && /^[345]$/.test(k)) || (e.metaKey && e.shiftKey && (k === '#' || k === '$' || k === '%')) || (e.ctrlKey && e.shiftKey && k === 's') || (e.key === 'S' && e.shiftKey && e.metaKey)) ev('shot', { keys: (e.metaKey ? 'cmd+' : '') + (e.ctrlKey ? 'ctrl+' : '') + (e.shiftKey ? 'shift+' : '') + k, sec: current() });
+      if ((e.metaKey || e.ctrlKey) && k === 'p') ev('print', { sec: current() });
+    });
+    addEventListener('beforeprint', function () { ev('print', { sec: current() }); });
+    document.addEventListener('contextmenu', function (e) { ev('menu', { tag: e.target.tagName, sec: secName(e.target) }); });
+    addEventListener('pagehide', function () { ev('leave', { sec: current(), stay_ms: Date.now() - last }); flush(true); });
+  }
+  OB.track = ev; OB.flush = flush;
+
+  function boot() {
+    carry();
+    if (!t) { document.body.classList.add('ob-anon'); return; }
+    document.body.classList.add('ob-tok');
+    fetch(API + 'ob-me?t=' + encodeURIComponent(t)).then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
+      if (!me || me.error) { document.body.classList.add('ob-anon'); return; }
+      OB.me = me; fill(me); ready.splice(0).forEach(function (fn) { try { fn(me); } catch (e) {} });
+    }).catch(function () {});
+    start();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

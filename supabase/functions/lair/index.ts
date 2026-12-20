@@ -12,6 +12,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import { PDFDocument, StandardFonts, PDFName, PDFString, PDFDict, PDFArray, rgb } from "https://esm.sh/pdf-lib@1.17.1";
 import qrcode from "https://esm.sh/qrcode-generator@1.4.4";
 import { stampPdf } from "./pdfstamp.ts";
+import { onboard } from "./onboard.ts";
 import { HEAT, HOT, PAUSE_SECONDS, VISIT_IDLE_MIN, AUTO_SEND, MAX_ONE_PER_HOURS, FAQ } from "./config.ts";
 
 const env = (k: string) => Deno.env.get(k) || "";
@@ -19,7 +20,7 @@ const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
 const ORIGINS = ["https://proposals.localairegistry.com", "https://lumiscognition.com", "https://www.lumiscognition.com", "http://localhost:8000"];
 const cors = (req: Request) => {
   const o = req.headers.get("origin") || "";
-  return { "access-control-allow-origin": ORIGINS.includes(o) ? o : ORIGINS[0], "access-control-allow-headers": "content-type,x-dash-key", "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-expose-headers": "x-copy", "vary": "origin" };
+  return { "access-control-allow-origin": ORIGINS.includes(o) ? o : ORIGINS[0], "access-control-allow-headers": "content-type,x-dash-key,x-ob-session", "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-expose-headers": "x-copy", "vary": "origin" };
 };
 const json = (req: Request, b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json", ...cors(req) } });
 const normPhone = (p: string) => { const d = p.replace(/\D/g, ""); return d.length === 10 ? "+1" + d : d.length === 11 && d[0] === "1" ? "+" + d : "+" + d; };
@@ -306,6 +307,8 @@ Deno.serve(async (req) => {
       const { data: pdfs } = await db.from("pdf_downloads").select("copy,email,vid,sid,at").gte("at", since).order("at", { ascending: true }).limit(5000);
       return json(req, { page, days, sessions: sessions || [], events, visitors, pdfs: pdfs || [] });
     }
+
+    if (route && route.startsWith("ob-")) { const r = await onboard(route, req, url, json); if (r) return r; }
 
     if (route === "cron") {
       if (!env("CRON_KEY") || req.headers.get("x-cron-key") !== env("CRON_KEY")) return json(req, { error: "no" }, 401);
