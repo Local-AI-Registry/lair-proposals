@@ -90,6 +90,7 @@
       if (q && (i.name + ' ' + i.email).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
+    renderMsgs();
     $('empty').hidden = list.length > 0;
     var gone = (DATA.invites || []).filter(function (i) { return i.archived; });
     $('trash').hidden = !gone.length; $('trashn').textContent = gone.length;
@@ -124,6 +125,41 @@
     }).join('');
     return '<div class="thread">' + html + '</div><p class="cs">Their link goes out on its own once they reply. Replies also ping Slack.</p>';
   }
+  var MSEL = null;
+  function convo(i) {
+    var t = i.texts || [], last = t.filter(function (e) { return /sms_(out|in|fail)/.test(e.type); }).pop();
+    var st = !t.length ? ['fail', 'Not texted'] : last && last.type === 'sms_fail' ? ['fail', 'Didn\'t send'] : last && last.type === 'sms_in' ? ['new', 'New reply'] : !t.some(function (e) { return e.type === 'sms_in'; }) ? ['wait', t.some(function (e) { return e.type === 'sms_read'; }) ? 'Read, no reply yet' : 'Waiting for reply'] : ['ok', 'Replied'];
+    return { last: last, at: last ? last.at : i.sent_at, st: st };
+  }
+  function renderMsgs() {
+    var list = (DATA.invites || []).filter(function (i) { return !i.archived && i.phone; }).map(function (i) { return { i: i, c: convo(i) }; }).sort(function (a, b) { return String(b.c.at).localeCompare(String(a.c.at)); });
+    $('msgs').hidden = !list.length;
+    if (!list.length) return;
+    var now = DATA.now || new Date().toISOString();
+    if (!MSEL || !list.some(function (x) { return x.i.id === MSEL; })) MSEL = innerWidth > 760 ? list[0].i.id : null;
+    $('mlist').innerHTML = list.map(function (x) {
+      var i = x.i, c = x.c, ini = i.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
+      return '<button type="button" class="mc' + (i.id === MSEL ? ' on' : '') + '" data-id="' + i.id + '"><span class="ma">' + esc(ini) + '</span><span class="mm"><span class="mt"><b>' + esc(i.name) + '</b><time>' + ago(c.at, now) + '</time></span><span class="mp">' + (c.last ? (c.last.type === 'sms_in' ? '' : 'Marcus: ') + esc(c.last.text) : 'No texts yet') + '</span><span class="mst ' + c.st[0] + '">' + c.st[1] + '</span></span></button>';
+    }).join('');
+    var sel = list.find(function (x) { return x.i.id === MSEL; });
+    $('msgs').querySelector('.mwrap').classList.toggle('open', !!sel);
+    if (!sel) return;
+    var i = sel.i, replied = (i.texts || []).some(function (e) { return e.type === 'sms_in'; });
+    var evs = (i.texts || []).map(function (e) { return { type: e.type, at: e.at, data: { text: e.text, card: e.card } }; });
+    $('mpane').innerHTML = '<div class="mph"><button type="button" class="mback" id="mback" aria-label="Back">&#8249;</button><span class="ma"></span><div><b>' + esc(i.name) + '</b><br><span>' + esc(fmtPhone(i.phone)) + ' · texting as Marcus Hale</span></div><button type="button" class="b" id="mdet" style="margin-left:auto">Details</button></div>' +
+      (evs.length ? thread(evs).replace(/<p class="cs">[^<]*<\/p>$/, '') : '<div class="thread"><p class="cs mempty">No texts yet. Use Resend in Details to send Marcus\'s hello.</p></div>') +
+      '<div class="mbox"><textarea id="mtxt" rows="1" placeholder="Text as Marcus"></textarea><button type="button" class="cta" id="msend">Send</button></div>' +
+      '<p class="mnote">' + (replied ? 'They replied, so links and cards will go through.' : 'Until they reply, iMessage only allows plain text. No links yet.') + '</p>';
+    var th = $('mpane').querySelector('.thread'); if (th) th.scrollTop = th.scrollHeight;
+    $('mback').onclick = function () { MSEL = null; renderMsgs(); };
+    $('mdet').onclick = function () { detail(i.id); };
+    $('msend').onclick = function () {
+      var v = $('mtxt').value.trim(); if (!v) return; var b = $('msend'); b.disabled = true; b.textContent = 'Sending...';
+      api('ob-reply', { method: 'POST', body: JSON.stringify({ id: i.id, text: v }) }).then(function () { i.texts = (i.texts || []).concat([{ type: 'sms_out', at: new Date().toISOString(), text: v }]); renderMsgs(); })
+        .catch(function (e) { b.disabled = false; b.textContent = 'Send'; $('mpane').querySelector('.mnote').textContent = e.message; });
+    };
+  }
+  $('mlist').addEventListener('click', function (e) { var b = e.target.closest('.mc'); if (!b) return; MSEL = b.getAttribute('data-id'); renderMsgs(); if (innerWidth <= 760) $('msgs').scrollIntoView({ behavior: 'smooth' }); });
   function pkgLink(i) { return i.link || ('https://salesops.localairegistry.com/join/?t=' + i.token); }
   function preview(i) { window.open(pkgLink(i) + (pkgLink(i).indexOf('?') > -1 ? '&' : '?') + 'pv=1', '_blank', 'noopener'); }
   function invText(i) { return first(i.name) + ', welcome to Local AI Registry and Lumis. This is the beginning of the rest of your life. Your custom onboarding package is ready: ' + pkgLink(i); }
@@ -426,9 +462,9 @@
   function demo(path, opts) {
     var now = Date.now(), iso = function (h) { return new Date(now - h * 36e5).toISOString(); };
     var inv = [
-      { id: 'a', token: 'demo-token-a-1234567890', name: 'Jordan Rivera', email: 'jordan@example.com', phone: '+15555550101', emp_type: '1099', role: 'Sales rep', stage: 'signed', sent_at: iso(70), first_open_at: iso(68), last_seen_at: iso(20), signed_at: iso(20), invited_by_name: 'Steve Lee', terms: { pct_lead: 5, pct_meet: 5, pct_close: 5, pct_intro: 25, intro_months: 3, pct_lumis: 10 }, city: 'Irvine, California', pages: { hub: { ms: 95000, opens: 3 }, company: { ms: 240000, opens: 1 }, culture: { opens: 1, ms: 0 }, brand: { opens: 1, ms: 0 }, compensation: { ms: 520000, opens: 2, depth: 100 }, training: { ms: 310000, opens: 1 }, agreement: { ms: 410000, opens: 2 } }, copies: 3, shots: 1, aways: 4, active_ms: 1575000 },
+      { id: 'a', texts: [{ type: 'sms_out', at: iso(70), text: "Hey Jordan, it's Marcus Hale with Local AI Registry and Lumis. Welcome aboard! Steve just sent your custom onboarding package to your email.\n\nReply YES and I'll text your package here too, plus my contact card so you can save me." }, { type: 'sms_read', at: iso(69) }, { type: 'sms_in', at: iso(69), text: 'YES' }, { type: 'sms_out', at: iso(69), text: "Here's your custom onboarding package, Jordan: https://salesops.localairegistry.com/join/?t=demo" }, { type: 'sms_out', at: iso(69), text: "Hey Jordan! I'm Marcus Hale, your dedicated sales support...", card: true }, { type: 'sms_in', at: iso(2), text: 'When is my first training?' }], token: 'demo-token-a-1234567890', name: 'Jordan Rivera', email: 'jordan@example.com', phone: '+15555550101', emp_type: '1099', role: 'Sales rep', stage: 'signed', sent_at: iso(70), first_open_at: iso(68), last_seen_at: iso(20), signed_at: iso(20), invited_by_name: 'Steve Lee', terms: { pct_lead: 5, pct_meet: 5, pct_close: 5, pct_intro: 25, intro_months: 3, pct_lumis: 10 }, city: 'Irvine, California', pages: { hub: { ms: 95000, opens: 3 }, company: { ms: 240000, opens: 1 }, culture: { opens: 1, ms: 0 }, brand: { opens: 1, ms: 0 }, compensation: { ms: 520000, opens: 2, depth: 100 }, training: { ms: 310000, opens: 1 }, agreement: { ms: 410000, opens: 2 } }, copies: 3, shots: 1, aways: 4, active_ms: 1575000 },
       { id: 'b', token: 'demo-token-b-1234567890', name: 'Taylor Brooks', email: 'taylor@example.com', phone: '+15555550102', emp_type: '1099', role: 'Referral partner', stage: 'opened', sent_at: iso(30), first_open_at: iso(26), last_seen_at: iso(3), invited_by_name: 'Aneesh Patel', city: 'Austin, Texas', pages: { hub: { ms: 40000, opens: 2 }, compensation: { ms: 300000, opens: 1, depth: 75 } }, copies: 1, shots: 0, aways: 2, active_ms: 340000 },
-      { id: 'c', token: 'demo-token-c-1234567890', name: 'Morgan Lee', email: 'morgan@example.com', phone: '+15555550103', emp_type: 'W-2', role: 'Sales rep', stage: 'invited', sent_at: iso(76), invited_by_name: 'Steve Lee', pages: {}, copies: 0, shots: 0, aways: 0, active_ms: 0 },
+      { id: 'c', texts: [{ type: 'sms_out', at: iso(76), text: "Hey Morgan, it's Marcus Hale with Local AI Registry and Lumis. Welcome aboard!" }, { type: 'sms_read', at: iso(70) }], token: 'demo-token-c-1234567890', name: 'Morgan Lee', email: 'morgan@example.com', phone: '+15555550103', emp_type: 'W-2', role: 'Sales rep', stage: 'invited', sent_at: iso(76), invited_by_name: 'Steve Lee', pages: {}, copies: 0, shots: 0, aways: 0, active_ms: 0 },
       { id: 'd', token: 'demo-token-d-1234567890', name: 'Casey Kim', email: 'casey@example.com', phone: '', emp_type: '1099', role: 'Referral partner', stage: 'invited', sent_at: iso(5), invited_by_name: 'Bridgette DeBrino', pages: {}, copies: 0, shots: 0, aways: 0, active_ms: 0 },
       { id: 'f', token: 'demo-token-f-1234567890', name: 'Sam Ortiz', email: 'sam@example.com', phone: '', emp_type: '1099', role: 'Sales rep', stage: 'invited', archived: true, sent_at: iso(90), invited_by_name: 'Steve Lee', pages: {}, copies: 0, shots: 0, aways: 0, active_ms: 0 },
       { id: 'e', token: 'demo-token-e-1234567890', name: 'Riley Chen', email: 'riley@example.com', phone: '+15555550105', emp_type: '1099', role: 'Sales rep', stage: 'opened', sent_at: iso(50), first_open_at: iso(49), last_seen_at: iso(30), invited_by_name: 'Eric Sim', city: 'Riverside, California', pages: { hub: { ms: 60000, opens: 1 }, company: { ms: 90000, opens: 1 } }, copies: 0, shots: 0, aways: 1, active_ms: 150000 }];

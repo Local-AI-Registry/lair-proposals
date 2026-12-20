@@ -68,35 +68,46 @@ async function mailHtml(to: string | string[], subject: string, html: string, te
     body: JSON.stringify({ from: OB_FROM(), to, subject, html, text, ...(replyTo ? { reply_to: replyTo } : {}) }) }).catch(() => null);
   return !!r && r.ok;
 }
-function obMail(title: string, bodyHtml: string, cta?: { href: string; label: string }) {
-  const btn = cta ? `<tr><td style="padding:10px 0 4px"><a href="${cta.href}" style="display:inline-block;background:#1F4FE0;color:#ffffff;text-decoration:none;font:700 16px Arial,sans-serif;padding:15px 26px;border-radius:12px">${esc(cta.label)}</a></td></tr>` : "";
-  return `<!doctype html><html><body style="margin:0;background:#F4F1EA"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F1EA"><tr><td align="center" style="padding:28px 14px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:20px;border:1px solid #E4DCCB">
-<tr><td style="background:#0B1A2E;border-radius:20px 20px 0 0;padding:22px 28px"><span style="font:800 13px Arial,sans-serif;letter-spacing:3px;color:#ffffff">LOCAL AI REGISTRY</span><span style="font:700 13px Arial,sans-serif;color:#FF5A3C"> &#9650;</span><br><span style="font:600 11px Arial,sans-serif;letter-spacing:2px;color:#9FB4F2">AND LUMIS COGNITION</span></td></tr>
-<tr><td style="padding:30px 28px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-<tr><td style="font:700 26px/1.2 Arial,sans-serif;color:#0B1A2E;padding-bottom:14px">${title}</td></tr>
-<tr><td style="font:16px/1.6 Arial,sans-serif;color:#3A4456">${bodyHtml}</td></tr>${btn}</table></td></tr>
-<tr><td style="padding:22px 28px 26px;font:12px/1.6 Arial,sans-serif;color:#8C94A3;border-top:1px solid #EFE9DD">Local AI Registry &middot; 9891 Irvine Center Drive, Irvine, CA 92618 &middot; Front desk (213) 928-2348</td></tr>
+function obMail(title: string, bodyHtml: string, cta?: { href: string; label: string }, opts: { eyebrow?: string; lead?: string; after?: string } = {}) {
+  // Matches the onboarding site: white card, real logo lockups, coral-dot eyebrow, two-tone Hanken headline, pill button.
+  const F = "'Hanken Grotesk',Arial,Helvetica,sans-serif", E = "'Bricolage Grotesque',Arial,Helvetica,sans-serif";
+  const btn = cta ? `<tr><td align="center" style="padding:26px 0 6px"><a href="${cta.href}" style="display:inline-block;background:#1F4FE0;color:#ffffff;text-decoration:none;font:700 16px/1 ${F};padding:17px 30px;border-radius:999px">${esc(cta.label)}</a></td></tr>` : "";
+  return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet"></head>
+<body style="margin:0;padding:0;background:#F4F1EA"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F1EA"><tr><td align="center" style="padding:32px 12px">
+<table role="presentation" align="center" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;margin:0 auto;background:#ffffff;border-radius:22px;border:1px solid #E4DCCB">
+<tr><td style="padding:6px 6px 0"><img src="https://salesops.localairegistry.com/email-header.png" width="548" alt="Lumis Cognition and Local AI Registry" style="display:block;width:100%;max-width:548px;height:auto;border:0;border-radius:18px 18px 0 0"></td></tr>
+<tr><td style="padding:0 32px"><div style="height:1px;background:#EFE9DD;line-height:1px;font-size:1px">&nbsp;</div></td></tr>
+<tr><td align="center" style="padding:34px 32px 6px;text-align:center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+${opts.eyebrow ? `<tr><td align="center" style="font:700 12px/1 ${E};letter-spacing:2.4px;text-transform:uppercase;color:#1F4FE0;padding-bottom:16px"><span style="color:#FF5A3C;font-size:14px">&#9679;</span>&nbsp; ${esc(opts.eyebrow)}</td></tr>` : ""}
+<tr><td align="center" style="font:400 30px/1.2 ${F};color:#0B1A2E;letter-spacing:-.4px;padding-bottom:18px">${opts.lead ? `<span style="color:#8C94A3">${opts.lead}</span> ` : ""}${title}</td></tr>
+<tr><td align="center" style="font:400 17px/1.6 ${F};color:#46526A">${bodyHtml}</td></tr>${btn}
+${opts.after ? `<tr><td style="padding:26px 0 0">${opts.after}</td></tr>` : ""}</table></td></tr>
+<tr><td align="center" style="padding:30px 32px 30px;font:400 12px/1.7 ${F};color:#8C94A3;text-align:center">Lumis Cognition and Local AI Registry<br>9891 Irvine Center Drive, Irvine, CA 92618<br>Front desk (213) 928-2348</td></tr>
 </table></td></tr></table></body></html>`;
 }
 const obLink = (t: string) => `${OB_SITE}?t=${t}`;
 const OB_CONTACT = () => env("OB_SMS_NAME") || "Marcus Hale, Local AI Registry";
 // Blooio only allows plain text until the person replies, so the first text has no link or card.
-const obSms = (inv: any) => `Hey ${firstName(inv.name)}, it's Marcus Hale with Local AI Registry and Lumis. Welcome aboard! ${inv.invited_by_name ? firstName(inv.invited_by_name) + " just" : "We just"} sent your custom onboarding package to your email.\n\nI'm your dedicated sales support, so I'm the one to text with any question.\n\nReply YES and I'll text your package here too, plus my contact card so you can save me.`;
-const obLinkSms = (inv: any) => `Here's your custom onboarding package, ${firstName(inv.name)}: ${obLink(inv.token)}`;
-const obMarcusSms = (inv: any) => `Hey ${firstName(inv.name)}! I'm Marcus Hale, your dedicated sales support. I'm your day-to-day person here, so you're never figuring this out alone.\n\nText me anytime for:\n- Any question about how it all works\n- What to say to someone, or how to handle pushback\n- Your leads, deals and commission\n- Sales aids, audits or anything custom for a prospect\n- Intros, follow-ups and next steps\n\nI'm around 9 to 5 Pacific, Monday to Friday. Save this number as "${OB_CONTACT()}" so you always know it's me. My contact card is attached.`;
+// Blooio allows only plain text until the person replies, so the hello asks a real question. Any reply unlocks the link and card.
+const obSms = (inv: any) => `Hey ${firstName(inv.name)}, Marcus here from Local AI Registry and Lumis Cognition. ${inv.invited_by_name ? inv.invited_by_name.trim() + " just" : "We just"} sent your onboarding package to your email. Welcome aboard!\n\nI'm your sales support, so text me anytime you have a question. Did the email come through okay?`;
+const obLinkSms = (inv: any) => `Thanks ${firstName(inv.name)}! Here it is so it's handy on your phone: ${obLink(inv.token)}`;
+const obMarcusSms = (inv: any) => `Quick intro so you know who I am. I'm your day-to-day person here: how it all works, what to say to someone, your leads and commission, sales aids for a prospect, intros and follow-ups. Whatever you need.\n\nI'm around 9 to 5 Pacific, Monday to Friday. Here's my card so you can save me.`;
 const obCongratsSms = (inv: any) => `Congrats ${firstName(inv.name)}, you're officially in! Look out for Bridgette (sales training) and Eric (payments, setup and access). They'll be in touch soon.`;
 async function obSendInvite(inv: any) {
   const f = esc(firstName(inv.name)), by = esc(inv.invited_by_name || "The team");
-  const html = obMail(`Welcome, ${f}. This is the beginning of the rest of your life.`,
-    `<p style="margin:0 0 14px">${by} put together a custom onboarding package just for you. It covers who we are, how you get paid, how to talk about what we do, and your agreement.</p><p style="margin:0 0 18px">Take it at your own pace. Everything is in one place.</p>`,
-    { href: obLink(inv.token), label: "Open your onboarding package" });
+  const F = "'Hanken Grotesk',Arial,Helvetica,sans-serif";
+  const row = (n: string, t: string) => `<tr><td width="34" valign="top" style="padding:7px 0"><span style="display:inline-block;width:24px;height:24px;border-radius:50%;background:#1F4FE0;color:#fff;font:700 12px/24px ${F};text-align:center">${n}</span></td><td align="left" style="padding:7px 0;font:400 15px/1.5 ${F};color:#0B1A2E;text-align:left">${t}</td></tr>`;
+  const inside = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F1EA;border-radius:16px;text-align:left"><tr><td align="left" style="padding:20px 22px;text-align:left"><div style="font:700 13px/1 ${F};color:#0B1A2E;padding-bottom:8px;text-align:left">What's inside</div><table role="presentation" align="left" cellpadding="0" cellspacing="0" border="0" style="text-align:left">${row("1", "Who we are and why it works")}${row("2", "How you get paid")}${row("3", "How to talk about what we do")}${row("4", "Your agreement, ready to sign")}</table></td></tr></table>
+<p style="margin:20px 0 0;font:400 14px/1.6 ${F};color:#46526A;text-align:center">Marcus Hale, your dedicated sales support, will text you to say hi. Save his number so you always know it's him.</p>`;
+  const html = obMail(`This is the beginning of the rest of your life.`,
+    `${by} put together a custom onboarding package just for you. Take it at your own pace. Everything is in one place.`,
+    { href: obLink(inv.token), label: "Open your package" }, { eyebrow: "Your onboarding package", lead: `Welcome, ${f}.`, after: inside });
   const text = `Welcome, ${firstName(inv.name)}. This is the beginning of the rest of your life.\n\n${inv.invited_by_name || "The team"} put together a custom onboarding package just for you: who we are, how you get paid, how to talk about what we do, and your agreement.\n\n${obLink(inv.token).replace("https://", "")}\n\nLocal AI Registry and Lumis Cognition`;
   return await mailHtml(inv.email, `${firstName(inv.name)}, your onboarding package is ready`, html, text, inv.invited_by_email || "");
 }
 
 /* Texts: TextBee (your own Android phone as the gateway, 300 free a month) or Textbelt (pay per text). Whichever key is set. */
-async function smsSend(to: string, body: string, card = false) {
+async function smsSend(to: string, body: string, card = false, tries = 1): Promise<boolean> {
   if (!to) return false;
   if (env("BLOOIO_KEY")) {
     // iMessage (blue bubble) via Blooio; one idempotency key per recipient + text so retries don't double-send.
@@ -105,7 +116,10 @@ async function smsSend(to: string, body: string, card = false) {
       headers: { authorization: `Bearer ${env("BLOOIO_KEY")}`, "content-type": "application/json", "idempotency-key": "ob-" + idem },
       body: JSON.stringify(card && env("OB_SMS_NUMBER") ? { text: body, attachments: [{ url: "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard", name: "Local AI Registry.vcf" }] } : { text: body }) }).catch(() => null);
     if (r && r.ok) return true;
-    if (r) console.log("blooio send failed", r.status, (await r.text().catch(() => "")).slice(0, 300));
+    const err = r ? (await r.text().catch(() => "")).slice(0, 300) : "no response";
+    console.log("blooio send failed", r?.status, err);
+    // Right after their first reply Blooio can still treat the chat as new for a few seconds. Wait and try again.
+    if (tries > 1 && /conversation_content_restricted/.test(err)) { await new Promise((ok) => setTimeout(ok, 4000)); return await smsSend(to, body, card, tries - 1); }
   }
   if (env("TEXTBEE_KEY") && env("TEXTBEE_DEVICE")) {
     const r = await fetch(`https://api.textbee.dev/api/v1/gateway/devices/${env("TEXTBEE_DEVICE")}/send-sms`, { method: "POST",
@@ -121,8 +135,8 @@ async function smsSend(to: string, body: string, card = false) {
   return false;
 }
 const obHookKey = async () => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ob-hook|" + env("BLOOIO_KEY"))))).slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
-async function obText(inv: any, body: string, card = false) {
-  const ok = await smsSend(inv.phone, body, card);
+async function obText(inv: any, body: string, card = false, tries = 1) {
+  const ok = await smsSend(inv.phone, body, card, tries);
   await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: body.slice(0, 1500), card } });
   return ok;
 }
@@ -189,7 +203,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
   }
   if (route === "ob-terms") return json(req, { fields: OB_TERMS });
 
-  if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete"].includes(route)) {
+  if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply"].includes(route)) {
     const me = await obSession(req);
     if (!me) return json(req, { error: "Please sign in again." }, 401);
     if (route === "ob-invite") {
@@ -218,6 +232,16 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const { count: replied } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_in");
       const texted = b.text !== false && inv.phone ? await obText(inv, replied ? obLinkSms(inv) : obSms(inv)) : false;
       return json(req, { ok, texted, sms: obSms(inv), link: obLink(inv.token) });
+    }
+    if (route === "ob-reply") {
+      // A teammate replies as Marcus from the console.
+      const b = JSON.parse((await req.text()) || "{}");
+      const text = String(b.text || "").trim().slice(0, 1500);
+      if (!text) return json(req, { error: "Type a message." }, 400);
+      const { data: inv } = await db.from("ob_invites").select("*").eq("id", b.id).single();
+      if (!inv || !inv.phone) return json(req, { error: "No phone number for this person." }, 400);
+      const ok = await obText(inv, text);
+      return json(req, ok ? { ok: true } : { error: "Didn't send. Links only go through after they reply once." }, ok ? 200 : 502);
     }
     if (route === "ob-delete") {
       // Delete forever: only invites already canceled, and never a signed agreement.
@@ -273,7 +297,8 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
           if (e.type === "copy") copies++; if (e.type === "shot") shots++; if (e.type === "click") clicks++; if (e.type === "away") aways++;
           if (e.type === "outlink") { const k = String(e.data?.key || ""); if (k) { pages[k] = pages[k] || { ms: 0, opens: 0, depth: 0 }; pages[k].opens++; } }
         }
-        return { ...inv, pages, copies, shots, clicks, aways, city, active_ms: Object.values(pages).reduce((a, p) => a + p.ms, 0) };
+        const texts = mine.filter((e) => /^sms_/.test(e.type)).sort((a, b) => String(a.at).localeCompare(String(b.at))).map((e) => ({ type: e.type, at: e.at, text: e.data?.text || "", card: !!e.data?.card }));
+        return { ...inv, texts, pages, copies, shots, clicks, aways, city, active_ms: Object.values(pages).reduce((a, p) => a + p.ms, 0) };
       });
       return json(req, { me: { email: me.email, name: me.name, picture: me.picture }, now: new Date().toISOString(), invites: out, sms_ready: smsReady() });
     }
@@ -302,7 +327,12 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     if (type === "sms_in") {
       await slack(`${inv.name} texted Marcus: "${String(d.text || "").slice(0, 300)}"`);
       const { count: sent } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_out").ilike("data->>text", "%" + obLink(inv.token) + "%");
-      if (!sent && !inv.signed_at) { await obText(inv, obLinkSms(inv)); await obText(inv, obMarcusSms(inv), true); }
+      if (!sent && !inv.signed_at) {
+        // Answer Blooio right away (it wants a 2xx within 15s) and send in the background with retries.
+        const job = (async () => { await new Promise((ok) => setTimeout(ok, 3000)); if (await obText(inv, obLinkSms(inv), false, 6)) await obText(inv, obMarcusSms(inv), true, 4); })();
+        // deno-lint-ignore no-explicit-any
+        const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job;
+      }
     }
     return json(req, { ok: true });
   }
