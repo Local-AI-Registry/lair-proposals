@@ -33,6 +33,14 @@
   function fill(me) {
     document.body.classList.add('ob-in', me.emp_type === 'W-2' ? 'ob-w2' : 'ob-1099');
     if (me.signed) document.body.classList.add('ob-signed');
+    document.body.classList.remove('ob-wait');
+    // Remember the state so the next page paints the right view instantly (no flash of the old one).
+    if (!pv) try {
+      localStorage.setItem('ob_state', JSON.stringify({ t: t, signed: !!me.signed, w2: me.emp_type === 'W-2' }));
+      var lite = JSON.parse(JSON.stringify(me)); if (lite.signed) delete lite.signed.sig_png;
+      localStorage.setItem('ob_me', JSON.stringify({ t: t, me: lite }));
+    } catch (e) {}
+    document.querySelectorAll('[data-backlbl]').forEach(function (el) { el.textContent = me.signed ? 'Your dashboard' : 'Your package'; });
     // Rep dashboard: Marcus's number and the earnings calculator.
     if (me.marcus_phone) {
       var d = String(me.marcus_phone).replace(/\D/g, '').slice(-10), f = d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : me.marcus_phone;
@@ -142,6 +150,7 @@
     carry();
     if (!t) { document.body.classList.add('ob-anon'); return; }
     document.body.classList.add('ob-tok');
+    document.querySelectorAll('[data-backlbl]').forEach(function (el) { el.textContent = document.body.classList.contains('ob-signed') ? 'Your dashboard' : 'Your package'; });
     if (pv) {
       document.body.classList.add('ob-preview');
       var bn = document.createElement('div'); bn.className = 'ob-pvbar';
@@ -149,8 +158,10 @@
       bn.textContent = 'Preview. This is what they see. Nothing you do here is tracked or signed.';
       document.body.appendChild(bn);
     }
+    // Paint last-known details right away (name, pay, Marcus), then refresh from the server.
+    try { var c = JSON.parse(localStorage.getItem('ob_me') || '{}'); if (!pv && c.t === t && c.me) fill(c.me); } catch (e) {}
     fetch(API + 'ob-me?t=' + encodeURIComponent(t)).then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
-      if (!me || me.error) { document.body.classList.add('ob-anon'); return; }
+      if (!me || me.error) { document.body.classList.remove('ob-wait'); document.body.classList.add('ob-anon'); return; }
       OB.me = me; fill(me); ready.splice(0).forEach(function (fn) { try { fn(me); } catch (e) {} });
     }).catch(function () {});
     start();
