@@ -23,10 +23,10 @@ async function geo(ip: string, req: Request) {
 // Deal terms: [key, label, unit, default, min, max]. Keep in step with upside-salary/terms.js.
 const OB_TERMS: [string, string, string, string | number, number | null, number | null][] = [
   ["title", "Title", "text", "Practice Growth Partner", null, null],
-  ["pct_intro", "Local AI Registry, first months", "%", 5, 0, 25],
-  ["intro_months", "How many first months", "mo", 0, 0, 3],
-  ["pct_resid", "Local AI Registry, every month after", "%", 5, 0, 10],
-  ["pct_lumis", "Lumis Cognition intros", "%", 5, 0, 10],
+  ["pct_lead", "Brings the lead", "%", 5, 0, 10],
+  ["pct_meet", "Books or joins the meeting", "%", 5, 0, 10],
+  ["pct_close", "Runs the demo and closes", "%", 5, 0, 10],
+  ["pct_lumis", "Lumis Cognition brand intros", "%", 0, 0, 10],
   ["lumis_months", "Lumis months counted", "mo", 12, 0, 12],
   ["reports_to", "Reports to", "text", "Aneesh Patel, Co-founder and Chief Executive Officer, Lumis Cognition", null, null],
   ["lead_days", "Lead credit days", "days", 60, 30, 180],

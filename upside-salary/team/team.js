@@ -164,8 +164,8 @@
     sumTerms();
   }
   function sumTerms() {
-    var t = readTerms('i'), intro = t.intro_months > 0 && t.pct_intro !== t.pct_resid;
-    $('tsum').textContent = 'On Local AI Registry clients they earn ' + (intro ? t.pct_intro + '% of the first ' + (t.intro_months === 1 ? 'month' : t.intro_months + ' months') + ', then ' + t.pct_resid + '% every month after.' : t.pct_resid + '% every month the client stays.') + ' Lumis intros pay ' + t.pct_lumis + '%.' + (t.pct_resid > 0 ? ' A $5,000 a month client pays them $' + Math.round(50 * t.pct_resid).toLocaleString() + ' a month.' : '');
+    var t = readTerms('i'), tt = T.total(t);
+    $('tsum').textContent = 'If they bring the lead, book the meeting and close it, they earn ' + tt + '% every month the client stays' + (tt > 0 ? ' ($' + Math.round(50 * tt).toLocaleString() + ' a month on a $5,000 client)' : '') + '. Each stage pays on its own if someone else handles the rest.' + (t.pct_lumis > 0 ? ' Lumis brand intros pay ' + t.pct_lumis + '%.' : '');
   }
   if ($('iterms')) {
     setPreset('std');
@@ -248,7 +248,7 @@
   function demo(path, opts) {
     var now = Date.now(), iso = function (h) { return new Date(now - h * 36e5).toISOString(); };
     var inv = [
-      { id: 'a', token: 'demo-token-a-1234567890', name: 'Jordan Rivera', email: 'jordan@example.com', phone: '+15555550101', emp_type: '1099', role: 'Sales rep', stage: 'signed', sent_at: iso(70), first_open_at: iso(68), last_seen_at: iso(20), signed_at: iso(20), invited_by_name: 'Steve Lee', terms: { pct_intro: 25, intro_months: 3, pct_resid: 10, pct_lumis: 10 }, city: 'Irvine, California', pages: { hub: { ms: 95000, opens: 3 }, company: { ms: 240000, opens: 1 }, culture: { opens: 1, ms: 0 }, brand: { opens: 1, ms: 0 }, compensation: { ms: 520000, opens: 2, depth: 100 }, training: { ms: 310000, opens: 1 }, agreement: { ms: 410000, opens: 2 } }, copies: 3, shots: 1, aways: 4, active_ms: 1575000 },
+      { id: 'a', token: 'demo-token-a-1234567890', name: 'Jordan Rivera', email: 'jordan@example.com', phone: '+15555550101', emp_type: '1099', role: 'Sales rep', stage: 'signed', sent_at: iso(70), first_open_at: iso(68), last_seen_at: iso(20), signed_at: iso(20), invited_by_name: 'Steve Lee', terms: { pct_lead: 10, pct_meet: 10, pct_close: 10, pct_lumis: 10 }, city: 'Irvine, California', pages: { hub: { ms: 95000, opens: 3 }, company: { ms: 240000, opens: 1 }, culture: { opens: 1, ms: 0 }, brand: { opens: 1, ms: 0 }, compensation: { ms: 520000, opens: 2, depth: 100 }, training: { ms: 310000, opens: 1 }, agreement: { ms: 410000, opens: 2 } }, copies: 3, shots: 1, aways: 4, active_ms: 1575000 },
       { id: 'b', token: 'demo-token-b-1234567890', name: 'Taylor Brooks', email: 'taylor@example.com', phone: '+15555550102', emp_type: '1099', role: 'Referral partner', stage: 'opened', sent_at: iso(30), first_open_at: iso(26), last_seen_at: iso(3), invited_by_name: 'Aneesh Patel', city: 'Austin, Texas', pages: { hub: { ms: 40000, opens: 2 }, compensation: { ms: 300000, opens: 1, depth: 75 } }, copies: 1, shots: 0, aways: 2, active_ms: 340000 },
       { id: 'c', token: 'demo-token-c-1234567890', name: 'Morgan Lee', email: 'morgan@example.com', phone: '+15555550103', emp_type: 'W-2', role: 'Sales rep', stage: 'invited', sent_at: iso(76), invited_by_name: 'Steve Lee', pages: {}, copies: 0, shots: 0, aways: 0, active_ms: 0 },
       { id: 'd', token: 'demo-token-d-1234567890', name: 'Casey Kim', email: 'casey@example.com', phone: '', emp_type: '1099', role: 'Referral partner', stage: 'invited', sent_at: iso(5), invited_by_name: 'Bridgette DeBrino', pages: {}, copies: 0, shots: 0, aways: 0, active_ms: 0 },
