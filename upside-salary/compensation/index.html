@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Upside Salary: Compensation | Lumis Cognition and Local AI Registry</title>
+<meta name="description" content="Why we pay a share of revenue instead of equity, how it works and what it can add up to.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Cormorant:ital,wght@1,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2214 10 76 76%22%3E%3Cpath d=%22M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z%22 fill=%22%231F4FE0%22/%3E%3Cpath d=%22M14 86 L14 66 L34 86 Z%22 fill=%22%23FF5A3C%22/%3E%3C/svg%3E">
+<style>
+/* VOICE: Steve talking to someone he wants on the team. Direct, a little fed up with the old deal, generous with the new one.
+   IDEA: the old paycheck hands you the risk; the upside salary hands you a book of business that keeps paying.
+   COLOUR and TYPE: luxe reference. White ground, Paper panels, Registry Blue, Ink, Coral for one bad thing at a time. Light mode only. */
+:root{--paper:#F4F1EA;--paper2:#ECE6D6;--sand:#E4DCCB;--ink:#0B1A2E;--body:#46526A;--mute:#5a6474;--soft:#8C94A3;--blue:#1F4FE0;--blue2:#163BAF;--blueT:#E7EDFC;--coral:#FF5A3C;--coralT:#FFE9E4;--green:#2F9E6E;--line:rgba(11,26,46,.1);--shadow:0 1px 1px rgba(11,26,46,.04),0 8px 28px rgba(11,26,46,.10);--head:"Bricolage Grotesque",system-ui,sans-serif;--text:"Hanken Grotesk",system-ui,sans-serif;--disp:"Cormorant",Georgia,serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--mute);font:17px/1.5 var(--text);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--text);font-weight:400;letter-spacing:-.025em;color:var(--ink);text-wrap:balance}
+h1{font-size:clamp(40px,6vw,64px);line-height:1.08}
+h2{font-size:clamp(32px,4vw,46px);line-height:1.14}
+.g{color:var(--soft)}
+.nw{white-space:nowrap}
+.c-sub{text-align:center}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.t{text-align:center;max-width:760px;margin:0 auto}
+.sub{font-size:clamp(17px,1.6vw,19px);line-height:1.6;color:var(--mute);max-width:34em;margin:18px auto 0;text-wrap:pretty}
+.eye{display:inline-flex;align-items:center;gap:10px;font:700 12px/1.2 var(--head);letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:18px}
+.eye::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 4px rgba(255,90,60,.16)}
+.sec{padding:clamp(72px,9vw,128px) 0}
+.rule{border-top:1px solid var(--line)}
+.panel{background:var(--paper);border-radius:28px;margin:0 clamp(8px,1.5vw,20px)}
+.fig{max-width:620px;margin:44px auto 0}
+.note{font-size:13px;color:var(--soft);text-align:center;margin-top:14px;text-wrap:pretty}
+.quote{font:italic 500 clamp(28px,3.6vw,38px)/1.2 var(--disp);color:var(--ink);text-align:center;margin:40px auto 0;max-width:18em;text-wrap:balance}
+.quote span{color:var(--blue)}
+
+/* top */
+.bar{background:var(--ink);color:#fff;text-align:center;font-size:13px;padding:9px 12px;text-wrap:balance}
+.bar b{font:700 10px/1 var(--head);letter-spacing:.14em;background:var(--blue);border-radius:6px;padding:4px 7px;margin-right:8px;vertical-align:1px}
+.nav{display:flex;align-items:center;justify-content:space-between;max-width:1080px;margin:0 auto;padding:14px 20px}
+.logo{display:flex;align-items:center;gap:8px;font:700 17px/1 var(--head);color:var(--ink);letter-spacing:-.01em}
+.logo svg{width:22px;height:22px}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-size:13.5px;color:var(--ink);background:#fff}
+.pill i{width:20px;height:20px;border-radius:50%;background:var(--blue);display:grid;place-items:center}
+.pill i svg{width:11px;height:11px}
+
+/* mock window */
+.mock{background:#fff;border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden;text-align:left}
+.mhead{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font:600 12.5px/1 var(--text);color:var(--mute)}
+.mhead .dots{display:flex;gap:5px;margin-right:6px}.mhead .dots i{width:9px;height:9px;border-radius:50%;background:#E3E6EC}
+.mhead .tag{margin-left:auto;white-space:nowrap;font:700 10.5px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.mbody{padding:20px}
+.ask{margin-left:auto;max-width:82%;width:max-content;background:var(--blue);color:#fff;border-radius:18px 18px 4px 18px;padding:11px 16px;font-size:15.5px}
+.ans{margin-top:16px;display:flex;gap:12px}
+.ans .sp{flex:none;width:30px;height:30px;border-radius:50%;background:var(--blueT);display:grid;place-items:center}
+.ans p{font-size:15.5px;color:var(--body);line-height:1.55}
+.ans p b{color:var(--ink)}
+.rec{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.rec .n{font:700 13px/1 var(--head);color:var(--mute);width:16px}
+.rec .who{flex:1;font-size:15px;color:var(--ink);font-weight:600}
+.rec .who small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
+.rec.top{border-color:rgba(31,79,224,.35);background:#FAFBFF}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 11.5px/1 var(--head);padding:7px 10px;border-radius:9px;white-space:nowrap}
+.chip.you{background:var(--blue);color:#fff}
+.caret{display:inline-block;width:2px;height:1em;background:#fff;vertical-align:-2px;margin-left:2px;animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* receipt */
+.line{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 20px;border-top:1px dashed var(--sand);font-size:15.5px;color:var(--ink)}
+.line:first-child{border-top:0}
+.line span:first-child{flex:1}
+.line small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+.st{font:700 11px/1 var(--head);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:8px;white-space:nowrap}
+.st.bad{background:var(--coralT);color:#C2361A}
+.st.ok{background:var(--blueT);color:var(--blue)}
+.total span{flex:1}.total b{flex:none}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 20px;background:var(--paper);font-size:15px;color:var(--ink)}
+.total b{font:700 26px/1 var(--head);letter-spacing:-.01em}
+.total b.c{color:#C2361A}
+.total b.bl{color:var(--blue)}
+
+/* stats + tiles */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px;margin:36px auto 0;border-top:1px solid var(--line)}
+.stats div{padding:20px 10px 0;text-align:center}
+.stats b{display:block;font:700 clamp(34px,5vw,46px)/1 var(--head);color:var(--ink);letter-spacing:-.02em}
+.stats b.c{color:var(--coral)}
+.stats span{display:block;font-size:14px;margin-top:8px;line-height:1.4}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:960px;margin:40px auto 0}
+.tile{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+.tile b{display:block;font:700 clamp(38px,4.5vw,48px)/1 var(--head);color:var(--ink);letter-spacing:-.02em}
+.tile span{display:block;font-size:15.5px;line-height:1.5;margin-top:10px;color:var(--mute)}
+
+/* illustrations */
+.ill{max-width:620px;margin:40px auto 0}
+.ill>svg{display:block;width:100%;height:auto;overflow:visible}
+.it{font:italic 500 21px/1 var(--disp);fill:#46526A}
+.lab{font:700 11px/1 var(--head);letter-spacing:.08em;fill:#8C94A3}
+@property --a{syntax:'<angle>';inherits:true;initial-value:8deg}
+.beam{--a:8deg;transform:rotate(var(--a));transform-origin:280px 100px;transform-box:view-box}
+.pan{transform-box:view-box;transform:rotate(calc(var(--a)*-1))}
+.pl{transform-origin:150px 100px}.pr{transform-origin:410px 100px}
+.js .in .beam{animation:tip 2.6s cubic-bezier(.45,0,.2,1) .9s both}
+@keyframes tip{0%{--a:-9deg}55%{--a:10deg}75%{--a:7deg}100%{--a:8deg}}
+.js .pile>g{opacity:0;transform:translateY(-30px)}
+.js .in .pile>g{animation:drop .5s cubic-bezier(.3,1.3,.5,1) forwards}
+.js .in .pile>g:nth-child(2){animation-delay:.15s}.js .in .pile>g:nth-child(3){animation-delay:.3s}.js .in .pile>g:nth-child(4){animation-delay:.45s}.js .in .pile>g:nth-child(5){animation-delay:.6s}.js .in .pile>g:nth-child(6){animation-delay:.75s}
+.js .gem{opacity:0;transform:translateY(-30px)}
+.js .in .gem{animation:drop .6s cubic-bezier(.3,1.3,.5,1) .2s forwards}
+@keyframes drop{to{opacity:1;transform:none}}
+.js .dw{stroke-dasharray:1;stroke-dashoffset:1}
+.js .in .dw{animation:draw 1.8s cubic-bezier(.4,0,.2,1) forwards}
+.js .in .dw.d2{animation-delay:.5s}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* dot grid */
+.dots100{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(6px,1.4vw,10px);max-width:380px;margin:40px auto 0}
+.dots100 i{aspect-ratio:1;border-radius:50%;background:#DADEE6;display:block}
+.dots100 i.w{background:var(--blue)}
+.js .dots100 i{opacity:0;transform:scale(.3)}
+.js .in .dots100 i,.js .dots100.in i{animation:pop .35s cubic-bezier(.3,1.4,.5,1) forwards;animation-delay:calc(var(--k) * 14ms)}
+@keyframes pop{to{opacity:1;transform:none}}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 18px;margin-top:18px;font-size:13.5px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+
+/* split bar */
+.split{max-width:680px;margin:44px auto 0;text-align:left}
+.sbar{display:flex;height:64px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.sbar div{display:flex;align-items:center;justify-content:center;font:700 15px/1.1 var(--head);color:#fff;text-align:center;padding:0 6px}
+.sbar .a{flex:50;background:#C9D3EE;color:var(--ink)}
+.sbar .b{flex:15;background:var(--blue)}
+.sbar .c{flex:35;background:var(--paper2);color:var(--ink)}
+.slab{display:flex;margin-top:10px;font-size:13.5px;line-height:1.35}
+.slab span{padding:0 4px}
+.slab span:nth-child(1){flex:50}.slab span:nth-child(2){flex:15;color:var(--blue);font-weight:600;text-align:center}.slab span:nth-child(3){flex:35;text-align:right}
+.js .sbar div{transform:scaleX(0);transform-origin:left}
+.js .in .sbar div{animation:gx .8s cubic-bezier(.2,.8,.2,1) forwards}
+.js .in .sbar .b{animation-delay:.35s}.js .in .sbar .c{animation-delay:.7s}
+@keyframes gx{to{transform:none}}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:820px;margin:28px auto 0}
+.three figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px 16px 22px;text-align:center;box-shadow:var(--shadow)}
+.three svg{display:block;width:76px;height:76px;margin:0 auto 12px;overflow:visible}
+.three b{display:block;font:700 34px/1 var(--head);color:var(--blue);letter-spacing:-.02em}
+.three h3{font:700 16px/1.25 var(--head);color:var(--ink);margin-top:8px}
+.three p{font-size:14.5px;line-height:1.45;margin-top:6px}
+.js .three figure{opacity:0;transform:translateY(14px)}
+.js .three.in figure{animation:up .7s cubic-bezier(.2,.7,.2,1) forwards}
+.js .three.in figure:nth-child(2){animation-delay:.5s}.js .three.in figure:nth-child(3){animation-delay:1s}
+.plus{max-width:620px;margin:22px auto 0;display:flex;gap:14px;align-items:center;background:var(--ink);color:#fff;border-radius:18px;padding:18px 20px;text-align:left;font-size:17px;line-height:1.45}
+.plus .q{flex:none;width:44px;height:44px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font:700 14px/1 var(--head)}
+
+/* months strip */
+.months{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;padding:22px 20px 8px}
+.m{height:34px;border-radius:8px;background:var(--blueT);display:grid;place-items:center;font:700 10px/1 var(--head);color:var(--blue)}
+.m.first{background:var(--blue);color:#fff}
+.js .m{transform:scaleY(.2);opacity:0}
+.js .in .m{animation:mo .35s ease-out forwards;animation-delay:calc(var(--k) * 30ms)}
+@keyframes mo{to{transform:none;opacity:1}}
+.mfoot{display:flex;justify-content:space-between;gap:12px;padding:10px 20px 18px;font:700 11px/1.2 var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+
+/* calculator */
+.calc{max-width:820px;margin:44px auto 0;background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;text-align:left}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;padding:24px clamp(18px,3vw,30px);border-bottom:1px solid var(--line)}
+.ctl label{display:block;font:700 12px/1.2 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin-bottom:12px}
+.ctl output{font:700 22px/1 var(--head);color:var(--blue);letter-spacing:-.01em;margin-left:6px;text-transform:none;letter-spacing:0}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px;margin:0}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;font:600 14.5px/1.2 var(--text);color:var(--ink);cursor:pointer;padding:6px 10px}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.hint{font-size:13px;color:var(--soft);margin-top:8px}
+.cout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.cout div{padding:18px 12px;text-align:center;border-left:1px solid var(--line)}
+.cout div:first-child{border-left:0}
+.cout b{display:block;font:700 clamp(24px,3.4vw,34px)/1 var(--head);color:var(--ink);letter-spacing:-.02em}
+.cout div:last-child b{color:var(--blue)}
+.cout span{display:block;font-size:13px;margin-top:6px}
+.cchart{padding:16px clamp(12px,2.4vw,24px) 8px}
+.cchart svg{display:block;width:100%;height:auto}
+.cnote{padding:0 clamp(18px,3vw,30px) 20px;font-size:13.5px;color:var(--mute)}
+
+/* compare card */
+.cmp{max-width:820px;margin:44px auto 0;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;text-align:left}
+.cmp .hd,.cmp .r{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1.1fr);gap:16px;padding:14px 22px;align-items:start}
+.cmp .hd{background:var(--paper);font:700 11.5px/1.2 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.cmp .hd span:last-child{color:var(--blue)}
+.cmp .r{border-top:1px solid var(--line);font-size:15px;line-height:1.45}
+.cmp .r b{color:var(--ink);font-weight:600}
+.cmp .old{color:var(--mute);display:flex;gap:8px}
+.cmp .new{color:var(--ink);display:flex;gap:8px}
+.cmp .x,.cmp .ok{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;margin-top:1px}
+.cmp .x{background:var(--coralT)}.cmp .ok{background:var(--blueT)}
+.cmp .k{display:none}
+
+/* map + team */
+.tmap{max-width:860px;margin:40px auto 0;background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
+.tmap svg{display:block;width:100%;height:auto}
+.js .tmap .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.8s ease}
+.js .tmap.in .draw{stroke-dashoffset:0}
+.js .tmap .pop{opacity:0;transform:scale(.4);transform-origin:center;transform-box:fill-box;transition:opacity .5s,transform .5s cubic-bezier(.2,1.4,.4,1)}
+.js .tmap.in .pop{opacity:1;transform:none}
+.js .tmap .fade{opacity:0;transition:opacity .7s}
+.js .tmap.in .fade{opacity:1}
+.tmap .pulse{opacity:0}
+.tmap.in .pulse{animation:pls 1.8s ease-out infinite}
+@keyframes pls{0%{r:14;opacity:.6}100%{r:30;opacity:0}}
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:960px;margin:28px auto 0;text-align:left}
+.mem{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;gap:14px;align-items:flex-start}
+.mem img{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:center 30%}
+.mem h3{font:700 16px/1.25 var(--head);color:var(--ink)}
+.mem .role{font-size:13.5px;color:var(--mute);margin-top:2px}
+.mem .loc{font-size:13.5px;color:var(--blue);font-weight:600;margin-top:2px}
+.mem .does{font-size:14px;margin-top:8px;line-height:1.45}
+
+.places{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:760px;margin:18px auto 0}
+.places span{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px;color:var(--ink)}
+.places i{width:8px;height:8px;border-radius:50%;background:var(--blue)}.places i.hq{background:var(--ink)}
+@media (max-width:640px){.tmap .fade>rect[opacity]{display:none}.tmap .fade>text[font-size="12.5"]{font-size:21px;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}}
+/* close */
+.close{background:var(--ink);color:#C9D2E3;text-align:center;padding:clamp(88px,11vw,150px) 0}
+.close h2{color:#fff}.close h2 .g{color:rgba(255,255,255,.55)}
+.close .sub{color:#AEB8CB}
+.close .quote{color:#fff}.close .quote span{color:#8FA9F0}
+.guar{max-width:620px;margin:36px auto 0;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:22px 24px;text-align:left;display:flex;gap:16px;align-items:flex-start}
+.guar .seal{flex:none;width:44px;height:44px;border-radius:50%;background:var(--blue);display:grid;place-items:center}
+.guar p{color:#fff;font-size:17px;line-height:1.5}
+.guar small{display:block;color:#AEB8CB;font-size:14px;margin-top:6px}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:34px;background:var(--blue);color:#fff;text-decoration:none;font:700 16px/1 var(--head);padding:17px 26px;border-radius:14px;min-height:52px}
+.cta:hover{background:var(--blue2)}
+.who2{display:flex;justify-content:center;flex-wrap:wrap;gap:14px 34px;margin-top:34px;text-align:left}
+.who2 div{display:flex;gap:12px;align-items:center}
+.who2 img{flex:none;width:48px;height:48px;border-radius:50%;object-fit:cover}
+.who2 b{color:#fff;display:block;font-size:15px;font-weight:600}
+.who2 span{font-size:13.5px}
+details{max-width:620px;margin:44px auto 0;text-align:left;font-size:13.5px;color:#8E9AB0;border-top:1px solid rgba(255,255,255,.12);padding-top:8px}
+summary{cursor:pointer;color:#C9D2E3;font-weight:600;min-height:44px;display:flex;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;font-size:18px}
+details[open] summary::after{content:"\2013"}
+details p{margin:0 0 10px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+
+/* motion */
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+.js .seq>*{opacity:0;transform:translateY(10px)}
+.js .in .seq>*{animation:up .55s cubic-bezier(.2,.7,.2,1) forwards}
+.js .in .seq>*:nth-child(2){animation-delay:.45s}.js .in .seq>*:nth-child(3){animation-delay:.9s}.js .in .seq>*:nth-child(4){animation-delay:1.35s}.js .in .seq>*:nth-child(5){animation-delay:1.8s}.js .in .seq>*:nth-child(6){animation-delay:2.25s}
+@keyframes up{to{opacity:1;transform:none}}
+.flow{stroke-dasharray:4 7;animation:fl 1.1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-22}}
+.js .ln{stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
+.js .in .ln{transition:stroke-dashoffset 2s cubic-bezier(.4,0,.2,1);stroke-dashoffset:0}
+.js .in .ln.l2{transition-delay:.4s}
+.js .fd{opacity:0}
+.js .in .fd{transition:opacity .6s 1.8s;opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv,.js .seq>*,.js .m,.js .three figure,.js .pile>g,.js .gem,.js .dots100 i,.js .fd,.js .tmap .pop,.js .tmap .fade{opacity:1;transform:none}.js .sbar div{transform:none}.js .ln,.js .dw,.js .tmap .draw{stroke-dasharray:none;stroke-dashoffset:0}}
+
+@media (max-width:860px){.team{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.tiles{grid-template-columns:minmax(0,1fr);max-width:460px}.tile{padding:20px}.three{grid-template-columns:minmax(0,1fr);max-width:460px}.three figure{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 16px;text-align:left;align-items:center}.three svg{grid-row:1/4;margin:0}.three h3{margin-top:2px}.three p{margin-top:2px}}
+@media (max-width:640px){
+  .panel{border-radius:20px;margin:0 8px}
+  .bar{font-size:12px}.mhead{font-size:12px}.mhead .dots{display:none}
+  .ctl{grid-template-columns:minmax(0,1fr)}
+  .cout span{font-size:12px}
+  .cmp .hd{display:none}
+  .cmp .r{grid-template-columns:minmax(0,1fr);gap:8px;padding:16px 18px}
+  .cmp .k{display:inline;font:700 10.5px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-right:2px}
+  .team{grid-template-columns:minmax(0,1fr);max-width:460px}
+  .tmap{padding:8px;border-radius:16px}
+  .months{gap:4px;padding:18px 14px 6px}.m{height:28px;border-radius:6px;font-size:9px}
+  .mfoot{padding-left:14px;padding-right:14px}
+  .sbar{height:56px}.sbar div{font-size:13px}
+  .who2{flex-direction:column;align-items:flex-start;max-width:300px;margin-left:auto;margin-right:auto}
+  .it{font-size:24px}
+}
+@media (max-width:420px){.slab{font-size:12.5px}.line{padding:14px 16px}.total{padding:16px}}
+
+/* brand bar */
+.nav{gap:14px}
+.lumis{display:flex;align-items:center;gap:9px;font:700 18px/1 var(--head);color:var(--ink);letter-spacing:-.015em;text-decoration:none}
+.lumis svg{width:24px;height:24px;flex:none}
+.navr{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+.navr .x{font:600 13px/1 var(--text);color:var(--soft)}
+.navr .lairlk{height:17px;width:auto;display:block}
+
+/* two circles */
+.venn{max-width:700px;margin:40px auto 0}
+.venn svg{display:block;width:100%;height:auto;overflow:visible}
+.vt{font:700 21px/1 var(--head);fill:#0B1A2E}
+.vs{font:500 15px/1 var(--text);fill:#46526A}
+.js .venn .cl,.js .venn .cr{opacity:0;transition:transform 1.2s cubic-bezier(.2,.7,.2,1),opacity .8s}
+.js .venn .cl{transform:translateX(-50px)}.js .venn .cr{transform:translateX(50px)}
+.js .venn.in .cl,.js .venn.in .cr{opacity:1;transform:none}
+.js .venn .mid{opacity:0;transition:opacity .7s 1.1s}.js .venn.in .mid{opacity:1}
+.arms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:900px;margin:30px auto 0;text-align:left}
+.arm{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+.arm .ah{display:flex;align-items:center;gap:10px;min-height:28px}
+.arm .ah svg{height:24px;width:auto;display:block}
+.arm .ah b{font:700 19px/1 var(--head);color:var(--ink);letter-spacing:-.01em}
+.arm .tagl{display:inline-block;font:700 11px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--blue);background:var(--blueT);border-radius:7px;padding:6px 8px;margin-top:14px}
+.arm p{font-size:15.5px;margin-top:10px;line-height:1.55}
+.arm .lead{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.arm .lead img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}
+.arm .lead b{display:block;color:var(--ink);font-size:15px}
+.arm .lead span{font-size:13.5px}
+
+/* rates */
+.rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:960px;margin:44px auto 0;text-align:left}
+.rate{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.rate b{display:block;font:700 clamp(46px,5.5vw,60px)/1 var(--head);color:var(--blue);letter-spacing:-.03em}
+.rate h3{font:700 17px/1.3 var(--head);color:var(--ink);margin-top:12px}
+.rate p{font-size:15px;line-height:1.5;margin-top:8px}
+.rate .eg{margin-top:auto;padding-top:14px}
+.rate .eg span{display:block;background:var(--paper);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--ink)}
+.rate.lum{border-color:rgba(31,79,224,.3)}
+.js .rates .rate{opacity:0;transform:translateY(14px)}
+.js .rates.in .rate{animation:up .7s cubic-bezier(.2,.7,.2,1) forwards}
+.js .rates.in .rate:nth-child(2){animation-delay:.4s}.js .rates.in .rate:nth-child(3){animation-delay:.8s}
+.draft{max-width:620px;margin:18px auto 0;text-align:center;font-size:13.5px;color:var(--soft)}
+
+/* network */
+.net{max-width:720px;margin:36px auto 0}
+.net svg{display:block;width:100%;height:auto;overflow:visible}
+.nl{font:600 15px/1 var(--text);fill:#0B1A2E}
+.nk{font:700 13px/1 var(--head);letter-spacing:.06em;fill:#1F4FE0}
+.js .net .wire{stroke-dasharray:1;stroke-dashoffset:1}
+.js .net.in .wire{animation:draw 1.2s cubic-bezier(.4,0,.2,1) forwards;animation-delay:calc(var(--k) * .35s + .3s)}
+.js .net .node{opacity:0;transform:scale(.6);transform-box:fill-box;transform-origin:center}
+.js .net.in .node{animation:pop .5s cubic-bezier(.3,1.4,.5,1) forwards;animation-delay:calc(var(--k) * .35s)}
+.js .net .coin{opacity:0;transform:translateY(8px)}
+.js .net.in .coin{animation:up .5s ease-out forwards;animation-delay:calc(var(--k) * .35s + 1.4s)}
+.lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:860px;margin:30px auto 0;text-align:left}
+.lane{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:var(--shadow)}
+.lane .k{font:700 11.5px/1.2 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.lane h3{font:700 18px/1.3 var(--head);color:var(--ink);margin-top:8px}
+.lane p{font-size:15px;margin-top:6px;line-height:1.5}
+.lane .to{display:flex;align-items:center;gap:8px;margin-top:14px;font:700 13px/1 var(--head);color:var(--blue)}
+.lane .to svg{height:18px;width:auto}
+.why{max-width:680px;margin:30px auto 0;background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 22px;text-align:left;box-shadow:var(--shadow)}
+.why li{display:flex;gap:14px;padding:15px 0;border-top:1px solid var(--line);list-style:none;font-size:15.5px;line-height:1.5}
+.why li:first-child{border-top:0}
+.why ul{margin:0;padding:0}
+.why .ck{flex:none;width:24px;height:24px;border-radius:50%;background:var(--blueT);display:grid;place-items:center;margin-top:1px}
+.why b{color:var(--ink);font-weight:600}
+
+/* months variant */
+.m.up{background:var(--blue);color:#fff}
+
+/* boxes */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:820px;margin:22px auto 0;text-align:left}
+.pair div{background:var(--paper);border-radius:20px;padding:20px 22px}
+.pair b{display:block;font:700 16px/1.3 var(--head);color:var(--ink)}
+.pair p{font-size:15px;margin-top:6px;line-height:1.5}
+
+/* team (from acorn) */
+.mapfig{max-width:760px;margin:34px auto 0}
+.vf{background:#fff;border:1px solid var(--line);border-radius:20px;padding:10px;margin:0;box-shadow:var(--shadow)}
+.vf svg{display:block;width:100%;height:auto}
+.locs{display:block;font-size:14.5px;color:var(--body);text-align:center;margin:14px auto 0;line-height:1.7;max-width:36em}
+.locs b{color:var(--ink)}
+.js .an .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.8s ease}
+.js .an.in .draw{stroke-dashoffset:0}
+.js .an .pop{opacity:0;transform:scale(.4);transform-origin:center;transform-box:fill-box;transition:opacity .5s,transform .5s cubic-bezier(.2,1.4,.4,1)}
+.js .an.in .pop{opacity:1;transform:none}
+.js .an .fade{opacity:0;transition:opacity .7s}
+.js .an.in .fade{opacity:1}
+.an .pulse{opacity:0}
+.an.in .pulse{animation:pls 1.8s ease-out infinite}
+.tsub{font:700 13px/1.2 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--blue);text-align:center;margin:56px 0 0}
+.founder{max-width:920px;margin:24px auto 0;background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:var(--shadow);text-align:left;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.founder .top{display:flex;gap:18px;align-items:center}
+.founder .top img{flex:none;width:96px;height:96px;border-radius:50%;object-fit:cover}
+.founder h3{font:700 22px/1.2 var(--head);color:var(--ink)}
+.founder .role2{font-size:15px;color:var(--body)}
+.founder .loc2{font-size:14px;color:var(--blue);font-weight:600}
+.founder p.bio{font-size:15.5px;margin-top:14px}
+.facts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.facts span{flex:1;min-width:90px;background:var(--paper);border-radius:14px;padding:12px;font-size:12.5px;line-height:1.35}
+.facts b{display:block;font:700 26px/1 var(--head);color:var(--ink);margin-bottom:4px}
+.career{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ct{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:var(--paper)}
+.ct>span:last-child{font-size:13px;color:var(--body);line-height:1.35}
+.lgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lg{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 9px;align-self:flex-start;min-height:32px}
+.lg img{height:18px;width:auto;max-width:110px;object-fit:contain;display:block}
+.lg img.ic{height:16px;width:16px}
+.lg b{font:700 13px/1 var(--head);color:var(--ink);white-space:nowrap}
+.lg.dk{background:#0B1A2E;border-color:#0B1A2E}
+.lg.dk b{color:#fff}
+.lg.t{background:var(--paper)}
+.prev{display:block;font:700 11px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin-top:12px}
+.crew3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px auto 0;max-width:1040px;text-align:left}
+.mem2{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.mem2 .hd{display:flex;gap:14px;align-items:center}
+.mem2 .av2{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover}
+.mem2 h3{font:700 17px/1.25 var(--head);color:var(--ink)}
+.mem2 .role2{font-size:14px;color:var(--body)}
+.mem2 .loc2{font-size:13.5px;color:var(--blue);font-weight:600;margin-top:2px}
+.mem2 .does2{font-size:14.5px;margin-top:10px;color:var(--mute);line-height:1.5}
+.advs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px auto 0;max-width:1040px;text-align:left}
+.adv{display:flex;gap:14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.adv img{flex:none;width:56px;height:56px;border-radius:50%;object-fit:cover}
+.adv b{display:block;color:var(--ink);font:700 16px/1.25 var(--head)}
+.adv .role2{display:block;font-size:13.5px;color:var(--blue);font-weight:600;margin-top:2px}
+.adv p{font-size:14px;margin-top:6px;line-height:1.45}
+.bgroup{max-width:1000px;margin:40px auto 0;border-top:1px solid var(--line);padding-top:24px;text-align:center}
+.bgroup h3{font:700 12px/1.2 var(--head);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);margin-bottom:22px}
+.brow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:26px 48px}
+.brow svg{width:auto!important;max-width:100%;opacity:.8!important}
+.brow img{height:30px;width:auto;max-width:150px;object-fit:contain;filter:grayscale(1) contrast(1.15);mix-blend-mode:multiply;opacity:.85}
+.brow img.dk{filter:none;mix-blend-mode:normal;background:#0B1A2E;border-radius:8px;padding:6px 10px;height:36px}
+.who2 .two{display:flex;gap:-8px}
+.closelogo{display:block;width:64px;height:64px;margin:0 auto 26px}
+
+@media (max-width:900px){.founder{grid-template-columns:minmax(0,1fr)}.crew3,.advs{grid-template-columns:repeat(2,minmax(0,1fr))}.rates{grid-template-columns:minmax(0,1fr);max-width:520px}}
+@media (max-width:640px){
+  .navr .x,.navr .lairlk{display:block}
+  .navr .lairlk{height:13px}
+  .lumis{font-size:16px}.lumis svg{width:21px;height:21px}
+  .arms,.lanes,.pair{grid-template-columns:minmax(0,1fr);max-width:460px}
+  .crew3,.advs{grid-template-columns:minmax(0,1fr);max-width:460px}
+  .founder{padding:18px}.founder .top img{width:76px;height:76px}
+  .brow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px;justify-items:center}
+  .brow img{height:28px;max-width:140px}
+  .brow svg[aria-label=NASA]{height:78px!important;margin:-14px 0}
+  .brow svg[aria-label=RxSight]{height:32px!important}
+  .brow svg[aria-label=Revance]{height:26px!important}
+  .brow svg[aria-label=Evolus]{height:40px!important}
+  .vt{font-size:25px}.vs{font-size:18px}
+  .nl{font-size:22px}.nk{font-size:16px}
+}
+@media (max-width:400px){.navr .lairlk{height:11px}.lumis{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.js .venn .cl,.js .venn .cr,.js .venn .mid,.js .rates .rate,.js .net .node,.js .net .coin,.js .an .pop,.js .an .fade{opacity:1;transform:none}.js .net .wire,.js .an .draw{stroke-dasharray:none;stroke-dashoffset:0}}
+.lgs.big{gap:10px}
+.lgs.big .lg{padding:10px 14px;min-height:48px;border-radius:12px}
+.lgs.big .lg img{height:26px;max-width:150px}
+.pair div{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+@media (max-width:640px){
+  .cout b{font-size:clamp(18px,5.4vw,26px)}
+  .mapfig .fade>rect[opacity]{display:none}
+  .mapfig .fade>text[font-size="12.5"]{font-size:21px;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+}
+/* catches */
+.catch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:1040px;margin:44px auto 0;text-align:left}
+.catch figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.catch svg{display:block;width:100%;max-width:180px;height:auto;margin:0 auto 14px;overflow:visible}
+.catch figcaption{font-size:14.5px;line-height:1.5;color:var(--mute);display:flex;flex-direction:column;flex:1}
+.catch figcaption b{font:700 13px/1.2 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-bottom:6px}
+.catch .here{margin-top:auto;padding-top:12px;border-top:1px dashed var(--sand);color:var(--blue);font-weight:600;margin-top:12px}
+.js .catch figure{opacity:0;transform:translateY(14px)}
+.js .catch.in figure{animation:up .7s cubic-bezier(.2,.7,.2,1) forwards}
+.js .catch.in figure:nth-child(2){animation-delay:.3s}.js .catch.in figure:nth-child(3){animation-delay:.6s}.js .catch.in figure:nth-child(4){animation-delay:.9s}
+.bump{animation:bump 1.6s ease-in-out infinite}
+@keyframes bump{0%,100%{transform:translateY(6px)}45%{transform:translateY(0)}55%{transform:translateY(1px)}}
+.swing2{transform-origin:124px 30px;transform-box:view-box;animation:sw 2.8s ease-in-out infinite}
+.float1{animation:fl1 3s ease-in-out infinite}.float2{animation:fl1 3.4s ease-in-out infinite reverse}
+@keyframes fl1{50%{transform:translateY(-4px)}}
+
+/* bricks */
+.bricks{max-width:600px;margin:36px auto 0}
+.bricks svg{display:block;width:100%;height:auto;overflow:visible}
+.js .bricks .bk{opacity:0;transform:translateY(-26px)}
+.js .bricks.in .bk{animation:drop .45s cubic-bezier(.3,1.3,.5,1) forwards;animation-delay:calc(var(--k) * 150ms + .2s)}
+.js .bricks .capbar{opacity:0;transform:translateY(-30px)}
+.js .bricks.in .capbar{animation:drop .6s cubic-bezier(.3,1.3,.5,1) 1.1s forwards}
+.plus1{animation:fl1 2.4s ease-in-out infinite}
+.yrs{max-width:620px;margin:30px auto 0;text-align:left;border-top:1px solid var(--line)}
+.yrs div{display:flex;align-items:baseline;gap:16px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.yrs b{flex:none;min-width:110px;font:700 32px/1 var(--head);color:var(--ink);letter-spacing:-.02em}
+.yrs b.bl{color:var(--blue)}
+.yrs span{font-size:15.5px;line-height:1.45}
+.yr3{max-width:820px;margin:36px auto 0;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;text-align:left}
+.ylegend{display:flex;flex-wrap:wrap;gap:8px 18px;padding:16px clamp(16px,3vw,26px) 0;font-size:13px}
+.ylegend span{display:inline-flex;align-items:center;gap:7px}
+.ylegend i{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+#ychart{padding:8px clamp(10px,2.4vw,22px) 0}
+#ychart svg{display:block;width:100%;height:auto}
+
+/* coins */
+.coins{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;padding:20px 20px 6px;align-items:end}
+.coins .ck{display:block;font:700 10.5px/1.2 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-bottom:10px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+#big{display:flex;gap:6px}
+#big i{width:56px;height:56px;border-radius:50%;background:var(--blue);border:2px solid #0B1A2E;box-shadow:inset 0 0 0 4px #1F4FE0,inset 0 0 0 5px rgba(255,255,255,.5);display:grid;place-items:center;font:700 11.5px/1 var(--head);color:#fff;font-style:normal}
+#small{display:flex;flex-wrap:wrap;gap:4px}
+#small i{width:15px;height:15px;border-radius:50%;background:#9FB4F2;border:1.5px solid #0B1A2E;display:block}
+.js .coins i{opacity:0;transform:scale(.3)}
+.js .in .coins i{animation:pop .35s cubic-bezier(.3,1.4,.5,1) forwards;animation-delay:calc(var(--k) * 45ms)}
+
+/* job table */
+.cmp.job .hd{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1.1fr);align-items:end;padding:18px 22px 14px;background:#fff;border-bottom:2px solid var(--ink)}
+.cmp.job .hdl{align-self:end}
+.it2{font:italic 500 24px/1.15 var(--disp);color:var(--blue);text-transform:none;letter-spacing:0}
+.cmp.job .hdc{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.cmp.job .hdc svg{width:100%;max-width:190px;height:auto;overflow:visible}
+.cmp.job .hdc b{font:700 12px/1.2 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.cmp.job .hdc.us{background:var(--blueT);border-radius:14px;padding:8px}
+.cmp.job .hdc:not(.us){background:var(--paper);border-radius:14px;padding:8px}
+.wheel{transform-origin:90px 58px;transform-box:view-box;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.belt{animation:fl .8s linear infinite reverse}
+.kk{font:700 12px/1.2 var(--head)!important;letter-spacing:.14em;text-transform:uppercase;color:#C2361A!important}
+.pair div{border:1.5px dashed rgba(11,26,46,.35)!important;box-shadow:none!important}
+
+@media (max-width:900px){.catch{grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px}}
+@media (max-width:640px){
+  .catch{grid-template-columns:minmax(0,1fr);max-width:460px}
+  .catch svg{max-width:220px}
+  .cmp.job .hd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px}
+  .cmp.job .hdl{grid-column:1/-1;text-align:center}
+  .yrs b{min-width:90px;font-size:28px}
+  .coins{grid-template-columns:minmax(0,1fr);gap:14px;padding:18px 14px 6px}
+  #big i{width:60px;height:60px;font-size:12.5px}
+  #small i{width:17px;height:17px}
+  .ylegend{font-size:12.5px}
+}
+@media (prefers-reduced-motion:reduce){.js .catch figure,.js .bricks .bk,.js .bricks .capbar,.js .coins i{opacity:1;transform:none}}
+/* caps hero (Aneesh v3) */
+.capsgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center;text-align:left}
+.capsl h2{font-size:clamp(36px,4.6vw,54px);line-height:1.08}
+.capsl .sub{margin:18px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chips span{display:inline-flex;align-items:center;gap:8px;background:var(--blueT);color:var(--blue);border-radius:10px;padding:9px 13px 9px 9px;font:700 15px/1 var(--head)}
+.chips i{width:20px;height:20px;border-radius:50%;background:var(--blue);display:grid;place-items:center;flex:none}
+.unheard{font:italic 500 clamp(24px,2.6vw,30px)/1.2 var(--disp);color:var(--ink);margin-top:22px}
+.unheard span{color:var(--blue)}
+#mline{padding:10px 12px 4px}#mline svg{display:block;width:100%;height:auto;overflow:visible}
+.ifclose{margin-top:52px;background:#fff;border:1px solid var(--line);border-radius:26px;padding:clamp(18px,3vw,28px);box-shadow:var(--shadow);text-align:left}
+.ifh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;font-size:15.5px;color:var(--ink)}
+.ifh b{font:700 19px/1 var(--head)}
+.ycards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.ycards div{background:var(--paper);border-radius:18px;padding:20px}
+.ycards small{display:block;font:700 12px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.ycards b{display:block;font:700 clamp(40px,5vw,54px)/1 var(--head);color:var(--ink);letter-spacing:-.03em;margin-top:10px}
+.ycards b.bl{color:var(--blue)}
+.ycards em{display:block;font-style:normal;font-weight:700;color:var(--ink);font-size:15.5px;margin-top:12px}
+.ycards span{display:block;font-size:14.5px;line-height:1.45;margin-top:4px}
+.ifgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.strip12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;padding:16px 20px 12px}
+.strip12 i{height:22px;border-radius:6px;background:var(--blueT);display:block}
+.strip12 i.on{background:var(--blue)}
+.stnote{padding:14px 20px 18px;font-size:14.5px;line-height:1.5;color:var(--ink)}
+.payo{font-size:15px!important;font-weight:700;color:var(--blue)!important;margin-top:12px!important}
+.catch .cth{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.catch .cth b{margin:0!important}
+.catch .cth em{font:700 10.5px/1 var(--head);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:#C2361A;background:var(--coralT);border-radius:7px;padding:5px 8px}
+.catch strong{display:block;font:700 clamp(36px,4vw,44px)/1 var(--head);color:var(--ink);letter-spacing:-.02em;margin:6px 0 8px}
+@media (max-width:900px){.capsgrid,.ifgrid{grid-template-columns:minmax(0,1fr)}.capsgrid{max-width:620px;margin:0 auto}}
+@media (max-width:640px){.ycards{grid-template-columns:minmax(0,1fr)}.ycards div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;align-items:center}.ycards small{grid-column:1/-1}.ycards b{grid-row:2/4;margin-top:6px;font-size:40px}.ycards em{margin-top:6px}.chips span{font-size:14px}.ifh{gap:6px 16px;font-size:14.5px}#mline{padding:6px 4px 2px}}
+/* company */
+.cogrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;max-width:1000px;margin:40px auto 0;text-align:left;align-items:stretch}
+.corec,.hq{position:relative;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.corows div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:12px 22px;border-top:1px solid var(--line);align-items:baseline}
+.corows div:first-child{border-top:0}
+.corows span{font:700 11px/1.3 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.corows b{font-size:16px;font-weight:600;color:var(--ink);line-height:1.4}
+.corows a{color:var(--blue);text-decoration:none}
+.seal{position:absolute;right:16px;top:56px;width:92px;height:92px;opacity:.95}
+.js .corec .seal{transform:rotate(-40deg) scale(.6);opacity:0;transition:transform 1s cubic-bezier(.3,1.3,.5,1) .5s,opacity .6s .5s}
+.js .corec.in .seal{transform:rotate(-8deg);opacity:.95}
+.hq svg{display:block;width:100%;height:auto}
+.hqpulse{transform-origin:214px 150px;transform-box:view-box;animation:hqp 2s ease-out infinite}
+@keyframes hqp{0%{transform:scale(.6);opacity:.7}100%{transform:scale(2.4);opacity:0}}
+.cofacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:1000px;margin:16px auto 0;text-align:left}
+.cof{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.coi{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--blueT)}
+.coi svg{width:28px;height:28px}
+.cof h3{font:700 17px/1.25 var(--head);color:var(--ink);margin-top:14px}
+.cof p{font-size:14.5px;line-height:1.5;margin-top:8px}
+.cof ul{list-style:none;margin:10px 0 0;padding:0}
+.cof li{display:flex;gap:8px;align-items:baseline;font-size:14.5px;padding:5px 0;color:var(--ink)}
+.cof .yes li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--blue);transform:translateY(-1px)}
+.cof .nos li::before{content:"\2715";flex:none;font-size:11px;color:#C2361A;font-weight:700}
+.cof li b{font-weight:700;color:var(--blue)}
+.q4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:12px}
+.q4 span{background:var(--paper);border-radius:10px;padding:8px 4px;text-align:center;font-size:10.5px;line-height:1.25;color:var(--mute)}
+.q4 b{display:block;font:700 15px/1 var(--head);color:var(--blue);margin-bottom:4px}
+@media (max-width:900px){.cogrid{grid-template-columns:minmax(0,1fr);max-width:560px}.cofacts{grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px}}
+@media (max-width:640px){.cofacts{grid-template-columns:minmax(0,1fr);max-width:460px}.corows div{grid-template-columns:minmax(0,1fr);gap:3px;padding:12px 18px}.seal{width:72px;height:72px;top:52px;right:10px}.q4 span{font-size:11.5px}}
+@media (prefers-reduced-motion:reduce){.js .corec .seal{transform:rotate(-8deg);opacity:.95}}
+.cofacts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.seal{top:auto!important;bottom:14px}
+.cof li{display:block}
+.cof .yes li::before,.cof .nos li::before{display:inline-block;margin-right:9px}
+@media (max-width:640px){.cofacts{grid-template-columns:minmax(0,1fr)!important}}
+/* flywheel + three arms */
+.fly{max-width:600px;margin:30px auto 0}
+.fly svg{display:block;width:100%;height:auto;overflow:visible}
+.fn{font:700 17px/1 var(--head);fill:#0B1A2E}
+.fs{font:700 10px/1 var(--head);letter-spacing:.12em;fill:#1F4FE0}
+.fl{font:700 14px/1 var(--head);fill:#0B1A2E}.fl2{font:500 12px/1 var(--text);fill:#8C94A3}
+.spin2{transform-origin:280px 225px;transform-box:view-box;animation:spin 30s linear infinite}
+.js .fly .fnode{opacity:0;transform:scale(.6);transform-box:fill-box;transform-origin:center}
+.js .fly.in .fnode{animation:pop .5s cubic-bezier(.3,1.4,.5,1) forwards;animation-delay:calc(var(--k) * .3s + .3s)}
+.js .fly .flab{opacity:0}.js .fly.in .flab{animation:up .5s ease-out 1.3s forwards}
+.arms3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1040px}
+.pf{margin-top:14px;background:var(--paper);border-radius:14px;padding:12px 14px}
+.pfr b{display:block;font:700 16px/1.2 var(--head);color:var(--ink);margin-top:8px}
+.pfr span{display:block;font-size:13.5px;line-height:1.45;margin-top:3px}
+/* unit economics */
+.ue{max-width:680px;margin:28px auto 0;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;text-align:left}
+.uerows div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:12px 20px;border-top:1px dashed var(--sand);font-size:15px;color:var(--ink)}
+.uerows div:first-child{border-top:0}
+.uerows b{font:700 17px/1 var(--head);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* capitalization */
+.capz{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;max-width:1000px;margin:16px auto 0;text-align:left;align-items:stretch}
+.capzl{background:var(--ink);color:#C9D2E3;border-radius:22px;padding:clamp(22px,3vw,32px)}
+.capk{font:700 12px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;color:#8FA9F0}
+.capzl h3{font:400 clamp(28px,3.2vw,38px)/1.12 var(--text);letter-spacing:-.02em;color:#fff;margin-top:12px}
+.capzl p{font-size:15.5px;line-height:1.55;margin-top:14px;color:#AEB8CB}
+.capzl .capq{font:italic 500 clamp(24px,2.4vw,28px)/1.2 var(--disp);color:#fff;margin-top:18px}
+.capzl .capq span{color:#8FA9F0}
+.capzr{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.capt div{display:flex;justify-content:space-between;gap:12px;padding:10px 20px;border-top:1px solid var(--line);font-size:15px;color:var(--ink)}
+.capt div:first-child{border-top:0}
+.capt b{font:700 14px/1.3 var(--head);color:var(--green)}
+@media (max-width:900px){.arms3{grid-template-columns:minmax(0,1fr);max-width:520px}.capz{grid-template-columns:minmax(0,1fr);max-width:560px}}
+@media (max-width:640px){.fn{font-size:21px}.fs{font-size:12px}.fl{font-size:17px}.fl2{font-size:14px}.uerows div{font-size:14px;padding:12px 16px}}
+@media (prefers-reduced-motion:reduce){.js .fly .fnode,.js .fly .flab{opacity:1;transform:none}}
+.seal{top:52px!important;bottom:auto!important;right:14px}
+.corows div{padding-right:112px}
+.hq{align-self:start}
+@media (max-width:640px){.seal{width:64px!important;height:64px!important;top:50px!important;right:10px}.corows div{padding-right:80px}.fn{font-size:18px}}
+/* formal letter / term sheet */
+.letter{position:relative;max-width:860px;margin:30px auto 0;background:#FFFEFB;border:1px solid rgba(11,26,46,.18);box-shadow:0 2px 0 rgba(11,26,46,.04),0 30px 60px -20px rgba(11,26,46,.25);padding:clamp(26px,5vw,64px) clamp(20px,5.5vw,72px) 34px;text-align:left;font-family:Georgia,"Times New Roman",serif;color:#1d2433;overflow:hidden;border-radius:4px}
+.letter::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#0B1A2E 0 70%,#1F4FE0 70% 92%,#FF5A3C 92%)}
+.wm{position:absolute;right:-60px;bottom:-40px;width:360px;height:360px;opacity:.035;pointer-events:none}
+.lh{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.lhl{display:flex;gap:14px;align-items:center}
+.lhl svg{width:42px;height:42px;flex:none}
+.lhl b{display:block;font:700 17px/1.1 var(--head);letter-spacing:.22em;color:#0B1A2E}
+.lhl span{display:block;font:500 12px/1.2 var(--head);letter-spacing:.18em;text-transform:uppercase;color:#8C94A3;margin-top:6px}
+.lh address{font-style:normal;font:13px/1.6 var(--text);color:#46526A;text-align:right}
+.lrule{height:4px;border-top:2px solid #0B1A2E;border-bottom:1px solid #0B1A2E;margin:22px 0 24px}
+.lmeta{margin:0 0 26px;display:grid;gap:6px}
+.lmeta div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;font-size:16px}
+.lmeta dt{font:700 11.5px/1.9 var(--head);letter-spacing:.16em;text-transform:uppercase;color:#8C94A3}
+.lmeta dd{margin:0;color:#0B1A2E}
+.lmeta div:last-child dd{font-weight:700}
+.lbody p{font-size:17px;line-height:1.75;margin:0 0 16px;text-wrap:pretty}
+.lbody b{color:#0B1A2E}
+.lkey{border-left:3px solid #1F4FE0;padding:4px 0 4px 18px;font-style:italic;color:#0B1A2E}
+.scheds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:10px 0 26px}
+.sched.wide{margin:6px 0 24px}
+.sched h4{font:700 11.5px/1.3 var(--head);letter-spacing:.16em;text-transform:uppercase;color:#0B1A2E;margin:0 0 8px;padding-bottom:8px;border-bottom:2px solid #0B1A2E}
+.sched h4 span{color:#8C94A3;margin-left:8px}
+.sched table{width:100%;border-collapse:collapse;font-size:15px}
+.sched th{text-align:left;font-weight:400;color:#46526A;padding:9px 12px 9px 0;border-bottom:1px solid rgba(11,26,46,.12);vertical-align:top;width:46%}
+.sched td{color:#0B1A2E;padding:9px 0;border-bottom:1px solid rgba(11,26,46,.12);vertical-align:top}
+.sched table.num td{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--head);font-weight:600}
+.sched tr.tot th,.sched tr.tot td{border-top:2px solid #0B1A2E;border-bottom:3px double #0B1A2E;font-weight:700;color:#0B1A2E}
+.sched tr.tot td{color:#1F4FE0;font-size:17px}
+.sigs{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:6px;padding-right:110px}
+.sigs>div{border-top:1px solid #0B1A2E;padding-top:10px}
+.conf{display:block;font:italic 500 26px/1 var(--disp);color:#1F4FE0;margin:-44px 0 20px}
+.sigs b{display:block;font:700 15px/1.3 var(--head);color:#0B1A2E}
+.sigs span:not(.conf){display:block;font:13px/1.45 var(--text);color:#46526A;margin-top:3px}
+.emboss{position:absolute;right:0;top:-24px;width:100px;height:100px;transform:rotate(-10deg);opacity:.9}
+.lfoot{margin-top:34px;padding-top:12px;border-top:1px solid rgba(11,26,46,.2);font:11.5px/1.5 var(--text);letter-spacing:.04em;color:#8C94A3;text-align:center}
+.letter .lbody+.sigs{margin-top:56px}
+.ts{margin-top:30px}
+.stamp{font:700 14px/1 var(--head);letter-spacing:.24em;text-transform:uppercase;color:#C2361A;border:2px solid #C2361A;border-radius:6px;padding:8px 12px;transform:rotate(6deg);opacity:.85}
+.tstitle{font:400 clamp(26px,3.2vw,34px)/1.15 Georgia,"Times New Roman",serif;color:#0B1A2E;text-align:center;letter-spacing:.01em}
+.tssub{text-align:center;font-size:15px;line-height:1.6;color:#46526A;margin:10px auto 22px;max-width:36em}
+.tsnote{font-size:14px;line-height:1.6;color:#46526A;margin-top:12px;font-style:italic}
+@media (max-width:640px){
+  .lh{flex-direction:column;gap:14px}.lh address{text-align:left}
+  .lhl b{font-size:15px;letter-spacing:.16em}
+  .scheds{grid-template-columns:minmax(0,1fr)}
+  .sigs{grid-template-columns:minmax(0,1fr);padding-right:0;gap:54px;margin-top:60px}
+  .emboss{position:relative;right:auto;top:auto;margin:-20px 0 0 auto;display:block;width:88px;height:88px}
+  .lbody p{font-size:16px}
+  .sched th{width:50%}
+  .stamp{position:absolute;right:18px;top:26px}
+}
+@media (max-width:640px){.stamp{position:static;align-self:flex-start;transform:rotate(-3deg)}}
+.caplogo{width:24px;height:24px;flex:none}
+a.pfr{display:block;text-decoration:none;color:inherit;margin-top:8px}
+.illogo{display:inline-flex!important;align-items:center;background:#0B1A2E;border-radius:9px;padding:8px 12px;margin-top:0!important}
+.illogo img{height:20px;width:auto;display:block}
+a.pfr em{display:block;font-style:normal;font:700 13px/1 var(--head);color:var(--blue);margin-top:8px}
+.lbody a{color:#1F4FE0}
+/* letter v2 */
+.dctl{margin:0;display:grid;grid-template-columns:auto auto;gap:3px 12px;font:12px/1.4 var(--text);text-align:right;border-left:1px solid rgba(11,26,46,.15);padding-left:16px}
+.dctl div{display:contents}
+.dctl dt{font:700 10.5px/1.5 var(--head);letter-spacing:.14em;text-transform:uppercase;color:#8C94A3}
+.dctl dd{margin:0;color:#0B1A2E;font-weight:600;font-variant-numeric:tabular-nums}
+.hqband{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:24px;border:2px solid #0B1A2E;border-radius:4px}
+.hqband>div{padding:16px 20px}
+.hqband>div+div{border-left:2px solid #0B1A2E;background:#0B1A2E;color:#fff}
+.hqband span{display:block;font:700 11px/1.2 var(--head);letter-spacing:.18em;text-transform:uppercase;color:#8C94A3}
+.hqband b{display:block;font:700 clamp(19px,2.2vw,24px)/1.25 var(--head);color:#0B1A2E;margin-top:8px;letter-spacing:-.01em}
+.hqband>div+div b a{color:#fff;text-decoration:none;font-size:clamp(26px,3.2vw,34px);font-variant-numeric:tabular-nums}
+.hqband em{display:block;font:italic 14px/1.4 Georgia,serif;color:#AEB8CB;margin-top:6px}
+.sched td.ok{color:#2F9E6E;font-weight:700}
+.sched tr.tot2 th,.sched tr.tot2 td{font-weight:700;color:#0B1A2E;border-bottom:2px solid #0B1A2E}
+.fls{font:12.5px/1.6 Georgia,serif;color:#5a6474;margin-top:30px;padding-top:14px;border-top:1px solid rgba(11,26,46,.15)}
+.fls b{color:#0B1A2E}
+.lbody a{color:#1F4FE0}
+.docbar{max-width:860px;margin:22px auto 0;display:flex;justify-content:flex-end}
+.dlbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid #0B1A2E;border-radius:10px;background:#fff;color:#0B1A2E;font:700 14px/1 var(--head);cursor:pointer}
+.dlbtn:hover{background:#0B1A2E;color:#fff}
+.ts .lh{position:relative}
+/* index */
+.ixsec{padding-top:0!important}
+.ix{max-width:860px;margin:0 auto;border:1.5px solid #0B1A2E;border-radius:4px;background:#FFFEFB;text-align:left}
+.ixh{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 16px;padding:16px 22px;border-bottom:2px solid #0B1A2E}
+.ixh b{font:700 13px/1.2 var(--head);letter-spacing:.18em;text-transform:uppercase;color:#0B1A2E}
+.ixh span{font:12.5px/1.4 Georgia,serif;font-style:italic;color:#5a6474}
+.ix ol{list-style:none;margin:0;padding:8px 22px 14px;columns:2;column-gap:36px}
+.ix li{break-inside:avoid}
+.ix a{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px dotted rgba(11,26,46,.25);text-decoration:none;color:#0B1A2E}
+.ix a span{flex:none;font:700 11px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;color:#1F4FE0;min-width:78px}
+.ix a b{font:16px/1.3 Georgia,serif;font-weight:400}
+.ix a:hover b{text-decoration:underline}
+.exa{display:block;position:relative;top:-20px;visibility:hidden}
+/* how we work */
+.year{max-width:780px;margin:36px auto 0}
+.year svg{display:block;width:100%;height:auto;overflow:visible}
+.js .year .lap{opacity:0}.js .year.in .lap{animation:up .4s ease-out forwards;animation-delay:calc(var(--k) * 80ms)}
+.js .year .pin{opacity:0;transform:translateY(-24px)}.js .year.in .pin{animation:drop .6s cubic-bezier(.3,1.3,.5,1) forwards;animation-delay:calc(var(--k) * .35s + 1s)}
+.wfun{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1000px;margin:30px auto 0;text-align:left}
+.wfun a{color:var(--blue);font-weight:700;text-decoration:none}
+@media (max-width:900px){.wfun{grid-template-columns:minmax(0,1fr);max-width:520px}}
+@media (max-width:640px){
+  .hqband{grid-template-columns:minmax(0,1fr)}.hqband>div+div{border-left:0;border-top:2px solid #0B1A2E}
+  .dctl{text-align:left;border-left:0;padding-left:0;border-top:1px solid rgba(11,26,46,.15);padding-top:10px;grid-template-columns:auto 1fr}
+  .ix ol{columns:1}
+  .year svg text{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){.js .year .lap,.js .year .pin{opacity:1;transform:none}}
+/* print: just the formal documents */
+@media print{
+  @page{size:letter;margin:.5in}
+  body{background:#fff}
+  .bar,.nav,.close,.docbar,.ixsec,main>section:not(#company):not(.hasts){display:none!important}
+  #company .t{display:none}
+  .sec{padding:0!important}
+  .letter{box-shadow:none;max-width:none;margin:0;border:0;page-break-after:always}
+  .hasts>.wrap>*:not(.ts){display:none!important}
+  .js .rv,.js .seq>*{opacity:1!important;transform:none!important}
+  .js .corec .seal{opacity:1}
+  a{color:inherit}
+}
+
+/* learn-more links */
+.lm{max-width:900px;margin:34px auto 0;text-align:center}
+.lmh{display:block;font:700 12px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--mute,#8C94A3)}
+.lmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px;text-align:left}
+.lmc{display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);text-decoration:none;color:var(--ink);transition:transform .2s,border-color .2s}
+.lmc:hover{transform:translateY(-2px);border-color:var(--blue)}
+.lmc svg{width:34px;height:34px;display:block}
+.lmc b{display:block;font:700 18px/1.2 var(--head);color:var(--ink)}
+.lmc em{display:block;font:700 11px/1 var(--head);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-top:6px}
+.lmc i{font-style:normal;font:600 14px/1 var(--text);color:var(--blue);margin-top:auto}
+@media (max-width:760px){.lmg{grid-template-columns:minmax(0,1fr);max-width:420px;margin-left:auto;margin-right:auto}.lmc{flex-direction:row;align-items:center;flex-wrap:wrap}.lmc i{flex-basis:100%;margin-top:2px}}
+/* benefits */
+.ben{max-width:1000px;margin:18px auto 0;background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:var(--shadow);text-align:left;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2fr);gap:24px;align-items:center}
+.ben .k{font:700 11px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.ben h3{font:700 22px/1.2 var(--head);color:var(--ink);margin-top:10px}
+.ben .bent p{font-size:15px;line-height:1.5;margin-top:8px}
+.beng{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.bc{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--paper,#F4F1EA)}
+.bc .bl{display:flex;align-items:center;height:30px;margin-bottom:12px}
+.bc .bl img{max-height:26px;max-width:100%;width:auto;display:block}
+.bc .bl > b{font:700 14px/1.1 var(--head);color:#1355E9}
+.bc .bx{font:700 28px/1 var(--head);color:var(--blue)}
+.bc .bx svg{width:26px;height:26px}
+.bc > b{display:block;font:700 15px/1.25 var(--head);color:var(--ink)}
+.bc > span:last-child{display:block;font-size:13px;color:#5A6474;margin-top:4px}
+@media (max-width:900px){.ben{grid-template-columns:minmax(0,1fr)}.beng{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* next reads */
+.nextr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:860px;margin:36px auto 0;text-align:left}
+.nx{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:var(--shadow);text-decoration:none;color:var(--mute);transition:transform .2s,border-color .2s}
+.nx:hover{transform:translateY(-2px);border-color:var(--blue)}
+.nx svg{width:46px;height:46px}
+.nx .k{font:700 11px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-top:16px}
+.nx b{font:700 22px/1.2 var(--head);color:var(--ink);margin-top:8px}
+.nx p{font-size:15.5px;line-height:1.5;margin-top:8px}
+.nx i{font-style:normal;font-weight:600;color:var(--blue);margin-top:14px}
+.morel{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.morel a{color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:12px 18px;text-decoration:none;font-weight:600;font-size:15px;min-height:46px;display:inline-flex;align-items:center}
+@media (max-width:700px){.nextr{grid-template-columns:minmax(0,1fr);max-width:480px}}
+a.lumis{color:var(--ink)}
+.back{display:inline-flex;align-items:center;min-height:44px;font:600 15px/1 var(--text);color:var(--blue);text-decoration:none;margin-bottom:10px}
+.fw2{max-width:640px;margin:36px auto 0}
+.fw2 svg{display:block;width:100%;height:auto;overflow:visible}
+.fn2{font:700 22px/1 var(--head);fill:#0B1A2E}.fs2{font:700 11px/1 var(--head);letter-spacing:.12em;fill:#1F4FE0}
+.fw2 .arc{animation:dash 1.6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-32}}
+.fw2 .nd{opacity:0;transform:scale(.85);transform-box:fill-box;transform-origin:center}
+.fw2.in .nd{animation:pop .6s cubic-bezier(.2,1.4,.4,1) forwards}
+.fw2.in .nd:nth-of-type(2){animation-delay:.3s}
+@keyframes pop{to{opacity:1;transform:none}}
+.earn2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:640px;margin:22px auto 0}
+.earn2 div{background:var(--paper);border-radius:18px;padding:18px;text-align:center}
+.earn2 .k{display:block;font:700 11px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.earn2 b{display:block;font:700 28px/1.1 var(--head);color:var(--ink);margin-top:8px}
+.earn2 span:last-child{display:block;font-size:14.5px;line-height:1.45;margin-top:6px}
+.hubs{padding-top:clamp(48px,6vw,80px)}
+.hg{max-width:820px;margin:0 auto 34px}
+.hgh{display:flex;align-items:baseline;gap:12px;font:700 clamp(22px,2.6vw,28px)/1.2 var(--head);color:var(--ink);letter-spacing:-.01em;margin:0 0 14px}
+.hn{font:700 13px/1 var(--head);color:var(--coral);letter-spacing:.08em}
+.hcs{display:grid;gap:12px}
+.hc{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:var(--shadow);text-decoration:none;min-height:64px;transition:transform .2s,border-color .2s}
+.hc:hover{transform:translateY(-2px);border-color:var(--blue)}
+.hc svg{flex:none;width:44px;height:44px}
+.hc span{flex:1}
+.hc b{display:block;font:700 18px/1.25 var(--head);color:var(--ink)}
+.hc em{display:block;font-style:normal;font-size:15px;line-height:1.45;color:var(--mute);margin-top:4px}
+.hc i{flex:none;font-style:normal;font:700 20px/1 var(--head);color:var(--blue)}
+.inv{list-style:none;padding:0;margin:12px 0 0}
+.inv li{position:relative;padding:5px 0 5px 20px;font-size:15px;color:var(--ink)}
+.inv li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.lmg2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px;margin-left:auto;margin-right:auto}
+.morel.dk{margin-top:30px}
+.morel.dk a{color:var(--ink);border-color:var(--line);background:#fff}
+@media (max-width:760px){.lmg2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.earn2{grid-template-columns:minmax(0,1fr)}.fn2{font-size:26px}.fs2{font-size:13px}}
+.agr h3{font:700 17px/1.3 var(--head);color:var(--ink);margin:28px 0 8px;letter-spacing:-.005em}
+.agr h4{font:700 15.5px/1.3 var(--head);color:var(--ink);margin:18px 0 6px}
+.agr p,.agr li{font-size:15.5px;line-height:1.65;color:#1d2433;margin:8px 0}
+.agr ul{margin:6px 0 6px 0;padding-left:22px}
+.agr b{color:var(--ink)}
+.agt{font:400 clamp(26px,3.4vw,34px)/1.15 Georgia,serif;color:var(--ink);text-align:center;margin:30px 0 0}
+.ags{text-align:center;font:700 12px/1 var(--head)!important;letter-spacing:.16em;text-transform:uppercase;color:var(--blue)!important;margin-top:10px!important}
+.lhl{display:flex;align-items:center;gap:12px}
+.lhl svg{width:34px;height:34px}
+.lhl b{display:block;font:800 15px/1.1 var(--head);letter-spacing:.14em;color:var(--ink)}
+.lhl span{display:block;font:700 10.5px/1.3 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-top:4px}
+.tstamp{position:absolute;top:0;right:0;border:2px solid #C2361A;color:#C2361A;border-radius:6px;padding:5px 10px;font:800 12px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;transform:rotate(4deg)}
+.fillin{background:#FFF3C4;padding:0 3px;border-radius:3px}
+.agsig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:16px}
+.agsig div{display:flex;flex-direction:column;gap:10px;font:15px/1.4 var(--text);color:var(--ink)}
+.agsig b{font:800 12px/1 var(--head);letter-spacing:.14em;text-transform:uppercase}
+.agsig .ln{border-bottom:1px solid rgba(11,26,46,.35);padding-top:16px;font-size:12px;color:var(--soft)}
+@media (max-width:600px){.agsig{grid-template-columns:minmax(0,1fr)}.tstamp{position:static;align-self:flex-start}}
+@media print{.agr .fillin{background:none}.morel{display:none!important}}
+</style>
+</head>
+<body>
+<div class="bar"><b>NOW HIRING</b>Lumis Cognition and Local AI Registry. Paid on what you bring in, every month it&nbsp;stays.</div>
+<div class="nav">
+  <a class="lumis" href="../"><svg viewBox="14 10 76 76" aria-hidden="true"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="#1F4FE0"/><path d="M14 86 L14 66 L34 86 Z" fill="#FF5A3C"/></svg>Lumis Cognition</a>
+  <span class="navr"><span class="x">and</span> <svg class="lairlk" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1867.45 232.87" role="img" aria-label="Local AI Registry">
+  <g transform="translate(0 22.54) scale(1.878)">
+    <path d="M50 10 L92 86 L64 86 L50 58 L36 86 L8 86 Z" fill="#1F4FE0"/>
+    <path d="M50 10 L61 30 L39 30 Z" fill="#FF5A3C"/>
+  </g>
+  <path transform="translate(237.85 173.34)" d="M46 0L13.800 0L13.800-132L46-132L46 0ZM99.800 0L19.600 0L19.600-27L99.800-27L99.800 0ZM162.800 2.800L162.800 2.800Q146.800 2.800 134.500-3.400Q122.200-9.600 115.200-22Q108.200-34.400 108.200-53L108.200-53Q108.200-71.600 115.200-83.900Q122.200-96.200 134.600-102.300Q147-108.400 163-108.400L163-108.400Q179-108.400 191.400-102.200Q203.800-96 210.800-83.700Q217.800-71.400 217.800-52.800L217.800-52.800Q217.800-33.800 210.600-21.400Q203.400-9 190.900-3.100Q178.400 2.800 162.800 2.800ZM163.800-20.600L163.800-20.600Q171-20.600 175.800-23.900Q180.600-27.200 183-34Q185.400-40.800 185.400-50.800L185.400-50.800Q185.400-61.400 182.800-68.700Q180.200-76 175.100-79.900Q170-83.800 162-83.800L162-83.800Q155.200-83.800 150.300-80.500Q145.400-77.200 143-70.400Q140.600-63.600 140.600-53.400L140.600-53.400Q140.600-37 146.700-28.800Q152.800-20.600 163.800-20.600ZM286.400 2.800L286.400 2.800Q272.800 2.800 262.400-1Q252.000-4.800 245.000-11.900Q238.000-19 234.300-29Q230.600-39 230.600-51.400L230.600-51.400Q230.600-64.200 234.300-74.600Q238.000-85 245.000-92.600Q252.000-100.200 262.200-104.300Q272.400-108.400 285.600-108.400L285.600-108.400Q298.800-108.400 308.400-104.200Q318-100 324.100-92.400Q330.200-84.800 332.400-74.800L332.400-74.800L302.600-64.800Q302-71.400 299.400-75.600Q296.800-79.800 292.700-81.700Q288.600-83.600 283.800-83.600L283.800-83.600Q278.800-83.600 275-81.600Q271.200-79.600 268.600-75.600Q266-71.600 264.600-65.900Q263.200-60.200 263.200-52.800L263.200-52.800Q263.200-42.200 265.900-35.100Q268.600-28 273.900-24.400Q279.200-20.800 286.800-20.800L286.800-20.800Q294.600-20.800 299-24Q303.400-27.200 305.400-31.900Q307.400-36.600 307.800-41.200L307.800-41.200L335.800-35Q335-27.600 331.900-20.700Q328.800-13.800 322.800-8.500Q316.800-3.200 307.900-0.200Q299 2.800 286.400 2.800ZM375.600 2.800L375.600 2.800Q366.800 2.800 360.000-0.700Q353.200-4.200 349.400-10.900Q345.600-17.600 345.600-27.200L345.600-27.200Q345.600-36.200 349.100-42.100Q352.600-48 359.300-51.500Q366.000-55 375.400-57.300Q384.800-59.600 396.800-61.400L396.800-61.400Q402.600-62.400 406.500-63.300Q410.400-64.200 412.400-66.200Q414.400-68.200 414.400-72L414.400-72Q414.400-77 410.800-80.600Q407.200-84.200 399.200-84.200L399.200-84.200Q393.600-84.200 389.100-82.200Q384.600-80.200 381.400-76.400Q378.200-72.600 376.600-67.200L376.600-67.200L348.200-75.600Q350.800-84 355.500-90.200Q360.200-96.400 366.800-100.500Q373.400-104.600 381.900-106.500Q390.400-108.400 400.000-108.400L400.000-108.400Q416.000-108.400 426.100-103.300Q436.200-98.200 441.100-87.500Q446.000-76.800 446.000-60L446.000-60L446.000-43.800Q446.000-36.600 446.300-29.300Q446.600-22 447.100-14.700Q447.600-7.400 448.400 0L448.400 0L420.000 0Q419.200-4.600 418.400-11.100Q417.600-17.600 417.200-24.400L417.200-24.400L413.400-24.400Q410.600-16.800 405.300-10.500Q400.000-4.200 392.500-0.700Q385.000 2.800 375.600 2.800ZM390.200-20L390.200-20Q393.800-20 397.500-21.300Q401.200-22.600 404.600-24.900Q408.000-27.200 410.800-30.600Q413.600-34 415.000-38L415.000-38L414.600-53.800L419.000-52.800Q415.200-50.400 410.600-49Q406.000-47.600 401.300-46.800Q396.600-46 392.100-45.100Q387.600-44.200 384.100-42.800Q380.600-41.400 378.600-39Q376.600-36.600 376.600-32.400L376.600-32.400Q376.600-26.800 380.400-23.400Q384.200-20 390.200-20ZM501.400 0L469.800 0L469.800-144L501.400-144L501.400 0ZM596.600 0L561.400 0L606.200-132L653.400-132L698.200 0L663 0L631.400-106.800L628.200-106.800L596.600 0ZM676.400-24.800L588-24.800L588-46.400L676.400-46.400L676.400-24.800ZM747.600 0L714.800 0L714.800-132L747.600-132L747.600 0ZM852.200 0L820 0L820-132L876.200-132Q887.200-132 896.200-130.300Q905.200-128.600 912.100-125.300Q919-122 923.800-117.300Q928.600-112.600 931-106.500Q933.400-100.400 933.400-93L933.400-93Q933.400-86 931.200-80.400Q929-74.800 924.500-70.600Q920-66.400 913.200-63.800Q906.400-61.200 897.400-60L897.400-60L897.400-57Q908.800-55.800 915.100-51.900Q921.400-48 924.800-41.600Q928.200-35.200 930.800-26.200L930.800-26.200L938.400 0L902.600 0L896.800-24.200Q895-32.200 891.900-36.600Q888.800-41 884-42.700Q879.200-44.400 872-44.400L872-44.400L852.200-44.400L852.200 0ZM852.200-107.600L852.200-68.200L874-68.200Q886.200-68.200 893-73Q899.800-77.800 899.800-88L899.800-88Q899.800-98 893.600-102.800Q887.400-107.600 874.800-107.600L874.800-107.600L852.200-107.600ZM1006.400 2.800L1006.400 2.800Q993.200 2.800 982.800-0.700Q972.400-4.200 965.100-11Q957.800-17.800 954.000-27.800Q950.200-37.800 950.200-50.800L950.200-50.800Q950.200-63.400 953.900-74Q957.600-84.600 964.500-92.300Q971.400-100 981.500-104.200Q991.600-108.400 1004.200-108.400L1004.200-108.400Q1017.000-108.400 1026.700-104.300Q1036.400-100.200 1042.700-92.200Q1049-84.200 1052-72.700Q1055-61.200 1054-46.400L1054-46.400L971.400-45.800L971.400-62.600L1035.600-63.200L1024.200-55.400Q1025.600-65.400 1023.000-71.700Q1020.400-78 1015.400-80.900Q1010.400-83.800 1004.600-83.800L1004.600-83.800Q997.600-83.800 992.300-80Q987.000-76.200 984.000-69Q981.000-61.800 981.000-51.400L981.000-51.400Q981.000-35 988.100-27.600Q995.200-20.200 1006.200-20.200L1006.200-20.200Q1011.600-20.200 1015.200-21.700Q1018.800-23.200 1021.100-25.500Q1023.400-27.800 1024.700-30.600Q1026-33.400 1026.800-36L1026.800-36L1054.800-30Q1053.200-22.600 1049.700-16.600Q1046.200-10.600 1040.300-6.200Q1034.400-1.800 1026.100 0.500Q1017.800 2.800 1006.400 2.800ZM1116.200 37L1116.200 37Q1098.600 37 1087.300 34.300Q1076 31.600 1070.800 26.300Q1065.600 21 1065.600 13.400L1065.600 13.400Q1065.600 4.200 1072.900-1.600Q1080.200-7.400 1094.400-8.200L1094.400-8.200L1094.400-12.400Q1083.400-12.400 1077.500-14.600Q1071.600-16.800 1071.600-22.800L1071.600-22.800Q1071.600-28.400 1077.400-33Q1083.200-37.600 1096.600-40.200L1096.600-40.200L1096.600-44.400Q1084.400-45.400 1077.200-52.500Q1070-59.600 1070-71.200L1070-71.200Q1070-81 1075.600-89.100Q1081.200-97.200 1092.400-102.100Q1103.600-107 1120.400-107L1120.400-107L1175.200-107L1175.200-82.800L1141.800-87.200L1141.800-82.400Q1154.800-80.600 1160.400-76.400Q1166-72.200 1166-64.600L1166-64.600Q1166-56.600 1160.500-50.400Q1155-44.200 1145-40.700Q1135-37.200 1121.200-37.200L1121.200-37.200Q1118.800-37.200 1115.900-37.400Q1113-37.600 1105.200-38.400L1105.200-38.400Q1102-35.600 1100.200-33.700Q1098.400-31.800 1098.400-30.200L1098.400-30.200Q1098.400-29 1099.400-28.200Q1100.400-27.400 1102.300-27.100Q1104.200-26.800 1106.400-26.800L1106.400-26.800L1138.600-26.800Q1142.600-26.800 1149.100-26.300Q1155.600-25.800 1162.100-23.200Q1168.600-20.600 1173.100-14.800Q1177.600-9 1177.600 1.800L1177.600 1.800Q1177.600 13.600 1171 21.500Q1164.400 29.400 1150.800 33.200Q1137.200 37 1116.200 37ZM1120.400 11.400L1120.400 11.400Q1132 11.400 1138.400 10.200Q1144.800 9 1147.300 6.400Q1149.800 3.800 1149.800 0L1149.800 0Q1149.800-3.600 1148.400-5.700Q1147-7.800 1144.800-8.600Q1142.600-9.400 1140.300-9.600Q1138-9.800 1136.400-9.800L1136.400-9.800L1110.600-9.800Q1103.200-9.800 1099.700-6.300Q1096.200-2.800 1096.200 1.800L1096.200 1.800Q1096.200 5.600 1098.600 7.700Q1101 9.800 1106.300 10.600Q1111.600 11.400 1120.400 11.400ZM1119-53.200L1119-53.200Q1127.600-53.200 1131.900-57.800Q1136.200-62.400 1136.200-69.400L1136.200-69.400Q1136.200-77 1131.800-81.900Q1127.400-86.800 1119.200-86.800L1119.200-86.800Q1111-86.800 1106.400-81.900Q1101.800-77 1101.800-69.400L1101.800-69.400Q1101.800-64.800 1103.800-61.100Q1105.800-57.400 1109.600-55.300Q1113.400-53.200 1119-53.200ZM1227.200 0L1195.000 0L1195.000-105.600L1227.200-105.600L1227.200 0ZM1211.200-120.400L1211.200-120.400Q1202.000-120.400 1197.100-124.300Q1192.200-128.200 1192.200-135.400L1192.200-135.400Q1192.200-143 1197.100-146.900Q1202.000-150.800 1211.200-150.800L1211.200-150.800Q1220.600-150.800 1225.500-146.900Q1230.400-143 1230.400-135.600L1230.400-135.600Q1230.400-128.200 1225.500-124.300Q1220.600-120.400 1211.200-120.400ZM1295.400 2.800L1295.400 2.800Q1284.800 2.800 1276.200 0.900Q1267.600-1 1261.200-4.600Q1254.800-8.200 1250.700-13.300Q1246.600-18.400 1245.000-24.600L1245.000-24.600L1269.000-35.200Q1270.400-31.800 1273.900-28.300Q1277.400-24.800 1283.300-22.600Q1289.200-20.400 1297.600-20.400L1297.600-20.400Q1305.600-20.400 1310.100-22.700Q1314.600-25 1314.600-29.400L1314.600-29.400Q1314.600-32.600 1312.100-34.500Q1309.600-36.400 1304.600-37.900Q1299.600-39.400 1292.200-40.800L1292.200-40.800Q1284.600-42.400 1276.800-44.500Q1269.000-46.600 1262.200-50.300Q1255.400-54 1251.300-60.100Q1247.200-66.200 1247.200-75.600L1247.200-75.600Q1247.200-85.400 1252.400-92.700Q1257.600-100 1267.900-104.200Q1278.200-108.400 1293.000-108.400L1293.000-108.400Q1306.200-108.400 1316.200-105Q1326.200-101.600 1332.900-95.300Q1339.600-89 1342.200-80.200L1342.200-80.200L1316.400-71Q1315.400-75.400 1312.300-78.600Q1309.200-81.800 1304.500-83.500Q1299.800-85.200 1293.400-85.200L1293.400-85.200Q1285.600-85.200 1281.300-82.800Q1277.000-80.400 1277.000-76.400L1277.000-76.400Q1277.000-73.200 1279.900-71.100Q1282.800-69 1288.200-67.600Q1293.600-66.200 1301.000-64.600L1301.000-64.600Q1308.800-63 1316.500-60.900Q1324.200-58.800 1330.500-55.300Q1336.800-51.800 1340.500-46.100Q1344.200-40.400 1344.200-31.400L1344.200-31.400Q1344.200-20.800 1338.600-13.100Q1333.000-5.400 1322.100-1.300Q1311.200 2.800 1295.400 2.800ZM1403.200 2.600L1403.200 2.600Q1384.600 2.600 1375.800-7.300Q1367.000-17.200 1367.000-39L1367.000-39L1367.000-80.400L1352.000-80.400L1352.600-105.400L1363.400-105.400Q1369.800-105.600 1373.100-107.400Q1376.400-109.200 1377.200-114.200L1377.200-114.200L1379.800-129L1398.000-129L1398.000-105.600L1423.400-105.600L1423.400-79.400L1398.000-79.400L1398.000-40.400Q1398.000-33.600 1401.300-30.400Q1404.600-27.200 1411.400-27.200L1411.400-27.200Q1415.200-27.200 1418.600-28Q1422.000-28.800 1424.200-30.200L1424.200-30.200L1424.200-0.400Q1417.800 1.600 1412.500 2.100Q1407.200 2.600 1403.200 2.600ZM1475.600 0L1443.200 0L1443.200-49L1443.200-105.600L1469.600-105.600L1470.200-69.800L1474.200-69.800Q1475.600-83.800 1479.500-92.100Q1483.400-100.400 1490.700-104.200Q1498.000-108 1508.800-108L1508.800-108Q1510.400-108 1512.400-107.900Q1514.400-107.800 1517.000-107.400L1517.000-107.400L1515.800-73Q1512.600-74.600 1508.900-75.100Q1505.200-75.600 1502.400-75.600L1502.400-75.600Q1494.600-75.600 1488.900-72.600Q1483.200-69.600 1479.900-63.400Q1476.600-57.200 1475.600-47.800L1475.600-47.800L1475.600 0ZM1573.000 36.800L1573.000 36.800Q1565.000 36.800 1556.600 35.400Q1548.200 34 1540.700 31.300Q1533.200 28.600 1527.800 24.200L1527.800 24.200L1535.600-4.400Q1542.600 2.200 1552.500 5.400Q1562.400 8.600 1571.600 8.600L1571.600 8.600Q1582.200 8.600 1589.100 4.500Q1596.000 0.400 1599.700-8.100Q1603.400-16.600 1604.000-29.200L1604.000-29.200L1605.000-46.600L1600.200-46.600Q1598.400-33.600 1593.900-25.400Q1589.400-17.200 1582.500-13.300Q1575.600-9.400 1566.200-9.400L1566.200-9.400Q1554.600-9.400 1546.800-15.200Q1539.000-21 1535.100-32.700Q1531.200-44.400 1531.200-61.800L1531.200-61.800L1531.200-105.600L1563.600-105.600L1563.600-69.800Q1563.600-51.400 1567.300-43.500Q1571.000-35.600 1579.000-35.600L1579.000-35.600Q1583.200-35.600 1586.600-38Q1590.000-40.400 1592.400-44.800Q1594.800-49.200 1596.100-55.500Q1597.400-61.800 1597.400-69.600L1597.400-69.600L1597.400-105.600L1629.600-105.600L1629.600-28Q1629.600-15.400 1627.300-5Q1625.000 5.400 1620.500 13.200Q1616.000 21 1609.200 26.300Q1602.400 31.600 1593.400 34.200Q1584.400 36.800 1573.000 36.800Z" fill="#0B1A2E"/>
+</svg></span>
+</div>
+
+<main>
+<!-- HERO -->
+<section class="sec" style="padding-top:clamp(40px,6vw,80px)">
+  <div class="wrap">
+    <div class="t rv">
+      <a class="back" href="../">&#8592; Team hub</a><br><span class="pill"><i><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>The Upside Salary &#183; Compensation memorandum</span>
+      <h1 style="margin-top:22px"><span class="g">Sweat equity is a&nbsp;promise.</span> We pay&nbsp;cash.</h1>
+      <p class="sub">We don't hand out equity. We pay you a share of the revenue you bring in, every month the client stays. Your income grows with the book you build, not with someone else's&nbsp;exit.</p>
+    </div>
+    <div class="ill rv">
+      <svg viewBox="60 66 440 250" role="img" aria-label="A balance scale. One side holds a single equity ticket that says someday. The other holds a stack of monthly payouts. The payouts outweigh the ticket.">
+        <ellipse cx="280" cy="300" rx="190" ry="14" fill="#ECE6D6"/>
+        <path class="dw" pathLength="1" d="M280 100V282" stroke="#0B1A2E" stroke-width="2" fill="none"/>
+        <path class="dw" pathLength="1" d="M226 296C240 280 260 276 280 276C300 276 320 280 334 296Z" fill="none" stroke="#0B1A2E" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="280" cy="88" r="7" fill="none" stroke="#0B1A2E" stroke-width="2"/>
+        <g class="beam">
+          <path d="M120 100H440" stroke="#0B1A2E" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="280" cy="100" r="5" fill="#1F4FE0"/>
+          <g class="pan pl">
+            <path d="M150 100L106 176M150 100L194 176" stroke="#8C94A3" stroke-width="1.2"/>
+            <path d="M92 176Q150 198 208 176Z" fill="#F4F1EA" stroke="#0B1A2E" stroke-width="1.6" stroke-linejoin="round"/>
+            <g class="gem">
+              <g transform="rotate(-6 150 154)">
+                <path d="M106 136h88v12a6 6 0 0 0 0 12v12h-88v-12a6 6 0 0 0 0-12z" fill="#fff" stroke="#8C94A3" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M128 138v32" stroke="#C4CAD4" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <text x="116" y="158" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="9" fill="#8C94A3" transform="rotate(-90 116 156)">IOU</text>
+                <text x="136" y="152" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="10" fill="#0B1A2E">EQUITY</text>
+                <text x="136" y="165" font-family="Hanken Grotesk,Arial" font-size="9.5" fill="#8C94A3">someday</text>
+              </g>
+            </g>
+          </g>
+          <g class="pan pr">
+            <path d="M410 100L366 176M410 100L454 176" stroke="#8C94A3" stroke-width="1.2"/>
+            <path d="M352 176Q410 198 468 176Z" fill="#E7EDFC" stroke="#0B1A2E" stroke-width="1.6" stroke-linejoin="round"/>
+            <g class="pile">
+              <g><rect x="372" y="160" width="76" height="14" rx="3" fill="#fff" stroke="#1F4FE0" stroke-width="1.3"/><text x="380" y="170.5" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="8" fill="#1F4FE0">JAN</text><path d="M402 167h38" stroke="#C9D3EE" stroke-width="2"/></g>
+              <g><rect x="374" y="145" width="76" height="14" rx="3" fill="#fff" stroke="#1F4FE0" stroke-width="1.3" transform="rotate(-2 412 152)"/><text x="382" y="155.5" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="8" fill="#1F4FE0" transform="rotate(-2 412 152)">FEB</text><path d="M404 152h38" stroke="#C9D3EE" stroke-width="2" transform="rotate(-2 412 152)"/></g>
+              <g><rect x="371" y="130" width="76" height="14" rx="3" fill="#fff" stroke="#1F4FE0" stroke-width="1.3" transform="rotate(2 409 137)"/><text x="379" y="140.5" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="8" fill="#1F4FE0" transform="rotate(2 409 137)">MAR</text><path d="M401 137h38" stroke="#C9D3EE" stroke-width="2" transform="rotate(2 409 137)"/></g>
+              <g><rect x="373" y="115" width="76" height="14" rx="3" fill="#fff" stroke="#1F4FE0" stroke-width="1.3" transform="rotate(-1 411 122)"/><text x="381" y="125.5" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="8" fill="#1F4FE0" transform="rotate(-1 411 122)">APR</text><path d="M403 122h38" stroke="#C9D3EE" stroke-width="2" transform="rotate(-1 411 122)"/></g>
+              <g><rect x="372" y="100" width="76" height="14" rx="3" fill="#1F4FE0" transform="rotate(1 410 107)"/><text x="380" y="110.5" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="8" fill="#fff" transform="rotate(1 410 107)">MAY</text><path d="M402 107h38" stroke="#8FA9F0" stroke-width="2" transform="rotate(1 410 107)"/></g>
+              <g><path d="M452 92l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FF5A3C"/></g>
+            </g>
+          </g>
+        </g>
+        <text x="150" y="246" text-anchor="middle" class="it">someday, maybe</text>
+        <text x="410" y="246" text-anchor="middle" class="it" fill="#1F4FE0">paid every month</text>
+      </svg>
+    </div>
+    <p class="quote rv" style="margin-top:8px">You can't pay rent with <span>someday.</span></p>
+  </div>
+</section>
+
+<!-- CAPS -->
+<section class="sec rule" id="sell">
+  <div class="wrap">
+    <div class="capsgrid">
+      <div class="capsl rv">
+        <span class="pill"><i><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>For people who sell</span>
+        <h2 style="margin-top:18px"><span class="g">Most sales jobs cap&nbsp;you.</span> <span class="nw">Ours compounds.</span></h2>
+        <p class="sub" style="margin-left:0">A typical injectable rep job pays a base plus a bonus that stops at a cap. We pay you a share of every account you close, every month it&nbsp;stays.</p>
+        <div class="chips"><span><i><svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Uncapped</span><span><i><svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>No territories</span><span><i><svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Unlimited targets</span><span><i><svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>No quota</span><span><i><svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Fixed share for&nbsp;life*</span></div>
+        <p class="unheard">Unheard of in aesthetics sales. <span>That's the&nbsp;point.</span></p>
+      </div>
+      <div class="capsr rv">
+        <div class="mock"><div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Monthly pay<span class="tag">2 accounts a month</span></div><div id="mline"></div></div>
+      </div>
+    </div>
+
+    <div class="ifclose rv">
+      <div class="ifh"><span class="eye" style="margin:0">If you close</span><span><b>2</b> new accounts a month</span><span><b>$5,000</b> a month each</span><span>about <b>3%</b> of clients cancel each month</span></div>
+      <div class="ycards">
+        <div><small>Year 1</small><b>$99K</b><em>~20 accounts paying</em><span>Below a typical job ($140K). The build&nbsp;year.</span></div>
+        <div><small>Year 2</small><b>$155K</b><em>~35 accounts paying</em><span>Past a typical job at target&nbsp;($144K).</span></div>
+        <div><small>Year 3</small><b class="bl">$190K</b><em>~44 accounts paying</em><span>Past a typical job at its cap ($187K), still&nbsp;climbing.</span></div>
+      </div>
+      <div class="ifgrid">
+        <div class="mock">
+          <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Your pay, year by year<span class="tag">Model</span></div>
+          <div class="ylegend"><span><i style="background:#163BAF"></i>25% bonus, months 1 to&nbsp;3</span><span><i style="background:#1F4FE0"></i>5%, this year's&nbsp;accounts</span><span><i style="background:#9FB4F2"></i>5%, earlier&nbsp;accounts</span><span><i style="background:#E4DCCB"></i>Typical job (dashed:&nbsp;cap)</span></div>
+          <div id="ychart"></div>
+          <p class="cnote">The light blue is accounts you already closed, still paying. It's the part that keeps&nbsp;growing.</p>
+        </div>
+        <div class="mock">
+          <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Commission statement<span class="tag">One account</span></div>
+          <div class="strip12"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="seq">
+            <div class="line"><span>Client pays Local AI Registry<small>Every month</small></span><span style="font:700 16px/1 var(--head);color:var(--ink)">$5,000</span></div>
+            <div class="line"><span>Months 1 to 3<small>25% each month</small></span><span class="st ok">$1,250 a month</span></div>
+            <div class="line"><span>Month 4 and on<small>5%, for as long as they&nbsp;pay*</small></span><span class="st ok">$250 a month</span></div>
+          </div>
+          <div class="total"><span>Your first year</span><b class="bl">$6,000</b></div>
+          <p class="stnote">Then <b>$3,000 a year</b>, every year it stays. At 3% cancelling a month, the average client stays <b>about 33 months</b>: 3 big paychecks, then about 30&nbsp;more.</p>
+        </div>
+      </div>
+    </div>
+    <p class="note" style="max-width:760px;margin-left:auto;margin-right:auto">Lumis model of the draft plan: $5,000 a month accounts, 3% of accounts cancel each month, rep stays on the team all 3 years. Typical job built from public figures: $100K base plus a $40K target bonus capped at 2&#215;, base up 3.5% a year. *Paid while you're on the team; terms after you leave are still being set. Illustrative, not a guarantee. Draft rates until your written plan is&nbsp;signed.</p>
+    <p class="quote rv">The cap stops them. <span>Nothing stops the&nbsp;book.</span></p>
+  </div>
+</section>
+
+<!-- THE OLD DEAL -->
+<section class="sec panel">
+  <div class="wrap">
+    <div class="t rv">
+      <span class="eye">Your current deal</span>
+      <h2><span class="g">Your current role?</span> <span class="nw">All the risk is on&nbsp;you.</span></h2>
+      <p class="sub">The typical job pays four ways: salary, bonus, raises and equity. Each one sounds generous, and each one quietly puts the risk back on you, the person doing the&nbsp;work.</p>
+    </div>
+    <div class="catch rv">
+      <figure>
+        <svg viewBox="0 0 160 96" aria-hidden="true"><rect x="24" y="12" width="112" height="22" rx="5" fill="#FF5A3C"/><text x="80" y="27" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="10.5" letter-spacing=".5" fill="#fff">MAX &#8776; 2&#215; TARGET</text><g class="bump"><path d="M80 90V42" stroke="#1F4FE0" stroke-width="3" stroke-linecap="round"/><path d="M71 51l9-10 9 10" fill="none" stroke="#1F4FE0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M60 42l-10-5M100 42l10-5M58 50H46M102 50h12" stroke="#8C94A3" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <figcaption><span class="cth"><b>The cap</b><em>Capped</em></span><strong>7%</strong>of pharma rep incentive plans are uncapped. The average maximum is about 2&#215;&nbsp;target.<span class="here">Here: uncapped.</span></figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 160 96" aria-hidden="true"><path d="M14 18L128 30" stroke="#0B1A2E" stroke-width="3" stroke-linecap="round"/><g class="swing2"><path d="M124 30V50" stroke="#8C94A3" stroke-width="1.4"/><path d="M116 50h16l-8 36z" fill="#FF5A3C"/><path d="M120 50l-3-8M124 50v-9M128 50l3-8" stroke="#2F9E6E" stroke-width="2" stroke-linecap="round"/></g><rect x="24" y="40" width="58" height="22" rx="11" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/><text x="53" y="55" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="10.5" fill="#0B1A2E">MAYBE?</text></svg>
+        <figcaption><span class="cth"><b>The bonus</b><em>Maybe</em></span><strong>~30%</strong>of incentive plans paid above target in&nbsp;2025.<span class="here">Here: a fixed share of cash collected. No target to&nbsp;miss.</span></figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 160 96" aria-hidden="true"><path d="M58 44C58 60 54 70 58 86M108 52C108 66 112 74 108 86" stroke="#8C94A3" stroke-width="1.2" fill="none"/><g class="float1"><ellipse cx="58" cy="26" rx="20" ry="23" fill="#FF5A3C"/><text x="58" y="30" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="10" fill="#fff">+31.5%</text></g><g class="float2"><ellipse cx="108" cy="36" rx="17" ry="19" fill="#8FA9F0"/><text x="108" y="40" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="9.5" fill="#0B1A2E">+29.8%</text></g><text x="58" y="96" text-anchor="middle" class="lab">PRICES</text><text x="108" y="96" text-anchor="middle" class="lab">RAISES</text></svg>
+        <figcaption><span class="cth"><b>The raise</b><em>Slow</em></span><strong>3.5%</strong>a typical salary raise, behind prices since&nbsp;2019.<span class="here">Here: year 1 is your seed raise. Every account after is another&nbsp;raise.</span></figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 160 96" aria-hidden="true"><g transform="rotate(-6 80 50)"><rect x="22" y="26" width="92" height="46" rx="6" fill="#fff" stroke="#0B1A2E" stroke-width="1.4"/><text x="68" y="48" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="14" letter-spacing="1" fill="#0B1A2E">EQUITY</text><rect x="40" y="55" width="56" height="11" rx="3" fill="#C4CAD4"/><text x="68" y="63.5" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="7.5" fill="#fff">TRY AGAIN</text><rect x="114" y="26" width="30" height="46" rx="6" fill="none" stroke="#FF5A3C" stroke-width="1.4" stroke-dasharray="3 3"/><text x="129" y="53" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="9" fill="#C2361A">EXIT?</text></g></svg>
+        <figcaption><span class="cth"><b>Equity</b><em>Someday</em></span><strong>3 in 4</strong>venture-backed startups never return investors'&nbsp;cash.<span class="here">Here: cash from your first&nbsp;month.</span></figcaption>
+      </figure>
+    </div>
+    <p class="quote rv">The offer letter says "owner." <span>The math says&nbsp;employee.</span></p>
+  </div>
+</section>
+
+<!-- SWEAT EQUITY -->
+<section class="sec">
+  <div class="wrap">
+    <div class="t rv">
+      <span class="eye">Equity vs. cash</span>
+      <h2><span class="g">Why rev share</span> <span class="nw">over&nbsp;equity?</span></h2>
+      <p class="sub">Because most startup equity ends up worth zero. A Harvard Business School study of about 2,000 venture-backed startups found 3 out of 4 never paid their investors back, and employees get paid after investors. Rev share pays you in cash, every&nbsp;month.</p>
+    </div>
+    <div class="rv">
+      <div class="dots100" role="img" aria-label="100 startups. 75 never return investors' money. 25 do." id="dots"></div>
+      <div class="legend"><span><i style="background:#DADEE6"></i>Never paid investors back</span><span><i style="background:#1F4FE0"></i>Did</span></div>
+    </div>
+    <div class="stats rv">
+      <div><b class="c">3 in 4</b><span>venture-backed startups never return their investors'&nbsp;cash</span></div>
+      <div><b>4 years</b><span>to fully vest. The median employee stays about&nbsp;two.</span></div>
+    </div>
+    <p class="quote rv">Sweat equity asks you to bet your rent on <span>someone else's&nbsp;exit.</span></p>
+  </div>
+</section>
+
+<!-- THE STORM -->
+<section class="sec rule">
+  <div class="wrap">
+    <div class="t rv">
+      <span class="eye">Macro backdrop</span>
+      <h2><span class="g">You produce more.</span> <span class="nw">You're paid the same.</span></h2>
+      <p class="sub">Since 1979, what the average American worker produces in an hour is up about 90%. Their pay is up about 33%. The gap didn't disappear. It went to someone&nbsp;else.</p>
+    </div>
+    <div class="ill rv">
+      <svg viewBox="0 0 620 300" role="img" aria-label="Line chart from 1979 to 2025. Productivity rises about 90 percent. Typical pay rises about 33 percent.">
+        <path d="M50 260H600" stroke="rgba(11,26,46,.15)"/>
+        <path d="M50 200H600M50 140H600M50 80H600" stroke="rgba(11,26,46,.06)"/>
+        <text x="50" y="290" class="lab" style="font-size:16px">1979</text><text x="600" y="290" text-anchor="end" class="lab" style="font-size:16px">2025</text>
+        <path class="ln" style="--len:640" d="M50 200C120 190 170 172 230 158S350 128 420 108 540 70 600 60" fill="none" stroke="#1F4FE0" stroke-width="3" stroke-linecap="round"/>
+        <path class="ln l2" style="--len:600" d="M50 200C110 196 160 198 230 192S350 182 420 176 540 166 600 158" fill="none" stroke="#FF5A3C" stroke-width="3" stroke-linecap="round"/>
+        <g class="fd">
+          <circle cx="600" cy="60" r="5" fill="#1F4FE0"/><circle cx="600" cy="158" r="5" fill="#FF5A3C"/>
+          <text x="590" y="38" text-anchor="end" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="22" fill="#1F4FE0">You produce +90%</text>
+          <text x="590" y="192" text-anchor="end" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="22" fill="#C2361A">You're paid +33%</text>
+          <path d="M612 66V152" stroke="#8C94A3" stroke-width="1.2" stroke-dasharray="3 4"/>
+        </g>
+      </svg>
+      <p class="note">Economic Policy Institute, 1979 to 2025. Curves drawn to the published&nbsp;endpoints.</p>
+    </div>
+    <div class="tiles">
+      <div class="tile rv"><b>5x</b><span>A typical home now costs about five years of household income. It used to be closer to&nbsp;two.</span></div>
+      <div class="tile rv"><b>3.5%</b><span>The typical raise in 2025. Since 2022, raises have fallen behind&nbsp;prices.</span></div>
+      <div class="tile rv"><b>13%</b><span>Drop in jobs for 22 to 25 year olds in the roles AI can do most, since late&nbsp;2022.</span></div>
+    </div>
+    <p class="quote rv">None of this is your fault. <span>It's the&nbsp;weather.</span></p>
+  </div>
+</section>
+
+<!-- HOW WE PAY -->
+<section class="sec panel">
+  <div class="wrap">
+    <div class="t rv">
+      <span class="eye">Compensation structure</span>
+      <h2><span class="g">Close an account.</span> <span class="nw">Get paid for years.</span></h2>
+      <p class="sub">A big share up front, so the work pays fast. Then a monthly share for as long as the client keeps paying. Plus a cut of the big enterprise deals you open&nbsp;up.</p>
+    </div>
+    <div class="rates rv">
+      <div class="rate"><b>25%</b><h3>Of the first 3 months</h3><p>Of every account you close. Fast money for the work you just&nbsp;did.</p><div class="eg"><span>A $5,000 a month account pays you <b style="display:inline;font:inherit;font-weight:700;color:var(--ink)">$3,750</b> up&nbsp;front.</span></div></div>
+      <div class="rate"><b>5%</b><h3>Of every month after</h3><p>For as long as the client keeps paying. No cap, no quota, no&nbsp;reset.*</p><div class="eg"><span>That same account adds <b style="display:inline;font:inherit;font-weight:700;color:var(--ink)">$3,000</b> a year, every&nbsp;year.</span></div></div>
+      <div class="rate lum"><b>10%</b><h3>Of first-year cash on Lumis deals</h3><p>When someone you introduce signs an enterprise contract with&nbsp;Lumis.</p><div class="eg"><span>Know a brand leader? One intro can be worth more than a year of&nbsp;raises.</span></div></div>
+    </div>
+    
+    <p class="draft rv">Draft plan rates until your written plan is signed. *Paid for as long as the client pays while you're on the team. What happens after you leave is still being set in the draft&nbsp;plan.</p>
+    
+  </div>
+</section>
+
+<!-- RELATIONSHIPS -->
+<section class="sec rule">
+  <div class="wrap">
+    <div class="t rv">
+      <span class="eye">Distribution</span>
+      <h2><span class="g">Your relationships,</span> <span class="nw">finally paying you.</span></h2>
+      <p class="sub">You've spent years earning people's trust. At a salary job, your company rents that trust and keeps the upside. Here, every introduction you make pays you back for as long as the client&nbsp;stays.</p>
+    </div>
+    <div class="net rv">
+      <svg viewBox="10 20 540 345" role="img" aria-label="You in the center, connected to four people you already know. Two local businesses go to Local AI Registry and pay you monthly. Two brand contacts go to Lumis and pay you 10 percent.">
+        <path class="wire" style="--k:1" pathLength="1" d="M280 190C220 160 180 120 130 95" fill="none" stroke="#1F4FE0" stroke-width="1.8"/>
+        <path class="wire" style="--k:2" pathLength="1" d="M280 190C340 160 380 120 430 95" fill="none" stroke="#1F4FE0" stroke-width="1.8"/>
+        <path class="wire" style="--k:3" pathLength="1" d="M280 190C220 220 180 260 130 285" fill="none" stroke="#1F4FE0" stroke-width="1.8"/>
+        <path class="wire" style="--k:4" pathLength="1" d="M280 190C340 220 380 260 430 285" fill="none" stroke="#1F4FE0" stroke-width="1.8"/>
+        <g class="node" style="--k:0"><circle cx="280" cy="190" r="40" fill="#0B1A2E"/><text x="280" y="197" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="20" fill="#fff">You</text></g>
+        <g class="node" style="--k:1"><circle cx="130" cy="95" r="28" fill="#fff" stroke="#0B1A2E" stroke-width="1.6"/><circle cx="130" cy="88" r="7" fill="none" stroke="#0B1A2E" stroke-width="1.6"/><path d="M117 106c3-8 23-8 26 0" fill="none" stroke="#0B1A2E" stroke-width="1.6" stroke-linecap="round"/></g>
+        <g class="node" style="--k:2"><circle cx="430" cy="95" r="28" fill="#fff" stroke="#1F4FE0" stroke-width="1.6"/><circle cx="430" cy="88" r="7" fill="none" stroke="#1F4FE0" stroke-width="1.6"/><path d="M417 106c3-8 23-8 26 0" fill="none" stroke="#1F4FE0" stroke-width="1.6" stroke-linecap="round"/></g>
+        <g class="node" style="--k:3"><circle cx="130" cy="285" r="28" fill="#fff" stroke="#0B1A2E" stroke-width="1.6"/><path d="M116 296v-14l14-9 14 9v14z" fill="none" stroke="#0B1A2E" stroke-width="1.6" stroke-linejoin="round"/><path d="M126 296v-7h8v7" fill="none" stroke="#0B1A2E" stroke-width="1.6"/></g>
+        <g class="node" style="--k:4"><circle cx="430" cy="285" r="28" fill="#fff" stroke="#1F4FE0" stroke-width="1.6"/><circle cx="430" cy="278" r="7" fill="none" stroke="#1F4FE0" stroke-width="1.6"/><path d="M417 296c3-8 23-8 26 0" fill="none" stroke="#1F4FE0" stroke-width="1.6" stroke-linecap="round"/></g>
+        <text x="130" y="48" text-anchor="middle" class="nl">A practice owner</text>
+        <text x="430" y="48" text-anchor="middle" class="nl">A brand director</text>
+        <text x="130" y="340" text-anchor="middle" class="nl">Your local shop</text>
+        <text x="430" y="340" text-anchor="middle" class="nl">An old colleague</text>
+        <g class="coin" style="--k:1"><rect x="80" y="132" width="100" height="28" rx="14" fill="#E7EDFC"/><text x="130" y="151" text-anchor="middle" class="nk">25% → 5%</text></g>
+        <g class="coin" style="--k:2"><rect x="380" y="132" width="100" height="28" rx="14" fill="#0B1A2E"/><text x="430" y="151" text-anchor="middle" class="nk" style="fill:#fff">10%</text></g>
+        <g class="coin" style="--k:3"><rect x="80" y="222" width="100" height="28" rx="14" fill="#E7EDFC"/><text x="130" y="241" text-anchor="middle" class="nk">25% → 5%</text></g>
+        <g class="coin" style="--k:4"><rect x="380" y="222" width="100" height="28" rx="14" fill="#0B1A2E"/><text x="430" y="241" text-anchor="middle" class="nk" style="fill:#fff">10%</text></g>
+      </svg>
+    </div>
+    <div class="lanes">
+      <div class="lane rv"><span class="k">Know a local business?</span><h3>Bring them to Local AI&nbsp;Registry.</h3><p>Doctors, med spas, dentists, shops, restaurants. Anyone who wants to be the answer when people ask&nbsp;AI.</p><span class="to">25% up front, then 5% every&nbsp;month</span></div>
+      <div class="lane rv"><span class="k">Know a brand leader?</span><h3>Bring them to Lumis&nbsp;Cognition.</h3><p>Pharma, device and consumer brands that need to know where demand is and who is behind&nbsp;it.</p><span class="to">10% of first-year&nbsp;cash</span></div>
+    </div>
+    <div class="why rv">
+      <ul>
+        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Your network stays yours.</b> At most jobs, your contacts become the company's pipeline. Here, every intro is credited to you and paid to&nbsp;you.</span></li>
+        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Trust is the hardest part of any sale.</b> You already did it. We handle the audit, the pitch and the&nbsp;work.</span></li>
+        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>One relationship, years of pay.</b> A client you bring in this month can still be paying you years from&nbsp;now.</span></li>
+        <li><span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>You're helping them, not selling them.</b> We guarantee the result, so you can introduce people you care about with a clear&nbsp;conscience.</span></li>
+      </ul>
+    </div>
+    <p class="quote rv">You spent years earning their trust. <span>Get paid for it for&nbsp;years.</span></p>
+  </div>
+</section>
+
+<!-- CLIENTS STAY -->
+<section class="sec panel">
+  <div class="wrap">
+    <div class="t rv">
+      <span class="eye">Retention</span>
+      <h2><span class="g">Clients stay.</span> <span class="nw">So your pay stays.</span></h2>
+      <p class="sub">We don't sell one-time campaigns. We sell the ongoing work of being found on Google and named by AI. A business that wants customers doesn't switch that&nbsp;off.</p>
+    </div>
+    <div class="fig rv">
+      <div class="mock">
+        <div class="mhead"><span class="dots"><i></i><i></i><i></i></span>Month after month<span class="tag">One account</span></div>
+        <div class="coins"><div class="cl3"><span class="ck">25% &#183; months 1 to 3</span><div id="big"></div></div><div class="cr3"><span class="ck">5% &#183; $250 every month after</span><div id="small"></div></div></div>
+        <div class="mfoot"><span style="color:var(--blue)">Year 1: $6,000</span><span>Each year after: $3,000</span></div>
+      </div>
+      <p class="note">If 3% of clients cancel in a given month, the average client stays about 33 months. A rep closing 2 accounts a month has about 44 of these paying by year&nbsp;3.</p>
+    </div>
+    <p class="quote rv">Insurance agents have earned renewals this way for a century. <span>We pay ours&nbsp;monthly.</span></p>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section class="sec">
+  <div class="wrap">
+    <div class="t rv">
+      <span class="eye">Earnings model</span>
+      <h2><span class="g">Same sales every month.</span> <span class="nw">Pay keeps climbing.</span></h2>
+      <p class="sub">Old clients stack under new ones. Close the same number of accounts every month and your pay still grows, year after&nbsp;year.</p>
+    </div>
+    <div class="calc rv">
+      <div class="ctl" style="grid-template-columns:minmax(0,1fr)">
+        <div>
+          <label for="cv">New accounts a month <output id="cvo">2</output></label>
+          <input type="range" id="cv" min="1" max="5" step="1" value="2">
+          <p class="hint">Each paying $5,000 a month. Your pay each quarter is shown&nbsp;below.</p>
+        </div>
+      </div>
+      <div class="cout">
+        <div><b id="o1">$0</b><span>Year 1&nbsp;pay</span></div>
+        <div><b id="o2">$0</b><span>Year 2&nbsp;pay</span></div>
+        <div><b id="o3">$0</b><span>Year 3, same sales&nbsp;pace</span></div>
+      </div>
+      <div class="cchart" id="chart" aria-hidden="true"></div>
+      <p class="cnote">Illustrative model, not a guarantee: $5,000 a month accounts, 3% of accounts cancel each month, draft plan rates. Lumis enterprise deals not&nbsp;included.</p>
+    </div>
+    <p class="quote rv">Your income is everything you've ever won <span>that's still with&nbsp;us.</span></p>
+  </div>
+</section>
+
+<!-- JOB SIDE BY SIDE -->
+<section class="sec panel">
+  <div class="wrap">
+    <div class="t rv">
+      <span class="eye">Role comparison</span>
+      <h2><span class="g">Every other job has a&nbsp;catch.</span> <span class="nw">Here's the job.</span></h2>
+      <p class="sub">Same hustle, different math. One job keeps you on a treadmill. The other keeps&nbsp;spinning.</p>
+    </div>
+    <div class="cmp job rv">
+      <div class="hd"><span class="hdl"><i class="it2">same hustle, different&nbsp;math</i></span>
+        <span class="hdc"><svg viewBox="0 0 200 110" aria-hidden="true"><path d="M30 92h130l14-18" fill="none" stroke="#0B1A2E" stroke-width="2.2" stroke-linejoin="round"/><rect x="34" y="82" width="124" height="8" rx="4" fill="none" stroke="#0B1A2E" stroke-width="1.6"/><path class="belt" d="M40 86h112" stroke="#0B1A2E" stroke-width="3" stroke-dasharray="4 5"/><path d="M174 74L182 22" stroke="#0B1A2E" stroke-width="2.2"/><rect x="172" y="12" width="22" height="12" rx="2" fill="#FF5A3C"/><path class="spinr" d="M118 70a18 18 0 1 0-10-26" fill="none" stroke="#FF5A3C" stroke-width="2.2" stroke-linecap="round"/><path d="M104 40l4 6 6-3" fill="none" stroke="#FF5A3C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><g font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="8.5" fill="#0B1A2E"><rect x="6" y="6" width="74" height="16" rx="8" fill="#fff" stroke="#0B1A2E"/><text x="43" y="17" text-anchor="middle">OFFICE VISITS</text><rect x="88" y="4" width="58" height="16" rx="8" fill="#fff" stroke="#0B1A2E"/><text x="117" y="15" text-anchor="middle">TRAININGS</text><rect x="4" y="30" width="54" height="16" rx="8" fill="#fff" stroke="#0B1A2E"/><text x="31" y="41" text-anchor="middle">DINNERS</text><rect x="6" y="52" width="54" height="16" rx="8" fill="#fff" stroke="#0B1A2E"/><text x="33" y="63" text-anchor="middle">PROMOS</text><text x="78" y="72">RE-WIN</text></g></svg><b>Typical injectable rep</b></span>
+        <span class="hdc us"><svg viewBox="0 0 200 110" aria-hidden="true"><g class="wheel"><circle cx="90" cy="58" r="42" fill="#1F4FE0" stroke="#0B1A2E" stroke-width="2"/><circle cx="90" cy="58" r="30" fill="none" stroke="#fff" stroke-width="1.4" opacity=".5"/><path d="M90 28v60M60 58h60M69 37l42 42M111 37L69 79" stroke="#fff" stroke-width="2.4"/><circle cx="90" cy="58" r="8" fill="#fff" stroke="#0B1A2E" stroke-width="1.6"/></g><path d="M50 30a52 52 0 0 1 50-24" fill="none" stroke="#FF5A3C" stroke-width="2.2" stroke-linecap="round"/><path d="M95 2l6 4-5 5" fill="none" stroke="#FF5A3C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M134 82a52 52 0 0 1-30 22" fill="none" stroke="#FF5A3C" stroke-width="2.2" stroke-linecap="round"/><rect x="138" y="20" width="58" height="18" rx="9" fill="#fff" stroke="#0B1A2E"/><text x="167" y="32.5" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="8.5" fill="#0B1A2E">CHECK-IN</text><text x="168" y="100" text-anchor="middle" class="it" style="font-size:13px;fill:#1F4FE0">keeps spinning</text></svg><b>Lumis + LAIR</b></span></div>
+      <div class="r"><b>Pay ceiling</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Bonus capped, about 2&#215;&nbsp;target</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> Uncapped</span></span></div>
+      <div class="r"><b>Territory</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Fixed and assigned to&nbsp;you</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> None. Sign anyone,&nbsp;anywhere</span></span></div>
+      <div class="r"><b>Who you can sell to</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> A short list of local&nbsp;practices</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> Unlimited: any business that wants Google and AI&nbsp;visibility</span></span></div>
+      <div class="r"><b>Quota</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Set for you, resets every&nbsp;year</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> None</span></span></div>
+      <div class="r"><b>Pay from one sale</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Counts toward this year's&nbsp;quota</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> Fixed 5% every month, for the life of the&nbsp;account*</span></span></div>
+      <div class="r"><b>Your network</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Becomes the company's&nbsp;pipeline</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> Every intro credited and paid to&nbsp;you</span></span></div>
+      <div class="r"><b>Where you work</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Your territory, from the&nbsp;car</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> A laptop,&nbsp;anywhere</span></span></div>
+      <div class="r"><b>Nights, weekends, events</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Dinners,&nbsp;lunch-and-learns</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> None</span></span></div>
+      <div class="r"><b>Competitive selling</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Rival brands, same&nbsp;accounts</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> None. All green&nbsp;space</span></span></div>
+      <div class="r"><b>Upkeep once won</b><span class="old"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Typical rep:</span> Constant visits, trainings,&nbsp;re-winning</span></span><span class="new"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> Minimal. Our team runs the&nbsp;work</span></span></div>
+      <div class="r"><b>Base salary</b><span class="old"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Typical rep:</span> Yes</span></span><span class="new"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> No. Year 1 is the build&nbsp;year</span></span></div>
+      <div class="r"><b>Benefits</b><span class="old"><span class="ok"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#1F4FE0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="k">Typical rep:</span> Usually</span></span><span class="new"><span class="x"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="#C2361A" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="k">Lumis + LAIR:</span> Not included in these&nbsp;figures</span></span></div>
+    </div>
+    <p class="note" style="max-width:760px;margin-left:auto;margin-right:auto">*Paid for as long as the client pays while you're on the team. What happens after you leave is still being set in the draft plan. Effort comparison reflects how we run accounts, not a measured&nbsp;study.</p>
+    <div class="pair">
+      <div class="rv"><b class="kk">Not a new idea</b><p>Insurance agents earn 40 to 90% of first-year premium, then 2 to 5% renewals for years. We pay the renewal monthly, on subscriptions clients rarely switch&nbsp;off.</p></div>
+      <div class="rv"><b class="kk">The honest part</b><p>No base salary, so year 1 pays less. Upkeep is light, not zero. If an account cancels, its share stops. Figures are cash pay; salaried jobs usually add benefits. Pay, not ownership. Rates are draft until your written plan is&nbsp;signed.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TERM SHEET -->
+<section class="sec rule hasts" id="terms">
+  <div class="wrap">
+    <div class="t rv">
+      <span class="eye">The plan, in writing</span>
+      <h2><span class="g">Seen the examples?</span> <span class="nw">Here are the&nbsp;terms.</span></h2>
+    </div>
+    <article class="letter ts rv" aria-label="Summary of principal terms, sales compensation plan">
+      <header class="lh">
+        <div class="lhl"><svg viewBox="14 10 76 76" aria-hidden="true"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="#1F4FE0"/><path d="M14 86 L14 66 L34 86 Z" fill="#FF5A3C"/></svg><div><b>LUMIS COGNITION, LLC</b><span>Sales compensation plan</span></div></div>
+        <dl class="dctl"><div><dt>Document</dt><dd>LC-COMP-2026-01</dd></div><div><dt>Version</dt><dd>0.9 draft</dd></div><div><dt>Effective</dt><dd>On signing</dd></div></dl>
+        <div class="stamp">Draft</div>
+      </header>
+      <div class="lrule"></div>
+      <h3 class="tstitle">Summary of Principal Terms</h3>
+      <p class="tssub">Revenue share plan for Local AI Registry and Lumis Cognition. For discussion only. Final terms are set by your signed written&nbsp;plan.</p>
+      <div class="sched wide">
+        <table>
+          <tr><th>Up-front commission</th><td>25% of cash collected in months 1 to 3 of each account you&nbsp;close</td></tr>
+          <tr><th>Residual commission</th><td>5% of cash collected every month after, for as long as the client pays while you are on the&nbsp;team</td></tr>
+          <tr><th>Enterprise referral</th><td>10% of first-year cash collected when an introduction signs an enterprise contract with Lumis&nbsp;Cognition</td></tr>
+          <tr><th>Payment basis</th><td>Cash collected</td></tr>
+          <tr><th>Cap</th><td>None</td></tr>
+          <tr><th>Quota</th><td>None</td></tr>
+          <tr><th>Territory</th><td>None</td></tr>
+          <tr><th>Base salary</th><td>None. Year 1 is the build&nbsp;year</td></tr>
+        </table>
+      </div>
+      <div class="sched wide">
+        <h4>Annex 1 <span>Illustrative unit economics, per account</span></h4>
+        <table class="num">
+          <tr><th>Monthly recurring revenue (MRR)</th><td>$5,000</td></tr>
+          <tr><th>Annual run rate</th><td>$60,000</td></tr>
+          <tr><th>Assumed monthly churn</th><td>3.0%</td></tr>
+          <tr><th>Expected account life (1 &#247; churn)</th><td>~33 months</td></tr>
+          <tr><th>Expected lifetime revenue</th><td>~$166,700</td></tr>
+          <tr><th>Expected commission over account life</th><td>~$11,200</td></tr>
+          <tr class="tot"><th>Commission as a share of lifetime revenue</th><td>~6.7%</td></tr>
+        </table>
+        <p class="tsnote">Expected values at a constant 3% monthly churn. For the Company, commission is a variable cost paid on cash collected, so it scales with revenue rather than headcount. For the participant, each account behaves like a small annuity: a front-loaded payout, then a steady monthly cash&nbsp;flow.</p>
+      </div>
+      <footer class="lfoot">Lumis Cognition, LLC &#183; Front desk (213)&nbsp;928&#8209;2348 &#183; Summary of Principal Terms &#183; Draft, non-binding &#183; Page 1 of&nbsp;1</footer>
+    </article>
+  </div>
+</section>
+
+<!-- CLOSE -->
+<section class="close">
+  <div class="wrap">
+    <div class="t rv">
+      <svg class="closelogo" viewBox="14 10 76 76" aria-hidden="true"><path d="M14 86 L14 10 L39.3 35.3 L38 62 L64.7 60.7 L90 86 Z" fill="#fff"/><path d="M14 86 L14 66 L34 86 Z" fill="#FF5A3C"/></svg>
+      <h2><span class="g">Stop building someone else's&nbsp;someday.</span> Build your&nbsp;book.</h2>
+      <p class="sub">This is new. Most companies won't pay this way because they'd rather keep the upside. We think the people who do the work should&nbsp;own it.</p>
+      <div class="guar">
+        <span class="seal"><svg width="18" height="18" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <p>The whole deal in one line: bring in a client, and earn your share every month they&nbsp;stay.<small>No cliff, no vesting, no&nbsp;someday.</small></p>
+      </div>
+      <a class="cta" href="mailto:hello@lumiscognition.com?subject=The%20Upside%20Salary">Talk to Aneesh and&nbsp;Steve</a>
+      <div class="morel"><a href="../">&#8592; Team hub</a><a href="../agreement/">Your agreement &#8594;</a><a href="../playbook/">Sales Training 101&nbsp;&#8594;</a></div>
+      <div class="who2">
+        <div><img src="data:image/jpeg;base64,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" alt="Aneesh Patel"><span><b>Aneesh Patel, PharmD</b><span>Co-founder and CEO, Lumis&nbsp;Cognition</span></span></div>
+        <div><img src="data:image/jpeg;base64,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" alt="Steve Lee"><span><b>Steve Lee</b><span>Co-founder and CEO, Local&nbsp;AI&nbsp;Registry</span></span></div>
+      </div>
+      <details>
+        <summary>Where these numbers come from</summary>
+        <p>Adapted from our white paper The Upside Salary (June 2026). Startup returns: Shikhar Ghosh, Harvard Business School, about 2,000 venture-backed startups. Raises and bonuses: Mercer and WorldatWork 2025 salary budget surveys; Mercer 2025 compensation planning survey; BLS Consumer Price Index. Productivity and pay: Economic Policy Institute, 2025 update; its method is debated by some economists. Home prices: Harvard Joint Center for Housing Studies, 2024. Young workers and AI: Brynjolfsson, Chandar and Chen, Stanford Digital Economy Lab working paper, August 2025. Insurance: LifeAnt, Brightway and SIAA agent compensation guides, 2024 to 2025.</p>
+        <p>This memorandum is for discussion only. It is not an offer of employment, a contract, or an offer of securities. Pay figures are a Lumis model of the draft sales rep plan: $5,000 a month accounts, 3% of accounts cancel each month. Rates are draft until your written plan is signed. Shares are paid on cash&nbsp;collected.</p>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const P=5000,CH=0.03,N=36;
+function model(n){const pay=new Array(N).fill(0);for(let k=0;k<N;k++)for(let m=k;m<N;m++){const a=m-k;pay[m]+=n*P*(a<3?.25:.05)*Math.pow(1-CH,a)}return pay}
+const d=$('dots');let h='';for(let k=0;k<100;k++){h+=`<i class="${k>=75?'w':''}" style="--k:${k}"></i>`}d.innerHTML=h;
+$('big').innerHTML=[0,1,2].map(k=>`<i style="--k:${k}">$1,250</i>`).join('');
+$('small').innerHTML=[...Array(30)].map((_,k)=>`<i style="--k:${k+3};${k>21?'opacity:'+(1-(k-21)*.09).toFixed(2):''}"></i>`).join('');
+// monthly pay line vs a typical job
+(function(){
+ const p=model(2),W=640,H=380,pl=70,pr=20,pt=56,pb=48,max=20000;
+ const x=m=>pl+(W-pl-pr)*m/35,y=v=>H-pb-(H-pt-pb)*v/max;
+ let s=`<svg viewBox="0 0 ${W} ${H}">`;
+ [0,5000,10000,15000,20000].forEach(g=>{s+=`<path d="M${pl} ${y(g)}H${W-pr}" stroke="rgba(11,26,46,${g?'.07':'.2'})"/><text x="${pl-8}" y="${y(g)+5}" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="20" fill="#8C94A3">$${g/1000}K</text>`});
+ let band='',cap='',tgt='';
+ [0,1,2].forEach(yr=>{const b=100000*Math.pow(1.035,yr),t=(b+40000)/12,c=(b+80000)/12,x0=x(yr*12),x1=x(Math.min(35,yr*12+12));
+  band+=`<rect x="${x0}" y="${y(c)}" width="${x1-x0}" height="${y(t)-y(c)}" fill="#E4DCCB" opacity=".85"/>`;
+  cap+=`<path d="M${x0} ${y(c)}H${x1}" stroke="#FF5A3C" stroke-width="2" stroke-dasharray="6 5"/>`;
+  tgt+=`<path d="M${x0} ${y(t)}H${x1}" stroke="#8C94A3" stroke-width="1.6"/>`;
+  s+=`<text x="${(x0+x1)/2}" y="${H-12}" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="20" fill="#8C94A3">YEAR ${yr+1}</text>`});
+ const pts=p.map((v,m)=>[x(m),y(v)]);
+ const d='M'+pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L');
+ s+=`<path d="${d}L${x(35)},${y(0)}L${x(0)},${y(0)}Z" fill="#E7EDFC"/>`+band+tgt+cap;
+ s+=`<path class="ln" style="--len:900" d="${d}" fill="none" stroke="#1F4FE0" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+ s+=`<text x="${x(1)}" y="${y(15500)-10}" class="it" style="font-size:28px;fill:#C2361A">the cap</text>`;
+ s+=`<text x="${x(20)}" y="${y(6200)}" class="it" style="font-size:30px;fill:#1F4FE0">your book</text>`;
+ const l=pts[35];s+=`<g class="fd"><circle cx="${l[0]}" cy="${l[1]}" r="7" fill="#1F4FE0" stroke="#fff" stroke-width="3"/><text x="${l[0]}" y="${l[1]-16}" text-anchor="end" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="22" fill="#0B1A2E">$${Math.round(p[35]*12/1000)}K/yr pace</text></g>`;
+ s+='</svg>';$('mline').innerHTML=s;})();
+// stacked year by year vs a typical job
+(function(){
+ const P2=[0,0,0].map(()=>[0,0,0]);
+ for(let k=0;k<N;k++)for(let m=k;m<N;m++){const a=m-k,v=2*P*(a<3?.25:.05)*Math.pow(1-CH,a),yr=Math.floor(m/12);P2[yr][a<3?0:(Math.floor(k/12)===yr?1:2)]+=v}
+ const W=640,H=420,pt=50,pb=66,max=200000,sc=v=>(H-pb-pt)*v/max;
+ let s=`<svg viewBox="0 0 ${W} ${H}">`;
+ [0,50000,100000,150000,200000].forEach(g=>{const yy=H-pb-sc(g);s+=`<path d="M76 ${yy}H${W}" stroke="rgba(11,26,46,${g?'.07':'.2'})"/><text x="70" y="${yy+6}" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="19" fill="#8C94A3">$${g/1000}K</text>`});
+ const cols=['#163BAF','#1F4FE0','#9FB4F2'],gw=(W-84)/3,acc=['~20','~35','~44'];
+ [0,1,2].forEach(yr=>{const x0=92+yr*gw,b=100000*Math.pow(1.035,yr),t=b+40000,c=b+80000;
+  s+=`<rect x="${x0}" y="${H-pb-sc(t)}" width="32" height="${sc(t)}" fill="#E4DCCB"/><rect x="${x0}" y="${H-pb-sc(c)}" width="32" height="${sc(c)-sc(t)}" fill="none" stroke="#FF5A3C" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  let base=H-pb;const bx=x0+40,bw=gw-80;
+  P2[yr].forEach((v,i)=>{if(v<1)return;const h=sc(v);base-=h;s+=`<rect x="${bx}" y="${base}" width="${bw}" height="${h}" fill="${cols[i]}" stroke="#fff" stroke-width="1.5"/>`;
+   if(h>26)s+=`<text x="${bx+bw/2}" y="${base+h/2+7}" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="19" fill="${i===2?'#0B1A2E':'#fff'}">$${Math.round(v/1000)}K</text>`});
+  const tot=P2[yr].reduce((a,b)=>a+b,0);
+  s+=`<text x="${bx+bw/2}" y="${base-10}" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="26" fill="${yr===2?'#1F4FE0':'#0B1A2E'}">$${Math.round(tot/1000)}K</text>`;
+  s+=`<text x="${x0+gw/2-10}" y="${H-36}" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="20" fill="#0B1A2E">YEAR ${yr+1}</text><text x="${x0+gw/2-10}" y="${H-10}" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="18" fill="#8C94A3">${acc[yr]} paying</text>`});
+ s+='</svg>';$('ychart').innerHTML=s;})();
+// Lumis model of the draft rep plan: 25% of months 1-3, 5% after, 3% cancel a month
+
+const money=n=>'$'+(Math.round(n/100)*100).toLocaleString('en-US');
+const short=n=>'$'+(n/1000).toFixed(1)+'K';
+function render(){
+  const n=+$('cv').value;$('cvo').textContent=n;
+  const pay=model(n),yr=[0,1,2].map(y=>pay.slice(y*12,y*12+12).reduce((a,b)=>a+b,0)),q=[...Array(12)].map((_,i)=>pay.slice(i*3,i*3+3).reduce((a,b)=>a+b,0));
+  $('o1').textContent=money(yr[0]);$('o2').textContent=money(yr[1]);$('o3').textContent=money(yr[2]);
+  const W=640,H=280,pl=8,pr=8,pt=46,pb=40,max=Math.max(...q)*1.02,bw=(W-pl-pr)/12;
+  let s=`<svg viewBox="0 0 ${W} ${H}"><path d="M${pl} ${H-pb}H${W-pr}" stroke="rgba(11,26,46,.15)"/>`;
+  q.forEach((v,i)=>{const hh=(H-pt-pb)*v/max,x=pl+i*bw+5,y=H-pb-hh;
+    s+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-10).toFixed(1)}" height="${hh.toFixed(1)}" rx="5" fill="${i<4?'#8FA9F0':'#1F4FE0'}"/>`;
+    if(i===0||i===11)s+=`<text x="${x+(bw-10)/2}" y="${y-10}" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="19" fill="#0B1A2E">${short(v)}</text>`});
+  ['Year 1','Year 2','Year 3'].forEach((t,y)=>{const x=pl+(y*4+2)*bw;s+=`<text x="${x}" y="${H-12}" text-anchor="middle" font-family="Bricolage Grotesque,Arial" font-weight="700" font-size="18" fill="#8C94A3">${t}</text>`});
+  s+='</svg>';$('chart').innerHTML=s;
+}
+$('cv').addEventListener('input',render);render();
+
+document.documentElement.classList.add('js');
+const els=document.querySelectorAll('.rv,.an');
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'});
+  els.forEach(e=>io.observe(e));
+}else els.forEach(e=>e.classList.add('in'));
+}
+
+</script>
+<script>/* LAIR open tracking */(function(){var team=false;try{if(/[?&]team=1/.test(location.search))localStorage.setItem('lair_team','1');team=localStorage.getItem('lair_team')==='1';}catch(e){}if(team||location.hostname.indexOf('localairegistry.com')<0)return;var s='upside-salary-compensation';try{(new Image()).src='https://script.google.com/macros/s/AKfycbxq7jo6LKMG9JS-O1EVCrNLRlaU6fvfrMOKzqLITe-DkDS6SiuR1s4ds4yB9MYYaQgQ/exec?p='+encodeURIComponent(s)+'&e=open&t='+(+new Date());}catch(e){}})();</script>
+</body>
+</html>
