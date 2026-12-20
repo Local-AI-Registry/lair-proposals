@@ -57,6 +57,31 @@ export async function onboard(route: string, req: Request, url: URL, jsonFn: Jso
    TEXTBEE_KEY + TEXTBEE_DEVICE (texts through your own Android phone) or TEXTBELT_KEY (paid per text). */
 const OB_SITE = "https://salesops.localairegistry.com/join/";
 const OB_CONSOLE = "https://salesops.localairegistry.com/";
+const OB_BOOK = () => env("OB_BOOK_URL") || "https://calendly.com/d/dwc3-qxv-5gg/steve-aneesh";
+const repLink = (code: string) => `https://salesops.localairegistry.com/r/${code}`;
+const bookLink = (code: string) => `${OB_BOOK()}?utm_source=lair_rep&utm_medium=rep_link&utm_campaign=rep&utm_content=${encodeURIComponent(code)}`;
+const consoleLink = (id: string) => `${OB_CONSOLE}?p=${id}`;
+// Each signed rep gets a short code for their personal link, e.g. steve7k2.
+async function ensureCode(inv: any) {
+  if (inv.code) return inv.code;
+  const base = String(inv.first_name || inv.name || "rep").toLowerCase().replace(/[^a-z]/g, "").slice(0, 8) || "rep";
+  for (let n = 0; n < 6; n++) {
+    const c = base + Math.random().toString(36).slice(2, 5);
+    const { error } = await db.from("ob_invites").update({ code: c }).eq("id", inv.id).is("code", null);
+    if (!error) { const { data } = await db.from("ob_invites").select("code").eq("id", inv.id).single(); if (data?.code) { inv.code = data.code; return data.code; } }
+  }
+  return "";
+}
+const ptNow = () => { const d = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" })); return { h: d.getHours(), dow: d.getDay() }; };
+// Google Places (New), server side only. The key lives in the GOOGLE_MAPS_KEY secret and is locked to Places.
+async function places(path: string, body: unknown, fields: string) {
+  if (!env("GOOGLE_MAPS_KEY")) return { error: "maps_off" };
+  const r = await fetch("https://places.googleapis.com/v1/" + path, { method: "POST", headers: { "content-type": "application/json", "X-Goog-Api-Key": env("GOOGLE_MAPS_KEY"), "X-Goog-FieldMask": fields }, body: JSON.stringify(body) }).catch(() => null);
+  if (!r) return { error: "no_response" };
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) console.log("places error", r.status, JSON.stringify(j).slice(0, 300));
+  return r.ok ? j : { error: "places_" + r.status };
+}
 const OB_DOMAINS = () => (env("TEAM_DOMAINS") || "localairegistry.com,lumiscognition.com").split(",").map((d) => d.trim().toLowerCase()).filter(Boolean);
 const OB_TEAM = () => env("OB_NOTIFY").split(",").map((d) => d.trim()).filter(Boolean);
 const OB_FROM = () => env("OB_FROM") || env("MAIL_FROM");
@@ -92,6 +117,13 @@ const OB_CONTACT = () => env("OB_SMS_NAME") || "Marcus Hale, Local AI Registry";
 const obSms = (inv: any) => `Hey ${firstName(inv.name)}! I'm Marcus Hale, your dedicated sales support at Local AI Registry and Lumis Cognition. You can ask me about anything: how it all works, what to say to someone, your leads and your commission. Just FYI, I'm around 9 to 5 Pacific, Monday to Friday. So great to meet you!\n\nA couple quick things:\n1. Can I send you my contact card? Save me so I don't end up in your iMessage spam.\n2. We sent your onboarding package to ${inv.email}. I'll send it over here too.\n\nJust say Yes 🙂 and I'll get it going.`;
 // Sent automatically once, the first time they reply: the link and the contact card.
 const obLinkSms = (inv: any) => `Here you go! Your onboarding package: ${obLink(inv.token)}\n\nAnd here's my card so you can save me.`;
+const obHubSms = (inv: any) => `Congrats ${firstName(inv.name)}, you're officially in! 🎉 Here's your hub, with your training, your personal link and your marketing kit: ${OB_SITE}?t=${inv.token}\n\nTake a look around and text me with any questions. So excited to get you going!`;
+// Follow-ups after signing. Sent by ob-drip during Marcus's hours, once each.
+const OB_DRIP: { n: number; hours: number; text: (inv: any) => string }[] = [
+  { n: 1, hours: 20, text: (inv) => `Morning ${firstName(inv.name)}! Have you had a chance to go through Sales Training 101 yet? It's the fastest way to your first intro, and it's right at the top of your hub.` },
+  { n: 2, hours: 68, text: (inv) => `Quick one: your marketing kit is ready in your hub. LinkedIn copy, posts and stories with your number already on them. Want help picking who to reach out to first?` },
+  { n: 3, hours: 164, text: (inv) => `How's it going, ${firstName(inv.name)}? Got anyone in mind for your first intro? Send me a name and I'll help you with exactly what to say.` },
+];
 const obCongratsSms = (inv: any) => `Congrats ${firstName(inv.name)}, you're officially in! Look out for Bridgette (sales training) and Eric (payments, setup and access). They'll be in touch soon.`;
 async function obSendInvite(inv: any) {
   const f = esc(firstName(inv.name)), by = esc(inv.invited_by_name || "The team");
@@ -146,6 +178,16 @@ async function obSession(req: Request) {
   if (!t) return null;
   const { data } = await db.from("ob_sessions").select("*").eq("token", t).eq("pending", false).gt("expires_at", new Date().toISOString()).maybeSingle();
   return data;
+}
+async function obRepData(inv: any) {
+  const code = await ensureCode(inv);
+  const { data: evs } = await db.from("ob_events").select("type,data,at,city,region").eq("invite_id", inv.id).eq("sid", "ref").order("at", { ascending: false }).limit(1000);
+  const clicks = (evs || []).filter((e) => e.type === "ref_click");
+  const canceled = new Set((evs || []).filter((e) => e.type === "ref_cancel").map((e) => e.data?.uri));
+  const bookings = (evs || []).filter((e) => e.type === "ref_booked" && !canceled.has(e.data?.uri)).map((e) => ({ name: e.data?.name || "", start: e.data?.start || "", at: e.at }));
+  const pr = { ...(inv.profile || {}) }; delete pr.near;
+  return { code, rep_link: code ? repLink(code) : "", book_link: code ? bookLink(code) : OB_BOOK(), phone: inv.phone || "", profile: pr,
+    stats: { clicks: clicks.length, clicks_week: clicks.filter((e) => Date.now() - new Date(e.at).getTime() < 7 * 864e5).length, last_click: clicks[0]?.at || "", bookings } };
 }
 async function obInvite(t: string) {
   if (!t || t.length < 20) return null;
@@ -203,7 +245,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
   }
   if (route === "ob-terms") return json(req, { fields: OB_TERMS });
 
-  if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply"].includes(route)) {
+  if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply", "ob-calendly-setup"].includes(route)) {
     const me = await obSession(req);
     if (!me) return json(req, { error: "Please sign in again." }, 401);
     if (route === "ob-invite") {
@@ -254,6 +296,18 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       await db.from("ob_invites").delete().eq("id", inv.id);
       return json(req, { ok: true });
     }
+    if (route === "ob-calendly-setup") {
+      // Subscribes to Calendly bookings for the whole org, using the CALENDLY_TOKEN secret.
+      if (!env("CALENDLY_TOKEN")) return json(req, { error: "Add CALENDLY_TOKEN in Supabase secrets first." }, 400);
+      const H = { authorization: `Bearer ${env("CALENDLY_TOKEN")}`, "content-type": "application/json" };
+      const me: any = await fetch("https://api.calendly.com/users/me", { headers: H }).then((r) => r.json()).catch(() => ({}));
+      const org = me.resource?.current_organization;
+      if (!org) return json(req, { error: "Calendly didn't accept the token.", detail: JSON.stringify(me).slice(0, 200) }, 400);
+      const hook = `${env("FN_URL") || "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair"}/ob-calendly?k=${await obHookKey()}`;
+      const r = await fetch("https://api.calendly.com/webhook_subscriptions", { method: "POST", headers: H, body: JSON.stringify({ url: hook, events: ["invitee.created", "invitee.canceled"], organization: org, scope: "organization" }) }).catch(() => null);
+      const txt = r ? await r.text().catch(() => "") : "no response";
+      return json(req, { ok: !!r && (r.ok || r.status === 409), status: r?.status || 0, detail: txt.slice(0, 300) });
+    }
     if (route === "ob-hook-setup") {
       // Registers the Blooio webhook (replies, delivered, read) using the key that lives only in Supabase.
       const r = await fetch("https://api.blooio.com/v4/webhooks", { method: "POST", headers: { authorization: `Bearer ${env("BLOOIO_KEY")}`, "content-type": "application/json" },
@@ -297,8 +351,9 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
           if (e.type === "copy") copies++; if (e.type === "shot") shots++; if (e.type === "click") clicks++; if (e.type === "away") aways++;
           if (e.type === "outlink") { const k = String(e.data?.key || ""); if (k) { pages[k] = pages[k] || { ms: 0, opens: 0, depth: 0 }; pages[k].opens++; } }
         }
+        const refs = { clicks: mine.filter((e) => e.type === "ref_click").length, booked: mine.filter((e) => e.type === "ref_booked").length };
         const texts = mine.filter((e) => /^sms_/.test(e.type)).sort((a, b) => String(a.at).localeCompare(String(b.at))).map((e) => ({ type: e.type, at: e.at, text: e.data?.text || "", card: !!e.data?.card }));
-        return { ...inv, texts, pages, copies, shots, clicks, aways, city, active_ms: Object.values(pages).reduce((a, p) => a + p.ms, 0) };
+        return { ...inv, refs, texts, pages, copies, shots, clicks, aways, city, active_ms: Object.values(pages).reduce((a, p) => a + p.ms, 0) };
       });
       return json(req, { me: { email: me.email, name: me.name, picture: me.picture }, now: new Date().toISOString(), invites: out, sms_ready: smsReady() });
     }
@@ -326,6 +381,9 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type, ms: 0, data: { hook: ev.id || "", text: String(d.text || "").slice(0, 1500) } });
     if (type === "sms_in") {
       await slack(`${inv.name} texted Marcus: "${String(d.text || "").slice(0, 300)}"`);
+      await mailHtml(OB_TEAM(), `${inv.name} texted Marcus`, obMail(`${esc(firstName(inv.name))} sent a text.`,
+        `<p style="margin:0 0 12px;font-size:18px;color:#0B1A2E">&ldquo;${esc(String(d.text || "").slice(0, 600))}&rdquo;</p><p style="margin:0">Reply as Marcus from the console.</p>`,
+        { href: consoleLink(inv.id), label: "Open the conversation" }, { eyebrow: "New text for Marcus" }), `${inv.name} texted Marcus: "${String(d.text || "")}"\n\nReply: ${consoleLink(inv.id)}`);
       const { count: sent } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_out").ilike("data->>text", "%" + obLink(inv.token) + "%");
       if (!sent && !inv.signed_at) {
         // Answer Blooio right away (it wants a 2xx within 15s) and send in the background with retries.
@@ -337,12 +395,128 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     return json(req, { ok: true });
   }
 
+  if (route === "ob-r") {
+    // A rep's personal link was opened: log the click, send them on to the booking page tagged with the rep's code.
+    const c = String(url.searchParams.get("c") || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 20);
+    const { data: inv } = c ? await db.from("ob_invites").select("id,name,code").eq("code", c).eq("archived", false).maybeSingle() : { data: null };
+    if (!inv) return json(req, { url: OB_BOOK() });
+    const ip = clientIp(req), g = await geo(ip, req);
+    await db.from("ob_events").insert({ invite_id: inv.id, sid: "ref", page: "", type: "ref_click", ms: 0, ip, ua: (req.headers.get("user-agent") || "").slice(0, 300), city: g.city, region: g.region, country: g.country, data: { ref: String(url.searchParams.get("ref") || "").slice(0, 200) } });
+    return json(req, { url: bookLink(inv.code) });
+  }
+
+  if (route === "ob-calendly") {
+    // Calendly webhook: a booking (or cancel) that came through a rep's link.
+    if (url.searchParams.get("k") !== await obHookKey()) return json(req, { ok: false }, 403);
+    const ev = JSON.parse((await req.text()) || "{}"), p = ev.payload || {};
+    const code = String(p.tracking?.utm_content || "").toLowerCase();
+    if (!code) return json(req, { ok: true });
+    const { data: inv } = await db.from("ob_invites").select("*").eq("code", code).maybeSingle();
+    if (!inv) return json(req, { ok: true });
+    const type = ev.event === "invitee.canceled" ? "ref_cancel" : "ref_booked";
+    const start = p.scheduled_event?.start_time || "";
+    await db.from("ob_events").insert({ invite_id: inv.id, sid: "ref", page: "", type, ms: 0, data: { name: String(p.name || "").slice(0, 120), email: String(p.email || "").slice(0, 160), start, uri: String(p.uri || "").slice(0, 300) } });
+    if (type === "ref_booked") {
+      const when = start ? new Date(start).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " PT" : "soon";
+      await slack(`:calendar: ${p.name || "Someone"} booked a call with Aneesh and Steve (${when}) from ${inv.name}'s link.`);
+      await mailHtml(OB_TEAM(), `${p.name || "Someone"} booked from ${inv.name}'s link`, obMail(`New booking from ${esc(firstName(inv.name))}.`,
+        `<p style="margin:0 0 10px">${esc(p.name || "Someone")} (${esc(p.email || "")}) booked a call with Aneesh and Steve for ${esc(when)}.</p><p style="margin:0">It came through ${esc(inv.name)}'s personal link, so the booking is credited to them.</p>`,
+        { href: consoleLink(inv.id), label: `See ${esc(firstName(inv.name))} in the console` }, { eyebrow: "Rep booking" }), `${p.name} booked (${when}) from ${inv.name}'s link.`);
+      if (inv.phone) await obText(inv, `Nice work ${firstName(inv.name)}! ${String(p.name || "Someone").split(" ")[0]} just booked a call with Aneesh and Steve from your link (${when}). It's credited to you. 🙌`);
+    }
+    return json(req, { ok: true });
+  }
+
+  if (route === "ob-drip") {
+    // Runs hourly (pg_cron). Sends the next post-sign text when it's due, only during Marcus's hours, never twice.
+    const { h, dow } = ptNow();
+    if (dow === 0 || dow === 6 || h < 9 || h >= 17) return json(req, { ok: true, skipped: "outside hours" });
+    const since = new Date(Date.now() - 30 * 864e5).toISOString();
+    const { data: invs } = await db.from("ob_invites").select("*").gte("signed_at", since).eq("archived", false).neq("phone", "");
+    let sent = 0;
+    for (const inv of invs || []) {
+      const { data: evs } = await db.from("ob_events").select("type,data,at").eq("invite_id", inv.id).eq("sid", "sms").limit(500);
+      const done = new Set((evs || []).filter((e) => e.type === "sms_out" && e.data?.drip).map((e) => e.data.drip));
+      const lastIn = (evs || []).filter((e) => e.type === "sms_in").map((e) => e.at).sort().pop();
+      if (lastIn && Date.now() - new Date(lastIn).getTime() < 12 * 36e5) continue;
+      const hrs = (Date.now() - new Date(inv.signed_at).getTime()) / 36e5;
+      const next = OB_DRIP.filter((d) => !done.has(d.n) && hrs >= d.hours).pop();
+      if (!next || OB_DRIP.some((d) => d.n > next.n && done.has(d.n))) continue;
+      const ok = await smsSend(inv.phone, next.text(inv));
+      await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: next.text(inv), drip: next.n } });
+      if (ok) sent++;
+    }
+    return json(req, { ok: true, sent });
+  }
+
+  if (route === "ob-profile") {
+    // The rep edits their own info from Account.
+    const b = JSON.parse((await req.text()) || "{}");
+    const inv = await obInvite(String(b.t || ""));
+    if (!inv) return json(req, { error: "This link isn't active." }, 404);
+    const pr = { ...(inv.profile || {}) }; const up: Record<string, unknown> = {};
+    const str = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
+    if (b.preferred !== undefined) pr.preferred = str(b.preferred, 60);
+    if (b.linkedin !== undefined) pr.linkedin = str(b.linkedin, 200);
+    if (b.instagram !== undefined) pr.instagram = str(b.instagram, 100).replace(/^@/, "");
+    if (b.address && b.address.formatted) pr.address = { formatted: str(b.address.formatted, 200), lat: Number(b.address.lat) || null, lng: Number(b.address.lng) || null, place_id: str(b.address.place_id, 200) };
+    if (b.phone !== undefined) { const ph = normPhone(String(b.phone)); if (!/^\+1\d{10}$/.test(ph)) return json(req, { error: "Enter a 10-digit US mobile number." }, 400); up.phone = ph; }
+    if (pr.address && inv.profile?.address?.place_id !== pr.address.place_id) delete pr.near;
+    up.profile = pr;
+    await db.from("ob_invites").update(up).eq("id", inv.id);
+    return json(req, { ok: true, profile: pr, phone: up.phone || inv.phone });
+  }
+
+  if (route === "ob-places") {
+    // Address autocomplete for the signing step and Account, and "people near me" for signed reps.
+    const b = JSON.parse((await req.text()) || "{}");
+    const inv = await obInvite(String(b.t || ""));
+    if (!inv) return json(req, { error: "This link isn't active." }, 404);
+    if (b.action === "auto") {
+      const q = String(b.q || "").slice(0, 120); if (q.length < 3) return json(req, { results: [] });
+      const j: any = await places("places:autocomplete", { input: q, includedRegionCodes: ["us"], sessionToken: String(b.session || "").slice(0, 60) || undefined }, "suggestions.placePrediction.placeId,suggestions.placePrediction.text");
+      if (j.error) return json(req, { error: j.error === "maps_off" ? "Address lookup is being set up. Type your full address instead." : "Couldn't look that up." }, 503);
+      return json(req, { results: (j.suggestions || []).map((x: any) => ({ id: x.placePrediction?.placeId, text: x.placePrediction?.text?.text })).filter((x: any) => x.id).slice(0, 5) });
+    }
+    if (b.action === "detail") {
+      const id = String(b.id || "").replace(/[^A-Za-z0-9_\-]/g, "");
+      if (!env("GOOGLE_MAPS_KEY") || !id) return json(req, { error: "Couldn't look that up." }, 503);
+      const r = await fetch(`https://places.googleapis.com/v1/places/${id}${b.session ? "?sessionToken=" + encodeURIComponent(String(b.session).slice(0, 60)) : ""}`, { headers: { "X-Goog-Api-Key": env("GOOGLE_MAPS_KEY"), "X-Goog-FieldMask": "id,formattedAddress,location" } }).catch(() => null);
+      const j: any = r && r.ok ? await r.json().catch(() => ({})) : {};
+      if (!j.formattedAddress) return json(req, { error: "Couldn't look that up." }, 502);
+      return json(req, { address: { formatted: j.formattedAddress, lat: j.location?.latitude, lng: j.location?.longitude, place_id: j.id } });
+    }
+    if (b.action === "near") {
+      if (!inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
+      const ad = inv.profile?.address;
+      if (!ad || !ad.lat) return json(req, { error: "Add your address in Account to see people near you.", need_address: true }, 400);
+      const cached = inv.profile?.near;
+      if (cached && cached.at && Date.now() - new Date(cached.at).getTime() < 7 * 864e5) return json(req, { list: cached.list, at: cached.at });
+      const fields = "places.id,places.displayName,places.formattedAddress,places.rating,places.userRatingCount,places.websiteUri,places.nationalPhoneNumber,places.googleMapsUri,places.location,places.primaryTypeDisplayName";
+      const seen = new Map<string, any>();
+      for (const q of ["med spa", "aesthetic injector Botox", "plastic surgeon", "dermatologist cosmetic"]) {
+        const j: any = await places("places:searchText", { textQuery: q, maxResultCount: 20, locationBias: { circle: { center: { latitude: ad.lat, longitude: ad.lng }, radius: 16000 } } }, fields);
+        for (const p of j.places || []) if (!seen.has(p.id)) seen.set(p.id, p);
+      }
+      const R = 6371, rad = (x: number) => x * Math.PI / 180;
+      const list = [...seen.values()].map((p) => {
+        const la = p.location?.latitude, lo = p.location?.longitude;
+        const km = la ? 2 * R * Math.asin(Math.sqrt(Math.sin(rad(la - ad.lat) / 2) ** 2 + Math.cos(rad(ad.lat)) * Math.cos(rad(la)) * Math.sin(rad(lo - ad.lng) / 2) ** 2)) : 99;
+        return { id: p.id, name: p.displayName?.text || "", type: p.primaryTypeDisplayName?.text || "", address: p.formattedAddress || "", rating: p.rating || 0, reviews: p.userRatingCount || 0, web: p.websiteUri || "", phone: p.nationalPhoneNumber || "", maps: p.googleMapsUri || "", lat: la, lng: lo, mi: Math.round(km * 0.621 * 10) / 10 };
+      }).filter((p) => p.mi <= 15 && p.reviews >= 5).sort((a, b) => (b.rating * Math.log10(b.reviews + 1)) - (a.rating * Math.log10(a.reviews + 1))).slice(0, 40);
+      const at = new Date().toISOString();
+      await db.from("ob_invites").update({ profile: { ...(inv.profile || {}), near: { at, list } } }).eq("id", inv.id);
+      return json(req, { list, at });
+    }
+    return json(req, { error: "Unknown action." }, 400);
+  }
+
   if (route === "ob-me") {
     const inv = await obInvite(url.searchParams.get("t") || "");
     if (!inv) return json(req, { error: "This link isn't active." }, 404);
     const opened = await obOpened(inv.id);
     const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,sig_png,company_signed_at,terms").eq("invite_id", inv.id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
-    return json(req, { name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, terms: cleanTerms(inv.terms), opened, signed: sig || null, marcus_phone: sig ? env("OB_SMS_NUMBER") : "" });
+    return json(req, { name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, terms: cleanTerms(inv.terms), opened, signed: sig || null, marcus_phone: sig ? env("OB_SMS_NUMBER") : "", ...(sig ? await obRepData(inv) : {}) });
   }
 
   if (route === "ob-ev") {
@@ -382,7 +556,10 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       consent_text: String(b.consent_text || "").slice(0, 1000), agreement_version: String(b.version || "").slice(0, 40), agreement_sha256: String(b.sha || "").slice(0, 80),
       company_signed_at: inv.sent_at, terms: { ...cleanTerms(inv.terms), disclosed: { owns: b.disclosed?.owns === true, name: String(b.disclosed?.name || "").trim().slice(0, 120), what: String(b.disclosed?.what || "").trim().slice(0, 200) } }, ip: clientIp(req), ua: (req.headers.get("user-agent") || "").slice(0, 300) });
     const at = new Date().toISOString();
-    await db.from("ob_invites").update({ signed_at: at, stage: "signed", last_seen_at: at }).eq("id", inv.id);
+    const a = b.address || {};
+    const address = a.formatted ? { formatted: String(a.formatted).slice(0, 200), lat: Number(a.lat) || null, lng: Number(a.lng) || null, place_id: String(a.place_id || "").slice(0, 200) } : null;
+    await db.from("ob_invites").update({ signed_at: at, stage: "signed", last_seen_at: at, profile: { ...(inv.profile || {}), ...(address ? { address } : {}) } }).eq("id", inv.id);
+    await ensureCode(inv);
     const f = firstName(inv.name), view = OB_SITE + "agreement/?t=" + inv.token;
     const roles = `<p style="margin:0 0 12px"><b style="color:#0B1A2E">Bridgette DeBrino, VP of Marketing and Sales.</b> She runs your sales training: how we talk about what we do, the tools, and your first intros.</p><p style="margin:0 0 16px"><b style="color:#0B1A2E">Eric Sim, Chief Operating Officer.</b> He handles your payments, operations and access: your Gusto setup for commissions, your email and the systems you'll use.</p>`;
     await mailHtml(inv.email, `Congrats, ${f}. You're officially in.`, obMail(`Congrats, ${esc(f)}. You're officially in.`,
@@ -391,8 +568,8 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       `Congrats, ${f}. You're officially in.\n\nYour agreement is signed and the team just got the news. Look out for:\n\nBridgette DeBrino, VP of Marketing and Sales: your sales training.\nEric Sim, COO: your payments, operations and access (Gusto, email, systems).\n\n${view.replace("https://", "")}`, inv.invited_by_email || "");
     await mailHtml(OB_TEAM(), `${inv.name} just signed their agreement`, obMail(`${esc(inv.name)} just signed.`,
       `<p style="margin:0 0 12px">${esc(inv.name)} (${esc(inv.role)}, ${esc(inv.emp_type)}) signed their agreement on ${new Date(at).toLocaleString("en-US", { timeZone: "America/Los_Angeles" })} PT.</p><p style="margin:0 0 12px">Email: ${esc(inv.email)}${inv.phone ? "<br>Phone: " + esc(inv.phone) : ""}<br>Invited by: ${esc(inv.invited_by_name || "")}</p><p style="margin:0">Next: Bridgette starts sales training. Eric sets up payments, email and access. Send the congrats text from the dashboard.</p>`,
-      { href: OB_CONSOLE, label: "Open the team dashboard" }), `${inv.name} just signed their agreement. Bridgette: sales training. Eric: payments, email and access.`);
-    if (inv.phone) await smsSend(inv.phone, obCongratsSms(inv));
+      { href: consoleLink(inv.id), label: `See ${esc(firstName(inv.name))} in the console` }), `${inv.name} just signed their agreement. Bridgette: sales training. Eric: payments, email and access.`);
+    if (inv.phone) { const { count: rep } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_in"); await obText(inv, rep ? obHubSms(inv) : obCongratsSms(inv)); }
     await slack(`:tada: ${inv.name} (${inv.role}, ${inv.emp_type}) just signed their agreement. Bridgette, sales training is yours. Eric, payments, email and access are yours.`);
     return json(req, { ok: true, signed_at: at });
   }

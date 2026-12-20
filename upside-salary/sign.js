@@ -37,6 +37,12 @@
   }
   if (window.OB) OB.onMe(apply);
 
+  /* Address with Google lookup (rep.js provides OBAddr). Typed addresses are accepted if lookup is unavailable. */
+  var ADDR = null, sgaddr = document.getElementById('sgaddr');
+  if (sgaddr) {
+    var hook = function () { if (window.OBAddr) window.OBAddr(sgaddr, document.getElementById('sgaddrs'), function (a) { ADDR = a; }); else setTimeout(hook, 300); };
+    hook(); sgaddr.addEventListener('input', function () { if (ADDR && sgaddr.value !== ADDR.formatted) ADDR = null; });
+  }
   /* Section 11: disclosed business. They answer No or Yes, and the agreement text fills itself in. */
   var DISC = { owns: null, name: '', what: '' };
   function discText(d) {
@@ -74,10 +80,11 @@
       if (DISC.owns === null) { err.textContent = 'Answer section 11: do you own or run another business?'; document.getElementById('disc').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       if (DISC.owns && (DISC.name.trim().length < 2 || DISC.what.trim().length < 3)) { err.textContent = 'Add your business name and what it does in section 11.'; document.getElementById('disc').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     }
+    if (sgaddr && !ADDR && sgaddr.value.trim().length < 10) { err.textContent = 'Add your address.'; sgaddr.focus(); return; }
     if (!document.getElementById('sgconsent').checked) { err.textContent = 'Check the box to agree to sign electronically.'; return; }
     if (!window.OB || !OB.t) { err.textContent = 'Open this page from your personal link to sign.'; return; }
     btn.disabled = true; btn.textContent = 'Signing...';
-    var body = { t: OB.t, legal_name: name, sig_png: pad.toDataURL('image/png'), consent: true, consent_text: document.getElementById('sgconsenttext').textContent, disclosed: { owns: DISC.owns, name: DISC.name.trim(), what: DISC.what.trim() }, version: 'ICA-v3', sha: await sha() };
+    var body = { t: OB.t, legal_name: name, sig_png: pad.toDataURL('image/png'), consent: true, consent_text: document.getElementById('sgconsenttext').textContent, address: ADDR || (sgaddr && sgaddr.value.trim() ? { formatted: sgaddr.value.trim() } : null), disclosed: { owns: DISC.owns, name: DISC.name.trim(), what: DISC.what.trim() }, version: 'ICA-v3', sha: await sha() };
     try {
       var r = await fetch(OB.api + 'ob-sign', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(body) });
       var j = await r.json();

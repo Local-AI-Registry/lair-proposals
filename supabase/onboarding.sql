@@ -52,3 +52,11 @@ alter table ob_sessions add column if not exists pending boolean default false;
 alter table ob_sessions add column if not exists created_at timestamptz default now();
 alter table ob_invites add column if not exists terms jsonb default '{}'::jsonb;
 alter table ob_signatures add column if not exists terms jsonb;
+
+-- Rep dashboard: personal link code and editable profile (address, preferred name, socials, cached nearby list).
+alter table ob_invites add column if not exists code text unique;
+alter table ob_invites add column if not exists profile jsonb not null default '{}'::jsonb;
+-- Post-sign text series: run ob-drip hourly (it only sends during Marcus's hours).
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+select cron.schedule('ob-drip', '5 * * * *', $$ select net.http_post(url := 'https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-drip', body := '{}'::jsonb, headers := '{"content-type":"application/json"}'::jsonb) $$);
