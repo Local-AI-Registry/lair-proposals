@@ -84,7 +84,7 @@ const AI_IN = () => Number(env("OB_AI_IN_RATE") || 1.5), AI_OUT = () => Number(e
 const AI_ALERT_TO = () => env("OB_AI_ALERT") ? env("OB_AI_ALERT").split(",").map((x) => x.trim()).filter(Boolean) : OB_TEAM();
 // Busy or rate-limited models are retried, then the next model is tried, so a busy signal never leaves a rep without an answer.
 async function gemini(kind: string, body: any, model = env("OB_AI_MODEL") || "gemini-flash-latest"): Promise<{ ok: boolean; text: string; j: any }> {
-  const chain = [env("OB_AI_MODEL") || "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest"].filter((m, i, a) => a.indexOf(m) === i);
+  const chain = [env("OB_AI_MODEL") || "gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-flash-latest"].filter((m, i, a) => a.indexOf(m) === i);
   void model;
   let last: any = { ok: false, text: "", j: {} };
   const deadline = Date.now() + 45000;
