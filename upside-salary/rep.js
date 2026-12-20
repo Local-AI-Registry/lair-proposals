@@ -52,6 +52,7 @@
     return [
       { k: 'li_job', star: 1, xp: 300, leads: 3, i: OBIcon('brief'), t: 'Add Local AI Registry to your LinkedIn', d: 'Your #1 move. People in your network see it and reach out. Takes 3 minutes.', a: '<a class="cpy" href="#kit" data-go="li">Show me how</a>' },
       { k: 'card', xp: 50, i: OBIcon('card'), t: 'Save Marcus to your contacts', d: 'So his texts never land in spam.', a: '<a class="cpy" href="https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard" data-mark="card">Save contact</a>' },
+      { k: 'handbook', xp: 100, i: OBIcon('cap'), t: 'Read Sales Training 101 first', d: 'About 20 minutes. The basics before the courses.', a: '<a class="cpy" href="playbook/">Open</a>', auto: !!(seen.training || (ME.opened && ME.opened.training)) },
       { k: 'training', xp: 150, leads: 1, i: OBIcon('cap'), t: 'Pass your first training course', d: 'Short lessons, a quiz, and points for every course you pass.', a: '<a class="cpy" href="#training">Start</a>', auto: !!(window.OBTrain && OBTrain.passedAny()) },
       { k: 'igsetup', xp: 200, leads: 2, i: OBIcon('camera'), t: 'Get your Instagram ready', d: 'Bio, link, highlights. A 10-minute guide, step by step.', a: '<a class="cpy" href="#kit">Start</a>' },
       { k: 'f_lair_ig', xp: 25, i: OBIcon('check'), t: 'Follow @localairegistry on Instagram', d: 'Then turn on post notifications so you can repost fast.', a: '<a class="cpy" href="' + SOC.lairIg + '" target="_blank" rel="noopener" data-mark="f_lair_ig">Follow</a>' },
