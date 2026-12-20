@@ -5,6 +5,11 @@
   var sess = null; try { sess = localStorage.getItem('ob_sess'); } catch (e) {}
   var DATA = { invites: [] }, FILTER = 'all';
   var PAGES = [['hub', 'Hub'], ['company', 'Company'], ['culture', 'Culture book'], ['brand', 'Brand'], ['compensation', 'Pay'], ['training', 'Sales 101'], ['agreement', 'Agreement']];
+  var initials = function (n) { return String(n || '?').trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); };
+  var COLORS = ['#1F4FE0', '#FF5A3C', '#0B1A2E', '#2E9E5B', '#7A4FE0', '#B7791F'];
+  var color = function (n) { var h = 0; String(n || '').split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return COLORS[h % COLORS.length]; };
+  var byName = function (i) { return i.invited_by_name || i.invited_by_email || 'Unknown'; };
+  var av = function (n) { return '<span class="av" style="background:' + color(n) + '">' + esc(initials(n)) + '</span>'; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var first = function (n) { return String(n || '').trim().split(/\s+/)[0]; };
   function ago(iso, now) {
@@ -70,16 +75,21 @@
     var n = { all: inv.length, unopened: 0, opened: 0, signed: 0 };
     inv.forEach(function (i) { var s = status(i, now).k; n[s]++; if (s === 'signed') n.opened++; });
     Object.keys(n).forEach(function (k) { $('k-' + k).textContent = n[k]; });
-    document.querySelectorAll('.kpi').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-f') === FILTER); });
+    $('byw').addEventListener('click', function (e) { var b = e.target.closest('.byr[data-by]'); if (!b) return; var v = b.getAttribute('data-by'); $('fby').value = $('fby').value === v ? '' : v; render(); });
+  document.querySelectorAll('.kpi').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-f') === FILTER); });
     var steps = [['Invited', inv.length], ['Opened', inv.filter(function (i) { return i.first_open_at; }).length], ['Read the pay page', inv.filter(function (i) { return i.pages && i.pages.compensation; }).length], ['Opened agreement', inv.filter(function (i) { return i.pages && i.pages.agreement; }).length], ['Signed', n.signed]];
     $('funnel').innerHTML = steps.map(function (s) { var p = inv.length ? Math.round(s[1] / inv.length * 100) : 0; return '<div class="fr"><span>' + s[0] + '</span><i><b style="width:' + p + '%"></b></i><em>' + s[1] + '</em></div>'; }).join('');
-    var q = $('q').value.toLowerCase(), fr = $('frole').value, ft = $('ftype').value, fs = $('fstage').value;
+    var by = {}; inv.forEach(function (i) { var k = byName(i); by[k] = by[k] || { n: 0, o: 0, s: 0 }; by[k].n++; if (i.first_open_at) by[k].o++; if (i.signed_at) by[k].s++; });
+    var fbv = $('fby').value;
+    $('fby').innerHTML = '<option value="">Anyone on the team</option>' + Object.keys(by).sort().map(function (k) { return '<option' + (k === fbv ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
+    $('byw').innerHTML = '<div class="byr hd"><span>Invited by</span><em>Sent</em><em>Opened</em><em>Signed</em></div>' + Object.keys(by).sort(function (a, b) { return by[b].n - by[a].n; }).map(function (k) { return '<button type="button" class="byr' + (k === fbv ? ' on' : '') + '" data-by="' + esc(k) + '"><span class="who">' + av(k) + '<b>' + esc(k) + '</b></span><em>' + by[k].n + '</em><em>' + by[k].o + '</em><em>' + by[k].s + '</em></button>'; }).join('');
+    var q = $('q').value.toLowerCase(), fr = $('frole').value, ft = $('ftype').value, fs = $('fstage').value, fb = $('fby').value;
     var list = inv.filter(function (i) {
       var s = status(i, now).k;
       if (FILTER === 'unopened' && s !== 'unopened') return false;
       if (FILTER === 'opened' && !i.first_open_at) return false;
       if (FILTER === 'signed' && s !== 'signed') return false;
-      if (fr && i.role !== fr) return false; if (ft && i.emp_type !== ft) return false; if (fs && i.stage !== fs) return false;
+      if (fb && byName(i) !== fb) return false; if (fr && i.role !== fr) return false; if (ft && i.emp_type !== ft) return false; if (fs && i.stage !== fs) return false;
       if (q && (i.name + ' ' + i.email).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
@@ -90,8 +100,8 @@
       var flags = []; if (i.copies) flags.push(i.copies + ' copied'); if (i.shots) flags.push(i.shots + ' screenshot' + (i.shots > 1 ? 's' : '')); if (i.aways) flags.push(i.aways + ' tab switches');
       return '<article class="row" data-id="' + i.id + '">' +
         '<div class="rtop"><div class="rwho"><b>' + esc(i.name) + '</b><span>' + esc(i.email) + (i.phone ? ' · ' + esc(i.phone) : '') + '</span></div>' +
-        '<div class="rchips"><span class="chip">' + esc(i.role) + '</span><span class="chip t">' + esc(i.emp_type) + '</span></div></div>' +
-        '<div class="rstat ' + st.c + '"><span class="dot"></span>' + st.t + '<span class="rsub"> · sent ' + ago(i.sent_at, now) + (i.invited_by_name ? ' by ' + esc(first(i.invited_by_name)) : '') + (i.last_seen_at ? ' · last seen ' + ago(i.last_seen_at, now) : '') + (i.city ? ' · ' + esc(i.city) : '') + '</span></div>' +
+        '<div class="rchips"><span class="inviter" title="Invited by">' + av(byName(i)) + 'Invited by ' + esc(first(byName(i))) + '</span><span class="chip">' + esc(i.role) + '</span><span class="chip t">' + esc(i.emp_type) + '</span></div></div>' +
+        '<div class="rstat ' + st.c + '"><span class="dot"></span>' + st.t + '<span class="rsub">Sent ' + ago(i.sent_at, now) + (i.last_seen_at ? ' · last seen ' + ago(i.last_seen_at, now) : '') + (i.city ? ' · ' + esc(i.city) : '') + '</span></div>' +
         '<div class="pdots">' + dots + '</div>' +
         (i.active_ms || flags.length ? '<p class="rmeta">' + (i.active_ms ? 'Reading time ' + dur(i.active_ms) : '') + (flags.length ? (i.active_ms ? ' · ' : '') + flags.join(' · ') : '') + '</p>' : '') +
         '<div class="ract"><select class="stg" aria-label="Stage">' + ['invited', 'opened', 'signed', 'training', 'active', 'paused'].map(function (s) { return '<option value="' + s + '"' + (i.stage === s ? ' selected' : '') + '>' + s[0].toUpperCase() + s.slice(1) + '</option>'; }).join('') + '</select>' +
@@ -101,7 +111,7 @@
   }
   function invText(i) { return first(i.name) + ', welcome to Local AI Registry and Lumis. This is the beginning of the rest of your life. Your custom onboarding package is ready: ' + (i.link || ('https://proposals.localairegistry.com/upside-salary/?t=' + i.token)); }
   function congrats(i) { return 'Congrats ' + first(i.name) + ", you're officially in! Look out for Bridgette (sales training) and Eric (payments, setup and access). They'll be in touch soon."; }
-  ['q', 'frole', 'ftype', 'fstage'].forEach(function (id) { $(id).addEventListener('input', render); });
+  ['q', 'frole', 'ftype', 'fstage', 'fby'].forEach(function (id) { $(id).addEventListener('input', render); });
   document.querySelectorAll('.kpi').forEach(function (b) { b.onclick = function () { FILTER = b.getAttribute('data-f'); render(); }; });
   $('rows').addEventListener('change', function (e) {
     if (!e.target.classList.contains('stg')) return;
@@ -164,7 +174,7 @@
       }).reverse().join('');
       var st = status(i, new Date().toISOString());
       $('dbody').innerHTML = '<span class="eye">' + esc(i.role) + ' · ' + esc(i.emp_type) + '</span><h2 class="dn" id="dname">' + esc(i.name) + '</h2>' +
-        '<p class="cs">' + esc(i.email) + (i.phone ? ' · ' + esc(i.phone) : '') + '</p><p class="rstat ' + st.c + '"><span class="dot"></span>' + st.t + '</p>' +
+        '<p class="cs">' + esc(i.email) + (i.phone ? ' · ' + esc(i.phone) : '') + '</p><p class="cs"><span class="inviter">' + av(byName(i)) + 'Invited by ' + esc(byName(i)) + ' on ' + new Date(i.sent_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</span></p><p class="rstat ' + st.c + '"><span class="dot"></span>' + st.t + '</p>' +
         '<div class="dact">' + (i.phone ? '<a class="b" href="' + smsHref(i.phone, i.signed_at ? j.congrats_sms : j.sms) + '">' + (i.signed_at ? 'Text congrats' : 'Text the link') + '</a>' : '') + '<button class="b" type="button" id="dcopy">Copy their link</button><button class="b" type="button" id="darch">' + (i.archived ? 'Restore' : 'Archive') + '</button></div>' +
         (j.signature ? '<div class="dsig"><b>Signed</b> by ' + esc(j.signature.legal_name) + ' on ' + new Date(j.signature.signed_at).toLocaleString() + '<br><span>IP ' + esc(j.signature.ip || '') + ' · document ' + esc((j.signature.agreement_sha256 || '').slice(0, 12)) + '</span></div>' : '') +
         '<h3 class="dh">Time on each page</h3><div class="funnel">' + bars + '</div>' +
@@ -187,7 +197,8 @@
       { id: 'a', token: 'demo-token-a-1234567890', name: 'Jordan Rivera', email: 'jordan@example.com', phone: '+15555550101', emp_type: '1099', role: 'Sales rep', stage: 'signed', sent_at: iso(70), first_open_at: iso(68), last_seen_at: iso(20), signed_at: iso(20), invited_by_name: 'Steve Lee', city: 'Irvine, California', pages: { hub: { ms: 95000, opens: 3 }, company: { ms: 240000, opens: 1 }, culture: { opens: 1, ms: 0 }, brand: { opens: 1, ms: 0 }, compensation: { ms: 520000, opens: 2, depth: 100 }, training: { ms: 310000, opens: 1 }, agreement: { ms: 410000, opens: 2 } }, copies: 3, shots: 1, aways: 4, active_ms: 1575000 },
       { id: 'b', token: 'demo-token-b-1234567890', name: 'Taylor Brooks', email: 'taylor@example.com', phone: '+15555550102', emp_type: '1099', role: 'Referral partner', stage: 'opened', sent_at: iso(30), first_open_at: iso(26), last_seen_at: iso(3), invited_by_name: 'Aneesh Patel', city: 'Austin, Texas', pages: { hub: { ms: 40000, opens: 2 }, compensation: { ms: 300000, opens: 1, depth: 75 } }, copies: 1, shots: 0, aways: 2, active_ms: 340000 },
       { id: 'c', token: 'demo-token-c-1234567890', name: 'Morgan Lee', email: 'morgan@example.com', phone: '+15555550103', emp_type: 'W-2', role: 'Sales rep', stage: 'invited', sent_at: iso(76), invited_by_name: 'Steve Lee', pages: {}, copies: 0, shots: 0, aways: 0, active_ms: 0 },
-      { id: 'd', token: 'demo-token-d-1234567890', name: 'Casey Kim', email: 'casey@example.com', phone: '', emp_type: '1099', role: 'Referral partner', stage: 'invited', sent_at: iso(5), invited_by_name: 'Bridgette DeBrino', pages: {}, copies: 0, shots: 0, aways: 0, active_ms: 0 }];
+      { id: 'd', token: 'demo-token-d-1234567890', name: 'Casey Kim', email: 'casey@example.com', phone: '', emp_type: '1099', role: 'Referral partner', stage: 'invited', sent_at: iso(5), invited_by_name: 'Bridgette DeBrino', pages: {}, copies: 0, shots: 0, aways: 0, active_ms: 0 },
+      { id: 'e', token: 'demo-token-e-1234567890', name: 'Riley Chen', email: 'riley@example.com', phone: '+15555550105', emp_type: '1099', role: 'Sales rep', stage: 'opened', sent_at: iso(50), first_open_at: iso(49), last_seen_at: iso(30), invited_by_name: 'Eric Sim', city: 'Riverside, California', pages: { hub: { ms: 60000, opens: 1 }, company: { ms: 90000, opens: 1 } }, copies: 0, shots: 0, aways: 1, active_ms: 150000 }];
     if (path === 'ob-list') return { me: { name: 'Steve Lee', email: 'team@example.com', picture: '' }, now: new Date(now).toISOString(), invites: inv };
     if (path.indexOf('ob-detail') === 0) {
       var t0 = now - 68 * 36e5, ev = function (m, page, type, d, ms, extra) { return Object.assign({ sid: 's' + Math.floor(m / 600), page: page, type: type, data: d || {}, ms: ms || 0, at: new Date(t0 + m * 60000).toISOString() }, extra || {}); };

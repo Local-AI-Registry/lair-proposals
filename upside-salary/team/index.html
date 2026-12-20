@@ -1009,6 +1009,21 @@ body.ob-in .obfinal{display:block!important}
 .pipe .funnel{display:flex}
 .pipe .fr{display:grid}
 @media (max-width:560px){.dpanel .fr{grid-template-columns:92px minmax(0,1fr) 60px}}
+.ch2{font:700 15px/1.2 var(--head);color:var(--ink);margin:20px 0 8px}
+.byw{display:flex;flex-direction:column;gap:6px}
+.byr{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,56px);gap:8px;align-items:center;font-size:14px;color:var(--ink);padding:8px 10px;border-radius:12px;background:#F7F7F9;border:0;text-align:left;cursor:pointer;font-family:var(--text)}
+.byr.hd{background:none;cursor:default;font:700 11px/1 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--soft);padding:0 10px}
+.byr b{font-weight:700}.byr em{font-style:normal;text-align:right;font:600 14px/1 var(--head)}
+.byr.on{background:var(--blueT)}
+.byr .who{display:flex;align-items:center;gap:8px;min-width:0}
+.av{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:inline-grid;place-items:center;font:700 11px/1 var(--head);flex:none}
+.inviter{display:inline-flex;align-items:center;gap:6px;font:600 13px/1 var(--text);color:var(--ink);background:#F7F7F9;border-radius:999px;padding:4px 10px 4px 4px}
+.inviter .av{width:22px;height:22px;font-size:10px}
+.inviter{white-space:nowrap}
+.rsub::before{content:"· "}
+.byr.hd{font-size:10px;letter-spacing:.04em}
+@media (max-width:560px){.rsub{display:block;flex-basis:100%;margin-left:15px}.rsub::before{content:""}.byr{grid-template-columns:minmax(0,1fr) repeat(3,44px);gap:4px}.byr .who b{font-size:13px}}
+.byr.hd em,.byr.hd span{font:700 10px/1.1 var(--head)!important;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
 </style>
 </head>
 <body>
@@ -1057,7 +1072,7 @@ body.ob-in .obfinal{display:block!important}
       <div class="grid2">
         <form class="card inv" id="invform" novalidate>
           <h2 class="ch">Invite someone</h2>
-          <p class="cs">They get a branded welcome email and text with their own onboardingThey get a branded welcome email with their own onboarding package. Then text them from your phone in one tap.nbsp;package.</p>
+          <p class="cs">They get a branded welcome email and text with their own onboarding&nbsp;package.</p>
           <label>Full name<input id="iname" autocomplete="off" required></label>
           <label>Email<input id="iemail" type="email" autocomplete="off" required></label>
           <label>Mobile<input id="iphone" type="tel" autocomplete="off" placeholder="(555) 555-5555"></label>
@@ -1084,6 +1099,8 @@ body.ob-in .obfinal{display:block!important}
             <button type="button" class="kpi good" data-f="signed"><b id="k-signed">0</b><span>Signed</span></button>
           </div>
           <div class="funnel" id="funnel"></div>
+          <h3 class="ch2">By who invited them</h3>
+          <div class="byw" id="byw"></div>
         </div>
       </div>
 
@@ -1094,6 +1111,7 @@ body.ob-in .obfinal{display:block!important}
             <input id="q" type="search" placeholder="Search name or email">
             <select id="frole"><option value="">All roles</option><option>Sales rep</option><option>Referral partner</option></select>
             <select id="ftype"><option value="">1099 and W-2</option><option>1099</option><option>W-2</option></select>
+            <select id="fby"><option value="">Anyone on the team</option></select>
             <select id="fstage"><option value="">Every stage</option><option value="invited">Invited</option><option value="opened">Opened</option><option value="signed">Signed</option><option value="training">In training</option><option value="active">Active</option><option value="paused">Paused</option></select>
           </div>
         </div>
