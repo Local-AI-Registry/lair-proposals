@@ -20,6 +20,33 @@ async function geo(ip: string, req: Request) {
   }
   return out;
 }
+// Deal terms: [key, label, unit, default, min, max]. Keep in step with upside-salary/terms.js.
+const OB_TERMS: [string, string, string, string | number, number | null, number | null][] = [
+  ["title", "Title", "text", "Practice Growth Partner", null, null],
+  ["pct_intro", "Local AI Registry, first months", "%", 5, 0, 25],
+  ["intro_months", "How many first months", "mo", 0, 0, 3],
+  ["pct_resid", "Local AI Registry, every month after", "%", 5, 0, 10],
+  ["pct_lumis", "Lumis Cognition intros", "%", 5, 0, 10],
+  ["lumis_months", "Lumis months counted", "mo", 12, 0, 12],
+  ["reports_to", "Reports to", "text", "Aneesh Patel, Co-founder and Chief Executive Officer, Lumis Cognition", null, null],
+  ["lead_days", "Lead credit days", "days", 60, 30, 180],
+  ["dispute_days", "Dispute days", "days", 30, 10, 90],
+  ["refund_days", "Clawback days", "days", 90, 0, 90],
+  ["notice_days", "Notice days", "days", 30, 0, 90],
+  ["cure_days", "Cure days", "days", 10, 0, 30],
+  ["liab_months", "Liability months", "mo", 12, 0, 24],
+];
+function cleanTerms(t: any): Record<string, string | number> {
+  const o: Record<string, string | number> = {}; t = t && typeof t === "object" ? t : {};
+  for (const [k, , u, d, mn, mx] of OB_TERMS) {
+    const v = t[k];
+    if (u === "text") { o[k] = (typeof v === "string" && v.trim()) ? v.trim().slice(0, 140) : d; continue; }
+    const n = Number(v);
+    o[k] = v === undefined || v === null || v === "" || !isFinite(n) ? d : Math.min(mx as number, Math.max(mn as number, Math.round(n * 100) / 100));
+  }
+  return o;
+}
+
 export async function onboard(route: string, req: Request, url: URL, jsonFn: JsonFn) { json = jsonFn; return await obHandle(route, req, url); }
 
 /* ---------- team onboarding (invites, tracking, e-sign) ----------
@@ -82,7 +109,7 @@ const smsReady = () => !!((env("TEXTBEE_KEY") && env("TEXTBEE_DEVICE")) || env("
 async function obSession(req: Request) {
   const t = req.headers.get("x-ob-session") || "";
   if (!t) return null;
-  const { data } = await db.from("ob_sessions").select("*").eq("token", t).gt("expires_at", new Date().toISOString()).maybeSingle();
+  const { data } = await db.from("ob_sessions").select("*").eq("token", t).eq("pending", false).gt("expires_at", new Date().toISOString()).maybeSingle();
   return data;
 }
 async function obInvite(t: string) {
@@ -103,22 +130,45 @@ async function obOpened(inviteId: string) {
 async function obHandle(route: string, req: Request, url: URL): Promise<Response | null> {
   if (route === "ob-config") return json(req, { google_client_id: env("GOOGLE_CLIENT_ID") || "" });
 
+  if (route === "ob-login") {
+    // Email sign-in link for team members (works until Google sign-in is switched on, and alongside it).
+    const b = JSON.parse((await req.text()) || "{}");
+    const em = String(b.email || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) || !OB_DOMAINS().includes(em.split("@")[1] || "")) return json(req, { error: "Use your Local AI Registry or Lumis work email." }, 403);
+    const since = new Date(Date.now() - 15 * 60e3).toISOString();
+    const { count } = await db.from("ob_sessions").select("token", { count: "exact", head: true }).eq("email", em).eq("pending", true).gte("created_at", since);
+    if ((count || 0) >= 5) return json(req, { error: "Too many sign-in links. Try again in 15 minutes." }, 429);
+    const name = String(b.name || "").trim().slice(0, 80) || em.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    const tok = token();
+    await db.from("ob_sessions").insert({ token: tok, email: em, name, pending: true, expires_at: new Date(Date.now() + 20 * 60e3).toISOString() });
+    const link = OB_CONSOLE + "?login=" + tok;
+    const ok = await mailHtml(em, "Your sign-in link for the onboarding console", obMail(`Sign in, ${esc(firstName(name))}.`,
+      `<p style="margin:0 0 16px">Tap the button to open the onboarding console. The link works once and expires in 20 minutes.</p>`, { href: link, label: "Sign in to the console" }),
+      `Sign in to the onboarding console (works once, expires in 20 minutes):\n${link.replace("https://", "")}`);
+    return ok ? json(req, { ok: true }) : json(req, { error: "We couldn't send the email. Try again." }, 500);
+  }
+
   if (route === "ob-auth") {
     const b = JSON.parse((await req.text()) || "{}");
     let em = "", name = "", picture = "";
-    if (b.credential && env("GOOGLE_CLIENT_ID")) {
+    if (b.login) {
+      const { data: p } = await db.from("ob_sessions").select("*").eq("token", String(b.login)).eq("pending", true).gt("expires_at", new Date().toISOString()).maybeSingle();
+      if (!p) return json(req, { error: "That sign-in link expired or was already used. Send a new one." }, 401);
+      await db.from("ob_sessions").delete().eq("token", p.token);
+      em = p.email; name = p.name || em;
+    } else if (b.credential && env("GOOGLE_CLIENT_ID")) {
       const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(b.credential));
       const j = r.ok ? await r.json() : {};
       if (j.aud !== env("GOOGLE_CLIENT_ID") || String(j.email_verified) !== "true") return json(req, { error: "Google sign-in failed. Try again." }, 401);
       em = String(j.email).toLowerCase(); name = j.name || j.given_name || em; picture = j.picture || "";
-    } else if (!env("GOOGLE_CLIENT_ID") && b.passcode && env("DASH_KEY") && b.passcode === env("DASH_KEY")) {
-      em = String(b.email || "").toLowerCase(); name = String(b.name || "").slice(0, 80) || em;
-    } else return json(req, { error: "Sign in with your team Google account." }, 401);
-    if (!OB_DOMAINS().includes(em.split("@")[1] || "")) return json(req, { error: "This is for the Local AI Registry and Lumis team only. Use your work Google account." }, 403);
+    } else return json(req, { error: "Sign in with your work email or Google account." }, 401);
+    if (!OB_DOMAINS().includes(em.split("@")[1] || "")) return json(req, { error: "This is for the Local AI Registry and Lumis team only. Use your work account." }, 403);
     const tok = token();
-    await db.from("ob_sessions").insert({ token: tok, email: em, name, picture, expires_at: new Date(Date.now() + 14 * 864e5).toISOString() });
+    await db.from("ob_sessions").insert({ token: tok, email: em, name, picture, expires_at: new Date(Date.now() + 30 * 864e5).toISOString() });
     return json(req, { session: tok, email: em, name, picture });
   }
+
+  if (route === "ob-terms") return json(req, { fields: OB_TERMS });
 
   if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend"].includes(route)) {
     const me = await obSession(req);
@@ -131,7 +181,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return json(req, { error: "That email doesn't look right." }, 400);
       const emp_type = b.emp_type === "W-2" ? "W-2" : "1099";
       const role = ["Sales rep", "Referral partner"].includes(b.role) ? b.role : "Sales rep";
-      const row = { token: token().slice(0, 32), name, first_name: firstName(name), email: em, phone: phone ? normPhone(phone) : "", emp_type, role, invited_by_email: me.email, invited_by_name: me.name, notes: s("notes", 2000) };
+      const row = { token: token().slice(0, 32), name, first_name: firstName(name), email: em, phone: phone ? normPhone(phone) : "", emp_type, role, invited_by_email: me.email, invited_by_name: me.name, notes: s("notes", 2000), terms: cleanTerms(b.terms) };
       const { data: inv, error } = await db.from("ob_invites").insert(row).select().single();
       if (error || !inv) return json(req, { error: "Could not save the invite." }, 500);
       const ok = await obSendInvite(inv);
@@ -156,6 +206,11 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       if (typeof b.archived === "boolean") up.archived = b.archived;
       if (b.emp_type === "W-2" || b.emp_type === "1099") up.emp_type = b.emp_type;
       if (["Sales rep", "Referral partner"].includes(b.role)) up.role = b.role;
+      if (b.terms && typeof b.terms === "object") {
+        const { data: cur } = await db.from("ob_invites").select("signed_at").eq("id", b.id).single();
+        if (cur?.signed_at) return json(req, { error: "They already signed. Terms are locked." }, 409);
+        up.terms = cleanTerms(b.terms);
+      }
       await db.from("ob_invites").update(up).eq("id", b.id);
       return json(req, { ok: true });
     }
@@ -187,7 +242,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const id = url.searchParams.get("id") || "";
       const { data: inv } = await db.from("ob_invites").select("*").eq("id", id).single();
       const { data: evs } = await db.from("ob_events").select("sid,page,type,ms,data,at,city,region,country,ua").eq("invite_id", id).order("at", { ascending: true }).limit(20000);
-      const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,ip,ua,agreement_version,agreement_sha256").eq("invite_id", id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
+      const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,ip,ua,agreement_version,agreement_sha256,terms").eq("invite_id", id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
       return json(req, { invite: inv, events: evs || [], signature: sig || null, link: inv ? obLink(inv.token) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
     }
   }
@@ -197,7 +252,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     if (!inv) return json(req, { error: "This link isn't active." }, 404);
     const opened = await obOpened(inv.id);
     const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,sig_png,company_signed_at").eq("invite_id", inv.id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
-    return json(req, { name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, opened, signed: sig || null });
+    return json(req, { name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, terms: cleanTerms(inv.terms), opened, signed: sig || null });
   }
 
   if (route === "ob-ev") {
@@ -235,7 +290,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     if (prev) return json(req, { ok: true, already: true });
     await db.from("ob_signatures").insert({ invite_id: inv.id, legal_name: legal, email: inv.email, sig_png: png,
       consent_text: String(b.consent_text || "").slice(0, 1000), agreement_version: String(b.version || "").slice(0, 40), agreement_sha256: String(b.sha || "").slice(0, 80),
-      company_signed_at: inv.sent_at, ip: clientIp(req), ua: (req.headers.get("user-agent") || "").slice(0, 300) });
+      company_signed_at: inv.sent_at, terms: cleanTerms(inv.terms), ip: clientIp(req), ua: (req.headers.get("user-agent") || "").slice(0, 300) });
     const at = new Date().toISOString();
     await db.from("ob_invites").update({ signed_at: at, stage: "signed", last_seen_at: at }).eq("id", inv.id);
     const f = firstName(inv.name), view = OB_SITE + "agreement/?t=" + inv.token;

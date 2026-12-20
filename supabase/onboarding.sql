@@ -48,3 +48,7 @@ grant all on sequence ob_events_id_seq to service_role;
 
 -- added later: safe to run again
 alter table ob_invites add column if not exists sms_sent boolean default false;
+alter table ob_sessions add column if not exists pending boolean default false;
+alter table ob_sessions add column if not exists created_at timestamptz default now();
+alter table ob_invites add column if not exists terms jsonb default '{}'::jsonb;
+alter table ob_signatures add column if not exists terms jsonb;

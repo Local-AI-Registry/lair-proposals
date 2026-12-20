@@ -37,22 +37,29 @@
     api('ob-auth', { method: 'POST', body: JSON.stringify({ credential: resp.credential }) }).then(gotSession).catch(function (e) { $('gerr').textContent = e.message; });
   };
   $('pcform').addEventListener('submit', function (e) {
-    e.preventDefault(); $('gerr').textContent = '';
-    api('ob-auth', { method: 'POST', body: JSON.stringify({ passcode: $('pcpass').value, name: $('pcname').value, email: $('pcemail').value }) }).then(gotSession).catch(function (x) { $('gerr').textContent = x.message; });
+    e.preventDefault(); $('gerr').textContent = ''; $('pcbtn').disabled = true; $('pcbtn').textContent = 'Sending...';
+    api('ob-login', { method: 'POST', body: JSON.stringify({ email: $('pcemail').value.trim(), name: $('pcname').value.trim() }) })
+      .then(function () { $('pcsent').hidden = false; $('pcbtn').textContent = 'Link sent'; })
+      .catch(function (x) { $('gerr').textContent = x.message; $('pcbtn').disabled = false; $('pcbtn').textContent = 'Email me a sign-in link'; });
   });
   function boot() {
+    var lg = (location.search.match(/[?&]login=([^&]+)/) || [])[1];
+    if (lg && !DEMO) {
+      history.replaceState(null, '', location.pathname);
+      return api('ob-auth', { method: 'POST', body: JSON.stringify({ login: decodeURIComponent(lg) }) }).then(gotSession).catch(function (x) { $('gerr').textContent = x.message; boot(); });
+    }
     if (sess || DEMO) return load();
     api('ob-config').then(function (c) {
       if (c.google_client_id) {
         var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
         s.onload = function () {
           google.accounts.id.initialize({ client_id: c.google_client_id, callback: window.obGoogle, auto_select: true, ux_mode: 'popup' });
-          google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 280 });
+          google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 280 }); $('pcor').hidden = false;
           google.accounts.id.prompt();
         };
         document.head.appendChild(s);
-      } else $('pcform').hidden = false;
-    }).catch(function () { $('pcform').hidden = false; });
+      }
+    }).catch(function () {});
   }
 
   /* ---------- app ---------- */
@@ -100,7 +107,7 @@
       var flags = []; if (i.copies) flags.push(i.copies + ' copied'); if (i.shots) flags.push(i.shots + ' screenshot' + (i.shots > 1 ? 's' : '')); if (i.aways) flags.push(i.aways + ' tab switches');
       return '<article class="row" data-id="' + i.id + '">' +
         '<div class="rtop"><div class="rwho"><b>' + esc(i.name) + '</b><span>' + esc(i.email) + (i.phone ? ' · ' + esc(i.phone) : '') + '</span></div>' +
-        '<div class="rchips"><span class="inviter" title="Invited by">' + av(byName(i)) + 'Invited by ' + esc(first(byName(i))) + '</span><span class="chip">' + esc(i.role) + '</span><span class="chip t">' + esc(i.emp_type) + '</span></div></div>' +
+        '<div class="rchips"><span class="inviter" title="Invited by">' + av(byName(i)) + 'Invited by ' + esc(first(byName(i))) + '</span><span class="chip">' + esc(i.role) + '</span><span class="chip t">' + esc(i.emp_type) + '</span><span class="tchip" title="What they earn">' + esc(T.short(i.terms)) + '</span></div></div>' +
         '<div class="rstat ' + st.c + '"><span class="dot"></span>' + st.t + '<span class="rsub">Sent ' + ago(i.sent_at, now) + (i.last_seen_at ? ' · last seen ' + ago(i.last_seen_at, now) : '') + (i.city ? ' · ' + esc(i.city) : '') + '</span></div>' +
         '<div class="pdots">' + dots + '</div>' +
         (i.active_ms || flags.length ? '<p class="rmeta">' + (i.active_ms ? 'Reading time ' + dur(i.active_ms) : '') + (flags.length ? (i.active_ms ? ' · ' : '') + flags.join(' · ') : '') + '</p>' : '') +
@@ -126,9 +133,49 @@
 
   /* invite */
   var last = null;
+  /* ---------- deal terms ---------- */
+  var T = window.OBTerms;
+  function termInputs(pre, vals, groups) {
+    vals = T.clean(vals);
+    Object.keys(groups).forEach(function (g) { groups[g].innerHTML = ''; });
+    T.fields.forEach(function (f) {
+      var k = f[0], g = f[6]; if (!groups[g] || k === 'title') return;
+      var txt = f[2] === 'text', money = f[2] === '$';
+      var lab = document.createElement('label'); if (txt) lab.className = 'wide';
+      lab.innerHTML = esc(f[1]) + '<span class="tf">' + (money ? '<span class="u">$</span>' : '') +
+        '<input id="' + pre + 't_' + k + '" data-k="' + k + '" ' + (txt ? 'autocomplete="off"' : 'type="number" inputmode="decimal" step="any" min="' + f[4] + '" max="' + f[5] + '"') + '>' +
+        (!money && !txt ? '<span class="u">' + esc(f[2]) + '</span>' : '') + '</span>' +
+        (txt ? '' : '<span class="tlim">' + (money ? '$' : '') + f[4].toLocaleString() + ' to ' + (money ? '$' : '') + f[5].toLocaleString() + (f[2] === '%' ? '%' : '') + ' · default ' + (money ? '$' : '') + f[3].toLocaleString() + '</span>');
+      groups[g].appendChild(lab);
+      lab.querySelector('input').value = vals[k];
+    });
+  }
+  function readTerms(pre) {
+    var o = {};
+    T.fields.forEach(function (f) { var el = $(pre + 't_' + f[0]); if (el) o[f[0]] = el.value; });
+    if (pre === 'i') o.title = $('ititle').value.trim();
+    return T.clean(o);
+  }
+  function setPreset(which) {
+    var v = which === 'max' ? T.max() : T.defaults();
+    termInputs('i', v, { main: $('tmain'), adv: $('tadv') });
+    $('ititle').value = v.title;
+    document.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === which); });
+    sumTerms();
+  }
+  function sumTerms() {
+    var t = readTerms('i'), intro = t.intro_months > 0 && t.pct_intro !== t.pct_resid;
+    $('tsum').textContent = 'On Local AI Registry clients they earn ' + (intro ? t.pct_intro + '% of the first ' + (t.intro_months === 1 ? 'month' : t.intro_months + ' months') + ', then ' + t.pct_resid + '% every month after.' : t.pct_resid + '% every month the client stays.') + ' Lumis intros pay ' + t.pct_lumis + '%.' + (t.pct_resid > 0 ? ' A $5,000 a month client pays them $' + Math.round(50 * t.pct_resid).toLocaleString() + ' a month.' : '');
+  }
+  if ($('iterms')) {
+    setPreset('std');
+    document.querySelectorAll('[data-preset]').forEach(function (b) { b.addEventListener('click', function () { setPreset(b.getAttribute('data-preset')); }); });
+    $('iterms').addEventListener('input', function () { document.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.remove('on'); }); sumTerms(); });
+    $('iterms').addEventListener('change', function (e) { var el = e.target; if (el.type === 'number' && el.value !== '') { var n = Math.min(+el.max, Math.max(+el.min, +el.value)); if (n !== +el.value) el.value = n; } sumTerms(); });
+  }
   $('invform').addEventListener('submit', function (e) {
     e.preventDefault(); $('ierr').textContent = '';
-    var b = { name: $('iname').value.trim(), email: $('iemail').value.trim(), phone: $('iphone').value.trim(), emp_type: $('itype').value, role: $('irole').value, notes: $('inote').value.trim() };
+    var b = { name: $('iname').value.trim(), email: $('iemail').value.trim(), phone: $('iphone').value.trim(), emp_type: $('itype').value, role: $('irole').value, notes: $('inote').value.trim(), terms: readTerms('i') };
     if (!b.name) { $('ierr').textContent = 'Add their name.'; return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.email)) { $('ierr').textContent = "That email doesn't look right."; return; }
     $('ibtn').disabled = true; $('ibtn').textContent = 'Sending...';
@@ -138,7 +185,7 @@
       $('sentmsg').textContent = parts.length ? 'Welcome ' + parts.join(' and ') + ' sent to ' + first(j.invite.name) + '.' : 'Saved, but the email did not send. Copy their link below.';
       $('sentfirst').textContent = first(j.invite.name);
       $('sendtext').href = smsHref(j.invite.phone, j.sms); $('sendtext').hidden = !j.invite.phone || !!j.invite.sms_sent;
-      ['iname', 'iemail', 'iphone', 'inote'].forEach(function (id) { $(id).value = ''; });
+      ['iname', 'iemail', 'iphone', 'inote'].forEach(function (id) { $(id).value = ''; }); setPreset('std');
       DATA.invites.unshift(Object.assign({ pages: {}, link: j.link }, j.invite)); render();
     }).catch(function (x) { $('ierr').textContent = x.message; }).finally(function () { $('ibtn').disabled = false; $('ibtn').textContent = 'Send their onboarding package'; });
   });
@@ -177,9 +224,16 @@
         '<p class="cs">' + esc(i.email) + (i.phone ? ' · ' + esc(i.phone) : '') + '</p><p class="cs"><span class="inviter">' + av(byName(i)) + 'Invited by ' + esc(byName(i)) + ' on ' + new Date(i.sent_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</span></p><p class="rstat ' + st.c + '"><span class="dot"></span>' + st.t + '</p>' +
         '<div class="dact">' + (i.phone ? '<a class="b" href="' + smsHref(i.phone, i.signed_at ? j.congrats_sms : j.sms) + '">' + (i.signed_at ? 'Text congrats' : 'Text the link') + '</a>' : '') + '<button class="b" type="button" id="dcopy">Copy their link</button><button class="b" type="button" id="darch">' + (i.archived ? 'Restore' : 'Archive') + '</button></div>' +
         (j.signature ? '<div class="dsig"><b>Signed</b> by ' + esc(j.signature.legal_name) + ' on ' + new Date(j.signature.signed_at).toLocaleString() + '<br><span>IP ' + esc(j.signature.ip || '') + ' · document ' + esc((j.signature.agreement_sha256 || '').slice(0, 12)) + '</span></div>' : '') +
+        '<h3 class="dh">Title and pay</h3>' + (i.signed_at ? '<p class="cs">' + esc(T.clean(i.terms).title) + ' · ' + esc(T.short(i.terms)) + '. Locked because they signed.</p>' :
+          '<label>Title<input id="dt_title" autocomplete="off"></label><div class="tgrid" id="dtmain"></div><details class="tadv"><summary>Advanced agreement settings</summary><div class="tgrid" id="dtadv"></div></details><button class="b" type="button" id="dterms">Save pay terms</button><p class="cs">Their package and agreement update right away.</p>') +
         '<h3 class="dh">Time on each page</h3><div class="funnel">' + bars + '</div>' +
         '<h3 class="dh">Notes</h3><textarea id="dnotes" rows="3" placeholder="Calls, follow-ups, anything the team should know">' + esc(i.notes || '') + '</textarea><button class="b" type="button" id="dsave">Save notes</button>' +
         '<h3 class="dh">Everything they did</h3>' + (tl || '<p class="cs">Nothing yet. They haven\'t opened the package.</p>');
+      if (!i.signed_at) {
+        termInputs('d', i.terms, { main: $('dtmain'), adv: $('dtadv') }); $('dt_title').value = T.clean(i.terms).title;
+        $('dterms').onclick = function () { var nt = readTerms('d'); nt.title = $('dt_title').value.trim() || nt.title; nt = T.clean(nt);
+          api('ob-update', { method: 'POST', body: JSON.stringify({ id: i.id, terms: nt }) }).then(function () { $('dterms').textContent = 'Saved'; var x = DATA.invites.find(function (v) { return v.id === i.id; }); if (x) x.terms = nt; render(); }).catch(function (e) { $('dterms').textContent = e.message; }); };
+      }
       $('dcopy').onclick = function () { navigator.clipboard && navigator.clipboard.writeText(j.link).then(function () { $('dcopy').textContent = 'Copied'; }); };
       $('dsave').onclick = function () { api('ob-update', { method: 'POST', body: JSON.stringify({ id: i.id, notes: $('dnotes').value }) }).then(function () { $('dsave').textContent = 'Saved'; var x = DATA.invites.find(function (v) { return v.id === i.id; }); if (x) x.notes = $('dnotes').value; }); };
       $('darch').onclick = function () { api('ob-update', { method: 'POST', body: JSON.stringify({ id: i.id, archived: !i.archived }) }).then(function () { var x = DATA.invites.find(function (v) { return v.id === i.id; }); if (x) x.archived = !i.archived; closeD(); render(); }); };
@@ -191,10 +245,10 @@
   setInterval(function () { if (!$('app').hidden && $('drawer').hidden && !DEMO) api('ob-list').then(function (j) { DATA = j; render(); }).catch(function () {}); }, 60000);
 
   /* ---------- demo data for previews (?demo=1) ---------- */
-  function demo(path) {
+  function demo(path, opts) {
     var now = Date.now(), iso = function (h) { return new Date(now - h * 36e5).toISOString(); };
     var inv = [
-      { id: 'a', token: 'demo-token-a-1234567890', name: 'Jordan Rivera', email: 'jordan@example.com', phone: '+15555550101', emp_type: '1099', role: 'Sales rep', stage: 'signed', sent_at: iso(70), first_open_at: iso(68), last_seen_at: iso(20), signed_at: iso(20), invited_by_name: 'Steve Lee', city: 'Irvine, California', pages: { hub: { ms: 95000, opens: 3 }, company: { ms: 240000, opens: 1 }, culture: { opens: 1, ms: 0 }, brand: { opens: 1, ms: 0 }, compensation: { ms: 520000, opens: 2, depth: 100 }, training: { ms: 310000, opens: 1 }, agreement: { ms: 410000, opens: 2 } }, copies: 3, shots: 1, aways: 4, active_ms: 1575000 },
+      { id: 'a', token: 'demo-token-a-1234567890', name: 'Jordan Rivera', email: 'jordan@example.com', phone: '+15555550101', emp_type: '1099', role: 'Sales rep', stage: 'signed', sent_at: iso(70), first_open_at: iso(68), last_seen_at: iso(20), signed_at: iso(20), invited_by_name: 'Steve Lee', terms: { pct_intro: 25, intro_months: 3, pct_resid: 10, pct_lumis: 10 }, city: 'Irvine, California', pages: { hub: { ms: 95000, opens: 3 }, company: { ms: 240000, opens: 1 }, culture: { opens: 1, ms: 0 }, brand: { opens: 1, ms: 0 }, compensation: { ms: 520000, opens: 2, depth: 100 }, training: { ms: 310000, opens: 1 }, agreement: { ms: 410000, opens: 2 } }, copies: 3, shots: 1, aways: 4, active_ms: 1575000 },
       { id: 'b', token: 'demo-token-b-1234567890', name: 'Taylor Brooks', email: 'taylor@example.com', phone: '+15555550102', emp_type: '1099', role: 'Referral partner', stage: 'opened', sent_at: iso(30), first_open_at: iso(26), last_seen_at: iso(3), invited_by_name: 'Aneesh Patel', city: 'Austin, Texas', pages: { hub: { ms: 40000, opens: 2 }, compensation: { ms: 300000, opens: 1, depth: 75 } }, copies: 1, shots: 0, aways: 2, active_ms: 340000 },
       { id: 'c', token: 'demo-token-c-1234567890', name: 'Morgan Lee', email: 'morgan@example.com', phone: '+15555550103', emp_type: 'W-2', role: 'Sales rep', stage: 'invited', sent_at: iso(76), invited_by_name: 'Steve Lee', pages: {}, copies: 0, shots: 0, aways: 0, active_ms: 0 },
       { id: 'd', token: 'demo-token-d-1234567890', name: 'Casey Kim', email: 'casey@example.com', phone: '', emp_type: '1099', role: 'Referral partner', stage: 'invited', sent_at: iso(5), invited_by_name: 'Bridgette DeBrino', pages: {}, copies: 0, shots: 0, aways: 0, active_ms: 0 },
@@ -205,7 +259,7 @@
       var evs = [ev(0, 'hub', 'open', { ref: '' }, 0, { city: 'Irvine', region: 'California', ua: 'iPhone' }), ev(1, 'hub', 'tick', {}, 95000), ev(2, 'hub', 'click', { text: 'The Upside Salary: ethos and how it works' }), ev(2, 'compensation', 'open', {}, 0, { city: 'Irvine', region: 'California', ua: 'iPhone' }), ev(4, 'compensation', 'depth', { pct: 50, sec: 'x:How we pay' }), ev(6, 'compensation', 'copy', { text: '25% of the first 3 months' }), ev(7, 'compensation', 'tick', {}, 520000), ev(9, 'compensation', 'away', { sec: 'x:Calculator' }), ev(12, 'compensation', 'back', {}), ev(13, 'compensation', 'shot', { keys: 'cmd+shift+4' }), ev(610, 'agreement', 'open', {}, 0, { city: 'Irvine', region: 'California', ua: 'Mac' }), ev(611, 'agreement', 'tick', {}, 410000), ev(618, 'agreement', 'sign_draw'), ev(619, 'agreement', 'signed')];
       return { invite: inv[0], events: evs, signature: { legal_name: 'Jordan A. Rivera', signed_at: new Date(t0 + 619 * 60000).toISOString(), ip: '203.0.113.7', agreement_sha256: 'a1b2c3d4e5f6a7b8' }, link: 'https://proposals.localairegistry.com/upside-salary/?t=demo', sms: 'Welcome text', congrats_sms: 'Congrats text' };
     }
-    if (path === 'ob-invite') return { invite: { id: 'z', name: $('iname').value, email: $('iemail').value, phone: $('iphone').value, emp_type: $('itype').value, role: $('irole').value, email_sent: true, sent_at: new Date().toISOString(), stage: 'invited' }, link: 'https://proposals.localairegistry.com/upside-salary/?t=demo', sms: 'Welcome text' };
+    if (path === 'ob-invite') return { invite: { id: 'z', terms: JSON.parse(opts.body).terms, name: $('iname').value, email: $('iemail').value, phone: $('iphone').value, emp_type: $('itype').value, role: $('irole').value, email_sent: true, sent_at: new Date().toISOString(), stage: 'invited' }, link: 'https://proposals.localairegistry.com/upside-salary/?t=demo', sms: 'Welcome text' };
     return { ok: true };
   }
   boot();

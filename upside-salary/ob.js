@@ -26,6 +26,7 @@
   function fill(me) {
     document.body.classList.add('ob-in', me.emp_type === 'W-2' ? 'ob-w2' : 'ob-1099');
     if (me.signed) document.body.classList.add('ob-signed');
+    if (window.OBTerms) OBTerms.apply(me.terms || {});
     document.querySelectorAll('[data-ob]').forEach(function (el) {
       var k = el.getAttribute('data-ob'); var v = k === 'first' ? me.first_name : k === 'name' ? me.name : k === 'role' ? me.role : k === 'by' ? (me.invited_by || 'The team') : '';
       if (v) el.textContent = v;
