@@ -158,6 +158,7 @@
   }
   function setPreset(which) {
     var v = which === 'max' ? T.max() : T.defaults();
+    if (which === 'ref') { v.pct_meet = 0; v.pct_close = 0; v.title = 'Referral Partner'; }
     termInputs('i', v, { main: $('tmain'), adv: $('tadv') });
     $('ititle').value = v.title;
     document.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === which); });
@@ -165,10 +166,11 @@
   }
   function sumTerms() {
     var t = readTerms('i'), tt = T.total(t), bonus = t.pct_intro > 0 && t.intro_months > 0;
-    $('tsum').textContent = (bonus ? 'When they close, they get ' + t.pct_intro + '% of the first ' + t.intro_months + ' month' + (t.intro_months > 1 ? 's' : '') + ' ($' + Math.round(50 * t.pct_intro).toLocaleString() + ' a month on a $5,000 client). After that, ' : '') + (bonus ? 'if' : 'If') + ' they bring the lead, book the meeting and close it, they earn ' + tt + '% every month the client stays' + (tt > 0 ? ' ($' + Math.round(50 * tt).toLocaleString() + ' a month)' : '') + '. Each stage pays on its own.' + (t.pct_lumis > 0 ? ' Lumis first-year deals pay ' + t.pct_lumis + '%.' : '');
+    $('tsum').textContent = (bonus ? 'When they close, they get ' + t.pct_intro + '% of the first ' + t.intro_months + ' month' + (t.intro_months > 1 ? 's' : '') + ' ($' + Math.round(50 * t.pct_intro).toLocaleString() + ' a month on a $5,000 client). After that, ' : '') + (t.pct_meet === 0 && t.pct_close === 0 ? (bonus ? 'f' : 'F') + 'or each business they refer, they earn ' + t.pct_lead + '% every month it stays' : (bonus ? 'if' : 'If') + ' they bring the lead, book the meeting and close it, they earn ' + tt + '% every month the client stays') + (tt > 0 ? ' ($' + Math.round(50 * tt).toLocaleString() + ' a month)' : '') + '. Each stage pays on its own.' + (t.pct_lumis > 0 ? ' Lumis first-year deals pay ' + t.pct_lumis + '%.' : '');
   }
   if ($('iterms')) {
     setPreset('std');
+    $('irole').addEventListener('change', function () { setPreset($('irole').value === 'Referral partner' ? 'ref' : 'std'); });
     document.querySelectorAll('[data-preset]').forEach(function (b) { b.addEventListener('click', function () { setPreset(b.getAttribute('data-preset')); }); });
     $('iterms').addEventListener('input', function () { document.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.remove('on'); }); sumTerms(); });
     $('iterms').addEventListener('change', function (e) { var el = e.target; if (el.type === 'number' && el.value !== '') { var n = Math.min(+el.max, Math.max(+el.min, +el.value)); if (n !== +el.value) el.value = n; } sumTerms(); });
