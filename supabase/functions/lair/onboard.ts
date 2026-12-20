@@ -84,25 +84,30 @@ const AI_IN = () => Number(env("OB_AI_IN_RATE") || 1.5), AI_OUT = () => Number(e
 const AI_ALERT_TO = () => env("OB_AI_ALERT") ? env("OB_AI_ALERT").split(",").map((x) => x.trim()).filter(Boolean) : OB_TEAM();
 // Busy or rate-limited models are retried, then the next model is tried, so a busy signal never leaves a rep without an answer.
 async function gemini(kind: string, body: any, model = env("OB_AI_MODEL") || "gemini-flash-latest"): Promise<{ ok: boolean; text: string; j: any }> {
-  const chain = [model, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-lite-latest"].filter((m, i, a) => a.indexOf(m) === i);
+  const chain = [env("OB_AI_MODEL") || "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest"].filter((m, i, a) => a.indexOf(m) === i);
+  void model;
   let last: any = { ok: false, text: "", j: {} };
+  const deadline = Date.now() + 45000;
   for (const m of chain) {
-    for (let k = 0; k < 2; k++) {
+    for (let k = 0; k < 2 && Date.now() < deadline; k++) {
       last = await geminiOnce(kind, body, m);
       if (last.ok) return last;
       const msg = String(last.j?.error?.message || "") + " " + String(last.j?.error?.status || "") + " " + String(last.j?.error?.code || "");
       if (/prepay|credit|billing|API key|permission|invalid/i.test(msg) && !/demand|overload|unavailable|503|429|RESOURCE_EXHAUSTED/i.test(msg)) return last;
       if (!/demand|overload|unavailable|503|500|429|RESOURCE_EXHAUSTED|not found|404/i.test(msg)) break;
       if (/not found|404/i.test(msg)) break;
-      await new Promise((r) => setTimeout(r, 1500 * (k + 1)));
+      if (/timed out|timeout|abort/i.test(msg)) break;
+      await new Promise((r) => setTimeout(r, 1200));
     }
   }
   return last;
 }
 async function geminiOnce(kind: string, body: any, model: string): Promise<{ ok: boolean; text: string; j: any }> {
   const grounded = !!(body.tools || []).some((t: any) => t.google_search);
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY") }, body: JSON.stringify(body) }).catch(() => null);
-  const j: any = r ? await r.json().catch(() => ({})) : {};
+  let timedOut = false;
+  // A busy model can hang for minutes, so give each try 15 seconds (searches 25) and move on.
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY") }, body: JSON.stringify(body), signal: AbortSignal.timeout(grounded ? 25000 : 15000) }).catch(() => { timedOut = true; return null; });
+  const j: any = r ? await r.json().catch(() => ({})) : (timedOut ? { error: { message: "timed out" } } : {});
   const ok = !!(r && r.ok && !j.error);
   const u = j.usageMetadata || {}, inT = u.promptTokenCount || 0, outT = (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0);
   const cost = (inT * AI_IN() + outT * AI_OUT()) / 1e6 + (grounded && ok ? AI_GROUND() : 0);
@@ -164,9 +169,18 @@ async function marcusAI(inv: any, inbound: string) {
   const { data: evs } = await db.from("ob_events").select("type,data,at").eq("invite_id", inv.id).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: true }).limit(400);
   const msgs = (evs || []);
   // If a person on the team replied from the console in the last 30 minutes, stay quiet and let them handle it.
-  if (msgs.some((e: any) => e.type === "sms_out" && e.data?.by && !["auto", "ai"].includes(e.data.by) && Date.now() - new Date(e.at).getTime() < 30 * 6e4)) return;
+  if (msgs.some((e: any) => e.type === "sms_out" && e.data?.by && !["auto", "ai", "fallback"].includes(e.data.by) && Date.now() - new Date(e.at).getTime() < 30 * 6e4)) return;
   const t = (globalThis as any).OBTermsClean ? null : null; void t;
   const terms = inv.terms || {}, lead = Number(terms.pct_lead ?? 5), meet = lead + Number(terms.pct_meet ?? 5), close = meet + Number(terms.pct_close ?? 5);
+  // "Yes" to a group-text offer: start it right away, no AI needed.
+  const lastOut = [...msgs].reverse().find((e: any) => e.type === "sms_out");
+  const offer = lastOut && String(lastOut.data?.text || "").match(/group text with (Bridgette|Steve|Aneesh)/i);
+  if (offer && /^\s*(yes|yeah|yep|yup|sure|ok|okay|please|do it|sounds good|absolutely|definitely|y)\b/i.test(inbound) && inbound.length < 60) {
+    const who = offer[1].toLowerCase();
+    await obText(inv, `On it! Starting a group text with ${offer[1]} now.`, false, 3, "ai");
+    await startGroup(inv, who);
+    return;
+  }
   const code = await ensureCode(inv);
   const ctx = [
     `Rep: ${inv.name} (first name ${firstName(inv.name)}). Title: ${terms.title || "Practice Growth Partner"}. ${inv.signed_at ? "Signed their agreement." : "Has NOT signed their agreement yet. Their onboarding package: " + obLink(inv.token)}`,
@@ -200,7 +214,13 @@ What you know (Sales Training 101, the official training):
 ${MARCUS_KB}`;
   const prompt = `Context about this rep:\n${ctx}\n\nConversation so far (oldest first):\n${convo}\n\nThe rep just texted: "${inbound}"\n\nWrite Marcus's next text.`;
   const g = await gemini("marcus", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 900, temperature: 0.6 } });
-  if (!g.ok) return;
+  if (!g.ok) {
+    // Never leave a rep hanging: a short holding text, and the team gets pinged to answer.
+    const recent = msgs.some((e: any) => e.type === "sms_out" && e.data?.by === "fallback" && Date.now() - new Date(e.at).getTime() < 30 * 6e4);
+    if (!recent) await obText(inv, "Got it! Give me a few minutes and I'll get right back to you.", false, 3, "fallback");
+    await slack(`Marcus couldn't auto-reply to ${inv.name} (AI busy). They said: "${inbound.slice(0, 300)}". Reply from the console: ${consoleLink(inv.id)}`);
+    return;
+  }
   let out: any = {}; try { out = JSON.parse(g.text.replace(/^```(json)?|```$/g, "").trim()); } catch { return; }
   let reply = String(out.reply || "").replace(/\*\*/g, "").replace(/\u2014/g, ", ").trim().slice(0, 700);
   // Same link rule as the console: only our own sites.
@@ -208,7 +228,7 @@ ${MARCUS_KB}`;
   const hosts = (reply.match(/\b(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|net|org|io|ai|co|xyz|app|us|me|tv|info|biz|ly|link|site|online)\b/gi) || []).map((h) => h.replace(/^https?:\/\//i, "").toLowerCase());
   if (hosts.some((h) => !SAFE.test(h))) { await slack(`Marcus AI drafted a reply to ${inv.name} with an outside link, so it wasn't sent: "${reply.slice(0, 200)}"`); return; }
   // Look like a person: a short pause that scales a little with length.
-  await new Promise((ok) => setTimeout(ok, 6000 + Math.min(20000, reply.length * 60)));
+  await new Promise((ok) => setTimeout(ok, 1500 + Math.min(5000, reply.length * 20)));
   if (reply) await obText(inv, reply, false, 3, "ai");
   const act = String(out.action || "none");
   if (/^group_(bridgette|steve|aneesh)$/.test(act)) await startGroup(inv, act.slice(6));
@@ -640,7 +660,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       // Marcus answers on his own (skip messages inside group texts, which the team handles).
       const isGroup = !!(d.group_id || d.group || (Array.isArray(d.participants) && d.participants.length > 2) || /^grp_/.test(String(d.chat_id || d.chatId || "")));
       if (!isGroup) {
-        const job2 = (async () => { if (!sent) await new Promise((ok) => setTimeout(ok, 9000)); await marcusAI(inv, String(d.text || "")); })().catch((e) => console.log("marcus", e));
+        const job2 = (async () => { if (!sent) await new Promise((ok) => setTimeout(ok, 1500)); await marcusAI(inv, String(d.text || "")); })().catch((e) => console.log("marcus", e));
         const rt2 = (globalThis as any).EdgeRuntime; if (rt2?.waitUntil) rt2.waitUntil(job2); else await job2;
       }
     }
