@@ -90,8 +90,8 @@ const OB_CONTACT = () => env("OB_SMS_NAME") || "Marcus Hale, Local AI Registry";
 // Blooio only allows plain text until the person replies, so the first text has no link or card.
 // Blooio allows only plain text until the person replies, so the hello asks a real question. Any reply unlocks the link and card.
 const obSms = (inv: any) => `Hey ${firstName(inv.name)}, Marcus here from Local AI Registry and Lumis Cognition. ${inv.invited_by_name ? inv.invited_by_name.trim() + " just" : "We just"} sent your onboarding package to your email. Welcome aboard!\n\nI'm your sales support, so text me anytime you have a question. Did the email come through okay?`;
-const obLinkSms = (inv: any) => `Thanks ${firstName(inv.name)}! Here it is so it's handy on your phone: ${obLink(inv.token)}`;
-const obMarcusSms = (inv: any) => `Quick intro so you know who I am. I'm your day-to-day person here: how it all works, what to say to someone, your leads and commission, sales aids for a prospect, intros and follow-ups. Whatever you need.\n\nI'm around 9 to 5 Pacific, Monday to Friday. Here's my card so you can save me.`;
+// One follow-up after they reply: the link, who Marcus is, and his card attached.
+const obLinkSms = (inv: any) => `Thanks ${firstName(inv.name)}! Here's your package so it's handy on your phone: ${obLink(inv.token)}\n\nI'm your day-to-day person for anything: how it works, what to say to someone, your leads and commission, sales aids for a prospect. I'm around 9 to 5 Pacific, Monday to Friday. My card's attached so you can save me.`;
 const obCongratsSms = (inv: any) => `Congrats ${firstName(inv.name)}, you're officially in! Look out for Bridgette (sales training) and Eric (payments, setup and access). They'll be in touch soon.`;
 async function obSendInvite(inv: any) {
   const f = esc(firstName(inv.name)), by = esc(inv.invited_by_name || "The team");
@@ -230,7 +230,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       if (!inv) return json(req, { error: "Not found." }, 404);
       const ok = await obSendInvite(inv);
       const { count: replied } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_in");
-      const texted = b.text !== false && inv.phone ? await obText(inv, replied ? obLinkSms(inv) : obSms(inv)) : false;
+      const texted = b.text !== false && inv.phone ? await obText(inv, replied ? obLinkSms(inv) : obSms(inv), !!replied) : false;
       return json(req, { ok, texted, sms: obSms(inv), link: obLink(inv.token) });
     }
     if (route === "ob-reply") {
@@ -329,7 +329,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const { count: sent } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_out").ilike("data->>text", "%" + obLink(inv.token) + "%");
       if (!sent && !inv.signed_at) {
         // Answer Blooio right away (it wants a 2xx within 15s) and send in the background with retries.
-        const job = (async () => { await new Promise((ok) => setTimeout(ok, 3000)); if (await obText(inv, obLinkSms(inv), false, 6)) await obText(inv, obMarcusSms(inv), true, 4); })();
+        const job = (async () => { await new Promise((ok) => setTimeout(ok, 3000)); await obText(inv, obLinkSms(inv), true, 6); })();
         // deno-lint-ignore no-explicit-any
         const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job;
       }
