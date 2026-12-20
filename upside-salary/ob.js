@@ -167,4 +167,17 @@
     start();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+  // Installed to the home screen there is no browser Back button, so every page other than the hub gets one.
+  (function () {
+    var sa = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    if (!sa || page === 'hub') return;
+    var go = function () { if (history.length > 1 && document.referrer && document.referrer.indexOf(location.host) > -1) history.back(); else location.href = base + (t ? '?t=' + encodeURIComponent(t) : ''); };
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Back to your hub');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Hub</span>';
+    b.style.cssText = 'position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:200;display:flex;align-items:center;gap:4px;padding:9px 14px 9px 10px;border:0;border-radius:999px;background:rgba(11,26,46,.9);color:#fff;font:600 15px/1 Hanken Grotesk,Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer';
+    b.onclick = go;
+    var put = function () { document.body.appendChild(b); };
+    if (document.body) put(); else addEventListener('DOMContentLoaded', put);
+  })();
 })();

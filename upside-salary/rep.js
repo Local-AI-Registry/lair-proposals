@@ -63,7 +63,7 @@
       { k: 'post', xp: 150, leads: 2, i: OBIcon('share'), t: 'Share your first Guaranteed post', d: 'Your name and number are already on it.', a: '<a class="cpy" href="#kit">Get posts</a>' },
       { k: 'send', xp: 150, leads: 1, i: OBIcon('send'), t: 'Send your link to 3 people', d: 'Bookings from it are credited to you.', a: '<a class="cpy" href="#links">My link</a>', auto: (s2.clicks || 0) >= 3 },
       { k: 'address', xp: 25, i: OBIcon('pin'), t: 'Add your address', d: 'Unlocks businesses near you.', a: '<a class="cpy" href="#account">Add</a>', auto: !!(pr.address && pr.address.lat) },
-      { k: 'visit', xp: 250, leads: 2, i: OBIcon('door'), t: 'Visit your first business from Near me', d: 'Call ahead, bring the printout, walk in.', a: '<a class="cpy" href="#near">Near me</a>' }
+      { k: 'visit', xp: 250, leads: 2, i: OBIcon('door'), t: 'Visit your first business from Near me', d: 'Call ahead, show the proof on your phone, walk in.', a: '<a class="cpy" href="#near">Near me</a>' }
     ];
   }
   function doneMap() { try { return JSON.parse(localStorage.getItem('ob_checks') || '{}'); } catch (e) { return {}; } }
@@ -110,9 +110,9 @@
     var L = shortLink(), f = first(), ph = fmtPhone(ME.phone);
     return [
       { g: 'In person and on the phone', sub: 'For businesses you find in Near me. Do them in this order.' },
-      { i: OBIcon('phone'), h: 'Call ahead (to the front desk)', w: 'A day or two before you visit', b: 'Hi, this is ' + f + ' with Local AI Registry. Quick one for the owner or office manager: I asked ChatGPT who the best ' + 'med spa near here is, and your practice didn\'t come up, even with your reviews. I put together a one-page printout of what it says. Can I drop it off this week? When are they usually in?' },
-      { i: OBIcon('help'), h: 'If they ask "Is this a sales call?"', w: 'Be honest. It works.', b: 'Honestly, yes, but a short one. I\'m bringing a free printout of who AI recommends near you, and you\'re not on it yet. You keep the printout either way.' },
-      { i: OBIcon('door'), h: 'Walk-in opener', w: 'At the front desk. Smile, slow down.', b: 'Hi! I\'m ' + f + ' with Local AI Registry. I\'m not here to sell ads. I asked ChatGPT who the best ' + 'med spa near here is, and you\'re not on its list. Here\'s the printout. Who\'s the best person to give this to?' },
+      { i: OBIcon('phone'), h: 'Call ahead (to the front desk)', w: 'A day or two before you visit', b: 'Hi, this is ' + f + ' with Local AI Registry. Quick one for the owner or office manager: I asked ChatGPT who the best ' + 'med spa near here is, and your practice didn\'t come up, even with your reviews. I saved a screenshot of what it says. Can I stop by and show the owner this week? When are they usually in?' },
+      { i: OBIcon('help'), h: 'If they ask "Is this a sales call?"', w: 'Be honest. It works.', b: 'Honestly, yes, but a short one. I\'ll show you who AI recommends near you, and you\'re not on it yet. I\'ll text you the screenshot either way.' },
+      { i: OBIcon('door'), h: 'Walk-in opener', w: 'At the front desk. Smile, slow down.', b: 'Hi! I\'m ' + f + ' with Local AI Registry. I\'m not here to sell ads. I asked ChatGPT who the best ' + 'med spa near here is, and you\'re not on its list. Here it is on my phone. Who\'s the best person to show this to?' },
       { i: OBIcon('mic'), h: 'Voicemail', w: 'Under 20 seconds', b: 'Hi, it\'s ' + f + ' with Local AI Registry. I asked ChatGPT who it recommends near you, and your practice isn\'t on the list yet. I\'ll text you what it said. ' + (ph ? 'My number is ' + ph + '.' : '') + ' Talk soon.' },
       { i: OBIcon('chat'), h: 'Text after a drop-in', w: 'Same day, within a few hours', b: 'Great meeting you today! Here\'s where you can grab 20 minutes with our founders, Aneesh and Steve. They\'ll show you exactly how we get you on that list. Guaranteed: ' + L },
       { g: 'Texts, DMs and email', sub: 'For people you already know.' },
@@ -226,7 +226,7 @@
   function srcLabel(m) { return m.source === 'ai' ? m.engines.map(function (e) { return e.name; }).join(' and ') : 'Google Maps'; }
   function renderNear() {
     var box = $('nearbox');
-    box.innerHTML = '<div class="nhow"><div><i>1</i><b>Pick a type</b><em>We ask AI who it recommends near you.</em></div><div><i>2</i><b>Find who\u2019s missing</b><em>Great reviews, but AI doesn\u2019t name them.</em></div><div><i>3</i><b>Plan the visit</b><em>Call ahead, bring the printout, walk in.</em></div></div>' +
+    box.innerHTML = '<div class="nhow"><div><i>1</i><b>Pick a type</b><em>We ask AI who it recommends near you.</em></div><div><i>2</i><b>Find who\u2019s missing</b><em>Great reviews, but AI doesn\u2019t name them.</em></div><div><i>3</i><b>Plan the visit</b><em>Call ahead, show the proof on your phone, walk in.</em></div></div>' +
       '<div class="ntools"><div class="kniche nnch">' + NN.map(function (n) { return '<button type="button" data-nn="' + n[0] + '" class="' + (n[0] === NNICHE ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><button type="button" class="dsave" id="nhere">' + (HERE ? 'Sorted by where you are' : 'Closest to me right now') + '</button></div>' +
       '<div class="mkt" id="mkt"><p class="dsub">Asking AI who it recommends near you. About 10 seconds...</p></div><div class="nmap" id="nmap"></div><div id="nlist"></div>' +
       '<div id="fdesk"></div>';
@@ -249,8 +249,8 @@
   }
   function row(p, i, good, m) {
     var tel = p.phone ? p.phone.replace(/[^\d+]/g, '') : '', ai = m.source === 'ai', who = srcLabel(m), f = first(), L = shortLink();
-    var call = 'Hi, this is ' + f + ' with Local AI Registry. Quick one for the owner or office manager: I asked ' + (ai ? who.split(' and ')[0] : 'Google') + ' for the best ' + m.niche + ' near ' + m.city + ', and ' + p.name + ' didn\u2019t come up, even with ' + (p.reviews ? p.reviews + ' great reviews' : 'your great reviews') + '. I made a one-page printout of what it says. Can I drop it off this week? When are they usually in?';
-    var walk = 'Hi! I\u2019m ' + f + ' with Local AI Registry. I called earlier this week. I asked ' + (ai ? who.split(' and ')[0] : 'Google') + ' who the best ' + m.niche + ' near here is, and ' + p.name + ' isn\u2019t on the list. Here\u2019s the printout. Who\u2019s the best person to give this to?';
+    var call = 'Hi, this is ' + f + ' with Local AI Registry. Quick one for the owner or office manager: I asked ' + (ai ? who.split(' and ')[0] : 'Google') + ' for the best ' + m.niche + ' near ' + m.city + ', and ' + p.name + ' didn\u2019t come up, even with ' + (p.reviews ? p.reviews + ' great reviews' : 'your great reviews') + '. I saved a screenshot of what it says. Can I stop by and show the owner this week? When are they usually in?';
+    var walk = 'Hi! I\u2019m ' + f + ' with Local AI Registry. I called earlier this week. I asked ' + (ai ? who.split(' and ')[0] : 'Google') + ' who the best ' + m.niche + ' near here is, and ' + p.name + ' isn\u2019t on the list. Here it is on my phone. Who\u2019s the best person to show this to?';
     var fol = 'Great meeting you today! Here\u2019s that link to grab 20 minutes with our founders, Aneesh and Steve. They\u2019ll show you exactly how we get ' + p.name + ' on that list. Guaranteed: ' + L;
     var meta = esc(p.type || 'Business') + ' &middot; ' + p.mi + ' mi' + (p.rating ? ' &middot; &#9733; ' + (p.rating || 0).toFixed(1) + ' (' + p.reviews + ')' : '');
     if (!good) return '<div class="nrow skip" id="np' + p.id + '"><div class="nn"><i>\u2713</i><div><b>' + esc(p.name) + '</b><span>' + meta + '</span><span class="ntag">Named by ' + esc(p.hits.map(function (h) { return h.engine + ' (#' + h.rank + ')'; }).join(', ')) + '</span></div></div></div>';
@@ -258,8 +258,8 @@
       '<div class="nbtns">' + (tel ? '<a class="cpy" href="tel:' + esc(tel) + '">Call</a>' : '') + (p.maps ? '<a class="cpy" href="' + esc(p.maps) + '" target="_blank" rel="noopener">Directions</a>' : '') + (p.web ? '<a class="cpy" href="' + esc(p.web) + '" target="_blank" rel="noopener">Website</a>' : '') + '</div>' +
       '<details class="nplan"><summary>Plan my visit, step by step</summary><ol class="npl">' +
         '<li><i>' + OBIcon('phone') + '</i><div><b>1. Call ahead</b><em>A day or two before. Ask for the owner or office manager, and when they\u2019re usually in. Ask the front desk person\u2019s name and write it down.</em><p class="npq">' + esc(call) + '</p><div class="nbtns">' + copyBtn(call, 'Copy what to say') + (tel ? '<a class="cpy" href="tel:' + esc(tel) + '">Call now</a>' : '') + '</div></div></li>' +
-        '<li><i>' + OBIcon('print') + '</i><div><b>2. Get your printout</b><em>One page showing what ' + esc(who) + ' says when someone asks for the best ' + esc(m.niche) + ' near ' + esc(m.city) + ', dated today, with ' + esc(p.name) + ' marked as missing. It\u2019s real, it\u2019s free, and it does the talking for you. Print it, or text it to them after you call.</em><div class="nbtns"><button type="button" class="cta" data-proof="' + esc(p.id) + '" data-pmode="print">Print it</button><button type="button" class="cpy" data-proof="' + esc(p.id) + '" data-pmode="show">Show on my phone</button><button type="button" class="cpy" data-proof="' + esc(p.id) + '" data-pmode="share">Text or save it</button></div></div></li>' +
-        '<li><i>' + OBIcon('door') + '</i><div><b>3. Walk in</b><em>Best times: Tuesday to Thursday, 10 to 11:30am or 2 to 4pm. Use the front desk person\u2019s name. Hand over the printout first, talk second.</em><p class="npq">' + esc(walk) + '</p><div class="nbtns">' + copyBtn(walk, 'Copy what to say') + '</div></div></li>' +
+        '<li><i>' + OBIcon('eye') + '</i><div><b>2. Have the proof ready</b><em>A screenshot of what ' + esc(who) + ' says when someone asks for the best ' + esc(m.niche) + ' near ' + esc(m.city) + ', dated today, with ' + esc(p.name) + ' marked as missing. Show it on your phone at the desk, then text it to them so the owner sees it too.</em><div class="nbtns"><button type="button" class="cta" data-proof="' + esc(p.id) + '" data-pmode="show">Show it on my phone</button><button type="button" class="cpy" data-proof="' + esc(p.id) + '" data-pmode="share">Text it to them</button></div><p class="nfine">Want paper? Tap Text it to them, send it to yourself, and any UPS Store or FedEx can print it from your phone.</p></div></li>' +
+        '<li><i>' + OBIcon('door') + '</i><div><b>3. Walk in</b><em>Best times: Tuesday to Thursday, 10 to 11:30am or 2 to 4pm. Use the front desk person\u2019s name. Show the proof first, talk second.</em><p class="npq">' + esc(walk) + '</p><div class="nbtns">' + copyBtn(walk, 'Copy what to say') + '</div></div></li>' +
         '<li><i>' + OBIcon('chat') + '</i><div><b>4. Follow up the same day</b><em>Text the person you met. Your link books a call with Aneesh and Steve, credited to you.</em><p class="npq">' + esc(fol) + '</p><div class="nbtns">' + copyBtn(fol, 'Copy the text') + '<button type="button" class="cta" data-mark="visit" data-loglead="' + esc(p.id) + '">I visited, log the lead</button></div></div></li>' +
       '</ol></details></div>';
   }
@@ -268,13 +268,13 @@
       [OBIcon('clock'), 'Go at the right time', 'Tuesday to Thursday, 10 to 11:30am or 2 to 4pm. Never Monday morning, lunch, or Friday afternoon.'],
       [OBIcon('target'), 'Ask for the right person', 'At med spas the owner is often an injector with patients all day. Ask for the office or practice manager. They run the calendar.'],
       [OBIcon('user'), 'Learn the front desk person\u2019s name', 'Ask it on the call, write it down, use it when you walk in. They\u2019re your champion, not your blocker.'],
-      [OBIcon('gift'), 'Lead with the gift, not the ask', 'Hand over the printout first. \u201cThis is for the owner, it\u2019s what ChatGPT says about you.\u201d People pass along useful things.'],
-      [OBIcon('help'), '\u201cWhat\u2019s this regarding?\u201d', 'Say: \u201cIt\u2019s about how patients find you when they ask AI. I brought a printout. It takes two minutes.\u201d'],
+      [OBIcon('gift'), 'Lead with the gift, not the ask', 'Show the proof first. \u201cThis is for the owner, it\u2019s what ChatGPT says about you.\u201d People pass along useful things.'],
+      [OBIcon('help'), '\u201cWhat\u2019s this regarding?\u201d', 'Say: \u201cIt\u2019s about how patients find you when they ask AI. I have something quick to show the owner. It takes two minutes.\u201d'],
       [OBIcon('ban'), '\u201cWe already have a marketing company\u201d', 'Say: \u201cPerfect. This is a great thing to ask them about. If they can\u2019t guarantee it, we can.\u201d'],
       [OBIcon('pen'), '\u201cCan you just leave it?\u201d', 'Yes, happily. Write \u201cCall me\u201d with your name and number on it, and ask when the owner is usually in.'],
       [OBIcon('share'), 'Come back within 48 hours', 'Most yeses come on the second visit. Bring coffee for the front desk if you can.'],
       [OBIcon('heart'), 'Do your homework first', 'Like 3 of their Instagram posts and read their newest reviews. Compliment something specific.'],
-      [OBIcon('ban'), 'Never pitch the front desk', 'Your only goal is a name, a time, and the printout in the right hands.']
+      [OBIcon('ban'), 'Never pitch the front desk', 'Your only goal is a name, a time, and the proof in front of the owner.']
     ];
     return '<h3 class="dh3">Getting past the front desk</h3><p class="dsub">The front desk decides if the owner ever hears your name. Make their day easier, not harder.</p><div class="fdk">' + tips.map(function (t) { return '<div><i>' + t[0] + '</i><span><b>' + t[1] + '</b><em>' + t[2] + '</em></span></div>'; }).join('') + '</div>';
   }
@@ -291,24 +291,25 @@
   });
   /* The printout: what AI said for the search, dated, with the business called out as missing. */
   function proof(m, p, mode) {
-    var W = 1275, H = 1650, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d'), F = "'Hanken Grotesk', Arial, sans-serif", BF = "'Bricolage Grotesque', Arial, sans-serif";
-    var e = (m.engines || [])[0] || { name: 'Google Maps', top: m.top || [] }, ai = m.source === 'ai';
+    var e = (m.engines || [])[0] || { name: 'Google Maps', top: m.top || [] }, ai = m.source === 'ai', list = (e.top || []).slice(0, 10);
+    var W = 1080, H = 470 + list.length * 84 + (p ? 190 : 30) + 300, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d'), F = "'Hanken Grotesk', Arial, sans-serif", BF = "'Bricolage Grotesque', Arial, sans-serif";
+    var fit = function (t, max) { t = String(t || ''); if (c.measureText(t).width <= max) return t; while (t.length > 1 && c.measureText(t + '\u2026').width > max) t = t.slice(0, -1); return t.trim() + '\u2026'; };
     c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
-    c.fillStyle = '#FF5A3C'; c.beginPath(); c.arc(109, 139, 10, 0, 7); c.fill(); c.fillStyle = '#1F4FE0'; c.font = '700 30px ' + BF; c.fillText((ai ? 'WHAT ' + e.name.toUpperCase() + ' SAYS' : 'GOOGLE MAPS TOP 10').replace("'", ''), 134, 150);
-    c.fillStyle = '#8C94A3'; c.font = '400 60px ' + F; c.fillText('We asked:', 100, 250);
-    c.fillStyle = '#0B1A2E'; c.font = '400 60px ' + F; var q = '\u201c' + m.query.replace(/^best/, 'Best') + '?\u201d'; c.fillText(q.length > 40 ? q.slice(0, 39) + '\u2026' : q, 100, 330);
-    c.fillStyle = '#8C94A3'; c.font = '400 30px ' + F; c.fillText('Asked ' + new Date(m.at).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }), 100, 385);
-    (e.top || []).slice(0, 10).forEach(function (t, i) { var y = 470 + i * 78; c.fillStyle = i % 2 ? '#fff' : '#F6F7F9'; c.fillRect(80, y - 50, W - 160, 72); c.fillStyle = '#1F4FE0'; c.font = '700 32px ' + F; c.fillText(String(t.rank), 110, y); c.fillStyle = '#0B1A2E'; c.font = '400 34px ' + F; var nm = t.name.length > 48 ? t.name.slice(0, 47) + '\u2026' : t.name; c.fillText(nm, 170, y); });
-    var by = 470 + Math.min(10, (e.top || []).length) * 78 + 30;
-    if (p) { c.fillStyle = '#FDEDEA'; c.fillRect(80, by - 10, W - 160, 140); c.fillStyle = '#B42318'; c.font = '700 32px ' + F; c.fillText('Not on the list:', 110, by + 44); c.fillStyle = '#0B1A2E'; c.font = '700 42px ' + F; c.fillText(p.name.length > 42 ? p.name.slice(0, 41) + '\u2026' : p.name, 110, by + 100); }
-    c.fillStyle = '#E3E7EE'; c.fillRect(100, H - 250, W - 200, 2);
-    c.fillStyle = '#8C94A3'; c.font = '400 54px ' + F; c.fillText('We get you on this list.', 100, H - 170); c.fillStyle = '#0B1A2E'; c.fillText('Guaranteed.', 730, H - 170);
-    c.fillStyle = '#0B1A2E'; c.font = '700 36px ' + BF; c.fillText(fullName() + (fmtPhone(ME.phone) ? ' \u00b7 ' + fmtPhone(ME.phone) : ''), 100, H - 95);
-    c.fillStyle = '#46526A'; c.font = '400 28px ' + F; c.fillText('Local AI Registry \u00b7 localairegistry.com', 100, H - 52);
-    track('click', { text: 'Printout ' + (mode || '') + ' ' + (p ? p.name : m.niche), sec: 'near' });
+    c.fillStyle = '#FF5A3C'; c.beginPath(); c.arc(79, 99, 10, 0, 7); c.fill(); c.fillStyle = '#1F4FE0'; c.font = '700 30px ' + BF; c.fillText((ai ? 'WHAT ' + e.name.toUpperCase() + ' SAYS' : 'GOOGLE MAPS TOP 10').replace("'", ''), 104, 110);
+    c.fillStyle = '#8C94A3'; c.font = '400 54px ' + F; c.fillText('We asked:', 70, 205);
+    c.fillStyle = '#0B1A2E'; c.font = '400 58px ' + F; c.fillText(fit('\u201c' + m.query.replace(/^best/, 'Best') + '?\u201d', W - 140), 70, 285);
+    c.fillStyle = '#8C94A3'; c.font = '400 30px ' + F; c.fillText('Asked ' + new Date(m.at).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }), 70, 340);
+    list.forEach(function (t, i) { var y = 440 + i * 84; c.fillStyle = i % 2 ? '#fff' : '#F6F7F9'; c.fillRect(50, y - 54, W - 100, 78); c.fillStyle = '#1F4FE0'; c.font = '700 34px ' + F; c.fillText(String(t.rank), 80, y); c.fillStyle = '#0B1A2E'; c.font = '400 36px ' + F; c.fillText(fit(t.name, W - 240), 145, y); });
+    var by = 440 + list.length * 84 + 10;
+    if (p) { c.fillStyle = '#FDEDEA'; c.fillRect(50, by - 10, W - 100, 150); c.fillStyle = '#B42318'; c.font = '700 32px ' + F; c.fillText('Not on the list:', 80, by + 46); c.fillStyle = '#0B1A2E'; c.font = '700 46px ' + F; c.fillText(fit(p.name, W - 160), 80, by + 108); by += 170; }
+    var fy = by + 90; c.font = '400 52px ' + F; c.fillStyle = '#8C94A3'; var l1 = 'We get you on this list. '; c.fillText(l1, 70, fy); c.fillStyle = '#1F4FE0'; var w1 = c.measureText(l1).width; if (70 + w1 + c.measureText('Guaranteed.').width > W - 60) { c.fillText('Guaranteed.', 70, fy + 64); fy += 64; } else c.fillText('Guaranteed.', 70 + w1, fy);
+    c.fillStyle = '#0B1A2E'; c.font = '700 36px ' + BF; c.fillText(fit(fullName() + (fmtPhone(ME.phone) ? ' \u00b7 ' + fmtPhone(ME.phone) : ''), W - 140), 70, fy + 80);
+    c.fillStyle = '#46526A'; c.font = '400 28px ' + F; c.fillText('Local AI Registry \u00b7 localairegistry.com', 70, fy + 124);
+    track('click', { text: 'Proof ' + (mode || '') + ' ' + (p ? p.name : m.niche), sec: 'near' });
+    if (mode === 'print') mode = 'show';
     if (mode === 'show') {
-      var ov = document.createElement('div'); ov.className = 'pshow'; ov.innerHTML = '<img alt="What AI says" src="' + cv.toDataURL('image/png') + '"><button type="button" class="cta">Done</button>';
-      ov.addEventListener('click', function () { ov.remove(); document.body.classList.remove('kmodal-on'); }); document.body.appendChild(ov); document.body.classList.add('kmodal-on');
+      var ov = document.createElement('div'); ov.className = 'pshow'; ov.innerHTML = '<button type="button" class="pshx" aria-label="Close">&times;</button><div class="pscroll"><img alt="What AI says" src="' + cv.toDataURL('image/png') + '"></div><div class="psb"><button type="button" class="dsave" data-pshare>Text it to them</button><button type="button" class="cta" data-pdone>Done</button></div>';
+      ov.addEventListener('click', function (x) { if (x.target.closest('[data-pshare]')) { proof(m, p, 'share'); return; } if (x.target.closest('[data-pdone]') || x.target.closest('.pshx')) { ov.remove(); document.body.classList.remove('kmodal-on'); } }); document.body.appendChild(ov); document.body.classList.add('kmodal-on');
       return;
     }
     if (mode === 'print') {
