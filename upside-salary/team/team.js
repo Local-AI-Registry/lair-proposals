@@ -141,8 +141,8 @@
   function fieldErr(el, msg) { el.classList.toggle('bad', !!msg); var n = el.parentNode.querySelector('.ferr'); if (!n) { n = document.createElement('span'); n.className = 'ferr'; el.parentNode.appendChild(n); } n.textContent = msg || ''; return !msg; }
   $('iphone').addEventListener('input', function () { var el = this, end = el.selectionStart === el.value.length; el.value = fmtPhone(el.value); if (end) el.setSelectionRange(el.value.length, el.value.length); if (el.classList.contains('bad')) fieldErr(el, ''); });
   $('iphone').addEventListener('blur', function () { var d = this.value.replace(/\D/g, ''); fieldErr(this, d && d.length !== 10 ? 'Enter a 10-digit US mobile number.' : ''); });
-  $('iemail').addEventListener('input', function () { this.value = this.value.replace(/\s/g, '').toLowerCase(); if (this.classList.contains('bad')) fieldErr(this, ''); });
-  $('iemail').addEventListener('blur', function () { fieldErr(this, this.value && !EMAIL_RE.test(this.value) ? "That email doesn't look right." : ''); });
+  $('iemail').addEventListener('input', function () { if (this.classList.contains('bad')) fieldErr(this, ''); });
+  $('iemail').addEventListener('blur', function () { this.value = this.value.replace(/\s/g, '').toLowerCase(); fieldErr(this, this.value && !EMAIL_RE.test(this.value) ? "That email doesn't look right." : ''); });
   $('iname').addEventListener('input', function () { this.value = this.value.replace(/[^A-Za-z\u00C0-\u024F .'\-]/g, '').replace(/^\s+/, ''); if (this.classList.contains('bad')) fieldErr(this, ''); });
   $('iname').addEventListener('blur', function () { this.value = titleCase(this.value.trim()); fieldErr(this, this.value && this.value.split(' ').length < 2 ? 'Add their first and last name.' : ''); });
   $('ititle').addEventListener('blur', function () { this.value = this.value.replace(/\s+/g, ' ').trim(); });
@@ -194,7 +194,7 @@
   }
   $('invform').addEventListener('submit', function (e) {
     e.preventDefault(); $('ierr').textContent = '';
-    var b = { name: $('iname').value.trim(), email: $('iemail').value.trim(), phone: $('iphone').value.trim(), emp_type: $('itype').value, role: $('irole').value, notes: $('inote').value.trim(), terms: readTerms('i') };
+    var b = { name: $('iname').value.trim(), email: $('iemail').value.replace(/\s/g, '').toLowerCase(), phone: $('iphone').value.trim(), emp_type: $('itype').value, role: $('irole').value, notes: $('inote').value.trim(), terms: readTerms('i') };
     b.name = titleCase(b.name); var ok = true;
     ok = fieldErr($('iname'), b.name.split(' ').length < 2 ? 'Add their first and last name.' : '') && ok;
     ok = fieldErr($('iemail'), !EMAIL_RE.test(b.email) ? "That email doesn't look right." : '') && ok;
