@@ -4,7 +4,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var sess = null; try { sess = localStorage.getItem('ob_sess'); } catch (e) {}
   var DATA = { invites: [] }, FILTER = 'all';
-  var PAGES = [['hub', 'Hub'], ['company', 'Company'], ['culture', 'Culture book'], ['brand', 'Brand'], ['compensation', 'Pay'], ['training', 'Sales 101'], ['agreement', 'Agreement']];
+  var PAGES = [['hub', 'Hub'], ['company', 'Company'], ['culture', 'Culture book'], ['compensation', 'Pay'], ['training', 'Sales 101'], ['agreement', 'Agreement']];
   var initials = function (n) { return String(n || '?').trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); };
   var COLORS = ['#1F4FE0', '#FF5A3C', '#0B1A2E', '#2E9E5B', '#7A4FE0', '#B7791F'];
   var color = function (n) { var h = 0; String(n || '').split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return COLORS[h % COLORS.length]; };
