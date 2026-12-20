@@ -185,9 +185,22 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     // Contact card attached to the first text, so the number saves as us. Number comes from the OB_SMS_NUMBER secret.
     const [nm, org] = OB_CONTACT().split(/,\s*/);
     const parts = (nm || "").split(" ");
-    const v = ["BEGIN:VCARD", "VERSION:3.0", `N:${parts.slice(1).join(" ")};${parts[0] || ""};;;`, `FN:${nm}`, `ORG:${org || "Local AI Registry"}`, "TITLE:Sales support",
-      `TEL;TYPE=CELL,VOICE:${env("OB_SMS_NUMBER")}`, "URL:https://localairegistry.com", "END:VCARD", ""].join("\r\n");
-    return new Response(v, { headers: { "content-type": "text/vcard; charset=utf-8", "content-disposition": 'attachment; filename="Local AI Registry.vcf"', "access-control-allow-origin": "*" } });
+    const v: string[] = ["BEGIN:VCARD", "VERSION:3.0", `N:${parts.slice(1).join(" ")};${parts[0] || ""};;;`, `FN:${nm}`, `ORG:${org || "Local AI Registry"}`, "TITLE:Sales support",
+      `TEL;TYPE=CELL,VOICE:${env("OB_SMS_NUMBER")}`, "URL:https://localairegistry.com"];
+    // Optional photo: a public JPEG URL in the OB_SMS_PHOTO_URL secret, embedded so iPhones show it on the card.
+    if (env("OB_SMS_PHOTO_URL")) {
+      const pr = await fetch(env("OB_SMS_PHOTO_URL")).catch(() => null);
+      if (pr && pr.ok) {
+        const bytes = new Uint8Array(await pr.arrayBuffer());
+        let bin = ""; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        const b64 = btoa(bin), lines = ["PHOTO;ENCODING=b;TYPE=JPEG:" + b64.slice(0, 60)];
+        for (let i = 60; i < b64.length; i += 74) lines.push(" " + b64.slice(i, i + 74));
+        v.push(...lines);
+      }
+    }
+    v.push("END:VCARD", "");
+    const vc = v.join("\r\n");
+    return new Response(vc, { headers: { "content-type": "text/vcard; charset=utf-8", "content-disposition": 'attachment; filename="Local AI Registry.vcf"', "access-control-allow-origin": "*" } });
   }
   if (route === "ob-terms") return json(req, { fields: OB_TERMS });
 
