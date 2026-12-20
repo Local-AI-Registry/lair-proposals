@@ -8,9 +8,15 @@
   var base = root.getAttribute('data-ob-base') || '../';
   var q = new URLSearchParams(location.search);
   var t = q.get('t');
-  try { if (t) localStorage.setItem('ob_t', t); else t = localStorage.getItem('ob_t'); } catch (e) {}
+  // Team preview (?pv=1 from the console): show exactly what they see, but track nothing and keep it off this device's saved link.
+  var pv = q.get('pv') === '1';
+  try { if (!pv && sessionStorage.getItem('ob_pv') === '1' && !t) pv = true; } catch (e) {}
+  try {
+    if (pv) { if (t) sessionStorage.setItem('ob_pvt', t); else t = sessionStorage.getItem('ob_pvt'); sessionStorage.setItem('ob_pv', '1'); }
+    else if (t) { localStorage.setItem('ob_t', t); sessionStorage.removeItem('ob_pv'); } else t = localStorage.getItem('ob_t');
+  } catch (e) {}
   if (q.get('team') === '1') { try { localStorage.removeItem('ob_t'); } catch (e) {} t = null; }
-  var OB = window.OB = { t: t, page: page, api: API, me: null };
+  var OB = window.OB = { t: t, page: page, api: API, me: null, preview: pv };
   var ready = [];
   OB.onMe = function (fn) { if (OB.me) fn(OB.me); else ready.push(fn); };
 
@@ -45,9 +51,9 @@
   /* ---------- tracker ---------- */
   var sid = Math.random().toString(36).slice(2) + Date.now().toString(36);
   var buf = [], last = Date.now();
-  function ev(type, d, ms) { if (!t) return; buf.push({ t: type, p: page, d: d || {}, ms: ms || 0 }); if (buf.length > 40) flush(); }
+  function ev(type, d, ms) { if (!t || pv) return; buf.push({ t: type, p: page, d: d || {}, ms: ms || 0 }); if (buf.length > 40) flush(); }
   function flush(beacon) {
-    if (!t || !buf.length) return;
+    if (!t || pv || !buf.length) return;
     var body = JSON.stringify({ t: t, sid: sid, page: page, events: buf.splice(0, buf.length) });
     try {
       if (beacon && navigator.sendBeacon) navigator.sendBeacon(API + 'ob-ev', new Blob([body], { type: 'text/plain' }));
@@ -113,6 +119,13 @@
     carry();
     if (!t) { document.body.classList.add('ob-anon'); return; }
     document.body.classList.add('ob-tok');
+    if (pv) {
+      document.body.classList.add('ob-preview');
+      var bn = document.createElement('div'); bn.className = 'ob-pvbar';
+      bn.setAttribute('style', 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#0B1A2E;color:#fff;font:600 13px/1.3 system-ui,sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 28px);text-align:center');
+      bn.textContent = 'Preview. This is what they see. Nothing you do here is tracked or signed.';
+      document.body.appendChild(bn);
+    }
     fetch(API + 'ob-me?t=' + encodeURIComponent(t)).then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
       if (!me || me.error) { document.body.classList.add('ob-anon'); return; }
       OB.me = me; fill(me); ready.splice(0).forEach(function (fn) { try { fn(me); } catch (e) {} });

@@ -42,6 +42,7 @@
   }
   var form = document.getElementById('sgform'), err = document.getElementById('sgerr'), btn = document.getElementById('sgbtn');
   form.addEventListener('submit', async function (e) {
+    if (window.OB && OB.preview) { e.preventDefault(); err.textContent = 'Preview only. Signing is turned off here.'; return; }
     e.preventDefault(); err.textContent = '';
     var name = document.getElementById('sgname').value.trim();
     if (name.length < 3) { err.textContent = 'Type your full legal name.'; return; }

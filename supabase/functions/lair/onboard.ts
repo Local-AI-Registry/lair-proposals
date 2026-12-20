@@ -81,7 +81,9 @@ function obMail(title: string, bodyHtml: string, cta?: { href: string; label: st
 }
 const obLink = (t: string) => `${OB_SITE}?t=${t}`;
 const OB_CONTACT = () => env("OB_SMS_NAME") || "Marcus Hale, Local AI Registry";
-const obSms = (inv: any) => `${firstName(inv.name)}, welcome to Local AI Registry and Lumis. This is the beginning of the rest of your life.\n\nYour custom onboarding package is ready: ${obLink(inv.token)}`;
+// Blooio only allows plain text until the person replies, so the first text has no link or card.
+const obSms = (inv: any) => `Hey ${firstName(inv.name)}, it's Marcus Hale with Local AI Registry and Lumis. Welcome aboard! ${inv.invited_by_name ? firstName(inv.invited_by_name) + " just" : "We just"} sent your custom onboarding package to your email.\n\nI'm your dedicated sales support, so I'm the one to text with any question.\n\nReply YES and I'll text your package here too, plus my contact card so you can save me.`;
+const obLinkSms = (inv: any) => `Here's your custom onboarding package, ${firstName(inv.name)}: ${obLink(inv.token)}`;
 const obMarcusSms = (inv: any) => `Hey ${firstName(inv.name)}! I'm Marcus Hale, your dedicated sales support. I'm your day-to-day person here, so you're never figuring this out alone.\n\nText me anytime for:\n- Any question about how it all works\n- What to say to someone, or how to handle pushback\n- Your leads, deals and commission\n- Sales aids, audits or anything custom for a prospect\n- Intros, follow-ups and next steps\n\nI'm around 9 to 5 Pacific, Monday to Friday. Save this number as "${OB_CONTACT()}" so you always know it's me. My contact card is attached.`;
 const obCongratsSms = (inv: any) => `Congrats ${firstName(inv.name)}, you're officially in! Look out for Bridgette (sales training) and Eric (payments, setup and access). They'll be in touch soon.`;
 async function obSendInvite(inv: any) {
@@ -117,6 +119,12 @@ async function smsSend(to: string, body: string, card = false) {
     return !!j.success;
   }
   return false;
+}
+const obHookKey = async () => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ob-hook|" + env("BLOOIO_KEY"))))).slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
+async function obText(inv: any, body: string, card = false) {
+  const ok = await smsSend(inv.phone, body, card);
+  await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: body.slice(0, 1500), card } });
+  return ok;
 }
 const smsReady = () => !!(env("BLOOIO_KEY") || (env("TEXTBEE_KEY") && env("TEXTBEE_DEVICE")) || env("TEXTBELT_KEY"));
 async function obSession(req: Request) {
@@ -181,7 +189,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
   }
   if (route === "ob-terms") return json(req, { fields: OB_TERMS });
 
-  if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend"].includes(route)) {
+  if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete"].includes(route)) {
     const me = await obSession(req);
     if (!me) return json(req, { error: "Please sign in again." }, 401);
     if (route === "ob-invite") {
@@ -197,8 +205,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const { data: inv, error } = await db.from("ob_invites").insert(row).select().single();
       if (error || !inv) return json(req, { error: "Could not save the invite." }, 500);
       const ok = await obSendInvite(inv);
-      const texted = inv.phone ? await smsSend(inv.phone, obSms(inv)) : false;
-      if (texted) await smsSend(inv.phone, obMarcusSms(inv), true);
+      const texted = inv.phone ? await obText(inv, obSms(inv)) : false;
       await db.from("ob_invites").update({ email_sent: ok, sms_sent: texted }).eq("id", inv.id);
       await slack(`${me.name} invited ${name} (${role}, ${emp_type}) to onboarding.${ok ? " Welcome email sent." : " The email did not send."}${texted ? " Welcome text sent." : ""}`);
       return json(req, { invite: { ...inv, email_sent: ok, sms_sent: texted }, link: obLink(inv.token), sms: obSms(inv), sms_ready: smsReady() });
@@ -208,8 +215,27 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const { data: inv } = await db.from("ob_invites").select("*").eq("id", b.id).single();
       if (!inv) return json(req, { error: "Not found." }, 404);
       const ok = await obSendInvite(inv);
-      const texted = b.text !== false && inv.phone ? await smsSend(inv.phone, obSms(inv)) : false;
+      const { count: replied } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_in");
+      const texted = b.text !== false && inv.phone ? await obText(inv, replied ? obLinkSms(inv) : obSms(inv)) : false;
       return json(req, { ok, texted, sms: obSms(inv), link: obLink(inv.token) });
+    }
+    if (route === "ob-delete") {
+      // Delete forever: only invites already canceled, and never a signed agreement.
+      const b = JSON.parse((await req.text()) || "{}");
+      const { data: inv } = await db.from("ob_invites").select("id,archived,signed_at,name").eq("id", b.id).single();
+      if (!inv) return json(req, { error: "Not found." }, 404);
+      if (!inv.archived) return json(req, { error: "Cancel the invite first." }, 409);
+      if (inv.signed_at) return json(req, { error: "They signed, so the record is kept." }, 409);
+      await db.from("ob_events").delete().eq("invite_id", inv.id);
+      await db.from("ob_invites").delete().eq("id", inv.id);
+      return json(req, { ok: true });
+    }
+    if (route === "ob-hook-setup") {
+      // Registers the Blooio webhook (replies, delivered, read) using the key that lives only in Supabase.
+      const r = await fetch("https://api.blooio.com/v4/webhooks", { method: "POST", headers: { authorization: `Bearer ${env("BLOOIO_KEY")}`, "content-type": "application/json" },
+        body: JSON.stringify({ url: `${env("FN_URL") || "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair"}/ob-hook?k=${await obHookKey()}` }) }).catch(() => null);
+      const txt = r ? await r.text().catch(() => "") : "no response";
+      return json(req, { ok: !!r && r.ok, status: r?.status || 0, detail: r && r.ok ? "registered" : txt.slice(0, 300) });
     }
     if (route === "ob-update") {
       const b = JSON.parse((await req.text()) || "{}");
@@ -258,6 +284,27 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,ip,ua,agreement_version,agreement_sha256,terms").eq("invite_id", id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
       return json(req, { invite: inv, events: evs || [], signature: sig || null, link: inv ? obLink(inv.token) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
     }
+  }
+
+  if (route === "ob-hook") {
+    // Blooio webhook: their replies, plus delivered and read receipts. The secret k in the URL proves it came from our registration.
+    if (url.searchParams.get("k") !== await obHookKey()) return json(req, { ok: false }, 403);
+    const ev = JSON.parse((await req.text()) || "{}"); const d = ev.data || {};
+    const mine = normPhone(env("OB_SMS_NUMBER") || "");
+    const phone = [d.contact?.identifier, d.sender, d.recipient].map((x: any) => normPhone(String(x || ""))).find((x: string) => /^\+1\d{10}$/.test(x) && x !== mine) || "";
+    if (!phone) return json(req, { ok: true });
+    const { data: inv } = await db.from("ob_invites").select("*").eq("phone", phone).eq("archived", false).order("sent_at", { ascending: false }).limit(1).maybeSingle();
+    if (!inv) return json(req, { ok: true });
+    const type = ({ "message.received": "sms_in", "message.delivered": "sms_delivered", "message.read": "sms_read", "message.failed": "sms_fail" } as Record<string, string>)[ev.type || ""];
+    if (!type) return json(req, { ok: true });
+    if (ev.id) { const { count } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("sid", "sms").contains("data", { hook: ev.id }); if (count) return json(req, { ok: true }); }
+    await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type, ms: 0, data: { hook: ev.id || "", text: String(d.text || "").slice(0, 1500) } });
+    if (type === "sms_in") {
+      await slack(`${inv.name} texted Marcus: "${String(d.text || "").slice(0, 300)}"`);
+      const { count: sent } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_out").ilike("data->>text", "%" + obLink(inv.token) + "%");
+      if (!sent && !inv.signed_at) { await obText(inv, obLinkSms(inv)); await obText(inv, obMarcusSms(inv), true); }
+    }
+    return json(req, { ok: true });
   }
 
   if (route === "ob-me") {
