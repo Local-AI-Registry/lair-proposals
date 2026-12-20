@@ -1056,6 +1056,67 @@ body.ob-in .mypay[hidden]{display:none!important}
 .tc .tadv summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink,#0B1A2E);padding:10px 0;min-height:40px}
 .tc .tchip{display:inline-block;background:#EEF3FB;color:#1F4FA8;border-radius:999px;padding:3px 9px;font-size:12px;white-space:nowrap}
 @media(max-width:520px){.tc .tgrid{grid-template-columns:1fr}}
+
+/* ---------- phone: design for the 30-second check ---------- */
+.tc .invhd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tc .invx,.tc .fab,.tc .ftog{display:none}
+.tc .pcount{display:none}
+.tc details.more>summary{list-style:none;cursor:pointer}
+.tc details.more>summary::-webkit-details-marker{display:none}
+@media (min-width:761px){.tc details.more>summary{display:none}}
+@media (max-width:760px){
+  .tc .wrap.wide{padding-left:14px;padding-right:14px}
+  .tc .whead{margin-bottom:12px}
+  .tc .wh{font-size:28px}
+  /* invite becomes a sheet, opened from a sticky button */
+  .tc #invform{display:none}
+  .tc #invform.open{display:block;position:fixed;inset:0;z-index:60;margin:0;border-radius:0;overflow-y:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));background:#fff}
+  .tc #invform.open .invhd{position:sticky;top:-16px;background:#fff;margin:-16px -16px 8px;padding:14px 16px;border-bottom:1px solid #E4E8EE;z-index:2}
+  .tc #invform.open .invhd .ch{margin:0}
+  .tc .invx{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid #E4E8EE;background:#fff;font-size:18px;color:#0B1A2E;cursor:pointer}
+  body.sheet{overflow:hidden}
+  .tc .fab{display:block;position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;height:54px;border:0;border-radius:999px;background:#1F4FE0;color:#fff;font:600 17px 'Hanken Grotesk',sans-serif;box-shadow:0 10px 30px rgba(31,79,224,.35);cursor:pointer}
+  body.sheet .tc .fab{display:none}
+  .tc .list{margin-bottom:90px}
+  /* pipeline: four numbers in one row, details folded */
+  .tc .pipe{padding:16px}
+  .tc .pipe .ch{font-size:18px;margin-bottom:10px}
+  .tc .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .tc .kpi{padding:10px 4px;min-height:64px}
+  .tc .kpi b{font-size:22px}
+  .tc .kpi span{font-size:11px;line-height:1.2}
+  .tc details.more{margin-top:12px;border-top:1px solid #E4E8EE;padding-top:10px}
+  .tc details.more>summary{display:flex;justify-content:space-between;align-items:center;min-height:40px;font-weight:600;font-size:14px;color:#0B1A2E}
+  .tc details.more>summary:after{content:'+';font-size:20px;color:#1F4FE0}
+  .tc details.more[open]>summary:after{content:'\2212'}
+  /* filters: search plus one Filters button */
+  .tc .lh2{flex-direction:column;align-items:stretch;gap:10px}
+  .tc .filters{display:grid;grid-template-columns:1fr auto;gap:8px}
+  .tc .filters select{display:none;grid-column:1/-1}
+  .tc .filters.fopen select{display:block}
+  .tc .ftog{display:block;height:46px;padding:0 16px;border-radius:12px;border:1px solid #E4E8EE;background:#fff;font:600 15px 'Hanken Grotesk',sans-serif;color:#0B1A2E}
+  .tc .ftog[aria-expanded=true]{background:#0B1A2E;color:#fff;border-color:#0B1A2E}
+  /* person cards: status first, details on demand */
+  .tc .row{padding:14px}
+  .tc .rtop{gap:8px}
+  .tc .rwho span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .tc .rchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+  .tc .rchips::-webkit-scrollbar{display:none}
+  .tc .rchips>*{flex:0 0 auto}
+  .tc .pdots .pd{display:none}
+  .tc .pcount{display:flex;flex-direction:column;gap:6px;width:100%;font-size:13px;color:#5B6675}
+  .tc .pseg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .tc .pseg i{height:8px;border-radius:4px;background:#E9EDF3}
+  .tc .pseg i.on{background:#1F4FE0}
+  .tc .rmeta{display:none}
+  .tc .ract{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tc #invform.open label{margin-bottom:14px}
+  .tc .ract>*{min-height:44px;width:100%;margin:0}
+  .tc .ract .b{padding:0 6px}
+}
+.tc input.bad{border-color:#D93025!important;background:#FFF6F5}
+.tc .ferr{display:block;color:#D93025;font-size:12.5px;font-weight:500;margin-top:4px}
+.tc .ferr:empty{display:none}
 </style>
 </head>
 <body>
@@ -1096,11 +1157,11 @@ body.ob-in .mypay[hidden]{display:none!important}
 
       <div class="grid2">
         <form class="card inv" id="invform" novalidate>
-          <h2 class="ch">Invite someone</h2>
+          <div class="invhd"><h2 class="ch">Invite someone</h2><button type="button" class="invx" id="invclose" aria-label="Close">&#10005;</button></div>
           <p class="cs">They get a branded welcome email and text with their own onboarding&nbsp;package.</p>
-          <label>Full name<input id="iname" autocomplete="off" required></label>
-          <label>Email<input id="iemail" type="email" autocomplete="off" required></label>
-          <label>Mobile<input id="iphone" type="tel" autocomplete="off" placeholder="(555) 555-5555"></label>
+          <label>Full name<input id="iname" autocapitalize="words" autocomplete="off" placeholder="First and last name" required></label>
+          <label>Email<input id="iemail" type="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" required></label>
+          <label>Mobile<input id="iphone" type="tel" inputmode="tel" maxlength="14" autocomplete="off" placeholder="(555) 555-5555"></label>
           <div class="two">
             <label>Type<select id="itype"><option value="1099">1099 contractor</option><option value="W-2">W-2 employee</option></select></label>
             <label>Role<select id="irole"><option>Sales rep</option><option>Referral partner</option></select></label>
@@ -1131,17 +1192,22 @@ body.ob-in .mypay[hidden]{display:none!important}
             <button type="button" class="kpi" data-f="opened"><b id="k-opened">0</b><span>Opened</span></button>
             <button type="button" class="kpi good" data-f="signed"><b id="k-signed">0</b><span>Signed</span></button>
           </div>
-          <div class="funnel" id="funnel"></div>
-          <h3 class="ch2">By who invited them</h3>
-          <div class="byw" id="byw"></div>
+          <details class="more" id="pmore" open>
+            <summary>Funnel and who invited them</summary>
+            <div class="funnel" id="funnel"></div>
+            <h3 class="ch2">By who invited them</h3>
+            <div class="byw" id="byw"></div>
+          </details>
         </div>
       </div>
 
+      <button type="button" class="fab" id="fab">+ Invite someone</button>
       <div class="card list">
         <div class="lh2">
           <h2 class="ch">People</h2>
           <div class="filters">
             <input id="q" type="search" placeholder="Search name or email">
+            <button type="button" class="ftog" id="ftog" aria-expanded="false">Filters</button>
             <select id="frole"><option value="">All roles</option><option>Sales rep</option><option>Referral partner</option></select>
             <select id="ftype"><option value="">1099 and W-2</option><option>1099</option><option>W-2</option></select>
             <select id="fby"><option value="">Anyone on the team</option></select>

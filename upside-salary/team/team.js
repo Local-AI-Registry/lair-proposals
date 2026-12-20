@@ -99,7 +99,7 @@
         '<div class="rtop"><div class="rwho"><b>' + esc(i.name) + '</b><span>' + esc(i.email) + (i.phone ? ' · ' + esc(i.phone) : '') + '</span></div>' +
         '<div class="rchips"><span class="inviter" title="Invited by">' + av(byName(i)) + 'Invited by ' + esc(first(byName(i))) + '</span><span class="chip">' + esc(i.role) + '</span><span class="chip t">' + esc(i.emp_type) + '</span><span class="tchip" title="What they earn">' + esc(T.short(i.terms)) + '</span></div></div>' +
         '<div class="rstat ' + st.c + '"><span class="dot"></span>' + st.t + '<span class="rsub">Sent ' + ago(i.sent_at, now) + (i.last_seen_at ? ' · last seen ' + ago(i.last_seen_at, now) : '') + (i.city ? ' · ' + esc(i.city) : '') + '</span></div>' +
-        '<div class="pdots">' + dots + '</div>' +
+        '<div class="pdots">' + dots + '<span class="pcount"><span class="pseg">' + PAGES.map(function (p) { var v = pg[p[0]]; return '<i' + (v && (v.opens || v.ms) ? ' class="on"' : '') + '></i>'; }).join('') + '</span>' + PAGES.filter(function (p) { var v = pg[p[0]]; return v && (v.opens || v.ms); }).length + ' of ' + PAGES.length + ' pages opened' + (i.active_ms ? ' · ' + dur(i.active_ms) + ' reading' : '') + '</span></div>' +
         (i.active_ms || flags.length ? '<p class="rmeta">' + (i.active_ms ? 'Reading time ' + dur(i.active_ms) : '') + (flags.length ? (i.active_ms ? ' · ' : '') + flags.join(' · ') : '') + '</p>' : '') +
         '<div class="ract"><select class="stg" aria-label="Stage">' + ['invited', 'opened', 'signed', 'training', 'active', 'paused'].map(function (s) { return '<option value="' + s + '"' + (i.stage === s ? ' selected' : '') + '>' + s[0].toUpperCase() + s.slice(1) + '</option>'; }).join('') + '</select>' +
         '<button type="button" class="b det">Details</button>' + (i.phone && !DATA.sms_ready ? '<a class="b" href="' + smsHref(i.phone, i.signed_at ? congrats(i) : invText(i)) + '">' + (i.signed_at ? 'Text congrats' : 'Text') + '</a>' : '') + '<button type="button" class="b resend">Resend</button></div>' +
@@ -120,6 +120,33 @@
     if (e.target.classList.contains('det')) detail(id);
     if (e.target.classList.contains('resend')) { e.target.textContent = 'Sending...'; api('ob-resend', { method: 'POST', body: JSON.stringify({ id: id }) }).then(function (j) { e.target.textContent = j.ok ? (j.texted ? 'Email and text sent' : 'Email sent') : 'Email failed'; }).catch(function () { e.target.textContent = 'Email failed'; }); }
   });
+
+  /* mobile: invite opens as a full-screen sheet; funnel folded; filters behind a button */
+  var mq = window.matchMedia('(max-width: 760px)');
+  function openInv(on) { $('invform').classList.toggle('open', on); document.body.classList.toggle('sheet', on); if (on) setTimeout(function () { $('iname').focus(); }, 50); }
+  $('fab').onclick = function () { openInv(true); };
+  $('invclose').onclick = function () { openInv(false); };
+  $('ftog').onclick = function () { var f = $('ftog').closest('.filters'), on = !f.classList.contains('fopen'); f.classList.toggle('fopen', on); $('ftog').setAttribute('aria-expanded', on); };
+  function fitMq() { $('pmore').open = !mq.matches; if (!mq.matches) openInv(false); }
+  (mq.addEventListener ? mq.addEventListener('change', fitMq) : mq.addListener(fitMq)); fitMq();
+
+  /* ---------- clean inputs as people type ---------- */
+  function fmtPhone(v) {
+    var d = String(v).replace(/\D/g, ''); if (d.length > 10 && d[0] === '1') d = d.slice(1); d = d.slice(0, 10);
+    if (d.length < 4) return d; if (d.length < 7) return '(' + d.slice(0, 3) + ') ' + d.slice(3);
+    return '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6);
+  }
+  function titleCase(v) { return v.replace(/\s+/g, ' ').replace(/(^|[\s\-'])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+  function fieldErr(el, msg) { el.classList.toggle('bad', !!msg); var n = el.parentNode.querySelector('.ferr'); if (!n) { n = document.createElement('span'); n.className = 'ferr'; el.parentNode.appendChild(n); } n.textContent = msg || ''; return !msg; }
+  $('iphone').addEventListener('input', function () { var el = this, end = el.selectionStart === el.value.length; el.value = fmtPhone(el.value); if (end) el.setSelectionRange(el.value.length, el.value.length); if (el.classList.contains('bad')) fieldErr(el, ''); });
+  $('iphone').addEventListener('blur', function () { var d = this.value.replace(/\D/g, ''); fieldErr(this, d && d.length !== 10 ? 'Enter a 10-digit US mobile number.' : ''); });
+  $('iemail').addEventListener('input', function () { this.value = this.value.replace(/\s/g, '').toLowerCase(); if (this.classList.contains('bad')) fieldErr(this, ''); });
+  $('iemail').addEventListener('blur', function () { fieldErr(this, this.value && !EMAIL_RE.test(this.value) ? "That email doesn't look right." : ''); });
+  $('iname').addEventListener('input', function () { this.value = this.value.replace(/[^A-Za-z\u00C0-\u024F .'\-]/g, '').replace(/^\s+/, ''); if (this.classList.contains('bad')) fieldErr(this, ''); });
+  $('iname').addEventListener('blur', function () { this.value = titleCase(this.value.trim()); fieldErr(this, this.value && this.value.split(' ').length < 2 ? 'Add their first and last name.' : ''); });
+  $('ititle').addEventListener('blur', function () { this.value = this.value.replace(/\s+/g, ' ').trim(); });
+  document.addEventListener('input', function (e) { var el = e.target; if (el.type === 'number' && el.closest('.terms')) { el.value = el.value.replace(/[^\d.]/g, ''); } });
 
   /* invite */
   var last = null;
@@ -168,8 +195,12 @@
   $('invform').addEventListener('submit', function (e) {
     e.preventDefault(); $('ierr').textContent = '';
     var b = { name: $('iname').value.trim(), email: $('iemail').value.trim(), phone: $('iphone').value.trim(), emp_type: $('itype').value, role: $('irole').value, notes: $('inote').value.trim(), terms: readTerms('i') };
-    if (!b.name) { $('ierr').textContent = 'Add their name.'; return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.email)) { $('ierr').textContent = "That email doesn't look right."; return; }
+    b.name = titleCase(b.name); var ok = true;
+    ok = fieldErr($('iname'), b.name.split(' ').length < 2 ? 'Add their first and last name.' : '') && ok;
+    ok = fieldErr($('iemail'), !EMAIL_RE.test(b.email) ? "That email doesn't look right." : '') && ok;
+    var pd = b.phone.replace(/\D/g, ''); ok = fieldErr($('iphone'), pd && pd.length !== 10 ? 'Enter a 10-digit US mobile number.' : '') && ok;
+    if (!ok) { $('ierr').textContent = 'Fix the highlighted fields.'; return; }
+    b.phone = pd ? '+1' + pd : '';
     $('ibtn').disabled = true; $('ibtn').textContent = 'Sending...';
     api('ob-invite', { method: 'POST', body: JSON.stringify(b) }).then(function (j) {
       last = j; $('sent').hidden = false;

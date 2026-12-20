@@ -190,6 +190,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const name = s("name", 120), em = s("email").toLowerCase(), phone = s("phone", 40);
       if (!name) return json(req, { error: "Add their name." }, 400);
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return json(req, { error: "That email doesn't look right." }, 400);
+      if (phone && !/^\+1\d{10}$/.test(normPhone(phone))) return json(req, { error: "Enter a 10-digit US mobile number." }, 400);
       const emp_type = b.emp_type === "W-2" ? "W-2" : "1099";
       const role = ["Sales rep", "Referral partner"].includes(b.role) ? b.role : "Sales rep";
       const row = { token: token().slice(0, 32), name, first_name: firstName(name), email: em, phone: phone ? normPhone(phone) : "", emp_type, role, invited_by_email: me.email, invited_by_name: me.name, notes: s("notes", 2000), terms: cleanTerms(b.terms) };
