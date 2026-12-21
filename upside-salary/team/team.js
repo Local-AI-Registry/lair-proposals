@@ -417,7 +417,7 @@
       var d = new Date(it.at).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }), sep = d !== day ? '<div class="tday">' + d + '</div>' : ''; day = d;
       var tm = new Date(it.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       if (it.k === 'sms_in') return sep + '<div class="bub in"><p>' + esc(it.e.data.text || '') + '</p><time>' + tm + '</time></div>';
-      if (it.k === 'sms_out' || it.k === 'sms_fail') { var dd = it.e.data || {}; return sep + '<div class="bub out' + (it.k === 'sms_fail' ? ' fail' : '') + '"><span class="who">Marcus</span><p>' + esc(dd.text || '').replace(/\n/g, '<br>') + (dd.card ? '<span class="vc">&#128100; Contact card: Marcus Hale</span>' : '') + '</p><time>' + tm + (it.k === 'sms_fail' ? ' · Didn\'t send' : it.e.at === lastOutAt ? (read ? ' · Read' : deliv ? ' · Delivered' : ' · Sent') : '') + '</time></div>'; }
+      if (it.k === 'sms_out' || it.k === 'sms_fail') { var dd = it.e.data || {}; return sep + '<div class="bub out' + (it.k === 'sms_fail' ? ' fail' : '') + '"><span class="who">Marcus</span><p>' + esc(dd.text || '').replace(/\n/g, '<br>') + (dd.card ? '<span class="vc">&#128100; Contact card: Marcus Hale</span>' : '') + '</p><time>' + tm + (it.k === 'sms_fail' ? ' · Didn\'t send' + failWhy(dd.err) : it.e.at === lastOutAt ? (read ? ' · Read' : deliv ? ' · Delivered' : ' · Sent') : '') + '</time></div>'; }
       return sep + '<div class="tact' + (it.good ? ' good' : '') + '"><i></i><div><b>' + it.h + '</b><span>' + it.sub + '</span>' + (it.bits && it.bits.length ? '<ul>' + it.bits.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '') + '</div><time>' + tm + '</time></div>';
     }).join('');
     var canText = i.phone && !i.archived;
@@ -447,6 +447,14 @@
       };
     }
     info(i, j);
+  }
+  function failWhy(e) {
+    e = String(e || ''); if (!e) return '';
+    if (/content_restricted/i.test(e)) return ': links wait for their first reply';
+    if (/\b(402|payment|credit|balance|quota|plan)\b/i.test(e)) return ': texting account out of credit';
+    if (/\b429\b|rate/i.test(e)) return ': too many too fast';
+    if (/\b(401|403)\b/i.test(e)) return ': texting key refused';
+    return ': ' + esc(e.slice(0, 60));
   }
   function info(i, j) {
     var evs = (j.events || []).filter(function (e) { return !/^sms_/.test(e.type); }), perPage = {}, depth = {}, order = [];

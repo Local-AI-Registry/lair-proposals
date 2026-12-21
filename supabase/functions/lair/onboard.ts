@@ -335,8 +335,10 @@ async function obSendInvite(inv: any) {
 }
 
 /* Texts: TextBee (your own Android phone as the gateway, 300 free a month) or Textbelt (pay per text). Whichever key is set. */
+let LAST_SMS_ERR = "";
 async function smsSend(to: string, body: string, card = false, tries = 1): Promise<boolean> {
-  if (!to) return false;
+  LAST_SMS_ERR = "";
+  if (!to) { LAST_SMS_ERR = "no phone"; return false; }
   if (env("BLOOIO_KEY")) {
     // iMessage (blue bubble) via Blooio; one idempotency key per recipient + text so retries don't double-send.
     const idem = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(to + "|" + body)))).slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -346,6 +348,7 @@ async function smsSend(to: string, body: string, card = false, tries = 1): Promi
     if (r && r.ok) return true;
     const err = r ? (await r.text().catch(() => "")).slice(0, 300) : "no response";
     console.log("blooio send failed", r?.status, err);
+    LAST_SMS_ERR = `${r?.status || ""} ${err}`.trim();
     // Right after their first reply Blooio can still treat the chat as new for a few seconds. Wait and try again.
     if (tries > 1 && /conversation_content_restricted/.test(err)) { await new Promise((ok) => setTimeout(ok, 4000)); return await smsSend(to, body, card, tries - 1); }
   }
@@ -365,8 +368,18 @@ async function smsSend(to: string, body: string, card = false, tries = 1): Promi
 const obHookKey = async () => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ob-hook|" + env("BLOOIO_KEY"))))).slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
 async function obText(inv: any, body: string, card = false, tries = 1, by = "") {
   const ok = await smsSend(inv.phone, body, card, tries);
-  await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: body.slice(0, 1500), card, by: by || "auto" } });
+  await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: body.slice(0, 1500), card, by: by || "auto", ...(ok ? {} : { err: LAST_SMS_ERR.slice(0, 300) }) } });
   return ok;
+}
+// Plain-English reason a text didn't go out, for the console.
+function smsWhy(err: string) {
+  const e = String(err || "");
+  if (/content_restricted/i.test(e)) return "Didn't send. This chat only allows links after they reply once. Remove the link or wait for their reply.";
+  if (/\b(402|payment|credit|balance|quota|plan)\b/i.test(e)) return "Didn't send. The texting account (Blooio) is out of credit or over its plan. Top it up and try again.";
+  if (/\b429\b|rate/i.test(e)) return "Didn't send. Too many texts too fast. Wait a minute and try once.";
+  if (/\b(401|403)\b/i.test(e)) return "Didn't send. The texting account key was refused. It needs to be checked in Blooio.";
+  if (/not.*imessage|unreachable|invalid.*(number|phone)/i.test(e)) return "Didn't send. That number can't get iMessages from Marcus. Check the number.";
+  return "Didn't send" + (e ? " (" + e.slice(0, 140) + ")" : "") + ". Try once more in a minute.";
 }
 const smsReady = () => !!(env("BLOOIO_KEY") || (env("TEXTBEE_KEY") && env("TEXTBEE_DEVICE")) || env("TEXTBELT_KEY"));
 async function obSession(req: Request) {
@@ -498,8 +511,11 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const hosts = (text.match(/\b(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|net|org|io|ai|co|xyz|app|us|me|tv|info|biz|ly|gg|link|site|online|club|live|shop|store|tk|ru|cn)\b/gi) || []).map((h) => h.replace(/^https?:\/\//i, "").toLowerCase());
       const bad = hosts.filter((h) => !SAFE.test(h));
       if (bad.length) return json(req, { error: `Marcus can only send links to our own sites. Remove: ${bad.join(", ")}` }, 400);
-      const ok = await obText(inv, text, false, 1, me?.email || "");
-      return json(req, ok ? { ok: true } : { error: "Didn't send. Links only go through after they reply once." }, ok ? 200 : 502);
+      // The same text failed a moment ago: don't hammer the texting service, show the real reason instead.
+      const { data: recent } = await db.from("ob_events").select("at,data").eq("invite_id", inv.id).eq("type", "sms_fail").gt("at", new Date(Date.now() - 90e3).toISOString()).limit(5);
+      if ((recent || []).some((e: any) => e.data?.text === text)) return json(req, { error: smsWhy(recent![0].data?.err || "") }, 502);
+      const ok = await obText(inv, text, false, 2, me?.email || "");
+      return json(req, ok ? { ok: true } : { error: smsWhy(LAST_SMS_ERR) }, ok ? 200 : 502);
     }
     if (route === "ob-delete") {
       // Delete forever: only invites already canceled, and never a signed agreement.
