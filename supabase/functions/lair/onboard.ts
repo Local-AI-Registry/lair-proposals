@@ -160,8 +160,8 @@ const TEAM_PHONES: Record<string, { name: string; phone: string; intro: (rep: st
 async function startGroup(inv: any, who: string) {
   const t = TEAM_PHONES[who]; if (!t || !inv.phone) return false;
   const ok = await smsSend(`${inv.phone},${t.phone}`, t.intro(firstName(inv.name)));
-  await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: `[Group text with ${t.name}] ` + t.intro(firstName(inv.name)), by: "ai", group: who } });
-  await slack(`Marcus started a group text: ${inv.name} + ${t.name}`);
+  await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: `[Group text with ${t.name}] ` + t.intro(firstName(inv.name)), by: "ai", group: who, ...(ok ? {} : { err: LAST_SMS_ERR.slice(0, 300) }) } });
+  await slack(ok ? `Marcus started a group text: ${inv.name} + ${t.name}` : `Marcus couldn't start a group text for ${inv.name} + ${t.name}: ${LAST_SMS_ERR.slice(0, 200)}`);
   return ok;
 }
 async function marcusAI(inv: any, inbound: string) {
@@ -646,6 +646,15 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     }
   }
 
+  if (route === "ob-admin-group") {
+    // Start a Marcus group text for a rep (same secret as the webhook). Used when the rep already said yes.
+    if (url.searchParams.get("k") !== await obHookKey()) return json(req, { ok: false }, 403);
+    const b = JSON.parse((await req.text()) || "{}");
+    const { data: inv } = await db.from("ob_invites").select("*").eq("id", String(b.id || "")).single();
+    if (!inv) return json(req, { error: "not found" }, 404);
+    const ok = await startGroup(inv, String(b.who || ""));
+    return json(req, { ok, err: ok ? "" : LAST_SMS_ERR });
+  }
   if (route === "ob-ai-ping") {
     // Health check for the AI chain (same secret as the webhook). Returns which model answered.
     if (url.searchParams.get("k") !== await obHookKey()) return json(req, { ok: false }, 403);
