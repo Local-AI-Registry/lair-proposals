@@ -45,10 +45,9 @@
           <div class="step" data-step="2" hidden>
             <p class="cs">Pick a starting plan. You can change any number on the next step or from the review, within the allowed&nbsp;limits.</p>
             <div class="kinds">
-              <button type="button" class="kind" data-preset="ref"><b>New referral partner</b><span>Sends us names. We do the rest. 5% while the client&nbsp;stays.</span></button>
-              <button type="button" class="kind on" data-preset="std"><b>Sales rep</b><span>Refers, books and closes. 5%, 10% or 15% depending on how much they&nbsp;do.</span></button>
-              <button type="button" class="kind" data-preset="ind"><b>Independent rep</b><span>Aneesh&rsquo;s plan. 5% to refer, 10% if they close it themselves, plus 10% of a Lumis brand&rsquo;s first year. No quota, no&nbsp;territory.</span></button>
-              <button type="button" class="kind" data-preset="max"><b>Tenured rep</b><span>Experienced closer. Sales rep pay plus 25% of the first 3 months. The most we&nbsp;offer.</span></button>
+              <button type="button" class="kind" data-preset="asc"><b>Associate</b><span>2.5% on everything they bring in, every month the client&nbsp;pays.</span></button>
+              <button type="button" class="kind on" data-preset="reg"><b>Regular</b><span>5% on everything they bring in, every month the client&nbsp;pays.</span></button>
+              <button type="button" class="kind" data-preset="sen"><b>Senior</b><span>5% on everything. Deals they close on their own earn another 5% for the first 3 months, the 90-day guarantee&nbsp;period.</span></button>
             </div>
             <div class="seg" role="radiogroup" aria-label="Employment type"><span>Paid as</span><button type="button" class="on" data-type="1099">1099 contractor</button><button type="button" data-type="W-2">W-2 employee</button></div>
             <select id="itype" hidden><option value="1099">1099 contractor</option><option value="W-2">W-2 employee</option></select>
@@ -63,7 +62,7 @@
               <label>They report to<select id="ireports"><option value="Steve Lee, Chief Executive Officer, Local AI Registry">Steve Lee, CEO</option><option value="Aneesh Patel, Co-founder and Chief Executive Officer, Lumis Cognition" selected>Aneesh Patel, CEO of Lumis</option><option value="Bridgette DeBrino, VP of Marketing and Sales">Bridgette DeBrino, VP of Sales</option><option value="Eric Sim, Chief Operating Officer">Eric Sim, COO</option></select></label>
               <details class="tadv"><summary>Change the percentages</summary><div class="tgrid" id="tmain"></div></details>
               <details class="tadv"><summary>Agreement fine print <span class="sm">(already filled in)</span></summary><div class="tgrid" id="tadv"></div></details>
-              <div class="presets" hidden><button type="button" class="pchip" data-preset="ref"></button><button type="button" class="pchip on" data-preset="std"></button><button type="button" class="pchip" data-preset="max"></button><button type="button" class="pchip" data-preset="ind"></button></div>
+              <div class="presets" hidden><button type="button" class="pchip" data-preset="asc"></button><button type="button" class="pchip on" data-preset="reg"></button><button type="button" class="pchip" data-preset="sen"></button></div>
             </fieldset>
           </div>
 

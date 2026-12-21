@@ -2,7 +2,11 @@
 
 This folder is the source for **salesops.localairegistry.com**: the rep hub (`/join/`), the team console (root), the onboarding package pages, and Sales Training 101. The backend is the Supabase edge function in `supabase/functions/lair/`. Marcus Hale (the iMessage assistant) lives in that backend.
 
-Steve's Claude also works on this code. Always `git pull --rebase` before you start and again before you push. Never force-push.
+**Owner: Aneesh (as of Dec 21, 2026).** Always `git pull --rebase` before you start and again before you push. Never force-push.
+
+> **Read this first. Never edit files in the `salesops` repo directly.** It holds the *built* site. Everything in it is generated from this folder (`salesops-src/`) plus `upside-salary/*.js`, and every build overwrites it. On Dec 20 a set of comp-plan changes went straight into `salesops` and had to be copied back here by hand. If they hadn't been, the next build would have erased them. Make every change here, run `bash salesops-src/build/ship.sh`, then commit and push both repos.
+>
+> The build scripts and every source template ARE in this repo, in `salesops-src/build/` and `salesops-src/src/`. Nothing lives only on Steve's machine anymore.
 
 ## Where things live
 

@@ -54,12 +54,12 @@ assert team2!=team
 co='<main>\n'+fill(open(U+'co_top.html').read())+sect('HOW WE WORK')+team2+'\n'+brands+'\n'+fill(open(U+'co_bot.html').read()).replace('{{TRI}}',TRI)
 page('upside-salary/company/index.html','About the Company | Lumis Cognition and Local AI Registry','What Lumis Cognition and Local AI Registry do, how the team works, and our benefits.',navsub+co,mini,'upside-salary-company','company')
 # COMPENSATION
-order=['HERO','CAPS','THE OLD DEAL','SWEAT EQUITY','THE STORM','HOW WE PAY','RELATIONSHIPS','CLIENTS STAY','CALCULATOR','JOB SIDE BY SIDE','TERM SHEET']
+order=['HERO','CAPS','THE OLD DEAL','SWEAT EQUITY','THE STORM','HOW WE PAY','RELATIONSHIPS','CLIENTS STAY','JOB SIDE BY SIDE','TERM SHEET']
 cb='<main>\n'+''.join(sect(n) for n in order)
 cl=body[body.index('<!-- CLOSE -->'):]
 cl=re.sub(r'<div class="morel">.*?</div>','<div class="morel"><a href="../">&#8592; <span data-backlbl>Your package</span></a><a class="ob-unsigned-only" href="../agreement/#sign">Sign your agreement &#8594;</a><a class="ob-signed-only" href="../playbook/">Sales Training 101&nbsp;&#8594;</a></div>',cl,count=1,flags=re.S)
 cb=cb.replace('<span class="pill">','<a class="back" href="../">&#8592; <span data-backlbl>Your package</span></a><br><span class="pill">',1)
-page('upside-salary/compensation/index.html','The Upside Salary: Compensation | Lumis Cognition and Local AI Registry','Why we pay a share of revenue instead of equity, how it works and what it can add up to.',navsub+cb+cl,pjs,'upside-salary-compensation','compensation')
+page('upside-salary/compensation/index.html','The Upside Salary: Compensation | Lumis Cognition and Local AI Registry','Why we pay a share of revenue instead of equity, and how it works at each level.',navsub+cb+cl,pjs,'upside-salary-compensation','compensation')
 # CORPORATE (unlinked, kept for bankers/partners)
 cp='<main>\n'+sect('COMPANY')+'</main>'
 page('upside-salary/corporate/index.html','Corporate Overview | Lumis Cognition, LLC','Corporate overview of Lumis Cognition, LLC.',navsub+cp,mini,'upside-salary-corporate')

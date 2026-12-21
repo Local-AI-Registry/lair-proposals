@@ -185,6 +185,7 @@
 .tc .presets .pchip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border-radius:14px;padding:10px 12px;text-align:left;min-height:56px}
 .tc .presets .pchip b{font-size:14px}
 .tc .presets .pchip span{font-size:12px;opacity:.75;font-weight:500}
+.tyn .tf{display:flex;align-items:center;gap:8px;font-weight:600}.tyn input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue,#1F4FE0)}
 .tc .thelp{display:block;font-size:12.5px;line-height:1.4;color:#4A5565;font-weight:400;margin-top:4px}
 .tc .tgrid{grid-template-columns:1fr}
 .tc .tgrid label{font-size:14px;margin-bottom:6px}

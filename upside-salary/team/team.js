@@ -195,7 +195,7 @@
     $('invform').classList.toggle('open', on); document.body.classList.toggle('sheet', on);
     if (on) { capNote(); goStep(1); }
   }
-  function resetInv() { ['iname', 'iemail', 'iphone', 'inote'].forEach(function (id) { $(id).value = ''; $(id).classList.remove('bad'); }); document.querySelectorAll('#invform .ferr').forEach(function (e) { e.textContent = ''; }); setPreset('std'); setType('1099'); document.querySelectorAll('#invform details').forEach(function (d) { d.open = false; }); }
+  function resetInv() { ['iname', 'iemail', 'iphone', 'inote'].forEach(function (id) { $(id).value = ''; $(id).classList.remove('bad'); }); document.querySelectorAll('#invform .ferr').forEach(function (e) { e.textContent = ''; }); setPreset('reg'); setType('1099'); document.querySelectorAll('#invform details').forEach(function (d) { d.open = false; }); }
   function setType(t) { $('itype').value = t; document.querySelectorAll('#invform .seg [data-type]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-type') === t); }); }
   function step1ok() {
     var nm = titleCase($('iname').value.trim()); $('iname').value = nm;
@@ -208,12 +208,12 @@
     return ok;
   }
   function payPlain(t) {
-    var p = []; if (t.pct_intro && t.intro_months) p.push(t.pct_intro + '% of the first ' + t.intro_months + ' months on deals they close');
-    p.push(t.pct_lead + '% for a referral'); if (t.pct_meet) p.push((t.pct_lead + t.pct_meet) + '% closing with us'); if (t.pct_close) p.push(T.total(t) + '% closing solo');
+    var p = []; if (t.pct_intro && t.intro_months) p.push(t.pct_intro + '% of the first ' + t.intro_months + ' months on deals they close' + (t.intro_solo ? ' on their own' : ''));
+    p.push(t.pct_lead + '% on everything they bring in'); if (t.pct_meet) p.push((t.pct_lead + t.pct_meet) + '% closing with us'); if (t.pct_close) p.push(T.total(t) + '% closing solo');
     if (t.pct_lumis) p.push(t.pct_lumis + '% on Lumis brands'); return p.join(', ');
   }
   function review() {
-    var t = readTerms('i'), pb = document.querySelector('#invform .kind[data-preset="' + LASTP + '"] b'), pv = T.clean(PRESETS[LASTP] || {}), edited = ['pct_lead', 'pct_meet', 'pct_close', 'pct_intro', 'intro_months', 'pct_lumis', 'lumis_months'].some(function (k) { return +pv[k] !== +t[k]; }), kind = (pb ? pb.textContent : 'Custom pay') + (edited ? ' (edited)' : '');
+    var t = readTerms('i'), pb = document.querySelector('#invform .kind[data-preset="' + LASTP + '"] b'), pv = T.clean(PRESETS[LASTP] || {}), edited = ['pct_lead', 'pct_meet', 'pct_close', 'pct_intro', 'intro_months', 'intro_solo', 'pct_lumis', 'lumis_months'].some(function (k) { return +pv[k] !== +t[k]; }), kind = (pb ? pb.textContent : 'Custom pay') + (edited ? ' (edited)' : '');
     var rows = [['Name', $('iname').value], ['Email', $('iemail').value], ['Mobile', $('iphone').value || 'None, email only'], ['Role', kind + ' · ' + $('itype').value], ['Title', $('ititle').value || $('ititlesel').value], ['Reports to', $('ireports').selectedOptions[0].textContent], ['Pay', payPlain(t)]];
     var go = { Name: 1, Email: 1, Mobile: 1, Role: 2, Title: 3, 'Reports to': 3, Pay: 3 };
     $('review').innerHTML = rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b>' + (go[r[0]] ? '<button type="button" class="redit" data-goto="' + go[r[0]] + '"' + (r[0] === 'Pay' ? ' data-open="pct"' : '') + '>Edit</button>' : '') + '</div>'; }).join('') +
@@ -229,7 +229,7 @@
   $('review').addEventListener('click', function (e) { var b = e.target.closest('[data-goto]'); if (!b) return; var n = +b.getAttribute('data-goto'); goStep(n); if (b.getAttribute('data-open') === 'pct') { var d = document.querySelector('#iterms details.tadv'); if (d) { d.open = true; setTimeout(function () { d.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); } } });
   $('invform').addEventListener('click', function (e) { if (e.target === $('invform')) openInv(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('invform').classList.contains('open')) openInv(false); if (e.key === 'Enter' && $('invform').classList.contains('open') && STEP < 4 && e.target.tagName === 'INPUT') { e.preventDefault(); $('inext').click(); } });
-  document.querySelectorAll('#invform .kind').forEach(function (k) { k.addEventListener('click', function () { $('irole').value = k.getAttribute('data-preset') === 'ref' ? 'Referral partner' : 'Sales rep'; }); });
+  document.querySelectorAll('#invform .kind').forEach(function (k) { k.addEventListener('click', function () { $('irole').value = 'Sales rep'; }); });
   document.querySelectorAll('#invform .seg [data-type]').forEach(function (b) { b.onclick = function () { setType(b.getAttribute('data-type')); }; });
   function fitMq() { $('pmore').open = !mq.matches; }
   (mq.addEventListener ? mq.addEventListener('change', fitMq) : mq.addListener(fitMq)); fitMq();
@@ -263,6 +263,7 @@
       var k = f[0], g = f[6]; if (!groups[g] || k === 'title' || k === 'reports_to') return;
       var txt = f[2] === 'text', money = f[2] === '$';
       var lab = document.createElement('label'); if (txt) lab.className = 'wide';
+      if (f[2] === 'yn') { lab.className = 'wide tyn'; lab.innerHTML = '<span class="tf"><input type="checkbox" id="' + pre + 't_' + k + '" data-k="' + k + '"> ' + esc(f[1]) + '</span>' + (f[7] ? '<span class="thelp">' + esc(f[7]) + '</span>' : ''); groups[g].appendChild(lab); lab.querySelector('input').checked = !!+vals[k]; return; }
       lab.innerHTML = esc(f[1]) + '<span class="tf">' + (money ? '<span class="u">$</span>' : '') +
         '<input id="' + pre + 't_' + k + '" data-k="' + k + '" ' + (txt ? 'autocomplete="off"' : 'type="number" inputmode="decimal" step="any" min="' + f[4] + '" max="' + f[5] + '"') + '>' +
         (!money && !txt ? '<span class="u">' + esc(f[2]) + '</span>' : '') + '</span>' +
@@ -273,7 +274,7 @@
   }
   function readTerms(pre) {
     var o = {};
-    T.fields.forEach(function (f) { var el = $(pre + 't_' + f[0]); if (el) o[f[0]] = el.value; });
+    T.fields.forEach(function (f) { var el = $(pre + 't_' + f[0]); if (el) o[f[0]] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : el.value; });
     if (pre === 'i') { o.title = $('ititle').value.trim(); o.reports_to = $('ireports').value; }
     return T.clean(o);
   }
@@ -283,15 +284,14 @@
   }
   $('ititlesel').addEventListener('change', function () { var v = this.value; $('ititlew').hidden = v !== '__other'; $('ititle').value = v === '__other' ? '' : v; if (v === '__other') $('ititle').focus(); });
   var PRESETS = {
-    ref: { pct_lead: 5, pct_meet: 0, pct_close: 0, pct_intro: 0, intro_months: 0, pct_lumis: 0, title: 'Referral Partner' },
-    std: { pct_lead: 5, pct_meet: 5, pct_close: 5, pct_intro: 0, intro_months: 0, pct_lumis: 10, title: 'Practice Growth Partner' },
-    max: { pct_lead: 5, pct_meet: 5, pct_close: 5, pct_intro: 25, intro_months: 3, pct_lumis: 10, title: 'Practice Growth Partner' },
-    ind: { pct_lead: 5, pct_meet: 0, pct_close: 5, pct_intro: 0, intro_months: 0, pct_lumis: 10, lumis_months: 12, title: 'Practice Growth Partner' }
+    asc: { pct_lead: 2.5, pct_meet: 0, pct_close: 0, pct_intro: 0, intro_months: 0, intro_solo: 0, pct_lumis: 10, lumis_months: 12, title: 'Practice Growth Partner' },
+    reg: { pct_lead: 5, pct_meet: 0, pct_close: 0, pct_intro: 0, intro_months: 0, intro_solo: 0, pct_lumis: 10, lumis_months: 12, title: 'Practice Growth Partner' },
+    sen: { pct_lead: 5, pct_meet: 0, pct_close: 0, pct_intro: 10, intro_months: 3, intro_solo: 1, pct_lumis: 10, lumis_months: 12, title: 'Senior Practice Growth Partner' }
   };
-  var LASTP = 'std';
+  var LASTP = 'reg';
   function setPreset(which) {
-    LASTP = PRESETS[which] ? which : 'std';
-    var v = T.clean(PRESETS[which] || PRESETS.std);
+    LASTP = PRESETS[which] ? which : 'reg';
+    var v = T.clean(PRESETS[LASTP]);
     termInputs('i', v, { main: $('tmain'), adv: $('tadv') });
     setTitle(v.title);
     document.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === which); });
@@ -300,15 +300,15 @@
   function sumTerms() {
     var t = readTerms('i'), m = function (p) { return '$' + Math.round(50 * p).toLocaleString(); }, L = [];
     var bonus = t.pct_intro > 0 && t.intro_months > 0, bn = bonus ? ' (' + t.pct_intro + '% for the first ' + t.intro_months + ' month' + (t.intro_months > 1 ? 's' : '') + ', ' + m(t.pct_intro) + ' a month)' : '';
-    L.push('<b>Hands us a name:</b> ' + t.pct_lead + '%, ' + m(t.pct_lead) + ' a month');
+    L.push('<b>Brings in a client:</b> ' + t.pct_lead + '%, ' + m(t.pct_lead) + ' a month');
+    if (bonus && (t.intro_solo || (!t.pct_meet && !t.pct_close))) L.push('<b>Closes ' + (t.intro_solo ? 'on their own' : 'it') + ':</b> ' + t.pct_intro + '% for the first ' + t.intro_months + ' month' + (t.intro_months > 1 ? 's' : '') + ' (' + m(t.pct_intro) + ' a month), then ' + t.pct_lead + '%');
     if (t.pct_meet) L.push('<b>Closes with Aneesh or Steve:</b> ' + (t.pct_lead + t.pct_meet) + '%, ' + m(t.pct_lead + t.pct_meet) + ' a month' + bn);
     if (t.pct_close) L.push('<b>Closes on their own:</b> ' + T.total(t) + '%, ' + m(T.total(t)) + ' a month' + bn);
     if (t.pct_lumis) L.push('<b>Brings in a Lumis brand:</b> ' + t.pct_lumis + '% of what the brand pays');
     $('tsum').innerHTML = '<span class="tsh">On a $5,000 a month client, for as long as it stays:</span>' + L.map(function (x) { return '<span class="tsl">' + x + '</span>'; }).join('');
   }
   if ($('iterms')) {
-    setPreset('std');
-    $('irole').addEventListener('change', function () { setPreset($('irole').value === 'Referral partner' ? 'ref' : 'std'); });
+    setPreset('reg');
     document.querySelectorAll('[data-preset]').forEach(function (b) { b.addEventListener('click', function () { setPreset(b.getAttribute('data-preset')); }); });
     $('iterms').addEventListener('input', function (e) {
       var el = e.target;
