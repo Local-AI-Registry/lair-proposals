@@ -60,6 +60,35 @@
   function solo(t) { return t.intro_solo ? ' on your own' : ''; }
   function mo(n) { return n === 1 ? 'month' : n + ' months'; }
 
+
+  /* One rep's own plan, for the compensation page: no other level's numbers. */
+  function plan(t, k) {
+    var r = t.pct_lead, d = hasD91(t), mo = BASE * r / 100, ins = 'display:inline;font:inherit;font-weight:700;color:var(--ink)';
+    var bt = d ? money(t.bonus_team) : '', bs = d && t.bonus_solo > 0 ? money(t.bonus_solo) : '';
+    var life = BASE / 0.03, stay = Math.pow(0.97, 3), lt = life * r / 100 + stay * t.bonus_team, ls = life * r / 100 + stay * t.bonus_solo;
+    var rnd = function (v) { return '~' + money(Math.round(v / 100) * 100); };
+    switch (k) {
+      case 'pct': return pct(r);
+      case 'sub': return 'Your level: <b>' + esc(t.title) + '</b>. ' + esc(lairSub(t)) + (t.pct_lumis > 0 ? ' Plus a cut of the big enterprise deals you open&nbsp;up.' : '');
+      case 'card': return '<b>' + pct(r) + '</b><h3>' + esc(t.title) + '</h3><p>Of every month the client pays.*' + (d ? ' Plus <b style="' + ins + '">' + bt + '</b> on day 91' + (bs ? ', or <b style="' + ins + '">' + bs + '</b> if you closed&nbsp;it' : '') + '.' : hasIntro(t) ? ' ' + esc(lairSub(t)) : '') + '</p><div class="eg"><span>A $5,000 a month account pays you <b style="' + ins + '">' + money(mo) + '</b> a month, <b style="' + ins + '">' + money(mo * 12) + '</b> a&nbsp;year.</span></div>';
+      case 'lane': return pct(r) + ' every month' + (d ? ', plus a day-91&nbsp;bonus' : '');
+      case 'mock_tag': return d && bs ? 'One account, you close it' : 'One account';
+      case 'mock_lbl': return d ? 'Day 91 bonus' : hasIntro(t) ? pct(t.pct_intro) + ' \u00b7 months 1 to ' + t.intro_months : 'Month 1';
+      case 'mock_coin': return d ? (bs || bt) : hasIntro(t) ? money(BASE * t.pct_intro / 100) : money(mo);
+      case 'mock_mo': return pct(r) + ' \u00b7 ' + money(mo) + ' every month';
+      case 'mock_y1': return 'Year 1: ' + money(mo * 12 + (d ? t.bonus_solo || t.bonus_team : hasIntro(t) ? BASE * (t.pct_intro - r) / 100 * t.intro_months : 0));
+      case 'mock_y2': return 'Each year after: ' + money(mo * 12);
+      case 'mock_note': return d && bs ? 'If our team closes it, the day-91 bonus is ' + bt + '&nbsp;instead.' : 'Paid every month the client&nbsp;stays.';
+      case 'ts_level': return esc(t.title);
+      case 'ts_share': return pct(r) + ' of cash collected every month from each account you bring in, for as long as the client pays while you are on the&nbsp;team';
+      case 'ts_bonus': return d ? 'One-time cash bonus for each client still paying on day 91 with no refund requested: ' + bt + (bs ? ', or ' + bs + ' if you closed it on your own after passing the demo check' : '') + '. Friends-and-family pricing pays 70%. Never taken back once&nbsp;paid' : '';
+      case 'ts_life': return d ? rnd(lt) + (bs ? ' / ' + rnd(ls) : '') : rnd(life * r / 100);
+      case 'ts_pct': return d ? '~' + (lt / life * 100).toFixed(1) + '%' + (bs ? ' to ~' + (ls / life * 100).toFixed(1) + '%' : '') : pct(r);
+    }
+    return '';
+  }
+  function esc(v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
   /* Fill the agreement and any page spans with these terms. */
   function apply(t, root) {
     t = clean(t); root = root || document;
@@ -75,7 +104,7 @@
     if (q('comm_p') && hasD91(t)) {
       var li = lvlOf(t), up = li >= 0 ? LEVELS.slice(li + 1) : [];
       q('comm_p').innerHTML += '<p><b>Day-91 Bonus:</b> For each Attributed Client that has paid for its first three months of service and is on a paid subscription on the 91st day after the Company first collects payment from it, with no refund requested (a \u201cStayer\u201d), the Company will pay the Contractor a one-time bonus in the next monthly payout of ' + money(t.bonus_team) + (t.bonus_solo > 0 ? ', or ' + money(t.bonus_solo) + ' if the Contractor closed the client on their own' : '') + '. A client is \u201cclosed on their own\u201d when the Contractor, having passed the Company\u2019s demonstration review, led the demonstration and obtained the client\u2019s signature without the Company\u2019s sales leadership taking part in the sale. These amounts apply to a client paying the Base Plan rate of ' + money(BASE) + ' per month. For a client paying a different monthly fee in its first three months, including the Friends-and-Family Rate, the amount is multiplied by that monthly fee divided by ' + money(BASE) + '. A Day-91 Bonus, once paid, is not reversed by a later refund, chargeback or cancellation.</p>' +
-        (up.length ? '<p><b>Levels:</b> The Contractor starts as ' + t.title + '. The Company will promote the Contractor, effective with the next monthly payout, when the Contractor\u2019s Attributed Clients include ' + up.map(function (l) { return 'for ' + l.title + ', ' + l.need + ' (monthly share ' + pct(l.pct) + '; Day-91 Bonus ' + money(l.team) + ', or ' + money(l.solo) + ' if closed on their own)'; }).join('; and ') + '. The monthly share of the new level applies to all of the Contractor\u2019s Attributed Clients from that payout on, and the Day-91 Bonus amount is set by the Contractor\u2019s level on the client\u2019s 91st day.</p>' : '');
+        (up.length ? '<p><b>Levels:</b> The Contractor starts as ' + t.title + '. When the Contractor\u2019s Attributed Clients include ' + up[0].need + ', the Company will promote the Contractor to ' + up[0].title + ', effective with the next monthly payout, and will confirm that level\u2019s monthly share and Day-91 Bonus in writing. The new monthly share applies to all of the Contractor\u2019s Attributed Clients from that payout on, and the Day-91 Bonus amount is set by the Contractor\u2019s level on the client\u2019s 91st day.</p>' : '');
     }
     if (q('comm_ex')) q('comm_ex').innerHTML = '<b>Arithmetic Example:</b> At current pricing, ' + pct(T) + ' equals ' + money(BASE * T / 100) + ' per month for a Base Plan account and ' + money(FF * T / 100) + ' per month for an account at the Friends-and-Family Rate' + (t.pct_meet || t.pct_close ? ', for an independent close. A referral alone (' + pct(t.pct_lead) + ') equals ' + money(BASE * t.pct_lead / 100) + ' per month for a Base Plan account.' : '.') + (hasIntro(t) ? ' During the first ' + mo(t.intro_months) + ', the Closing Bonus of ' + pct(t.pct_intro) + ' equals ' + money(BASE * t.pct_intro / 100) + ' per month for a Base Plan account.' : '') + (hasD91(t) ? ' The Day-91 Bonus is ' + money(t.bonus_team) + (t.bonus_solo > 0 ? ', or ' + money(t.bonus_solo) + ' for a client closed on their own,' : '') + ' for a Base Plan Stayer, and ' + money(t.bonus_team * FF / BASE) + (t.bonus_solo > 0 ? ' or ' + money(t.bonus_solo * FF / BASE) : '') + ' at the Friends-and-Family Rate.' : '') + ' These figures are arithmetic examples only, not promises, guarantees, or projections of the Contractor\u2019s earnings.';
     var L = q('lumis');
@@ -86,6 +115,8 @@
       var k = el.getAttribute('data-term-txt');
       el.textContent = k === 'lair' ? lairLine(t) : k === 'lairsub' ? lairSub(t) : k === 'lumis' ? pct(t.pct_lumis) : k === 'lumissub' ? lumisSub(t) : k === 'title' ? t.title : el.textContent;
     });
+    root.querySelectorAll('[data-term-plan]').forEach(function (el) { var v = plan(t, el.getAttribute('data-term-plan')); if (el instanceof SVGElement) el.textContent = v; else el.innerHTML = v; });
+    root.querySelectorAll('[data-term-plan-row]').forEach(function (el) { el.hidden = !plan(t, el.getAttribute('data-term-plan-row')); });
     root.querySelectorAll('[data-term-hide-zero]').forEach(function (el) { el.hidden = !(t[el.getAttribute('data-term-hide-zero')] > 0); });
   }
   window.OBTerms = { fields: F, defaults: defaults, max: max, clean: clean, short: short, apply: apply, lairLine: lairLine, levels: LEVELS, hasD91: function (t) { return hasD91(clean(t)); }, total: function (t) { return tot(clean(t)); } };

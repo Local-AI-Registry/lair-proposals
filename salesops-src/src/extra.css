@@ -504,3 +504,5 @@ a.pfr em{display:block;font-style:normal;font:700 13px/1 var(--head);color:var(-
 .morel{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
 .morel a{color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:12px 18px;text-decoration:none;font-weight:600;font-size:15px;min-height:46px;display:inline-flex;align-items:center}
 @media (max-width:700px){.nextr{grid-template-columns:minmax(0,1fr);max-width:480px}}
+
+[data-term-hide-zero][hidden],[data-term-plan-row][hidden],body.ob-in [data-term-hide-zero][hidden],body.ob-in [data-term-plan-row][hidden]{display:none!important}
