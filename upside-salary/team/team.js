@@ -25,6 +25,11 @@
     opts = opts || {}; opts.headers = Object.assign({ 'content-type': 'application/json' }, opts.headers || {}, sess ? { 'x-ob-session': sess } : {});
     return fetch(API + path, opts).then(function (r) { return r.json().then(function (j) { if (r.status === 401 && sess) { signOut(); } if (!r.ok || j.error) throw new Error(j.error || 'Something went wrong.'); return j; }); });
   }
+  function teamDom(i) { return /@(localairegistry|lumiscognition)\.com$/i.test(String(i.email || '')); }
+  function teamText(i) {
+    if (teamDom(i)) return 'Can sign in here with ' + esc(i.email) + ' (team email).';
+    return i.team ? 'Can sign in here with ' + esc(i.email) + ' to invite and manage reps.' : 'Rep view only. Turn this on if they should invite and manage reps here too.';
+  }
   function smsHref(phone, body) { var ios = /iPhone|iPad|Mac/i.test(navigator.userAgent); return 'sms:' + (phone || '') + (ios ? '&' : '?') + 'body=' + encodeURIComponent(body); }
 
   /* ---------- sign in ---------- */
@@ -483,6 +488,7 @@
       (j.signature ? '<div class="dsig"><b>Signed</b> by ' + esc(j.signature.legal_name) + ' on ' + new Date(j.signature.signed_at).toLocaleString() + '<br><span>IP ' + esc(j.signature.ip || '') + ' · document ' + esc((j.signature.agreement_sha256 || '').slice(0, 12)) + '</span></div>' : '') +
       leadsBox(j.leads || [], i) +
       '<h3 class="ph">Notes</h3><textarea id="dnotes" rows="3" placeholder="Calls, follow-ups, anything the team should know">' + esc(i.notes || '') + '</textarea><button class="b sm" type="button" id="dsave">Save notes</button>' +
+      '<h3 class="ph">Team console</h3><p class="tacc" id="dteamp">' + teamText(i) + '</p>' + (teamDom(i) ? '' : '<button class="b sm" type="button" id="dteam">' + (i.team ? 'Remove console access' : 'Give console access') + '</button>') +
       (i.signed_at ? '' : '<div class="pdanger">' + (i.archived ? '<button class="b sm" type="button" id="darch">Restore invite</button><button class="b sm danger" type="button" id="dkill">Delete forever</button>' : '<button class="b sm danger" type="button" id="darch">Cancel invite</button><span>Their links stop working right away.</span>') + '</div>');
     if (lastEv) {
       var f = $('peekf'), dp = depth[lastEv.page] || 0, W = phone ? 390 : 1200, H = phone ? 760 : 900;
@@ -495,6 +501,13 @@
     $('ibclose').onclick = function () { document.body.classList.remove('ib-info'); };
     $('dpv').onclick = function () { preview(Object.assign({ link: j.link }, i)); };
     if ($('dres')) $('dres').onclick = function () { var b = $('dres'); b.textContent = 'Sending...'; api('ob-resend', { method: 'POST', body: JSON.stringify({ id: i.id }) }).then(function (r) { b.textContent = r.ok ? (r.texted ? 'Email and text sent' : 'Email sent') : 'Email failed'; select(i.id); }).catch(function () { b.textContent = 'Email failed'; }); };
+    if ($('dteam')) $('dteam').onclick = function () {
+      var on = !i.team, btn = $('dteam'); btn.disabled = true;
+      api('ob-team', { method: 'POST', body: JSON.stringify({ id: i.id, on: on }) }).then(function (j) {
+        i.team = j.team; var x = DATA.invites.find(function (v) { return v.id === i.id; }); if (x) x.team = j.team;
+        $('dteamp').innerHTML = teamText(i); btn.textContent = i.team ? 'Remove console access' : 'Give console access'; btn.disabled = false;
+      }).catch(function (e) { btn.disabled = false; $('dteamp').textContent = e.message; });
+    };
     $('dsave').onclick = function () { api('ob-update', { method: 'POST', body: JSON.stringify({ id: i.id, notes: $('dnotes').value }) }).then(function () { $('dsave').textContent = 'Saved'; var x = DATA.invites.find(function (v) { return v.id === i.id; }); if (x) x.notes = $('dnotes').value; }); };
     if ($('darch')) $('darch').onclick = function () {
       var b = $('darch');

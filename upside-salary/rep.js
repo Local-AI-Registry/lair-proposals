@@ -501,12 +501,19 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     d.querySelector('.pcx').onclick = function () { d.remove(); try { localStorage.setItem('ob_inst_x', '1'); } catch (e) {} };
     var lv = $('lvl'); lv.parentNode.insertBefore(d, lv.nextSibling);
   }
+  // Team members who also have a rep hub (e.g. a co-founder testing the rep side) get a way into the console.
+  function teamCard() {
+    if (!ME || !ME.team || !$('checks') || $('tcard')) return;
+    var d = document.createElement('div'); d.id = 'tcard'; d.className = 'pcard tcard';
+    d.innerHTML = '<span class="pci">' + OBIcon('people') + '</span><span><b>You\'re on the team</b><em>This is the rep view. To invite and manage reps, open the team console.</em></span><a class="cta" href="https://salesops.localairegistry.com/" target="_blank" rel="noopener">Open console</a>';
+    var lv = $('lvl'); lv.parentNode.insertBefore(d, lv);
+  }
   if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
 
   OB.onMe(function (me) {
     if (!me.signed || !$('dtabs')) return;
     ME = me;
-    stats(); checks(); renderLinks(); linkedin(); account(); installCard();
+    stats(); checks(); renderLinks(); linkedin(); account(); installCard(); teamCard();
     post('ob-lead', { action: 'list' }).then(function (j) { LEADS = j.leads || []; LEADN = LEADS.length; checks(); }).catch(function () {});
     board();
     show((location.hash || '#home').slice(1));

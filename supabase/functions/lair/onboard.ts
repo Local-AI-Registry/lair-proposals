@@ -274,6 +274,14 @@ async function places(path: string, body: unknown, fields: string) {
   return r.ok ? j : { error: "places_" + r.status };
 }
 const OB_DOMAINS = () => (env("TEAM_DOMAINS") || "localairegistry.com,lumiscognition.com").split(",").map((d) => d.trim().toLowerCase()).filter(Boolean);
+// Console access: anyone on a team domain, plus personal accounts added to ob_team (e.g. a co-founder who uses Gmail).
+async function isTeamEmail(em: string) {
+  em = String(em || "").toLowerCase();
+  if (!em) return false;
+  if (OB_DOMAINS().includes(em.split("@")[1] || "")) return true;
+  const { data } = await db.from("ob_team").select("email").eq("email", em).maybeSingle();
+  return !!data;
+}
 const OB_TEAM = () => env("OB_NOTIFY").split(",").map((d) => d.trim()).filter(Boolean);
 const OB_FROM = () => env("OB_FROM") || env("MAIL_FROM");
 const esc = (s: string) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
@@ -456,7 +464,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       if (j.aud !== env("GOOGLE_CLIENT_ID") || String(j.email_verified) !== "true") return json(req, { error: "Google sign-in failed. Try again." }, 401);
       em = String(j.email).toLowerCase(); name = j.name || j.given_name || em; picture = j.picture || "";
     } else return json(req, { error: "Sign in with your Local AI Registry Google account." }, 401);
-    if (!OB_DOMAINS().includes(em.split("@")[1] || "")) return json(req, { error: "This is for the Local AI Registry and Lumis team only. Use your work account." }, 403);
+    if (!(await isTeamEmail(em))) return json(req, { error: `${em} doesn't have console access yet. Sign in with your work Google account, or ask Steve to give this account access.` }, 403);
     const tok = token();
     await db.from("ob_sessions").insert({ token: tok, email: em, name, picture, expires_at: new Date(Date.now() + 30 * 864e5).toISOString() });
     return json(req, { session: tok, email: em, name, picture });
@@ -485,7 +493,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
   }
   if (route === "ob-terms") return json(req, { fields: OB_TERMS });
 
-  if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply", "ob-calendly-setup", "ob-suggest", "ob-ai-status", "ob-ai-topup"].includes(route)) {
+  if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply", "ob-calendly-setup", "ob-suggest", "ob-ai-status", "ob-ai-topup", "ob-team"].includes(route)) {
     const me = await obSession(req);
     if (!me) return json(req, { error: "Please sign in again." }, 401);
     if (route === "ob-invite") {
@@ -641,6 +649,16 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       await db.from("ob_invites").update(up).eq("id", b.id);
       return json(req, { ok: true });
     }
+    if (route === "ob-team") {
+      // Give or remove console access for the email on an invite.
+      const b = JSON.parse((await req.text()) || "{}");
+      const { data: inv } = await db.from("ob_invites").select("id,name,email").eq("id", String(b.id || "")).single();
+      if (!inv || !inv.email) return json(req, { error: "Couldn't find that person." }, 404);
+      const em = String(inv.email).toLowerCase();
+      if (b.on) await db.from("ob_team").upsert({ email: em, name: inv.name, added_by: me.email });
+      else await db.from("ob_team").delete().eq("email", em);
+      return json(req, { ok: true, team: await isTeamEmail(em) });
+    }
     if (route === "ob-list") {
       const { data: invs } = await db.from("ob_invites").select("*").order("sent_at", { ascending: false }).limit(500);
       const ids = (invs || []).map((i) => i.id);
@@ -648,6 +666,8 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       for (let i = 0; i < ids.length; i += 100) {
         evs.push(...await allRows(() => db.from("ob_events").select("invite_id,page,type,ms,at,city,region,data").in("invite_id", ids.slice(i, i + 100)).order("at", { ascending: true }), 200000));
       }
+      const { data: tm } = await db.from("ob_team").select("email");
+      const teamSet = new Set((tm || []).map((r: any) => String(r.email)));
       const out = (invs || []).map((inv) => {
         const mine = evs.filter((e) => e.invite_id === inv.id);
         const pages: Record<string, { ms: number; opens: number; depth: number }> = {};
@@ -662,7 +682,8 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
         }
         const refs = { clicks: mine.filter((e) => e.type === "ref_click").length, booked: mine.filter((e) => e.type === "ref_booked").length };
         const texts = mine.filter((e) => /^sms_/.test(e.type)).sort((a, b) => String(a.at).localeCompare(String(b.at))).map((e) => ({ type: e.type, at: e.at, text: e.data?.text || "", card: !!e.data?.card }));
-        return { ...inv, refs, texts, pages, copies, shots, clicks, aways, city, active_ms: Object.values(pages).reduce((a, p) => a + p.ms, 0) };
+        const em = String(inv.email || "").toLowerCase();
+        return { ...inv, team: teamSet.has(em) || OB_DOMAINS().includes(em.split("@")[1] || ""), refs, texts, pages, copies, shots, clicks, aways, city, active_ms: Object.values(pages).reduce((a, p) => a + p.ms, 0) };
       });
       return json(req, { me: { email: me.email, name: me.name, picture: me.picture }, now: new Date().toISOString(), invites: out, sms_ready: smsReady() });
     }
@@ -971,7 +992,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     if (!inv) return json(req, { error: "This link isn't active." }, 404);
     const opened = await obOpened(inv.id);
     const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,sig_png,company_signed_at,terms").eq("invite_id", inv.id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
-    return json(req, { name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, terms: cleanTerms(inv.terms), opened, signed: sig || null, marcus_phone: sig ? env("OB_SMS_NUMBER") : "", ...(sig ? await obRepData(inv) : {}) });
+    return json(req, { team: await isTeamEmail(inv.email), name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, terms: cleanTerms(inv.terms), opened, signed: sig || null, marcus_phone: sig ? env("OB_SMS_NUMBER") : "", ...(sig ? await obRepData(inv) : {}) });
   }
 
   if (route === "ob-ev") {
