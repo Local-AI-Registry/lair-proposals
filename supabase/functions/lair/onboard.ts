@@ -7,8 +7,10 @@ let json: JsonFn;
 const normPhone = (p: string) => { const d = p.replace(/\D/g, ""); return d.length === 10 ? "+1" + d : d.length === 11 && d[0] === "1" ? "+" + d : "+" + d; };
 const token = () => crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
 const clientIp = (req: Request) => (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "").split(",")[0].trim();
+// Test invites ("ZZ Test" name, 555 phone numbers) never reach Slack, email or real phones.
+const isTest = (s: string) => /ZZ Test|\+1555\d{7}/.test(String(s || ""));
 async function slack(text: string) {
-  if (!env("SLACK_WEBHOOK")) return;
+  if (!env("SLACK_WEBHOOK") || isTest(text)) return;
   await fetch(env("SLACK_WEBHOOK"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) }).catch(() => {});
 }
 async function geo(ip: string, req: Request) {
@@ -279,6 +281,7 @@ const esc = (s: string) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&a
 const firstName = (n: string) => String(n || "").trim().split(/\s+/)[0] || "there";
 async function mailHtml(to: string | string[], subject: string, html: string, text: string, replyTo = "") {
   if (!env("RESEND_KEY") || !to || (Array.isArray(to) && !to.length)) return false;
+  if (isTest(subject) || isTest(String(to))) return true;
   const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env("RESEND_KEY"), "content-type": "application/json" },
     body: JSON.stringify({ from: OB_FROM(), to, subject, html, text, ...(replyTo ? { reply_to: replyTo } : {}) }) }).catch(() => null);
   return !!r && r.ok;
@@ -339,6 +342,7 @@ let LAST_SMS_ERR = "";
 async function smsSend(to: string, body: string, card = false, tries = 1): Promise<boolean> {
   LAST_SMS_ERR = "";
   if (!to) { LAST_SMS_ERR = "no phone"; return false; }
+  if (/\+1555\d{7}/.test(to)) { console.log("dry-run text", to, body.slice(0, 80)); return !/FAILTEST/.test(body); }
   if (env("BLOOIO_KEY")) {
     // iMessage (blue bubble) via Blooio; one idempotency key per recipient + text so retries don't double-send.
     const idem = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(to + "|" + body)))).slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
