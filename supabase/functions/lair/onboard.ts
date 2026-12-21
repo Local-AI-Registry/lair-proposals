@@ -168,8 +168,7 @@ async function startGroup(inv: any, who: string) {
 }
 async function marcusAI(inv: any, inbound: string) {
   if (env("OB_AUTOREPLY") === "off" || !env("GEMINI_API_KEY") || !inv.phone) return;
-  const { data: evs } = await db.from("ob_events").select("type,data,at").eq("invite_id", inv.id).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: true }).limit(400);
-  const msgs = (evs || []);
+  const msgs = await allRows(() => db.from("ob_events").select("type,data,at").eq("invite_id", inv.id).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: true }), 5000);
   // If a person on the team replied from the console in the last 30 minutes, stay quiet and let them handle it.
   if (msgs.some((e: any) => e.type === "sms_out" && e.data?.by && !["auto", "ai", "fallback"].includes(e.data.by) && Date.now() - new Date(e.at).getTime() < 30 * 6e4)) return;
   const t = (globalThis as any).OBTermsClean ? null : null; void t;
@@ -385,6 +384,18 @@ function smsWhy(err: string) {
   if (/not.*imessage|unreachable|invalid.*(number|phone)/i.test(e)) return "Didn't send. That number can't get iMessages from Marcus. Check the number.";
   return "Didn't send" + (e ? " (" + e.slice(0, 140) + ")" : "") + ". Try once more in a minute.";
 }
+// The database returns at most 1,000 rows per request. Page through so nothing recent is ever cut off.
+// deno-lint-ignore no-explicit-any
+async function allRows(build: () => any, max = 50000): Promise<any[]> {
+  const out: any[] = [];
+  for (let from = 0; from < max; from += 1000) {
+    const { data, error } = await build().range(from, from + 999);
+    if (error || !data) break;
+    out.push(...data);
+    if (data.length < 1000) break;
+  }
+  return out;
+}
 const smsReady = () => !!(env("BLOOIO_KEY") || (env("TEXTBEE_KEY") && env("TEXTBEE_DEVICE")) || env("TEXTBELT_KEY"));
 async function obSession(req: Request) {
   const t = req.headers.get("x-ob-session") || "";
@@ -408,7 +419,7 @@ async function obInvite(t: string) {
   return data;
 }
 async function obOpened(inviteId: string) {
-  const { data } = await db.from("ob_events").select("page,type,ms,data").eq("invite_id", inviteId).in("type", ["open", "tick", "outlink"]).limit(20000);
+  const data = await allRows(() => db.from("ob_events").select("page,type,ms,data").eq("invite_id", inviteId).in("type", ["open", "tick", "outlink"]).order("at", { ascending: true }));
   const m: Record<string, number> = {};
   for (const e of data || []) {
     const pg = e.type === "outlink" ? String((e as any).data?.key || "") : e.page;
@@ -538,7 +549,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const id = url.searchParams.get("id") || "";
       const { data: inv } = await db.from("ob_invites").select("*").eq("id", id).single();
       if (!inv) return json(req, { error: "Not found." }, 404);
-      const { data: evs } = await db.from("ob_events").select("type,data,at,page").eq("invite_id", id).order("at", { ascending: true }).limit(3000);
+      const evs = await allRows(() => db.from("ob_events").select("type,data,at,page").eq("invite_id", id).order("at", { ascending: true }));
       const texts = (evs || []).filter((e) => /sms_(in|out)/.test(e.type)).slice(-14).map((e) => `${e.type === "sms_in" ? firstName(inv.name) : "Marcus"}: ${String(e.data?.text || "").slice(0, 600)}`).join("\n");
       const pagesRead = [...new Set((evs || []).filter((e) => e.type === "open").map((e) => e.page))].join(", ") || "nothing yet";
       const t = cleanTerms(inv.terms);
@@ -619,8 +630,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const ids = (invs || []).map((i) => i.id);
       const evs: any[] = [];
       for (let i = 0; i < ids.length; i += 100) {
-        const { data } = await db.from("ob_events").select("invite_id,page,type,ms,at,city,region,data").in("invite_id", ids.slice(i, i + 100)).limit(50000);
-        evs.push(...(data || []));
+        evs.push(...await allRows(() => db.from("ob_events").select("invite_id,page,type,ms,at,city,region,data").in("invite_id", ids.slice(i, i + 100)).order("at", { ascending: true }), 200000));
       }
       const out = (invs || []).map((inv) => {
         const mine = evs.filter((e) => e.invite_id === inv.id);
@@ -643,7 +653,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     if (route === "ob-detail") {
       const id = url.searchParams.get("id") || "";
       const { data: inv } = await db.from("ob_invites").select("*").eq("id", id).single();
-      const { data: evs } = await db.from("ob_events").select("sid,page,type,ms,data,at,city,region,country,ua").eq("invite_id", id).order("at", { ascending: true }).limit(20000);
+      const evs = await allRows(() => db.from("ob_events").select("sid,page,type,ms,data,at,city,region,country,ua").eq("invite_id", id).order("at", { ascending: true }));
       const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,ip,ua,agreement_version,agreement_sha256,terms").eq("invite_id", id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
       const { data: leads } = await db.from("ob_leads").select("id,at,updated_at,business,city,contact,phone,how,stage,note").eq("invite_id", id).eq("archived", false).order("updated_at", { ascending: false }).limit(200);
       return json(req, { leads: leads || [], invite: inv, events: evs || [], signature: sig || null, link: inv ? obLink(inv.token) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
@@ -679,7 +689,8 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const type = ({ "message.received": "sms_in", "message.delivered": "sms_delivered", "message.read": "sms_read", "message.failed": "sms_fail" } as Record<string, string>)[ev.type || ""];
     if (!type) return json(req, { ok: true });
     if (ev.id) { const { count } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("sid", "sms").contains("data", { hook: ev.id }); if (count) return json(req, { ok: true }); }
-    await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type, ms: 0, data: { hook: ev.id || "", text: String(d.text || "").slice(0, 1500) } });
+    const inGroup = !!(d.group_id || d.group || (Array.isArray(d.participants) && d.participants.length > 2) || /^grp_/.test(String(d.chat_id || d.chatId || "")));
+    await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type, ms: 0, data: { hook: ev.id || "", text: String(d.text || "").slice(0, 1500), ...(inGroup ? { group: String(d.group_id || d.chat_id || d.chatId || "group") } : {}) } });
     if (type === "sms_in") {
       await slack(`${inv.name} texted Marcus: "${String(d.text || "").slice(0, 300)}"`);
       await mailHtml(OB_TEAM(), `${inv.name} texted Marcus`, obMail(`${esc(firstName(inv.name))} sent a text.`,
@@ -750,7 +761,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const { data: invs } = await db.from("ob_invites").select("*").gte("signed_at", since).eq("archived", false).neq("phone", "");
     let sent = 0;
     for (const inv of invs || []) {
-      const { data: evs } = await db.from("ob_events").select("type,data,at").eq("invite_id", inv.id).eq("sid", "sms").limit(500);
+      const evs = await allRows(() => db.from("ob_events").select("type,data,at").eq("invite_id", inv.id).eq("sid", "sms").order("at", { ascending: true }), 5000);
       const done = new Set((evs || []).filter((e) => (e.type === "sms_out" || e.type === "drip_skip") && e.data?.drip).map((e) => e.data.drip));
       const lastIn = (evs || []).filter((e) => e.type === "sms_in").map((e) => e.at).sort().pop();
       if (lastIn && Date.now() - new Date(lastIn).getTime() < 12 * 36e5) continue;
