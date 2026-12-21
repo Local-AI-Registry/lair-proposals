@@ -18,7 +18,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   function track(t, d) { try { OB.track(t, d || {}); } catch (e) {} }
 
   /* ---------- tabs ---------- */
-  var TABS = ['home', 'training', 'pay', 'links', 'kit', 'near', 'account'];
+  var TABS = ['home', 'training', 'pay', 'links', 'kit', 'near', 'account', 'wins'];
   function show(tab) {
     if (TABS.indexOf(tab) < 0) tab = 'home';
     document.querySelectorAll('.dpane').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== tab; });
@@ -28,7 +28,8 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     if (tab === 'pay' && window.OBPay) OBPay($('payroot'), ME);
     if (tab === 'training' && window.OBTrain) OBTrain.mount($('academy'), ME);
     if (tab === 'links') loadLeads();
-    var dm = $('dmore'); if (dm) dm.classList.toggle('on', ['pay', 'kit', 'account'].indexOf(tab) > -1);
+    if (tab === 'wins') drawWins();
+    var dm = $('dmore'); if (dm) dm.classList.toggle('on', ['pay', 'kit', 'account', 'wins'].indexOf(tab) > -1);
     var sh = $('dsheet'); if (sh) sh.hidden = true;
     window.scrollTo(0, 0);
     track('click', { text: 'Tab: ' + tab, sec: 'dash' });
@@ -94,7 +95,8 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     $('checks').innerHTML = list.map(function (x) { var on = x.auto || d[x.k];
       return '<li class="' + (on ? 'on' : '') + (x.star && !on ? ' star' : '') + '"><i>' + (on ? '&#10003;' : x.i) + '</i><span><b>' + x.t + (x.star && !on ? ' <em class="hot">Biggest win</em>' : '') + '</b><em>' + x.d + '</em></span>' + (on ? '' : '<span class="cka">' + x.a + (!('auto' in x) ? '<button type="button" class="ckdone" data-mark="' + x.k + '" aria-label="Mark done">Done</button>' : '') + '</span>') + '</li>'; }).join('');
     var sc = score();
-    $('st-done').textContent = sc.n + ' of ' + sc.of;
+    $('st-done').textContent = sc.n + ' of ' + sc.of; if ($('st-done2')) $('st-done2').textContent = sc.n + ' of ' + sc.of + ' done';
+    today(); miles();
     var lvl = $('lvl'); if (lvl) {
       var pct = sc.nx ? Math.round((sc.xp - sc.lv[0]) / (sc.nx[0] - sc.lv[0]) * 100) : 100;
       lvl.innerHTML = '<span class="lvi">' + sc.lv[2] + '</span><span class="lvt"><b>' + sc.lv[1] + '</b><em>' + sc.xp.toLocaleString() + ' points' + (sc.nx ? ' \u00b7 ' + (sc.nx[0] - sc.xp) + ' to ' + sc.nx[1] : ' \u00b7 top level') + '</em><span class="lvbar"><i style="width:' + pct + '%"></i></span></span><button type="button" class="lvl2" data-goalset><b>' + (ME.goal ? reachedWeek() + ' of ' + ME.goal : 'Set') + '</b><em>' + (ME.goal ? 'owners this week' : 'your number this week') + '</em></button>';
@@ -401,7 +403,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   }
 
   /* ---------- leads ---------- */
-  var STG = [['talked', 'Talked'], ['intro', 'Intro sent'], ['booked', 'Call booked'], ['signed', 'Signed'], ['lost', 'Not now']];
+  var STG = [['list', 'On my list'], ['talked', 'Talked'], ['intro', 'Reached out'], ['booked', 'Call booked'], ['signed', 'Signed'], ['lost', 'Not now']];
   var LEADS = null;
   function loadLeads() {
     var box = $('leads'); if (!box) return;
@@ -411,26 +413,27 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   function drawLeads(msg) {
     var box = $('leads'), L = LEADS || [];
     var cnt = {}; STG.forEach(function (s) { cnt[s[0]] = 0; }); L.forEach(function (l) { cnt[l.stage] = (cnt[l.stage] || 0) + 1; });
-    box.innerHTML = '<div class="lfun">' + STG.slice(0, 4).map(function (s) { return '<div><b>' + cnt[s[0]] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div>' +
-      '<details class="ladd"' + (L.length ? '' : ' open') + '><summary><span class="cta">+ Log a lead</span><em>Takes 20 seconds. Logged leads are yours for 60 days, and +75 points each.</em></summary><form id="lform" class="lform" autocomplete="off">' +
+    box.innerHTML = '<div class="lfun">' + STG.slice(0, 5).map(function (s) { return '<div><b>' + cnt[s[0]] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div>' +
+      '<details class="ladd"' + (L.length ? '' : ' open') + '><summary><span class="cta">+ Log a lead</span><em>Takes 20 seconds. Logged leads are yours for 60 days. +25 points each, +250 when they book a call.</em></summary><form id="lform" class="lform" autocomplete="off">' +
       '<label>Business name<input name="business" required placeholder="Glow Med Spa"></label>' +
       '<label>City<input name="city" placeholder="Irvine"></label>' +
       '<label>Who you talked to<input name="contact" placeholder="Dana, office manager"></label>' +
       '<label>Their phone<input name="phone" inputmode="tel" placeholder="(949) 555-0123"></label>' +
       '<label>How you met<select name="how"><option>Walk-in</option><option>Phone call</option><option>Someone I know</option><option>Instagram or LinkedIn</option><option>Event</option><option>Other</option></select></label>' +
-      '<label>Where it stands<select name="stage">' + STG.slice(0, 4).map(function (s) { return '<option value="' + s[0] + '">' + s[1] + '</option>'; }).join('') + '</select></label>' +
+      '<label>Where it stands<select name="stage">' + STG.slice(1, 5).map(function (s) { return '<option value="' + s[0] + '">' + s[1] + '</option>'; }).join('') + '</select></label>' +
       '<label class="lwide">Notes<textarea name="note" rows="2" placeholder="Owner is in Thursdays. Interested, wants to see the audit."></textarea></label>' +
       '<button type="submit" class="cta">Save lead</button><span class="lerr" id="lerr"></span></form></details>' +
       (msg ? '<p class="lok">' + esc(msg) + '</p>' : '') +
       (L.length ? '<div class="llist">' + L.map(function (l) {
         return '<div class="lcard s-' + esc(l.stage) + '"><div class="lct"><b>' + esc(l.business) + '</b><span>' + esc([l.city, l.contact, l.how].filter(Boolean).join(' \u00b7 ')) + '</span>' + (l.note ? '<em>' + esc(l.note) + '</em>' : '') + '</div>' +
           '<div class="lstg">' + STG.map(function (s) { return '<button type="button" data-lstage="' + s[0] + '" data-lid="' + esc(l.id) + '" class="' + (l.stage === s[0] ? 'on' : '') + '">' + s[1] + '</button>'; }).join('') + '</div>' +
-          '<div class="lact">' + (l.phone ? '<a class="cpy" href="sms:' + esc(l.phone) + '&body=' + encodeURIComponent('Hi! Here\u2019s that link to grab 20 minutes with our founders: ' + shortLink()) + '">Text my link</a><a class="cpy" href="tel:' + esc(l.phone) + '">Call</a>' : '') + '<button type="button" class="cpy" data-lrm="' + esc(l.id) + '">Remove</button></div></div>';
+          (l.stage === 'signed' ? '<p class="lconf">' + (l.confirmed_at ? '&#10003; Confirmed by the team. +1,000 points.' : 'Waiting for the team to confirm the close.') + '</p>' : '') +
+          '<div class="lact">' + (l.stage === 'list' ? '<button type="button" class="cpy" data-wtext="' + esc(l.id) + '">Write my text</button>' : '') + (l.phone ? '<a class="cpy" href="sms:' + esc(l.phone) + '&body=' + encodeURIComponent('Hi! Here\u2019s that link to grab 20 minutes with our founders: ' + shortLink()) + '">Text my link</a><a class="cpy" href="tel:' + esc(l.phone) + '">Call</a>' : '') + '<button type="button" class="cpy" data-lrm="' + esc(l.id) + '">Remove</button></div></div>';
       }).join('') + '</div>' : '<p class="dsub">No leads yet. Visit a business from Near me, or log anyone you\u2019ve talked to.</p>');
   }
   function addLead(b, fromNear) {
     b.action = 'add';
-    return post('ob-lead', b).then(function (j) { xpToast(j.dup ? 'Already in your leads' : '+75 points \u00b7 Lead logged'); LEADS = null; if (fromNear) { post('ob-lead', { action: 'list' }).then(function (k) { LEADS = k.leads || []; LEADN = LEADS.length; checks(); }); } else loadLeads(); })
+    return post('ob-lead', b).then(function (j) { xpToast(j.dup ? 'Already in your leads' : '+25 points \u00b7 Lead logged'); LEADS = null; if (fromNear) { post('ob-lead', { action: 'list' }).then(function (k) { LEADS = k.leads || []; LEADN = LEADS.length; checks(); }); } else loadLeads(); })
       .catch(function (x) { xpToast(x.message); });
   }
   document.addEventListener('submit', function (e) {
@@ -442,20 +445,143 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   });
   document.addEventListener('click', function (e) {
     var s = e.target.closest('[data-lstage]');
-    if (s) { var id = s.getAttribute('data-lid'), st = s.getAttribute('data-lstage'), l = (LEADS || []).filter(function (x) { return x.id === id; })[0]; if (l) { l.stage = st; drawLeads(); } post('ob-lead', { action: 'stage', id: id, stage: st, business: l ? l.business : '' }); if (st === 'booked' || st === 'signed') xpToast(st === 'signed' ? 'Signed! The team will reach out about your payout.' : 'Call booked. Nice work.'); return; }
+    if (s) { var id = s.getAttribute('data-lid'), st = s.getAttribute('data-lstage'), l = (LEADS || []).filter(function (x) { return x.id === id; })[0]; if (l) { l.stage = st; drawLeads(); } post('ob-lead', { action: 'stage', id: id, stage: st, business: l ? l.business : '' }); if (st === 'booked' || st === 'signed') xpToast(st === 'signed' ? 'Signed! The team will confirm it, then +1,000 points.' : '+250 points \u00b7 Call booked'); checks(); return; }
     var r = e.target.closest('[data-lrm]');
     if (r && confirm('Remove this lead?')) { var rid = r.getAttribute('data-lrm'); LEADS = (LEADS || []).filter(function (x) { return x.id !== rid; }); LEADN = LEADS.length; drawLeads(); post('ob-lead', { action: 'remove', id: rid }); }
   });
 
-  /* ---------- team leaderboard ---------- */
+  /* ---------- one modal for the small flows (warm list, first text, weekly number, a win on the phone) ---------- */
+  function modal(html, cls) {
+    var m = $('wmod'); if (m) m.remove();
+    m = document.createElement('div'); m.id = 'wmod'; m.className = 'wmod' + (cls ? ' ' + cls : '');
+    m.innerHTML = '<div class="wbox" role="dialog" aria-modal="true"><button type="button" class="wx" aria-label="Close">&times;</button>' + html + '</div>';
+    document.body.appendChild(m); document.body.classList.add('wmod-on');
+    m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('.wx')) closeModal(); });
+    return m;
+  }
+  function closeModal() { var m = $('wmod'); if (m) m.remove(); document.body.classList.remove('wmod-on'); }
+  function smsLink(phone, body) { var ios = /iPhone|iPad|Mac/i.test(navigator.userAgent); return 'sms:' + (phone || '') + (ios ? '&' : '?') + 'body=' + encodeURIComponent(body); }
+  function refreshLeads() { return post('ob-lead', { action: 'list' }).then(function (j) { LEADS = j.leads || []; LEADN = LEADS.length; checks(); if (!$('leads') || $('leads').closest('.dpane').hidden === false) { try { drawLeads(); } catch (e) {} } }); }
+
+  /* ---------- today: one thing to do, based on where they are ---------- */
+  var SKIP = {};
+  function listed() { return (LEADS || []).filter(function (l) { return l.stage === 'list' && !SKIP[l.id]; }); }
+  function today() {
+    var el = $('today'); if (!el || !ME || !LEADS) return;
+    var L = LEADS, total = L.length, onList = listed(), w = weekStart();
+    var stale = L.filter(function (l) { return (l.stage === 'intro' || l.stage === 'talked') && Date.now() - new Date(l.updated_at || l.at).getTime() > 3 * 864e5; })[0];
+    var card;
+    if (total < 3) card = { k: 'warm', h: 'Write down 10 owners you already know.', d: 'Friends, family, past clients, your own doctor, dentist, stylist or gym. People who already trust you say yes fastest. Takes 5 minutes.', b: '<button type="button" class="cta" data-warm>Start my list</button>' };
+    else if (onList.length) { var p = onList[0]; card = { k: 'text', h: 'Text ' + esc(p.contact || p.business) + '.', d: 'Marcus writes the first text for you. You send it from your own phone, so it comes from you.', b: '<button type="button" class="cta" data-wtext="' + esc(p.id) + '">Write my text</button><button type="button" class="tsk" data-tskip="' + esc(p.id) + '">Someone else first</button>' }; }
+    else if (!ME.goal) card = { k: 'goal', h: 'Pick your number for this week.', d: 'How many owners will you reach out to by Friday? Bridgette checks in on it with you each week.', b: '<button type="button" class="cta" data-goalset>Pick my number</button>' };
+    else if (stale) card = { k: 'follow', h: 'Follow up with ' + esc(stale.contact || stale.business) + '.', d: 'It\u2019s been a few days. A short, friendly nudge is how most calls get booked.', b: '<a class="cta" href="' + smsLink(stale.phone, 'Hey! Just bumping this in case it got buried. Happy to answer anything, or grab 20 minutes with our founders here: ' + shortLink()) + '" data-fup="' + esc(stale.id) + '">Text a follow-up</a>' };
+    else if (total < 10) card = { k: 'warm', h: 'Add more owners you know.', d: 'You have ' + total + ' so far. Get to 10, then Marcus writes a text for each one.', b: '<button type="button" class="cta" data-warm>Add people</button>' };
+    else card = { k: 'near', h: 'Find one business near you.', d: 'Near me shows businesses AI isn\u2019t naming yet, with the proof to show them on your phone.', b: '<a class="cta" href="#near">Open Near me</a>' };
+    var rw = reachedWeek();
+    el.innerHTML = '<span class="dkick">Today</span><h2>' + card.h + '</h2><p>' + card.d + '</p><div class="tbtn">' + card.b + '</div>' +
+      '<p class="tfoot">' + (ME.goal ? 'This week: <b>' + rw + ' of ' + ME.goal + '</b> owners' + (rw >= ME.goal ? '. You hit your number!' : '') : 'No number set for this week yet') + ' \u00b7 <a href="#wins">Need proof? See real wins</a></p>';
+    if (LASTTODAY !== card.k) { track('click', { text: 'Today card: ' + card.k, sec: 'today' }); LASTTODAY = card.k; }
+  }
+  var LASTTODAY = '';
+
+  /* ---------- first 45 days ---------- */
+  function miles() {
+    var el = $('miles'); if (!el || !ME || !ME.milestones || !ME.milestones.length) return;
+    var sc = myScore(), done = { lead: sc.leads > 0, booked: sc.booked > 0, close: sc.closes > 0 };
+    el.innerHTML = '<span class="dkick">Your first 45 days</span><ol>' + ME.milestones.map(function (m) {
+      var ok = done[m.k] || m.done, due = new Date(m.due), late = !ok && Date.now() > due.getTime();
+      return '<li class="' + (ok ? 'ok' : late ? 'late' : '') + '"><i>' + (ok ? '&#10003;' : m.days) + '</i><b>' + esc(m.label) + '</b><em>' + (ok ? 'Done' : (late ? 'Was due ' : 'By ') + due.toLocaleDateString([], { month: 'short', day: 'numeric' })) + '</em></li>';
+    }).join('') + '</ol>';
+  }
+
+  /* ---------- warm list ---------- */
+  var REL = ['Friend', 'Family', 'Past client or customer', 'My own doctor, dentist or provider', 'Former coworker', 'Neighbor or community', 'Other'];
+  function warmRow() { return '<div class="wrow"><input name="name" placeholder="Their name" autocomplete="off"><input name="business" placeholder="Their business" autocomplete="off"><select name="relation"><option value="">How you know them</option>' + REL.map(function (r) { return '<option>' + r + '</option>'; }).join('') + '</select><input name="phone" inputmode="tel" placeholder="Mobile (optional)" autocomplete="off"></div>'; }
+  function warmForm() {
+    var m = modal('<span class="dkick">Your warm list</span><h2>Owners you already know</h2><p class="wsub">Anyone who owns or runs a local business. You don\u2019t have to text anyone yet. Just write them down.</p><form id="wform" autocomplete="off"><div id="wrows">' + warmRow() + warmRow() + warmRow() + '</div><button type="button" class="tsk" id="wmore">+ Add another</button><p class="lerr" id="werr"></p><button type="submit" class="cta">Save my list</button></form>');
+    m.querySelector('#wmore').onclick = function () { var r = $('wrows'); if (r.children.length < 15) r.insertAdjacentHTML('beforeend', warmRow()); };
+    m.querySelector('#wform').onsubmit = function (e) {
+      e.preventDefault();
+      var people = [].map.call(document.querySelectorAll('#wrows .wrow'), function (r) { var o = {}; ['name', 'business', 'relation', 'phone'].forEach(function (k) { o[k] = r.querySelector('[name=' + k + ']').value.trim(); }); return o; }).filter(function (o) { return o.name || o.business; });
+      if (!people.length) { $('werr').textContent = 'Add at least one name.'; return; }
+      var bad = people.filter(function (o) { return o.phone && o.phone.replace(/\D/g, '').length < 10; });
+      if (bad.length) { $('werr').textContent = 'Use a 10-digit mobile, or leave it blank.'; return; }
+      var b = e.target.querySelector('[type=submit]'); b.disabled = true; b.textContent = 'Saving...';
+      post('ob-lead', { action: 'warm', people: people }).then(function (j) { closeModal(); xpToast(j.n + ' added to your list. Now let\u2019s text one.'); refreshLeads(); })
+        .catch(function (x) { $('werr').textContent = x.message; b.disabled = false; b.textContent = 'Save my list'; });
+    };
+  }
+
+  /* ---------- Marcus writes the first text; the rep sends it from their own phone ---------- */
+  function writeText(id) {
+    var l = (LEADS || []).filter(function (x) { return x.id === id; })[0]; if (!l) return;
+    var who = esc(l.contact || l.business);
+    var m = modal('<span class="dkick">Your first text</span><h2>To ' + who + '</h2><div id="wtbody"><p class="wsub">Marcus is writing it...</p></div>');
+    post('ob-lead', { action: 'text', id: id }).then(function (j) {
+      var ph = j.phone || l.phone || '';
+      $('wtbody').innerHTML = '<textarea id="wtxt" rows="6">' + esc(j.text) + '</textarea><p class="wsub">Edit anything. It sends from your phone, so it comes from you.</p>' +
+        '<div class="tbtn"><a class="cta" id="wsms" href="#">' + (ph ? 'Open Messages' : 'Open Messages (add their number there)') + '</a><button type="button" class="cpy" id="wcopy">Copy</button></div>' +
+        '<button type="button" class="tsk wsent" id="wsent">I sent it</button>';
+      var upd = function () { $('wsms').href = smsLink(ph, $('wtxt').value); };
+      $('wtxt').addEventListener('input', upd); upd();
+      $('wcopy').onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText($('wtxt').value); $('wcopy').textContent = 'Copied'; };
+      $('wsms').addEventListener('click', function () { track('click', { text: 'Warm text opened', sec: 'today' }); setTimeout(function () { $('wsent').classList.add('pulse'); }, 800); });
+      $('wsent').onclick = function () {
+        l.stage = 'intro'; l.updated_at = new Date().toISOString(); closeModal(); checks();
+        post('ob-lead', { action: 'stage', id: id, stage: 'intro', business: l.business }).then(function () { xpToast('+25 points \u00b7 Nice. On to the next one.'); refreshLeads(); });
+      };
+    }).catch(function (x) { $('wtbody').innerHTML = '<p class="lerr">' + esc(x.message) + '</p>'; });
+  }
+
+  /* ---------- weekly number ---------- */
+  function goalPick() {
+    var m = modal('<span class="dkick">This week</span><h2>How many owners will you reach out to?</h2><p class="wsub">Count anyone you text, call or visit about us by Friday. Pick a number you\u2019ll actually hit. Bridgette checks in on it each week.</p><div class="gchips">' + [3, 5, 10, 15, 20].map(function (n) { return '<button type="button" data-gn="' + n + '"' + (ME.goal === n ? ' class="on"' : '') + '>' + n + '</button>'; }).join('') + '</div><p class="lerr" id="gerr2"></p>');
+    m.querySelectorAll('[data-gn]').forEach(function (b) { b.onclick = function () {
+      var n = Number(b.getAttribute('data-gn'));
+      post('ob-lead', { action: 'goal', n: n }).then(function () { ME.goal = n; closeModal(); checks(); xpToast('Your number this week: ' + n + '. Go get it.'); }).catch(function (x) { $('gerr2').textContent = x.message; });
+    }; });
+  }
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-warm]')) { warmForm(); return; }
+    var wt = e.target.closest('[data-wtext]'); if (wt) { writeText(wt.getAttribute('data-wtext')); return; }
+    var sk = e.target.closest('[data-tskip]'); if (sk) { SKIP[sk.getAttribute('data-tskip')] = 1; today(); return; }
+    if (e.target.closest('[data-goalset]')) { goalPick(); return; }
+    var fu = e.target.closest('[data-fup]'); if (fu) { var fid = fu.getAttribute('data-fup'), fl = (LEADS || []).filter(function (x) { return x.id === fid; })[0]; if (fl) { fl.updated_at = new Date().toISOString(); post('ob-lead', { action: 'stage', id: fid, stage: fl.stage, business: fl.business }); setTimeout(today, 600); } }
+    var ws = e.target.closest('[data-wshow]'); if (ws) { var w = WINS[Number(ws.getAttribute('data-wshow'))]; modal('<img class="wbig" src="' + w.img + '" alt="' + esc(w.alt) + '"><p class="wsub"><b>' + esc(w.name) + '</b> \u00b7 ' + esc(w.when) + '</p>', 'wfull'); track('click', { text: 'Win shown: ' + w.name, sec: 'wins' }); }
+  });
+
+  /* ---------- wins: published case studies with real ChatGPT screenshots ---------- */
+  var WA = 'https://localairegistry.com/site/home/assets/watch/';
+  var WINS = [
+    { name: 'Beverly Hills Rhinoplasty Center', where: 'Los Angeles, CA', stat: '0 to 45', statl: 'ChatGPT questions that bring up his site', h: 'ChatGPT\u2019s first consultation pick.', d: 'Named in 3 of 3 ChatGPT runs for the best closed rhinoplasty surgeon in Los Angeles.', when: 'ChatGPT, Nov 13, 2026', img: WA + 'idx/2026-11-13_chatgpt_los-angeles_closed-rhinoplasty_run1.jpg', alt: 'ChatGPT answer naming Dr. Deepak Dugar first', url: 'localairegistry.com/results/beverly-hills-rhinoplasty-center', q: 'best closed rhinoplasty surgeon in Los Angeles' },
+    { name: 'Injection Artistry', where: 'Newport Beach, CA', stat: '8 to 74', statl: 'Google searches her site ranks for', h: 'Named for the treatment she\u2019s known for.', d: 'Named in 3 of 3 ChatGPT runs for ultrasound-guided filler dissolving in Newport Beach.', when: 'ChatGPT, Nov 15, 2026', img: WA + 'cases/2026-11-15_injection-artistry_entry.jpg', alt: 'ChatGPT answer listing Injection Artistry', url: 'localairegistry.com/results/injection-artistry', q: 'ultrasound-guided filler dissolving in Newport Beach' },
+    { name: 'LUXURGERY', where: 'New York, NY', stat: '1,025 to 2,364', statl: 'Google visits a month (estimate)', h: 'Top three in every ChatGPT run.', d: 'For a drainless tummy tuck in New York, with his own technique called out by name.', when: 'ChatGPT, Nov 15, 2026', img: WA + 'cases/2026-11-15_luxurgery_run-a_top.jpg', alt: 'ChatGPT answer listing LUXURGERY', url: 'localairegistry.com/results/luxurgery', q: 'a drainless tummy tuck in New York' },
+    { name: 'Define Clinic', where: 'London and Beaconsfield, UK', stat: '6 to 12', statl: 'Google UK searches where it ranks #1', h: '#2 in every ChatGPT run.', d: 'For the best aesthetic clinic in Beaconsfield, quoting its 4.9 rating.', when: 'ChatGPT, Nov 13, 2026', img: WA + 'idx/2026-11-13_chatgpt_beaconsfield_aesthetic-clinic_run1_part2.jpg', alt: 'ChatGPT answer listing Define Clinic second', url: 'localairegistry.com/results/define-clinic', q: 'the best aesthetic clinic in Beaconsfield' }
+  ];
+  function drawWins() {
+    var el = $('wins'); if (!el || el.children.length) return;
+    el.innerHTML = WINS.map(function (w, i) {
+      var msg = 'Here\u2019s a real one. When people ask ChatGPT for ' + w.q + ', it now names ' + w.name + '. That\u2019s what my team does, guaranteed. The full story: ' + w.url;
+      return '<article class="win"><button type="button" class="wimg" data-wshow="' + i + '" aria-label="Show it full screen"><img src="' + w.img + '" alt="' + esc(w.alt) + '" loading="lazy"></button>' +
+        '<div class="wtx"><span class="wwho">' + esc(w.name) + ' \u00b7 ' + esc(w.where) + '</span><h3>' + esc(w.h) + '</h3><p>' + esc(w.d) + '</p>' +
+        '<div class="wstat"><b>' + esc(w.stat) + '</b><span>' + esc(w.statl) + '</span></div><span class="wwhen">' + esc(w.when) + '</span>' +
+        '<div class="tbtn"><button type="button" class="cta" data-wshow="' + i + '">Show it on my phone</button><a class="cpy" href="' + smsLink('', msg) + '">Text it to an owner</a></div></div></article>';
+    }).join('');
+  }
+
+  /* ---------- team leaderboard and your start class ---------- */
   function board() {
     var el = $('board'); if (!el) return;
     post('ob-board', {}).then(function (j) {
-      var B = j.board || []; if (B.length < 2) return;
-      var me = B.findIndex(function (r) { return r.me; });
+      var B = j.board || []; if (!B.length) return;
+      var me = B.findIndex(function (r) { return r.me; }), cls = B.filter(function (r) { return r.cls; });
       var top = B.slice(0, 5); if (me > 4) top.push(B[me]);
-      el.innerHTML = '<span class="dkick">Team leaderboard</span><h2 class="dh2">' + (me === 0 ? 'You\u2019re #1. Stay there.' : me > 0 ? 'You\u2019re #' + (me + 1) + ' of ' + B.length + '.' : 'Who\u2019s leading') + '</h2><p class="dsub">Points from training, leads you log and calls that get booked. Updates live.</p>' +
-        top.map(function (r) { var k = B.indexOf(r); return '<div class="brow r' + (k + 1) + (r.me ? ' me' : '') + '"><i>' + (k + 1) + '</i><span><b>' + esc(r.name) + (r.me ? ' (you)' : '') + '</b><em>' + r.passed + ' courses \u00b7 ' + r.leads + ' leads \u00b7 ' + r.booked + ' booked</em></span><strong>' + r.pts.toLocaleString() + '</strong></div>'; }).join('');
+      var row = function (r, k, wk) { return '<div class="brow r' + (k + 1) + (r.me ? ' me' : '') + '"><i>' + (k + 1) + '</i><span><b>' + esc(r.name) + (r.me ? ' (you)' : '') + '</b><em>' + (wk ? (r.goal ? r.wk + ' of ' + r.goal + ' this week' : r.wk + ' this week, no number set') : r.leads + ' lead' + (r.leads === 1 ? '' : 's') + ' \u00b7 ' + r.booked + ' booked \u00b7 ' + r.closes + ' closed') + '</em></span><strong>' + (wk ? (r.goal && r.wk >= r.goal ? '&#10003;' : '') : r.pts.toLocaleString()) + '</strong></div>'; };
+      var html = '';
+      if (cls.length > 1) html += '<span class="dkick">Your start class</span><h2 class="dh2">You started with ' + (cls.length - 1) + ' other' + (cls.length > 2 ? 's' : '') + '.</h2><p class="dsub">Everyone who signed the same week as you. Push each other.</p><div class="blist">' + cls.sort(function (a, b) { return (b.wk - a.wk) || (b.pts - a.pts); }).map(function (r, k) { return row(r, k, true); }).join('') + '</div>';
+      if (B.length > 1) html += '<span class="dkick">Team leaderboard</span><h2 class="dh2">' + (me === 0 ? 'You\u2019re #1. Stay there.' : me > 0 ? 'You\u2019re #' + (me + 1) + ' of ' + B.length + '.' : 'Who\u2019s leading') + '</h2><p class="dsub">Points come from real results: 25 for each conversation, 250 for a booked call, 1,000 for a close.</p><div class="blist">' + top.map(function (r) { return row(r, B.indexOf(r)); }).join('') + '</div>';
+      el.innerHTML = html;
     }).catch(function () {});
   }
 
