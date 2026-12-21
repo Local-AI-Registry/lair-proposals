@@ -328,6 +328,36 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
 .tag.meh{background:#FFF3D6;color:#8A5A00}
 .rank .mid{font-weight:700;background:#FFF3D6;color:#8A5A00}
 .rank .mid .n{color:#8A5A00}
+/* 11-service wheel (from Bella Body build) */
+.bpgrid{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:10px -9px 0}
+.bpwheel{width:100%;padding:9px}
+.bpcard{width:100%;margin:9px;background:#fff;padding:28px 26px;box-shadow:0 24px 60px -34px rgba(11,26,46,.28)}
+.fw{display:none;width:100%;height:auto}
+.fw .nd{cursor:pointer}
+.fw .nd .c,.fw .nd .hl,.fw .nd .n{-webkit-transition:all .3s;transition:all .3s}
+.fw .nd:hover .c{stroke-width:4}
+.fw .nd.on .hl{opacity:.16}.fw .nd.on .c{fill:#1F4FE0}.fw .nd.on .n{fill:#fff}.fw .nd.on .t{font-weight:800}
+.fw .flow{-webkit-animation:dash 30s linear infinite;animation:dash 30s linear infinite}
+@-webkit-keyframes dash{to{stroke-dashoffset:-300}}@keyframes dash{to{stroke-dashoffset:-300}}
+.chips11{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px}
+.chips11 button{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:calc(50% - 8px);margin:4px;background:#fff;border:1.5px solid #E6E1D6;padding:9px 10px;font:inherit;font-size:16px;color:#0B1A2E;cursor:pointer;min-height:48px;text-align:left}
+.chips11 button b{display:inline-block;width:30px;height:30px;border-radius:50%;border:2px solid #1F4FE0;background:#fff;color:#1F4FE0;text-align:center;line-height:26px;font-size:13px;margin-right:8px;-webkit-flex:none;flex:none}
+.chips11 button.on b{background:#1F4FE0;color:#fff}
+.chips11 button.on{border-color:#1F4FE0;background:#EEF2FE}
+.bpk{font-size:15px;font-weight:700;color:#4E5868;margin:0 0 6px}
+.bps{display:inline-block;font-size:14px;font-weight:700;padding:4px 11px;margin-bottom:10px}
+.bps.h{background:#FFF3D6;color:#8A5A00}.bps.m{background:#FFE7E1;color:#C2361A}
+.bpt{font-family:Cormorant,Georgia,serif;font-size:36px;line-height:1.05;margin:0 0 12px;color:#0B1A2E}
+.today{font-size:17px;border-left:3px solid #E8664A;padding:2px 0 2px 12px;color:#0B1A2E}
+.svcl{padding-left:20px;margin:0 0 12px;font-size:17px}.svcl li{margin-bottom:6px}
+.foryou{border-left:3px solid #1F4FE0;background:#F3F7FF;padding:10px 12px;margin:12px 0;font-size:16px;color:#0B1A2E}
+.bpnav{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:flex-end;justify-content:flex-end;margin-top:12px;font-size:15px;color:#4E5868}
+.bpnav .tb{width:48px;height:48px;border-radius:50%;border:1.5px solid #DCE3EE;background:#fff;font-size:18px;cursor:pointer;margin:0 8px;color:#0B1A2E}
+.legend{font-size:16px;color:#4E5868;margin-top:14px}
+.lg{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-1px;margin-right:6px;border:2.5px solid}
+.lg.m{border-color:#C2361A;background:#FFE7E1}.lg.h{border-color:#8A5A00;background:#FFF3D6}.lg.g{border-color:#1F7A53;background:#E3F4EC}
+@media (min-width:880px){.fw{display:block}.chips11{display:none}.bpwheel{width:58%}.bpcard{width:calc(42% - 18px)}}
+.bps.g{background:#E3F4EC;color:#1F7A53}
 </style>
 </head>
 <body>
@@ -562,43 +592,29 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   </div>
 </section>
 
-<!-- NATIONAL PACKAGE -->
+<!-- 11-SERVICE WHEEL -->
 <section id="wheel" style="padding-top:24px">
   <div class="wrap">
     <div class="head rv">
       <span class="goldline"></span>
-      <span class="cap">Built for a national brand</span>
-      <h2>Five services. <em>One restock&nbsp;plan.</em></h2>
-      <p class="lead" style="margin-top:16px">Our local plan has eleven parts. A national store needs five, done&nbsp;deeper.</p>
+      <span class="cap">Your 11-point checkup</span>
+      <h2>Eleven things AI checks. <em>Here&rsquo;s where you&nbsp;stand.</em></h2>
+      <p class="lead" style="margin-top:16px">The 11 services we run, all in one plan. Tap any one to see how Medical Spa Supply shows up&nbsp;today.</p>
       <p style="margin-top:10px;font-size:19px"><b>Plans start at $5,000 a month.</b> Month to month, no&nbsp;contract.</p>
     </div>
-    <div class="row svcrow">
-      <div class="col rv"><div class="svc">
-        <div class="k">01</div><h3>Search (SEO)</h3>
-        <p>Category pages rebuilt around what buyers type, starting with the big searches stuck past page&nbsp;one.</p>
-        <p class="foryou"><b>For you:</b> hyperbaric, peels and autoclaves pulled up from the back&nbsp;room.</p>
-      </div></div>
-      <div class="col rv d1"><div class="svc">
-        <div class="k">02</div><h3>AI visibility</h3>
-        <p>Press, articles and buying guides on sites AI reads, so every assistant repeats the same&nbsp;story.</p>
-        <p class="foryou"><b>For you:</b> "one-stop med spa supplier" said about you, not&nbsp;MeyerSPA.</p>
-      </div></div>
-      <div class="col rv d2"><div class="svc">
-        <div class="k">03</div><h3>Website management</h3>
-        <p>Speed, security and updates checked every month. Product and FAQ pages kept clear for AI&nbsp;shoppers.</p>
-        <p class="foryou"><b>For you:</b> a homepage that loads fast on a buyer's&nbsp;phone.</p>
-      </div></div>
-      <div class="col rv"><div class="svc">
-        <div class="k">04</div><h3>Google Merchant Center</h3>
-        <p>Your product feed cleaned and kept current, so Google Shopping and AI show the right item, price and&nbsp;stock.</p>
-        <p class="foryou"><b>For you:</b> 5,000+ products, each one easy for Google to&nbsp;match.</p>
-      </div></div>
-      <div class="col rv d1"><div class="svc">
-        <div class="k">05</div><h3>Site redesign</h3>
-        <p>Your Shopify store rebuilt where it slows buyers or confuses AI. Same brand, faster&nbsp;path.</p>
-        <p class="foryou"><b>For you:</b> equipment planning and financing front and&nbsp;center.</p>
-      </div></div>
+    <div class="bpgrid bp rv" id="blueprint">
+      <div class="bpwheel"><svg class="fw" viewBox="0 0 760 620" role="group" aria-label="The 11 services, with Medical Spa Supply's status on each today"><circle cx="380" cy="310" r="208" fill="none" stroke="#DCD5C6" stroke-width="2.5" stroke-dasharray="6 9" class="flow"/><line class="sp" data-i="0" x1="380" y1="310" x2="380.0" y2="102.0" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="1" x1="380" y1="310" x2="492.5" y2="135.0" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="2" x1="380" y1="310" x2="569.2" y2="223.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="3" x1="380" y1="310" x2="585.9" y2="339.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="4" x1="380" y1="310" x2="537.2" y2="446.2" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="5" x1="380" y1="310" x2="438.6" y2="509.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="6" x1="380" y1="310" x2="321.4" y2="509.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="7" x1="380" y1="310" x2="222.8" y2="446.2" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="8" x1="380" y1="310" x2="174.1" y2="339.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="9" x1="380" y1="310" x2="190.8" y2="223.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="10" x1="380" y1="310" x2="267.5" y2="135.0" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><circle cx="380" cy="310" r="88" fill="#1F4FE0" opacity=".10"/><circle cx="380" cy="310" r="72" fill="#0B1A2E"/><text x="380" y="306" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" font-family="Hanken Grotesk,Arial">Medical Spa</text><text x="380" y="330" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" font-family="Hanken Grotesk,Arial">Supply</text><g class="nd" data-i="0" tabindex="0" role="button" aria-label="01 Directories"><circle class="hl" cx="380.0" cy="102.0" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="380.0" cy="102.0" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="380.0" y="108.0" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">01</text><text class="t" x="380.0" y="62.0" text-anchor="middle" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Directories</text></g><g class="nd" data-i="1" tabindex="0" role="button" aria-label="02 PR"><circle class="hl" cx="492.5" cy="135.0" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="492.5" cy="135.0" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="492.5" y="141.0" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">02</text><text class="t" x="538.5" y="103.0" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">PR</text></g><g class="nd" data-i="2" tabindex="0" role="button" aria-label="03 Video"><circle class="hl" cx="569.2" cy="223.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="569.2" cy="223.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="569.2" y="229.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">03</text><text class="t" x="615.2" y="229.6" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Video</text></g><g class="nd" data-i="3" tabindex="0" role="button" aria-label="04 SEO"><circle class="hl" cx="585.9" cy="339.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="585.9" cy="339.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="585.9" y="345.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">04</text><text class="t" x="631.9" y="345.6" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">SEO</text></g><g class="nd" data-i="4" tabindex="0" role="button" aria-label="05 Website"><circle class="hl" cx="537.2" cy="446.2" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="537.2" cy="446.2" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="537.2" y="452.2" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">05</text><text class="t" x="583.2" y="490.2" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Website</text></g><g class="nd" data-i="5" tabindex="0" role="button" aria-label="06 Reputation"><circle class="hl" cx="438.6" cy="509.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="438.6" cy="509.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="438.6" y="515.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">06</text><text class="t" x="484.6" y="553.6" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Reputation</text></g><g class="nd" data-i="6" tabindex="0" role="button" aria-label="07 Google profile"><circle class="hl" cx="321.4" cy="509.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="321.4" cy="509.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="321.4" y="515.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">07</text><text class="t" x="275.4" y="553.6" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Google profile</text></g><g class="nd" data-i="7" tabindex="0" role="button" aria-label="08 Photos"><circle class="hl" cx="222.8" cy="446.2" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="222.8" cy="446.2" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="222.8" y="452.2" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">08</text><text class="t" x="176.8" y="490.2" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Photos</text></g><g class="nd" data-i="8" tabindex="0" role="button" aria-label="09 Articles"><circle class="hl" cx="174.1" cy="339.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="174.1" cy="339.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="174.1" y="345.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">09</text><text class="t" x="128.1" y="345.6" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Articles</text></g><g class="nd" data-i="9" tabindex="0" role="button" aria-label="10 Best-of guides"><circle class="hl" cx="190.8" cy="223.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="190.8" cy="223.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="190.8" y="229.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">10</text><text class="t" x="144.8" y="229.6" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Best-of guides</text></g><g class="nd" data-i="10" tabindex="0" role="button" aria-label="11 AI monitoring"><circle class="hl" cx="267.5" cy="135.0" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="267.5" cy="135.0" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="267.5" y="141.0" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">11</text><text class="t" x="221.5" y="103.0" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">AI monitoring</text></g></svg><div class="chips11" role="group" aria-label="The 11 services"><button type="button" class="nd" data-i="0"><b>01</b><span>Directories</span></button><button type="button" class="nd" data-i="1"><b>02</b><span>PR</span></button><button type="button" class="nd" data-i="2"><b>03</b><span>Video</span></button><button type="button" class="nd" data-i="3"><b>04</b><span>SEO</span></button><button type="button" class="nd" data-i="4"><b>05</b><span>Website</span></button><button type="button" class="nd" data-i="5"><b>06</b><span>Reputation</span></button><button type="button" class="nd" data-i="6"><b>07</b><span>Google profile</span></button><button type="button" class="nd" data-i="7"><b>08</b><span>Photos</span></button><button type="button" class="nd" data-i="8"><b>09</b><span>Articles</span></button><button type="button" class="nd" data-i="9"><b>10</b><span>Best-of guides</span></button><button type="button" class="nd" data-i="10"><b>11</b><span>AI monitoring</span></button></div></div>
+      <div class="bpcard" aria-live="polite">
+        <p class="bpk" id="bpK">Service 01 of 11</p>
+        <span class="bps g" id="bpS">Strong today</span>
+        <h3 class="bpt" id="bpT">Directory listings</h3>
+        <p class="today" id="bpD"></p>
+        <ul class="svcl" id="bpL"></ul>
+        <div class="foryou" id="bpY"></div>
+        <div class="bpnav"><button type="button" class="tb" id="bpPrev" aria-label="Previous service">&larr;</button><span id="bpN">1 / 11</span><button type="button" class="tb" id="bpNext" aria-label="Next service">&rarr;</button></div>
+      </div>
     </div>
+    <noscript><p class="note">Turn on JavaScript to tap through each service. The full list is in the plan below.</p></noscript>
   </div>
 </section>
 
@@ -837,6 +853,31 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
 
 
   function $(id){ return d.getElementById(id); }
+  var BP={"K": ["Directory listings", "Press releases", "Video", "SEO", "Website care", "Reputation", "Google profile", "Photo labeling", "Independent articles", "Best-of guides", "AI monitoring"], "S": [1, 0, 0, 1, 1, 2, 1, 0, 1, 1, 0], "D": ["Most of the 111 sites that link to you are directories and menus. Buyers' vendor lists, like AmSpa's, rank on page one for \u201cmed spa supplies.\u201d", "No press came up in the 4 AI answers we ran. Your pages show no \u201cas seen in\u201d either.", "None of your videos came up in the AI answers. A pre-owned laser dealer's YouTube channel did.", "6,224 searches find you. Your #1 spots fell from 80 in February to 47 in November.", "Shopify store, 6.9 MB homepage, speed 73 of 100. Google's AI-shopper check scores it 67.", "5.0 stars from 95 Google reviews, plus a Google Top Quality Store badge.", "You top the map box for \u201cmed spa supplies.\u201d Your site lists no street address, so the two are harder to match.", "Our check of your IV page found no labels on the product photos AI could read.", "A med spa owner on Reddit called you \u201ca solid alternative.\u201d Few editorial sites write about you.", "Prospyr's 2026 list of IV suppliers names you first. We found no med spa equipment list that does.", "Nobody is tracking it yet. Your baseline today: named in 3 of 4 answers, first in 1."], "L": [["Listed on the supplier and vendor directories med spa buyers use", "Same name, phone and details everywhere"], ["A press release every quarter", "Runs on sites AI reads, like Yahoo Finance"], ["Short explainer videos on YouTube, 2 a month", "Made for AI to read, not a big shoot for you"], ["A map of every search your buyers make", "Category pages built in words AI repeats", "Code on your site that tells AI what you sell"], ["Homepage slimmed and sped up", "Monthly speed, security and update checks"], ["A simple review ask after every order", "Every review answered in your voice", "Bad reviews flagged to you first"], ["Address and details matched to your site", "Posts 3 times a week from your own content"], ["Every product photo labeled so AI knows what it shows", "Real warehouse and team photos, not just stock"], ["Features on trade and editorial sites", "Good links added, spammy ones removed"], ["Placement in buying guides AI quotes", "Kept current as guides update"], ["A monthly report with proof of every AI answer", "Wrong facts found and fixed"]], "Y": ["your name on the vendor lists new owners build from.", "your equipment planning and authorized-brand story, told where AI listens.", "\u201cWhat equipment do I need to open a med spa?\u201d answered by you.", "hyperbaric, peels and autoclaves pulled up from the back room.", "a store that loads fast on a buyer's phone.", "your 5.0 rating kept growing with every order.", "one Medical Spa Supply record Google and AI both trust.", "5,000+ products AI can match to the right search.", "\u201cone-stop med spa supplier\u201d said about you, not MeyerSPA.", "the Prospyr win repeated for med spa equipment.", "we re-run today's four questions every month and show you."]};
+  var bpSel=0, nds=d.querySelectorAll('.bp .nd'), sps=d.querySelectorAll('.bp .sp'), bpAuto=!reduce;
+  function esc2(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  function bp(i){
+    bpSel=(i+11)%11;
+    $('bpK').innerHTML='Service '+(bpSel<9?'0':'')+(bpSel+1)+' of 11 &middot; in every plan';
+    var st=BP.S[bpSel]; $('bpS').className='bps '+(st===0?'m':st===2?'g':'h'); $('bpS').innerHTML=st===0?'Missing today':st===2?'Strong today':'Half-done today';
+    $('bpT').innerHTML=esc2(BP.K[bpSel]);
+    $('bpD').innerHTML='<b>Today:</b> '+esc2(BP.D[bpSel]); $('bpD').style.borderLeftColor=(BP.S[bpSel]===2)?'#1F7A53':'';
+    var h=''; for(var k=0;k<BP.L[bpSel].length;k++) h+='<li>'+esc2(BP.L[bpSel][k])+'</li>';
+    $('bpL').innerHTML=h;
+    $('bpY').innerHTML='<b>For you:</b> '+esc2(BP.Y[bpSel]);
+    $('bpN').innerHTML=(bpSel+1)+' / 11';
+    for(var n=0;n<nds.length;n++){ var ix=+nds[n].getAttribute('data-i'), on=ix===bpSel;
+      if(nds[n].tagName.toLowerCase()==='button') nds[n].className='nd'+(on?' on':''); else nds[n].setAttribute('class','nd'+(on?' on':'')); }
+    for(var q=0;q<sps.length;q++){ var on2=+sps[q].getAttribute('data-i')===bpSel; sps[q].setAttribute('stroke',on2?'#1F4FE0':'rgba(11,26,46,.10)'); sps[q].setAttribute('stroke-width',on2?'3':'1.5'); sps[q].setAttribute('stroke-dasharray',on2?'2 6':''); }
+  }
+  for(var n2=0;n2<nds.length;n2++){
+    nds[n2].onclick=function(){ bp(+this.getAttribute('data-i')); bpAuto=false; };
+    nds[n2].onkeydown=function(e){ if(e.keyCode===13||e.keyCode===32){ if(e.preventDefault) e.preventDefault(); bp(+this.getAttribute('data-i')); bpAuto=false; } };
+  }
+  $('bpPrev').onclick=function(){ bp(bpSel-1); bpAuto=false; }; $('bpNext').onclick=function(){ bp(bpSel+1); bpAuto=false; };
+  bp(0);
+  setInterval(function(){ if(bpAuto && d.visibilityState!=='hidden'){ var r=$('blueprint').getBoundingClientRect(); if(r.top<w.innerHeight && r.bottom>0) bp(bpSel+1); } },5000);
+
   /* Calculator */
   var SEARCHES=9870, CONV=0.023;
   function money(n){ n=Math.round(n); var s=String(n), out=''; while(s.length>3){ out=','+s.slice(-3)+out; s=s.slice(0,-3);} return '$'+s+out; }
