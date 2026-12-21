@@ -421,7 +421,7 @@
     var tl = items.map(function (it) {
       var d = new Date(it.at).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }), sep = d !== day ? '<div class="tday">' + d + '</div>' : ''; day = d;
       var tm = new Date(it.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      if (it.k === 'sms_in') return sep + '<div class="bub in' + (it.e.data.group ? ' grp' : '') + '">' + (it.e.data.group ? '<span class="who">In the group text</span>' : '') + '<p>' + esc(it.e.data.text || '') + '</p><time>' + tm + '</time></div>';
+      if (it.k === 'sms_in') return sep + '<div class="bub in' + (it.e.data.group ? ' grp' : '') + '">' + (it.e.data.group ? '<span class="who">' + (it.e.data.from ? esc(it.e.data.from) + ', in the group text' : esc(first(i.name)) + ', in the group text') + '</span>' : '') + '<p>' + esc(it.e.data.text || '') + '</p><time>' + tm + '</time></div>';
       if (it.k === 'sms_out' || it.k === 'sms_fail') { var dd = it.e.data || {}; return sep + '<div class="bub out' + (it.k === 'sms_fail' ? ' fail' : '') + (dd.group ? ' grp' : '') + '"><span class="who">' + (dd.group ? 'Marcus, in a group text' : 'Marcus') + '</span><p>' + esc(dd.text || '').replace(/\n/g, '<br>') + (dd.card ? '<span class="vc">&#128100; Contact card: Marcus Hale</span>' : '') + '</p><time>' + tm + (it.k === 'sms_fail' ? ' · Didn\'t send' + failWhy(dd.err) : it.e.at === lastOutAt ? (read ? ' · Read' : deliv ? ' · Delivered' : ' · Sent') : '') + '</time></div>'; }
       return sep + '<div class="tact' + (it.good ? ' good' : '') + '"><i></i><div><b>' + it.h + '</b><span>' + it.sub + '</span>' + (it.bits && it.bits.length ? '<ul>' + it.bits.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '') + '</div><time>' + tm + '</time></div>';
     }).join('');
@@ -434,9 +434,28 @@
       var ta = $('mtxt'); ta.addEventListener('input', function () { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; });
       ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('msend').click(); });
       var lastT = evs.filter(function (e) { return /sms_(in|out)/.test(e.type); }).pop();
+      // Group texts: pick where the reply goes. Defaults to wherever they last wrote.
+      var hasGroup = evs.some(function (e) { return /sms_/.test(e.type) && e.data && e.data.group; });
+      var lastIn = evs.filter(function (e) { return e.type === 'sms_in'; }).pop();
+      var TO = hasGroup && lastIn && lastIn.data && lastIn.data.group ? 'group' : '1on1';
+      var paused = (j.streak || 0) >= (j.streak_max || 4);
+      var setTo = function (v) {
+        TO = v; var tb = $('tobar'); if (tb) tb.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-to') === v); });
+        ta.placeholder = v === 'group' ? 'Text the group as Marcus' : 'Text ' + first(i.name) + ' as Marcus';
+        $('msend').disabled = v === '1on1' && paused;
+        $('compn').textContent = v === 'group' ? 'Goes to the group text. Everyone in it sees this.' : $('compn').getAttribute('data-base');
+        $('compn').classList.toggle('stop', v === '1on1' && paused);
+      };
+      if (hasGroup) {
+        $('compn').setAttribute('data-base', $('compn').textContent);
+        var bar = document.createElement('div'); bar.className = 'tobar'; bar.id = 'tobar';
+        bar.innerHTML = '<span>Reply to</span><button type="button" data-to="group">The group text</button><button type="button" data-to="1on1">Just ' + esc(first(i.name)) + '</button>';
+        $('sugg').parentNode.insertBefore(bar, $('sugg'));
+        bar.querySelectorAll('button').forEach(function (b) { b.onclick = function () { setTo(b.getAttribute('data-to')); suggest(); }; });
+      }
       var suggest = function () {
         $('sugg').innerHTML = '<span class="sgload">Drafting replies...</span>';
-        api('ob-suggest?id=' + encodeURIComponent(i.id)).then(function (r) {
+        api('ob-suggest?id=' + encodeURIComponent(i.id) + '&to=' + TO).then(function (r) {
           if (SEL !== i.id) return;
           $('sugg').innerHTML = (r.replies || []).map(function (x) { return '<button type="button" class="sgopt">' + esc(x) + '</button>'; }).join('') + '<button type="button" class="sgbtn" id="sgo">&#8635; New ideas</button>';
           $('sugg').querySelectorAll('.sgopt').forEach(function (b) { b.onclick = function () { ta.value = b.textContent; ta.dispatchEvent(new Event('input')); ta.focus(); }; });
@@ -445,10 +464,11 @@
       };
       $('sgo').onclick = suggest;
       if (lastT && lastT.type === 'sms_in') suggest();
-      if ((j.streak || 0) >= (j.streak_max || 4)) { $('msend').disabled = true; $('msend').title = 'Paused until they reply'; }
+      if (paused) { $('msend').disabled = true; $('msend').title = 'Paused until they reply'; }
+      if (hasGroup) setTo(TO);
       $('msend').onclick = function () {
         var v = ta.value.trim(); if (!v) return; var b = $('msend'); b.disabled = true; b.textContent = 'Sending...';
-        api('ob-reply', { method: 'POST', body: JSON.stringify({ id: i.id, text: v }) }).then(function () { select(i.id); })
+        api('ob-reply', { method: 'POST', body: JSON.stringify({ id: i.id, text: v, group: TO === 'group' }) }).then(function () { select(i.id); })
           .catch(function (e) { b.disabled = false; b.textContent = 'Send'; $('compn').textContent = e.message; });
       };
     }

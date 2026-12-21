@@ -47,7 +47,19 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   /* ---------- home ---------- */
   /* Get-started checklist with points. Est. leads are rough, motivational guesses, labeled "est." */
   var SOC = { lairIg: 'https://www.instagram.com/localairegistry/', lumisIg: 'https://www.instagram.com/lumiscognition/', lairLi: 'https://www.linkedin.com/company/local-ai-registry', lumisLi: 'https://www.linkedin.com/company/lumis-cognition/' };
-  var LEVELS = [[0, 'Rookie', OBIcon('leaf')], [300, 'Rising Star', OBIcon('star')], [700, 'Pro', OBIcon('spark')], [1200, 'Closer', OBIcon('brief')], [1700, 'Legend', OBIcon('trophy')]];
+  // Points follow the money: 25 per real conversation, 250 per booked call, 1,000 per close the team confirms.
+  var LEVELS = [[0, 'Rookie', OBIcon('leaf')], [100, 'Rising Star', OBIcon('star')], [500, 'Pro', OBIcon('spark')], [1500, 'Closer', OBIcon('brief')], [5000, 'Legend', OBIcon('trophy')]];
+  var PTS = { lead: 25, booked: 250, close: 1000 };
+  function myScore() {
+    var L = LEADS || [], real = L.filter(function (l) { return l.stage !== 'list'; });
+    var cb = ((ME.stats || {}).bookings || []).length;
+    var booked = Math.max(cb, real.filter(function (l) { return l.stage === 'booked' || l.stage === 'signed'; }).length);
+    var closes = real.filter(function (l) { return l.stage === 'signed' && l.confirmed_at; }).length;
+    if (!LEADS && ME.score) return ME.score;
+    return { leads: real.length, booked: booked, closes: closes, pts: real.length * PTS.lead + booked * PTS.booked + closes * PTS.close };
+  }
+  function weekStart() { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
+  function reachedWeek() { if (!LEADS) return ME.reached_week || 0; var w = weekStart(); return LEADS.filter(function (l) { return l.stage !== 'list' && new Date(l.updated_at || l.at).getTime() >= w; }).length; }
   function items() {
     var s2 = ME.stats || {}, pr = ME.profile || {}, seen = OB.seen || {};
     return [
@@ -69,23 +81,23 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   }
   function doneMap() { try { return JSON.parse(localStorage.getItem('ob_checks') || '{}'); } catch (e) { return {}; } }
   function score() {
-    var d = doneMap(), xp = 0, leads = 0, n = 0, list = items();
-    list.forEach(function (x) { if (x.auto || d[x.k]) { xp += x.xp; leads += x.leads || 0; n++; } });
-    var s2 = ME.stats || {}; xp += (s2.clicks || 0) * 5 + (s2.bookings || []).length * 500 + (window.OBTrain ? OBTrain.points() : 0) + LEADN * 75;
+    var d = doneMap(), n = 0, list = items();
+    list.forEach(function (x) { if (x.auto || d[x.k]) n++; });
+    var xp = myScore().pts;
     var lv = LEVELS[0], nx = null; LEVELS.forEach(function (l, i) { if (xp >= l[0]) { lv = l; nx = LEVELS[i + 1] || null; } });
-    return { xp: xp, leads: leads, n: n, of: list.length, lv: lv, nx: nx };
+    return { xp: xp, n: n, of: list.length, lv: lv, nx: nx };
   }
   var LASTXP = null;
   function checks() {
     var d = doneMap(), list = items();
     list.sort(function (a, b) { var A = a.auto || d[a.k] ? 1 : 0, Bb = b.auto || d[b.k] ? 1 : 0; return A - Bb; });
     $('checks').innerHTML = list.map(function (x) { var on = x.auto || d[x.k];
-      return '<li class="' + (on ? 'on' : '') + (x.star && !on ? ' star' : '') + '"><i>' + (on ? '&#10003;' : x.i) + '</i><span><b>' + x.t + (x.star && !on ? ' <em class="hot">Biggest win</em>' : '') + '</b><em>' + x.d + '</em><small class="xp">+' + x.xp + ' pts' + (x.leads ? ' \u00b7 est. +' + x.leads + ' lead' + (x.leads > 1 ? 's' : '') : '') + '</small></span>' + (on ? '' : '<span class="cka">' + x.a + (!('auto' in x) ? '<button type="button" class="ckdone" data-mark="' + x.k + '" aria-label="Mark done">Done</button>' : '') + '</span>') + '</li>'; }).join('');
+      return '<li class="' + (on ? 'on' : '') + (x.star && !on ? ' star' : '') + '"><i>' + (on ? '&#10003;' : x.i) + '</i><span><b>' + x.t + (x.star && !on ? ' <em class="hot">Biggest win</em>' : '') + '</b><em>' + x.d + '</em></span>' + (on ? '' : '<span class="cka">' + x.a + (!('auto' in x) ? '<button type="button" class="ckdone" data-mark="' + x.k + '" aria-label="Mark done">Done</button>' : '') + '</span>') + '</li>'; }).join('');
     var sc = score();
     $('st-done').textContent = sc.n + ' of ' + sc.of;
     var lvl = $('lvl'); if (lvl) {
       var pct = sc.nx ? Math.round((sc.xp - sc.lv[0]) / (sc.nx[0] - sc.lv[0]) * 100) : 100;
-      lvl.innerHTML = '<span class="lvi">' + sc.lv[2] + '</span><span class="lvt"><b>' + sc.lv[1] + '</b><em>' + sc.xp.toLocaleString() + ' points' + (sc.nx ? ' \u00b7 ' + (sc.nx[0] - sc.xp) + ' to ' + sc.nx[1] : ' \u00b7 top level') + '</em><span class="lvbar"><i style="width:' + pct + '%"></i></span></span><span class="lvl2"><b>+' + sc.leads + '</b><em>est. leads unlocked</em></span>';
+      lvl.innerHTML = '<span class="lvi">' + sc.lv[2] + '</span><span class="lvt"><b>' + sc.lv[1] + '</b><em>' + sc.xp.toLocaleString() + ' points' + (sc.nx ? ' \u00b7 ' + (sc.nx[0] - sc.xp) + ' to ' + sc.nx[1] : ' \u00b7 top level') + '</em><span class="lvbar"><i style="width:' + pct + '%"></i></span></span><button type="button" class="lvl2" data-goalset><b>' + (ME.goal ? reachedWeek() + ' of ' + ME.goal : 'Set') + '</b><em>' + (ME.goal ? 'owners this week' : 'your number this week') + '</em></button>';
     }
     if (LASTXP != null && sc.xp > LASTXP) xpToast('+' + (sc.xp - LASTXP) + ' points' + (sc.lv[1] !== LASTLV ? ' \u00b7 You\u2019re now a ' + sc.lv[1] + '! ' + sc.lv[2] : ' '));
     LASTXP = sc.xp; LASTLV = sc.lv[1];

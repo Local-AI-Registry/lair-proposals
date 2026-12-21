@@ -166,6 +166,22 @@ async function startGroup(inv: any, who: string) {
   await slack(ok ? `Marcus started a group text: ${inv.name} + ${t.name}` : `Marcus couldn't start a group text for ${inv.name} + ${t.name}: ${LAST_SMS_ERR.slice(0, 200)}`);
   return ok;
 }
+// Marcus replying inside a group text, only when someone there asks him by name.
+async function groupAI(inv: any, who: string, target: string) {
+  if (!env("GEMINI_API_KEY") || !target) return;
+  await new Promise((ok) => setTimeout(ok, 2500));
+  const msgs = await allRows(() => db.from("ob_events").select("type,data,at").eq("invite_id", inv.id).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: true }), 5000);
+  const g = msgs.filter((e: any) => e.data?.group).slice(-12);
+  const tm = TEAM_PHONES[who];
+  const convo = g.map((e: any) => `${e.type === "sms_out" ? "Marcus" : (e.data?.from || inv.name)}: ${String(e.data?.text || "").replace(/^\[Group text with [^\]]+\] /, "")}`).join("\n");
+  const sys = `You are Marcus Hale, sales support at Local AI Registry and Lumis Cognition, texting inside an iMessage group with ${inv.name}${tm ? " and " + tm.name : ""}. Someone just asked you something by name. Answer them directly in 1 to 2 short sentences, warm and natural, no emojis, no em dashes. If they want to meet or set up a time, offer to find a time and include this booking link exactly: ${OB_BOOK()}. Never invent facts, prices or terms. If it is a joke, keep it light and still be useful. Return JSON {"text": string}.`;
+  const r = await gemini("group", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: `Group conversation so far:\n${convo}\n\nWrite Marcus's reply to the group.` }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 300, temperature: 0.6 } });
+  let text = ""; try { text = String(JSON.parse(r.text).text || "").replace(/\u2014/g, ", ").trim(); } catch (_e) { text = ""; }
+  if (!text) { await slack(`Marcus couldn't answer in the group with ${inv.name}. Someone should reply there.`); return; }
+  const ok = await smsSend(target, text);
+  await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text, by: "ai", group: who || "group", err: ok ? undefined : LAST_SMS_ERR } });
+  if (!ok) await slack(`Marcus's group reply to ${inv.name} didn't send: ${LAST_SMS_ERR.slice(0, 200)}`);
+}
 async function marcusAI(inv: any, inbound: string) {
   if (env("OB_AUTOREPLY") === "off" || !env("GEMINI_API_KEY") || !inv.phone) return;
   const msgs = await allRows(() => db.from("ob_events").select("type,data,at").eq("invite_id", inv.id).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: true }), 5000);
@@ -264,6 +280,89 @@ async function ensureCode(inv: any) {
   return "";
 }
 const ptNow = () => { const d = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" })); return { h: d.getHours(), dow: d.getDay() }; };
+// ---- Rep scoring, weekly goals and milestones (shared by hub, leaderboard, console and drip) ----
+// Points follow the money: a real conversation 25, a booked call 250, a close the team confirmed 1000.
+// Names on a rep's warm list (stage "list") earn nothing until they actually reach out. Training earns badges, not points.
+const PTS = { lead: 25, booked: 250, close: 1000 };
+function repScore(leads: any[], calBooked = 0) {
+  const real = (leads || []).filter((l) => l.stage !== "list");
+  const booked = Math.max(calBooked, real.filter((l) => l.stage === "booked" || l.stage === "signed").length);
+  const closes = real.filter((l) => l.stage === "signed" && l.confirmed_at).length;
+  return { leads: real.length, booked, closes, pending: real.filter((l) => l.stage === "signed" && !l.confirmed_at).length, pts: real.length * PTS.lead + booked * PTS.booked + closes * PTS.close };
+}
+// Week starts Monday, Pacific time. Key is that Monday's date, e.g. "2026-12-21".
+function ptDate(d = new Date()) { return new Date(d.toLocaleString("en-US", { timeZone: "America/Los_Angeles" })); }
+function weekKey(d = new Date()) { const p = ptDate(d); p.setDate(p.getDate() - ((p.getDay() + 6) % 7)); return `${p.getFullYear()}-${String(p.getMonth() + 1).padStart(2, "0")}-${String(p.getDate()).padStart(2, "0")}`; }
+function weekStartMs(d = new Date()) { const p = ptDate(d); const off = d.getTime() - p.getTime(); p.setDate(p.getDate() - ((p.getDay() + 6) % 7)); p.setHours(0, 0, 0, 0); return p.getTime() + off; }
+// Owners reached this week: leads past the list stage, touched since Monday.
+const reachedSince = (leads: any[], ms: number) => (leads || []).filter((l) => l.stage !== "list" && new Date(l.updated_at || l.at).getTime() >= ms).length;
+// First-45-days milestones, counted from signing.
+const MILESTONES = [{ k: "lead", days: 7, label: "First lead" }, { k: "booked", days: 14, label: "First booked call" }, { k: "close", days: 45, label: "First close" }];
+function milestones(inv: any, leads: any[], calBooked = 0) {
+  if (!inv.signed_at) return [];
+  const t0 = new Date(inv.signed_at).getTime(), real = (leads || []).filter((l) => l.stage !== "list");
+  const firstAt = (arr: any[]) => arr.map((l) => l.updated_at || l.at).sort()[0] || "";
+  const done: Record<string, string> = {
+    lead: firstAt(real),
+    booked: calBooked ? "booked" : firstAt(real.filter((l) => l.stage === "booked" || l.stage === "signed")),
+    close: real.filter((l) => l.stage === "signed" && l.confirmed_at).map((l) => l.confirmed_at).sort()[0] || "",
+  };
+  return MILESTONES.map((m) => { const due = t0 + m.days * 864e5; return { k: m.k, label: m.label, days: m.days, due: new Date(due).toISOString(), done: !!done[m.k], missed: !done[m.k] && Date.now() > due }; });
+}
+function calBookedFrom(evs: any[]) {
+  const canceled = new Set((evs || []).filter((e) => e.type === "ref_cancel").map((e) => e.data?.uri));
+  return (evs || []).filter((e) => e.type === "ref_booked" && !canceled.has(e.data?.uri)).length;
+}
+const OB_COACH = () => env("OB_COACH") ? env("OB_COACH").split(",").map((x) => x.trim()).filter(Boolean) : OB_TEAM();
+async function kvOnce(k: string) {
+  // Returns true the first time a key is claimed, so a weekly job runs once even if the hourly cron overlaps.
+  const { error } = await db.from("ob_kv").insert({ k, v: {} });
+  return !error;
+}
+
+// A missed first-45-days milestone goes to the coach once, for a personal nudge (not another automated text).
+async function milestoneAlerts() {
+  const since = new Date(Date.now() - 50 * 864e5).toISOString();
+  const { data: reps } = await db.from("ob_invites").select("*").gte("signed_at", since).eq("archived", false);
+  for (const inv of reps || []) {
+    const { data: lds } = await db.from("ob_leads").select("stage,at,updated_at,confirmed_at").eq("invite_id", inv.id).eq("archived", false).limit(1000);
+    const refs = await allRows(() => db.from("ob_events").select("type,data").eq("invite_id", inv.id).eq("sid", "ref").in("type", ["ref_booked", "ref_cancel"]), 5000);
+    const ms = milestones(inv, lds || [], calBookedFrom(refs)).filter((m) => m.missed);
+    if (!ms.length) continue;
+    const { data: prev } = await db.from("ob_events").select("data").eq("invite_id", inv.id).eq("type", "milestone_miss");
+    const told = new Set((prev || []).map((e: any) => e.data?.k));
+    for (const m of ms) {
+      if (told.has(m.k)) continue;
+      await db.from("ob_events").insert({ invite_id: inv.id, sid: "sys", page: "", type: "milestone_miss", ms: 0, data: { k: m.k, label: m.label, due: m.due } });
+      const fn = firstName(inv.profile?.preferred || inv.name), signed = new Date(inv.signed_at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Los_Angeles" });
+      const line = `${inv.name} hasn't hit "${m.label}" yet. They signed ${signed}, and it was due by day ${m.days}.`;
+      await slack(`Nudge needed: ${line} A quick personal call or text works best. ${consoleLink(inv.id)}`);
+      if (!isTest(inv.name + " " + (inv.phone || ""))) await mailHtml(OB_COACH(), `Nudge ${fn}: no ${m.label.toLowerCase()} yet`, obMail(`${esc(fn)} could use a nudge.`, `<p style="margin:0 0 12px">${esc(line)}</p><p style="margin:0 0 12px;color:#46526A">A quick personal call or text from you works better than another automated text. Ask who they've talked to and help them pick one owner to reach out to today.</p>`, { href: consoleLink(inv.id), label: "Open their profile" }, { eyebrow: "First 45 days" }), `${line}\n\nA quick personal call or text works best.\n\n${consoleLink(inv.id)}`);
+    }
+  }
+}
+// Monday summary for the coach: last week's number vs. what they did, this week's number, and anyone behind.
+async function coachSummary() {
+  const { data: reps0 } = await db.from("ob_invites").select("*").not("signed_at", "is", null).eq("archived", false);
+  const reps = (reps0 || []).filter((r: any) => !isTest(r.name + " " + (r.phone || "")));
+  if (!reps.length) return;
+  const ws = weekStartMs(), lws = ws - 7 * 864e5, lastKey = weekKey(new Date(lws + 36e5 * 12)), wk = weekKey();
+  const rows: string[] = [], plain: string[] = [];
+  for (const r of reps) {
+    const { data: lds } = await db.from("ob_leads").select("stage,at,updated_at,confirmed_at").eq("invite_id", r.id).eq("archived", false).limit(1000);
+    const L = lds || [];
+    const lastN = L.filter((l: any) => l.stage !== "list" && (t => t >= lws && t < ws)(new Date(l.updated_at || l.at).getTime())).length;
+    const lastGoal = Number(r.profile?.goals?.[lastKey]) || 0, goal = Number(r.profile?.goals?.[wk]) || 0, sc = repScore(L);
+    const missed = milestones(r, L).filter((m) => m.missed).map((m) => m.label);
+    const flag = (!lastGoal ? "No number set" : lastN >= lastGoal ? "Hit it" : "Short") + (missed.length ? ` · Missed: ${missed.join(", ")}` : "");
+    rows.push(`<tr><td style="padding:8px 10px 8px 0;border-top:1px solid #E5E8EE"><b>${esc(r.name)}</b><br><span style="color:#8C94A3">${esc(flag)}</span></td><td style="padding:8px 10px;border-top:1px solid #E5E8EE;text-align:center">${lastN}${lastGoal ? " of " + lastGoal : ""}</td><td style="padding:8px 10px;border-top:1px solid #E5E8EE;text-align:center">${goal || "Not set"}</td><td style="padding:8px 0;border-top:1px solid #E5E8EE;text-align:right">${sc.pts}</td></tr>`);
+    plain.push(`${r.name}: last week ${lastN}${lastGoal ? " of " + lastGoal : ""}, this week ${goal || "not set"}, ${sc.pts} pts. ${flag}`);
+  }
+  const table = `<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="color:#8C94A3;font-size:12px;text-align:left"><th style="padding:0 10px 6px 0">Rep</th><th style="padding:0 10px 6px">Last week</th><th style="padding:0 10px 6px">This week</th><th style="padding:0 0 6px;text-align:right">Points</th></tr>${rows.join("")}</table>`;
+  await mailHtml(OB_COACH(), `Rep check-ins for the week of ${wk}`, obMail("This week's rep check-ins.", `<p style="margin:0 0 14px">One 15-minute check-in each. Ask what they did against their number, and help them pick this week's. Anyone "Short" or with a missed milestone first.</p>${table}`, { href: OB_CONSOLE, label: "Open the console" }, { eyebrow: "Monday check-ins" }), plain.join("\n"));
+  await slack(`Monday rep check-ins (week of ${wk}):\n${plain.join("\n")}`);
+}
+
 // Google Places (New), server side only. The key lives in the GOOGLE_MAPS_KEY secret and is locked to Places.
 async function places(path: string, body: unknown, fields: string) {
   if (!env("GOOGLE_MAPS_KEY")) return { error: "maps_off" };
@@ -434,7 +533,11 @@ async function obRepData(inv: any) {
   const canceled = new Set((evs || []).filter((e) => e.type === "ref_cancel").map((e) => e.data?.uri));
   const bookings = (evs || []).filter((e) => e.type === "ref_booked" && !canceled.has(e.data?.uri)).map((e) => ({ name: e.data?.name || "", start: e.data?.start || "", at: e.at }));
   const pr = { ...(inv.profile || {}) }; delete pr.near; delete pr.market;
+  const { data: lds } = await db.from("ob_leads").select("stage,at,updated_at,confirmed_at").eq("invite_id", inv.id).eq("archived", false).limit(1000);
+  const wk = weekKey(), score = repScore(lds || [], bookings.length);
   return { code, rep_link: code ? repLink(code) : "", book_link: code ? bookLink(code) : OB_BOOK(), phone: inv.phone || "", profile: pr,
+    week: wk, goal: Number(pr.goals?.[wk]) || 0, reached_week: reachedSince(lds || [], weekStartMs()), score, pts: PTS,
+    milestones: milestones(inv, lds || [], bookings.length),
     stats: { clicks: clicks.length, clicks_week: clicks.filter((e) => Date.now() - new Date(e.at).getTime() < 7 * 864e5).length, last_click: clicks[0]?.at || "", bookings } };
 }
 async function obInvite(t: string) {
@@ -493,7 +596,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
   }
   if (route === "ob-terms") return json(req, { fields: OB_TERMS });
 
-  if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply", "ob-calendly-setup", "ob-suggest", "ob-ai-status", "ob-ai-topup", "ob-team"].includes(route)) {
+  if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply", "ob-calendly-setup", "ob-suggest", "ob-ai-status", "ob-ai-topup", "ob-team", "ob-confirm"].includes(route)) {
     const me = await obSession(req);
     if (!me) return json(req, { error: "Please sign in again." }, 401);
     if (route === "ob-invite") {
@@ -553,6 +656,16 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       // The same text failed a moment ago: don't hammer the texting service, show the real reason instead.
       const { data: recent } = await db.from("ob_events").select("at,data").eq("invite_id", inv.id).eq("type", "sms_fail").gt("at", new Date(Date.now() - 90e3).toISOString()).limit(5);
       if ((recent || []).some((e: any) => e.data?.text === text)) return json(req, { error: smsWhy(recent![0].data?.err || "") }, 502);
+      if (b.group) {
+        // Reply inside the group text: the group's own id if Blooio gave us one, otherwise the same two numbers (iMessage keeps them in one thread).
+        const { data: gev } = await db.from("ob_events").select("data").eq("invite_id", inv.id).eq("sid", "sms").not("data->>group", "is", null).order("at", { ascending: false }).limit(20);
+        const last = (gev || []).find((e: any) => e.data?.gid) || (gev || [])[0];
+        const who = String(last?.data?.group || ""), target = last?.data?.gid || [inv.phone, TEAM_PHONES[who]?.phone].filter(Boolean).join(",");
+        if (!target.includes(",") && !/^grp_/.test(target)) return json(req, { error: "Couldn't find that group text." }, 400);
+        const ok = await smsSend(target, text);
+        await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text, by: me?.email || "", group: who || "group", ...(ok ? {} : { err: LAST_SMS_ERR }) } });
+        return json(req, ok ? { ok: true } : { error: smsWhy(LAST_SMS_ERR) }, ok ? 200 : 502);
+      }
       const ok = await obText(inv, text, false, 2, me?.email || "");
       return json(req, ok ? { ok: true } : { error: smsWhy(LAST_SMS_ERR) }, ok ? 200 : 502);
     }
@@ -574,7 +687,10 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const { data: inv } = await db.from("ob_invites").select("*").eq("id", id).single();
       if (!inv) return json(req, { error: "Not found." }, 404);
       const evs = await allRows(() => db.from("ob_events").select("type,data,at,page").eq("invite_id", id).order("at", { ascending: true }));
-      const texts = (evs || []).filter((e) => /sms_(in|out)/.test(e.type)).slice(-14).map((e) => `${e.type === "sms_in" ? firstName(inv.name) : "Marcus"}: ${String(e.data?.text || "").slice(0, 600)}`).join("\n");
+      const smsEv = (evs || []).filter((e) => /sms_(in|out)/.test(e.type)).slice(-14);
+      const lastInEv = [...smsEv].reverse().find((e) => e.type === "sms_in");
+      const groupMode = !!(lastInEv && lastInEv.data?.group) && url.searchParams.get("to") !== "1on1";
+      const texts = smsEv.map((e) => `${e.data?.group ? "[group text] " : "[1:1] "}${e.type === "sms_in" ? (e.data?.from || inv.name) : "Marcus"}: ${String(e.data?.text || "").replace(/^\[Group text with [^\]]+\] /, "").slice(0, 600)}`).join("\n");
       const pagesRead = [...new Set((evs || []).filter((e) => e.type === "open").map((e) => e.page))].join(", ") || "nothing yet";
       const t = cleanTerms(inv.terms);
       const code = inv.signed_at ? await ensureCode(inv) : "";
@@ -594,12 +710,14 @@ Answer exactly what they asked using only the facts given. If you don't know som
 Never mention terms, conditions or fine print. You may say "Guaranteed" about the outcome, nothing more.
 Write links as plain addresses without https://.
 Return only JSON: {"replies":["...","...","..."]} with three different options: a direct answer, a slightly warmer version, and one that also nudges the next step for where they are.`;
-      const prompt = `Facts:\n${facts}\n\nConversation so far (oldest first):\n${texts || "(no texts yet)"}\n\nDraft Marcus's next reply.`;
+      const groupNote = groupMode
+        ? `\nThe latest message came in a GROUP text that includes ${inv.name} and a teammate. Lines marked [group text] were said there, by the person named before the colon. People there may be talking to each other, not to Marcus. Only answer what was asked of Marcus, keep it short, and write it for the whole group. Never confuse who said what.`
+        : `\nLines marked [group text] happened in a separate group chat. This reply goes 1:1 to ${inv.name} only.`;
+      const prompt = `Facts:\n${facts}\n\nConversation so far (oldest first):\n${texts || "(no texts yet)"}${groupNote}\n\nDraft Marcus's next reply.`;
       let raw = "";
       if (env("GEMINI_API_KEY")) {
         // Gemini (free tier from Google AI Studio). Model can be changed with the OB_AI_MODEL secret.
-        const model = env("OB_AI_MODEL") || "gemini-flash-latest";
-        const g = await gemini("suggest", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 1200, temperature: 0.7 } }, model);
+        const g = await gemini("suggest", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 1200, temperature: 0.7 } });
         if (!g.ok) return json(req, { error: "Couldn't draft replies right now.", detail: JSON.stringify(g.j).slice(0, 200) }, 502);
         raw = g.text;
       } else {
@@ -612,7 +730,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       let replies: string[] = [];
       try { replies = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)).replies || []; } catch { replies = []; }
       replies = replies.map((x) => String(x).replace(/\s*—\s*/g, ", ").replace(/https?:\/\//g, "").trim()).filter(Boolean).slice(0, 3);
-      return json(req, { replies });
+      return json(req, { replies, group: groupMode });
     }
     if (route === "ob-calendly-setup") {
       // Subscribes to Calendly bookings for the whole org, using the CALENDLY_TOKEN secret.
@@ -649,6 +767,16 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       await db.from("ob_invites").update(up).eq("id", b.id);
       return json(req, { ok: true });
     }
+    if (route === "ob-confirm") {
+      // The team confirms (or un-confirms) a close the rep reported, so it counts toward points and the first-close milestone.
+      const b = JSON.parse((await req.text()) || "{}");
+      const { data: l } = await db.from("ob_leads").select("id,invite_id,business,stage").eq("id", String(b.id || "")).single();
+      if (!l) return json(req, { error: "Couldn't find that lead." }, 404);
+      const on = !!b.on;
+      await db.from("ob_leads").update(on ? { stage: "signed", confirmed_at: new Date().toISOString(), confirmed_by: me.email } : { confirmed_at: null, confirmed_by: null }).eq("id", l.id);
+      if (on) { const { data: inv } = await db.from("ob_invites").select("name").eq("id", l.invite_id).single(); await slack(`${me.name} confirmed ${inv?.name || "a rep"}'s close: ${l.business}. +${PTS.close} points.`); }
+      return json(req, { ok: true });
+    }
     if (route === "ob-team") {
       // Give or remove console access for the email on an invite.
       const b = JSON.parse((await req.text()) || "{}");
@@ -666,6 +794,8 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       for (let i = 0; i < ids.length; i += 100) {
         evs.push(...await allRows(() => db.from("ob_events").select("invite_id,page,type,ms,at,city,region,data").in("invite_id", ids.slice(i, i + 100)).order("at", { ascending: true }), 200000));
       }
+      const allLeads = ids.length ? await allRows(() => db.from("ob_leads").select("invite_id,stage,at,updated_at,confirmed_at").eq("archived", false).in("invite_id", ids), 50000) : [];
+      const wkK = weekKey(), wkS = weekStartMs();
       const { data: tm } = await db.from("ob_team").select("email");
       const teamSet = new Set((tm || []).map((r: any) => String(r.email)));
       const out = (invs || []).map((inv) => {
@@ -683,7 +813,9 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
         const refs = { clicks: mine.filter((e) => e.type === "ref_click").length, booked: mine.filter((e) => e.type === "ref_booked").length };
         const texts = mine.filter((e) => /^sms_/.test(e.type)).sort((a, b) => String(a.at).localeCompare(String(b.at))).map((e) => ({ type: e.type, at: e.at, text: e.data?.text || "", card: !!e.data?.card }));
         const em = String(inv.email || "").toLowerCase();
-        return { ...inv, team: teamSet.has(em) || OB_DOMAINS().includes(em.split("@")[1] || ""), refs, texts, pages, copies, shots, clicks, aways, city, active_ms: Object.values(pages).reduce((a, p) => a + p.ms, 0) };
+        const myLeads = allLeads.filter((l: any) => l.invite_id === inv.id), cb = calBookedFrom(mine);
+        const sc = repScore(myLeads, cb);
+        return { ...inv, score: sc, milestones: milestones(inv, myLeads, cb), goal: Number(inv.profile?.goals?.[wkK]) || 0, reached_week: reachedSince(myLeads, wkS), list_n: myLeads.filter((l: any) => l.stage === "list").length, team: teamSet.has(em) || OB_DOMAINS().includes(em.split("@")[1] || ""), refs, texts, pages, copies, shots, clicks, aways, city, active_ms: Object.values(pages).reduce((a, p) => a + p.ms, 0) };
       });
       return json(req, { me: { email: me.email, name: me.name, picture: me.picture }, now: new Date().toISOString(), invites: out, sms_ready: smsReady() });
     }
@@ -692,7 +824,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const { data: inv } = await db.from("ob_invites").select("*").eq("id", id).single();
       const evs = await allRows(() => db.from("ob_events").select("sid,page,type,ms,data,at,city,region,country,ua").eq("invite_id", id).order("at", { ascending: true }));
       const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,ip,ua,agreement_version,agreement_sha256,terms").eq("invite_id", id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
-      const { data: leads } = await db.from("ob_leads").select("id,at,updated_at,business,city,contact,phone,how,stage,note").eq("invite_id", id).eq("archived", false).order("updated_at", { ascending: false }).limit(200);
+      const { data: leads } = await db.from("ob_leads").select("id,at,updated_at,business,city,contact,phone,how,stage,note,confirmed_at").eq("invite_id", id).eq("archived", false).order("updated_at", { ascending: false }).limit(200);
       const streak = inv ? await obStreak(inv.id) : 0;
       return json(req, { streak, streak_max: STREAK_MAX, leads: leads || [], invite: inv, events: evs || [], signature: sig || null, link: inv ? obLink(inv.token) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
     }
@@ -718,17 +850,50 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
   if (route === "ob-hook") {
     // Blooio webhook: their replies, plus delivered and read receipts. The secret k in the URL proves it came from our registration.
     if (url.searchParams.get("k") !== await obHookKey()) return json(req, { ok: false }, 403);
-    const ev = JSON.parse((await req.text()) || "{}"); const d = ev.data || {};
+    const ev = JSON.parse((await req.text()) || "{}");
+    // Blooio sends either { type, data: {...} } or a flat { event, sender, text, is_group, group_id, participants }.
+    const d = ev.data && typeof ev.data === "object" ? ev.data : ev;
+    const evType = String(ev.type || ev.event || "");
+    const evId = String(ev.id || ev.message_id || d.message_id || "");
     const mine = normPhone(env("OB_SMS_NUMBER") || "");
-    const phone = [d.contact?.identifier, d.sender, d.recipient].map((x: any) => normPhone(String(x || ""))).find((x: string) => /^\+1\d{10}$/.test(x) && x !== mine) || "";
+    const okPh = (x: string) => /^\+1\d{10}$/.test(x) && x !== mine;
+    const sender = [d.sender, d.contact?.identifier, d.from, d.recipient, d.external_id].map((x: any) => normPhone(String(x || ""))).find(okPh) || "";
+    const parts: string[] = (Array.isArray(d.participants) ? d.participants : []).map((p: any) => normPhone(String(typeof p === "string" ? p : (p?.identifier || p?.phone || "")))).filter(okPh);
+    const gid = String(d.group_id || (/^grp_/.test(String(d.external_id || d.chat_id || "")) ? (d.external_id || d.chat_id) : "") || "");
+    const inGroup = d.is_group === true || !!gid || parts.length > 1;
+    const phone = sender;
     if (!phone) return json(req, { ok: true });
-    const { data: inv } = await db.from("ob_invites").select("*").eq("phone", phone).eq("archived", false).order("sent_at", { ascending: false }).limit(1).maybeSingle();
+    // In a group text, file the message under the rep the group was started for (a team member's own rep profile is the wrong place).
+    let inv: any = null, gkey = "", from = "";
+    if (inGroup) {
+      const since = new Date(Date.now() - 21 * 864e5).toISOString();
+      const { data: starts } = await db.from("ob_events").select("invite_id,data,at").eq("sid", "sms").eq("type", "sms_out").gte("at", since).not("data->>group", "is", null).order("at", { ascending: false }).limit(50);
+      for (const st of starts || []) {
+        const who = String(st.data?.group || ""), tp = TEAM_PHONES[who]?.phone || "";
+        const { data: cand } = await db.from("ob_invites").select("*").eq("id", st.invite_id).maybeSingle();
+        if (!cand) continue;
+        const set = [cand.phone, tp];
+        if (set.includes(sender) && parts.every((x) => set.includes(x))) { inv = cand; gkey = who; break; }
+      }
+      const tm = Object.values(TEAM_PHONES).find((t) => t.phone === sender);
+      if (inv && sender !== inv.phone) from = tm ? tm.name : sender;
+    }
+    if (!inv) { const r0 = await db.from("ob_invites").select("*").eq("phone", phone).eq("archived", false).order("sent_at", { ascending: false }).limit(1).maybeSingle(); inv = r0.data; }
     if (!inv) return json(req, { ok: true });
-    const type = ({ "message.received": "sms_in", "message.delivered": "sms_delivered", "message.read": "sms_read", "message.failed": "sms_fail" } as Record<string, string>)[ev.type || ""];
+    const type = ({ "message.received": "sms_in", "message.delivered": "sms_delivered", "message.read": "sms_read", "message.failed": "sms_fail" } as Record<string, string>)[evType];
     if (!type) return json(req, { ok: true });
-    if (ev.id) { const { count } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("sid", "sms").contains("data", { hook: ev.id }); if (count) return json(req, { ok: true }); }
-    const inGroup = !!(d.group_id || d.group || (Array.isArray(d.participants) && d.participants.length > 2) || /^grp_/.test(String(d.chat_id || d.chatId || "")));
-    await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type, ms: 0, data: { hook: ev.id || "", text: String(d.text || "").slice(0, 1500), ...(inGroup ? { group: String(d.group_id || d.chat_id || d.chatId || "group") } : {}) } });
+    if (evId) { const { count } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("sid", "sms").contains("data", { hook: evId }); if (count) return json(req, { ok: true }); }
+    await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type, ms: 0, data: { hook: evId, text: String(d.text || "").slice(0, 1500), ...(inGroup ? { group: gkey || "group", gid, from } : {}) } });
+    if (type === "sms_in" && inGroup) {
+      // Group texts: tell the team, and Marcus answers in the group only when someone asks him by name.
+      await slack(`In the group text with ${inv.name}, ${from || inv.name} wrote: "${String(d.text || "").slice(0, 300)}" ${consoleLink(inv.id)}`);
+      if (/\bmarcus\b/i.test(String(d.text || ""))) {
+        const target = gid || [inv.phone, TEAM_PHONES[gkey]?.phone].filter(Boolean).join(",");
+        const job = groupAI(inv, gkey, target).catch((e) => console.log("group ai", e));
+        const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job;
+      }
+      return json(req, { ok: true });
+    }
     if (type === "sms_in") {
       await slack(`${inv.name} texted Marcus: "${String(d.text || "").slice(0, 300)}"`);
       await mailHtml(OB_TEAM(), `${inv.name} texted Marcus`, obMail(`${esc(firstName(inv.name))} sent a text.`,
@@ -743,8 +908,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
         const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job;
       }
       // Marcus answers on his own (skip messages inside group texts, which the team handles).
-      const isGroup = !!(d.group_id || d.group || (Array.isArray(d.participants) && d.participants.length > 2) || /^grp_/.test(String(d.chat_id || d.chatId || "")));
-      if (!isGroup) {
+      {
         const job2 = (async () => { if (!sent) await new Promise((ok) => setTimeout(ok, 1500)); await marcusAI(inv, String(d.text || "")); })().catch((e) => console.log("marcus", e));
         const rt2 = (globalThis as any).EdgeRuntime; if (rt2?.waitUntil) rt2.waitUntil(job2); else await job2;
       }
@@ -794,7 +958,10 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const lastAmt = lastTop && lastTop[0] ? Number(lastTop[0].usd) : 0;
       if (f.toppedUp && f.balance != null && (f.balance <= 0.3 * lastAmt || (f.daysLeft != null && f.daysLeft <= 10))) await aiAlert("low", `Balance about $${f.balance.toFixed(2)}`);
     }
+    // Monday 8am Pacific: one weekly summary to the sales coach (Bridgette), once.
+    if (dow === 1 && h >= 8 && await kvOnce("coach-" + weekKey())) await coachSummary();
     if (dow === 0 || dow === 6 || h < 9 || h >= 17) return json(req, { ok: true, skipped: "outside hours" });
+    await milestoneAlerts();
     const since = new Date(Date.now() - 30 * 864e5).toISOString();
     const { data: invs } = await db.from("ob_invites").select("*").gte("signed_at", since).eq("archived", false).neq("phone", "");
     let sent = 0;
@@ -818,26 +985,54 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: body, drip: next.n, by: "auto" } });
       if (ok) sent++;
     }
+    // Weekly check-in texts for every signed rep: Monday morning (pick your number) and Friday afternoon (how'd it go).
+    const slot = dow === 1 && h >= 9 && h < 12 ? "mon" : dow === 5 && h >= 13 && h < 16 ? "fri" : "";
+    if (slot) {
+      const wk = weekKey(), ws = weekStartMs(), key = `wk-${wk}-${slot}`;
+      const { data: reps } = await db.from("ob_invites").select("*").not("signed_at", "is", null).eq("archived", false).neq("phone", "");
+      for (const inv of reps || []) {
+        if (Date.now() - new Date(inv.signed_at).getTime() < 2 * 864e5) continue;
+        const evs = await allRows(() => db.from("ob_events").select("type,data,at").eq("invite_id", inv.id).eq("sid", "sms").order("at", { ascending: true }), 5000);
+        if (evs.some((e) => e.data?.drip === key)) continue;
+        const today = ptDate().toDateString();
+        if (evs.some((e) => e.type === "sms_out" && e.data?.by === "auto" && ptDate(new Date(e.at)).toDateString() === today)) continue;
+        const lastIn = evs.filter((e) => e.type === "sms_in").map((e) => e.at).sort().pop();
+        if (lastIn && Date.now() - new Date(lastIn).getTime() < 3 * 36e5) continue;
+        if (await obStreak(inv.id) >= STREAK_MAX - 1) continue;
+        const { data: lds } = await db.from("ob_leads").select("stage,at,updated_at").eq("invite_id", inv.id).eq("archived", false).limit(1000);
+        const n = reachedSince(lds || [], ws), goal = Number(inv.profile?.goals?.[wk]) || 0, fn = firstName(inv.profile?.preferred || inv.name), link = lastIn ? " " + hubTab(inv, "home") : "";
+        const body = slot === "mon"
+          ? `Happy Monday ${fn}! What's your number this week? Pick how many owners you'll reach out to. It's right on your home screen.${link} Bridgette checks in on everyone's number each week.`
+          : goal && n >= goal ? `You hit your number this week, ${fn}: ${n} of ${goal} owners. That's how this works. Enjoy the weekend!`
+          : `How's the week going, ${fn}? You've reached out to ${n} owner${n === 1 ? "" : "s"}${goal ? ` of your ${goal}` : ""} so far. Talked to anyone you haven't logged? Add them so they count.${link}`;
+        const ok = await smsSend(inv.phone, body);
+        await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: body, drip: key, by: "auto" } });
+        if (ok) sent++;
+      }
+    }
     return json(req, { ok: true, sent });
   }
 
   if (route === "ob-board") {
-    // Team leaderboard for signed reps: first name and last initial, points from training, leads and stage progress. No contact details.
+    // Team leaderboard: first name and last initial, points from real outcomes only. Also the rep's start class (same signing week).
     const b = JSON.parse((await req.text()) || "{}");
     const inv = await obInvite(String(b.t || ""));
     if (!inv || !inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
-    const { data: reps0 } = await db.from("ob_invites").select("id,name,profile,phone").not("signed_at", "is", null).eq("archived", false).limit(500);
+    const { data: reps0 } = await db.from("ob_invites").select("id,name,profile,phone,signed_at").not("signed_at", "is", null).eq("archived", false).limit(500);
     const reps = (reps0 || []).filter((r: any) => r.id === inv.id || !isTest(r.name + " " + (r.phone || "")));
-    const { data: lds } = await db.from("ob_leads").select("invite_id,stage").eq("archived", false).limit(5000);
-    const W: Record<string, number> = { talked: 75, intro: 125, booked: 325, signed: 1075, lost: 75 };
-    const rows = (reps || []).map((r: any) => {
-      const tr = (r.profile && r.profile.training) || {}; let pts = 0, passed = 0;
-      for (const [k, v] of Object.entries(tr) as any) { if (k === "final") { if (v.best >= 90) pts += 300; continue; } if (v.best >= 80) { passed++; pts += 150 + (v.best === 100 ? 100 : 0); } }
-      const mine = (lds || []).filter((l: any) => l.invite_id === r.id); for (const l of mine) pts += W[l.stage] || 75;
+    const ids = reps.map((r: any) => r.id);
+    const lds = ids.length ? await allRows(() => db.from("ob_leads").select("invite_id,stage,at,updated_at,confirmed_at").eq("archived", false).in("invite_id", ids), 50000) : [];
+    const refs = ids.length ? await allRows(() => db.from("ob_events").select("invite_id,type,data").eq("sid", "ref").in("type", ["ref_booked", "ref_cancel"]).in("invite_id", ids), 50000) : [];
+    const wk = weekKey(), ws = weekStartMs(), myClass = weekKey(new Date(inv.signed_at));
+    const rows = reps.map((r: any) => {
+      const mine = lds.filter((l: any) => l.invite_id === r.id);
+      const sc = repScore(mine, calBookedFrom(refs.filter((e: any) => e.invite_id === r.id)));
+      const tr = (r.profile && r.profile.training) || {}; const passed = Object.entries(tr).filter(([k, v]: any) => k !== "final" && v.best >= 80).length;
       const parts = String(r.profile?.preferred || r.name || "").trim().split(/\s+/);
-      return { me: r.id === inv.id, name: parts[0] + (parts[1] ? " " + parts[1][0] + "." : ""), pts, passed, leads: mine.length, booked: mine.filter((l: any) => l.stage === "booked" || l.stage === "signed").length };
-    }).sort((x: any, y: any) => y.pts - x.pts).slice(0, 50);
-    return json(req, { board: rows });
+      return { me: r.id === inv.id, name: parts[0] + (parts[1] ? " " + parts[1][0] + "." : ""), pts: sc.pts, leads: sc.leads, booked: sc.booked, closes: sc.closes, passed,
+        cls: weekKey(new Date(r.signed_at)) === myClass, wk: reachedSince(mine, ws), goal: Number(r.profile?.goals?.[wk]) || 0 };
+    }).sort((x: any, y: any) => y.pts - x.pts || y.leads - x.leads).slice(0, 60);
+    return json(req, { board: rows, class_week: myClass });
   }
 
   if (route === "ob-lead") {
@@ -846,7 +1041,44 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const inv = await obInvite(String(b.t || ""));
     if (!inv || !inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
     const str = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
-    const STAGES = ["talked", "intro", "booked", "signed", "lost"];
+    const STAGES = ["list", "talked", "intro", "booked", "signed", "lost"];
+    if (b.action === "warm") {
+      // Day one: owners the rep already knows. Saved as "On my list" (no points until they reach out).
+      const rows = (Array.isArray(b.people) ? b.people : []).slice(0, 30).map((x: any) => {
+        const ph = x.phone ? normPhone(String(x.phone)) : "";
+        const contact = str(x.name, 80), business = str(x.business, 120) || contact;
+        return { invite_id: inv.id, business, contact: contact === business ? "" : contact, phone: /^\+1\d{10}$/.test(ph) ? ph : "", how: "Someone I know", city: str(x.city, 80), stage: "list", note: str(x.relation, 200) };
+      }).filter((r: any) => r.business.length >= 2);
+      if (!rows.length) return json(req, { error: "Add at least one name." }, 400);
+      const { error } = await db.from("ob_leads").insert(rows);
+      if (error) return json(req, { error: "Couldn't save your list." }, 500);
+      await slack(`${inv.name} started their warm list: ${rows.length} owner${rows.length > 1 ? "s" : ""} they already know.`);
+      return json(req, { ok: true, n: rows.length });
+    }
+    if (b.action === "text") {
+      // Marcus writes the first text to someone on the rep's warm list. The rep sends it from their own phone.
+      const { data: l } = await db.from("ob_leads").select("*").eq("id", str(b.id, 60)).eq("invite_id", inv.id).single();
+      if (!l) return json(req, { error: "Couldn't find that person." }, 404);
+      const code = await ensureCode(inv), link = (code ? repLink(code) : OB_BOOK()).replace(/^https?:\/\//, "");
+      const who = firstName(l.contact || l.business), rep = firstName(inv.profile?.preferred || inv.name);
+      const fallback = `Hey ${who}! Random question. Have you checked if ChatGPT recommends ${l.contact ? l.business : "your business"} when someone asks for the best one nearby? I just joined a team that gets local businesses named by AI. Guaranteed. Worth a quick look: ${link}`;
+      const sys = "You write one short, warm text message from a sales rep to someone they already know who owns or runs a local business. Plain words, like a friend texting. 2 to 3 short sentences, under 320 characters. No em dashes, no emojis, no hashtags, no exclamation-heavy hype. Mention that they just joined Local AI Registry, a team that gets local businesses named when people ask ChatGPT or Google's AI for a recommendation, and that it's guaranteed. Never mention terms, prices or conditions. Never invent facts about the person. End with the link exactly as given. Return JSON {\"text\": string}.";
+      const prompt = `Rep's first name: ${rep}\nRecipient: ${l.contact || ""}\nBusiness: ${l.business}\nHow they know each other: ${l.note || "not given"}\nCity: ${l.city || "not given"}\nLink: ${link}`;
+      let text = "";
+      try {
+        const g = await gemini("warm", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 300, temperature: 0.7 } });
+        if (g.ok) text = String(JSON.parse(g.text).text || "").replace(/\u2014/g, ", ").trim();
+      } catch (_e) { text = ""; }
+      if (!text || !text.includes(link)) text = fallback;
+      return json(req, { text, phone: l.phone || "" });
+    }
+    if (b.action === "goal") {
+      const n = Math.max(1, Math.min(50, Math.round(Number(b.n) || 0)));
+      const wk = weekKey(), pr = { ...(inv.profile || {}) }; pr.goals = { ...(pr.goals || {}), [wk]: n };
+      await db.from("ob_invites").update({ profile: pr }).eq("id", inv.id);
+      await slack(`${inv.name} set their number for the week of ${wk}: ${n} owner${n > 1 ? "s" : ""}.`);
+      return json(req, { ok: true, week: wk, goal: n });
+    }
     if (b.action === "add") {
       const business = str(b.business, 120); if (business.length < 2) return json(req, { error: "Add the business name." }, 400);
       const ph = b.phone ? normPhone(String(b.phone)) : "";
@@ -860,11 +1092,13 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     if (b.action === "stage") {
       if (!STAGES.includes(b.stage)) return json(req, { error: "Pick a stage." }, 400);
       await db.from("ob_leads").update({ stage: b.stage, updated_at: new Date().toISOString() }).eq("id", str(b.id, 60)).eq("invite_id", inv.id);
-      if (b.stage === "booked" || b.stage === "signed") await slack(`${inv.name} moved ${str(b.business, 80) || "a lead"} to ${b.stage}.`);
+      if (b.stage === "booked") await slack(`${inv.name} booked a call with ${str(b.business, 80) || "a lead"}.`);
+      if (b.stage === "signed") await slack(`${inv.name} says ${str(b.business, 80) || "a lead"} signed. Confirm it in the console so the close counts: ${consoleLink(inv.id)}`);
+      if (b.stage === "intro") await slack(`${inv.name} reached out to ${str(b.business, 80) || "someone"}.`);
       return json(req, { ok: true });
     }
     if (b.action === "remove") { await db.from("ob_leads").update({ archived: true }).eq("id", str(b.id, 60)).eq("invite_id", inv.id); return json(req, { ok: true }); }
-    const { data: list } = await db.from("ob_leads").select("id,at,updated_at,business,city,contact,phone,how,stage,note").eq("invite_id", inv.id).eq("archived", false).order("updated_at", { ascending: false }).limit(300);
+    const { data: list } = await db.from("ob_leads").select("id,at,updated_at,business,city,contact,phone,how,stage,note,confirmed_at").eq("invite_id", inv.id).eq("archived", false).order("updated_at", { ascending: false }).limit(300);
     return json(req, { leads: list || [] });
   }
 
