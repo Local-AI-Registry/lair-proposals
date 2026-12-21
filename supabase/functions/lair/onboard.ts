@@ -326,6 +326,7 @@ async function milestoneAlerts() {
   const since = new Date(Date.now() - 50 * 864e5).toISOString();
   const { data: reps } = await db.from("ob_invites").select("*").gte("signed_at", since).eq("archived", false);
   for (const inv of reps || []) {
+    if (await isTeamEmail(inv.email)) continue;
     const { data: lds } = await db.from("ob_leads").select("stage,at,updated_at,confirmed_at").eq("invite_id", inv.id).eq("archived", false).limit(1000);
     const refs = await allRows(() => db.from("ob_events").select("type,data").eq("invite_id", inv.id).eq("sid", "ref").in("type", ["ref_booked", "ref_cancel"]), 5000);
     const ms = milestones(inv, lds || [], calBookedFrom(refs)).filter((m) => m.missed);
@@ -345,7 +346,8 @@ async function milestoneAlerts() {
 // Monday summary for the coach: last week's number vs. what they did, this week's number, and anyone behind.
 async function coachSummary() {
   const { data: reps0 } = await db.from("ob_invites").select("*").not("signed_at", "is", null).eq("archived", false);
-  const reps = (reps0 || []).filter((r: any) => !isTest(r.name + " " + (r.phone || "")));
+  const reps: any[] = [];
+  for (const r of reps0 || []) if (!isTest(r.name + " " + (r.phone || "")) && !(await isTeamEmail(r.email))) reps.push(r);
   if (!reps.length) return;
   const ws = weekStartMs(), lws = ws - 7 * 864e5, lastKey = weekKey(new Date(lws + 36e5 * 12)), wk = weekKey();
   const rows: string[] = [], plain: string[] = [];
@@ -840,6 +842,11 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const ok = await startGroup(inv, String(b.who || ""));
     return json(req, { ok, err: ok ? "" : LAST_SMS_ERR });
   }
+  if (route === "ob-admin-job") {
+    if (url.searchParams.get("k") !== await obHookKey()) return json(req, { ok: false }, 403);
+    if (url.searchParams.get("job") === "milestones") await milestoneAlerts();
+    return json(req, { ok: true });
+  }
   if (route === "ob-ai-ping") {
     // Health check for the AI chain (same secret as the webhook). Returns which model answered.
     if (url.searchParams.get("k") !== await obHookKey()) return json(req, { ok: false }, 403);
@@ -993,6 +1000,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const { data: reps } = await db.from("ob_invites").select("*").not("signed_at", "is", null).eq("archived", false).neq("phone", "");
       for (const inv of reps || []) {
         if (Date.now() - new Date(inv.signed_at).getTime() < 2 * 864e5) continue;
+        if (await isTeamEmail(inv.email)) continue;
         const evs = await allRows(() => db.from("ob_events").select("type,data,at").eq("invite_id", inv.id).eq("sid", "sms").order("at", { ascending: true }), 5000);
         if (evs.some((e) => e.data?.drip === key)) continue;
         const today = ptDate().toDateString();
