@@ -1,8 +1,8 @@
 {
 const $=id=>document.getElementById(id);
 const d=$('dots');let h='';for(let k=0;k<100;k++){h+=`<i class="${k>=75?'w':''}" style="--k:${k}"></i>`}d.innerHTML=h;
-$('big').innerHTML=[0,1,2].map(k=>`<i style="--k:${k}">$500</i>`).join('');
-$('small').innerHTML=[...Array(30)].map((_,k)=>`<i style="--k:${k+3};${k>21?'opacity:'+(1-(k-21)*.09).toFixed(2):''}"></i>`).join('');
+$('big').innerHTML='<i style="--k:0;width:auto;padding:0 14px;border-radius:28px">$2,000</i>';
+$('small').innerHTML=[...Array(30)].map((_,k)=>`<i style="--k:${k+1};${k>21?'opacity:'+(1-(k-21)*.09).toFixed(2):''}"></i>`).join('');
 
 
 document.documentElement.classList.add('js');

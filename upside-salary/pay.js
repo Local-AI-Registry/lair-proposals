@@ -16,10 +16,11 @@
   function series(months) {
     // Cohorts of clients by age; each month a new cohort of S.n joins. Conservative mode loses 20% a year, spread monthly.
     var out = [], cohorts = [], total = 0, keep = S.keep ? Math.pow(0.8, 1 / 12) : 1, intro = (T.pct_intro > 0 && T.intro_months > 0 && (T.intro_solo ? S.how === 'close' : S.how !== 'refer')) ? T.pct_intro / 100 : 0;
+    var d91 = OBTerms.hasD91(T) ? (S.how === 'close' ? T.bonus_solo : T.bonus_team) * (S.price < 5000 ? 0.7 : 1) : 0;
     for (var m = 1; m <= months; m++) {
       cohorts.push({ age: 0, n: S.n });
       var pay = 0, alive = 0;
-      cohorts.forEach(function (c) { var r = intro && c.age < T.intro_months ? Math.max(intro, rate()) : rate(); pay += c.n * S.price * r; alive += c.n; c.age++; c.n *= keep; });
+      cohorts.forEach(function (c) { var r = intro && c.age < T.intro_months ? Math.max(intro, rate()) : rate(); pay += c.n * S.price * r; if (d91 && c.age === 3) pay += c.n * d91; alive += c.n; c.age++; c.n *= keep; });
       total += pay; out.push({ m: m, pay: pay, total: total, clients: Math.round(alive) });
     }
     return out;
@@ -49,12 +50,13 @@
   window.OBPay = function (root, me) {
     if (!root || root._done || !window.OBTerms) return; root._done = 1;
     T = OBTerms.clean(me.terms || {}); var R = rates();
-    var bon = T.pct_intro > 0 && T.intro_months > 0;
+    var d91 = OBTerms.hasD91(T), bon = (T.pct_intro > 0 && T.intro_months > 0) || (d91 && T.bonus_solo > T.bonus_team);
     if (!T.pct_close && !bon) S.how = T.pct_meet ? 'meet' : 'refer';
     var how = [['refer', OBIcon('users'), 'You refer', R.refer], ['meet', OBIcon('users'), 'You close with Aneesh or Steve', R.meet], ['close', OBIcon('trophy'), 'You close on your own', R.close]].filter(function (h, i) { return i === 0 || h[3] > R.refer || (i === 2 && (h[3] > R.meet || bon)); });
     root.innerHTML =
       '<div class="prates">' + how.map(function (h) { return '<div><i>' + h[1] + '</i><b>' + h[3] + '%</b><span>' + h[2] + '</span><em>of every payment, every month they stay</em></div>'; }).join('') +
       (T.pct_intro > 0 && T.intro_months > 0 ? '<div class="pbonus"><i>' + OBIcon('star') + '</i><b>' + T.pct_intro + '%</b><span>Closing bonus</span><em>on the first ' + T.intro_months + ' months of deals you close' + (T.intro_solo ? ' on your own' : '') + '</em></div>' : '') +
+      (d91 ? '<div class="pbonus"><i>' + OBIcon('star') + '</i><b>' + money(T.bonus_team) + (T.bonus_solo > T.bonus_team ? ' / ' + money(T.bonus_solo) : '') + '</b><span>Day-91 bonus</span><em>once for each client still paying on day 91' + (T.bonus_solo > T.bonus_team ? ', the bigger one if you closed it on your own' : '') + '</em></div>' : '') +
       (T.pct_lumis > 0 ? '<div><i>' + OBIcon('spark') + '</i><b>' + T.pct_lumis + '%</b><span>Lumis brand deals</span><em>of first-year cash when a brand you introduce signs</em></div>' : '') + '</div>' +
 
       '<div class="pcalc"><span class="dkick">Calculator 1 \u00b7 Build your book</span><h3>Every client you add keeps paying you. <span class="g">That\u2019s how it stacks.</span></h3>' +

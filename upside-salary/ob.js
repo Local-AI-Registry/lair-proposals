@@ -51,7 +51,7 @@
     if (dcn && window.OBTerms) {
       var tt = OBTerms.clean(me.terms || {}), rate = OBTerms.total(tt), intro = tt.pct_intro > rate ? tt.pct_intro : 0, im = intro ? Math.min(12, tt.intro_months || 0) : 0;
       var money = function (v) { return '$' + Math.round(v).toLocaleString('en-US'); };
-      var calc = function () { var n = +dcn.value; document.getElementById('dcnv').textContent = n; var m = n * 5000 * rate / 100; document.getElementById('dcm').textContent = money(m); document.getElementById('dcy').textContent = money(n * 5000 * (intro * im + rate * (12 - im)) / 100); };
+      var calc = function () { var n = +dcn.value; document.getElementById('dcnv').textContent = n; var m = n * 5000 * rate / 100; document.getElementById('dcm').textContent = money(m); document.getElementById('dcy').textContent = money(n * 5000 * (intro * im + rate * (12 - im)) / 100 + n * (tt.bonus_solo || 0)); };
       dcn.addEventListener('input', calc); calc();
     }
     // Sticky "Sign your agreement" pill on every page until they sign (not on the agreement page itself).
