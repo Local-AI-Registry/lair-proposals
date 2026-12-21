@@ -60,3 +60,17 @@ alter table ob_invites add column if not exists profile jsonb not null default '
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 select cron.schedule('ob-drip', '5 * * * *', $$ select net.http_post(url := 'https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-drip', body := '{}'::jsonb, headers := '{"content-type":"application/json"}'::jsonb) $$);
+
+-- ---- Added Dec 2026 (already applied to the live database) ----
+create table if not exists ob_leads (id uuid primary key default gen_random_uuid(), invite_id uuid, at timestamptz default now(), updated_at timestamptz default now(),
+  business text, place_id text, city text, contact text, phone text, how text, stage text default 'talked', note text, archived boolean default false,
+  confirmed_at timestamptz, confirmed_by text);
+-- stage: list (warm list, no points) | talked | intro | booked | signed | lost. A close counts only once the team confirms it (confirmed_at).
+create table if not exists ob_ai_usage (id bigserial primary key, at timestamptz default now(), kind text, model text, in_tok int default 0, out_tok int default 0, grounded boolean default false, cost_usd numeric default 0, ok boolean default true, err text);
+create table if not exists ob_ai_credit (id bigserial primary key, at timestamptz default now(), usd numeric, note text, by_email text);
+create table if not exists ob_ai_alerts (id bigserial primary key, at timestamptz default now(), kind text, body text);
+-- Console access for people on personal (non-work) Google accounts.
+create table if not exists ob_team (email text primary key, name text, added_by text, added_at timestamptz default now());
+-- Run-once keys for weekly jobs (e.g. the Monday coach summary).
+create table if not exists ob_kv (k text primary key, v jsonb default '{}'::jsonb, at timestamptz default now());
+alter table ob_leads enable row level security; alter table ob_team enable row level security; alter table ob_kv enable row level security;

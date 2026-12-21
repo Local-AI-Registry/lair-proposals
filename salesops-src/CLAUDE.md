@@ -1,0 +1,68 @@
+# Sales Ops platform: how to change it
+
+This folder is the source for **salesops.localairegistry.com**: the rep hub (`/join/`), the team console (root), the onboarding package pages, and Sales Training 101. The backend is the Supabase edge function in `supabase/functions/lair/`. Marcus Hale (the iMessage assistant) lives in that backend.
+
+Steve's Claude also works on this code. Always `git pull --rebase` before you start and again before you push. Never force-push.
+
+## Where things live
+
+| What you want to change | Edit this |
+|---|---|
+| Hub page layout and copy (Home, Training, Near me, Leads, Wins, Pay, Marketing, Account) | `salesops-src/src/hub_body.html`, styles in `salesops-src/src/hub.css` |
+| Hub behavior (Today card, warm list, points, leads, wins, leaderboard) | `upside-salary/rep.js` |
+| Training courses and quizzes | `upside-salary/training.js` |
+| Pay calculators | `upside-salary/pay.js` |
+| Team console (people, texting, invite flow, comp presets) | layout `salesops-src/src/team_body.html`, styles `salesops-src/src/team.css`, behavior `upside-salary/team/team.js` |
+| Sales Training 101 handbook | `salesops-src/src/pb_body.html`, `salesops-src/src/pb.css` |
+| Company, compensation and agreement pages | `salesops-src/src/co_top.html`, `co_bot.html`, `agr_top.html`, `frag1.html`, `frag2.html`, `body2.html`, `template.html` |
+| Shared page plumbing (tracking, sign-in by link) | `upside-salary/ob.js`, `upside-salary/terms.js`, `upside-salary/sign.js` |
+| Backend: Marcus's replies, texts, drips, leads, points, milestones, console API | `supabase/functions/lair/onboard.ts` |
+| Database tables | `supabase/onboarding.sql` (a record only; changes are run in the Supabase SQL editor) |
+
+Never edit the built files in the `salesops` repo by hand, or the redirect stubs in `upside-salary/*.html`. They are overwritten on every build.
+
+## One-time setup
+
+1. Clone both repos side by side:
+   ```
+   git clone https://github.com/Local-AI-Registry/lair-proposals.git
+   git clone https://github.com/Local-AI-Registry/salesops.git
+   ```
+2. Accept the Supabase invite in your email (Developer access to the Local AI Registry org). Then install the Supabase CLI and run `supabase login`.
+3. Python 3 is the only build requirement. Nothing to install.
+
+## Change, build, check, publish
+
+1. Make the change in `lair-proposals` (see the table above).
+2. Build: `bash salesops-src/build/ship.sh` from inside `lair-proposals`. This writes the finished site into `../salesops`. If the salesops repo is somewhere else, set `SALESOPS_DIR=/path/to/salesops` first.
+3. Check it: `cd ../salesops && python3 -m http.server 8080`, then open `http://localhost:8080/join/?t=<a rep token>&pv=1`. `pv=1` is preview mode, so nothing is tracked or saved. Look at it at phone width (390px) and at desktop width.
+4. Publish:
+   - Commit and push `lair-proposals`.
+   - Commit and push `salesops`. GitHub Pages puts it live in about a minute.
+
+## Backend changes
+
+1. Edit `supabase/functions/lair/onboard.ts`.
+2. Deploy: `supabase functions deploy lair --project-ref wuizvwjkxszawqvutceu`
+   - `supabase/config.toml` keeps JWT verification **off**. Leave it off. Rep pages and the Blooio and Calendly webhooks call the function without a Supabase login. Turning it on breaks every rep page and all texting.
+3. Check it's alive: `curl -s https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-terms` should return JSON.
+4. Commit and push `lair-proposals`, so the repo always matches what's deployed.
+5. Database changes: run them in the Supabase dashboard SQL editor, then add the same statement to `supabase/onboarding.sql`.
+
+## Rules that keep this safe
+
+- **Testing never texts real people.** Use names starting with `ZZ Test` and phone numbers like `+1555000000X`. Those numbers are dry-run: nothing is sent, and Slack and email are skipped. Delete your test rows when you're done (`... where name like 'ZZ Test%'` across ob_events, ob_leads, ob_signatures, ob_invites).
+- **No keys or passwords in code.** All secrets (Gemini, Blooio, Google, Calendly, Maps) live in Supabase, under Edge Functions, then Secrets. Code reads them with `env("NAME")`.
+- **No email addresses hardcoded in code.** Use the `OB_NOTIFY` / `OB_COACH` secrets or the `ob_team` table.
+- **Blooio's texting limit:** Marcus can send at most 4 texts in a row before the person texts him back 1:1. Group texts don't count. Automatic texts stop at 3. Don't remove that guard (`obStreak`).
+- **Group texts:** the webhook files group messages under the rep the group was started for, with `data.group` and `data.from`. Marcus only answers in a group when someone says his name.
+- **Points come from real results only:** 25 per owner reached, 250 per booked call, 1,000 per close the team confirms. Training earns titles, not points.
+
+## Writing style (Steve's rules)
+
+- Plain words a busy doctor can skim. Short sentences. No em dashes.
+- Headlines 7 words max. No single word stranded on its own line, at phone or desktop width.
+- Light mode only.
+- Never write terms or fine print in copy. Say "Guaranteed" and stop.
+- Only use stats we have a source for (see the Stats course in `training.js`).
+- Make the company look big: real team, real logos.

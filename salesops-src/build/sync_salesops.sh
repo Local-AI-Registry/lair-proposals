@@ -1,0 +1,51 @@
+#!/bin/bash
+# Copy the built onboarding pages from lair-proposals/upside-salary into the salesops repo layout.
+set -e
+HERE=$(cd "$(dirname "$0")" && pwd); LP=$(cd "$HERE/../.." && pwd)
+S=${SALESOPS_DIR:-$(cd "$LP/.." && pwd)/salesops}; U=$LP/upside-salary
+export S U
+mkdir -p $S/join
+cp -r $U/index.html $U/ob.js $U/terms.js $U/sign.js $U/rep.js $U/icons.js $U/kit.js $U/social.js $U/pay.js $U/training.js $U/manifest.json $U/icon-180.png $U/icon-192.png $U/icon-512.png $U/a2h $U/company $U/compensation $U/agreement $U/playbook $S/join/
+cp -r $U/corporate $S/
+cp $U/sw.js $S/sw.js
+cp $U/team/team.js $S/team.js; cp $U/team/index.html $S/index.html
+cd $S && python3 - <<'PY'
+import glob
+s=open('index.html').read().replace('href="../?team=1"','href="join/?team=1"').replace("'upside-salary-team'","'salesops-team'"); open('index.html','w').write(s)
+x=open('index.html').read().replace('../terms.js','join/terms.js'); open('index.html','w').write(x)
+s=open('team.js').read().replace('https://proposals.localairegistry.com/upside-salary/','https://salesops.localairegistry.com/join/'); open('team.js','w').write(s)
+for f in glob.glob('join/**/*.html',recursive=True)+glob.glob('corporate/*.html'):
+    s=open(f).read().replace("'upside-salary","'salesops-join").replace('<meta name="robots" content="noindex">','<meta name="robots" content="noindex,nofollow">'); open(f,'w').write(s)
+PY
+grep -rl "proposals.localairegistry.com" $S && echo "WARNING old URLs" || echo synced
+
+# Old proposals URLs now redirect to salesops (keeps ?t= links and #anchors working).
+python3 - <<'PY'
+import os
+U=os.environ['U']
+m={'index.html':'join/','company/index.html':'join/company/','compensation/index.html':'join/compensation/','agreement/index.html':'join/agreement/','playbook/index.html':'join/playbook/','team/index.html':'','corporate/index.html':'corporate/'}
+for f,t in m.items():
+    dest='https://salesops.localairegistry.com/'+t
+    html=f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Moved to Sales Ops | Local AI Registry</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url={dest}"><link rel="canonical" href="{dest}"><script>location.replace("{dest}"+location.search+location.hash)</script></head><body><p>This page moved to <a href="{dest}">{dest}</a>.</p></body></html>
+'''
+    open(os.path.join(U,f),'w').write(html)
+print('redirects written')
+PY
+
+# Cache-bust: stamp each script tag with a hash of the file it loads, so browsers never run a stale copy.
+python3 - <<'PY'
+import hashlib, os, re
+root = os.environ['S']
+for dp, _, fs in os.walk(root):
+    if '.git' in dp: continue
+    for f in fs:
+        if not f.endswith('.html'): continue
+        p = os.path.join(dp, f); s = open(p).read()
+        def stamp(m):
+            src = m.group(1); path = os.path.normpath(os.path.join(dp, src))
+            if not os.path.exists(path): return m.group(0)
+            h = hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]
+            return 'src="%s?v=%s"' % (src, h)
+        n = re.sub(r'src="([^"?:]+\.js)\?v=[^"]*"', stamp, s)
+        if n != s: open(p, 'w').write(n)
+PY

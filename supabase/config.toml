@@ -1,0 +1,6 @@
+project_id = "wuizvwjkxszawqvutceu"
+
+# The lair function is called straight from rep pages and webhooks (Blooio, Calendly) with no Supabase login.
+# Keep JWT verification OFF or every rep page and the texting webhook break.
+[functions.lair]
+verify_jwt = false

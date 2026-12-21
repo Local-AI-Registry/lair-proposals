@@ -1,0 +1,153 @@
+<div class="bar"><b>TEAM ONLY</b>Onboarding console for Local AI Registry and Lumis&nbsp;Cognition.</div>
+<div class="nav">
+  <a class="lumis" href="../?team=1">{{EMBLEM}}Lumis Cognition</a>
+  <span class="navr"><span class="x">and</span>{{LAIRLOCKUP}}</span>
+</div>
+<main class="tc">
+  <!-- SIGN IN -->
+  <section class="sec" id="gate">
+    <div class="wrap">
+      <div class="t">
+        <span class="eye" style="display:flex;justify-content:center">Team only</span>
+        <h1><span class="g">Onboarding</span> <span class="nw">console.</span></h1>
+        <p class="sub">Sign in with your Local AI Registry Google account to invite people and see how they're&nbsp;doing.</p>
+      </div>
+      <div class="gatebox">
+        <div id="gbtn"></div>
+        <p class="gerr" id="gerr" role="alert"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <section class="ib" id="app" hidden>
+    <header class="ibtop">
+      <div class="ibl"><span class="ibmark">{{EMBLEM}}</span><b class="ibname">Onboarding</b>
+        <nav class="ibtabs" role="tablist"><button type="button" class="on" data-view="inbox">People</button><button type="button" data-view="pipe">Pipeline</button></nav></div>
+      <div class="ibr"><div class="ctaw"><button class="cta inv-cta" id="invopen" type="button">+ Invite someone</button><span class="capnote" data-cap></span></div>
+        <img id="meimg" alt="" class="meimg"><span id="mename" hidden></span><button class="lnk" id="signout" type="button">Sign out</button></div>
+    </header>
+        <form class="inv" id="invform" novalidate role="dialog" aria-modal="true" aria-labelledby="invtitle">
+          <div class="invbox">
+          <div class="invhd">
+            <div><span class="stepno" id="stepno">Step 1 of 4</span><h2 class="ch" id="invtitle">Who are you inviting?</h2></div>
+            <button type="button" class="invx" id="invclose" aria-label="Close">&#10005;</button>
+          </div>
+          <div class="stepbar"><i class="on"></i><i></i><i></i><i></i></div>
+
+          <div class="step" data-step="1">
+            <p class="capwarn" id="capwarn" hidden>Today's 5 welcome texts are used up. That's Blooio's daily limit for texting new people. This invite still goes out by email, and you can hit Resend tomorrow to text&nbsp;them.</p>
+            <label>Full name<input id="iname" autocapitalize="words" autocomplete="off" placeholder="First and last name" required></label>
+            <label>Email<input id="iemail" type="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="name@example.com" required></label>
+            <label>Mobile <span class="opt">(for their welcome text)</span><input id="iphone" type="tel" inputmode="tel" maxlength="14" autocomplete="off" placeholder="(555) 555-5555"></label>
+          </div>
+
+          <div class="step" data-step="2" hidden>
+            <p class="cs">Pick a starting plan. You can change any number on the next step or from the review, within the allowed&nbsp;limits.</p>
+            <div class="kinds">
+              <button type="button" class="kind" data-preset="ref"><b>New referral partner</b><span>Sends us names. We do the rest. 5% while the client&nbsp;stays.</span></button>
+              <button type="button" class="kind on" data-preset="std"><b>Sales rep</b><span>Refers, books and closes. 5%, 10% or 15% depending on how much they&nbsp;do.</span></button>
+              <button type="button" class="kind" data-preset="ind"><b>Independent rep</b><span>Aneesh&rsquo;s plan. 5% to refer, 10% if they close it themselves, plus 10% of a Lumis brand&rsquo;s first year. No quota, no&nbsp;territory.</span></button>
+              <button type="button" class="kind" data-preset="max"><b>Tenured rep</b><span>Experienced closer. Sales rep pay plus 25% of the first 3 months. The most we&nbsp;offer.</span></button>
+            </div>
+            <div class="seg" role="radiogroup" aria-label="Employment type"><span>Paid as</span><button type="button" class="on" data-type="1099">1099 contractor</button><button type="button" data-type="W-2">W-2 employee</button></div>
+            <select id="itype" hidden><option value="1099">1099 contractor</option><option value="W-2">W-2 employee</option></select>
+            <select id="irole" hidden><option>Sales rep</option><option>Referral partner</option></select>
+          </div>
+
+          <div class="step" data-step="3" hidden>
+            <fieldset class="terms" id="iterms">
+              <div class="tsum" id="tsum"></div>
+              <label>Their title<select id="ititlesel"><option>Practice Growth Partner</option><option>Senior Practice Growth Partner</option><option>Referral Partner</option><option>Sales Executive</option><option value="__other">Other (type it)</option></select></label>
+              <label id="ititlew" hidden>Type their title<input id="ititle" autocomplete="off" maxlength="60" placeholder="Their title"></label>
+              <label>They report to<select id="ireports"><option value="Steve Lee, Chief Executive Officer, Local AI Registry">Steve Lee, CEO</option><option value="Aneesh Patel, Co-founder and Chief Executive Officer, Lumis Cognition" selected>Aneesh Patel, CEO of Lumis</option><option value="Bridgette DeBrino, VP of Marketing and Sales">Bridgette DeBrino, VP of Sales</option><option value="Eric Sim, Chief Operating Officer">Eric Sim, COO</option></select></label>
+              <details class="tadv"><summary>Change the percentages</summary><div class="tgrid" id="tmain"></div></details>
+              <details class="tadv"><summary>Agreement fine print <span class="sm">(already filled in)</span></summary><div class="tgrid" id="tadv"></div></details>
+              <div class="presets" hidden><button type="button" class="pchip" data-preset="ref"></button><button type="button" class="pchip on" data-preset="std"></button><button type="button" class="pchip" data-preset="max"></button><button type="button" class="pchip" data-preset="ind"></button></div>
+            </fieldset>
+          </div>
+
+          <div class="step" data-step="4" hidden>
+            <div class="review" id="review"></div>
+            <label>Note for the team <span class="opt">(optional)</span><textarea id="inote" rows="2" placeholder="Where you met, who referred them"></textarea></label>
+          </div>
+
+          <div class="step" data-step="5" hidden>
+            <div class="sent" id="sent">
+              <span class="bigok">&#10003;</span>
+              <p class="sentt" id="sentmsg"></p>
+              <ul class="sentlist" id="sentlist"></ul>
+            </div>
+          </div>
+
+          <p class="ierr" id="ierr" role="alert"></p>
+          <div class="invft">
+            <button type="button" class="b" id="iback">Back</button>
+            <button type="button" class="cta" id="inext">Next</button>
+            <button type="submit" class="cta" id="ibtn" hidden>Send their onboarding package</button>
+            <button type="button" class="b" id="ianother" hidden>Invite another</button>
+            <button type="button" class="cta" id="idone" hidden>Done</button>
+          </div>
+          </div>
+        </form>
+
+    <div class="ibview ibin" id="vinbox">
+      <aside class="ibp" aria-label="People">
+        <div class="ibph"><input id="q" type="search" placeholder="Search people">
+          <div class="chips" id="fchips"><button type="button" class="on" data-f="all">All <em id="c-all"></em></button><button type="button" data-f="nudge">Needs a nudge <em id="c-nudge"></em></button><button type="button" data-f="unopened">Not opened <em id="c-unopened"></em></button><button type="button" data-f="opened">Reading <em id="c-opened"></em></button><button type="button" data-f="signed">Signed <em id="c-signed"></em></button><button type="button" data-f="canceled">Canceled <em id="c-canceled"></em></button></div>
+          <select id="fby" aria-label="Invited by"><option value="">Invited by anyone</option></select></div>
+        <div class="ibrows" id="rows"></div>
+        <p class="empty" id="empty" hidden>No one here. Tap + Invite someone to start.</p>
+      </aside>
+      <section class="ibc" id="pconv" aria-label="Conversation and activity">
+        <div class="ibempty"><b>Pick someone on the left</b><span>Their texts with Marcus and everything they did shows up here.</span></div>
+      </section>
+      <aside class="ibi" id="pinfo" aria-label="Profile and insights"></aside>
+    </div>
+
+    <div class="ibview ibpipe" id="vpipe" hidden>
+      <div class="wrap wide">
+        <details class="card auto" open>
+          <summary><b>What Marcus does on his own</b><span>Every text Marcus sends, and when</span></summary>
+          <ol class="autol">
+            <li><b>You send an invite</b><span>Email with their package, plus a short hello text from Marcus. No links in that first text (iMessage blocks links until they reply).</span></li>
+            <li><b>They text back for the first time</b><span>Marcus sends their package link (or their hub link if they already signed) and his contact card.</span></li>
+            <li><b>Any text from them</b><span>Marcus answers in a few seconds as their coach: questions, pay, what to say, next step. If they want help, he offers a group text with Bridgette, Steve or Aneesh, and starts it when they say yes.</span></li>
+            <li><b>They sign</b><span>Welcome text with their hub and the three things to do first.</span></li>
+            <li><b>First week after signing</b><span>Up to 5 tips, one at a time: training, LinkedIn, Instagram, Near me, first lead. Weekdays 9 to 5 Pacific only, skipped if they texted in the last 12 hours or already did that step.</span></li>
+            <li><b>Every Monday and Friday</b><span>Monday morning: &ldquo;What&rsquo;s your number this week?&rdquo; Friday afternoon: how many owners they reached against their number. Never more than one automatic text a day.</span></li>
+            <li><b>First 45 days</b><span>If a rep misses a milestone (first lead by day 7, first booked call by day 14, first close by day 45), Bridgette gets an email and Slack to nudge them personally. Marcus doesn&rsquo;t send another automatic text for it.</span></li>
+            <li><b>Monday 8am</b><span>Bridgette gets one summary: each rep&rsquo;s number last week, what they did, this week&rsquo;s number, and who&rsquo;s behind.</span></li>
+            <li><b>You text from here</b><span>Your text goes out as Marcus, and Marcus stays quiet for 30 minutes so you two don&rsquo;t talk over each other.</span></li>
+          </ol>
+          <p class="autonote"><b>The one hard limit:</b> Marcus can send 4 texts in a row before the person has to text him back. That&rsquo;s the texting service&rsquo;s rule, not ours. Automatic texts stop at 3 so you always keep the last one. Group texts don&rsquo;t count toward it. When someone hits the limit, their chat says so and Send is paused.</p>
+          <p class="autonote"><b>Group texts:</b> everything said in a group shows up in the rep&rsquo;s chat here, with who said it. If someone in the group asks Marcus something by name, he answers in the group. You can also reply to the group from here: pick &ldquo;The group text&rdquo; above the message box.</p>
+          <p class="autonote"><b>Closes:</b> when a rep marks a lead Signed, confirm it on their profile. Only confirmed closes count for points and the first-close milestone.</p>
+        </details>
+        <div class="card aic" id="aic">
+          <h2 class="ch">AI credit</h2>
+          <p class="aisub">Gemini runs Marcus's replies, suggested replies and the AI check in Near me. Google doesn't share the balance, so this is our estimate from every call we make. You'll get an email when it's 10 days from running out.</p>
+          <div class="aigrid"><div><b id="ai-bal">&ndash;</b><span>Estimated balance</span></div><div><b id="ai-day">&ndash;</b><span>Spend per day (last 7 days)</span></div><div><b id="ai-left">&ndash;</b><span>Runs out</span></div><div><b id="ai-calls">&ndash;</b><span>AI calls this week</span></div></div>
+          <p class="aierr" id="ai-err" hidden></p>
+          <form class="aitop" id="aitop"><label>I just added<span class="aimoney">$<input id="ai-usd" type="number" inputmode="decimal" min="1" step="1" placeholder="25"></span></label><button type="submit" class="cta">Log top-up</button><a class="dsave" href="https://aistudio.google.com/projects" target="_blank" rel="noopener">Top up in AI Studio</a></form>
+          <p class="aisub" id="ai-auto"></p>
+        </div>
+        <div class="card pipe">
+          <h2 class="ch">Pipeline</h2>
+          <div class="kpis">
+            <button type="button" class="kpi" data-f="all"><b id="k-all">0</b><span>Invited</span></button>
+            <button type="button" class="kpi warn" data-f="unopened"><b id="k-unopened">0</b><span>Not opened yet</span></button>
+            <button type="button" class="kpi" data-f="opened"><b id="k-opened">0</b><span>Opened</span></button>
+            <button type="button" class="kpi good" data-f="signed"><b id="k-signed">0</b><span>Signed</span></button>
+          </div>
+          <details class="more" id="pmore" open>
+            <summary>Funnel and who invited them</summary>
+            <div class="pgrid"><div><h3 class="ch2">How far they've gotten</h3><div class="funnel" id="funnel"></div></div>
+            <div><h3 class="ch2">By who invited them</h3><div class="byw" id="byw"></div></div></div>
+          </details>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="fab" id="fab">+ Invite <span class="capnote" data-cap></span></button>
+  </section>
+</main>
