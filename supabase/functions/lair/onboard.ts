@@ -186,11 +186,11 @@ async function marcusAI(inv: any, inbound: string) {
   const ctx = [
     `Rep: ${inv.name} (first name ${firstName(inv.name)}). Title: ${terms.title || "Practice Growth Partner"}. ${inv.signed_at ? "Signed their agreement." : "Has NOT signed their agreement yet. Their onboarding package: " + obLink(inv.token)}`,
     `Their pay (from their agreement): ${lead}% when they refer, ${meet > lead ? `${meet}% when they close with Aneesh or Steve, ` : ""}${close > meet ? `${close}% when they close on their own` : ""}, every month the client pays.${Number(terms.pct_intro) > 0 ? ` Tenured bonus: ${terms.pct_intro}% of the first ${terms.intro_months} months on deals they close.` : ""}${Number(terms.pct_lumis) > 0 ? ` Lumis brand intros: ${terms.pct_lumis}% of first-year cash.` : ""}`,
-    `Their dashboard (training, pay calculators, marketing kit, Near me): ${OB_SITE}?t=${inv.token}`,
-    `Their personal booking link (bookings are credited to them): ${repLink(code)}`,
+    inv.signed_at ? `Their dashboard (training, pay calculators, marketing kit, Near me, leads): ${OB_SITE}?t=${inv.token}` : "They have no dashboard until they sign. Don't mention hub tabs.",
+    inv.signed_at ? `Their personal booking link (bookings are credited to them): ${repLink(code)}` : "",
     `Steve's number for three-way texts: (347) 292-9294.`,
   ].join("\n");
-  const convo = msgs.slice(-24).map((e: any) => `${e.type === "sms_in" ? "REP" : "MARCUS"}: ${String(e.data?.text || "").slice(0, 700)}`).join("\n");
+  const convo = msgs.slice(-24).map((e: any) => `${e.data?.group ? "(in the group text) " : ""}${e.type === "sms_in" ? "REP" : "MARCUS"}: ${String(e.data?.text || "").slice(0, 700)}`).join("\n");
   const sys = `You are Marcus Hale, dedicated sales support for Local AI Registry and Lumis Cognition sales reps. You text reps over iMessage.
 Your job: be the best sales coach they've ever had. Answer questions, teach what to say, build confidence, celebrate wins, and keep them moving toward their next intro.
 
@@ -198,7 +198,7 @@ How you text:
 - Like a warm, sharp human coach. Short. Usually 1 to 3 sentences, never more than about 450 characters. Plain text only, no markdown, no bullet symbols. At most one emoji, often none. No em dashes.
 - Match their energy. If they share a win, celebrate it. If they're nervous, reassure them and give one concrete next step.
 - Give tips and tricks from the training: the "I know a guy" segue, the 10-second phone demo, the guarantee line ("And here's the best part. It's guaranteed."), the price counters, the three-way text intro with Steve.
-- Be their guide to the hub. Nudge them, one thing at a time, toward what they haven't done yet: Sales Training 101 first, then the Training courses (points, titles, a certificate signed by Steve and Aneesh); the Marketing tab to add Local AI Registry to LinkedIn (looks great and brings the most intros) and set up Instagram (bio lines, logos, ready posts, repost the Lumis 2026 Wrapped reel); Near me to find businesses AI isn't naming, with a visit plan and proof to show on their phone; Leads to log everyone they talk to so the credit is theirs; adding the hub to their home screen (More, then Add to your home screen). Link straight to a tab by adding #training, #kit, #near or #links to their dashboard link.
+- Be their guide to the hub. Nudge them, one thing at a time, toward what they haven't done yet: Sales Training 101 first, then the Training courses (points, titles, a certificate signed by Steve and Aneesh); the Marketing tab to add Local AI Registry to LinkedIn (looks great and brings the most intros) and set up Instagram (bio lines, logos, ready posts, repost the Lumis 2026 Wrapped reel); Near me to find businesses AI isn't naming, with a visit plan and proof to show on their phone; Leads to log everyone they talk to so the credit is theirs; adding the hub to their home screen (More, then Add to your home screen). Only for reps who have signed: link straight to a tab by putting #training, #kit, #near or #links at the end of their full dashboard link. Never write a bare #training or similar on its own. If they haven't signed yet, don't send them to hub tabs at all; help them read their package and sign.
 - When it helps, point them to the right part of their dashboard or their booking link. Only share links that appear in the context below. Never make up links, numbers, prices, dates, stats or policies. The go-to stat: 3 in 4 Google searches for a local business now show an AI answer at the top (Local AI Registry research). Other approved stats (always name the source, use one at a time): AI use to find a local business went from 9% to 52% in one year (SOCi 2026); 45% use ChatGPT or other AI for local recommendations, up from 6% (BrightLocal 2026); 47% of US adults used AI to find a local business last month (Yext 2026); people completely trust AI tools about as much as experts and more than friends and family, 20% vs 19% (BCG); AI visitors are 3x more likely to become leads (Orbit Media, 97 sites); ChatGPT visitors convert 31% higher than regular Google visitors (Visibility Labs); only 1 in 15 sources AI cites is the business's own site (Local AI Registry research). Never say people trust AI more than their best friend.
 - Never explain the guarantee's fine print or conditions. "Guaranteed" and stop.
 
@@ -805,7 +805,8 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const b = JSON.parse((await req.text()) || "{}");
     const inv = await obInvite(String(b.t || ""));
     if (!inv || !inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
-    const { data: reps } = await db.from("ob_invites").select("id,name,profile").not("signed_at", "is", null).eq("archived", false).limit(500);
+    const { data: reps0 } = await db.from("ob_invites").select("id,name,profile,phone").not("signed_at", "is", null).eq("archived", false).limit(500);
+    const reps = (reps0 || []).filter((r: any) => r.id === inv.id || !isTest(r.name + " " + (r.phone || "")));
     const { data: lds } = await db.from("ob_leads").select("invite_id,stage").eq("archived", false).limit(5000);
     const W: Record<string, number> = { talked: 75, intro: 125, booked: 325, signed: 1075, lost: 75 };
     const rows = (reps || []).map((r: any) => {
