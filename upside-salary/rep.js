@@ -495,7 +495,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   }
 
   /* ---------- warm list ---------- */
-  var REL = ['Friend', 'Family', 'Past client or customer', 'My own doctor, dentist or provider', 'Former coworker', 'Neighbor or community', 'Other'];
+  var REL = ['Friend', 'Family', 'Past client', 'My own provider', 'Old coworker', 'Neighbor', 'Other'];
   function warmRow() { return '<div class="wrow"><input name="name" placeholder="Their name" autocomplete="off"><input name="business" placeholder="Their business" autocomplete="off"><select name="relation"><option value="">How you know them</option>' + REL.map(function (r) { return '<option>' + r + '</option>'; }).join('') + '</select><input name="phone" inputmode="tel" placeholder="Mobile (optional)" autocomplete="off"></div>'; }
   function warmForm() {
     var m = modal('<span class="dkick">Your warm list</span><h2>Owners you already know</h2><p class="wsub">Anyone who owns or runs a local business. You don\u2019t have to text anyone yet. Just write them down.</p><form id="wform" autocomplete="off"><div id="wrows">' + warmRow() + warmRow() + warmRow() + '</div><button type="button" class="tsk" id="wmore">+ Add another</button><p class="lerr" id="werr"></p><button type="submit" class="cta">Save my list</button></form>');

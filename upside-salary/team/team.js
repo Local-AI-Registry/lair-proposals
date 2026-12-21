@@ -107,12 +107,18 @@
       return true;
     }).sort(function (a, b) { return (unread(b) - unread(a)) || String(lastAct(b)).localeCompare(String(lastAct(a))); });
     $('empty').hidden = list.length > 0;
+    function flags(i) {
+      if (i.archived || !i.signed_at) return '';
+      var miss = (i.milestones || []).filter(function (m) { return m.missed; }).pop(), pend = i.score && i.score.pending;
+      return (pend ? ' <em class="flag go">Close to confirm</em>' : '') + (miss ? ' <em class="flag late">Missed: ' + esc(m2(miss.label)) + '</em>' : '');
+    }
+    function m2(l) { return String(l).replace(/^First /, 'first '); }
     $('rows').innerHTML = list.map(function (i) {
       var x = insight(i, now)[0], la = lastAct(i), t = (i.texts || []).filter(function (e) { return /sms_(in|out)/.test(e.type); }).pop();
       var snip = t ? (t.type === 'sms_in' ? '' : 'Marcus: ') + t.text : x.t;
       return '<button type="button" class="pr' + (i.id === SEL ? ' on' : '') + (unread(i) ? ' unread' : '') + '" data-id="' + i.id + '">' + av(i.name) +
         '<span class="prm"><span class="prt"><b>' + esc(i.name) + '</b><time>' + (la ? ago(la, now) : '') + '</time></span>' +
-        '<span class="prs"><i class="dot ' + x.c + '"></i>' + esc(i.archived ? 'Canceled' : x.h) + '</span><span class="prx">' + esc(snip) + '</span></span>' + (unread(i) ? '<span class="badge" aria-label="New reply"></span>' : '') + '</button>';
+        '<span class="prs"><i class="dot ' + x.c + '"></i>' + esc(i.archived ? 'Canceled' : x.h) + flags(i) + '</span><span class="prx">' + esc(snip) + '</span></span>' + (unread(i) ? '<span class="badge" aria-label="New reply"></span>' : '') + '</button>';
     }).join('');
     if (SEL && !all.some(function (i) { return i.id === SEL; })) { SEL = null; }
     if (!SEL && list.length && !mq.matches) select(list[0].id);
@@ -404,13 +410,24 @@
     $('ibback').onclick = function () { SEL = null; document.body.classList.remove('ib-sel', 'ib-info'); render(); };
     $('ibinfo').onclick = function () { document.body.classList.toggle('ib-info'); };
   }
-  var STG = { talked: 'Talked', intro: 'Intro sent', booked: 'Call booked', signed: 'Signed', lost: 'Not now' };
+  var STG = { list: 'On their list', talked: 'Talked', intro: 'Reached out', booked: 'Call booked', signed: 'Signed', lost: 'Not now' };
   function leadsBox(L, i) {
     var tr = (i.profile && i.profile.training) || {}, ks = Object.keys(tr);
     var trh = ks.length ? '<h3 class="ph">Training</h3><ul class="ptr">' + ks.map(function (k) { var v = tr[k]; return '<li class="' + (v.best >= (k === 'final' ? 90 : 80) ? 'on' : '') + '"><b>' + esc(k.replace(/-/g, ' ')) + '</b><span>' + v.best + '% · ' + v.tries + (v.tries === 1 ? ' try' : ' tries') + '</span></li>'; }).join('') + '</ul>' : '';
-    var lh = L.length ? '<h3 class="ph">Leads (' + L.length + ')</h3><ul class="plead">' + L.map(function (l) { return '<li class="s-' + esc(l.stage) + '"><b>' + esc(l.business) + '</b><em>' + esc(STG[l.stage] || l.stage) + '</em><span>' + esc([l.city, l.contact, l.how, fmtPhone(l.phone)].filter(Boolean).join(' · ')) + '</span>' + (l.note ? '<p>' + esc(l.note) + '</p>' : '') + '</li>'; }).join('') + '</ul>' : (i.signed_at ? '<h3 class="ph">Leads</h3><p class="cs">No leads logged yet.</p>' : '');
-    return trh + lh;
+    var lh = L.length ? '<h3 class="ph">Leads (' + L.length + ')</h3><ul class="plead">' + L.map(function (l) { return '<li class="s-' + esc(l.stage) + '"><b>' + esc(l.business) + '</b><em>' + esc(STG[l.stage] || l.stage) + '</em><span>' + esc([l.city, l.contact, l.how, fmtPhone(l.phone)].filter(Boolean).join(' · ')) + '</span>' + (l.note ? '<p>' + esc(l.note) + '</p>' : '') + (l.stage === 'signed' ? '<button type="button" class="b sm lconfb" data-confirm="' + esc(l.id) + '" data-on="' + (l.confirmed_at ? '0' : '1') + '">' + (l.confirmed_at ? '&#10003; Close confirmed (undo)' : 'Confirm this close') + '</button>' : '') + '</li>'; }).join('') + '</ul>' : (i.signed_at ? '<h3 class="ph">Leads</h3><p class="cs">No leads logged yet.</p>' : '');
+    var sc = i.score, ms = i.milestones || [];
+    var top = i.signed_at && sc ? '<h3 class="ph">Results</h3><p class="cs"><b>' + (sc.pts || 0).toLocaleString() + ' points</b> \u00b7 ' + sc.leads + ' reached \u00b7 ' + sc.booked + ' booked \u00b7 ' + sc.closes + ' closed' + (sc.pending ? ' \u00b7 <b>' + sc.pending + ' close' + (sc.pending > 1 ? 's' : '') + ' to confirm</b>' : '') + '<br>This week: ' + (i.goal ? (i.reached_week || 0) + ' of ' + i.goal + ' owners' : 'no number set') + (i.list_n ? ' \u00b7 ' + i.list_n + ' on their warm list' : '') + '</p>' +
+      (ms.length ? '<ul class="pms">' + ms.map(function (m) { return '<li class="' + (m.done ? 'ok' : m.missed ? 'late' : '') + '"><b>' + esc(m.label) + '</b><span>' + (m.done ? 'Done' : (m.missed ? 'Missed, was due ' : 'Due ') + new Date(m.due).toLocaleDateString([], { month: 'short', day: 'numeric' })) + '</span></li>'; }).join('') + '</ul>' : '') : '';
+    return top + trh + lh;
   }
+  // Confirming a rep's reported close makes it count (points and the first-close milestone).
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-confirm]'); if (!b) return;
+    var on = b.getAttribute('data-on') === '1';
+    if (on && !confirm('Confirm this close? It counts toward their points and payout tracking.')) return;
+    b.disabled = true;
+    api('ob-confirm', { method: 'POST', body: JSON.stringify({ id: b.getAttribute('data-confirm'), on: on }) }).then(function () { if (SEL) { load(); select(SEL); } }).catch(function (x) { b.disabled = false; alert(x.message); });
+  });
   function paint(j) {
     var i = Object.assign({}, DATA.invites.find(function (v) { return v.id === j.invite.id; }) || {}, j.invite), evs = j.events || [];
     var replied = evs.some(function (e) { return e.type === 'sms_in'; });

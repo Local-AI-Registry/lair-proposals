@@ -302,7 +302,7 @@
       return '<button type="button" class="tcard" data-course="' + c.k + '"><span class="tart">' + SV[c.art]() + '</span><span class="tmeta"><em>' + c.level + ' \u00b7 ' + c.mins + ' min</em><b>' + (i + 1) + '. ' + esc(c.title) + '</b><span>' + esc(c.sub) + '</span>' + st + '</span></button>';
     }).join('');
     var unlock = ti.n >= 7, fd = d.final;
-    return '<div class="trank"><div class="trk1"><span class="eye">Your title</span><b>' + esc(ti.t) + '</b><em>' + ti.n + ' of ' + ti.of + ' courses passed \u00b7 ' + p.toLocaleString() + ' training points</em><div class="tbar"><i style="width:' + Math.round(ti.n / ti.of * 100) + '%"></i></div></div>' +
+    return '<div class="trank"><div class="trk1"><span class="eye">Your title</span><b>' + esc(ti.t) + '</b><em>' + ti.n + ' of ' + ti.of + ' courses passed \u00b7 ' + p.toLocaleString() + ' training XP</em><div class="tbar"><i style="width:' + Math.round(ti.n / ti.of * 100) + '%"></i></div></div>' +
       '<div class="trk2">' + TITLES.slice(1).map(function (x, i) { var on = (i < 3 ? ti.n >= x[0] : ti.gold); return '<span class="tlv' + (on ? ' on' : '') + '"><i>' + (on ? '\u2713' : i + 1) + '</i>' + esc(x[1]) + '<em>' + (i === 0 ? 'Pass 1 course' : i === 1 ? 'Pass 3, earn your certificate' : i === 2 ? 'Pass 6' : 'Pass all ' + C.length + ' and the exam at 90%') + '</em></span>'; }).join('') + '</div>' +
       (ti.cert ? '<button type="button" class="cta" data-cert="1">' + (ti.gold ? 'Download your gold certificate' : 'Download your certificate') + '</button>' : '<p class="tnote">Pass 3 courses to earn your certificate, signed by Steve and Aneesh.</p>') + '</div>' +
       '<div class="tgrid">' + cards + '</div>' +
