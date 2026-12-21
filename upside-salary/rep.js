@@ -505,7 +505,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   function teamCard() {
     if (!ME || !ME.team || !$('checks') || $('tcard')) return;
     var d = document.createElement('div'); d.id = 'tcard'; d.className = 'pcard tcard';
-    d.innerHTML = '<span class="pci">' + OBIcon('brief') + '</span><span><b>You\'re on the team</b><em>This is the rep view. To invite and manage reps, open the team console.</em></span><a class="cta" href="https://salesops.localairegistry.com/" target="_blank" rel="noopener">Open console</a>';
+    d.innerHTML = '<div class="tcr"><span class="pci">' + OBIcon('brief') + '</span><span><b>You\'re on the team</b><em>This is the rep view. To invite and manage reps, open the team console.</em></span></div><a class="cta" href="https://salesops.localairegistry.com/" target="_blank" rel="noopener">Open console</a>';
     var lv = $('lvl'); lv.parentNode.insertBefore(d, lv);
   }
   if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
