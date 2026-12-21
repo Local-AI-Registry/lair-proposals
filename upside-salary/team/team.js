@@ -422,7 +422,7 @@
     }).join('');
     var canText = i.phone && !i.archived;
     $('pconv').innerHTML = convHead(i) + '<div class="tl" id="tl">' + tl + '</div>' +
-      (canText ? '<div class="sugg" id="sugg"><button type="button" class="sgbtn" id="sgo">&#10024; Suggest replies</button></div><div class="comp"><textarea id="mtxt" rows="1" placeholder="Text ' + esc(first(i.name)) + ' as Marcus"></textarea><button type="button" class="cta" id="msend">Send</button></div><p class="compn" id="compn">' + (replied ? 'Texts go out from Marcus over iMessage.' : 'Until they reply, iMessage only allows plain text. No links yet.') + '</p>' : '<p class="compn">' + (i.archived ? 'Canceled. Restore them to text again.' : 'No phone number, so email only.') + '</p>');
+      (canText ? '<div class="sugg" id="sugg"><button type="button" class="sgbtn" id="sgo">&#10024; Suggest replies</button></div><div class="comp"><textarea id="mtxt" rows="1" placeholder="Text ' + esc(first(i.name)) + ' as Marcus"></textarea><button type="button" class="cta" id="msend">Send</button></div><p class="compn' + (j.streak >= (j.streak_max || 4) ? ' stop' : '') + '" id="compn">' + streakNote(j, i, replied) + '</p>' : '<p class="compn">' + (i.archived ? 'Canceled. Restore them to text again.' : 'No phone number, so email only.') + '</p>');
     bindHead(i);
     var tlEl = $('tl'); tlEl.scrollTop = tlEl.scrollHeight;
     if (canText) {
@@ -440,6 +440,7 @@
       };
       $('sgo').onclick = suggest;
       if (lastT && lastT.type === 'sms_in') suggest();
+      if ((j.streak || 0) >= (j.streak_max || 4)) { $('msend').disabled = true; $('msend').title = 'Paused until they reply'; }
       $('msend').onclick = function () {
         var v = ta.value.trim(); if (!v) return; var b = $('msend'); b.disabled = true; b.textContent = 'Sending...';
         api('ob-reply', { method: 'POST', body: JSON.stringify({ id: i.id, text: v }) }).then(function () { select(i.id); })
@@ -448,11 +449,19 @@
     }
     info(i, j);
   }
+  // Texting rule from our provider: at most 4 texts in a row until they text Marcus back (group texts don't count).
+  function streakNote(j, i, replied) {
+    var n = j.streak || 0, mx = j.streak_max || 4, f = esc(first(i.name)), left = mx - n;
+    if (left <= 0) return 'Paused: Marcus has sent ' + mx + ' texts in a row and ' + f + ' hasn\u2019t replied to him directly. More can\u2019t go out until ' + f + ' texts Marcus back. Reach ' + f + ' in the group text or by phone.';
+    var base = replied ? 'Texts go out from Marcus over iMessage.' : 'Until they reply, iMessage only allows plain text. No links yet.';
+    return base + (n ? ' ' + left + ' more text' + (left > 1 ? 's' : '') + ' can go out before ' + f + ' has to reply.' : '');
+  }
   function failWhy(e) {
     e = String(e || ''); if (!e) return '';
     if (/content_restricted/i.test(e)) return ': links wait for their first reply';
     if (/\b(402|payment|credit|balance|quota|plan)\b/i.test(e)) return ': texting account out of credit';
-    if (/\b429\b|rate/i.test(e)) return ': too many too fast';
+    if (/streak/i.test(e)) return ': 4 in a row with no reply, waiting on them';
+    if (/\b429\b|rate.?limit/i.test(e)) return ': too many too fast';
     if (/\b(401|403)\b/i.test(e)) return ': texting key refused';
     return ': ' + esc(e.slice(0, 60));
   }

@@ -369,7 +369,22 @@ async function smsSend(to: string, body: string, card = false, tries = 1): Promi
   return false;
 }
 const obHookKey = async () => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ob-hook|" + env("BLOOIO_KEY"))))).slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
+// Texts Marcus has sent in a row in the 1:1 chat since their last 1:1 reply. Blooio refuses the 5th.
+const STREAK_MAX = 4;
+async function obStreak(inviteId: string) {
+  const rows = await allRows(() => db.from("ob_events").select("type,data,at").eq("invite_id", inviteId).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: true }), 5000);
+  let n = 0;
+  for (const e of rows) { if (e.data?.group) continue; if (e.type === "sms_in") n = 0; else n++; }
+  return n;
+}
 async function obText(inv: any, body: string, card = false, tries = 1, by = "") {
+  // Never hit the limit with automated texts: they stop one short so a person can still send the last one.
+  const streak = await obStreak(inv.id);
+  if (streak >= STREAK_MAX || (streak >= STREAK_MAX - 1 && ["auto", "ai", "fallback", ""].includes(by))) {
+    await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: "sms_held", ms: 0, data: { text: body.slice(0, 1500), by: by || "auto", streak } });
+    LAST_SMS_ERR = "conversation_streak_limit (held by us)";
+    return false;
+  }
   const ok = await smsSend(inv.phone, body, card, tries);
   await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: body.slice(0, 1500), card, by: by || "auto", ...(ok ? {} : { err: LAST_SMS_ERR.slice(0, 300) }) } });
   return ok;
@@ -377,9 +392,10 @@ async function obText(inv: any, body: string, card = false, tries = 1, by = "") 
 // Plain-English reason a text didn't go out, for the console.
 function smsWhy(err: string) {
   const e = String(err || "");
+  if (/streak_limit|Consecutive message limit/i.test(e)) return "Paused: Marcus has sent 4 texts in a row with no reply. The texting service won't allow more until they text Marcus back. Reach them in the group text or by phone.";
   if (/content_restricted/i.test(e)) return "Didn't send. This chat only allows links after they reply once. Remove the link or wait for their reply.";
   if (/\b(402|payment|credit|balance|quota|plan)\b/i.test(e)) return "Didn't send. The texting account (Blooio) is out of credit or over its plan. Top it up and try again.";
-  if (/\b429\b|rate/i.test(e)) return "Didn't send. Too many texts too fast. Wait a minute and try once.";
+  if (/\b429\b|rate.?limit/i.test(e)) return "Didn't send. Too many texts too fast. Wait a minute and try once.";
   if (/\b(401|403)\b/i.test(e)) return "Didn't send. The texting account key was refused. It needs to be checked in Blooio.";
   if (/not.*imessage|unreachable|invalid.*(number|phone)/i.test(e)) return "Didn't send. That number can't get iMessages from Marcus. Check the number.";
   return "Didn't send" + (e ? " (" + e.slice(0, 140) + ")" : "") + ". Try once more in a minute.";
@@ -656,7 +672,8 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const evs = await allRows(() => db.from("ob_events").select("sid,page,type,ms,data,at,city,region,country,ua").eq("invite_id", id).order("at", { ascending: true }));
       const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,ip,ua,agreement_version,agreement_sha256,terms").eq("invite_id", id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
       const { data: leads } = await db.from("ob_leads").select("id,at,updated_at,business,city,contact,phone,how,stage,note").eq("invite_id", id).eq("archived", false).order("updated_at", { ascending: false }).limit(200);
-      return json(req, { leads: leads || [], invite: inv, events: evs || [], signature: sig || null, link: inv ? obLink(inv.token) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
+      const streak = inv ? await obStreak(inv.id) : 0;
+      return json(req, { streak, streak_max: STREAK_MAX, leads: leads || [], invite: inv, events: evs || [], signature: sig || null, link: inv ? obLink(inv.token) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
     }
   }
 
@@ -774,6 +791,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
         next = d; break;
       }
       if (!next) continue;
+      if (await obStreak(inv.id) >= STREAK_MAX - 1) continue;
       const body = next.text(inv, !!lastIn);
       const ok = await smsSend(inv.phone, body);
       await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: body, drip: next.n, by: "auto" } });
