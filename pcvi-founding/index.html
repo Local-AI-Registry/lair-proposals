@@ -407,6 +407,16 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
 .drop .ticks li:before{background:#C2361A}
 .drop .ticks li:after{border:0;width:10px;height:2.5px;background:#fff;left:6px;top:23px;-webkit-transform:none;transform:none}
 .calc .note{color:#B9C4D8}
+.kolrow{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:40px -14px 0}
+.kolcard{-webkit-flex:0 0 280px;flex:0 0 280px;margin:14px;background:#fff;padding:18px 18px 20px;text-align:center;box-shadow:0 24px 60px -34px rgba(11,26,46,.35)}
+.kolcard .arch{border-radius:140px 140px 4px 4px;overflow:hidden;background:#2A2F38}
+.kolcard img{width:100%;height:300px;-o-object-fit:cover;object-fit:cover;object-position:50% 20%;display:block}
+.kolcard figcaption{margin-top:14px}
+.kolcard figcaption b{display:block;font-size:20px}
+.kolcard figcaption span{display:block;font-size:15px;color:#4E5868;margin-top:2px}
+.kolcopy{-webkit-flex:1 1 320px;flex:1 1 320px;margin:14px}
+.kolcopy h3{margin-bottom:10px}
+.plan .ccode{font-size:15px;margin-top:12px;color:inherit;opacity:.85}
 .sign{font-family:Cormorant,Georgia,serif;font-style:italic;font-size:26px;margin-top:22px}
 @media (max-width:760px){
   .ans h3{-webkit-flex:1 1 100%;flex:1 1 100%;padding-right:0}
@@ -430,7 +440,7 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   </form>
 </div>
 
-<div class="promo"><b>FOUNDING PRICING</b>Held for PCVI through Monday, December&nbsp;28,&nbsp;2026</div>
+<div class="promo"><b>FOUNDING PRICING</b>Reserved for PCVI &middot; Month to month, no&nbsp;contract</div>
 
 <header class="bar">
   <div class="wrap">
@@ -487,6 +497,17 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
           <li>Honest feedback as we go. Darryl's already great at&nbsp;this.</li>
           <li>Once results show, a short quote or case study we can share with other&nbsp;doctors.</li>
         </ul>
+      </div>
+    </div>
+    <div class="kolrow rv">
+      <figure class="kolcard">
+        <div class="arch"><img src="img/ambati.jpg" width="420" height="532" alt="Dr. Bala Ambati, MD" loading="lazy"></div>
+        <figcaption><b>Dr. Bala Ambati, MD</b><span>Founding ophthalmology leader</span><span>Pacific ClearVision Institute &middot; Eugene,&nbsp;OR</span></figcaption>
+      </figure>
+      <div class="kolcopy">
+        <h3>Here's how he'd look on our&nbsp;site.</h3>
+        <p>A preview of Dr. Ambati's spot on our ophthalmology page. Photo from pcvi.com. We'll use whichever headshot he&nbsp;prefers.</p>
+        <p class="muted">Doctors who visit our site see a peer they respect. Patients who look him up find one more trusted page that names&nbsp;him.</p>
       </div>
     </div>
     <p class="like2 rv">Think of it like being an early site for a new lens platform. You get it first, at a better price. Your name goes on the&nbsp;results.</p>
@@ -733,7 +754,7 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   <div class="wrap">
     <div class="head rv">
       <span class="goldline"></span>
-      <h2>Pick your plan. <em>The price&nbsp;holds.</em></h2>
+      <h2>Pick your plan. <em>The price&nbsp;stays.</em></h2>
     </div>
     <div class="row">
       <div class="col rv"><div class="plan">
@@ -745,7 +766,8 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
           <li>Your team keeps running the&nbsp;website</li>
           <li>First 3 months: 3 &times; $2,500 = $7,500</li>
         </ul>
-        <a class="btn" href="#start">Choose Founding</a>
+        <a class="btn" href="https://buy.stripe.com/9B6fZhgrHesi5ia0YrejK01" target="_blank" rel="noopener">Start the Founding Plan</a>
+        <p class="ccode">At checkout, enter code <b>LAIR500OFF</b>.<br>$3,000 becomes $2,500 a&nbsp;month.</p>
       </div></div>
       <div class="col rv d1"><div class="plan main">
         <span class="badge">Best fit for PCVI</span>
@@ -757,10 +779,11 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
           <li>One eye practice per area: Eugene is&nbsp;yours</li>
           <li>First 3 months: 3 &times; $3,500 = $10,500, versus $15,000&nbsp;standard</li>
         </ul>
-        <a class="btn gold" href="#start">Choose the Blueprint</a>
+        <a class="btn gold" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03" target="_blank" rel="noopener">Start the Full Blueprint</a>
+        <p class="ccode">At checkout, enter code <b>LAIR1500OFF</b>.<br>$5,000 becomes $3,500 a&nbsp;month.</p>
       </div></div>
     </div>
-    <div class="offer rv"><b>Founding pricing is held through Monday, December 28, 2026.</b> Say yes by then and the rate is locked for as long as PCVI stays, even if you start February 1 or March 1. After that date, standard pricing&nbsp;applies.</div>
+    <div class="offer rv"><b>Founding pricing is yours for as long as PCVI stays.</b> Pick February 1 or March 1 to start. Month to month, two weeks' notice to change or&nbsp;cancel.</div>
   </div>
 </section>
 
@@ -769,8 +792,9 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   <div class="wrap">
     <div class="cta rv">
       <h2>Ready when you are. <em>Let's talk&nbsp;it&nbsp;through.</em></h2>
-      <p class="lead">Tell Bridgette which plan and which start date. She'll send the agreement the same&nbsp;day.</p>
+      <p class="lead">Pick a plan below, or tell Bridgette which plan and start date. She'll handle the&nbsp;rest.</p>
       <p style="margin:26px 0 10px"><a class="btn" href="mailto:bridgette@localairegistry.com?subject=PCVI%20founding%20plan">Email Bridgette</a></p>
+      <p class="muted" style="margin-top:14px">Ready now? <a href="https://buy.stripe.com/9B6fZhgrHesi5ia0YrejK01" target="_blank" rel="noopener">Founding Plan</a> (code LAIR500OFF) &middot; <a href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03" target="_blank" rel="noopener">Full Blueprint</a> (code&nbsp;LAIR1500OFF)</p>
       <p class="muted">bridgette@localairegistry.com &middot; <a href="tel:+15614360607">(561) 436-0607</a>, call or&nbsp;text</p>
       <p class="sign">Steve &amp; Bridgette</p>
     </div>
