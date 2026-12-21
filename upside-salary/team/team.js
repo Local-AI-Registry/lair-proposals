@@ -284,7 +284,7 @@
   }
   $('ititlesel').addEventListener('change', function () { var v = this.value; $('ititlew').hidden = v !== '__other'; $('ititle').value = v === '__other' ? '' : v; if (v === '__other') $('ititle').focus(); });
   var PRESETS = {
-    asc: { pct_lead: 2.5, pct_meet: 0, pct_close: 0, pct_intro: 0, intro_months: 0, intro_solo: 0, pct_lumis: 10, lumis_months: 12, title: 'Practice Growth Partner' },
+    asc: { pct_lead: 2.5, pct_meet: 0, pct_close: 0, pct_intro: 0, intro_months: 0, intro_solo: 0, pct_lumis: 10, lumis_months: 12, title: 'Associate Practice Growth Partner' },
     reg: { pct_lead: 5, pct_meet: 0, pct_close: 0, pct_intro: 0, intro_months: 0, intro_solo: 0, pct_lumis: 10, lumis_months: 12, title: 'Practice Growth Partner' },
     sen: { pct_lead: 5, pct_meet: 0, pct_close: 0, pct_intro: 10, intro_months: 3, intro_solo: 1, pct_lumis: 10, lumis_months: 12, title: 'Senior Practice Growth Partner' }
   };

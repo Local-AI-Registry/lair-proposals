@@ -3,7 +3,7 @@
   var F = [
     // key, label, unit, default, min, max, group, plain-English help
     ['title', 'Title', 'text', 'Practice Growth Partner', null, null, 'main', ''],
-    ['pct_lead', 'Base rate', '%', 5, 0, 5, 'main', 'Their share of every payment from each client they bring in, every month it stays. Associate 2.5%, Regular and Senior 5%.'],
+    ['pct_lead', 'Base rate', '%', 5, 0, 5, 'main', 'Their share of every payment from each client they bring in, every month it stays. Associate Practice Growth Partner 2.5%, Practice Growth Partner and Senior Practice Growth Partner 5%.'],
     ['pct_meet', 'Extra if they close with Aneesh or Steve (older plans)', '%', 0, 0, 5, 'main', 'They set up the meeting and were on it. Aneesh or Steve helped run the demo or close. Adds to the referral, so 10% total.'],
     ['pct_close', 'Extra if they close on their own (older plans)', '%', 0, 0, 5, 'main', 'They booked it, ran the demo and got the signature with no help. Adds on top for the life of the account. The current levels use the closing bonus below instead.'],
     ['pct_intro', 'Closing bonus', '%', 0, 0, 25, 'main', 'On deals they close, they get this % of the first months instead of the normal rate. Senior: 10% (5% plus a 5% bonus).'],
