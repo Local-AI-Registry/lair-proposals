@@ -1462,3 +1462,59 @@ span.tag:not(.s){background:none!important;padding:0!important;border-radius:0!i
 .pdp2>.pd-left{min-width:0}
 .pg{grid-template-columns:minmax(0,1fr)!important;min-width:0}
 .pg-stage,.pg-strip,.pg-thumbs{min-width:0;max-width:100%}
+/* ===== p20 ===== */
+/* nav: six tiles, product shots shown whole */
+.hdr .mega.mega6,.mega.mega6{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.hdr .mega2 .mg-im img:first-child{object-fit:contain!important;background:#fff}
+.hdr .mega2 .mg-im{background:#fff}
+/* shop cards: show the full product shot, no cropping */
+.pcard .im>img:first-child{object-fit:contain!important;object-position:50% 50%!important;background:#fff}
+.pcard .im{background:#fff}
+.pcard .im img.gc-im{object-fit:contain!important;padding:12%;box-sizing:border-box}
+/* homepage before/after: color-coded shade buttons */
+.ba-tabs.ba-col button{color:#fff;border:0;text-shadow:0 1px 2px rgba(42,34,48,.25);box-shadow:inset 0 0 0 1px rgba(42,34,48,.06)}
+.ba-tabs.ba-col button[data-t=fair]{background:#f0d1b1}
+.ba-tabs.ba-col button[data-t=light]{background:#d1af8f}
+.ba-tabs.ba-col button[data-t=medium]{background:#cc9b66}
+.ba-tabs.ba-col button[data-t=dark]{background:#64392b}
+.ba-tabs.ba-col button.on{color:#fff;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.proof-stats span{display:block;line-height:1.3;margin-top:4px}
+/* comparison chart: no bottom line */
+.bs-cmp tbody tr:last-child td,.bs-cmp tbody tr:last-child th{border-bottom:0!important}
+.bs-cmp table{border-bottom:0!important}
+.bs-cmp td.bs{border-bottom:0!important}
+/* homepage collection banner: full width in every browser, sharp source */
+.box-in>picture{display:block;width:100%}
+.box-in>picture img{display:block;width:100%!important;max-width:none!important;height:clamp(460px,44vw,720px)!important;object-fit:cover}
+@media(max-width:900px){.box-in>picture img{height:auto!important;aspect-ratio:1242/807}}
+.shop-ban>picture img{width:100%;max-width:none}
+/* Our Story: shadow inside the circle */
+.st-circ{position:relative;box-shadow:none!important}
+.st-circ img{box-shadow:none!important}
+.st-circ::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(42,34,48,.05),inset 0 -14px 40px rgba(42,34,48,.28);pointer-events:none}
+/* answers: softer related-product card */
+.rel-soft{box-shadow:0 4px 14px rgba(42,34,48,.07)!important}
+/* sets: shade choices */
+.set-shades{margin:4px 0 18px}
+.set-sh{margin:0 0 16px}
+.set-sh .pd-sl{margin:0 0 8px;font-size:13.5px}
+.set-sh .sw i{width:40px;height:40px}
+.set-pills{display:flex;flex-wrap:wrap;gap:8px}
+.set-pills .ssp{font:inherit;font-size:13.5px;font-weight:600;padding:10px 16px;border-radius:30px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.set-pills .ssp.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* mobile bottom bar: Chat + Shop Now, equal halves */
+@media(max-width:900px){
+.mbar.mbar20{grid-template-columns:1fr 1fr!important;height:50px}
+.mbar.mbar20 a{display:flex!important;align-items:center;justify-content:center;gap:8px;padding:0 10px!important;font-size:12px!important;letter-spacing:.14em!important;font-weight:600;text-transform:uppercase}
+.mbar.mbar20 a.mb-help{background:#ece8e1!important;color:var(--ink)!important}
+.mbar.mbar20 a:last-child{background:#8b8590!important;color:#fff!important}
+.mbar20 .mb-ic{width:22px;height:22px;border-radius:50%;background:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+}
+/* Gorgias chat: we open it from our own buttons */
+#gorgias-chat-container iframe#chat-button{display:none!important}
+.pg-models.pgm2{grid-template-rows:auto!important}
+.ba-tabs.ba-col button[data-t=fair],.ba-tabs.ba-col button[data-t=light]{text-shadow:0 1px 3px rgba(42,34,48,.45),0 0 1px rgba(42,34,48,.5)}
+#answerGroups .card.has-aic{grid-template-columns:60px 1fr!important;column-gap:16px}
+#answerGroups .aic.aimg{width:60px!important;height:60px!important}
+@media(max-width:600px){#answerGroups .card.has-aic{grid-template-columns:48px 1fr!important;column-gap:12px}#answerGroups .aic.aimg{width:48px!important;height:48px!important}}
+
