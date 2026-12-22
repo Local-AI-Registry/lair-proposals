@@ -391,10 +391,10 @@
     c.fillStyle = '#5a6474'; c.font = '400 40px ' + Hk; c.fillText('has completed the Local AI Registry training academy and earned the title of', W / 2, 800);
     c.fillStyle = ti.gold ? '#A8831A' : BLUE; c.font = '600 72px ' + Hk; c.fillText(ti.t, W / 2, 900);
     c.fillStyle = '#8C94A3'; c.font = '400 32px ' + Hk; c.fillText(ti.n + ' of ' + ti.of + ' courses passed \u00b7 ' + new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), W / 2, 965);
-    var sig = function (src) { return new Promise(function (res) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = src; }); };
-    Promise.all([sig('/sig-steve.svg'), sig('/sig-aneesh.svg')]).then(function (s) {
+    /* No signature images: the founders' real signatures must not be public files. Their names are set in script type. */
+    Promise.resolve([['Steve Lee'], ['Aneesh Patel']]).then(function (s) {
       [[s[0], 'Steve Lee', 'Co-founder and CEO, Local AI Registry', W / 2 - 430], [s[1], 'Aneesh Patel, PharmD', 'Co-founder and CEO, Lumis Cognition', W / 2 + 430]].forEach(function (x) {
-        if (x[0]) { var h = 120, w = h * (x[0].width / x[0].height || 3); c.drawImage(x[0], x[3] - w / 2, 1080, w, h); }
+        c.fillStyle = INK; c.font = 'italic 500 84px ' + Ck; c.fillText(x[0][0], x[3], 1190);
         c.strokeStyle = '#C9C0AE'; c.lineWidth = 2; c.beginPath(); c.moveTo(x[3] - 260, 1215); c.lineTo(x[3] + 260, 1215); c.stroke();
         c.fillStyle = INK; c.font = '600 34px ' + Hk; c.fillText(x[1], x[3], 1262); c.fillStyle = '#8C94A3'; c.font = '400 28px ' + Hk; c.fillText(x[2], x[3], 1302);
       });
