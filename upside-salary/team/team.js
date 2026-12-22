@@ -276,6 +276,7 @@
     var o = {};
     T.fields.forEach(function (f) { var el = $(pre + 't_' + f[0]); if (el) o[f[0]] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : el.value; });
     if (pre === 'i') { o.title = $('ititle').value.trim(); o.reports_to = $('ireports').value; }
+    if (pre === 'e') { o.title = $('etitle').value.trim(); o.reports_to = $('ereports').value.trim(); }
     return T.clean(o);
   }
   function setTitle(v) {
@@ -526,6 +527,9 @@
       (j.signature ? '<div class="dsig"><b>Signed</b> by ' + esc(j.signature.legal_name) + ' on ' + new Date(j.signature.signed_at).toLocaleString() + '<br><span>IP ' + esc(j.signature.ip || '') + ' · document ' + esc((j.signature.agreement_sha256 || '').slice(0, 12)) + '</span></div>' : '') +
       leadsBox(j.leads || [], i) +
       '<h3 class="ph">Notes</h3><textarea id="dnotes" rows="3" placeholder="Calls, follow-ups, anything the team should know">' + esc(i.notes || '') + '</textarea><button class="b sm" type="button" id="dsave">Save notes</button>' +
+      (i.signed_at ? '' : '<h3 class="ph">Agreement terms</h3><details class="tc pterms"><summary>Change what their agreement says</summary><p class="thelp">Saved changes show on their agreement right away. Locked once they sign.</p>' +
+        '<div class="tgrid"><label class="wide">Title<span class="tf"><input id="etitle" autocomplete="off"></span></label><label class="wide">They report to, as written in the agreement<span class="tf"><input id="ereports" autocomplete="off"></span></label></div>' +
+        '<div class="tgrid" id="emain"></div><h4 class="pth">Agreement details</h4><div class="tgrid" id="eadv"></div><button class="b sm" type="button" id="tsave">Save terms</button> <span class="thelp" id="tmsg"></span></details>') +
       '<h3 class="ph">Team console</h3><p class="tacc" id="dteamp">' + teamText(i) + '</p>' + (teamDom(i) ? '' : '<button class="b sm" type="button" id="dteam">' + (i.team ? 'Remove console access' : 'Give console access') + '</button>') +
       (i.signed_at ? '' : '<div class="pdanger">' + (i.archived ? '<button class="b sm" type="button" id="darch">Restore invite</button><button class="b sm danger" type="button" id="dkill">Delete forever</button>' : '<button class="b sm danger" type="button" id="darch">Cancel invite</button><span>Their links stop working right away.</span>') + '</div>');
     if (lastEv) {
@@ -537,6 +541,17 @@
       f.src = pkgLink(Object.assign({ link: j.link }, i)).replace('/join/?', '/join/' + PATH[lastEv.page] + '?') + '&pv=1';
     }
     $('ibclose').onclick = function () { document.body.classList.remove('ib-info'); };
+    if ($('emain')) {
+      termInputs('e', t, { main: $('emain'), adv: $('eadv') }); $('etitle').value = t.title; $('ereports').value = t.reports_to;
+      $('tsave').onclick = function () {
+        var b = $('tsave'), nt = readTerms('e'); b.disabled = true; $('tmsg').textContent = 'Saving...';
+        api('ob-update', { method: 'POST', body: JSON.stringify({ id: i.id, terms: nt }) }).then(function (r) {
+          b.disabled = false; if (r && r.error) { $('tmsg').textContent = r.error; return; }
+          i.terms = nt; var x = DATA.invites.find(function (v) { return v.id === i.id; }); if (x) x.terms = nt;
+          $('tmsg').textContent = 'Saved. Their agreement shows this now.';
+        }).catch(function (e) { b.disabled = false; $('tmsg').textContent = e.message || 'Could not save.'; });
+      };
+    }
     $('dpv').onclick = function () { preview(Object.assign({ link: j.link }, i)); };
     if ($('dres')) $('dres').onclick = function () { var b = $('dres'); b.textContent = 'Sending...'; api('ob-resend', { method: 'POST', body: JSON.stringify({ id: i.id }) }).then(function (r) { b.textContent = r.ok ? (r.texted ? 'Email and text sent' : 'Email sent') : 'Email failed'; select(i.id); }).catch(function () { b.textContent = 'Email failed'; }); };
     if ($('dteam')) $('dteam').onclick = function () {
@@ -557,7 +572,7 @@
       api('ob-delete', { method: 'POST', body: JSON.stringify({ id: i.id }) }).then(function () { DATA.invites = DATA.invites.filter(function (v) { return v.id !== i.id; }); SEL = null; $('pconv').innerHTML = '<div class="ibempty"><b>Deleted</b><span>They and their activity are gone.</span></div>'; $('pinfo').innerHTML = ''; render(); capNote(); }).catch(function (er) { b.textContent = er.message; });
     };
   }
-  setInterval(function () { if (!$('app').hidden && !DEMO && !$('invform').classList.contains('open')) api('ob-list').then(function (j) { var was = DET && DET.events ? DET.events.length : 0; DATA = j; render(); if (SEL && !(document.activeElement && /mtxt|dnotes/.test(document.activeElement.id))) api('ob-detail?id=' + encodeURIComponent(SEL)).then(function (d) { if ((d.events || []).length !== was) { DET = d; paint(d); } }); }).catch(function () {}); }, 30000);
+  setInterval(function () { if (!$('app').hidden && !DEMO && !$('invform').classList.contains('open')) api('ob-list').then(function (j) { var was = DET && DET.events ? DET.events.length : 0; DATA = j; render(); if (SEL && !(document.activeElement && /mtxt|dnotes/.test(document.activeElement.id)) && !document.querySelector('.pterms[open]')) api('ob-detail?id=' + encodeURIComponent(SEL)).then(function (d) { if ((d.events || []).length !== was) { DET = d; paint(d); } }); }).catch(function () {}); }, 30000);
 
   /* ---------- demo data for previews (?demo=1) ---------- */
   function demo(path, opts) {

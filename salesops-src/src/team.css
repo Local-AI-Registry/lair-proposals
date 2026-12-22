@@ -542,3 +542,6 @@ body.ib-on{background:#F4F5F7;overflow:hidden}
 .pms li{border:1px solid #E5E8EE;border-radius:10px;padding:8px;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
 .pms li b{color:#0B1A2E}.pms li span{color:#8C94A3}.pms li.ok{border-color:#BFE3C9}.pms li.ok span{color:#1F7A3A}.pms li.late{border-color:#F3C2B8}.pms li.late span{color:#C2410C}
 .lconfb{margin-top:8px}
+
+.pterms{border:1px solid #E2DDD2;border-radius:12px;padding:10px 12px;margin:4px 0 10px}.pterms summary{cursor:pointer;font-weight:600}.pterms .tgrid{margin:8px 0}.pterms .tf{width:100%}.pterms .tf input:not([type=checkbox]){width:100%;flex:1;min-width:0}.pterms .pth{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#556070;margin:14px 0 2px}
+.tc label.wide .tf input:not([type=checkbox]){max-width:none}
