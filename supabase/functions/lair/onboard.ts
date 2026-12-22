@@ -373,6 +373,26 @@ async function coachSummary() {
 }
 
 // Google Places (New), server side only. The key lives in the GOOGLE_MAPS_KEY secret and is locked to Places.
+// Cliq's KOL feed (Marga's read-only API, resource `kols`): Tier 1 KOLs on public record with their place. Read with a
+// Marga token held as the CLIQ_TOKEN secret; held in memory for six hours per worker, since it changes slowly and the API
+// allows 120 calls a minute per token. Returns null when the token isn't set or Cliq can't be reached.
+let CLIQ_CACHE: { at: number; rows: any[] } | null = null;
+async function cliqKols(): Promise<any[] | null> {
+  const token = env("CLIQ_TOKEN"); if (!token) return null;
+  if (CLIQ_CACHE && Date.now() - CLIQ_CACHE.at < 6 * 36e5) return CLIQ_CACHE.rows;
+  const base = (env("CLIQ_URL") || "https://cliq.margapartners.com").replace(/\/+$/, "");
+  const rows: any[] = []; let cursor = "";
+  for (let i = 0; i < 20; i++) {
+    const r = await fetch(`${base}/api/v1/kols?limit=500${cursor ? "&cursor=" + encodeURIComponent(cursor) : ""}`, { headers: { Authorization: `Bearer ${token}`, Accept: "application/json" } }).catch(() => null);
+    if (!r || !r.ok) { console.log("cliq kols", r ? r.status : "unreachable"); return CLIQ_CACHE ? CLIQ_CACHE.rows : null; }
+    const j: any = await r.json().catch(() => ({}));
+    for (const k of j.data || []) if (Number.isFinite(Number(k.latitude)) && Number.isFinite(Number(k.longitude))) rows.push({ ...k, latitude: Number(k.latitude), longitude: Number(k.longitude) });
+    if (!j.next) break; cursor = String(j.next);
+  }
+  CLIQ_CACHE = { at: Date.now(), rows };
+  return rows;
+}
+
 async function places(path: string, body: unknown, fields: string) {
   if (!env("GOOGLE_MAPS_KEY")) return { error: "maps_off" };
   const r = await fetch("https://places.googleapis.com/v1/" + path, { method: "POST", headers: { "content-type": "application/json", "X-Goog-Api-Key": env("GOOGLE_MAPS_KEY"), "X-Goog-FieldMask": fields }, body: JSON.stringify(body) }).catch(() => null);
@@ -541,7 +561,7 @@ async function obRepData(inv: any) {
   const clicks = (evs || []).filter((e) => e.type === "ref_click");
   const canceled = new Set((evs || []).filter((e) => e.type === "ref_cancel").map((e) => e.data?.uri));
   const bookings = (evs || []).filter((e) => e.type === "ref_booked" && !canceled.has(e.data?.uri)).map((e) => ({ name: e.data?.name || "", start: e.data?.start || "", at: e.at }));
-  const pr = { ...(inv.profile || {}) }; delete pr.near; delete pr.near_here; delete pr.market;
+  const pr = { ...(inv.profile || {}) }; delete pr.near; delete pr.near_here; delete pr.kols_near; delete pr.market;
   const { data: lds } = await db.from("ob_leads").select("stage,at,updated_at,confirmed_at").eq("invite_id", inv.id).eq("archived", false).limit(1000);
   const wk = weekKey(), score = repScore(lds || [], bookings.length);
   return { code, rep_link: code ? repLink(code) : "", book_link: code ? bookLink(code) : OB_BOOK(), phone: inv.phone || "", profile: pr,
@@ -1215,6 +1235,29 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
         return json(req, { list, at, ...cs });
       }
       await db.from("ob_invites").update({ profile: { ...(inv.profile || {}), near: { at, list, v: 2 } } }).eq("id", inv.id);
+      return json(req, { list, at });
+    }
+    if (b.action === "kols") {
+      // Tier 1 KOLs near the rep, from Cliq's read-only API (Marga's KOL feed, public record only). Peer advocates, not
+      // prospects: the hub shows them apart from businesses. No CLIQ_TOKEN, or Cliq unreachable: an empty list, never an error.
+      if (!inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
+      const here = herePt(b.here);
+      const ad = here || inv.profile?.address;
+      if (!ad || !ad.lat) return json(req, { list: [] });
+      const key = here ? hereKey(here) : "home";
+      const kc = (inv.profile?.kols_near || {})[key];
+      if (kc && kc.at && Date.now() - new Date(kc.at).getTime() < 864e5) return json(req, { list: kc.list, at: kc.at });
+      const all = await cliqKols();
+      if (!all) return json(req, { list: [] });
+      const R = 3958.8, rad = (x: number) => x * Math.PI / 180;
+      const list = all.map((k: any) => {
+        const mi = 2 * R * Math.asin(Math.sqrt(Math.sin(rad(k.latitude - ad.lat) / 2) ** 2 + Math.cos(rad(ad.lat)) * Math.cos(rad(k.latitude)) * Math.sin(rad(k.longitude - ad.lng) / 2) ** 2));
+        return { id: String(k.id), name: String(k.display_name || ""), cred: String(k.credentials || ""), city: String(k.city || ""), st: String(k.state || ""), mi: Math.round(mi * 10) / 10,
+          sessions: Number(k.sessions) || 0, top: Number(k.top_sessions) || 0, year: Number(k.last_year) || null, meetings: String(k.top_meetings || "") };
+      }).filter((k: any) => k.name && k.mi <= 30).sort((a: any, b: any) => a.mi - b.mi).slice(0, 12);
+      const at = new Date().toISOString();
+      const keep = Object.entries(inv.profile?.kols_near || {}).sort((x: any, y: any) => String(y[1].at).localeCompare(String(x[1].at))).slice(0, 4);
+      await db.from("ob_invites").update({ profile: { ...(inv.profile || {}), kols_near: { ...Object.fromEntries(keep), [key]: { at, list } } } }).eq("id", inv.id);
       return json(req, { list, at });
     }
     if (b.action === "market") {

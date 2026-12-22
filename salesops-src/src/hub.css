@@ -956,3 +956,17 @@ section.on .pw-okp{stroke-dasharray:90;stroke-dashoffset:90;animation:pwDraw .45
 .pwa.desk .pw-box{height:auto;max-height:calc(100vh - 48px);width:100%;max-width:460px;background:#fff;border-radius:28px;box-shadow:0 30px 80px rgba(11,26,46,.3)}
 .pwa.desk .pw-box{height:min(720px,calc(100vh - 48px))}
 @media (prefers-reduced-motion:reduce){.pwa *,.pwa{animation:none!important;transition:none!important}.pw-sheet{transform:translateY(190px)}.pw-home{opacity:1}.pw-finger{opacity:0}}
+/* Near me: KOLs near the rep (Cliq's public-record feed) */
+.klist{display:grid;gap:12px;margin:0 0 22px}
+.kol{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.kol.on{border-color:var(--blue)}
+.kolh{display:flex;align-items:center;gap:12px}
+.koli{flex:none;width:40px;height:40px;border-radius:12px;background:#FFF1CF;display:grid;place-items:center;color:#9A6B00}
+.koli svg{width:20px;height:20px}
+.kolh b{display:block;font-size:16px;color:var(--ink)}
+.kolh em{display:block;font-style:normal;font-size:13.5px;color:var(--mute)}
+.kolw{margin:10px 0 0;font-size:14.5px;line-height:1.5;color:var(--ink)}
+.kols{margin-top:12px;background:var(--paper);border-radius:14px;padding:12px 14px}
+.kols p{margin:6px 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink)}
+.kola{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.kola .dsave{text-decoration:none}

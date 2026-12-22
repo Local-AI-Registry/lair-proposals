@@ -239,7 +239,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     canLocate().then(function (ok) { if (!ok) return; navigator.geolocation.getCurrentPosition(function (pos) { var p = { lat: pos.coords.latitude, lng: pos.coords.longitude }; if (!HERE || dist(HERE, p) > 10) fetchNear(p); }, function () {}, { timeout: 10000, maximumAge: 300000 }); });
   }
   function fetchNear(here) {
-    var box = $('nearbox'); if (here || !NEAR.length) box.innerHTML = '<p class="dsub">' + (here ? 'Finding businesses where you are now...' : 'Finding businesses near you...') + '</p>';
+    var box = $('nearbox'); if (here || !(NEAR && NEAR.length)) box.innerHTML = '<p class="dsub">' + (here ? 'Finding businesses where you are now...' : 'Finding businesses near you...') + '</p>';
     return post('ob-places', here ? { action: 'near', here: here } : { action: 'near' }).then(function (j) {
       NEAR = j.list || []; MARKET = {};
       // The live backend names the town for this spot; without it, keep home results and just sort by distance.
@@ -265,10 +265,11 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     box.innerHTML = '<div class="nhow"><div><i>1</i><b>Pick a type</b><em>We ask AI who it recommends near you.</em></div><div><i>2</i><b>Find who\u2019s missing</b><em>Great reviews, but AI doesn\u2019t name them.</em></div><div><i>3</i><b>Plan the visit</b><em>Call ahead, show the proof on your phone, walk in.</em></div></div>' +
       '<div class="ntools"><div class="kniche nnch">' + NN.map(function (n) { return '<button type="button" data-nn="' + n[0] + '" class="' + (n[0] === NNICHE ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><button type="button" class="dsave" id="nhere">' + (HERE ? 'Back to my home area' : 'Use where I am now') + '</button></div>' +
       (HERECITY ? '<p class="nwhere">' + OBIcon('pin') + '<span>Showing where you are now: <b>' + esc(HERECITY) + '</b>. Closest first.</span></p>' : '') +
-      '<div class="mkt" id="mkt"><p class="dsub">Asking AI who it recommends near you. About 10 seconds...</p></div><div class="nmap" id="nmap"></div><div id="nlist"></div>' +
+      '<div class="mkt" id="mkt"><p class="dsub">Asking AI who it recommends near you. About 10 seconds...</p></div><div class="nmap" id="nmap"></div><div id="nlist"></div><div id="nkol"></div>' +
       '<div id="fdesk"></div>';
     $('nhere').onclick = function () { if (HERE) { HERE = null; HERECITY = ''; fetchNear(null); } else locate(); };
     $('fdesk').innerHTML = frontDesk();
+    kols();
     market(NNICHE).then(function (m) {
       LASTM = m;
       var list = NEAR.filter(function (p) { return (p.src || 'med spa') === NNICHE; }).map(function (p) { var h = named(p, m); return Object.assign({ hits: h }, p, HERE && p.lat ? { mi: Math.round(dist(HERE, p) * 10) / 10 } : {}); });
@@ -315,6 +316,40 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     ];
     return '<h3 class="dh3">Getting past the front desk</h3><p class="dsub">The front desk decides if the owner ever hears your name. Make their day easier, not harder.</p><div class="fdk">' + tips.map(function (t) { return '<div><i>' + t[0] + '</i><span><b>' + t[1] + '</b><em>' + t[2] + '</em></span></div>'; }).join('') + '</div>';
   }
+  /* KOLs near the rep, from Cliq's public-record feed: peer advocates, not prospects. Hidden when there are none. */
+  var KOLS = {}, KOLOPEN = null;
+  function kols() {
+    var k = HERECITY ? HERE.lat.toFixed(1) + ',' + HERE.lng.toFixed(1) : 'home';
+    var show = function (list) { if ($('nkol')) $('nkol').innerHTML = kolHtml(list || []); };
+    if (KOLS[k]) return show(KOLS[k]);
+    post('ob-places', HERECITY ? { action: 'kols', here: HERE } : { action: 'kols' }).then(function (j) { KOLS[k] = j.list || []; show(KOLS[k]); }).catch(function () {});
+  }
+  function kolWhy(x) {
+    var m = x.meetings ? x.meetings.split(', ').slice(0, 2).join(' and ') : 'top meetings';
+    return 'Spoke at ' + x.top + ' sessions at ' + m + ' in the last five years' + (x.year ? ', most recently in ' + x.year : '') + '.';
+  }
+  function kolScript(x) {
+    var f = first(), dr = /\b(MD|DO)\b/.test(x.cred) ? 'Dr. ' + x.name.split(' ').slice(-1)[0] : x.name.split(' ')[0];
+    return 'Hi ' + dr + ', I\u2019m ' + f + ' with Local AI Registry. You\u2019re one of the names people trust in aesthetics' + (x.city ? ' around ' + x.city : '') + '. I\u2019d love to run a free check on what ChatGPT says about your practice and send it to you, no strings attached. If it\u2019s useful, I\u2019d value an intro to one or two colleagues who should see it too.';
+  }
+  function kolHtml(list) {
+    if (!list.length) return '';
+    return '<h3 class="dh3">People who shape this market (' + list.length + ')</h3><p class="dsub">Leading injectors and trainers near you, from public congress programs. Don\u2019t pitch them. Win one as a fan, and their peers hear about us.</p>' +
+      '<div class="klist">' + list.map(function (x) {
+        var on = KOLOPEN === x.id, q = encodeURIComponent(x.name + ' ' + (x.city || '') + ' ' + (x.st || ''));
+        return '<div class="kol' + (on ? ' on' : '') + '"><div class="kolh"><span class="koli">' + OBIcon('star') + '</span><span><b>' + esc(x.name) + (x.cred ? ', ' + esc(x.cred) : '') + '</b><em>' + esc([x.city, x.st].filter(Boolean).join(', ')) + ' \u00b7 ' + x.mi + ' mi</em></span></div>' +
+          '<p class="kolw">' + esc(kolWhy(x)) + '</p>' +
+          (on ? '<div class="kols"><span class="dkick">How to approach</span><p>' + esc(kolScript(x)) + '</p><button type="button" class="cpy" data-copy="' + esc(kolScript(x)) + '">Copy message</button></div>' : '') +
+          '<div class="kola"><button type="button" class="dsave" data-kol="' + esc(x.id) + '">' + (on ? 'Hide' : 'How to approach') + '</button><a class="dsave" href="https://www.google.com/maps/search/?api=1&query=' + q + '" target="_blank" rel="noopener">Find their practice</a><button type="button" class="dsave" data-kolsave="' + esc(x.id) + '">Save to my leads</button></div></div>';
+      }).join('') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-kol]'); if (b) { var id = b.getAttribute('data-kol'); KOLOPEN = KOLOPEN === id ? null : id; track('click', { text: 'KOL: how to approach', sec: 'near' }); kols(); return; }
+    var s = e.target.closest('[data-kolsave]'); if (s) {
+      var all = [].concat.apply([], Object.keys(KOLS).map(function (k) { return KOLS[k]; })), x = all.filter(function (y) { return y.id === s.getAttribute('data-kolsave'); })[0];
+      if (x) { addLead({ business: x.name + (x.cred ? ', ' + x.cred : ''), city: x.city, how: 'KOL', stage: 'list' }, true); s.textContent = 'Saved'; s.disabled = true; track('click', { text: 'KOL: save to leads', sec: 'near' }); }
+    }
+  });
   function locate(quiet) {
     var b = $('nhere');
     if (!navigator.geolocation) { if (quiet) fetchNear(null); else if (b) b.textContent = 'Location isn\u2019t available here'; return; }
