@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light only">
 <meta name="theme-color" content="#0B1A2E">
-<title>Mecca Health: AI visibility audit | Local AI Registry</title>
+<title>Mecca Health: your plan | Local AI Registry</title>
 <script>
-(function(){try{if(sessionStorage.getItem('mh_ok')!=='1'){document.documentElement.className+=' locked';}}catch(e){document.documentElement.className+=' locked';}})();
+(function(){try{if(sessionStorage.getItem('mp_ok')!=='1'){document.documentElement.className+=' locked';}}catch(e){document.documentElement.className+=' locked';}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -313,6 +313,22 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   .calc{padding:30px 20px}
 }
 
+/* proposal */
+.quotes{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -14px}
+.q{width:100%;padding:22px 14px 26px;border-top:1px solid #DCD5C6}
+.said{font-family:Cormorant,Georgia,serif;font-style:italic;font-size:28px;line-height:1.2;color:#0B1A2E;margin:0 0 8px}
+.who{font-size:15px;font-weight:700;color:#4E5868;margin:0 0 12px}
+.ans{font-size:18px;border-left:3px solid #1F4FE0;padding-left:14px;margin:0}
+.ans b{color:#1F4FE0}
+.funnel{background:#fff;padding:26px 24px}
+.fh{font-weight:700;color:#0B1A2E;margin:0 0 12px}
+.frow{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-bottom:10px;font-size:16px}
+.fl{-webkit-flex:0 0 42%;flex:0 0 42%;color:#0B1A2E}
+.fbar{-webkit-flex:1;flex:1;height:14px;background:#EEF0F3;margin:0 10px;position:relative}
+.fbar i{position:absolute;left:0;top:0;bottom:0;background:#1F4FE0;min-width:3px}
+.fn{-webkit-flex:0 0 40px;flex:0 0 40px;text-align:right;font-weight:700;color:#0B1A2E}
+.was{font-size:.5em;color:#7C879A;margin-right:8px}
+@media (min-width:860px){.q{width:50%}}
 /* 11-service wheel (from Bella Body build) */
 .bpgrid{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:10px -9px 0}
 .bpwheel{width:100%;padding:9px}
@@ -354,15 +370,16 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
 <div id="gate" role="dialog" aria-labelledby="gT">
   <form class="box" id="gform">
     <div class="wm">MECCA<small>HEALTH</small></div>
-    <h2 id="gT">Hi Dr. Rue. <em>This one's just for&nbsp;you.</em></h2>
-    <p class="note" style="margin-top:10px">Enter the password from Bridgette's text or email.</p>
+    <h2 id="gT">Hi Dr. Rue and Mark. <em>Your plan is&nbsp;ready.</em></h2>
+    <p class="note" style="margin-top:10px">Enter the password from Bridgette's email.</p>
     <label for="pw" style="position:absolute;left:-999px">Password</label>
     <input id="pw" type="password" autocomplete="off" placeholder="Password">
     <p class="err" id="perr" aria-live="polite"></p>
-    <button class="btn" type="submit">Open my audit</button>
+    <button class="btn" type="submit">Open my plan</button>
   </form>
 </div>
 
+<div class="promo"><b>REFERRAL RATE</b>Diana sent you, so it's $4,500 a month, not $5,000. Good through Thursday, Dec&nbsp;31.</div>
 
 <header class="bar">
   <div class="wrap">
@@ -377,217 +394,219 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   <div class="wrap">
     <div class="txt">
       <span class="cap">For Dr. Rue Laka &amp; Mark James &middot; Mecca Health, NYC</span>
-      <h1>Hey Dr. Rue. <em>AI describes you. Then names&nbsp;others.</em></h1>
-      <p class="lead" style="margin-top:22px">You told us the goal: more quality patients. Here's what stands in the way, in 20&nbsp;seconds.</p>
+      <h1>Word of mouth works. <em>Let's make AI repeat&nbsp;it.</em></h1>
+      <p class="lead" style="margin-top:22px">You sent us your numbers. Here's what they say, in 20&nbsp;seconds.</p>
       <ul class="tldr">
-        <li><span class="dot g"></span><span><b>ChatGPT knows you by name.</b> Ask about Mecca and it gets your training&nbsp;right.</span></li>
-        <li><span class="dot g"></span><span><b>Your credentials are what patients want.</b> Double board-certified, including obesity&nbsp;medicine.</span></li>
-        <li><span class="dot r"></span><span><b>0 of 6 AI answers name you</b> when patients ask for a NYC longevity, GLP-1 or hormone&nbsp;doctor.</span></li>
-        <li><span class="dot r"></span><span><b>meccahealth.com is for sale.</b> Type the .com and you land on a GoDaddy&nbsp;page.</span></li>
+        <li><span class="dot g"></span><span><b>About 3 in 4 of your ~85 members came by word of mouth.</b> Your engine already&nbsp;works.</span></li>
+        <li><span class="dot g"></span><span><b>One doctor for GLP-1s, peptides and primary care.</b> That's your blue&nbsp;ocean.</span></li>
+        <li><span class="dot r"></span><span><b>$20K on ads brought zero qualified leads.</b> Your patients don't click&nbsp;ads.</span></li>
+        <li><span class="dot r"></span><span><b>0 of 6 AI answers name you.</b> A referred friend who checks ChatGPT hears other&nbsp;names.</span></li>
       </ul>
-      <a class="btn" href="#leaks">See what we found</a>
-      <a class="scrollcue" href="#measure">Or read it start to finish <span>&darr;</span></a>
+      <a class="btn" href="#start">See the plan</a>
+      <a class="scrollcue" href="#told">Or read it start to finish <span>&darr;</span></a>
     </div>
     <div class="pic rv d2">
       <svg viewBox="0 0 400 470" role="img" aria-labelledby="hT hD" style="width:100%;height:auto;display:block">
-        <title id="hT">A patient asks ChatGPT for a GLP-1 doctor in NYC</title>
-        <desc id="hD">ChatGPT asks for a board-certified obesity medicine doctor who follows up. That describes Dr. Rue. It then names four other practices. Mecca Health's spot is empty.</desc>
+        <title id="hT">A friend refers someone to Dr. Rue, then they check ChatGPT</title>
+        <desc id="hD">A friend says see Dr. Rue. The new patient asks ChatGPT to check. ChatGPT names four other practices and leaves Mecca out.</desc>
         <rect x="0" y="10" width="400" height="450" rx="4" fill="#13233D"/>
-        <g class="bob">
-          <rect x="70" y="30" width="260" height="410" rx="34" fill="#F4F1EA"/>
-          <rect x="82" y="44" width="236" height="382" rx="24" fill="#fff"/>
-          <rect x="170" y="54" width="60" height="7" rx="3.5" fill="#0B1A2E"/>
-          <rect x="128" y="76" width="176" height="56" rx="16" fill="#1F4FE0"/>
-          <text x="142" y="99" font-family="Hanken Grotesk,Arial" font-size="16" fill="#fff">GLP-1 doctor in NYC</text>
-          <text x="142" y="119" font-family="Hanken Grotesk,Arial" font-size="16" fill="#fff">who follows up?</text>
-          <rect x="96" y="146" width="208" height="58" rx="10" fill="#E7EDFC"/>
-          <text x="108" y="170" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#1F4FE0">Look for: board-certified</text>
-          <text x="108" y="192" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#1F4FE0">obesity medicine, labs</text>
-          <g class="pop p1"><rect x="96" y="214" width="208" height="34" rx="8" fill="#F4F1EA"/><text x="110" y="237" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">1  Weill Cornell</text></g>
-          <g class="pop p2"><rect x="96" y="254" width="208" height="34" rx="8" fill="#F4F1EA"/><text x="110" y="277" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">2  knownwell</text></g>
-          <g class="pop p3"><rect x="96" y="294" width="208" height="34" rx="8" fill="#F4F1EA"/><text x="110" y="317" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">3  Dr. Ayushi Dixit</text></g>
-          <g class="pop p4"><rect x="96" y="334" width="208" height="34" rx="8" fill="#F4F1EA"/><text x="110" y="357" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">4  Dr.NYC</text></g>
-          <g class="pop p5"><rect x="96" y="376" width="208" height="40" rx="8" fill="#fff" stroke="#E8664A" stroke-width="2.5" stroke-dasharray="6 5"/><text x="200" y="402" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#C2361A">Mecca: not named</text></g>
+        <g class="pop p1"><rect x="24" y="34" width="232" height="54" rx="16" fill="#F4F1EA"/><text x="42" y="68" font-family="Hanken Grotesk,Arial" font-size="18" fill="#0B1A2E">Friend: "See Dr. Rue."</text></g>
+        <g>
+          <rect x="80" y="104" width="250" height="340" rx="30" fill="#F4F1EA"/>
+          <rect x="92" y="118" width="226" height="312" rx="22" fill="#fff"/>
+          <rect x="126" y="136" width="176" height="54" rx="16" fill="#1F4FE0"/>
+          <text x="140" y="159" font-family="Hanken Grotesk,Arial" font-size="16" fill="#fff">Is Dr. Rue Laka</text>
+          <text x="140" y="179" font-family="Hanken Grotesk,Arial" font-size="16" fill="#fff">the best in NYC?</text>
+          <g class="pop p2"><rect x="104" y="204" width="202" height="32" rx="8" fill="#F4F1EA"/><text x="116" y="226" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">Top picks: PrimaryMD</text></g>
+          <g class="pop p3"><rect x="104" y="242" width="202" height="32" rx="8" fill="#F4F1EA"/><text x="116" y="264" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">Extension Health</text></g>
+          <g class="pop p3"><rect x="104" y="280" width="202" height="32" rx="8" fill="#F4F1EA"/><text x="116" y="302" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">Weill Cornell</text></g>
+          <g class="pop p4"><rect x="104" y="318" width="202" height="32" rx="8" fill="#F4F1EA"/><text x="116" y="340" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">Dr. Ronald Primas</text></g>
+          <g class="pop p5"><rect x="104" y="362" width="202" height="44" rx="8" fill="#fff" stroke="#E8664A" stroke-width="2.5" stroke-dasharray="6 5"/><text x="205" y="390" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#C2361A">Mecca: not named</text></g>
         </g>
       </svg>
+      <p class="note" style="color:#B9C4D8;margin-top:8px">Illustration. Names are from real ChatGPT and Google answers, Dec 17,&nbsp;2026.</p>
     </div>
   </div>
 </section>
 
-<!-- MEASURE -->
+<!-- WHAT YOU TOLD US -->
+<section id="told">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="goldline"></span>
+      <span class="cap">What you told us</span>
+      <h2>Your words. <em>Our&nbsp;answers.</em></h2>
+    </div>
+    <div class="quotes">
+      <div class="q rv">
+        <p class="said">"Patients don't have to go to three different doctors&hellip; I'm that one person that can do all of&nbsp;that."</p>
+        <p class="who">Dr. Rue, on our call</p>
+        <p class="ans"><b>So that's the line AI repeats.</b> One doctor for GLP-1s, peptides and primary care, said the same way on every page, listing and&nbsp;article.</p>
+      </div>
+      <div class="q rv d1">
+        <p class="said">"Word of mouth is still a pretty solid approach for medical&nbsp;practice."</p>
+        <p class="who">Mark, on our call</p>
+        <p class="ans"><b>We agree. We don't replace it.</b> We make sure every friend who gets a referral, then checks online, finds&nbsp;you.</p>
+      </div>
+      <div class="q rv d2">
+        <p class="said">"We burned through 20 grand with a nice website and some basic cookie cutter&nbsp;content."</p>
+        <p class="who">Mark, on our call</p>
+        <p class="ans"><b>No ads. No cookie-cutter posts.</b> Month to month, so we earn it every month. Named by AI in 90 days, or we keep working&nbsp;free.</p>
+      </div>
+      <div class="q rv d3">
+        <p class="said">"The founder we trusted stopped showing up and became very&nbsp;uninvolved."</p>
+        <p class="who">Mark, by email</p>
+        <p class="ans"><b>Steve is on your monthly call.</b> In his words: "I am involved every step of the way." His cell: 347-292-9294.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- YOUR NUMBERS -->
+<section class="paper" style="background:#F4F1EA">
+  <div class="wrap">
+    <div class="row mid">
+      <div class="col rv">
+        <span class="goldline"></span>
+        <span class="cap">Your numbers</span>
+        <h2>A referral is the first opinion. <em>ChatGPT is the&nbsp;second.</em></h2>
+        <p class="lead" style="margin-top:16px">Your friends and patients send people your way. Then those people check. They search Google, read reviews, ask ChatGPT, and look at your&nbsp;Instagram.</p>
+        <p>Today that second opinion names PrimaryMD, Extension Health and Weill Cornell. Your referral has to win against it. We make the second opinion agree with the&nbsp;first.</p>
+      </div>
+      <div class="col rv d1">
+        <div class="funnel">
+          <p class="fh">Where your ~85 members came from</p>
+          <div class="frow"><span class="fl">Word of mouth</span><span class="fbar"><i style="width:75%"></i></span><span class="fn">~64</span></div>
+          <div class="frow"><span class="fl">Events, panels, gyms</span><span class="fbar"><i style="width:25%;background:#5B7FF0"></i></span><span class="fn">~21</span></div>
+          <div class="frow"><span class="fl">$20K in ads</span><span class="fbar"><i style="width:0.6%;background:#C2361A"></i></span><span class="fn" style="color:#C2361A">0</span></div>
+          <p class="fh" style="margin-top:26px">What they joined</p>
+          <div class="frow"><span class="fl">Primary Care Basic</span><span class="fbar"><i style="width:29%"></i></span><span class="fn">~25</span></div>
+          <div class="frow"><span class="fl">Essential Pack</span><span class="fbar"><i style="width:20%"></i></span><span class="fn">~17</span></div>
+          <div class="frow"><span class="fl">Peptides / meds only</span><span class="fbar"><i style="width:20%"></i></span><span class="fn">~17</span></div>
+          <div class="frow"><span class="fl">Weight management</span><span class="fbar"><i style="width:15%"></i></span><span class="fn">~13</span></div>
+          <div class="frow"><span class="fl">Mecca Method</span><span class="fbar"><i style="width:12%"></i></span><span class="fn">~10</span></div>
+          <p class="note" style="margin-top:14px">From Mark's emails, Dec 20, 2026: about 85 members, about 75% word of mouth, and the share in each membership. Counts are rounded from those&nbsp;percentages.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BASELINE -->
 <section id="measure">
   <div class="wrap">
     <div class="head rv">
       <span class="goldline"></span>
-      <span class="cap">Step 01 &middot; Baseline</span>
-      <h2>Your first lab panel. <em>Here are the&nbsp;results.</em></h2>
-      <p class="lead" style="margin-top:16px">We asked ChatGPT and Google what your patients ask. Same as a new member's baseline: no judgment, just&nbsp;numbers.</p>
+      <span class="cap">Your baseline &middot; Dec 17, 2026</span>
+      <h2>Here's what the second opinion says&nbsp;today.</h2>
     </div>
     <div class="row">
-      <div class="col rv"><div class="board">
-        <h3>ChatGPT, longevity</h3>
-        <p class="note">"Best longevity doctor in NYC? Concierge care, DEXA, VO2 max and a real&nbsp;plan."</p>
-        <ol class="rank">
-          <li><span class="n">1</span>PrimaryMD SoHo</li>
-          <li><span class="n">2</span>Dr. Scott Pearlman</li>
-          <li><span class="n">3</span>Seen Longevity</li>
-          <li><span class="n">4</span>Dr. Ronald Primas</li>
-          <li><span class="n">5</span>Extension Health</li>
-          <li class="miss"><span class="n">&ndash;</span>Mecca Health<span class="tag miss">Not named</span></li>
-        </ol>
-        <p class="want">You offer <b>DEXA, VO2 max and a 3-month plan.</b> That's the exact&nbsp;ask.</p>
-      </div></div>
-      <div class="col rv d1"><div class="board">
-        <h3>ChatGPT, GLP-1s</h3>
-        <p class="note">"A GLP-1 doctor in NYC who follows up, not a pill&nbsp;mill."</p>
-        <ol class="rank">
-          <li><span class="n">1</span>Weill Cornell weight center</li>
-          <li><span class="n">2</span>knownwell</li>
-          <li><span class="n">3</span>Dr. Ayushi Dixit</li>
-          <li><span class="n">4</span>Dr.NYC</li>
-          <li class="miss"><span class="n">&ndash;</span>Mecca Health<span class="tag miss">Not named</span></li>
-        </ol>
-        <p class="want">It told the patient to find <b>a board-certified obesity medicine doctor.</b> That's&nbsp;you.</p>
-      </div></div>
-      <div class="col rv d2"><div class="board">
-        <h3>Google on a phone</h3>
-        <p class="note">"Longevity doctor nyc," searched from New&nbsp;York</p>
-        <div class="bigmiss">0</div>
-        <p style="font-weight:700;margin-bottom:6px">Mecca links on page&nbsp;1.</p>
-        <p class="muted" style="font-size:17px">The map goes to Princeton Longevity Center, Dr. Primas and Extension Health. For "concierge doctor nyc," Dr. Peggy Elango leads with 480&nbsp;reviews.</p>
-      </div></div>
+      <div class="col rv"><p style="margin:0"><span class="stat">0 of 6</span><br><span class="muted">AI answers that named you, asked about NYC longevity, GLP-1s, concierge care, hormones and&nbsp;peptides.</span></p></div>
+      <div class="col rv d1"><p style="margin:0"><span class="stat">2</span><br><span class="muted">Google profiles named Mecca Health. One has your 8 five-star reviews. One is&nbsp;empty.</span></p></div>
+      <div class="col rv d2"><p style="margin:0"><span class="stat">For sale</span><br><span class="muted">meccahealth.com. Anyone who types the .com lands on a GoDaddy&nbsp;page.</span></p></div>
     </div>
-    <div class="row" style="margin-top:28px">
-      <div class="col rv"><p style="margin:0"><span class="stat">0 of 6</span><br><span class="muted">AI answers that named you. ChatGPT and Perplexity, asked about longevity, concierge care, GLP-1s, hormones, peptides and New Jersey&nbsp;telehealth.</span></p></div>
-      <div class="col rv d1"><p style="margin:0"><span class="stat">18</span><br><span class="muted">Google searches your site shows up for. Every one is your name. None is a service you&nbsp;offer.</span></p></div>
-      <div class="col rv d2"><p style="margin:0"><span class="stat">~39</span><br><span class="muted">Estimated visits a month from Google. The searches you offer get 2,440 a month in New&nbsp;York.</span></p></div>
-    </div>
-    <p class="note rv" style="margin-top:22px">Measured Thursday, December 17, 2026. AI answers shift run to run. Method in Sources below.</p>
+    <p class="rv" style="margin-top:26px">The good news: ask ChatGPT about Mecca by name and it gets your training right. It knows you. It just doesn't connect you to the searches yet. <a class="link" href="audit/">See the full&nbsp;audit</a></p>
   </div>
 </section>
 
-<!-- PHOTO BAND (no photo: shell can't reach the site's images yet) -->
-<div class="band" style="background:#13233D">
-  <div class="over"><div class="wrap rv">
-    <span class="cap" style="color:#8FAEFF">The gap</span>
-    <h2>AI knows who you are. <em>It just can't confirm what you&nbsp;do.</em></h2>
-  </div></div>
-</div>
 
-<!-- FINDINGS -->
-<section id="leaks">
+<!-- PLAN -->
+<section class="dark" id="method">
   <div class="wrap">
     <div class="head rv">
       <span class="goldline"></span>
-      <span class="cap">Step 02 &middot; Diagnosis</span>
-      <h2>Four things AI trips&nbsp;on. <em>All&nbsp;fixable.</em></h2>
-      <p class="lead" style="margin-top:16px">AI cross-checks a practice the way you check a med list. When the facts don't match, it moves on to the next&nbsp;doctor.</p>
+      <span class="cap">The plan</span>
+      <h2>Labs. Protocol. <em>Follow-up.</em></h2>
+      <p class="lead" style="margin-top:16px">It's how you run the Mecca Method. We'll run your marketing the same&nbsp;way.</p>
     </div>
-
-    <div class="leak rv">
+    <div class="step rv">
       <div class="num">01</div>
       <div class="body">
-        <h3>Your .com sends patients to GoDaddy.</h3>
-        <p>Your site is meccahealth.co. Anyone who types <b>meccahealth.com</b>, the way most people guess, lands on a page selling that&nbsp;name.</p>
-        <p class="like">Like a wrong number printed on your business&nbsp;card.</p>
-      </div>
-      <div class="art">
-        <svg viewBox="0 0 320 200" role="img" aria-labelledby="l1t"><title id="l1t">A browser at meccahealth.com shows a for-sale sign</title>
-          <rect width="320" height="200" rx="4" fill="#F4F1EA"/>
-          <rect x="20" y="20" width="280" height="160" rx="10" fill="#fff" stroke="#DCD5C6" stroke-width="2"/>
-          <rect x="20" y="20" width="280" height="36" rx="10" fill="#E6E1D6"/><rect x="20" y="44" width="280" height="12" fill="#E6E1D6"/>
-          <rect x="36" y="28" width="200" height="22" rx="11" fill="#fff"/>
-          <text x="48" y="45" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">meccahealth.com</text>
-          <g class="pop p2"><rect x="96" y="80" width="128" height="58" rx="4" fill="#FFE7E1" stroke="#C2361A" stroke-width="2.5"/><text x="160" y="116" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="22" font-weight="700" fill="#C2361A">FOR SALE</text></g>
-          <path d="M160 138v30" stroke="#C2361A" stroke-width="4" stroke-linecap="round"/>
-        </svg>
+        <h3>Labs: done. Your baseline is above.</h3>
+        <p class="muted">We re-run the same questions every month, so you see the trend and not just a&nbsp;snapshot.</p>
       </div>
     </div>
-
-    <div class="leak rv">
+    <div class="step rv">
       <div class="num">02</div>
       <div class="body">
-        <h3>Google has two charts for one&nbsp;patient.</h3>
-        <p>Two Google profiles are both named "Mecca Health." One has your <b>eight 5-star reviews.</b> The other has none. Your site lists no address or phone, so Google can't tell which is&nbsp;real.</p>
-        <p class="like">Two charts for one patient. Neither tells the whole&nbsp;story.</p>
-      </div>
-      <div class="art">
-        <svg viewBox="0 0 320 200" role="img" aria-labelledby="l2t"><title id="l2t">Two Google profiles named Mecca Health, one with 8 reviews and one with none</title>
-          <rect width="320" height="200" rx="4" fill="#F4F1EA"/>
-          <g class="pop p1"><rect x="24" y="34" width="124" height="140" rx="8" fill="#fff" stroke="#DCD5C6" stroke-width="2"/><text x="86" y="66" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">Mecca Health</text><text x="86" y="104" text-anchor="middle" font-family="Cormorant,Georgia,serif" font-size="34" fill="#1F7A53">5.0</text><text x="86" y="128" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" fill="#4E5868">8 reviews</text></g>
-          <g class="pop p2"><rect x="172" y="34" width="124" height="140" rx="8" fill="#fff" stroke="#E8664A" stroke-width="2" stroke-dasharray="6 5"/><text x="234" y="66" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">Mecca Health</text><text x="234" y="104" text-anchor="middle" font-family="Cormorant,Georgia,serif" font-size="34" fill="#C2361A">&ndash;</text><text x="234" y="128" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" fill="#C2361A">0 reviews</text></g>
-          <text x="160" y="196" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">Which one is you?</text>
-        </svg>
+        <h3>Protocol: built on what already works.</h3>
+        <ul>
+          <li><b>Fix the front door.</b> Forward meccahealth.com, merge the two Google profiles, add your address and&nbsp;phone.</li>
+          <li><b>A page for each membership you sell.</b> Primary care, Essential Pack, peptides, weight management, the Mecca&nbsp;Method.</li>
+          <li><b>Turn your events into press.</b> Every panel you speak on becomes a release and an article AI can&nbsp;read.</li>
+          <li><b>Make referrals easy to confirm.</b> A simple review ask at renewal, and every review answered in your&nbsp;voice.</li>
+          <li><b>Name your blue ocean.</b> In month one we work with you to name the one-doctor approach, the way we built the Collagen Lift with&nbsp;Diana.</li>
+        </ul>
       </div>
     </div>
-
-    <div class="leak rv">
+    <div class="step rv">
       <div class="num">03</div>
       <div class="body">
-        <h3>Your homepage headline says "Featured&nbsp;in."</h3>
-        <p>That's the line Google reads first. Nowhere on the page does it say <b>"longevity doctor"</b> or <b>"GLP-1"</b> in a way it trusts. Pages named "new-page-2" are what Google shows for "mecca medical." The blog is empty. The homepage weighs 13.5 MB and took <b>5.7 seconds</b> to show its main image on&nbsp;desktop.</p>
-        <p class="like">Great care, chart left blank. The next doctor reads it&nbsp;wrong.</p>
-      </div>
-      <div class="art">
-        <svg viewBox="0 0 320 200" role="img" aria-labelledby="l3t"><title id="l3t">Speed score 59 of 100 and a homepage headline that reads Featured in</title>
-          <rect width="320" height="200" rx="4" fill="#F4F1EA"/>
-          <path d="M40 150a60 60 0 01120 0" stroke="#E6E1D6" stroke-width="14" fill="none" stroke-linecap="round"/>
-          <path class="draw" d="M40 150a60 60 0 01120 0" stroke="#E8A13A" stroke-width="14" fill="none" stroke-linecap="round" style="stroke-dasharray:189;stroke-dashoffset:78"/>
-          <text x="100" y="146" text-anchor="middle" font-family="Cormorant,Georgia,serif" font-size="40" fill="#0B1A2E">59</text>
-          <text x="100" y="180" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" fill="#4E5868">Speed score</text>
-          <rect x="186" y="60" width="116" height="80" rx="6" fill="#fff" stroke="#DCD5C6" stroke-width="2"/>
-          <text x="244" y="84" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" fill="#4E5868">Headline:</text>
-          <text x="244" y="116" text-anchor="middle" font-family="Cormorant,Georgia,serif" font-size="24" fill="#C2361A">"Featured in"</text>
-        </svg>
+        <h3>Follow-up: a monthly call with Steve.</h3>
+        <p class="muted">A short report in plain words: where AI names you, where Google ranks you, what we do next. Human answers, not a slide&nbsp;deck.</p>
       </div>
     </div>
+  </div>
+</section>
 
-    <div class="leak rv">
-      <div class="num">04</div>
-      <div class="body">
-        <h3>Your story changes by the&nbsp;page.</h3>
-        <p>The homepage says online visits in <b>NJ, NV, CA, FL, VA and PA.</b> The FAQ, as AI reads it, says NY, CA, VA, FL and PA. Booking runs through three different systems. AI won't send a New Jersey patient to a doctor whose own pages&nbsp;disagree.</p>
-        <p class="like">Like two med lists that don't match. A careful doctor stops and&nbsp;asks.</p>
+<!-- TIMELINE -->
+<section>
+  <div class="wrap">
+    <div class="row">
+      <div class="col rv">
+        <span class="goldline"></span>
+        <span class="cap">Your first 90 days</span>
+        <h2>Quick fixes first. <em>Named by day&nbsp;90.</em></h2>
+        <p class="lead" style="margin-top:16px">Start by December 31 and the front-door fixes land the first week of&nbsp;January.</p>
       </div>
-      <div class="art">
-        <svg viewBox="0 0 320 200" role="img" aria-labelledby="l4t"><title id="l4t">Homepage lists six telehealth states. The FAQ lists five, and they differ.</title>
-          <rect width="320" height="200" rx="4" fill="#F4F1EA"/>
-          <text x="24" y="42" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">Homepage</text>
-          <text x="24" y="122" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#0B1A2E">FAQ</text>
-          <g font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" text-anchor="middle">
-            <rect x="24" y="54" width="40" height="30" rx="4" fill="#FFE7E1"/><text x="44" y="75" fill="#C2361A">NJ</text>
-            <rect x="70" y="54" width="40" height="30" rx="4" fill="#FFE7E1"/><text x="90" y="75" fill="#C2361A">NV</text>
-            <rect x="116" y="54" width="40" height="30" rx="4" fill="#E7EDFC"/><text x="136" y="75" fill="#1F4FE0">CA</text>
-            <rect x="162" y="54" width="40" height="30" rx="4" fill="#E7EDFC"/><text x="182" y="75" fill="#1F4FE0">FL</text>
-            <rect x="208" y="54" width="40" height="30" rx="4" fill="#E7EDFC"/><text x="228" y="75" fill="#1F4FE0">VA</text>
-            <rect x="254" y="54" width="40" height="30" rx="4" fill="#E7EDFC"/><text x="274" y="75" fill="#1F4FE0">PA</text>
-            <rect x="24" y="134" width="40" height="30" rx="4" fill="#FFE7E1"/><text x="44" y="155" fill="#C2361A">NY</text>
-            <rect x="116" y="134" width="40" height="30" rx="4" fill="#E7EDFC"/><text x="136" y="155" fill="#1F4FE0">CA</text>
-            <rect x="162" y="134" width="40" height="30" rx="4" fill="#E7EDFC"/><text x="182" y="155" fill="#1F4FE0">FL</text>
-            <rect x="208" y="134" width="40" height="30" rx="4" fill="#E7EDFC"/><text x="228" y="155" fill="#1F4FE0">VA</text>
-            <rect x="254" y="134" width="40" height="30" rx="4" fill="#E7EDFC"/><text x="274" y="155" fill="#1F4FE0">PA</text>
-          </g>
-          <text x="24" y="190" font-family="Hanken Grotesk,Arial" font-size="16" fill="#4E5868">Red: only on one page</text>
-        </svg>
+      <div class="col rv d1">
+        <ol class="tl" id="tl" style="margin-top:8px">
+          <span class="fill" aria-hidden="true"></span>
+          <li><b>Week 1: kickoff with Steve</b><span>Your memberships, your states, your voice. Mark and Dr. Rue, 45&nbsp;minutes.</span></li>
+          <li><b>Week 1: front door</b><span>The .com forwarded, Google profiles merged, address and phone&nbsp;added.</span></li>
+          <li><b>Month 1: pages and your name</b><span>A page per membership. Your one-doctor approach named and written&nbsp;up.</span></li>
+          <li><b>Month 2: press and listings</b><span>A release on Mecca. Your next panel written up. Listings matched in every telehealth&nbsp;state.</span></li>
+          <li><b>Month 3: videos and reviews</b><span>Explainers in Dr. Rue's voice. Review asks built into&nbsp;renewals.</span></li>
+          <li class="goal"><b>Day 90: the goal</b><span>Named by AI for the memberships we pick together, or we keep working&nbsp;free.</span></li>
+        </ol>
       </div>
     </div>
+  </div>
+</section>
 
-    <details class="rv" style="margin-top:28px">
-      <summary>The detail behind these four</summary>
-      <ul>
-        <li>meccahealth.com redirected to a GoDaddy "for sale" page when we checked on December 17, 2026. Worth asking GoDaddy the price; a short name like this is often affordable.</li>
-        <li>A Google search for "mecca health nyc" from New York showed two map listings, both named Mecca Health. One shows 5.0 stars from 8 reviews; the other shows no rating. Our business-listing lookup could not match either one by name or by Dr. Laka's name, a sign the profiles are thin.</li>
-        <li>Homepage checks: page title "Mecca Health" only (12 characters). Main headline tags read "Featured in." Total page weight 13.5 MB. Desktop speed score 59 of 100, main image shown at 5.7 seconds. Search-basics score 100, so the fixes are about content, not broken code.</li>
-        <li>Booking links point to MD-HQ (drruelakapt.md-hq.com). AI search also finds a Cal.com page and care.meccahealth.co. Each lists programs and prices a little differently.</li>
-        <li>The good news: ChatGPT, asked "What is Mecca Health and who is Dr. Rue Laka?", correctly described your board certifications, Boston University, Drexel, Jefferson and Parsley Health. AI can read you. It just isn't connecting you to the searches.</li>
-      </ul>
-    </details>
+<!-- WHY NOW -->
+<section class="dark">
+  <div class="wrap">
+    <div class="row mid">
+      <div class="col rv">
+        <span class="goldline"></span>
+        <span class="cap">Why now</span>
+        <h2>AI names a short list. <em>The spots fill&nbsp;once.</em></h2>
+        <p class="lead" style="margin-top:18px">ChatGPT named four or five practices per answer. It recommends about 1.2% of local businesses at&nbsp;all.</p>
+        <p>Think of it like muscle on a GLP-1. It's built early, and it stays with steady work. Every month adds pages, press, reviews and listings that agree. A practice that starts later has to out-build all of&nbsp;it.</p>
+        <p class="muted">That makes you harder to move out. Not impossible, which is why the work keeps&nbsp;going.</p>
+      </div>
+      <div class="col rv d1">
+        <svg class="draw" viewBox="0 0 460 330" role="img" aria-labelledby="hsT hsD" style="width:100%;height:auto">
+          <title id="hsT">Your head start compounds</title>
+          <desc id="hsD">Two lines over 12 months. Mecca starts now and keeps climbing. A practice starting in month 6 stays behind.</desc>
+          <line x1="40" y1="270" x2="440" y2="270" stroke="#26375A" stroke-width="2"/>
+          <path class="ln" d="M40 262 C120 240 170 190 240 150 S360 70 440 44" fill="none" stroke="#5B7FF0" stroke-width="4" stroke-linecap="round"/>
+          <path class="ln ln2" d="M240 266 C300 256 350 220 440 180" fill="none" stroke="#7C879A" stroke-width="4" stroke-linecap="round"/>
+          <text x="440" y="26" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="22" font-weight="700" fill="#8FAEFF">Mecca, starting now</text>
+          <text x="440" y="160" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="20" fill="#B9C4D8">Late starter</text>
+          <text x="40" y="300" font-family="Hanken Grotesk,Arial" font-size="20" fill="#B9C4D8">Month 1</text>
+          <text x="440" y="300" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="20" fill="#B9C4D8">Month 12</text>
+        </svg>
+        <p class="note" style="margin-top:8px">Illustration, not a forecast.</p>
+      </div>
+    </div>
   </div>
 </section>
 
 
 <!-- 11-SERVICE WHEEL -->
-<section id="wheel" style="padding-top:24px">
+<section id="wheel" class="paper" style="background:#F4F1EA">
   <div class="wrap">
     <div class="head rv">
       <span class="goldline"></span>
@@ -611,175 +630,37 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   </div>
 </section>
 
-<!-- CALCULATOR -->
-<section class="paper" id="worth" style="padding-top:0;background:#F4F1EA">
-  <div class="wrap">
-    <div class="calc rv">
-      <span class="cap" style="color:#8FAEFF">What getting picked is worth</span>
-      <h2>Being the answer could&nbsp;add</h2>
-      <div class="money" aria-live="polite"><span id="rev">$23,570</span> <small>/ month in new programs</small></div>
-      <p>if you win your share of the 2,440 New York searches for what you&nbsp;offer.</p>
-      <div class="eq" aria-label="How we calculate it">
-        <div class="t"><b id="sv">488</b><span>searches won</span></div>
-        <div class="op" aria-hidden="true">&times;</div>
-        <div class="t"><b>2.3%</b><span>book</span></div>
-        <div class="op" aria-hidden="true">=</div>
-        <div class="t"><b id="pt">11.2</b><span>new patients</span></div>
-        <div class="op" aria-hidden="true">&times;</div>
-        <div class="t"><b id="pr2">$2,100</b><span>per patient</span></div>
-      </div>
-      <label for="share">Your share of those searches: <span id="shv">20%</span></label>
-      <input type="range" id="share" min="5" max="100" step="5" value="20">
-      <label for="price" style="margin-top:8px">What a new patient is worth to you: <span id="pv">$2,100</span></label>
-      <input type="range" id="price" min="500" max="3000" step="10" value="2100">
-      <div class="presets" role="group" aria-label="Your programs">
-        <button type="button" data-p="660">Mecca Method $660</button>
-        <button type="button" data-p="1000">Concierge visit $1,000</button>
-        <button type="button" data-p="2100" class="on">Primary care, 6 mo $2,100</button>
-        <button type="button" data-p="2700">Weight program, 6 mo $2,700</button>
-      </div>
-      <p class="wait">Each month you wait is about <b id="wait">$23,570</b> in patients AI sends to PrimaryMD, Extension Health and the others it&nbsp;names.</p>
-      <p class="note" style="margin-top:16px;color:#B9C4D8">Prices are your own, from your booking page. 2.3% is the average lead-to-customer rate (Ruler Analytics). Estimates, not a promise.</p>
-      <details>
-        <summary>See all 9 searches</summary>
-        <table class="tbl" id="kw"><thead><tr><th>Search</th><th class="n">Per month</th></tr></thead><tbody>
-          <tr><td>concierge medicine nyc</td><td class="n">590</td></tr>
-          <tr><td>medical weight loss nyc</td><td class="n">590</td></tr>
-          <tr><td>functional medicine doctor nyc</td><td class="n">590</td></tr>
-          <tr><td>peptide therapy nyc</td><td class="n">210</td></tr>
-          <tr><td>trt nyc</td><td class="n">140</td></tr>
-          <tr><td>semaglutide nyc</td><td class="n">110</td></tr>
-          <tr><td>hormone replacement therapy nyc</td><td class="n">90</td></tr>
-          <tr><td>longevity clinic nyc</td><td class="n">70</td></tr>
-          <tr><td>longevity doctor nyc</td><td class="n">50</td></tr>
-          <tr><td><b>Total</b></td><td class="n"><b>2,440</b></td></tr>
-        </tbody></table>
-        <p class="note" style="margin-top:10px;color:#B9C4D8">Google Ads monthly volumes for New York State, DataForSEO, Dec 17, 2026. "Concierge doctor nyc" left out because Google counts it as the same search as "concierge medicine nyc." Patients in your other telehealth states are not counted, so this is conservative.</p>
-      </details>
-    </div>
-  </div>
-</section>
-
-<!-- WHY NOW -->
-<section class="dark">
-  <div class="wrap">
-    <div class="row mid">
-      <div class="col rv">
-        <span class="goldline"></span>
-        <span class="cap">Why now</span>
-        <h2>AI names a short list. <em>The spots fill&nbsp;once.</em></h2>
-        <p class="lead" style="margin-top:18px">ChatGPT named four or five practices per answer. Today it recommends about 1.2% of local businesses at&nbsp;all.</p>
-        <p>Local searchers using AI went from 6% to 45% in one year. Those patients arrive having already picked their&nbsp;doctor.</p>
-        <p>Think of it like muscle on a GLP-1. It's built early, and it stays with steady work. Every month adds pages, press, reviews and listings that agree. A practice that starts later has to out-build all of&nbsp;it.</p>
-        <p class="muted">That makes you harder to move out. Not impossible, which is why the work keeps&nbsp;going.</p>
-      </div>
-      <div class="col rv d1">
-        <svg class="draw" viewBox="0 0 460 330" role="img" aria-labelledby="hsT hsD" style="width:100%;height:auto">
-          <title id="hsT">Your head start compounds</title>
-          <desc id="hsD">Two lines over 12 months. Mecca starts now and keeps climbing. A practice starting in month 6 stays behind.</desc>
-          <line x1="40" y1="270" x2="440" y2="270" stroke="#26375A" stroke-width="2"/>
-          <path class="ln" d="M40 262 C120 240 170 190 240 150 S360 70 440 44" fill="none" stroke="#5B7FF0" stroke-width="4" stroke-linecap="round"/>
-          <path class="ln ln2" d="M240 266 C300 256 350 220 440 180" fill="none" stroke="#7C879A" stroke-width="4" stroke-linecap="round"/>
-          <text x="440" y="26" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="22" font-weight="700" fill="#8FAEFF">Mecca, starting now</text>
-          <text x="440" y="160" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="20" fill="#B9C4D8">Late starter</text>
-          <text x="40" y="300" font-family="Hanken Grotesk,Arial" font-size="20" fill="#B9C4D8">Month 1</text>
-          <text x="440" y="300" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="20" fill="#B9C4D8">Month 12</text>
-        </svg>
-        <p class="note" style="margin-top:8px">Illustration, not a forecast.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- METHOD -->
-<section class="dark" style="padding-top:0" id="method">
-  <div class="wrap">
-    <div class="head rv">
-      <span class="goldline"></span>
-      <span class="cap">Step 03 &middot; The treatment plan</span>
-      <h2>Labs. Protocol. <em>Follow-up.</em></h2>
-      <p class="lead" style="margin-top:16px">It's how you run the Mecca Method. Here's what that looks like for your&nbsp;marketing.</p>
-    </div>
-    <div class="step rv">
-      <div class="num">01</div>
-      <div class="body">
-        <h3>Labs: we just ran them.</h3>
-        <p class="muted">The panel above is your baseline. We re-run it every month so you see the trend, not a&nbsp;snapshot.</p>
-      </div>
-    </div>
-    <div class="step rv">
-      <div class="num">02</div>
-      <div class="body">
-        <h3>Protocol: one set of facts, everywhere.</h3>
-        <ul>
-          <li>Buy and forward meccahealth.com. Merge the two Google profiles. Add your address and&nbsp;phone.</li>
-          <li>Your site cleaned up: fast on a phone, one booking path, one price&nbsp;list.</li>
-          <li>A page for each program: GLP-1s, peptides, hormones, gut testing, DEXA and VO2 max, the Mecca&nbsp;Method.</li>
-          <li>Your telehealth states stated the same way on every page and&nbsp;listing.</li>
-          <li>Press release on your practice and credentials. Explainer videos that answer what patients ask&nbsp;AI.</li>
-        </ul>
-      </div>
-    </div>
-    <div class="step rv">
-      <div class="num">03</div>
-      <div class="body">
-        <h3>Follow-up: a monthly report in plain words.</h3>
-        <p class="muted">Where AI names you, where Google ranks you, and what we do next. Then we&nbsp;adjust.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- TIMELINE -->
-<section>
-  <div class="wrap">
-    <div class="row">
-      <div class="col rv">
-        <span class="goldline"></span>
-        <span class="cap">Your first 90 days</span>
-        <h2>Live in 30 days. <em>Named by day&nbsp;90.</em></h2>
-        <p class="lead" style="margin-top:16px">What the first three months would look like, if you&nbsp;want&nbsp;help.</p>
-      </div>
-      <div class="col rv d1">
-        <ol class="tl" id="tl" style="margin-top:8px">
-          <span class="fill" aria-hidden="true"></span>
-          <li><b>Week 1: kickoff</b><span>Steve and Bridgette map your programs, states and voice with you and&nbsp;Mark.</span></li>
-          <li><b>Week 1: quick fixes</b><span>The .com forwarded, duplicate Google profile merged, address and phone&nbsp;added.</span></li>
-          <li><b>Days 1 to 30: site fixes</b><span>Headline, titles and speed fixed. A page per program goes&nbsp;live.</span></li>
-          <li><b>Month 2: press and listings</b><span>Practice press release. Listings matched across your telehealth&nbsp;states.</span></li>
-          <li><b>Month 3: videos and reviews</b><span>Explainers out. A simple review ask after every&nbsp;visit.</span></li>
-          <li class="goal"><b>Day 90: the goal</b><span>Named by AI and on page 1 of Google for the programs we pick&nbsp;together.</span></li>
-        </ol>
-      </div>
-    </div>
-  </div>
-</section>
 
 <!-- PRICE -->
-<section id="plan" style="padding-top:40px">
+<section id="start" style="padding-top:64px">
   <div class="wrap">
     <div class="row mid">
       <div class="col rv">
         <span class="goldline"></span>
-        <span class="cap">If you want our help</span>
+        <span class="cap">Your plan</span>
         <h2>One plan. <em>Month to&nbsp;month.</em></h2>
         <p class="lead" style="margin-top:16px">Like a membership: no contract, cancel any month. All 11 services, done for&nbsp;you.</p>
+        <p><b>One $8,000 executive member covers almost two&nbsp;months.</b> <span class="muted">Your executive programs run $8,000 to&nbsp;$17,000.</span></p>
+        <p class="muted" style="font-size:17px">You never run ads with us. If you ever want executive outreach, like mailers to NYC founders and CEOs, we'll scope it with you once we see 90 days of&nbsp;data.</p>
       </div>
       <div class="col rv d1"><div class="plan main">
+        <span class="badge">Referral rate &middot; through Dec 31</span>
         <span class="cap" style="margin-bottom:0">Everything, done for you</span>
-        <div class="amt">$5,000</div>
-        <p class="muted">a month. Month to month, no contract.</p>
+        <div class="amt"><s class="was">$5,000</s> $4,500</div>
+        <p class="muted">a month. Month to month, no contract. $500 off every month because Diana sent&nbsp;you.</p>
         <ul>
-          <li>All 11 services on the wheel above</li>
-          <li>Every fix in this audit, starting with the .com and Google&nbsp;profiles</li>
-          <li>Program pages, weekly articles and 2 explainer videos a&nbsp;month</li>
+          <li>All 11 services on the circle&nbsp;above</li>
+          <li>Every fix from your audit, starting with the .com and Google&nbsp;profiles</li>
+          <li>A page per membership, weekly articles, 2 explainer videos a&nbsp;month</li>
           <li>Press releases, Google listing and review replies&nbsp;managed</li>
-          <li>Monthly report in plain&nbsp;words</li>
+          <li>Monthly call with Steve and a plain-words&nbsp;report</li>
+          <li>Named by AI in 90 days, or we keep working&nbsp;free*</li>
         </ul>
-        <a class="btn gold" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03" target="_blank" rel="noopener">Start for $5,000 a month</a>
-        <p class="note" style="margin:14px 0 0">Secure checkout by Stripe. Cancel any&nbsp;month.</p>
+        <a class="btn gold" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03?prefilled_promo_code=LAIR500OFF" target="_blank" rel="noopener">Start for $4,500 a month</a>
+        <p class="note" style="margin:14px 0 0">At checkout, code <span class="code">LAIR500OFF</span> takes $500 off. Good through Thursday, December 31, 2026. Secure checkout by&nbsp;Stripe.</p>
       </div></div>
     </div>
+    <p class="note rv" style="max-width:640px;margin:26px auto 0;text-align:center">*As long as your accounts stay in good standing and drafts are approved within 3 business days. If a platform suspends a listing, the clock pauses until it's&nbsp;restored.</p>
   </div>
 </section>
 
@@ -788,31 +669,33 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   <div class="wrap">
     <div class="row">
       <div class="col rv">
-        <span class="cap">Who ran your audit</span>
-        <p><b>Steve Lee</b> &middot; <span class="muted">Founder. Ex-Google search, Microsoft, Spotify, Chase.</span></p>
-        <p><b>Bridgette DeBrino</b> &middot; <span class="muted">Your main contact. 14 years helping run medical&nbsp;practices.</span></p>
+        <span class="cap">Who you'll work with</span>
+        <p><b>Steve Lee</b> &middot; <span class="muted">Founder. On your monthly call. Ex-Google search, Microsoft, Spotify,&nbsp;Chase.</span></p>
+        <p><b>Bridgette DeBrino</b> &middot; <span class="muted">Your day-to-day contact. 14 years helping run medical&nbsp;practices.</span></p>
         <p><b>Kody Muffoletto</b> &middot; <span class="muted">Your contact since April.</span></p>
         <p><b>Caron Cooper</b> &middot; <span class="muted">Runs the team doing the work.</span></p>
       </div>
       <div class="col rv d1">
         <span class="cap">What this looks like for others</span>
+        <p><b>The Collagen Lift, with Diana.</b> <span class="muted">A treatment only she offers, so no one price-shops&nbsp;her.</span></p>
         <p><b>Launch release on Yahoo Finance.</b> <span class="muted">For you: Mecca and your two board certifications,&nbsp;announced.</span></p>
         <p><b>#1 YouTube explainer for its topic.</b> <span class="muted">For you: "GLP-1s without losing muscle," in your&nbsp;words.</span></p>
-        <p><b>Blog post live in 5 days.</b> <span class="muted">For you: a page for every&nbsp;program.</span></p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- CTA -->
-<section class="ctaband dark" id="start">
+<section class="ctaband dark">
   <div class="wrap">
     <div class="cta rv">
       <span class="cap">Your next step</span>
-      <h2>Questions? <em>Let's walk through&nbsp;it.</em></h2>
-      <p class="lead">Fifteen minutes with Steve and Bridgette. We'll go over each finding and the quick fixes you can make yourself, starting with the .com and the duplicate Google&nbsp;profile.</p>
-      <p style="margin:28px 0"><a class="btn" href="mailto:bridgette@localairegistry.com?subject=Mecca%20Health%20audit%20review">Book a review</a></p>
-      <p>Ready to start? <a class="link" href="#plan">See the plan</a>. Or text or call Bridgette &middot; <b>(561)&nbsp;436-0607</b> &middot; bridgette@localairegistry.com</p>
+      <h2>Ready? <em>Claim the spot.</em></h2>
+      <p class="lead">Start by Thursday, December 31 and it's $4,500 a month, every month. Steve books your kickoff the first week of&nbsp;January.</p>
+      <p style="margin:28px 0"><a class="btn" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03?prefilled_promo_code=LAIR500OFF" target="_blank" rel="noopener">Start for $4,500 a month</a></p>
+      <p class="note">Code <span class="code">LAIR500OFF</span> &middot; Cancel any&nbsp;month.</p>
+      <p>Questions first? Text Steve at <b>347-292-9294</b> or Bridgette at <b>(561)&nbsp;436-0607</b> &middot; bridgette@localairegistry.com</p>
+      <p class="note">Referral rate good through Thursday, December 31, 2026. After that, the plan is $5,000 a&nbsp;month.</p>
     </div>
   </div>
 </section>
@@ -822,15 +705,11 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
     <details>
       <summary>Sources and method</summary>
       <ul>
-        <li>Your Calendly booking for today's call (Dec 17, 2026): main goal, more quality patients.</li>
-        <li>DataForSEO, December 17, 2026, ChatGPT (gpt-5.5, web search on): "Who is the best longevity doctor in New York City? I want someone who does concierge care, labs like DEXA and VO2 max, and a real plan." Named PrimaryMD SoHo, Dr. Scott Pearlman, Seen Longevity, Dr. Ronald Primas and Extension Health. Mecca not named.</li>
-        <li>Same day, ChatGPT: "I want a doctor in NYC who prescribes GLP-1s like semaglutide or tirzepatide and actually follows up with me, not just a pill mill." Named Weill Cornell Comprehensive Weight Control Center, knownwell, Dr. Ayushi Dixit and Dr.NYC, and advised a board-certified obesity medicine practice. Mecca not named.</li>
-        <li>Same day, ChatGPT: a New Jersey patient asking for a telehealth longevity doctor with hormones, GLP-1s and a membership. Named six New Jersey practices. Mecca not named.</li>
-        <li>Same day, Perplexity (sonar, web search on): "Best concierge medicine practice in Manhattan for longevity and primary care?" and "Where can I get peptide therapy and hormone replacement from a real doctor in New York City?" Eleven practices named in all. Mecca not named.</li>
-        <li>Same day, ChatGPT: "What is Mecca Health in New York and who is Dr. Rue Laka?" Correct description, citing meccahealth.co and LinkedIn.</li>
-        <li>DataForSEO, December 17, 2026: Google mobile results from New York for "longevity doctor nyc," "concierge doctor nyc" and "mecca health nyc"; ranked keywords and traffic estimate for meccahealth.co; Lighthouse test and page checks of the homepage; Google Ads volumes for New York State.</li>
-        <li>meccahealth.com checked December 17, 2026: redirects to a GoDaddy "for sale" page. Program prices from Mecca Health's Cal.com booking page.</li>
-        <li>BrightLocal Local Consumer Review Survey (2026): AI use for local search, 6% to 45%. SOCi Local Visibility Index (2026): ChatGPT recommends about 1.2% of local businesses. Ruler Analytics: 2.3% average conversion.</li>
+        <li>Our call with Dr. Rue Laka and Mark James, December 17, 2026 (recorded). Quotes are lightly trimmed for length.</li>
+        <li>Mark James's emails, December 17 to 21, 2026: about 85 members; about 75% from word of mouth, the rest from events, panels and gym or studio contacts; about $20,000 spent on a marketing retainer and ads; the membership mix shown above.</li>
+        <li>Executive program range ($8,000 to $17,000) from the call.</li>
+        <li>Baseline from our December 17, 2026 audit: ChatGPT (gpt-5.5) and Perplexity (sonar) answers with web search, Google mobile results from New York, page checks of meccahealth.co, and meccahealth.com showing a GoDaddy "for sale" page. <a class="link" href="audit/">Full audit</a></li>
+        <li>SOCi Local Visibility Index (2026): ChatGPT recommends about 1.2% of local businesses.</li>
         <li>The head-start chart illustrates how work compounds. It is not a forecast.</li>
       </ul>
       <p class="note">AI is evolving every day, and Local AI Registry's dedicated local AI research team is always figuring out the best approach.</p>
@@ -838,12 +717,12 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   </div>
 </section>
 
-<div class="sticky" id="sticky"><span>Questions? Let's walk through it.</span><a class="btn gold" href="#start">Next step</a></div>
+<div class="sticky" id="sticky"><span>$4,500/mo through Dec 31.</span><a class="btn gold" href="#start">Next step</a></div>
 
 <script>
 (function(){
   var d=document, root=d.documentElement, w=window;
-  var PW='mecca', SLUG='mecca';
+  var PW='mecca', SLUG='mecca-proposal';
   var TRACK_URL='https://script.google.com/macros/s/AKfycbxq7jo6LKMG9JS-O1EVCrNLRlaU6fvfrMOKzqLITe-DkDS6SiuR1s4ds4yB9MYYaQgQ/exec';
 
   function track(ev){
@@ -858,7 +737,7 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   var f=d.getElementById('gform');
   if(f){ f.onsubmit=function(e){ if(e&&e.preventDefault) e.preventDefault();
     var v=(d.getElementById('pw').value||'').replace(/^\s+|\s+$/g,'').toLowerCase();
-    if(v===PW){ try{sessionStorage.setItem('mh_ok','1');}catch(x){} root.className=root.className.replace(/\s*locked/g,''); track('unlock'); }
+    if(v===PW){ try{sessionStorage.setItem('mp_ok','1');}catch(x){} root.className=root.className.replace(/\s*locked/g,''); track('unlock'); }
     else { d.getElementById('perr').innerHTML='That password didn\'t work. Check Bridgette\'s text.'; track('wrong'); }
     return false; }; }
   track('open');
@@ -881,7 +760,7 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   function esc2(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
   function bp(i){
     bpSel=(i+11)%11;
-    $('bpK').innerHTML='Service '+(bpSel<9?'0':'')+(bpSel+1)+' of 11 &middot; in your $5,000 plan';
+    $('bpK').innerHTML='Service '+(bpSel<9?'0':'')+(bpSel+1)+' of 11 &middot; in your plan';
     var miss=BP.S[bpSel]===0; $('bpS').className='bps '+(miss?'m':'h'); $('bpS').innerHTML=miss?'Missing today':'Half-done today';
     $('bpT').innerHTML=esc2(BP.K[bpSel]);
     $('bpD').innerHTML='<b>Today:</b> '+esc2(BP.D[bpSel]);
@@ -901,21 +780,6 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   bp(0);
   setInterval(function(){ if(bpAuto && d.visibilityState!=='hidden'){ var r=$('blueprint').getBoundingClientRect(); if(r.top<w.innerHeight && r.bottom>0) bp(bpSel+1); } },5000);
 
-  /* Calculator */
-  var SEARCHES=2440, CONV=0.023;
-  function money(n){ n=Math.round(n); var s=String(n), out=''; while(s.length>3){ out=','+s.slice(-3)+out; s=s.slice(0,-3);} return '$'+s+out; }
-  function comma(n){ return money(n).slice(1); }
-  var shr=$('share'), prc=$('price'), pbs=d.querySelectorAll('.presets button');
-  function calc(){
-    var sh=+shr.value/100, p=+prc.value, won=SEARCHES*sh, pts=won*CONV, t=pts*p;
-    $('rev').innerHTML=money(t); $('wait').innerHTML=money(t);
-    $('sv').innerHTML=comma(won); $('pt').innerHTML=pts.toFixed(1);
-    $('pr2').innerHTML=money(p); $('pv').innerHTML=money(p); $('shv').innerHTML=Math.round(sh*100)+'%';
-    for(var i=0;i<pbs.length;i++) pbs[i].className=(+pbs[i].getAttribute('data-p')===p)?'on':'';
-  }
-  if(shr){ shr.oninput=shr.onchange=calc; prc.oninput=prc.onchange=calc; }
-  for(var b=0;b<pbs.length;b++){ pbs[b].onclick=function(){ prc.value=this.getAttribute('data-p'); calc(); track('calc'); }; }
-  calc();
 
   /* timeline: light up as you scroll */
   var tl=d.getElementById('tl'), items=tl?tl.getElementsByTagName('li'):[], fill=tl?tl.querySelector('.fill'):null;
