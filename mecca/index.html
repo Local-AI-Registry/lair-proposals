@@ -5,330 +5,285 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light only">
-<meta name="theme-color" content="#0B1A2E">
+<meta name="theme-color" content="#000000">
 <title>Mecca Health: your plan | Local AI Registry</title>
 <script>
 (function(){try{if(sessionStorage.getItem('mp_ok')!=='1'){document.documentElement.className+=' locked';}}catch(e){document.documentElement.className+=' locked';}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;1,500&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Hanken+Grotesk:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;background:#F4F1EA}
-html,body{margin:0;padding:0}
-body{background:#F4F1EA;color:#0B1A2E;font-family:'Hanken Grotesk',Arial,sans-serif;font-size:19px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-img{max-width:100%;display:block}
-a{color:#0B1A2E}
-h1,h2,h3{font-family:Cormorant,Georgia,serif;font-weight:500;margin:0;letter-spacing:-.01em;text-wrap:balance}
-h1{font-size:68px;line-height:1.02}
-h2{font-size:50px;line-height:1.06}
-h3{font-size:28px;line-height:1.15}
-p{margin:0 0 14px;text-wrap:pretty}
-em{font-style:italic}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-.cap{font-size:14px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#1F4FE0;margin:0 0 14px;display:block}
-.dark .cap{color:#5B7FF0}
-.muted{color:#4E5868}
-.note{font-size:15px;color:#4E5868;line-height:1.5}
-.dark{background:#0B1A2E;color:#F4F1EA}
-.dark a{color:#F4F1EA}
-.dark .muted,.dark .note{color:#B9C4D8}
-.btn{display:inline-block;background:#0B1A2E;color:#F4F1EA !important;text-decoration:none;font-weight:600;font-size:15px;letter-spacing:.16em;text-transform:uppercase;padding:18px 30px;border-radius:2px;min-height:48px;position:relative;overflow:hidden;-webkit-transition:-webkit-transform .3s ease;transition:transform .3s ease}
-.btn:hover{-webkit-transform:translateY(-2px);transform:translateY(-2px)}
-.dark .btn,.gold{background:#5B7FF0 !important;color:#0B1A2E !important}
-.link{font-weight:600;text-decoration:none;border-bottom:1px solid #5B7FF0;padding-bottom:2px}
-.row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -14px}
-.col{min-width:0;padding:0 14px;-webkit-box-flex:1;-webkit-flex:1 1 300px;flex:1 1 300px}
+/* Mecca Health look: black, white, warm grey, Bebas Neue. One accent blue for actions. No CSS variables, flexbox only (old-device safe). */
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:hidden}
+body{margin:0;background:#fff;color:#111;font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;font-size:18px;line-height:1.6;overflow-x:hidden}
+img{max-width:100%;height:auto;display:block}
+a{color:#1F4FE0}
+a:focus,button:focus,input:focus,summary:focus,[tabindex]:focus{outline:3px solid #1F4FE0;outline-offset:3px}
+h1,h2,h3{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;letter-spacing:.01em;line-height:.98;margin:0}
+h1{font-size:64px}
+h2{font-size:52px}
+h3{font-size:30px;letter-spacing:.02em}
+p{margin:0 0 14px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.cap{display:block;font-size:14px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#6B6B6B;margin-bottom:14px}
+.dark{background:#000;color:#E8E8E8}
+.dark h1,.dark h2,.dark h3{color:#fff}
+.dark .cap{color:#9A9A9A}
+.grey{background:#F2F1EE}
+.blue{color:#1F4FE0}
+.dark .blue{color:#7FA0FF}
+.out{color:transparent;-webkit-text-stroke:1.5px #fff}
+.muted{color:#5E5E5E}
+.dark .muted{color:#A8A8A8}
+.lead{font-size:21px;line-height:1.5;max-width:640px}
+.note{font-size:14px;color:#6B6B6B;line-height:1.5}
+.dark .note{color:#9A9A9A}
+section{padding:110px 0;position:relative}
+.row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -18px}
+.col{width:100%;padding:0 18px}
 .mid{-webkit-box-align:center;-webkit-align-items:center;align-items:center}
-section{padding:104px 0;position:relative}
-.head{max-width:760px;margin-bottom:48px}
-.lead{font-size:21px;color:#2E3A4C}
-.dark .lead{color:#DCE3F0}
-.goldline{display:block;width:64px;height:1px;background:#5B7FF0;margin:0 0 22px}
+.btn{display:inline-block;background:#1F4FE0;color:#fff;text-decoration:none;font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase;padding:17px 30px;min-height:54px;border:0;cursor:pointer;-webkit-transition:background .2s,-webkit-transform .2s;transition:background .2s,transform .2s}
+.btn:hover{background:#163BB0;-webkit-transform:translateY(-2px);transform:translateY(-2px)}
+.btn.white{background:#fff;color:#000}
+.link{color:inherit;font-weight:700;text-decoration:none;border-bottom:2px solid #1F4FE0;padding-bottom:2px}
+.code{display:inline-block;font-family:Menlo,Consolas,monospace;font-size:.92em;border:1px dashed currentColor;padding:1px 8px;letter-spacing:.08em}
 
 /* gate */
 #gate{display:none}
-.locked #gate{display:-webkit-box;display:-webkit-flex;display:flex;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;background:#0B1A2E;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;padding:20px}
+.locked #gate{display:-webkit-box;display:-webkit-flex;display:flex;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;background:#000;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;padding:20px}
 .locked body{overflow:hidden}
-#gate .box{background:#F4F1EA;padding:40px 28px;max-width:420px;width:100%;text-align:center}
-#gate .wm{display:inline-block;background:#0B1A2E;color:#F4F1EA;font-family:Cormorant,Georgia,serif;font-size:30px;letter-spacing:.18em;padding:10px 18px 8px;margin:0 auto 18px;line-height:1}
-#gate .wm small{display:block;font-family:'Hanken Grotesk',Arial,sans-serif;font-size:10px;letter-spacing:.42em;margin-top:4px;color:#5B7FF0}
-#gate h2{font-size:34px}
-#gate input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:1px solid #B9C1CE;background:#fff;margin:12px 0;min-height:48px;border-radius:2px}
-#gate .err{color:#C2361A;font-size:15px;min-height:22px;margin:0 0 8px}
+#gate .box{max-width:440px;width:100%;text-align:center;color:#fff}
+#gate .logo{width:240px;margin:0 auto 28px}
+#gate h2{font-size:44px}
+#gate input{width:100%;font:inherit;font-size:18px;padding:14px;border:1px solid #444;background:#111;color:#fff;margin:18px 0 8px;min-height:52px}
+#gate .err{color:#FF8A73;font-size:15px;min-height:22px;margin:0 0 8px}
 #gate .btn{width:100%}
 
-/* promo + header */
-.promo{background:#5B7FF0;color:#0B1A2E;text-align:center;font-size:16px;padding:10px 16px;font-weight:600}
-.promo b{letter-spacing:.16em;margin-right:10px}
-header.bar{background:#0B1A2E;color:#F4F1EA;position:-webkit-sticky;position:sticky;top:0;z-index:40;border-bottom:1px solid #1C2B44}
-header .wrap{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;padding-top:14px;padding-bottom:14px}
-.brand{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#B9C4D8}
-.brand .wmh{font-family:Cormorant,Georgia,serif;font-weight:500;font-size:20px;letter-spacing:.16em;color:#F4F1EA;margin-right:12px}
-header .link{color:#F4F1EA;font-size:14px;letter-spacing:.16em;text-transform:uppercase}
-.progress{position:absolute;left:0;bottom:-1px;height:2px;background:#5B7FF0;width:0}
+/* top */
+.promo{background:#1F4FE0;color:#fff;text-align:center;font-size:15px;padding:10px 16px}
+.promo b{letter-spacing:.14em;margin-right:8px}
+.bar{position:-webkit-sticky;position:sticky;top:0;z-index:30;background:rgba(0,0,0,.92);border-bottom:1px solid #222}
+.bar .wrap{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;min-height:64px}
+.brand{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;color:#9A9A9A;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.brand img{width:150px;margin-right:14px}
+.bar .btn{padding:11px 18px;min-height:44px;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:#1F4FE0}
 
 /* hero */
-.hero{padding:0;overflow:hidden}
-.hero .wrap{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding-top:84px;padding-bottom:96px}
-.hero .txt{-webkit-flex:1 1 480px;flex:1 1 480px;padding-right:44px;min-width:0}
-.hero .pic{-webkit-flex:1 1 380px;flex:1 1 380px;position:relative;min-width:0;max-width:100%}
-.hero .pic .clip{overflow:hidden;position:relative;height:540px}
-.hero .pic img{width:100%;height:100%;object-fit:cover;object-position:center}
-.hero .pic .frame{position:absolute;top:18px;left:18px;right:-18px;bottom:-18px;border:1px solid #5B7FF0;pointer-events:none}
-.hero h1 em{color:#5B7FF0}
-.tldr{list-style:none;padding:0;margin:30px 0 34px}
-.tldr li{display:-webkit-box;display:-webkit-flex;display:flex;padding:12px 0;border-top:1px solid #26375A;font-size:18px}
-.tldr li:last-child{border-bottom:1px solid #26375A}
-.dot{-webkit-flex:0 0 12px;flex:0 0 12px;width:12px;height:12px;border-radius:50%;margin:8px 16px 0 0}
-.g{background:#5BBF8E}.r{background:#E8664A}
-.scrollcue{display:block;margin-top:36px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#7C879A;text-decoration:none}
-.scrollcue span{display:inline-block;margin-left:8px}
-
-/* photo band */
-.band{position:relative;height:440px;overflow:hidden;background:#0B1A2E}
-.band img{position:absolute;left:0;top:-12%;width:100%;height:124%;object-fit:cover;opacity:.55}
-.band .over{position:relative;z-index:2;height:100%;width:100%;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
-.band .wrap{width:100%}
-.band h2{color:#F4F1EA;max-width:720px}
-.band h2 em{color:#5B7FF0}
+.hero{min-height:88vh;padding:0;overflow:hidden;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:end;-webkit-align-items:flex-end;align-items:flex-end}
+.hero .bg{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden}
+.hero .bg img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;-webkit-filter:grayscale(1) contrast(1.05);filter:grayscale(1) contrast(1.05);-webkit-transform:scale(1.04);transform:scale(1.04)}
+.js .hero .bg img{-webkit-animation:kb 22s ease-in-out infinite alternate;animation:kb 22s ease-in-out infinite alternate}
+@-webkit-keyframes kb{from{-webkit-transform:scale(1.04) translateX(0)}to{-webkit-transform:scale(1.14) translateX(-2%)}}
+@keyframes kb{from{transform:scale(1.04) translateX(0)}to{transform:scale(1.14) translateX(-2%)}}
+.hero .shade{position:absolute;top:0;left:0;right:0;bottom:0;background:-webkit-linear-gradient(left,rgba(0,0,0,.92) 0%,rgba(0,0,0,.7) 45%,rgba(0,0,0,.15) 100%);background:linear-gradient(90deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.7) 45%,rgba(0,0,0,.15) 100%)}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-top:120px;padding-bottom:70px}
+.hero h1{font-size:76px;max-width:640px}
+.hero .lead{color:#DADADA;margin:22px 0 30px;max-width:520px}
+.hero .who{font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:#BDBDBD;margin-bottom:20px}
+.hero .scroll{display:inline-block;margin-left:18px;color:#fff;font-size:15px;text-decoration:none;border-bottom:1px solid #777}
+.tldr{background:#0B0B0B;border-top:1px solid #222;padding:0}
+.tldr .row{margin:0}
+.tl4{width:100%;padding:28px 24px;border-bottom:1px solid #222}
+.tl4 .k{font-family:'Bebas Neue',Impact,sans-serif;font-size:56px;line-height:1;color:#fff}
+.tl4 .k.r{color:#FF6B52}
+.tl4 .k.g{color:#5FD39A}
+.tl4 p{color:#BDBDBD;font-size:16px;margin:6px 0 0;max-width:260px}
 
 /* quotes */
-.quote{padding:30px 0;border-top:1px solid #DCD5C6}
-.quote blockquote{margin:0 0 12px;font-family:Cormorant,Georgia,serif;font-style:italic;font-size:29px;line-height:1.25;color:#0B1A2E}
-.quote .then{font-size:18px;margin:0}
-.quote .then b{color:#1F4FE0;letter-spacing:.14em;text-transform:uppercase;font-size:13px;display:block;margin-bottom:4px}
+.qwrap{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.qphoto{width:100%;margin-bottom:40px;position:relative}
+.qphoto img{width:100%;-webkit-filter:grayscale(1);filter:grayscale(1)}
+.qphoto .tag{position:absolute;left:0;bottom:0;background:#000;color:#fff;padding:10px 16px;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+.qlist{width:100%}
+.q{padding:26px 0;border-top:1px solid #2A2A2A}
+.q:first-child{border-top:0;padding-top:0}
+.said{font-family:'Bebas Neue',Impact,sans-serif;font-size:38px;line-height:1.02;color:#fff;margin:0 0 8px;letter-spacing:.01em}
+.said:before{content:"\201C";color:#7FA0FF}
+.said:after{content:"\201D";color:#7FA0FF}
+.qwho{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#8C8C8C;margin:0 0 12px}
+.ans{font-size:18px;color:#DADADA;margin:0;padding-left:16px;border-left:3px solid #1F4FE0}
+.ans b{color:#fff}
 
-/* ranking boards */
-.board{background:#FFFFFF;padding:30px 26px;height:100%}
-.board h3{margin-bottom:6px}
-.rank{list-style:none;padding:0;margin:16px 0 0}
-.rank li{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:10px 8px;border-top:1px solid #E6E1D6;font-size:17px;position:relative}
-.rank .n{font-family:Cormorant,Georgia,serif;font-size:26px;width:38px;color:#7C879A}
-.rank .you{font-weight:700;background:#E7EDFC}
-.rank .you .n{color:#0B1A2E}
-.tag{margin-left:auto;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:2px;background:#E3F4EC;color:#1F7A53}
-.bigmiss{font-family:Cormorant,Georgia,serif;font-size:96px;line-height:1;color:#C2361A;margin:14px 0 6px}
+/* referral story */
+.flow{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:40px -10px 0}
+.fstep{width:100%;padding:10px}
+.fcard{background:#fff;padding:26px 24px;height:100%;position:relative;border:1px solid #E2E0DB}
+.fcard .n{font-family:'Bebas Neue',Impact,sans-serif;font-size:22px;color:#9A9A9A;letter-spacing:.1em}
+.fcard h3{margin:6px 0 10px}
+.fcard svg{width:100%;height:auto;display:block;margin-top:10px}
+.toggle{display:inline-block;border:2px solid #000;margin-top:8px}
+.toggle button{font:inherit;font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;background:#fff;color:#000;border:0;padding:12px 18px;min-height:48px;cursor:pointer}
+.toggle button.on{background:#000;color:#fff}
+.ans3 li{-webkit-transition:opacity .35s,-webkit-transform .35s;transition:opacity .35s,transform .35s}
+.ans3{list-style:none;padding:0;margin:8px 0 0}
+.ans3 li{background:#F2F1EE;padding:9px 12px;margin-bottom:6px;font-size:16px}
+.ans3 li.miss{background:#FFE7E1;color:#B3301A;font-weight:700}
+.ans3 li.win{background:#E3F4EC;color:#14613F;font-weight:700}
 
-/* method */
-.step{padding:40px 0;border-top:1px solid #26375A;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
-.step:last-child{border-bottom:1px solid #26375A}
-.step .num{font-family:Cormorant,Georgia,serif;font-size:72px;line-height:1;color:#5B7FF0;-webkit-flex:0 0 120px;flex:0 0 120px}
-.step .body{-webkit-flex:1 1 340px;flex:1 1 340px;padding-right:32px}
-.step .body h3{color:#F4F1EA;margin-bottom:10px}
-.step .ph{-webkit-flex:0 1 340px;flex:0 1 340px;overflow:hidden}
-.step .ph img{width:100%;height:220px;object-fit:cover}
-.step ul{margin:12px 0 0;padding-left:20px;color:#DCE3F0}
-.step li{margin-bottom:6px}
+/* numbers */
+.bars .r{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-bottom:12px;font-size:16px}
+.bars .l{-webkit-flex:0 0 44%;flex:0 0 44%}
+.bars .t{-webkit-flex:1;flex:1;height:16px;background:#E6E4DF;margin:0 12px;position:relative;overflow:hidden}
+.bars .t i{position:absolute;left:0;top:0;bottom:0;background:#000;width:0;-webkit-transition:width 1.4s cubic-bezier(.2,.7,.2,1);transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.bars .t i.b{background:#1F4FE0}.bars .t i.x{background:#C2361A}
+.bars .v{-webkit-flex:0 0 46px;flex:0 0 46px;text-align:right;font-weight:700}
+.bh{font-family:'Bebas Neue',Impact,sans-serif;font-size:26px;letter-spacing:.04em;margin:0 0 14px}
+.photo-frame{position:relative}
+.photo-frame img{width:100%;-webkit-filter:grayscale(.15);filter:grayscale(.15)}
+.photo-frame .cap2{position:absolute;right:0;bottom:0;background:#fff;padding:10px 14px;font-size:14px;max-width:80%}
 
-/* timeline */
-.tl{list-style:none;margin:0;padding:0;position:relative}
-.tl:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:1px;background:#DCD5C6}
-.tl .fill{position:absolute;left:8px;top:6px;width:1px;background:#5B7FF0;height:0}
-.tl li{position:relative;padding:0 0 28px 40px}
-.tl li:before{content:"";position:absolute;left:2px;top:6px;width:13px;height:13px;border-radius:50%;background:#F4F1EA;border:2px solid #5B7FF0;z-index:2}
-.tl li.goal:before{background:#5B7FF0}
-.tl b{display:block;font-size:18px}
-.tl span{color:#4E5868;font-size:17px}
-
-/* plans */
-.plan{background:#FFFFFF;padding:40px 32px;height:100%}
-.plan.main{background:#0B1A2E;color:#F4F1EA}
-.plan.main .muted,.plan.main .note{color:#B9C4D8}
-.plan.main .cap{color:#5B7FF0}
-.badge{display:inline-block;background:#5B7FF0;color:#0B1A2E;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;margin-bottom:18px}
-.amt{font-family:Cormorant,Georgia,serif;font-size:68px;line-height:1;margin:14px 0 4px}
-.amt s{font-size:34px;color:#7C879A;margin-right:10px}
-.plan ul{padding-left:20px;margin:18px 0 26px}
-.plan li{margin-bottom:8px}
-.plan .btn{width:100%;text-align:center}
-.code{display:inline-block;border:1px dashed #5B7FF0;padding:4px 10px;font-weight:700;letter-spacing:.12em;color:#5B7FF0}
-.later{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;position:relative;overflow:hidden}
-.later .amt{font-size:58px}
-.later .bgimg{position:absolute;right:-40px;bottom:-40px;width:260px;opacity:.14;pointer-events:none}
-
-.seal{width:116px;height:116px;margin:0 auto 14px}
-.seal .ring{-webkit-transform-origin:70px 70px;transform-origin:70px 70px}
-details{border-top:1px solid #DCD5C6;padding:16px 0}
-details:last-of-type{border-bottom:1px solid #DCD5C6}
-summary{cursor:pointer;font-weight:600;font-size:18px}
-details p,details li{font-size:16px;color:#2E3A4C}
-
-.cta{text-align:center;max-width:760px;margin:0 auto}
-.cta h2{font-size:60px;margin-bottom:16px}
-.ctaband{position:relative;overflow:hidden}
-.ctaband .bg{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.22}
-.ctaband .wrap{position:relative;z-index:2}
-
-.sticky{display:none}
-@media (max-width:760px){
-  body{font-size:18px}
-  h1{font-size:44px}
-  h2{font-size:35px}
-  h3{font-size:24px}
-  section{padding:68px 0}
-  .hero .wrap{padding-top:44px;padding-bottom:60px}
-  .hero .txt{padding-right:0;margin-bottom:40px}
-  .hero .pic{-webkit-flex:1 1 100%;flex:1 1 100%}
-  .hero .pic .clip{height:320px}
-  .hero .pic .frame{right:-8px;bottom:-8px;top:10px;left:10px}
-  .band{height:340px}
-  .step .num{-webkit-flex:0 0 100%;flex:0 0 100%;font-size:52px;margin-bottom:8px}
-  .step .body{padding-right:0}
-  .step .ph{-webkit-flex:1 1 100%;flex:1 1 100%;margin-top:20px}
-  .cta h2{font-size:40px}
-  .quote blockquote{font-size:25px}
-  .later .amt{font-size:46px}
-  .brand span{display:none}
-  header .link{display:none}
-  .sticky{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0B1A2E;color:#F4F1EA;padding:10px 14px;font-size:15px;-webkit-transform:translateY(110%);transform:translateY(110%);-webkit-transition:-webkit-transform .4s ease;transition:transform .4s ease}
-  .sticky.on{-webkit-transform:none;transform:none}
-  .sticky .btn{padding:12px 16px;font-size:13px}
-  body{padding-bottom:70px}
-}
-
-/* ---------- motion (JS on only) ---------- */
-@-webkit-keyframes kb{from{-webkit-transform:scale(1.14)}to{-webkit-transform:scale(1)}}
-@keyframes kb{from{transform:scale(1.14)}to{transform:scale(1)}}
-@-webkit-keyframes up{from{opacity:0;-webkit-transform:translateY(22px)}to{opacity:1;-webkit-transform:none}}
-@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-@-webkit-keyframes wipe{from{-webkit-clip-path:inset(0 0 0 100%)}to{-webkit-clip-path:inset(0 0 0 0)}}
-@keyframes wipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
-@-webkit-keyframes nudge{0%,100%{-webkit-transform:translateY(0)}50%{-webkit-transform:translateY(6px)}}
-@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
-@-webkit-keyframes shine{from{left:-60%}to{left:130%}}
-@keyframes shine{from{left:-60%}to{left:130%}}
-@-webkit-keyframes spin{to{-webkit-transform:rotate(360deg)}}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-.js .hero .clip img{-webkit-animation:kb 9s cubic-bezier(.2,.7,.2,1) both;animation:kb 9s cubic-bezier(.2,.7,.2,1) both}
-.js .hero .clip{-webkit-animation:wipe 1.1s cubic-bezier(.7,0,.2,1) .2s both;animation:wipe 1.1s cubic-bezier(.7,0,.2,1) .2s both}
-.js .hero .txt > *{-webkit-animation:up .8s cubic-bezier(.2,.7,.2,1) both;animation:up .8s cubic-bezier(.2,.7,.2,1) both}
-.js .hero .txt > *:nth-child(2){-webkit-animation-delay:.1s;animation-delay:.1s}
-.js .hero .txt > *:nth-child(3){-webkit-animation-delay:.2s;animation-delay:.2s}
-.js .hero .txt > *:nth-child(4){-webkit-animation-delay:.3s;animation-delay:.3s}
-.js .hero .txt > *:nth-child(5){-webkit-animation-delay:.45s;animation-delay:.45s}
-.js .hero .txt > *:nth-child(6){-webkit-animation-delay:.6s;animation-delay:.6s}
-.js .scrollcue span{-webkit-animation:nudge 2s ease-in-out infinite;animation:nudge 2s ease-in-out infinite}
-
-.js .rv{opacity:0;-webkit-transform:translateY(26px);transform:translateY(26px);-webkit-transition:opacity .8s cubic-bezier(.2,.7,.2,1),-webkit-transform .8s cubic-bezier(.2,.7,.2,1);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
-.js .rv.in{opacity:1;-webkit-transform:none;transform:none}
-.js .d1{-webkit-transition-delay:.12s;transition-delay:.12s}
-.js .d2{-webkit-transition-delay:.24s;transition-delay:.24s}
-.js .d3{-webkit-transition-delay:.36s;transition-delay:.36s}
-
-.js .goldline{width:0;-webkit-transition:width 1s cubic-bezier(.2,.7,.2,1) .2s;transition:width 1s cubic-bezier(.2,.7,.2,1) .2s}
-.js .in .goldline,.js .goldline.in{width:64px}
-
-.js .rank li{opacity:0;-webkit-transform:translateX(-14px);transform:translateX(-14px);-webkit-transition:opacity .5s ease,-webkit-transform .5s ease;transition:opacity .5s ease,transform .5s ease}
-.js .in .rank li{opacity:1;-webkit-transform:none;transform:none}
-.js .in .rank li:nth-child(2){-webkit-transition-delay:.12s;transition-delay:.12s}
-.js .in .rank li:nth-child(3){-webkit-transition-delay:.24s;transition-delay:.24s}
-.js .in .rank li:nth-child(4){-webkit-transition-delay:.36s;transition-delay:.36s}
-.js .in .rank li:nth-child(5){-webkit-transition-delay:.48s;transition-delay:.48s}
-.js .in .rank li:nth-child(6){-webkit-transition-delay:.6s;transition-delay:.6s}
-.js .rank .you{overflow:hidden}
-.js .in .rank .you:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0));-webkit-animation:shine 1.2s ease 1.1s 1 both;animation:shine 1.2s ease 1.1s 1 both}
-
-.js .bigmiss{opacity:0;-webkit-transform:scale(.6);transform:scale(.6);-webkit-transition:all .7s cubic-bezier(.3,1.5,.5,1) .3s;transition:all .7s cubic-bezier(.3,1.5,.5,1) .3s}
-.js .in .bigmiss{opacity:1;-webkit-transform:none;transform:none}
-
-.js .ph img,.js .reveal-img{-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0);-webkit-transform:scale(1.08);transform:scale(1.08);-webkit-transition:-webkit-clip-path 1.1s cubic-bezier(.7,0,.2,1),-webkit-transform 1.6s cubic-bezier(.2,.7,.2,1);transition:clip-path 1.1s cubic-bezier(.7,0,.2,1),transform 1.6s cubic-bezier(.2,.7,.2,1)}
-.js .in .ph img,.js .reveal-img.in,.js .in .reveal-img{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0);-webkit-transform:none;transform:none}
-
-.js .draw path.ln{stroke-dasharray:900;stroke-dashoffset:900;-webkit-transition:stroke-dashoffset 1.8s cubic-bezier(.2,.7,.2,1);transition:stroke-dashoffset 1.8s cubic-bezier(.2,.7,.2,1)}
-.js .draw path.ln2{-webkit-transition-delay:.6s;transition-delay:.6s}
-.js .in .draw path.ln,.js .draw.in path.ln{stroke-dashoffset:0}
-.js .draw text{opacity:0;-webkit-transition:opacity .6s ease 1.4s;transition:opacity .6s ease 1.4s}
-.js .in .draw text,.js .draw.in text{opacity:1}
-
-.js .tl li{opacity:0;-webkit-transform:translateY(14px);transform:translateY(14px);-webkit-transition:opacity .5s ease,-webkit-transform .5s ease;transition:opacity .5s ease,transform .5s ease}
-.js .tl li.on{opacity:1;-webkit-transform:none;transform:none}
-.js .tl .fill{-webkit-transition:height .5s ease;transition:height .5s ease}
-
-.js .in .seal .ring{-webkit-animation:spin 24s linear infinite;animation:spin 24s linear infinite}
-
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .js *,.js *:before,.js *:after{-webkit-animation:none !important;animation:none !important;-webkit-transition:none !important;transition:none !important}
-  .js .rv,.js .rank li,.js .bigmiss,.js .tl li,.js .draw text{opacity:1 !important;-webkit-transform:none !important;transform:none !important}
-  .js .ph img,.js .reveal-img,.js .hero .clip{-webkit-clip-path:none !important;clip-path:none !important;-webkit-transform:none !important;transform:none !important}
-  .js .draw path.ln{stroke-dashoffset:0 !important}
-  .js .goldline{width:64px}
-  .js .tl .fill{height:100% !important}
-}
-
-.dark .btn,.gold{background:#1F4FE0 !important;color:#fff !important}
-.hero h1 em,.band h2 em{color:#8FAEFF}
-.dark h2 em,.dark h3 em{color:#8FAEFF}
-.dark .cap,.dark .goldline{color:#8FAEFF}
-.code{color:#1F4FE0;border-color:#1F4FE0}
-.dark .code{color:#8FAEFF;border-color:#8FAEFF}
-.tag.miss{background:#FFE7E1;color:#C2361A}
-.rank .miss{font-weight:700;background:#FFE7E1;color:#C2361A}
-.rank .miss .n{color:#C2361A}
-.want{background:#E7EDFC;padding:12px 14px;font-size:16px;margin-top:14px}
-.want b{color:#1F4FE0}
-/* findings */
-.leak{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:40px 0;border-top:1px solid #DCD5C6}
-.leak:last-of-type{border-bottom:1px solid #DCD5C6}
-.leak .num{font-family:Cormorant,Georgia,serif;font-size:64px;line-height:1;color:#C2361A;-webkit-flex:0 0 96px;flex:0 0 96px}
-.leak .body{-webkit-flex:1 1 360px;flex:1 1 360px;padding-right:32px;min-width:0}
-.leak .body h3{margin-bottom:8px}
-.leak .like{font-style:italic;color:#1F4FE0;font-size:18px}
-.leak .art{-webkit-flex:0 1 320px;flex:0 1 320px;min-width:0}
-.leak .art svg{width:100%;height:auto;display:block}
-.stat{font-family:Cormorant,Georgia,serif;font-size:44px;line-height:1;color:#0B1A2E;margin:6px 0 2px}
 /* calculator */
-.calc{background:#0B1A2E;color:#DCE3F0;padding:40px 32px}
-.calc h2{color:#F4F1EA}
-.money{font-family:Cormorant,Georgia,serif;font-size:84px;line-height:1;color:#fff;margin:16px 0 6px}
-.money small{font-family:'Hanken Grotesk',Arial,sans-serif;font-size:20px;color:#B9C4D8}
-.eq{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:18px 0}
-.eq .t{border:1px solid #26375A;padding:10px 14px;margin:4px 0;text-align:center;min-width:92px}
-.eq .t b{display:block;color:#fff;font-size:22px}
-.eq .t span{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#B9C4D8}
-.eq .op{color:#8FAEFF;font-size:22px;padding:0 10px;font-weight:700}
-.calc label{display:block;color:#fff;font-weight:600;margin:18px 0 4px}
-.calc label span{color:#8FAEFF}
-input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-color:#5B7FF0}
-.presets button{background:transparent;color:#fff;border:1px solid #3A4D74;border-radius:2px;padding:10px 14px;margin:4px 6px 4px 0;font:inherit;font-size:15px;min-height:44px;cursor:pointer}
+.calc{background:#000;color:#E8E8E8;padding:48px 40px}
+.money{font-family:'Bebas Neue',Impact,sans-serif;font-size:110px;line-height:.9;color:#fff;margin:14px 0 4px}
+.money small{display:block;margin-top:10px;font-family:'Hanken Grotesk',Arial,sans-serif;font-size:20px;color:#9A9A9A;letter-spacing:0}
+.eq{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:22px 0}
+.eq .t{border:1px solid #333;padding:10px 14px;margin:4px 0;text-align:center;min-width:96px}
+.eq .t b{display:block;color:#fff;font-family:'Bebas Neue',Impact,sans-serif;font-size:34px;font-weight:400;line-height:1}
+.eq .t span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9A9A9A}
+.eq .op{color:#7FA0FF;font-size:24px;padding:0 10px;font-weight:700}
+.calc label{display:block;color:#fff;font-weight:700;margin:22px 0 4px}
+.calc label span{color:#7FA0FF}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:#1F4FE0;background:transparent}
+.presets button{background:transparent;color:#fff;border:1px solid #444;padding:11px 14px;margin:4px 6px 4px 0;font:inherit;font-size:15px;min-height:46px;cursor:pointer}
 .presets button.on{background:#1F4FE0;border-color:#1F4FE0}
-.covers{background:#E7EDFC;color:#0B1A2E;padding:14px 16px;margin-top:20px;font-size:17px}
-.wait{border-left:3px solid #E8664A;padding:4px 0 4px 14px;margin-top:18px;color:#fff}
-.calc details{border-color:#26375A}
-.calc summary{color:#fff}
-.tbl{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
-.tbl th,.tbl td{text-align:left;padding:8px 6px;border-bottom:1px solid #26375A;color:#DCE3F0}
-.tbl th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#B9C4D8}
-.tbl td.n,.tbl th.n{text-align:right}
-@media (max-width:760px){
-  .leak .num{-webkit-flex:0 0 100%;flex:0 0 100%;font-size:48px;margin-bottom:6px}
-  .leak .body{padding-right:0}
-  .leak .art{-webkit-flex:1 1 100%;flex:1 1 100%;margin-top:18px}
-  .money{font-size:60px}
-  .money small{display:block;margin-top:8px}
-  .calc{padding:30px 20px}
+.be{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:26px -8px 0}
+.be div{width:50%;padding:8px}
+.be b{display:block;font-family:'Bebas Neue',Impact,sans-serif;font-size:46px;font-weight:400;line-height:1;color:#5FD39A}
+.be span{font-size:15px;color:#BDBDBD}
+.kw .r{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-bottom:9px;font-size:15px}
+.kw .l{-webkit-flex:0 0 52%;flex:0 0 52%}
+.kw .t{-webkit-flex:1;flex:1;height:12px;background:#E6E4DF;margin:0 10px;position:relative;overflow:hidden}
+.kw .t i{position:absolute;left:0;top:0;bottom:0;background:#000;width:0;-webkit-transition:width 1.2s cubic-bezier(.2,.7,.2,1);transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.kw .v{-webkit-flex:0 0 44px;flex:0 0 44px;text-align:right;font-weight:700}
+
+/* versus */
+.vs{width:100%;border-collapse:collapse;margin-top:34px}
+.vs th{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:26px;letter-spacing:.04em;text-align:left;padding:14px 12px;border-bottom:2px solid #fff}
+.vs th.us{color:#7FA0FF;border-color:#1F4FE0}
+.vs td{padding:16px 12px;border-bottom:1px solid #262626;vertical-align:top;font-size:17px}
+.vs td.k{color:#8C8C8C;font-size:13px;letter-spacing:.14em;text-transform:uppercase;width:20%}
+.vs td.them{color:#BDBDBD}
+.vs td.them:before{content:"\2715";color:#FF6B52;font-weight:700;margin-right:10px}
+.vs td.us{color:#fff;font-weight:600}
+.vs td.us:before{content:"\2713";color:#5FD39A;font-weight:700;margin-right:10px}
+.vs tr{-webkit-transition:opacity .6s,-webkit-transform .6s;transition:opacity .6s,transform .6s}
+
+/* story */
+.story img{width:100%}
+.polaroid{background:#fff;padding:14px 14px 50px;-webkit-transform:rotate(-2deg);transform:rotate(-2deg);box-shadow:0 30px 60px -30px rgba(0,0,0,.45);max-width:420px;margin:0 auto;position:relative}
+.polaroid span{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-style:italic;color:#555;font-size:15px}
+.bigq{font-family:'Bebas Neue',Impact,sans-serif;font-size:46px;line-height:1.02;margin:10px 0 18px}
+.story img.badge{width:240px;margin-top:22px;border:1px solid #DDD}
+
+/* steps + timeline */
+.step{display:-webkit-box;display:-webkit-flex;display:flex;padding:34px 0;border-top:1px solid #262626}
+.step .num{font-family:'Bebas Neue',Impact,sans-serif;font-size:80px;line-height:.8;color:#7FA0FF;-webkit-flex:0 0 110px;flex:0 0 110px}
+.step ul{padding-left:20px;margin:10px 0 0}
+.step li{margin-bottom:8px;color:#DADADA}
+.step li b{color:#fff}
+.tl{list-style:none;margin:0;padding:0 0 0 36px;position:relative}
+.tl:before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:3px;background:#E2E0DB}
+.tl .fill{position:absolute;left:10px;top:6px;width:3px;height:0;background:#1F4FE0;-webkit-transition:height 2.4s ease-out;transition:height 2.4s ease-out}
+.tl.in .fill{height:calc(100% - 12px)}
+.tl li{position:relative;margin-bottom:24px}
+.tl li:before{content:"";position:absolute;left:-32px;top:5px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #1F4FE0}
+.tl li.goal:before{background:#1F4FE0}
+.tl b{display:block;font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:26px;letter-spacing:.03em}
+.tl span{font-size:16px;color:#5E5E5E}
+
+/* price */
+.price{background:#000;color:#E8E8E8;padding:40px 34px;position:relative}
+.price .tagline{position:absolute;top:-16px;left:30px;background:#1F4FE0;color:#fff;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:8px 14px}
+.amt{font-family:'Bebas Neue',Impact,sans-serif;font-size:110px;line-height:.9;color:#fff;margin:16px 0 6px}
+.amt s{font-size:.42em;color:#777;margin-right:12px}
+.price ul{list-style:none;padding:0;margin:22px 0 26px}
+.price li{padding:10px 0 10px 32px;border-top:1px solid #262626;position:relative;font-size:17px}
+.price li:before{content:"\2713";position:absolute;left:0;top:10px;color:#5FD39A;font-weight:700}
+.price .btn{width:100%;text-align:center}
+.days{display:-webkit-box;display:-webkit-flex;display:flex;margin:18px 0 0}
+.days div{border:1px solid #333;padding:8px 12px;margin-right:8px;text-align:center}
+.days b{display:block;font-family:'Bebas Neue',Impact,sans-serif;font-size:34px;font-weight:400;line-height:1;color:#fff}
+.days span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9A9A9A}
+.seal{width:140px;height:140px;display:block}
+.ring{-webkit-transform-origin:70px 70px;transform-origin:70px 70px;-webkit-animation:spin 22s linear infinite;animation:spin 22s linear infinite}
+@-webkit-keyframes spin{to{-webkit-transform:rotate(360deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+
+/* team + cta */
+.person{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:start;-webkit-align-items:flex-start;align-items:flex-start;margin-bottom:18px}
+.person b{color:#fff;display:block;font-size:18px}
+.av{-webkit-flex:none;flex:none;width:52px;height:52px;border-radius:50%;background:#1F4FE0;color:#fff;font-weight:700;text-align:center;line-height:52px;margin-right:14px}
+.cta{text-align:center}
+.cta h2{font-size:84px}
+.cta .lead{margin:20px auto 30px}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#000;border-top:1px solid #222;padding:10px 14px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;-webkit-transform:translateY(110%);transform:translateY(110%);-webkit-transition:-webkit-transform .3s;transition:transform .3s}
+.sticky.show{-webkit-transform:none;transform:none}
+.sticky span{color:#fff;font-size:14px;font-weight:700}
+.sticky .btn{padding:11px 16px;min-height:44px;font-size:13px}
+details summary{cursor:pointer;font-weight:700;min-height:44px;padding:10px 0}
+details ul{font-size:15px;color:#5E5E5E}
+
+/* motion */
+.js .rv{opacity:0;-webkit-transform:translateY(28px);transform:translateY(28px);-webkit-transition:opacity .8s cubic-bezier(.2,.7,.2,1),-webkit-transform .8s cubic-bezier(.2,.7,.2,1);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;-webkit-transform:none;transform:none}
+.js .rv.d1{-webkit-transition-delay:.12s;transition-delay:.12s}.js .rv.d2{-webkit-transition-delay:.24s;transition-delay:.24s}.js .rv.d3{-webkit-transition-delay:.36s;transition-delay:.36s}
+.js .wipe{-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0);-webkit-transition:-webkit-clip-path 1.2s cubic-bezier(.7,0,.2,1);transition:clip-path 1.2s cubic-bezier(.7,0,.2,1)}
+.js .wipe.in{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0)}
+.js .hero h1 .ln{display:block;opacity:0;-webkit-transform:translateY(40px);transform:translateY(40px);-webkit-animation:up 1s cubic-bezier(.2,.7,.2,1) forwards;animation:up 1s cubic-bezier(.2,.7,.2,1) forwards}
+.js .hero h1 .ln+.ln{-webkit-animation-delay:.25s;animation-delay:.25s}
+@-webkit-keyframes up{to{opacity:1;-webkit-transform:none}}@keyframes up{to{opacity:1;transform:none}}
+.js .pop{opacity:0;-webkit-transition:opacity .5s,-webkit-transform .5s;transition:opacity .5s,transform .5s;-webkit-transform:translateY(8px);transform:translateY(8px)}
+.js .in .pop{opacity:1;-webkit-transform:none;transform:none}
+.js .in .p2{-webkit-transition-delay:.4s;transition-delay:.4s}.js .in .p3{-webkit-transition-delay:.8s;transition-delay:.8s}.js .in .p4{-webkit-transition-delay:1.2s;transition-delay:1.2s}.js .in .p5{-webkit-transition-delay:1.6s;transition-delay:1.6s}
+.js .draw path.ln{stroke-dasharray:700;stroke-dashoffset:700;-webkit-transition:stroke-dashoffset 2s ease-out;transition:stroke-dashoffset 2s ease-out}
+.js .draw.in path.ln{stroke-dashoffset:0}
+.js .draw.in path.ln2{-webkit-transition-delay:.8s;transition-delay:.8s}
+.js .vs tr.rv{-webkit-transform:translateX(-20px);transform:translateX(-20px)}
+.js .vs tr.rv.in{-webkit-transform:none;transform:none}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{-webkit-animation:none!important;animation:none!important;-webkit-transition:none!important;transition:none!important}
+  .js .rv,.js .pop,.js .hero h1 .ln{opacity:1!important;-webkit-transform:none!important;transform:none!important}
+  .js .wipe{-webkit-clip-path:none!important;clip-path:none!important}
+  .js .draw path.ln{stroke-dashoffset:0!important}
 }
 
-/* proposal */
-.quotes{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -14px}
-.q{width:100%;padding:22px 14px 26px;border-top:1px solid #DCD5C6}
-.said{font-family:Cormorant,Georgia,serif;font-style:italic;font-size:28px;line-height:1.2;color:#0B1A2E;margin:0 0 8px}
-.who{font-size:15px;font-weight:700;color:#4E5868;margin:0 0 12px}
-.ans{font-size:18px;border-left:3px solid #1F4FE0;padding-left:14px;margin:0}
-.ans b{color:#1F4FE0}
-.funnel{background:#fff;padding:26px 24px}
-.fh{font-weight:700;color:#0B1A2E;margin:0 0 12px}
-.frow{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-bottom:10px;font-size:16px}
-.fl{-webkit-flex:0 0 42%;flex:0 0 42%;color:#0B1A2E}
-.fbar{-webkit-flex:1;flex:1;height:14px;background:#EEF0F3;margin:0 10px;position:relative}
-.fbar i{position:absolute;left:0;top:0;bottom:0;background:#1F4FE0;min-width:3px}
-.fn{-webkit-flex:0 0 40px;flex:0 0 40px;text-align:right;font-weight:700;color:#0B1A2E}
-.was{font-size:.5em;color:#7C879A;margin-right:8px}
-@media (min-width:860px){.q{width:50%}}
+@media (min-width:760px){
+  .c2{width:50%}
+  .tl4{width:25%;border-bottom:0;border-right:1px solid #222}
+  .tl4:last-child{border-right:0}
+  .fstep{width:33.333%}
+}
+@media (min-width:980px){
+  h1{font-size:96px} h2{font-size:72px}
+  .hero h1{font-size:112px}
+  .c5{width:41.666%}.c7{width:58.333%}
+  .qphoto{width:38%;margin:0;padding-right:48px}
+  .qlist{width:62%}
+  .sticky{display:none}
+}
+@media (max-width:759px){
+  section{padding:76px 0}
+  .hero{min-height:0}
+  .hero .shade{background:-webkit-linear-gradient(top,rgba(0,0,0,.15) 0%,rgba(0,0,0,.85) 55%,#000 100%);background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,.85) 55%,#000 100%)}
+  .hero .wrap{padding-top:300px;padding-bottom:40px}
+  .hero h1{font-size:62px}
+  .brand span{display:none}
+  .money,.amt{font-size:78px}
+  .calc{padding:34px 22px}
+  .cta h2{font-size:60px}
+  .vs td.k{display:block;width:auto;padding-bottom:0;border-bottom:0}
+  .vs td{display:block}
+  .vs th.k{display:none}
+  .vs thead{display:none}
+  .vs td.them{border-bottom:0;padding-bottom:4px}
+  .vs tr{display:block;border-bottom:1px solid #262626;padding:8px 0}
+  .step .num{-webkit-flex:0 0 70px;flex:0 0 70px;font-size:56px}
+  footer{padding-bottom:80px}
+}
+</style>
+<style>
 /* 11-service wheel (from Bella Body build) */
 .bpgrid{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin:10px -9px 0}
 .bpwheel{width:100%;padding:9px}
@@ -348,7 +303,7 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
 .bpk{font-size:15px;font-weight:700;color:#4E5868;margin:0 0 6px}
 .bps{display:inline-block;font-size:14px;font-weight:700;padding:4px 11px;margin-bottom:10px}
 .bps.h{background:#FFF3D6;color:#8A5A00}.bps.m{background:#FFE7E1;color:#C2361A}
-.bpt{font-family:Cormorant,Georgia,serif;font-size:36px;line-height:1.05;margin:0 0 12px;color:#0B1A2E}
+.bpt{font-family:'Bebas Neue',Impact,sans-serif;font-size:40px;line-height:1;margin:0 0 12px;color:#0B1A2E}
 .today{font-size:17px;border-left:3px solid #E8664A;padding:2px 0 2px 12px;color:#0B1A2E}
 .svcl{padding-left:20px;margin:0 0 12px;font-size:17px}.svcl li{margin-bottom:6px}
 .foryou{border-left:3px solid #1F4FE0;background:#F3F7FF;padding:10px 12px;margin:12px 0;font-size:16px;color:#0B1A2E}
@@ -358,194 +313,265 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
 .lg{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-1px;margin-right:6px;border:2.5px solid}
 .lg.m{border-color:#C2361A;background:#FFE7E1}.lg.h{border-color:#8A5A00;background:#FFF3D6}.lg.g{border-color:#1F7A53;background:#E3F4EC}
 @media (min-width:880px){.fw{display:block}.chips11{display:none}.bpwheel{width:58%}.bpcard{width:calc(42% - 18px)}}
-.bob{-webkit-animation:none}
-.js .pop{opacity:0;-webkit-transition:opacity .5s ease;transition:opacity .5s ease}.js .in .pop{opacity:1}
-.js .in .pop.p2{-webkit-transition-delay:.3s;transition-delay:.3s}.js .in .pop.p3{-webkit-transition-delay:.6s;transition-delay:.6s}.js .in .pop.p4{-webkit-transition-delay:.9s;transition-delay:.9s}.js .in .pop.p5{-webkit-transition-delay:1.3s;transition-delay:1.3s}
-@media (prefers-reduced-motion:reduce){.js .pop{opacity:1 !important}}
 
+.bpcard{background:#fff}
 </style>
 </head>
 <body>
 
 <div id="gate" role="dialog" aria-labelledby="gT">
   <form class="box" id="gform">
-    <div class="wm">MECCA<small>HEALTH</small></div>
-    <h2 id="gT">Hi Dr. Rue and Mark. <em>Your plan is&nbsp;ready.</em></h2>
-    <p class="note" style="margin-top:10px">Enter the password from Bridgette's email.</p>
+    <img class="logo" src="img/logo-white.png" width="711" height="162" alt="Mecca Health">
+    <h2 id="gT">Dr. Rue and Mark, your plan is&nbsp;ready.</h2>
     <label for="pw" style="position:absolute;left:-999px">Password</label>
-    <input id="pw" type="password" autocomplete="off" placeholder="Password">
+    <input id="pw" type="password" autocomplete="off" placeholder="Password from Bridgette's email">
     <p class="err" id="perr" aria-live="polite"></p>
     <button class="btn" type="submit">Open my plan</button>
   </form>
 </div>
 
-<div class="promo"><b>REFERRAL RATE</b>Diana sent you, so it's $4,500 a month, not $5,000. Good through Thursday, Dec&nbsp;31.</div>
+<div class="promo"><b>REFERRAL RATE</b>Diana sent you, so it's $4,500 a month, not $5,000. Through Thursday, Dec&nbsp;31.</div>
 
 <header class="bar">
   <div class="wrap">
-    <span class="brand"><b class="wmh">MECCA HEALTH</b><span>&times;&nbsp; Local AI Registry</span></span>
-    <a class="link" href="#start">Next step</a>
+    <span class="brand"><img src="img/logo-white.png" width="711" height="162" alt="Mecca Health"><span>&times; Local AI Registry</span></span>
+    <a class="btn" href="#start">See the plan</a>
   </div>
   <div class="progress" id="prog"></div>
 </header>
 
 <!-- HERO -->
 <section class="hero dark">
+  <div class="bg"><img src="img/rue-desk.jpg" width="1216" height="812" alt="Dr. Rue Laka with a patient at Mecca Health"></div>
+  <div class="shade"></div>
   <div class="wrap">
-    <div class="txt">
-      <span class="cap">For Dr. Rue Laka &amp; Mark James &middot; Mecca Health, NYC</span>
-      <h1>Word of mouth works. <em>Let's make AI repeat&nbsp;it.</em></h1>
-      <p class="lead" style="margin-top:22px">You sent us your numbers. Here's what they say, in 20&nbsp;seconds.</p>
-      <ul class="tldr">
-        <li><span class="dot g"></span><span><b>About 3 in 4 of your ~85 members came by word of mouth.</b> Your engine already&nbsp;works.</span></li>
-        <li><span class="dot g"></span><span><b>One doctor for GLP-1s, peptides and primary care.</b> That's your blue&nbsp;ocean.</span></li>
-        <li><span class="dot r"></span><span><b>$20K on ads brought zero qualified leads.</b> Your patients don't click&nbsp;ads.</span></li>
-        <li><span class="dot r"></span><span><b>0 of 6 AI answers name you.</b> A referred friend who checks ChatGPT hears other&nbsp;names.</span></li>
-      </ul>
-      <a class="btn" href="#start">See the plan</a>
-      <a class="scrollcue" href="#told">Or read it start to finish <span>&darr;</span></a>
-    </div>
-    <div class="pic rv d2">
-      <svg viewBox="0 0 400 470" role="img" aria-labelledby="hT hD" style="width:100%;height:auto;display:block">
-        <title id="hT">A friend refers someone to Dr. Rue, then they check ChatGPT</title>
-        <desc id="hD">A friend says see Dr. Rue. The new patient asks ChatGPT to check. ChatGPT names four other practices and leaves Mecca out.</desc>
-        <rect x="0" y="10" width="400" height="450" rx="4" fill="#13233D"/>
-        <g class="pop p1"><rect x="24" y="34" width="232" height="54" rx="16" fill="#F4F1EA"/><text x="42" y="68" font-family="Hanken Grotesk,Arial" font-size="18" fill="#0B1A2E">Friend: "See Dr. Rue."</text></g>
-        <g>
-          <rect x="80" y="104" width="250" height="340" rx="30" fill="#F4F1EA"/>
-          <rect x="92" y="118" width="226" height="312" rx="22" fill="#fff"/>
-          <rect x="126" y="136" width="176" height="54" rx="16" fill="#1F4FE0"/>
-          <text x="140" y="159" font-family="Hanken Grotesk,Arial" font-size="16" fill="#fff">Is Dr. Rue Laka</text>
-          <text x="140" y="179" font-family="Hanken Grotesk,Arial" font-size="16" fill="#fff">the best in NYC?</text>
-          <g class="pop p2"><rect x="104" y="204" width="202" height="32" rx="8" fill="#F4F1EA"/><text x="116" y="226" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">Top picks: PrimaryMD</text></g>
-          <g class="pop p3"><rect x="104" y="242" width="202" height="32" rx="8" fill="#F4F1EA"/><text x="116" y="264" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">Extension Health</text></g>
-          <g class="pop p3"><rect x="104" y="280" width="202" height="32" rx="8" fill="#F4F1EA"/><text x="116" y="302" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">Weill Cornell</text></g>
-          <g class="pop p4"><rect x="104" y="318" width="202" height="32" rx="8" fill="#F4F1EA"/><text x="116" y="340" font-family="Hanken Grotesk,Arial" font-size="16" fill="#0B1A2E">Dr. Ronald Primas</text></g>
-          <g class="pop p5"><rect x="104" y="362" width="202" height="44" rx="8" fill="#fff" stroke="#E8664A" stroke-width="2.5" stroke-dasharray="6 5"/><text x="205" y="390" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#C2361A">Mecca: not named</text></g>
-        </g>
-      </svg>
-      <p class="note" style="color:#B9C4D8;margin-top:8px">Illustration. Names are from real ChatGPT and Google answers, Dec 17,&nbsp;2026.</p>
-    </div>
+    <p class="who">For Dr. Rue Laka &amp; Mark James &middot; Mecca Health, NYC</p>
+    <h1><span class="ln">Word of mouth works.</span><span class="ln blue">Let's make AI repeat&nbsp;it.</span></h1>
+    <p class="lead">You built Mecca on referrals. Now every referral gets a second opinion from ChatGPT. Today, it names someone&nbsp;else.</p>
+    <a class="btn" href="#start">See the plan</a><a class="scroll" href="#told">Read it first &darr;</a>
   </div>
 </section>
+<div class="tldr dark">
+  <div class="row">
+    <div class="tl4 rv"><div class="k g"><span data-count="85">85</span></div><p>Members today, with about 3 in 4 from word of mouth. Your engine&nbsp;works.</p></div>
+    <div class="tl4 rv d1"><div class="k g">1 doctor</div><p>For GLP-1s, peptides and primary care. That's your blue&nbsp;ocean.</p></div>
+    <div class="tl4 rv d2"><div class="k r">$<span data-count="20">20</span>K</div><p>Spent on ads and a retainer. Zero qualified&nbsp;leads.</p></div>
+    <div class="tl4 rv d3"><div class="k r"><span data-count="0">0</span> of 6</div><p>AI answers that name you for what you&nbsp;offer.</p></div>
+  </div>
+</div>
 
 <!-- WHAT YOU TOLD US -->
-<section id="told">
+<section class="dark" id="told">
   <div class="wrap">
-    <div class="head rv">
-      <span class="goldline"></span>
-      <span class="cap">What you told us</span>
-      <h2>Your words. <em>Our&nbsp;answers.</em></h2>
-    </div>
-    <div class="quotes">
-      <div class="q rv">
-        <p class="said">"Patients don't have to go to three different doctors&hellip; I'm that one person that can do all of&nbsp;that."</p>
-        <p class="who">Dr. Rue, on our call</p>
-        <p class="ans"><b>So that's the line AI repeats.</b> One doctor for GLP-1s, peptides and primary care, said the same way on every page, listing and&nbsp;article.</p>
-      </div>
-      <div class="q rv d1">
-        <p class="said">"Word of mouth is still a pretty solid approach for medical&nbsp;practice."</p>
-        <p class="who">Mark, on our call</p>
-        <p class="ans"><b>We agree. We don't replace it.</b> We make sure every friend who gets a referral, then checks online, finds&nbsp;you.</p>
-      </div>
-      <div class="q rv d2">
-        <p class="said">"We burned through 20 grand with a nice website and some basic cookie cutter&nbsp;content."</p>
-        <p class="who">Mark, on our call</p>
-        <p class="ans"><b>No ads. No cookie-cutter posts.</b> Month to month, so we earn it every month. Named by AI in 90 days, or we keep working&nbsp;free.</p>
-      </div>
-      <div class="q rv d3">
-        <p class="said">"The founder we trusted stopped showing up and became very&nbsp;uninvolved."</p>
-        <p class="who">Mark, by email</p>
-        <p class="ans"><b>Steve is on your monthly call.</b> In his words: "I am involved every step of the way." His cell: 347-292-9294.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- YOUR NUMBERS -->
-<section class="paper" style="background:#F4F1EA">
-  <div class="wrap">
-    <div class="row mid">
-      <div class="col rv">
-        <span class="goldline"></span>
-        <span class="cap">Your numbers</span>
-        <h2>A referral is the first opinion. <em>ChatGPT is the&nbsp;second.</em></h2>
-        <p class="lead" style="margin-top:16px">Your friends and patients send people your way. Then those people check. They search Google, read reviews, ask ChatGPT, and look at your&nbsp;Instagram.</p>
-        <p>Today that second opinion names PrimaryMD, Extension Health and Weill Cornell. Your referral has to win against it. We make the second opinion agree with the&nbsp;first.</p>
-      </div>
-      <div class="col rv d1">
-        <div class="funnel">
-          <p class="fh">Where your ~85 members came from</p>
-          <div class="frow"><span class="fl">Word of mouth</span><span class="fbar"><i style="width:75%"></i></span><span class="fn">~64</span></div>
-          <div class="frow"><span class="fl">Events, panels, gyms</span><span class="fbar"><i style="width:25%;background:#5B7FF0"></i></span><span class="fn">~21</span></div>
-          <div class="frow"><span class="fl">$20K in ads</span><span class="fbar"><i style="width:0.6%;background:#C2361A"></i></span><span class="fn" style="color:#C2361A">0</span></div>
-          <p class="fh" style="margin-top:26px">What they joined</p>
-          <div class="frow"><span class="fl">Primary Care Basic</span><span class="fbar"><i style="width:29%"></i></span><span class="fn">~25</span></div>
-          <div class="frow"><span class="fl">Essential Pack</span><span class="fbar"><i style="width:20%"></i></span><span class="fn">~17</span></div>
-          <div class="frow"><span class="fl">Peptides / meds only</span><span class="fbar"><i style="width:20%"></i></span><span class="fn">~17</span></div>
-          <div class="frow"><span class="fl">Weight management</span><span class="fbar"><i style="width:15%"></i></span><span class="fn">~13</span></div>
-          <div class="frow"><span class="fl">Mecca Method</span><span class="fbar"><i style="width:12%"></i></span><span class="fn">~10</span></div>
-          <p class="note" style="margin-top:14px">From Mark's emails, Dec 20, 2026: about 85 members, about 75% word of mouth, and the share in each membership. Counts are rounded from those&nbsp;percentages.</p>
+    <div class="qwrap">
+      <div class="qphoto rv wipe"><img src="img/rue-nyc.jpg" width="557" height="812" alt="Dr. Rue Laka in New York City" loading="lazy"><span class="tag">Dr. Rue Laka, MD</span></div>
+      <div class="qlist">
+        <span class="cap">What you told us</span>
+        <h2 style="margin-bottom:34px">Your words. <span class="blue">Our&nbsp;answers.</span></h2>
+        <div class="q rv">
+          <p class="said">Patients don't have to go to three different doctors. I'm that one person that can do all of&nbsp;that.</p>
+          <p class="qwho">Dr. Rue, on our call</p>
+          <p class="ans"><b>So that's the line AI repeats.</b> One doctor for GLP-1s, peptides and primary care, said the same way everywhere AI&nbsp;looks.</p>
+        </div>
+        <div class="q rv">
+          <p class="said">Word of mouth is still a pretty solid approach for medical&nbsp;practice.</p>
+          <p class="qwho">Mark, on our call</p>
+          <p class="ans"><b>We agree. We don't replace it.</b> We make sure every referred friend who checks online finds&nbsp;you.</p>
+        </div>
+        <div class="q rv">
+          <p class="said">We burned through 20 grand with a nice website and some basic cookie cutter&nbsp;content.</p>
+          <p class="qwho">Mark, on our call</p>
+          <p class="ans"><b>No ads. No cookie-cutter posts.</b> Month to month, so we earn it. Named by AI in 90 days, or we keep working&nbsp;free.</p>
+        </div>
+        <div class="q rv">
+          <p class="said">The founder we trusted stopped showing up and became very&nbsp;uninvolved.</p>
+          <p class="qwho">Mark, by email</p>
+          <p class="ans"><b>Steve is on your monthly call.</b> His words: "I am involved every step of the way." His cell: 347-292-9294.</p>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- BASELINE -->
-<section id="measure">
+<!-- REFERRAL STORY -->
+<section class="grey" id="second">
   <div class="wrap">
-    <div class="head rv">
-      <span class="goldline"></span>
-      <span class="cap">Your baseline &middot; Dec 17, 2026</span>
-      <h2>Here's what the second opinion says&nbsp;today.</h2>
+    <div class="rv">
+      <span class="cap">How patients find you now</span>
+      <h2>A referral is the first opinion. <span class="blue">ChatGPT is the&nbsp;second.</span></h2>
+      <p class="lead" style="margin-top:18px">Nobody books an $8,000 program on one friend's word. They check. Here's what happens when they&nbsp;do.</p>
     </div>
-    <div class="row">
-      <div class="col rv"><p style="margin:0"><span class="stat">0 of 6</span><br><span class="muted">AI answers that named you, asked about NYC longevity, GLP-1s, concierge care, hormones and&nbsp;peptides.</span></p></div>
-      <div class="col rv d1"><p style="margin:0"><span class="stat">2</span><br><span class="muted">Google profiles named Mecca Health. One has your 8 five-star reviews. One is&nbsp;empty.</span></p></div>
-      <div class="col rv d2"><p style="margin:0"><span class="stat">For sale</span><br><span class="muted">meccahealth.com. Anyone who types the .com lands on a GoDaddy&nbsp;page.</span></p></div>
+    <div class="flow">
+      <div class="fstep rv"><div class="fcard">
+        <span class="n">Step 1</span><h3>A friend says "see Dr.&nbsp;Rue."</h3>
+        <p class="muted" style="font-size:16px">Your strongest channel. About 64 of your 85 members came this&nbsp;way.</p>
+        <svg viewBox="0 0 300 120" role="img" aria-label="Two people talking, one recommending Dr. Rue"><circle cx="70" cy="58" r="22" fill="none" stroke="#000" stroke-width="4"/><path d="M34 118c4-24 18-34 36-34s32 10 36 34" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/><circle cx="230" cy="58" r="22" fill="none" stroke="#000" stroke-width="4"/><path d="M194 118c4-24 18-34 36-34s32 10 36 34" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/><g class="pop p2"><rect x="104" y="6" width="98" height="34" rx="17" fill="#1F4FE0"/><text x="153" y="29" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="16" font-weight="700" fill="#fff">See Dr. Rue</text></g></svg>
+      </div></div>
+      <div class="fstep rv d1"><div class="fcard">
+        <span class="n">Step 2</span><h3>They ask ChatGPT to&nbsp;check.</h3>
+        <p class="muted" style="font-size:16px">AI-search patients are more engaged and less price-sensitive than ad&nbsp;clickers.</p>
+        <svg viewBox="0 0 300 120" role="img" aria-label="A phone asking ChatGPT about the best concierge doctor in NYC"><rect x="96" y="4" width="108" height="114" rx="16" fill="none" stroke="#000" stroke-width="4"/><g class="pop p2"><rect x="108" y="22" width="84" height="40" rx="10" fill="#1F4FE0"/><text x="150" y="39" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="12" fill="#fff">Best concierge</text><text x="150" y="54" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="12" fill="#fff">doctor in NYC?</text></g><g class="pop p3"><rect x="108" y="70" width="60" height="8" rx="4" fill="#BDBDBD"/><rect x="108" y="84" width="76" height="8" rx="4" fill="#BDBDBD"/><rect x="108" y="98" width="50" height="8" rx="4" fill="#BDBDBD"/></g></svg>
+      </div></div>
+      <div class="fstep rv d2"><div class="fcard">
+        <span class="n">Step 3</span><h3 id="s3h">AI names someone&nbsp;else.</h3>
+        <div class="toggle" role="group" aria-label="Compare today with the goal"><button type="button" class="on" data-v="today">Today</button><button type="button" data-v="after">Day 90 goal</button></div>
+        <ul class="ans3" id="ans3">
+          <li>PrimaryMD SoHo</li><li>Extension Health</li><li>Weill Cornell</li><li class="miss">Mecca Health: not named</li>
+        </ul>
+      </div></div>
     </div>
-    <p class="rv" style="margin-top:26px">The good news: ask ChatGPT about Mecca by name and it gets your training right. It knows you. It just doesn't connect you to the searches yet. <a class="link" href="audit/">See the full&nbsp;audit</a></p>
+    <p class="note rv" style="margin-top:18px">"Today" names come from real ChatGPT answers on December 17, 2026. "Day 90 goal" is the outcome we work toward and guarantee, not a&nbsp;screenshot.</p>
   </div>
 </section>
 
+<!-- YOUR NUMBERS -->
+<section>
+  <div class="wrap">
+    <div class="row mid">
+      <div class="col c5 rv">
+        <div class="photo-frame"><img src="img/team.jpg" width="539" height="812" alt="The Mecca Health team at a community event"><span class="cap2">Events, panels and gyms: about 21 of your&nbsp;members.</span></div>
+      </div>
+      <div class="col c7">
+        <div class="rv">
+          <span class="cap">Your numbers</span>
+          <h2>Your engine is people. <span class="blue">Not&nbsp;ads.</span></h2>
+          <p class="lead" style="margin:16px 0 30px">So we don't fight what works. We pour fuel on&nbsp;it.</p>
+        </div>
+        <div class="bars rv d1">
+          <p class="bh">Where your ~85 members came from</p>
+          <div class="r"><span class="l">Word of mouth</span><span class="t"><i data-w="75" style="width:75%"></i></span><span class="v">~64</span></div>
+          <div class="r"><span class="l">Events, panels, gyms</span><span class="t"><i class="b" data-w="25" style="width:25%"></i></span><span class="v">~21</span></div>
+          <div class="r"><span class="l">$20K in ads</span><span class="t"><i class="x" data-w="1" style="width:1%"></i></span><span class="v" style="color:#C2361A">0</span></div>
+          <p class="bh" style="margin-top:30px">What they joined</p>
+          <div class="r"><span class="l">Primary Care Basic</span><span class="t"><i data-w="29" style="width:29%"></i></span><span class="v">~25</span></div>
+          <div class="r"><span class="l">Essential Pack</span><span class="t"><i data-w="20" style="width:20%"></i></span><span class="v">~17</span></div>
+          <div class="r"><span class="l">Peptides / meds only</span><span class="t"><i data-w="20" style="width:20%"></i></span><span class="v">~17</span></div>
+          <div class="r"><span class="l">Weight management</span><span class="t"><i data-w="15" style="width:15%"></i></span><span class="v">~13</span></div>
+          <div class="r"><span class="l">Mecca Method</span><span class="t"><i data-w="12" style="width:12%"></i></span><span class="v">~10</span></div>
+          <p class="note" style="margin-top:12px">From Mark's emails, Dec 20, 2026. Counts rounded from his&nbsp;percentages.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section class="grey" id="worth">
+  <div class="wrap">
+    <div class="rv" style="margin-bottom:40px">
+      <span class="cap">What being the answer is worth</span>
+      <h2>2,440 New Yorkers search for this <span class="blue">every&nbsp;month.</span></h2>
+      <p class="lead" style="margin-top:16px">They search for exactly what you sell. Right now, your site shows up for none of those searches. Move the sliders to see what your share is&nbsp;worth.</p>
+    </div>
+    <div class="row">
+      <div class="col c7 rv">
+        <div class="calc">
+          <span class="cap">If AI and Google picked you</span>
+          <div class="money" aria-live="polite"><span id="rev">$23,570</span> <small>/ month in new programs</small></div>
+          <div class="eq" aria-label="How we calculate it">
+            <div class="t"><b id="sv">488</b><span>searches won</span></div><div class="op">&times;</div>
+            <div class="t"><b>2.3%</b><span>book</span></div><div class="op">=</div>
+            <div class="t"><b id="pt">11.2</b><span>new patients</span></div><div class="op">&times;</div>
+            <div class="t"><b id="pr2">$2,100</b><span>each</span></div>
+          </div>
+          <label for="share">Your share of those searches: <span id="shv">20%</span></label>
+          <input type="range" id="share" min="5" max="50" step="5" value="20">
+          <label for="price">What a new patient is worth: <span id="pv">$2,100</span></label>
+          <input type="range" id="price" min="500" max="8000" step="10" value="2100">
+          <div class="presets" role="group" aria-label="Your programs">
+            <button type="button" data-p="660">Mecca Method $660</button>
+            <button type="button" data-p="2100" class="on">Primary care, 6 mo $2,100</button>
+            <button type="button" data-p="2700">Weight, 6 mo $2,700</button>
+            <button type="button" data-p="8000">Executive $8,000</button>
+          </div>
+          <div class="be">
+            <div><b id="cover">2.1</b><span>new patients a month cover the whole&nbsp;plan</span></div>
+            <div><b id="roi">5.2&times;</b><span>what the plan costs, back in new&nbsp;programs</span></div>
+          </div>
+          <p class="note" style="margin-top:18px">Prices are your own, from your booking page and our call. 2.3% is the average lead-to-customer rate (Ruler Analytics). Estimates, not a promise. It counts New York only, not your other telehealth&nbsp;states.</p>
+        </div>
+      </div>
+      <div class="col c5 rv d1">
+        <div class="kw" style="padding-top:8px">
+          <p class="bh">Monthly searches in New York</p>
+          <div class="r"><span class="l">concierge medicine nyc</span><span class="t"><i data-w="100" style="width:100%"></i></span><span class="v">590</span></div>
+          <div class="r"><span class="l">medical weight loss nyc</span><span class="t"><i data-w="100" style="width:100%"></i></span><span class="v">590</span></div>
+          <div class="r"><span class="l">functional medicine doctor nyc</span><span class="t"><i data-w="100" style="width:100%"></i></span><span class="v">590</span></div>
+          <div class="r"><span class="l">peptide therapy nyc</span><span class="t"><i data-w="36" style="width:36%"></i></span><span class="v">210</span></div>
+          <div class="r"><span class="l">trt nyc</span><span class="t"><i data-w="24" style="width:24%"></i></span><span class="v">140</span></div>
+          <div class="r"><span class="l">semaglutide nyc</span><span class="t"><i data-w="19" style="width:19%"></i></span><span class="v">110</span></div>
+          <div class="r"><span class="l">hormone replacement therapy nyc</span><span class="t"><i data-w="15" style="width:15%"></i></span><span class="v">90</span></div>
+          <div class="r"><span class="l">longevity clinic nyc</span><span class="t"><i data-w="12" style="width:12%"></i></span><span class="v">70</span></div>
+          <div class="r"><span class="l">longevity doctor nyc</span><span class="t"><i data-w="8" style="width:8%"></i></span><span class="v">50</span></div>
+          <p class="note" style="margin-top:12px">Google Ads volumes for New York State, from our December 17 audit. Today your site ranks for 18 searches, all of them your&nbsp;name.</p>
+          <p style="margin-top:20px;font-size:17px"><b>The math that matters:</b> one $8,000 executive member covers almost two months of the&nbsp;plan.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY WE'RE DIFFERENT -->
+<section class="dark" id="different">
+  <div class="wrap">
+    <div class="rv">
+      <span class="cap">Why we're different</span>
+      <h2>You've tried an agency. <span class="blue">Here's the&nbsp;difference.</span></h2>
+      <p class="lead" style="margin-top:16px">Every line on the left is something you told us happened. Every line on the right is a promise in&nbsp;writing.</p>
+    </div>
+    <table class="vs">
+      <thead><tr><th class="k"></th><th>Your last agency</th><th class="us">Local AI Registry</th></tr></thead>
+      <tbody>
+        <tr class="rv"><td class="k">Speed</td><td class="them">May to September before a campaign&nbsp;ran</td><td class="us">Front-door fixes in week&nbsp;one</td></tr>
+        <tr class="rv"><td class="k">Channel</td><td class="them">Google and Meta ads for $8,000&nbsp;programs</td><td class="us">No ads. AI, Google, press and&nbsp;reviews</td></tr>
+        <tr class="rv"><td class="k">Result</td><td class="them">About $20K, zero qualified&nbsp;leads</td><td class="us">Named by AI in 90 days, or we work&nbsp;free</td></tr>
+        <tr class="rv"><td class="k">Content</td><td class="them">Cookie-cutter social&nbsp;posts</td><td class="us">A page for each membership you sell, in your&nbsp;voice</td></tr>
+        <tr class="rv"><td class="k">Founder</td><td class="them">Stopped showing&nbsp;up</td><td class="us">Steve on your monthly call, cell in&nbsp;hand</td></tr>
+        <tr class="rv"><td class="k">Answers</td><td class="them">"I need you to just give me a human&nbsp;answer."</td><td class="us">Straight answers by text, from&nbsp;people</td></tr>
+        <tr class="rv"><td class="k">Terms</td><td class="them">A monthly&nbsp;retainer</td><td class="us">Month to month. Cancel any&nbsp;month</td></tr>
+      </tbody>
+    </table>
+    <p class="note rv" style="margin-top:18px">Left column from our December 17 call and Mark's emails. The quote is&nbsp;Mark's.</p>
+  </div>
+</section>
+
+<!-- STORY / BLUE OCEAN -->
+<section class="story">
+  <div class="wrap">
+    <div class="row mid">
+      <div class="col c5 rv">
+        <div class="polaroid"><img src="img/family.jpg" width="607" height="812" alt="Dr. Rue as a child with her family"><span>Where Mecca started</span></div>
+      </div>
+      <div class="col c7 rv d1">
+        <span class="cap">Your blue ocean</span>
+        <p class="bigq">"My grandfather and father ran their own medical&nbsp;practice."</p>
+        <p class="qwho" style="color:#6B6B6B">Dr. Rue, in her letter on meccahealth.co</p>
+        <p class="lead">That's a story no chain clinic can tell. Patients who felt seen, known and cared for like family. Then a granddaughter who is double board-certified and runs it&nbsp;all.</p>
+        <p>We did this with Diana. We built the Collagen Lift, a treatment only she offers, so no one price-shops her. In month one we'll name yours: one doctor, one plan, the family way. Then AI has something to repeat that only Mecca&nbsp;has.</p>
+        <img class="badge" src="img/abom.jpg" width="451" height="116" alt="American Board of Obesity Medicine certified diplomate badge" loading="lazy">
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- PLAN -->
 <section class="dark" id="method">
   <div class="wrap">
-    <div class="head rv">
-      <span class="goldline"></span>
+    <div class="rv" style="margin-bottom:20px">
       <span class="cap">The plan</span>
-      <h2>Labs. Protocol. <em>Follow-up.</em></h2>
+      <h2>Labs. Protocol. <span class="blue">Follow-up.</span></h2>
       <p class="lead" style="margin-top:16px">It's how you run the Mecca Method. We'll run your marketing the same&nbsp;way.</p>
     </div>
-    <div class="step rv">
-      <div class="num">01</div>
-      <div class="body">
-        <h3>Labs: done. Your baseline is above.</h3>
-        <p class="muted">We re-run the same questions every month, so you see the trend and not just a&nbsp;snapshot.</p>
-      </div>
-    </div>
-    <div class="step rv">
-      <div class="num">02</div>
-      <div class="body">
-        <h3>Protocol: built on what already works.</h3>
-        <ul>
-          <li><b>Fix the front door.</b> Forward meccahealth.com, merge the two Google profiles, add your address and&nbsp;phone.</li>
-          <li><b>A page for each membership you sell.</b> Primary care, Essential Pack, peptides, weight management, the Mecca&nbsp;Method.</li>
-          <li><b>Turn your events into press.</b> Every panel you speak on becomes a release and an article AI can&nbsp;read.</li>
-          <li><b>Make referrals easy to confirm.</b> A simple review ask at renewal, and every review answered in your&nbsp;voice.</li>
-          <li><b>Name your blue ocean.</b> In month one we work with you to name the one-doctor approach, the way we built the Collagen Lift with&nbsp;Diana.</li>
-        </ul>
-      </div>
-    </div>
-    <div class="step rv">
-      <div class="num">03</div>
-      <div class="body">
-        <h3>Follow-up: a monthly call with Steve.</h3>
-        <p class="muted">A short report in plain words: where AI names you, where Google ranks you, what we do next. Human answers, not a slide&nbsp;deck.</p>
-      </div>
-    </div>
+    <div class="step rv"><div class="num">01</div><div><h3>Labs: done. Your baseline is set.</h3><p class="muted" style="margin-top:8px">0 of 6 AI answers. Two Google profiles. meccahealth.com for sale. We re-run the same tests every month. <a class="link" href="audit/" style="color:#fff">See the full&nbsp;audit</a></p></div></div>
+    <div class="step rv"><div class="num">02</div><div><h3>Protocol: built on what already works.</h3>
+      <ul>
+        <li><b>Fix the front door.</b> Forward meccahealth.com, merge the Google profiles, add your address and&nbsp;phone.</li>
+        <li><b>A page for each membership you sell.</b> Primary care, Essential Pack, peptides, weight management, the Mecca&nbsp;Method.</li>
+        <li><b>Turn your events into press.</b> Every panel you speak on becomes a release and an article AI can&nbsp;read.</li>
+        <li><b>Make referrals easy to confirm.</b> A review ask at renewal, and every review answered in your&nbsp;voice.</li>
+        <li><b>Name your blue ocean.</b> Your one-doctor approach, named and written up in month&nbsp;one.</li>
+      </ul></div></div>
+    <div class="step rv"><div class="num">03</div><div><h3>Follow-up: a monthly call with Steve.</h3><p class="muted" style="margin-top:8px">Where AI names you, where Google ranks you, what we do next. Human answers, not a slide&nbsp;deck.</p></div></div>
   </div>
 </section>
 
@@ -553,20 +579,19 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
 <section>
   <div class="wrap">
     <div class="row">
-      <div class="col rv">
-        <span class="goldline"></span>
+      <div class="col c5 rv">
         <span class="cap">Your first 90 days</span>
-        <h2>Quick fixes first. <em>Named by day&nbsp;90.</em></h2>
+        <h2>Quick fixes first. <span class="blue">Named by day&nbsp;90.</span></h2>
         <p class="lead" style="margin-top:16px">Start by December 31 and the front-door fixes land the first week of&nbsp;January.</p>
       </div>
-      <div class="col rv d1">
-        <ol class="tl" id="tl" style="margin-top:8px">
+      <div class="col c7">
+        <ol class="tl rv" id="tl">
           <span class="fill" aria-hidden="true"></span>
-          <li><b>Week 1: kickoff with Steve</b><span>Your memberships, your states, your voice. Mark and Dr. Rue, 45&nbsp;minutes.</span></li>
-          <li><b>Week 1: front door</b><span>The .com forwarded, Google profiles merged, address and phone&nbsp;added.</span></li>
-          <li><b>Month 1: pages and your name</b><span>A page per membership. Your one-doctor approach named and written&nbsp;up.</span></li>
-          <li><b>Month 2: press and listings</b><span>A release on Mecca. Your next panel written up. Listings matched in every telehealth&nbsp;state.</span></li>
-          <li><b>Month 3: videos and reviews</b><span>Explainers in Dr. Rue's voice. Review asks built into&nbsp;renewals.</span></li>
+          <li><b>Week 1: kickoff with Steve</b><span>Your memberships, states and voice. Mark and Dr. Rue, 45&nbsp;minutes.</span></li>
+          <li><b>Week 1: the front door</b><span>The .com forwarded, Google profiles merged, address and phone&nbsp;added.</span></li>
+          <li><b>Month 1: pages and your name</b><span>A page per membership. Your one-doctor approach&nbsp;named.</span></li>
+          <li><b>Month 2: press and listings</b><span>A release on Mecca. Your next panel written up. Listings matched in every&nbsp;state.</span></li>
+          <li><b>Month 3: video and reviews</b><span>Explainers in Dr. Rue's voice. Review asks built into&nbsp;renewals.</span></li>
           <li class="goal"><b>Day 90: the goal</b><span>Named by AI for the memberships we pick together, or we keep working&nbsp;free.</span></li>
         </ol>
       </div>
@@ -574,48 +599,17 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   </div>
 </section>
 
-<!-- WHY NOW -->
-<section class="dark">
-  <div class="wrap">
-    <div class="row mid">
-      <div class="col rv">
-        <span class="goldline"></span>
-        <span class="cap">Why now</span>
-        <h2>AI names a short list. <em>The spots fill&nbsp;once.</em></h2>
-        <p class="lead" style="margin-top:18px">ChatGPT named four or five practices per answer. It recommends about 1.2% of local businesses at&nbsp;all.</p>
-        <p>Think of it like muscle on a GLP-1. It's built early, and it stays with steady work. Every month adds pages, press, reviews and listings that agree. A practice that starts later has to out-build all of&nbsp;it.</p>
-        <p class="muted">That makes you harder to move out. Not impossible, which is why the work keeps&nbsp;going.</p>
-      </div>
-      <div class="col rv d1">
-        <svg class="draw" viewBox="0 0 460 330" role="img" aria-labelledby="hsT hsD" style="width:100%;height:auto">
-          <title id="hsT">Your head start compounds</title>
-          <desc id="hsD">Two lines over 12 months. Mecca starts now and keeps climbing. A practice starting in month 6 stays behind.</desc>
-          <line x1="40" y1="270" x2="440" y2="270" stroke="#26375A" stroke-width="2"/>
-          <path class="ln" d="M40 262 C120 240 170 190 240 150 S360 70 440 44" fill="none" stroke="#5B7FF0" stroke-width="4" stroke-linecap="round"/>
-          <path class="ln ln2" d="M240 266 C300 256 350 220 440 180" fill="none" stroke="#7C879A" stroke-width="4" stroke-linecap="round"/>
-          <text x="440" y="26" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="22" font-weight="700" fill="#8FAEFF">Mecca, starting now</text>
-          <text x="440" y="160" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="20" fill="#B9C4D8">Late starter</text>
-          <text x="40" y="300" font-family="Hanken Grotesk,Arial" font-size="20" fill="#B9C4D8">Month 1</text>
-          <text x="440" y="300" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="20" fill="#B9C4D8">Month 12</text>
-        </svg>
-        <p class="note" style="margin-top:8px">Illustration, not a forecast.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
 
 <!-- 11-SERVICE WHEEL -->
-<section id="wheel" class="paper" style="background:#F4F1EA">
+<section id="wheel" class="grey">
   <div class="wrap">
-    <div class="head rv">
-      <span class="goldline"></span>
-      <span class="cap">Your 11-point checkup</span>
-      <h2>Eleven things AI checks. <em>Here&rsquo;s where you&nbsp;stand.</em></h2>
+    <div class="rv">
+            <span class="cap">Your 11-point checkup</span>
+      <h2>Eleven agencies in one. <span class="blue">All in your&nbsp;plan.</span></h2>
       <p class="lead" style="margin-top:16px">The 11 services we run for every practice, all in your plan. Tap any one to see how it shows up for Mecca&nbsp;today.</p>
     </div>
     <div class="bpgrid bp rv" id="blueprint">
-      <div class="bpwheel"><svg class="fw" viewBox="0 0 760 620" role="group" aria-label="The 11 services, with Mecca Health's status on each today"><circle cx="380" cy="310" r="208" fill="none" stroke="#DCD5C6" stroke-width="2.5" stroke-dasharray="6 9" class="flow"/><line class="sp" data-i="0" x1="380" y1="310" x2="380.0" y2="102.0" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="1" x1="380" y1="310" x2="492.5" y2="135.0" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="2" x1="380" y1="310" x2="569.2" y2="223.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="3" x1="380" y1="310" x2="585.9" y2="339.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="4" x1="380" y1="310" x2="537.2" y2="446.2" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="5" x1="380" y1="310" x2="438.6" y2="509.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="6" x1="380" y1="310" x2="321.4" y2="509.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="7" x1="380" y1="310" x2="222.8" y2="446.2" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="8" x1="380" y1="310" x2="174.1" y2="339.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="9" x1="380" y1="310" x2="190.8" y2="223.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="10" x1="380" y1="310" x2="267.5" y2="135.0" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><circle cx="380" cy="310" r="88" fill="#1F4FE0" opacity=".10"/><circle cx="380" cy="310" r="72" fill="#0B1A2E"/><text x="380" y="304" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" font-family="Hanken Grotesk,Arial">Mecca Health</text><text x="380" y="328" text-anchor="middle" font-size="16" fill="#8FAEFF" font-family="Hanken Grotesk,Arial">one true record</text><g class="nd" data-i="0" tabindex="0" role="button" aria-label="01 Directories"><circle class="hl" cx="380.0" cy="102.0" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="380.0" cy="102.0" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="380.0" y="108.0" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">01</text><text class="t" x="380.0" y="62.0" text-anchor="middle" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Directories</text></g><g class="nd" data-i="1" tabindex="0" role="button" aria-label="02 PR"><circle class="hl" cx="492.5" cy="135.0" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="492.5" cy="135.0" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="492.5" y="141.0" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">02</text><text class="t" x="538.5" y="103.0" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">PR</text></g><g class="nd" data-i="2" tabindex="0" role="button" aria-label="03 Video"><circle class="hl" cx="569.2" cy="223.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="569.2" cy="223.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="569.2" y="229.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">03</text><text class="t" x="615.2" y="229.6" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Video</text></g><g class="nd" data-i="3" tabindex="0" role="button" aria-label="04 SEO"><circle class="hl" cx="585.9" cy="339.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="585.9" cy="339.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="585.9" y="345.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">04</text><text class="t" x="631.9" y="345.6" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">SEO</text></g><g class="nd" data-i="4" tabindex="0" role="button" aria-label="05 Website"><circle class="hl" cx="537.2" cy="446.2" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="537.2" cy="446.2" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="537.2" y="452.2" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">05</text><text class="t" x="583.2" y="490.2" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Website</text></g><g class="nd" data-i="5" tabindex="0" role="button" aria-label="06 Reputation"><circle class="hl" cx="438.6" cy="509.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="438.6" cy="509.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="438.6" y="515.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">06</text><text class="t" x="484.6" y="553.6" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Reputation</text></g><g class="nd" data-i="6" tabindex="0" role="button" aria-label="07 Google profile"><circle class="hl" cx="321.4" cy="509.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="321.4" cy="509.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="321.4" y="515.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">07</text><text class="t" x="275.4" y="553.6" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Google profile</text></g><g class="nd" data-i="7" tabindex="0" role="button" aria-label="08 Photos"><circle class="hl" cx="222.8" cy="446.2" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="222.8" cy="446.2" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="222.8" y="452.2" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">08</text><text class="t" x="176.8" y="490.2" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Photos</text></g><g class="nd" data-i="8" tabindex="0" role="button" aria-label="09 Articles"><circle class="hl" cx="174.1" cy="339.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="174.1" cy="339.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="174.1" y="345.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">09</text><text class="t" x="128.1" y="345.6" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Articles</text></g><g class="nd" data-i="9" tabindex="0" role="button" aria-label="10 Best-of guides"><circle class="hl" cx="190.8" cy="223.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="190.8" cy="223.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="190.8" y="229.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">10</text><text class="t" x="144.8" y="229.6" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Best-of guides</text></g><g class="nd" data-i="10" tabindex="0" role="button" aria-label="11 AI monitoring"><circle class="hl" cx="267.5" cy="135.0" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="267.5" cy="135.0" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="267.5" y="141.0" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">11</text><text class="t" x="221.5" y="103.0" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">AI monitoring</text></g></svg><div class="chips11" role="group" aria-label="The 11 services"><button type="button" class="nd" data-i="0"><b>01</b><span>Directories</span></button><button type="button" class="nd" data-i="1"><b>02</b><span>PR</span></button><button type="button" class="nd" data-i="2"><b>03</b><span>Video</span></button><button type="button" class="nd" data-i="3"><b>04</b><span>SEO</span></button><button type="button" class="nd" data-i="4"><b>05</b><span>Website</span></button><button type="button" class="nd" data-i="5"><b>06</b><span>Reputation</span></button><button type="button" class="nd" data-i="6"><b>07</b><span>Google profile</span></button><button type="button" class="nd" data-i="7"><b>08</b><span>Photos</span></button><button type="button" class="nd" data-i="8"><b>09</b><span>Articles</span></button><button type="button" class="nd" data-i="9"><b>10</b><span>Best-of guides</span></button><button type="button" class="nd" data-i="10"><b>11</b><span>AI monitoring</span></button></div></div>
+      <div class="bpwheel"><svg class="fw" viewBox="0 0 760 620" role="group" aria-label="The 11 services, with Mecca Health's status on each today"><circle cx="380" cy="310" r="208" fill="none" stroke="#DCD5C6" stroke-width="2.5" stroke-dasharray="6 9" class="flow"/><line class="sp" data-i="0" x1="380" y1="310" x2="380.0" y2="102.0" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="1" x1="380" y1="310" x2="492.5" y2="135.0" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="2" x1="380" y1="310" x2="569.2" y2="223.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="3" x1="380" y1="310" x2="585.9" y2="339.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="4" x1="380" y1="310" x2="537.2" y2="446.2" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="5" x1="380" y1="310" x2="438.6" y2="509.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="6" x1="380" y1="310" x2="321.4" y2="509.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="7" x1="380" y1="310" x2="222.8" y2="446.2" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="8" x1="380" y1="310" x2="174.1" y2="339.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="9" x1="380" y1="310" x2="190.8" y2="223.6" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><line class="sp" data-i="10" x1="380" y1="310" x2="267.5" y2="135.0" stroke="rgba(11,26,46,.10)" stroke-width="1.5"/><circle cx="380" cy="310" r="88" fill="#1F4FE0" opacity=".10"/><circle cx="380" cy="310" r="72" fill="#000"/><text x="380" y="304" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" font-family="Hanken Grotesk,Arial">Mecca Health</text><text x="380" y="328" text-anchor="middle" font-size="16" fill="#8FAEFF" font-family="Hanken Grotesk,Arial">one true record</text><g class="nd" data-i="0" tabindex="0" role="button" aria-label="01 Directories"><circle class="hl" cx="380.0" cy="102.0" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="380.0" cy="102.0" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="380.0" y="108.0" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">01</text><text class="t" x="380.0" y="62.0" text-anchor="middle" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Directories</text></g><g class="nd" data-i="1" tabindex="0" role="button" aria-label="02 PR"><circle class="hl" cx="492.5" cy="135.0" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="492.5" cy="135.0" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="492.5" y="141.0" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">02</text><text class="t" x="538.5" y="103.0" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">PR</text></g><g class="nd" data-i="2" tabindex="0" role="button" aria-label="03 Video"><circle class="hl" cx="569.2" cy="223.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="569.2" cy="223.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="569.2" y="229.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">03</text><text class="t" x="615.2" y="229.6" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Video</text></g><g class="nd" data-i="3" tabindex="0" role="button" aria-label="04 SEO"><circle class="hl" cx="585.9" cy="339.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="585.9" cy="339.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="585.9" y="345.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">04</text><text class="t" x="631.9" y="345.6" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">SEO</text></g><g class="nd" data-i="4" tabindex="0" role="button" aria-label="05 Website"><circle class="hl" cx="537.2" cy="446.2" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="537.2" cy="446.2" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="537.2" y="452.2" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">05</text><text class="t" x="583.2" y="490.2" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Website</text></g><g class="nd" data-i="5" tabindex="0" role="button" aria-label="06 Reputation"><circle class="hl" cx="438.6" cy="509.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="438.6" cy="509.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="438.6" y="515.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">06</text><text class="t" x="484.6" y="553.6" text-anchor="start" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Reputation</text></g><g class="nd" data-i="6" tabindex="0" role="button" aria-label="07 Google profile"><circle class="hl" cx="321.4" cy="509.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="321.4" cy="509.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="321.4" y="515.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">07</text><text class="t" x="275.4" y="553.6" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Google profile</text></g><g class="nd" data-i="7" tabindex="0" role="button" aria-label="08 Photos"><circle class="hl" cx="222.8" cy="446.2" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="222.8" cy="446.2" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="222.8" y="452.2" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">08</text><text class="t" x="176.8" y="490.2" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Photos</text></g><g class="nd" data-i="8" tabindex="0" role="button" aria-label="09 Articles"><circle class="hl" cx="174.1" cy="339.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="174.1" cy="339.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="174.1" y="345.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">09</text><text class="t" x="128.1" y="345.6" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Articles</text></g><g class="nd" data-i="9" tabindex="0" role="button" aria-label="10 Best-of guides"><circle class="hl" cx="190.8" cy="223.6" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="190.8" cy="223.6" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="190.8" y="229.6" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">10</text><text class="t" x="144.8" y="229.6" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Best-of guides</text></g><g class="nd" data-i="10" tabindex="0" role="button" aria-label="11 AI monitoring"><circle class="hl" cx="267.5" cy="135.0" r="38" fill="#1F4FE0" opacity="0"/><circle class="c" cx="267.5" cy="135.0" r="27" fill="#fff" stroke="#1F4FE0" stroke-width="3"/><text class="n" x="267.5" y="141.0" text-anchor="middle" font-size="17" font-weight="800" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">11</text><text class="t" x="221.5" y="103.0" text-anchor="end" font-size="18" font-weight="600" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">AI monitoring</text></g></svg><div class="chips11" role="group" aria-label="The 11 services"><button type="button" class="nd" data-i="0"><b>01</b><span>Directories</span></button><button type="button" class="nd" data-i="1"><b>02</b><span>PR</span></button><button type="button" class="nd" data-i="2"><b>03</b><span>Video</span></button><button type="button" class="nd" data-i="3"><b>04</b><span>SEO</span></button><button type="button" class="nd" data-i="4"><b>05</b><span>Website</span></button><button type="button" class="nd" data-i="5"><b>06</b><span>Reputation</span></button><button type="button" class="nd" data-i="6"><b>07</b><span>Google profile</span></button><button type="button" class="nd" data-i="7"><b>08</b><span>Photos</span></button><button type="button" class="nd" data-i="8"><b>09</b><span>Articles</span></button><button type="button" class="nd" data-i="9"><b>10</b><span>Best-of guides</span></button><button type="button" class="nd" data-i="10"><b>11</b><span>AI monitoring</span></button></div></div>
       <div class="bpcard" aria-live="polite">
         <p class="bpk" id="bpK">Service 01 of 11</p>
         <span class="bps h" id="bpS">Half-done today</span>
@@ -631,100 +625,132 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
 </section>
 
 
-<!-- PRICE -->
-<section id="start" style="padding-top:64px">
+<!-- WHY NOW -->
+<section class="dark">
   <div class="wrap">
     <div class="row mid">
-      <div class="col rv">
-        <span class="goldline"></span>
-        <span class="cap">Your plan</span>
-        <h2>One plan. <em>Month to&nbsp;month.</em></h2>
-        <p class="lead" style="margin-top:16px">Like a membership: no contract, cancel any month. All 11 services, done for&nbsp;you.</p>
-        <p><b>One $8,000 executive member covers almost two&nbsp;months.</b> <span class="muted">Your executive programs run $8,000 to&nbsp;$17,000.</span></p>
-        <p class="muted" style="font-size:17px">You never run ads with us. If you ever want executive outreach, like mailers to NYC founders and CEOs, we'll scope it with you once we see 90 days of&nbsp;data.</p>
+      <div class="col c2 rv">
+        <span class="cap">Why now</span>
+        <h2>AI names a short list. <span class="blue">The spots fill&nbsp;once.</span></h2>
+        <p class="lead" style="margin-top:18px">ChatGPT named four or five practices per answer. It recommends about 1.2% of local businesses at&nbsp;all.</p>
+        <p>Think of it like muscle on a GLP-1. It's built early, and it stays with steady work. Every month adds pages, press, reviews and listings that agree. A practice that starts later has to out-build all of&nbsp;it.</p>
+        <p class="muted">That makes you harder to move out. Not impossible, which is why the work keeps&nbsp;going.</p>
       </div>
-      <div class="col rv d1"><div class="plan main">
-        <span class="badge">Referral rate &middot; through Dec 31</span>
-        <span class="cap" style="margin-bottom:0">Everything, done for you</span>
-        <div class="amt"><s class="was">$5,000</s> $4,500</div>
-        <p class="muted">a month. Month to month, no contract. $500 off every month because Diana sent&nbsp;you.</p>
-        <ul>
-          <li>All 11 services on the circle&nbsp;above</li>
-          <li>Every fix from your audit, starting with the .com and Google&nbsp;profiles</li>
-          <li>A page per membership, weekly articles, 2 explainer videos a&nbsp;month</li>
-          <li>Press releases, Google listing and review replies&nbsp;managed</li>
-          <li>Monthly call with Steve and a plain-words&nbsp;report</li>
-          <li>Named by AI in 90 days, or we keep working&nbsp;free*</li>
-        </ul>
-        <a class="btn gold" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03?prefilled_promo_code=LAIR500OFF" target="_blank" rel="noopener">Start for $4,500 a month</a>
-        <p class="note" style="margin:14px 0 0">At checkout, code <span class="code">LAIR500OFF</span> takes $500 off. Good through Thursday, December 31, 2026. Secure checkout by&nbsp;Stripe.</p>
-      </div></div>
+      <div class="col c2 rv d1">
+        <svg class="draw rv" viewBox="0 0 460 330" role="img" aria-labelledby="hsT hsD" style="width:100%;height:auto">
+          <title id="hsT">Your head start compounds</title>
+          <desc id="hsD">Two lines over 12 months. Mecca starts now and keeps climbing. A practice starting in month 6 stays behind.</desc>
+          <line x1="40" y1="270" x2="440" y2="270" stroke="#333" stroke-width="2"/>
+          <path class="ln" d="M40 262 C120 240 170 190 240 150 S360 70 440 44" fill="none" stroke="#7FA0FF" stroke-width="5" stroke-linecap="round"/>
+          <path class="ln ln2" d="M240 266 C300 256 350 220 440 180" fill="none" stroke="#777" stroke-width="5" stroke-linecap="round"/>
+          <text x="440" y="26" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="22" font-weight="700" fill="#7FA0FF">Mecca, starting now</text>
+          <text x="440" y="160" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="20" fill="#A8A8A8">Late starter</text>
+          <text x="40" y="300" font-family="Hanken Grotesk,Arial" font-size="20" fill="#A8A8A8">Month 1</text>
+          <text x="440" y="300" text-anchor="end" font-family="Hanken Grotesk,Arial" font-size="20" fill="#A8A8A8">Month 12</text>
+        </svg>
+        <p class="note">Illustration, not a forecast.</p>
+      </div>
     </div>
-    <p class="note rv" style="max-width:640px;margin:26px auto 0;text-align:center">*As long as your accounts stay in good standing and drafts are approved within 3 business days. If a platform suspends a listing, the clock pauses until it's&nbsp;restored.</p>
+  </div>
+</section>
+
+<!-- PRICE -->
+<section class="grey" id="start">
+  <div class="wrap">
+    <div class="row mid">
+      <div class="col c5 rv">
+        <span class="cap">Your plan</span>
+        <h2>One plan. <span class="blue">Month to&nbsp;month.</span></h2>
+        <p class="lead" style="margin-top:16px">Like a membership: no contract, cancel any month. All 11 services, done for&nbsp;you.</p>
+        <div style="display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-top:26px">
+          <svg class="seal" viewBox="0 0 140 140" role="img" aria-label="90-day guarantee seal"><circle cx="70" cy="70" r="66" fill="#000"/><g class="ring"><circle cx="70" cy="70" r="55" fill="none" stroke="#7FA0FF" stroke-width="1.5" stroke-dasharray="3 6"/></g><text x="70" y="78" text-anchor="middle" font-family="Bebas Neue,Impact,sans-serif" font-size="52" fill="#fff">90</text><text x="70" y="102" text-anchor="middle" font-family="Hanken Grotesk,Arial" font-size="13" letter-spacing="3" fill="#7FA0FF">DAYS</text></svg>
+          <p style="margin:0 0 0 18px;font-size:17px"><b>Named by AI in 90 days, or we keep working free.*</b> You take no risk on whether it&nbsp;works.</p>
+        </div>
+        <p class="muted" style="font-size:16px;margin-top:22px">You never run ads with us. If you ever want executive outreach, like mailers to NYC founders and CEOs, we'll scope it with you after 90 days of&nbsp;data.</p>
+      </div>
+      <div class="col c7 rv d1">
+        <div class="price">
+          <span class="tagline">Referral rate &middot; through Dec 31</span>
+          <span class="cap" style="margin-top:6px">Everything, done for you</span>
+          <div class="amt"><s>$5,000</s>$4,500</div>
+          <p class="muted" style="margin:0">a month, every month. $500 off because Diana sent&nbsp;you.</p>
+          <div class="days" aria-label="Time left on the referral rate"><div><b id="dD">10</b><span>days</span></div><div><b id="dH">0</b><span>hours</span></div><div style="border:0;padding-left:4px;text-align:left"><span style="text-transform:none;letter-spacing:0;font-size:14px;color:#BDBDBD">left on your referral rate.<br>Ends Thursday, December&nbsp;31.</span></div></div>
+          <ul>
+            <li>All 11 services on the circle above</li>
+            <li>Every fix from your audit, starting with the .com and Google&nbsp;profiles</li>
+            <li>A page per membership, weekly articles, 2 explainer videos a&nbsp;month</li>
+            <li>Press releases, Google listing and review replies&nbsp;managed</li>
+            <li>Monthly call with Steve and a plain-words&nbsp;report</li>
+          </ul>
+          <a class="btn" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03?prefilled_promo_code=LAIR500OFF" target="_blank" rel="noopener">Start for $4,500 a month</a>
+          <p class="note" style="margin:14px 0 0">Code <span class="code">LAIR500OFF</span> takes $500 off at checkout. Secure checkout by Stripe. Cancel any&nbsp;month.</p>
+        </div>
+      </div>
+    </div>
+    <p class="note rv" style="max-width:680px;margin:30px auto 0;text-align:center">*As long as your accounts stay in good standing and drafts are approved within 3 business days. If a platform suspends a listing, the clock pauses until it's&nbsp;restored.</p>
   </div>
 </section>
 
 <!-- TEAM -->
-<section class="dark" style="padding:80px 0">
+<section class="dark" style="padding:90px 0">
   <div class="wrap">
     <div class="row">
-      <div class="col rv">
+      <div class="col c2 rv">
         <span class="cap">Who you'll work with</span>
-        <p><b>Steve Lee</b> &middot; <span class="muted">Founder. On your monthly call. Ex-Google search, Microsoft, Spotify,&nbsp;Chase.</span></p>
-        <p><b>Bridgette DeBrino</b> &middot; <span class="muted">Your day-to-day contact. 14 years helping run medical&nbsp;practices.</span></p>
-        <p><b>Kody Muffoletto</b> &middot; <span class="muted">Your contact since April.</span></p>
-        <p><b>Caron Cooper</b> &middot; <span class="muted">Runs the team doing the work.</span></p>
+        <div class="person"><span class="av">SL</span><div><b>Steve Lee, Founder</b><span class="muted">On your monthly call. Ex-Google search, Microsoft, Spotify,&nbsp;Chase.</span></div></div>
+        <div class="person"><span class="av">BD</span><div><b>Bridgette DeBrino</b><span class="muted">Your day-to-day contact. 14 years helping run medical&nbsp;practices.</span></div></div>
+        <div class="person"><span class="av">KM</span><div><b>Kody Muffoletto</b><span class="muted">Your contact since&nbsp;April.</span></div></div>
+        <div class="person"><span class="av">CC</span><div><b>Caron Cooper</b><span class="muted">Runs the team doing the&nbsp;work.</span></div></div>
       </div>
-      <div class="col rv d1">
+      <div class="col c2 rv d1">
         <span class="cap">What this looks like for others</span>
-        <p><b>The Collagen Lift, with Diana.</b> <span class="muted">A treatment only she offers, so no one price-shops&nbsp;her.</span></p>
-        <p><b>Launch release on Yahoo Finance.</b> <span class="muted">For you: Mecca and your two board certifications,&nbsp;announced.</span></p>
-        <p><b>#1 YouTube explainer for its topic.</b> <span class="muted">For you: "GLP-1s without losing muscle," in your&nbsp;words.</span></p>
+        <div class="person"><span class="av" style="background:#222">01</span><div><b>The Collagen Lift, with Diana</b><span class="muted">A treatment only she offers, so no one price-shops&nbsp;her.</span></div></div>
+        <div class="person"><span class="av" style="background:#222">02</span><div><b>Launch release on Yahoo Finance</b><span class="muted">For you: Mecca and your two board certifications,&nbsp;announced.</span></div></div>
+        <div class="person"><span class="av" style="background:#222">03</span><div><b>#1 YouTube explainer for its topic</b><span class="muted">For you: "GLP-1s without losing muscle," in your&nbsp;words.</span></div></div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- CTA -->
-<section class="ctaband dark">
-  <div class="wrap">
-    <div class="cta rv">
-      <span class="cap">Your next step</span>
-      <h2>Ready? <em>Claim the spot.</em></h2>
-      <p class="lead">Start by Thursday, December 31 and it's $4,500 a month, every month. Steve books your kickoff the first week of&nbsp;January.</p>
-      <p style="margin:28px 0"><a class="btn" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03?prefilled_promo_code=LAIR500OFF" target="_blank" rel="noopener">Start for $4,500 a month</a></p>
-      <p class="note">Code <span class="code">LAIR500OFF</span> &middot; Cancel any&nbsp;month.</p>
-      <p>Questions first? Text Steve at <b>347-292-9294</b> or Bridgette at <b>(561)&nbsp;436-0607</b> &middot; bridgette@localairegistry.com</p>
-      <p class="note">Referral rate good through Thursday, December 31, 2026. After that, the plan is $5,000 a&nbsp;month.</p>
-    </div>
+<section class="dark cta" style="border-top:1px solid #222">
+  <div class="wrap rv">
+    <img src="img/logo-white.png" width="711" height="162" alt="Mecca Health" style="width:220px;margin:0 auto 34px" loading="lazy">
+    <h2>Ready? <span class="blue">Claim the&nbsp;spot.</span></h2>
+    <p class="lead">Start by Thursday, December 31 and it's $4,500 a month, every month. Steve books your kickoff the first week of&nbsp;January.</p>
+    <a class="btn" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03?prefilled_promo_code=LAIR500OFF" target="_blank" rel="noopener">Start for $4,500 a month</a>
+    <p class="note" style="margin-top:18px">Code <span class="code">LAIR500OFF</span> &middot; Cancel any&nbsp;month</p>
+    <p style="margin-top:22px">Questions first? Text Steve at <b style="color:#fff">347-292-9294</b> or Bridgette at <b style="color:#fff">(561)&nbsp;436-0607</b><br><span class="muted">bridgette@localairegistry.com</span></p>
+    <p class="note">Referral rate good through Thursday, December 31, 2026. After that, the plan is $5,000 a&nbsp;month.</p>
   </div>
 </section>
 
-<section style="padding:56px 0 80px">
+<footer style="padding:50px 0 60px">
   <div class="wrap" style="max-width:860px">
     <details>
       <summary>Sources and method</summary>
       <ul>
-        <li>Our call with Dr. Rue Laka and Mark James, December 17, 2026 (recorded). Quotes are lightly trimmed for length.</li>
-        <li>Mark James's emails, December 17 to 21, 2026: about 85 members; about 75% from word of mouth, the rest from events, panels and gym or studio contacts; about $20,000 spent on a marketing retainer and ads; the membership mix shown above.</li>
-        <li>Executive program range ($8,000 to $17,000) from the call.</li>
-        <li>Baseline from our December 17, 2026 audit: ChatGPT (gpt-5.5) and Perplexity (sonar) answers with web search, Google mobile results from New York, page checks of meccahealth.co, and meccahealth.com showing a GoDaddy "for sale" page. <a class="link" href="audit/">Full audit</a></li>
-        <li>SOCi Local Visibility Index (2026): ChatGPT recommends about 1.2% of local businesses.</li>
+        <li>Our call with Dr. Rue Laka and Mark James, December 17, 2026 (recorded). Quotes are lightly trimmed.</li>
+        <li>Mark James's emails, December 17 to 21, 2026: about 85 members; about 75% from word of mouth, the rest from events, panels and gym or studio contacts; about $20,000 on a retainer and ads; the membership mix shown.</li>
+        <li>Program prices from Mecca Health's booking page; the executive range ($8,000 to $17,000) from the call.</li>
+        <li>Search volumes: Google Ads monthly volumes for New York State, DataForSEO, December 17, 2026. "Concierge doctor nyc" left out because Google counts it as the same search as "concierge medicine nyc."</li>
+        <li>Baseline from our December 17, 2026 audit: ChatGPT and Perplexity answers with web search, Google mobile results from New York, page checks of meccahealth.co, and meccahealth.com showing a for-sale page. <a href="audit/">Full audit</a></li>
+        <li>Photos, logo, family photo and the letter quote are Mecca Health's own, from meccahealth.co.</li>
+        <li>SOCi Local Visibility Index (2026): ChatGPT recommends about 1.2% of local businesses. Ruler Analytics: 2.3% average conversion.</li>
         <li>The head-start chart illustrates how work compounds. It is not a forecast.</li>
       </ul>
       <p class="note">AI is evolving every day, and Local AI Registry's dedicated local AI research team is always figuring out the best approach.</p>
     </details>
   </div>
-</section>
+</footer>
 
-<div class="sticky" id="sticky"><span>$4,500/mo through Dec 31.</span><a class="btn gold" href="#start">Next step</a></div>
+<div class="sticky" id="sticky"><span>$4,500/mo through Dec 31</span><a class="btn" href="#start">See the plan</a></div>
 
 <script>
 (function(){
   var d=document, root=d.documentElement, w=window;
   var PW='mecca', SLUG='mecca-proposal';
   var TRACK_URL='https://script.google.com/macros/s/AKfycbxq7jo6LKMG9JS-O1EVCrNLRlaU6fvfrMOKzqLITe-DkDS6SiuR1s4ds4yB9MYYaQgQ/exec';
-
   function track(ev){
     try{
       if(location.hostname.indexOf('localairegistry.com')<0) return;
@@ -733,27 +759,81 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
       var i=new Image(); i.src=TRACK_URL+'?p='+encodeURIComponent(SLUG)+'&e='+ev+'&t='+(new Date().getTime());
     }catch(e){}
   }
-
-  var f=d.getElementById('gform');
+  function $(id){ return d.getElementById(id); }
+  var f=$('gform');
   if(f){ f.onsubmit=function(e){ if(e&&e.preventDefault) e.preventDefault();
-    var v=(d.getElementById('pw').value||'').replace(/^\s+|\s+$/g,'').toLowerCase();
+    var v=($('pw').value||'').replace(/^\s+|\s+$/g,'').toLowerCase();
     if(v===PW){ try{sessionStorage.setItem('mp_ok','1');}catch(x){} root.className=root.className.replace(/\s*locked/g,''); track('unlock'); }
-    else { d.getElementById('perr').innerHTML='That password didn\'t work. Check Bridgette\'s text.'; track('wrong'); }
+    else { $('perr').innerHTML='That password didn\'t work. Check Bridgette\'s email.'; track('wrong'); }
     return false; }; }
   track('open');
 
   root.className+=' js';
   var reduce=w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function money(n){ n=Math.round(n); var s=String(n), out=''; while(s.length>3){ out=','+s.slice(-3)+out; s=s.slice(0,-3);} return '$'+s+out; }
+  function comma(n){ return money(n).slice(1); }
 
-  function addIn(el){ var c=el.getAttribute('class')||''; if(c.indexOf(' in')<0 && c.indexOf('in ')!==0) el.setAttribute('class',c+' in'); }
-  var els=d.querySelectorAll('.rv, .reveal-img');
+  /* count-up numbers */
+  function countUp(el){
+    var to=+el.getAttribute('data-count'); if(reduce||!to){ el.innerHTML=to; return; }
+    var t0=null; function step(ts){ if(!t0) t0=ts; var p=Math.min((ts-t0)/1200,1); p=1-Math.pow(1-p,3); el.innerHTML=Math.round(to*p); if(p<1) w.requestAnimationFrame(step); }
+    el.innerHTML='0'; w.requestAnimationFrame(step);
+  }
+  function fillBars(el){ var b=el.querySelectorAll('[data-w]'); for(var i=0;i<b.length;i++) b[i].style.width=b[i].getAttribute('data-w')+'%'; }
+  function addIn(el){
+    var c=el.getAttribute('class')||''; if((' '+c+' ').indexOf(' in ')<0) el.setAttribute('class',c+' in');
+    var n=el.querySelectorAll('[data-count]'); for(var i=0;i<n.length;i++) countUp(n[i]);
+    fillBars(el);
+  }
+  if(!reduce){ var zb=d.querySelectorAll('[data-w]'); for(var z=0;z<zb.length;z++) zb[z].style.width='0'; }
+  var els=d.querySelectorAll('.rv');
   if('IntersectionObserver' in w && !reduce){
-    var io=new IntersectionObserver(function(en){ for(var i=0;i<en.length;i++){ if(en[i].isIntersecting){ addIn(en[i].target); io.unobserve(en[i].target);} } },{rootMargin:'0px 0px -10% 0px'});
+    var io=new IntersectionObserver(function(en){ for(var i=0;i<en.length;i++){ if(en[i].isIntersecting){ addIn(en[i].target); io.unobserve(en[i].target);} } },{rootMargin:'0px 0px -12% 0px'});
     for(var i=0;i<els.length;i++) io.observe(els[i]);
   } else { for(var j=0;j<els.length;j++) addIn(els[j]); }
 
+  /* progress bar + sticky */
+  var pg=$('prog'), st=$('sticky'), start=$('start');
+  function onScroll(){
+    var y=w.pageYOffset||root.scrollTop, h=(d.body.scrollHeight-w.innerHeight)||1;
+    if(pg) pg.style.width=Math.min(100,y/h*100)+'%';
+    if(st){ var r=start.getBoundingClientRect(); st.className=(y>600 && (r.top>w.innerHeight || r.bottom<0))?'sticky show':'sticky'; }
+  }
+  w.addEventListener('scroll',onScroll,false); onScroll();
 
-  function $(id){ return d.getElementById(id); }
+  /* today vs day-90 toggle */
+  var TODAY=['PrimaryMD SoHo','Extension Health','Weill Cornell','<li class="miss">Mecca Health: not named</li>'];
+  var AFTER=['<li class="win">Dr. Rue Laka, Mecca Health</li>','Double board-certified: internal and obesity medicine','One doctor for GLP-1s, peptides and primary care'];
+  function list(a){ var h=''; for(var i=0;i<a.length;i++) h+=(a[i].indexOf('<li')===0?a[i]:'<li>'+a[i]+'</li>'); return h; }
+  var tg=d.querySelectorAll('.toggle button');
+  for(var t=0;t<tg.length;t++){ tg[t].onclick=function(){
+    for(var k=0;k<tg.length;k++) tg[k].className='';
+    this.className='on'; var a=this.getAttribute('data-v')==='after';
+    $('ans3').innerHTML=list(a?AFTER:TODAY);
+    $('s3h').innerHTML=a?'AI names you.':'AI names someone&nbsp;else.';
+    track('toggle');
+  }; }
+
+  /* calculator */
+  var SEARCHES=2440, CONV=0.023, PLAN=4500;
+  var shr=$('share'), prc=$('price'), pbs=d.querySelectorAll('.presets button');
+  function calc(){
+    var sh=+shr.value/100, p=+prc.value, won=SEARCHES*sh, pts=won*CONV, t=pts*p;
+    $('rev').innerHTML=money(t); $('sv').innerHTML=comma(won); $('pt').innerHTML=pts.toFixed(1);
+    $('pr2').innerHTML=money(p); $('pv').innerHTML=money(p); $('shv').innerHTML=Math.round(sh*100)+'%';
+    $('cover').innerHTML=(PLAN/p).toFixed(1); $('roi').innerHTML=(t/PLAN).toFixed(1)+'&times;';
+    for(var i=0;i<pbs.length;i++) pbs[i].className=(+pbs[i].getAttribute('data-p')===p)?'on':'';
+  }
+  if(shr){ shr.oninput=shr.onchange=calc; prc.oninput=prc.onchange=calc;
+    for(var b=0;b<pbs.length;b++){ pbs[b].onclick=function(){ prc.value=this.getAttribute('data-p'); calc(); track('calc'); }; }
+    calc(); }
+
+  /* countdown to a fixed date: Thursday, Dec 31, 2026, 11:59 pm Eastern (never resets) */
+  var END=Date.UTC(2027,0,1,4,59,0);
+  function tick(){ var ms=END-new Date().getTime(); if(ms<0) ms=0; var dd=Math.floor(ms/864e5), hh=Math.floor(ms%864e5/36e5);
+    if($('dD')){ $('dD').innerHTML=dd; $('dH').innerHTML=hh; } }
+  tick(); setInterval(tick,60000);
+
   /* 11-service wheel */
   var BP={"K": ["Directory listings", "Press releases", "Video", "SEO", "Website care", "Reputation", "Google profile", "Photo labeling", "Independent articles", "Best-of guides", "AI monitoring"], "S": [1, 1, 0, 0, 1, 1, 0, 1, 1, 1, 0], "P": [1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1], "D": ["Zocdoc, Workup and LinkedIn list you, each a little differently. Our listing check couldn’t match you by name.", "Press logos sit on your site. None came up in the 6 AI answers we ran.", "No YouTube explainers of yours surfaced. Another NYC obesity doctor’s GLP-1 videos did.", "18 searches find your site. Every one is your name. Zero are services.", "Squarespace, a 13.5 MB homepage, speed 59 of 100. Placeholder pages like new-page-2 still live.", "5.0 stars from 8 reviews. The top concierge doctor on Google’s map has 480.", "Two profiles named Mecca Health. One has your reviews. One is empty.", "Program photos have the words baked into the picture. AI can’t read those.", "Your blog page is empty. A podcast interview and a Workup listing are most of what AI finds.", "AI cited lists like Haute MD and Healthspan Map. Neither answer named you.", "Nobody is tracking it yet. Your baseline today: 0 of 6 answers."], "L": [["About 40 directories built and managed for you", "Synced every week from your Google profile", "Your telehealth states listed the same everywhere"], ["A press release every quarter", "Runs on sites AI reads, like Yahoo Finance"], ["Short explainer videos on YouTube, 2 a month", "Made for AI to read, not a big shoot for you"], ["A map of every search new patients make", "A page per program, in words AI repeats", "Code on your site that tells AI what you offer"], ["Headline, titles and speed fixed on your current site", "Monthly speed, security and update checks"], ["A simple review ask after every visit", "Every review answered in your voice", "Bad reviews flagged to you first"], ["Duplicate profile merged, address and phone added", "Posts 3 times a week from your own content"], ["Every photo labeled so AI knows what it shows", "Real clinic and team photos, not just stock"], ["Features on independent editorial sites", "Good links added, spammy ones removed"], ["Placement in best-of guides AI quotes", "Kept current as guides update"], ["A monthly report with proof of every AI answer", "Wrong facts found and fixed"]], "Y": ["one Mecca record, so a New Jersey patient sees the same facts everywhere.", "your two board certifications and Parsley Health background, told where AI listens.", "“GLP-1s without losing muscle,” explained by an obesity medicine doctor.", "“GLP-1 doctor NYC” and “longevity doctor NYC” built as your signature searches.", "one booking path and one price list, so nothing contradicts.", "your 5-star rating turned into a count that competes.", "one profile everyone lands on, with your eight reviews on it.", "photos of you and your team, labeled so AI knows they’re Mecca in NYC.", "a story on the family-practice values behind Mecca, with links AI trusts.", "“best concierge doctors in NYC” lists, with your name on them.", "we re-run today’s six questions every month and show you."]};
   var bpSel=0, nds=d.querySelectorAll('.bp .nd'), sps=d.querySelectorAll('.bp .sp'), bpAuto=!reduce;
@@ -765,40 +845,17 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
     $('bpT').innerHTML=esc2(BP.K[bpSel]);
     $('bpD').innerHTML='<b>Today:</b> '+esc2(BP.D[bpSel]);
     var h=''; for(var k=0;k<BP.L[bpSel].length;k++) h+='<li>'+esc2(BP.L[bpSel][k])+'</li>';
-    $('bpL').innerHTML=h;
-    $('bpY').innerHTML='<b>For you:</b> '+esc2(BP.Y[bpSel]);
-    $('bpN').innerHTML=(bpSel+1)+' / 11';
+    $('bpL').innerHTML=h; $('bpY').innerHTML='<b>For you:</b> '+esc2(BP.Y[bpSel]); $('bpN').innerHTML=(bpSel+1)+' / 11';
     for(var n=0;n<nds.length;n++){ var ix=+nds[n].getAttribute('data-i'), on=ix===bpSel;
       if(nds[n].tagName.toLowerCase()==='button') nds[n].className='nd'+(on?' on':''); else nds[n].setAttribute('class','nd'+(on?' on':'')); }
-    for(var q=0;q<sps.length;q++){ var on2=+sps[q].getAttribute('data-i')===bpSel; sps[q].setAttribute('stroke',on2?'#1F4FE0':'rgba(11,26,46,.10)'); sps[q].setAttribute('stroke-width',on2?'3':'1.5'); sps[q].setAttribute('stroke-dasharray',on2?'2 6':''); }
+    for(var q=0;q<sps.length;q++){ var on2=+sps[q].getAttribute('data-i')===bpSel; sps[q].setAttribute('stroke',on2?'#1F4FE0':'rgba(0,0,0,.10)'); sps[q].setAttribute('stroke-width',on2?'3':'1.5'); sps[q].setAttribute('stroke-dasharray',on2?'2 6':''); }
   }
   for(var n2=0;n2<nds.length;n2++){
     nds[n2].onclick=function(){ bp(+this.getAttribute('data-i')); bpAuto=false; };
     nds[n2].onkeydown=function(e){ if(e.keyCode===13||e.keyCode===32){ if(e.preventDefault) e.preventDefault(); bp(+this.getAttribute('data-i')); bpAuto=false; } };
   }
-  $('bpPrev').onclick=function(){ bp(bpSel-1); bpAuto=false; }; $('bpNext').onclick=function(){ bp(bpSel+1); bpAuto=false; };
-  bp(0);
-  setInterval(function(){ if(bpAuto && d.visibilityState!=='hidden'){ var r=$('blueprint').getBoundingClientRect(); if(r.top<w.innerHeight && r.bottom>0) bp(bpSel+1); } },5000);
-
-
-  /* timeline: light up as you scroll */
-  var tl=d.getElementById('tl'), items=tl?tl.getElementsByTagName('li'):[], fill=tl?tl.querySelector('.fill'):null;
-  /* scroll effects */
-  var prog=d.getElementById('prog'), sticky=d.getElementById('sticky');
-  var pars=d.querySelectorAll('.par'), ticking=false;
-  function onScroll(){
-    ticking=false;
-    var y=w.pageYOffset||root.scrollTop, vh=w.innerHeight, h=(d.body.scrollHeight-vh)||1;
-    if(prog) prog.style.width=Math.min(100,(y/h)*100)+'%';
-    if(sticky){ if(y>vh*0.8){ if(sticky.className.indexOf(' on')<0) sticky.className+=' on'; } else sticky.className=sticky.className.replace(' on',''); }
-    if(reduce) return;
-    for(var p=0;p<pars.length;p++){ var r=pars[p].parentNode.getBoundingClientRect(); if(r.bottom>0&&r.top<vh){ var o=(r.top+r.height/2-vh/2)*-0.12; pars[p].style.webkitTransform=pars[p].style.transform='translateY('+o+'px)'; } }
-    if(tl){ var last=-1; for(var k=0;k<items.length;k++){ var rr=items[k].getBoundingClientRect(); if(rr.top<vh*0.82){ if(items[k].className.indexOf('on')<0) items[k].className+=' on'; last=k; } }
-      if(fill){ var tr=tl.getBoundingClientRect(); var hh=last<0?0:(items[last].getBoundingClientRect().top-tr.top+10); fill.style.height=Math.max(0,hh)+'px'; } }
-  }
-  function req(){ if(!ticking){ ticking=true; (w.requestAnimationFrame||function(cb){setTimeout(cb,16);})(onScroll); } }
-  if(reduce && tl){ for(var q=0;q<items.length;q++) items[q].className+=' on'; }
-  w.addEventListener('scroll',req,false); w.addEventListener('resize',req,false); onScroll();
+  if($('bpPrev')){ $('bpPrev').onclick=function(){ bp(bpSel-1); bpAuto=false; }; $('bpNext').onclick=function(){ bp(bpSel+1); bpAuto=false; }; bp(0);
+    setInterval(function(){ if(bpAuto && d.visibilityState!=='hidden'){ var r=$('blueprint').getBoundingClientRect(); if(r.top<w.innerHeight && r.bottom>0) bp(bpSel+1); } },5000); }
 })();
 </script>
 </body>
