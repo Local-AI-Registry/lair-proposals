@@ -64,6 +64,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   function items() {
     var s2 = ME.stats || {}, pr = ME.profile || {}, seen = OB.seen || {};
     return [
+      { k: 'app', xp: 50, i: OBIcon('phone'), t: 'Get the LAIR Hub app', d: 'Your hub on your home screen. Opens like an app.', a: '<a class="cpy" href="#" data-install>Add it</a>', auto: !!(standalone() || pwaDone()) },
       { k: 'li_job', star: 1, xp: 300, leads: 3, i: OBIcon('brief'), t: 'Add Local AI Registry to your LinkedIn', d: 'Your #1 move. People in your network see it and reach out. Takes 3 minutes.', a: '<a class="cpy" href="#kit" data-go="li">Show me how</a>' },
       { k: 'card', xp: 50, i: OBIcon('card'), t: 'Save Marcus to your contacts', d: 'So his texts never land in spam.', a: '<a class="cpy" href="https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard" data-mark="card">Save contact</a>' },
       { k: 'handbook', xp: 100, i: OBIcon('cap'), t: 'Read Sales Training 101 first', d: 'About 20 minutes. The basics before the courses.', a: '<a class="cpy" href="playbook/">Open</a>', auto: !!(seen.training || (ME.opened && ME.opened.training)) },
@@ -221,15 +222,35 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   /* ---------- near me: ask AI who it recommends nearby; businesses it doesn't name are the best visits ---------- */
   var nearLoaded = false, NNICHE = 'med spa', MARKET = {}, MAP = null, HERE = null, LASTM = null, LASTL = [];
   var NN = [['med spa', 'Med spas'], ['plastic surgeon', 'Plastic surgeons'], ['dermatologist', 'Dermatologists']];
+  // Near me follows the rep: if they've allowed location, search where they are now (e.g. traveling), else around their home address.
+  var HERECITY = '';
   function loadNear() {
-    if (!ME || nearLoaded) return; nearLoaded = true;
+    if (!ME) return;
+    if (nearLoaded) { autoHere(); return; }
+    nearLoaded = true;
     var box = $('nearbox'); box.innerHTML = '<p class="dsub">Finding businesses near you...</p>';
-    post('ob-places', { action: 'near' }).then(function (j) { NEAR = j.list || []; renderNear(); })
-      .catch(function (e) { nearLoaded = false; box.innerHTML = '<div class="nempty"><b>' + esc(e.message) + '</b>' + (e.j && e.j.need_address ? '<a class="cta" href="#account">Add your address</a>' : '') + '</div>'; });
+    canLocate().then(function (ok) { if (ok) locate(true); else fetchNear(null); });
+  }
+  function canLocate() {
+    try { return navigator.permissions.query({ name: 'geolocation' }).then(function (s) { return s.state === 'granted'; }, function () { return false; }); } catch (e) { return Promise.resolve(false); }
+  }
+  // Reopening Near me after moving more than 10 miles reloads it for the new spot.
+  function autoHere() {
+    canLocate().then(function (ok) { if (!ok) return; navigator.geolocation.getCurrentPosition(function (pos) { var p = { lat: pos.coords.latitude, lng: pos.coords.longitude }; if (!HERE || dist(HERE, p) > 10) fetchNear(p); }, function () {}, { timeout: 10000, maximumAge: 300000 }); });
+  }
+  function fetchNear(here) {
+    var box = $('nearbox'); if (here || !NEAR.length) box.innerHTML = '<p class="dsub">' + (here ? 'Finding businesses where you are now...' : 'Finding businesses near you...') + '</p>';
+    return post('ob-places', here ? { action: 'near', here: here } : { action: 'near' }).then(function (j) {
+      NEAR = j.list || []; MARKET = {};
+      // The live backend names the town for this spot; without it, keep home results and just sort by distance.
+      HERE = here; HERECITY = here && j.city ? j.city + (j.st ? ', ' + j.st : '') : '';
+      renderNear();
+    }).catch(function (e) { if (!here) nearLoaded = false; box.innerHTML = '<div class="nempty"><b>' + esc(e.message) + '</b>' + (e.j && e.j.need_address ? '<a class="cta" href="#account">Add your address</a>' : '') + '</div>'; });
   }
   function market(niche) {
-    if (MARKET[niche]) return Promise.resolve(MARKET[niche]);
-    return post('ob-places', { action: 'market', niche: niche }).then(function (j) { MARKET[niche] = j; return j; });
+    var k = niche + (HERECITY ? '|' + HERECITY : '');
+    if (MARKET[k]) return Promise.resolve(MARKET[k]);
+    return post('ob-places', HERECITY ? { action: 'market', niche: niche, here: HERE } : { action: 'market', niche: niche }).then(function (j) { MARKET[k] = j; return j; });
   }
   function norm(n) { return String(n || '').toLowerCase().replace(/&/g, 'and').replace(/\b(the|med ?spa|medspa|llc|inc|md|facs|of|and|clinic|center|aesthetics?|plastic|surgery|dermatology|skin|beauty|wellness)\b/g, ' ').replace(/[^a-z0-9]/g, ''); }
   function named(p, m) {
@@ -242,10 +263,11 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   function renderNear() {
     var box = $('nearbox');
     box.innerHTML = '<div class="nhow"><div><i>1</i><b>Pick a type</b><em>We ask AI who it recommends near you.</em></div><div><i>2</i><b>Find who\u2019s missing</b><em>Great reviews, but AI doesn\u2019t name them.</em></div><div><i>3</i><b>Plan the visit</b><em>Call ahead, show the proof on your phone, walk in.</em></div></div>' +
-      '<div class="ntools"><div class="kniche nnch">' + NN.map(function (n) { return '<button type="button" data-nn="' + n[0] + '" class="' + (n[0] === NNICHE ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><button type="button" class="dsave" id="nhere">' + (HERE ? 'Sorted by where you are' : 'Closest to me right now') + '</button></div>' +
+      '<div class="ntools"><div class="kniche nnch">' + NN.map(function (n) { return '<button type="button" data-nn="' + n[0] + '" class="' + (n[0] === NNICHE ? 'on' : '') + '">' + n[1] + '</button>'; }).join('') + '</div><button type="button" class="dsave" id="nhere">' + (HERE ? 'Back to my home area' : 'Use where I am now') + '</button></div>' +
+      (HERECITY ? '<p class="nwhere">' + OBIcon('pin') + '<span>Showing where you are now: <b>' + esc(HERECITY) + '</b>. Closest first.</span></p>' : '') +
       '<div class="mkt" id="mkt"><p class="dsub">Asking AI who it recommends near you. About 10 seconds...</p></div><div class="nmap" id="nmap"></div><div id="nlist"></div>' +
       '<div id="fdesk"></div>';
-    $('nhere').onclick = locate;
+    $('nhere').onclick = function () { if (HERE) { HERE = null; HERECITY = ''; fetchNear(null); } else locate(); };
     $('fdesk').innerHTML = frontDesk();
     market(NNICHE).then(function (m) {
       LASTM = m;
@@ -293,11 +315,12 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     ];
     return '<h3 class="dh3">Getting past the front desk</h3><p class="dsub">The front desk decides if the owner ever hears your name. Make their day easier, not harder.</p><div class="fdk">' + tips.map(function (t) { return '<div><i>' + t[0] + '</i><span><b>' + t[1] + '</b><em>' + t[2] + '</em></span></div>'; }).join('') + '</div>';
   }
-  function locate() {
-    var b = $('nhere'); if (!navigator.geolocation) { b.textContent = 'Location isn\u2019t available here'; return; }
-    b.textContent = 'Finding you...';
-    navigator.geolocation.getCurrentPosition(function (pos) { HERE = { lat: pos.coords.latitude, lng: pos.coords.longitude }; track('click', { text: 'Near me: use my location', sec: 'near' }); renderNear(); },
-      function () { b.textContent = 'Allow location in your browser to use this'; }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  function locate(quiet) {
+    var b = $('nhere');
+    if (!navigator.geolocation) { if (quiet) fetchNear(null); else if (b) b.textContent = 'Location isn\u2019t available here'; return; }
+    if (b) b.textContent = 'Finding you...';
+    navigator.geolocation.getCurrentPosition(function (pos) { if (!quiet) track('click', { text: 'Near me: use my location', sec: 'near' }); fetchNear({ lat: pos.coords.latitude, lng: pos.coords.longitude }); },
+      function () { if (quiet) fetchNear(null); else if (b) b.textContent = 'Allow location in your browser to use this'; }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-nn]'); if (b) { NNICHE = b.getAttribute('data-nn'); renderNear(); return; }
@@ -589,7 +612,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   document.addEventListener('click', function (e) {
     if (e.target.closest('#dmore')) { $('dsheet').hidden = false; return; }
     if (e.target.closest('#dshx') || e.target.id === 'dsheet') { $('dsheet').hidden = true; return; }
-    if (e.target.closest('#dinstall') || e.target.closest('[data-install]')) { e.preventDefault(); $('dsheet').hidden = true; install(); }
+    if (e.target.closest('#dinstall') || e.target.closest('[data-install]')) { e.preventDefault(); $('dsheet').hidden = true; pwaOpen(0, true); }
   });
   var BIP = null; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); BIP = e; });
   function standalone() { return matchMedia('(display-mode: standalone)').matches || navigator.standalone; }
@@ -631,13 +654,114 @@ window.OBIcon = window.OBIcon || function () { return ""; };
       '<button type="button" class="cta pok">Got it</button></div>';
     ov.addEventListener('click', function (x) { if (x.target === ov || x.target.closest('.pok')) ov.remove(); }); document.body.appendChild(ov);
   }
-  function installCard() {
-    if (standalone() || !$('checks') || $('pcard')) return;
-    try { if (localStorage.getItem('ob_inst_x')) return; } catch (e) {}
-    var d = document.createElement('div'); d.id = 'pcard'; d.className = 'pcard';
-    d.innerHTML = '<span class="pci">' + OBIcon('phone') + '</span><span><b>Add your hub to your home screen</b><em>It opens like an app, right to Near me.</em></span><button type="button" class="cta" data-install>Add it</button><button type="button" class="pcx" aria-label="Dismiss">&times;</button>';
-    d.querySelector('.pcx').onclick = function () { d.remove(); try { localStorage.setItem('ob_inst_x', '1'); } catch (e) {} };
-    var lv = $('lvl'); lv.parentNode.insertBefore(d, lv.nextSibling);
+  /* ---------- PWA onboarding: the first step after signing. Full-screen, app-style, 3 screens. ----------
+     Screen 1 shows why (icon landing on a home screen), screen 2 shows how (an animated phone doing the taps),
+     then "Add it now" opens the add-to-homescreen guide (philfung/add-to-homescreen, MIT), which points at this
+     browser's real buttons. Screen 3 asks them to open it from the home screen. */
+  function pwaDone() { try { return localStorage.getItem('ob_pwa') === 'done'; } catch (e) { return false; } }
+  function pwaEnv() {
+    var ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /android/i.test(ua);
+    return { ios: ios, android: android, mobile: ios || android, inapp: /Instagram|FBAN|FBAV|LinkedInApp|GSA\//i.test(ua), safari: ios && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|GSA\//i.test(ua) };
+  }
+  // The home-screen app opens the address it was saved from, so make sure that address carries their sign-in.
+  function pwaUrl() { var u = new URL(location.href); u.hash = ''; u.searchParams.delete('pv'); if (OB.t && !u.searchParams.get('t')) u.searchParams.set('t', OB.t); return u.toString(); }
+  function pwaKeepToken() { try { if (OB.t && !OB.preview && !new URLSearchParams(location.search).get('t')) history.replaceState(null, '', pwaUrl() + location.hash); } catch (e) {} }
+
+  var PWA_ICON = '<image href="icon-180.png" width="40" height="40" clip-path="url(#pwaclip)"/>';
+  function pwaHome(withIcon) {
+    var g = '', c = ['#DCE5FB', '#FFE1D9', '#E4F3EA', '#F3E9FB', '#FFF1CF', '#DDF0F7'], k = 0;
+    for (var r = 0; r < 4; r++) for (var q = 0; q < 4; q++) { if (r === 2 && q === 1) continue; g += '<rect x="' + (68 + q * 48) + '" y="' + (78 + r * 58) + '" width="40" height="40" rx="11" fill="' + c[k++ % c.length] + '"/>'; }
+    return g + '<rect x="116" y="194" width="40" height="40" rx="11" fill="none" stroke="#B9C3D3" stroke-width="1.5" stroke-dasharray="4 4" class="pw-slot"/>' +
+      (withIcon ? '<g class="pw-fly"><g transform="translate(116 194)">' + PWA_ICON + '</g><text x="136" y="250" text-anchor="middle" class="pw-lbl">LAIR Hub</text></g>' : '');
+  }
+  function pwaPhone(inner) {
+    return '<svg viewBox="0 0 320 400" class="pw-svg" aria-hidden="true"><defs><clipPath id="pwaclip"><rect width="40" height="40" rx="11"/></clipPath><clipPath id="pwascr"><rect x="56" y="22" width="208" height="356" rx="29"/></clipPath></defs>' +
+      '<rect x="48" y="14" width="224" height="372" rx="36" fill="#0B1A2E"/><rect x="56" y="22" width="208" height="356" rx="29" fill="#F7F5F0"/>' +
+      '<g clip-path="url(#pwascr)">' + inner + '</g><rect x="128" y="30" width="64" height="16" rx="8" fill="#0B1A2E"/></svg>';
+  }
+  // Screen 1: the icon drops onto a home screen.
+  function pwaArt1() { return pwaPhone('<g class="pw-s1">' + pwaHome(true) + '</g><circle cx="136" cy="214" r="34" class="pw-ring"/>'); }
+  // Screen 2: browser, tap Share, sheet slides up, tap Add to Home Screen, icon appears.
+  function pwaArt2() {
+    var share = '<g transform="translate(150 336)" class="pw-sharebtn"><rect x="-14" y="-14" width="28" height="28" rx="8" fill="#fff"/><path d="M0 -7v11M-4.5 -3L0 -7.5 4.5 -3M-6 0h-1.5v8h15v-8H6" fill="none" stroke="#1F4FE0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    var web = '<g class="pw-web"><rect x="68" y="58" width="184" height="22" rx="11" fill="#fff"/><text x="160" y="73" text-anchor="middle" class="pw-url">salesops.localairegistry.com</text>' +
+      '<rect x="72" y="96" width="120" height="12" rx="6" fill="#0B1A2E"/><rect x="72" y="118" width="176" height="8" rx="4" fill="#D5DAE3"/><rect x="72" y="134" width="150" height="8" rx="4" fill="#D5DAE3"/>' +
+      '<rect x="72" y="158" width="176" height="70" rx="14" fill="#fff"/><rect x="84" y="172" width="60" height="10" rx="5" fill="#1F4FE0"/><rect x="84" y="192" width="140" height="7" rx="3.5" fill="#D5DAE3"/><rect x="84" y="206" width="110" height="7" rx="3.5" fill="#D5DAE3"/>' +
+      '<rect x="56" y="318" width="208" height="60" fill="#EDEAE2"/>' + share + '</g>';
+    var sheet = '<g class="pw-sheet"><rect x="56" y="196" width="208" height="182" rx="20" fill="#fff"/><rect x="146" y="204" width="28" height="4" rx="2" fill="#D5DAE3"/>' +
+      '<rect x="70" y="220" width="180" height="34" rx="10" fill="#F4F5F8"/><text x="84" y="241" class="pw-row">Copy</text>' +
+      '<rect x="70" y="260" width="180" height="34" rx="10" fill="#F4F5F8" class="pw-hit"/><text x="84" y="281" class="pw-row pw-rowb">Add to Home Screen</text><g transform="translate(230 277)"><rect x="-8" y="-8" width="16" height="16" rx="4" fill="none" stroke="#0B1A2E" stroke-width="1.6"/><path d="M0 -4v8M-4 0h8" stroke="#0B1A2E" stroke-width="1.6" stroke-linecap="round"/></g>' +
+      '<rect x="70" y="300" width="180" height="34" rx="10" fill="#F4F5F8"/><text x="84" y="321" class="pw-row">Add Bookmark</text></g>';
+    var home = '<g class="pw-home">' + pwaHome(false) + '<g class="pw-pop"><g transform="translate(116 194)">' + PWA_ICON + '</g><text x="136" y="250" text-anchor="middle" class="pw-lbl">LAIR Hub</text></g></g>';
+    var finger = '<g class="pw-finger"><circle r="15" fill="#1F4FE0" fill-opacity=".18"/><circle r="8" fill="#1F4FE0" fill-opacity=".55"/></g>';
+    return pwaPhone(web + sheet + home + finger);
+  }
+  // Screen 2 on a computer: scan to open it on the phone.
+  function pwaSteps(env) {
+    var li = function (n, h) { return '<li class="pw-st' + n + '"><i>' + n + '</i><span>' + h + '</span></li>'; };
+    if (env.inapp) return li(1, 'Tap the <b>menu</b> in the corner of this screen.') + li(2, 'Tap <b>Open in Safari</b> or <b>Open in browser</b>.') + li(3, 'Tap <b>Add it now</b> there.');
+    if (env.ios && env.safari) return li(1, 'Tap <b>Share</b>. On newer iPhones it\u2019s under <b>\u2022\u2022\u2022</b>.') + li(2, 'Tap <b>Add to Home Screen</b>.') + li(3, 'Tap <b>Add</b>. Your icon appears.');
+    if (env.ios) return li(1, 'Tap the <b>Share</b> icon by the address bar.') + li(2, 'Tap <b>Add to Home Screen</b>.') + li(3, 'Tap <b>Add</b>. Your icon appears.');
+    return li(1, 'Tap <b>\u22ee</b> at the top right.') + li(2, 'Tap <b>Add to Home screen</b> or <b>Install app</b>.') + li(3, 'Tap <b>Install</b>. Your icon appears.');
+  }
+  var PWA = null;
+  function pwaStart() {
+    if (!$('checks')) return;
+    if (standalone()) { pwaHello(); return; }
+    if (pwaDone()) return;
+    try { if (sessionStorage.getItem('ob_pwa_later')) return; } catch (e) {}
+    pwaOpen(0);
+  }
+  function pwaOpen(at, fromMenu) {
+    if (PWA) return; pwaKeepToken();
+    var env = pwaEnv(), desk = !env.mobile, done = function (how) {
+      if (how === 'done') { try { localStorage.setItem('ob_pwa', 'done'); } catch (e) {} track('click', { text: 'PWA onboarding: added', sec: 'pwa' }); if (window.OBXP) OBXP(); }
+      else { try { sessionStorage.setItem('ob_pwa_later', '1'); } catch (e) {} track('click', { text: 'PWA onboarding: later', sec: 'pwa' }); }
+      ov.classList.remove('on'); setTimeout(function () { ov.remove(); PWA = null; }, 320);
+    };
+    var s2 = desk
+      ? '<section><div class="pw-art pw-qr" id="pwqr"></div><span class="pw-k">Step 2 of 3</span><h2>Get it on your phone</h2><p>Point your phone\u2019s camera at this code. It opens your hub, signed in. Then tap <b>Add it now</b> there.</p><div class="pw-act"><button type="button" class="cta" data-pw="next">I opened it on my phone</button><button type="button" class="pw-ghost" data-pwcopy>Copy my hub link instead</button></div></section>'
+      : '<section><div class="pw-art">' + pwaArt2() + '</div><span class="pw-k">Step 2 of 3</span><h2>' + (env.inapp ? 'Open in your browser first' : 'Three taps and it\u2019s yours') + '</h2><ol class="pw-steps">' + pwaSteps(env) + '</ol><div class="pw-act"><button type="button" class="cta" data-pw="add">' + (env.inapp ? 'Show me where' : 'Add it now') + '</button></div></section>';
+    var ov = document.createElement('div'); ov.className = 'pwa' + (desk ? ' desk' : ''); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Get the LAIR Hub app');
+    ov.innerHTML = '<div class="pw-box"><div class="pw-top"><div class="pw-dots"><i></i><i></i><i></i></div><button type="button" class="pw-skip" data-pw="later">' + (fromMenu ? 'Close' : 'Later') + '</button></div>' +
+      '<div class="pw-track">' +
+      '<section><div class="pw-art">' + pwaArt1() + '</div><span class="pw-k">Your first step</span><h2>Get the LAIR Hub app</h2><p>Put your hub on your home screen. It opens like an app, signed in, with one tap to Near me, your leads and training. It takes 20 seconds.</p><div class="pw-act"><button type="button" class="cta" data-pw="next">Show me how</button></div></section>' +
+      s2 +
+      '<section><div class="pw-art">' + pwaPhone('<g>' + pwaHome(false) + '<g transform="translate(116 194)">' + PWA_ICON + '</g><text x="136" y="250" text-anchor="middle" class="pw-lbl">LAIR Hub</text></g><circle cx="136" cy="214" r="34" class="pw-ring"/>') + '</div><span class="pw-k">Step 3 of 3</span><h2>Open it from your home screen</h2><p>Find the <b>LAIR Hub</b> icon and tap it. You\u2019ll land right here, signed in. Use the icon from now on.</p><div class="pw-act"><button type="button" class="cta" data-pw="done">I added it</button><button type="button" class="pw-ghost" data-pw="back">Show me again</button></div></section>' +
+      '</div></div>';
+    document.body.appendChild(ov); PWA = ov;
+    var i = 0, track2 = ov.querySelector('.pw-track'), dots = ov.querySelectorAll('.pw-dots i');
+    var go = function (n) {
+      i = Math.max(0, Math.min(2, n)); track2.style.transform = 'translateX(' + (-100 * i) + '%)';
+      dots.forEach(function (d, k) { d.className = k === i ? 'on' : ''; });
+      ov.querySelectorAll('section').forEach(function (s, k) { s.classList.toggle('on', k === i); s.setAttribute('aria-hidden', k === i ? 'false' : 'true'); });
+      if (i === 1 && desk && window.QRCode && !$('pwqr').hasChildNodes()) new QRCode($('pwqr'), { text: pwaUrl(), width: 180, height: 180, colorDark: '#0B1A2E', colorLight: '#ffffff' });
+    };
+    ov.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pw]'), c = e.target.closest('[data-pwcopy]');
+      if (c) { try { navigator.clipboard.writeText(pwaUrl()); c.textContent = 'Copied. Text it to yourself.'; } catch (x) {} return; }
+      if (!b) return; var a = b.getAttribute('data-pw');
+      if (a === 'next') go(i + 1);
+      else if (a === 'back') go(1);
+      else if (a === 'later') done('later');
+      else if (a === 'done') done('done');
+      else if (a === 'add') { track('click', { text: 'PWA onboarding: add it now', sec: 'pwa' }); install(); go(2); }
+    });
+    // Swipe between screens, like an app's intro.
+    var sx = null;
+    track2.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    track2.addEventListener('touchend', function (e) { if (sx == null) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1)); }, { passive: true });
+    track('view', { text: 'PWA onboarding', sec: 'pwa' });
+    go(at || 0); requestAnimationFrame(function () { ov.classList.add('on'); });
+  }
+  // First time the app is opened from the home screen: a short welcome.
+  function pwaHello() {
+    try { if (localStorage.getItem('ob_pwa_hi')) return; localStorage.setItem('ob_pwa_hi', '1'); localStorage.setItem('ob_pwa', 'done'); } catch (e) { return; }
+    track('view', { text: 'PWA opened from home screen', sec: 'pwa' });
+    var ov = document.createElement('div'); ov.className = 'pwa'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = '<div class="pw-box"><div class="pw-track"><section class="on"><div class="pw-art"><svg viewBox="0 0 160 160" class="pw-svg pw-ok" aria-hidden="true"><circle cx="80" cy="80" r="62" fill="#EAF0FF"/><circle cx="80" cy="80" r="62" fill="none" stroke="#1F4FE0" stroke-width="6" class="pw-okc"/><path d="M52 82l19 19 37-40" fill="none" stroke="#1F4FE0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" class="pw-okp"/></svg></div><span class="pw-k">You\u2019re set</span><h2>LAIR Hub is on your home screen</h2><p>Open it from the icon any time. Next up: your start checklist.</p><div class="pw-act"><button type="button" class="cta" data-pw="done">Let\u2019s go</button></div></section></div></div>';
+    ov.addEventListener('click', function (e) { if (e.target.closest('[data-pw]')) { ov.classList.remove('on'); setTimeout(function () { ov.remove(); }, 320); } });
+    document.body.appendChild(ov); requestAnimationFrame(function () { ov.classList.add('on'); });
   }
   // Team members who also have a rep hub (e.g. a co-founder testing the rep side) get a way into the console.
   function teamCard() {
@@ -651,7 +775,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   OB.onMe(function (me) {
     if (!me.signed || !$('dtabs')) return;
     ME = me;
-    stats(); checks(); renderLinks(); linkedin(); account(); installCard(); teamCard();
+    stats(); checks(); renderLinks(); linkedin(); account(); teamCard(); pwaStart();
     post('ob-lead', { action: 'list' }).then(function (j) { LEADS = j.leads || []; LEADN = LEADS.length; checks(); }).catch(function () {});
     board();
     show((location.hash || '#home').slice(1));

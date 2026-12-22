@@ -885,3 +885,74 @@ body.wmod-on{overflow:hidden}
 .gchips{display:grid;grid-template-columns:repeat(5,1fr)}.gchips button{min-width:0}
 .wsent{border:1.5px solid var(--blue)!important;border-radius:999px;padding:12px 20px!important;width:100%;margin-top:12px!important}
 details.dcheck>summary{text-align:left;align-items:flex-start}
+/* Near me: where the results are for */
+.nwhere{display:flex;align-items:center;gap:8px;margin:-4px 0 14px;font-size:14px;color:var(--mute)}
+.nwhere svg{flex:none;width:18px;height:18px;color:var(--blue)}
+.nwhere b{color:var(--ink)}
+/* PWA onboarding: full-screen, app-style intro. Sits under the install guide (.pinst 120, add-to-homescreen 999999). */
+.pwa{position:fixed;inset:0;z-index:115;background:#fff;opacity:0;transition:opacity .3s ease}
+.pwa.on{opacity:1}
+.pw-box{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.pw-top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 0}
+.pw-dots{display:flex;gap:6px}
+.pw-dots i{width:8px;height:8px;border-radius:99px;background:#D5DAE3;transition:width .3s,background .3s}
+.pw-dots i.on{width:22px;background:var(--blue)}
+.pw-skip{border:0;background:none;font:600 15px/1 var(--text);color:var(--mute);min-height:44px;padding:0 4px;cursor:pointer}
+.pw-track{flex:1;min-height:0;display:flex;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.pw-track section{flex:0 0 100%;min-height:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 24px 20px;overflow-y:auto}
+.pw-art{flex:1 1 0;min-height:140px;width:100%;display:flex;align-items:center;justify-content:center;padding:4px 0 14px}
+.pw-svg{height:100%;max-height:380px;width:auto;overflow:visible}
+.pw-k{font:700 12px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--coral)}
+.pw-track h2{font:700 clamp(26px,7vw,32px)/1.15 var(--head);color:var(--ink);letter-spacing:-.01em;margin:10px 0 10px}
+.pw-track p{font-size:16.5px;line-height:1.5;color:var(--mute);max-width:380px;margin:0}
+.pw-track p b{color:var(--ink)}
+.pw-act{width:100%;max-width:380px;display:grid;gap:6px;margin-top:18px}
+.pw-act .cta{width:100%;min-height:54px;font-size:17px;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center}
+.pw-ghost{border:0;background:none;font:600 15px/1 var(--text);color:var(--blue);min-height:44px;cursor:pointer}
+.pw-steps{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px;width:100%;max-width:380px;text-align:left}
+.pw-steps li{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:14px;background:#F4F5F8;font-size:15px;line-height:1.4;color:var(--ink);transition:background .3s}
+.pw-steps i{flex:none;width:26px;height:26px;border-radius:99px;display:grid;place-items:center;font:700 13px/1 var(--head);font-style:normal;background:#fff;color:var(--blue)}
+.pw-qr{flex:0 0 auto;min-height:0}
+.pw-qr img,.pw-qr canvas{border:10px solid #fff;border-radius:16px;box-shadow:0 10px 30px rgba(11,26,46,.12)}
+.pw-lbl{font:600 9px var(--text);fill:#0B1A2E}
+.pw-url{font:500 8.5px var(--text);fill:#556070}
+.pw-row{font:500 11px var(--text);fill:#0B1A2E}.pw-rowb{font-weight:700}
+.pw-ring{fill:none;stroke:#1F4FE0;stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+/* Screen 1: the icon drops onto the home screen, then a ring pulses. 4s loop. */
+section.on .pw-fly{animation:pwFly 4s cubic-bezier(.3,1.3,.5,1) infinite}
+section.on .pw-s1~.pw-ring{animation:pwRing 4s ease-out infinite}
+@keyframes pwFly{0%{transform:translateY(-190px) scale(1.5);opacity:0}12%{opacity:1}38%,88%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+@keyframes pwRing{0%,36%{opacity:0;transform:scale(.6)}42%{opacity:.9}62%,100%{opacity:0;transform:scale(1.5)}}
+section:last-child .pw-ring{animation:pwRing 2.4s ease-out infinite}
+/* Screen 2: tap Share, sheet slides up, tap Add to Home Screen, icon appears on the home screen. 8s loop. */
+.pw-sheet{transform:translateY(190px)}
+.pw-home,.pw-hit{opacity:0}
+.pw-finger{transform:translate(250px,420px);opacity:0}
+section.on .pw-web{animation:pwWeb 8s infinite}
+section.on .pw-sheet{animation:pwSheet 8s cubic-bezier(.2,.8,.2,1) infinite}
+section.on .pw-hit{animation:pwHit 8s infinite}
+section.on .pw-home{animation:pwHome 8s infinite}
+section.on .pw-pop{transform-box:fill-box;transform-origin:center;animation:pwPop 8s cubic-bezier(.3,1.5,.5,1) infinite}
+section.on .pw-finger{animation:pwFinger 8s ease-in-out infinite}
+section.on .pw-finger circle:first-child{transform-box:fill-box;transform-origin:center;animation:pwTap 8s infinite}
+section.on .pw-st1{animation:pwS1 8s infinite}section.on .pw-st2{animation:pwS2 8s infinite}section.on .pw-st3{animation:pwS3 8s infinite}
+@keyframes pwWeb{0%,50%{opacity:1}54%,96%{opacity:0}100%{opacity:1}}
+@keyframes pwSheet{0%,17%{transform:translateY(190px)}24%,46%{transform:none}52%,100%{transform:translateY(190px)}}
+@keyframes pwHit{0%,38%{opacity:0}40%,50%{opacity:1;fill:#DCE5FB}54%,100%{opacity:0}}
+@keyframes pwHome{0%,51%{opacity:0}55%,94%{opacity:1}98%,100%{opacity:0}}
+@keyframes pwPop{0%,58%{transform:scale(0)}64%{transform:scale(1.15)}68%,100%{transform:scale(1)}}
+@keyframes pwFinger{0%{transform:translate(250px,420px);opacity:0}6%{opacity:1}10%,17%{transform:translate(150px,336px);opacity:1}28%{transform:translate(160px,330px)}36%,44%{transform:translate(160px,277px);opacity:1}50%,100%{transform:translate(160px,277px);opacity:0}}
+@keyframes pwTap{0%,11%{transform:scale(1)}13%{transform:scale(1.8)}15%,38%{transform:scale(1)}40%{transform:scale(1.8)}42%,100%{transform:scale(1)}}
+@keyframes pwS1{0%,22%{background:#EAF0FF}26%,100%{background:#F4F5F8}}
+@keyframes pwS2{0%,22%{background:#F4F5F8}26%,48%{background:#EAF0FF}52%,100%{background:#F4F5F8}}
+@keyframes pwS3{0%,48%{background:#F4F5F8}52%,94%{background:#EAF0FF}100%{background:#F4F5F8}}
+/* Welcome when first opened from the home screen */
+.pw-ok{max-height:150px}
+section.on .pw-okc{stroke-dasharray:390;stroke-dashoffset:390;animation:pwDraw .7s .1s ease-out forwards}
+section.on .pw-okp{stroke-dasharray:90;stroke-dashoffset:90;animation:pwDraw .45s .7s ease-out forwards}
+@keyframes pwDraw{to{stroke-dashoffset:0}}
+/* On a computer: a centered card over the dashboard */
+.pwa.desk{background:rgba(11,26,46,.45);display:flex;align-items:center;justify-content:center;padding:24px}
+.pwa.desk .pw-box{height:auto;max-height:calc(100vh - 48px);width:100%;max-width:460px;background:#fff;border-radius:28px;box-shadow:0 30px 80px rgba(11,26,46,.3)}
+.pwa.desk .pw-box{height:min(720px,calc(100vh - 48px))}
+@media (prefers-reduced-motion:reduce){.pwa *,.pwa{animation:none!important;transition:none!important}.pw-sheet{transform:translateY(190px)}.pw-home{opacity:1}.pw-finger{opacity:0}}

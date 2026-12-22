@@ -541,7 +541,7 @@ async function obRepData(inv: any) {
   const clicks = (evs || []).filter((e) => e.type === "ref_click");
   const canceled = new Set((evs || []).filter((e) => e.type === "ref_cancel").map((e) => e.data?.uri));
   const bookings = (evs || []).filter((e) => e.type === "ref_booked" && !canceled.has(e.data?.uri)).map((e) => ({ name: e.data?.name || "", start: e.data?.start || "", at: e.at }));
-  const pr = { ...(inv.profile || {}) }; delete pr.near; delete pr.market;
+  const pr = { ...(inv.profile || {}) }; delete pr.near; delete pr.near_here; delete pr.market;
   const { data: lds } = await db.from("ob_leads").select("stage,at,updated_at,confirmed_at").eq("invite_id", inv.id).eq("archived", false).limit(1000);
   const wk = weekKey(), score = repScore(lds || [], bookings.length);
   return { code, rep_link: code ? repLink(code) : "", book_link: code ? bookLink(code) : OB_BOOK(), phone: inv.phone || "", profile: pr,
@@ -1162,6 +1162,10 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
   }
 
   if (route === "ob-places") {
+    // Near me where the rep is right now: a valid point, cached on a ~7 mile grid so nearby refreshes reuse it.
+    const herePt = (h: any) => { const la = Number(h?.lat), lo = Number(h?.lng); return isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180 && (la || lo) ? { lat: la, lng: lo } : null; };
+    const hereKey = (h: { lat: number; lng: number }) => `${h.lat.toFixed(1)},${h.lng.toFixed(1)}`;
+    const cityOf = (f: string) => { const parts = String(f || "").split(",").map((x: string) => x.trim()); return { city: parts.length >= 3 ? parts[parts.length - 3] : parts[0] || "", st: parts.length >= 3 ? String(parts[parts.length - 2] || "").split(" ")[0] : "" }; };
     // Address autocomplete for the signing step and Account, and "people near me" for signed reps.
     const b = JSON.parse((await req.text()) || "{}");
     const inv = await obInvite(String(b.t || ""));
@@ -1182,10 +1186,13 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     }
     if (b.action === "near") {
       if (!inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
-      const ad = inv.profile?.address;
+      // b.here = the rep's current location (from the phone), so Near me follows them when they travel.
+      const here = herePt(b.here);
+      const ad = here || inv.profile?.address;
       if (!ad || !ad.lat) return json(req, { error: "Add your address in Account to see people near you.", need_address: true }, 400);
-      const cached = inv.profile?.near;
-      if (cached && cached.at && cached.v === 2 && Date.now() - new Date(cached.at).getTime() < 7 * 864e5) return json(req, { list: cached.list, at: cached.at });
+      const hk = here ? hereKey(here) : "";
+      const cached = here ? (inv.profile?.near_here || {})[hk] : inv.profile?.near;
+      if (cached && cached.at && cached.v === 2 && Date.now() - new Date(cached.at).getTime() < 7 * 864e5) return json(req, { list: cached.list, at: cached.at, city: cached.city, st: cached.st });
       const fields = "places.id,places.displayName,places.formattedAddress,places.rating,places.userRatingCount,places.websiteUri,places.nationalPhoneNumber,places.googleMapsUri,places.location,places.primaryTypeDisplayName";
       const seen = new Map<string, any>();
       for (const [q, src] of [["med spa", "med spa"], ["aesthetic injector Botox", "med spa"], ["plastic surgeon", "plastic surgeon"], ["dermatologist cosmetic", "dermatologist"]]) {
@@ -1199,6 +1206,14 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
         return { id: p.id, name: p.displayName?.text || "", type: p.primaryTypeDisplayName?.text || "", address: p.formattedAddress || "", rating: p.rating || 0, reviews: p.userRatingCount || 0, web: p.websiteUri || "", phone: p.nationalPhoneNumber || "", maps: p.googleMapsUri || "", lat: la, lng: lo, mi: Math.round(km * 0.621 * 10) / 10, src: p._src };
       }).filter((p) => p.mi <= 15 && p.reviews >= 5).sort((a, b) => (b.rating * Math.log10(b.reviews + 1)) - (a.rating * Math.log10(a.reviews + 1))).slice(0, 40);
       const at = new Date().toISOString();
+      if (here) {
+        // Name the town from the closest business's address, for the AI question ("best med spa near <town>").
+        const near1 = [...list].sort((a, b) => a.mi - b.mi)[0];
+        const cs = cityOf(near1?.address || "");
+        const keep = Object.entries(inv.profile?.near_here || {}).sort((a: any, b: any) => String(b[1].at).localeCompare(String(a[1].at))).slice(0, 4);
+        await db.from("ob_invites").update({ profile: { ...(inv.profile || {}), near_here: { ...Object.fromEntries(keep), [hk]: { at, list, v: 2, ...cs } } } }).eq("id", inv.id);
+        return json(req, { list, at, ...cs });
+      }
       await db.from("ob_invites").update({ profile: { ...(inv.profile || {}), near: { at, list, v: 2 } } }).eq("id", inv.id);
       return json(req, { list, at });
     }
@@ -1206,14 +1221,16 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       // Who AI names today for "best <niche> near <city>" (ChatGPT and/or Gemini, with live web search, like a patient would ask).
       // Practices AI doesn't name are the rep's best prospects. Falls back to Google Maps' top 10 when no AI key is set.
       if (!inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
-      const ad = inv.profile?.address;
+      const here = herePt(b.here);
+      const ad = here || inv.profile?.address;
       if (!ad || !ad.lat) return json(req, { error: "Add your address in Account first.", need_address: true }, 400);
       const niche = String(b.niche || "med spa").toLowerCase().replace(/[^a-z \-]/g, "").slice(0, 40) || "med spa";
-      const parts = String(ad.formatted || "").split(",").map((x: string) => x.trim());
-      const city = parts.length >= 3 ? parts[parts.length - 3] : parts[0] || "";
-      const st = parts.length >= 3 ? String(parts[parts.length - 2] || "").split(" ")[0] : "";
+      const hc = here ? (inv.profile?.near_here || {})[hereKey(here)] : null;
+      const { city, st } = here ? { city: String(hc?.city || ""), st: String(hc?.st || "") } : cityOf(String(ad.formatted || ""));
+      if (here && !city) return json(req, { error: "Load Near me for where you are first." }, 400);
+      const mkey = here ? `${niche}|${city}|${st}` : niche;
       const hasAI = !!(env("OPENAI_API_KEY") || env("GEMINI_API_KEY"));
-      const cache = (inv.profile?.market || {})[niche];
+      const cache = (inv.profile?.market || {})[mkey];
       if (cache && cache.at && Date.now() - new Date(cache.at).getTime() < 7 * 864e5 && !(hasAI && cache.source !== "ai")) return json(req, cache);
       const q = `best ${niche} near ${city}`;
       let out: any; const aiErr: string[] = [];
@@ -1230,7 +1247,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
         const top = (j.places || []).map((p: any, i: number) => ({ rank: i + 1, id: p.id, name: p.displayName?.text || "", rating: p.rating || 0, reviews: p.userRatingCount || 0, address: p.formattedAddress || "" }));
         out = { query: q, city, niche, at: new Date().toISOString(), source: "maps", engines: [{ name: "Google Maps", top }], top, ai_error: aiErr.join("; ") || undefined };
       }
-      if (!(hasAI && out.source !== "ai")) await db.from("ob_invites").update({ profile: { ...(inv.profile || {}), market: { ...(inv.profile?.market || {}), [niche]: out } } }).eq("id", inv.id);
+      if (!(hasAI && out.source !== "ai")) await db.from("ob_invites").update({ profile: { ...(inv.profile || {}), market: { ...(inv.profile?.market || {}), [mkey]: out } } }).eq("id", inv.id);
       return json(req, out);
     }
     return json(req, { error: "Unknown action." }, 400);
