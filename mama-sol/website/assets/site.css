@@ -1517,4 +1517,11 @@ span.tag:not(.s){background:none!important;padding:0!important;border-radius:0!i
 #answerGroups .card.has-aic{grid-template-columns:60px 1fr!important;column-gap:16px}
 #answerGroups .aic.aimg{width:60px!important;height:60px!important}
 @media(max-width:600px){#answerGroups .card.has-aic{grid-template-columns:48px 1fr!important;column-gap:12px}#answerGroups .aic.aimg{width:48px!important;height:48px!important}}
+/* Dec 21 last round */
+.pcard .im,.pcard .im>img:first-child{background:#fbfaf6!important}
+.hdr .mega2 .mg-im,.hdr .mega2 .mg-im img:first-child{background:#fbfaf6!important}
+.hdr .mega2 .mg-im img:first-child{object-fit:cover!important}
+.st-care h2{margin-bottom:clamp(36px,4vw,56px)!important}
+@media(min-width:801px){.fb-banner.ans-ban .fb-tx,.fb-banner.ans-ban .fb-tx *{color:#fff!important}
+.fb-banner.ans-ban .fb-tx{text-shadow:0 1px 12px rgba(42,34,48,.45)}}
 
