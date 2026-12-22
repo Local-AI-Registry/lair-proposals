@@ -36,6 +36,10 @@ const OB_TERMS: [string, string, string, string | number, number | null, number 
   ["pct_lumis", "Lumis brand deals", "%", 0, 0, 10],
   ["lumis_months", "Lumis months counted", "mo", 12, 0, 12],
   ["reports_to", "Reports to", "text", "Aneesh Patel, Co-founder and Chief Executive Officer, Lumis Cognition", null, null],
+  ["sign_coo", "Eric signs for the company", "yn", 0, 0, 1],
+  ["internal_role", "Internal role name", "text", "", null, null],
+  ["disc_name", "Their other business (agreed)", "text", "", null, null],
+  ["disc_what", "What that business does (agreed)", "text", "", null, null],
   ["lead_days", "Lead credit days", "days", 60, 30, 60],
   ["dispute_days", "Dispute days", "days", 30, 10, 30],
   ["refund_days", "Clawback days", "days", 90, 0, 90],
@@ -47,7 +51,7 @@ function cleanTerms(t: any): Record<string, string | number> {
   const o: Record<string, string | number> = {}; t = t && typeof t === "object" ? t : {};
   for (const [k, , u, d, mn, mx] of OB_TERMS) {
     const v = t[k];
-    if (u === "text") { o[k] = (typeof v === "string" && v.trim()) ? v.trim().slice(0, 140) : d; continue; }
+    if (u === "text") { o[k] = (typeof v === "string" && v.trim()) ? v.trim().slice(0, 300) : d; continue; }
     const n = Number(v);
     o[k] = v === undefined || v === null || v === "" || !isFinite(n) ? d : Math.min(mx as number, Math.max(mn as number, Math.round(n * 100) / 100));
   }
@@ -1339,7 +1343,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     if (prev) return json(req, { ok: true, already: true });
     await db.from("ob_signatures").insert({ invite_id: inv.id, legal_name: legal, email: inv.email, sig_png: png,
       consent_text: String(b.consent_text || "").slice(0, 1000), agreement_version: String(b.version || "").slice(0, 40), agreement_sha256: String(b.sha || "").slice(0, 80),
-      company_signed_at: inv.sent_at, terms: { ...cleanTerms(inv.terms), disclosed: { owns: b.disclosed?.owns === true, name: String(b.disclosed?.name || "").trim().slice(0, 120), what: String(b.disclosed?.what || "").trim().slice(0, 200) } }, ip: clientIp(req), ua: (req.headers.get("user-agent") || "").slice(0, 300) });
+      company_signed_at: cleanTerms(inv.terms).sign_coo ? null : inv.sent_at, terms: { ...cleanTerms(inv.terms), disclosed: { owns: b.disclosed?.owns === true, name: String(b.disclosed?.name || "").trim().slice(0, 120), what: String(b.disclosed?.what || "").trim().slice(0, 200) } }, ip: clientIp(req), ua: (req.headers.get("user-agent") || "").slice(0, 300) });
     const at = new Date().toISOString();
     const a = b.address || {};
     const address = a.formatted ? { formatted: String(a.formatted).slice(0, 200), lat: Number(a.lat) || null, lng: Number(a.lng) || null, place_id: String(a.place_id || "").slice(0, 200) } : null;

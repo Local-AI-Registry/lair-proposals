@@ -179,6 +179,7 @@ body.ob-preview .obstick{bottom:64px}
 .hc.hcsign{background:var(--blue);border-color:var(--blue)}.hc.hcsign b,.hc.hcsign em,.hc.hcsign i{color:#fff!important}.hc.hcsign em{opacity:.85}.hc.hcsign svg *{stroke:#fff}
 .hubs .ob-1099-only>.hgh,.hubs .ob-signed-only>.hgh{margin-top:44px}
 .sgsig .sgsvg{display:block;height:54px;width:auto;max-width:100%}
+.sgsig.sgpend{font:600 13px/1.4 'Hanken Grotesk',system-ui,sans-serif;color:#556070;display:inline-block;border:1px dashed #C9CFD9;border-radius:8px;padding:10px 12px;margin:8px 0 4px}
 /* ================= Rep dashboard (after signing) ================= */
 .dash{padding:clamp(32px,5vw,60px) 0 80px}
 .dhero{text-align:center;margin-bottom:28px}

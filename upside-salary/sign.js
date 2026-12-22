@@ -32,6 +32,15 @@
     document.querySelectorAll('[data-sgdate]').forEach(function (el) { el.textContent = fmt(me.sent_at); });
     var nm = document.getElementById('sgname'); if (nm && !nm.value) nm.value = me.name;
     document.querySelectorAll('.fillin').forEach(function (el) { if (/Contractor Name/.test(el.textContent)) { el.textContent = me.name; el.classList.add('filled'); } });
+    var T = window.OBTerms ? OBTerms.clean(me.terms || {}) : {};
+    // Per-rep company signer: Eric countersigns after they sign, instead of Steve and Aneesh signing on delivery.
+    if (T.sign_coo) { var fo = document.querySelector('[data-cosig="founders"]'), co = document.querySelector('[data-cosig="coo"]'); if (fo) fo.hidden = true; if (co) co.hidden = false; }
+    // Per-rep internal role name, worded as in the negotiated agreement.
+    if (T.internal_role) { var s1 = document.querySelector('[data-internal-s1]'), r1 = document.querySelector('[data-internal-r]');
+      if (s1) s1.textContent = 'the Company designates internally as "' + T.internal_role + '" and under the external title';
+      if (r1) r1.textContent = 'Internally designated "' + T.internal_role + '." External title: '; }
+    // Per-rep agreed disclosure: Section 11 is filled in with the wording already agreed, and the question is locked.
+    if (T.disc_name && T.disc_what) { DISC.owns = true; DISC.name = T.disc_name; DISC.what = T.disc_what; DISC.agreed = true; discPaint(); var dq = document.querySelector('.discq'); if (dq) dq.hidden = true; var s11 = document.querySelector('[data-s11]'); if (s11) s11.textContent = 'including section 11 as we agreed,'; }
     if (me.signed) signedView(me.signed, me);
     if (location.hash === '#sign') setTimeout(function () { var s = document.getElementById('sign'); if (s) s.scrollIntoView({ block: 'start' }); }, 300);
   }
@@ -48,7 +57,7 @@
   function discText(d) {
     if (d.owns === false) return 'None. The Contractor has disclosed no other business.';
     if (d.owns === true) { var n = d.name || '[Business name]', w = d.what || '[what it does]';
-      return 'The Contractor has disclosed that the Contractor owns ' + n + ', which provides ' + w + '. The Company agrees that these services, as described, are not a conflict of interest under this Section 11. The Contractor will notify the Company in writing before ' + n + ', or any other business of the Contractor, offers AI-visibility, local-listings, or reputation-management services.'; }
+      return 'The Contractor has disclosed that the Contractor owns ' + n + ', which ' + (d.agreed ? '' : 'provides ') + w + '. The Company agrees that these services, as described, are not a conflict of interest under this Section 11. The Contractor will notify the Company in writing before ' + n + ', or any other business of the Contractor, offers AI-visibility, local-listings, or reputation-management services.'; }
     return '[Choose No or Yes above]';
   }
   function discPaint() {

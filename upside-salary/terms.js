@@ -14,6 +14,10 @@
     ['pct_lumis', 'Lumis brand deals', '%', 0, 0, 10, 'main', 'If they introduce a big brand that signs with Lumis Cognition, their % of what the brand pays.'],
     ['lumis_months', 'Lumis pay lasts', 'mo', 12, 0, 12, 'adv', 'How many months of the brand\u2019s payments their Lumis % applies to.'],
     ['reports_to', 'Their manager', 'text', 'Aneesh Patel, Co-founder and Chief Executive Officer, Lumis Cognition', null, null, 'adv', 'Who they report to, as written in the agreement.'],
+    ['sign_coo', 'Eric signs for the company', 'yn', 0, 0, 1, 'adv', 'On: the agreement shows Eric Sim, Chief Operating Officer, as the company signer, countersigning after they sign. Off: Steve and Aneesh, signed on delivery.'],
+    ['internal_role', 'Internal role name', 'text', '', null, null, 'adv', 'Optional. Adds "the Company designates internally as ..." to Section 1 and Schedule 1, e.g. AI Scout.'],
+    ['disc_name', 'Their other business (agreed)', 'text', '', null, null, 'adv', 'Only if the wording was agreed with them. Fills in Section 11 and locks it. Business name, e.g. Acme Consulting LLC.'],
+    ['disc_what', 'What that business does (agreed)', 'text', '', null, null, 'adv', 'Completes the sentence \u201cwhich \u2026\u201d in Section 11, e.g. coaches practices on pricing.'],
     ['lead_days', 'A lead stays theirs for', 'days', 60, 30, 60, 'adv', 'If nobody logs a call, email or meeting with a lead for this long, the lead opens up and anyone can claim it.'],
     ['dispute_days', 'Time to question a payout', 'days', 30, 10, 30, 'adv', 'How long they have to flag a payout they think is wrong.'],
     ['refund_days', 'Refund take-back window', 'days', 90, 0, 90, 'adv', 'If a client is refunded within this many days of paying, the commission on that payment comes back out of their next payout.'],
@@ -28,7 +32,7 @@
     var o = defaults(); t = t || {};
     F.forEach(function (f) {
       var v = t[f[0]]; if (v == null || v === '') return;
-      if (f[2] === 'text') { o[f[0]] = String(v).trim().slice(0, 140) || f[3]; return; }
+      if (f[2] === 'text') { o[f[0]] = String(v).trim().slice(0, 300) || f[3]; return; }
       v = Number(v); if (!isFinite(v)) return;
       o[f[0]] = Math.min(f[5], Math.max(f[4], Math.round(v * 100) / 100));
     });
