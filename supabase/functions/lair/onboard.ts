@@ -271,7 +271,7 @@ export async function onboard(route: string, req: Request, url: URL, jsonFn: Jso
 
 /* ---------- team onboarding (invites, tracking, e-sign) ----------
    Secrets: GOOGLE_CLIENT_ID (Sign in with Google), TEAM_DOMAINS (comma list of work domains allowed to sign in),
-   OB_NOTIFY (comma list of team emails told when someone signs), OB_FROM (sender, on a Resend-verified domain),
+   OB_NOTIFY (comma list of team emails told when someone signs), OB_FROM (sender, on a Resend-verified domain), OB_REPLY_TO (inbox that replies to alerts go to; optional),
    TEXTBEE_KEY + TEXTBEE_DEVICE (texts through your own Android phone) or TEXTBELT_KEY (paid per text). */
 const OB_SITE = "https://salesops.localairegistry.com/join/";
 const OB_CONSOLE = "https://salesops.localairegistry.com/";
@@ -422,7 +422,9 @@ async function mailHtml(to: string | string[], subject: string, html: string, te
   if (!env("RESEND_KEY") || !to || (Array.isArray(to) && !to.length)) return false;
   if (isTest(subject) || isTest(String(to))) return true;
   const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env("RESEND_KEY"), "content-type": "application/json" },
-    body: JSON.stringify({ from: OB_FROM(), to, subject, html, text, ...(replyTo ? { reply_to: replyTo } : {}) }) }).catch(() => null);
+    // Replies go to a real inbox. The sender address has no inbox behind it, so replies to it bounce.
+    // OB_REPLY_TO is a Supabase secret (the team inbox). A per-email replyTo, like the inviter's address, still wins.
+    body: JSON.stringify({ from: OB_FROM(), to, subject, html, text, ...((replyTo || env("OB_REPLY_TO")) ? { reply_to: replyTo || env("OB_REPLY_TO") } : {}) }) }).catch(() => null);
   return !!r && r.ok;
 }
 function obMail(title: string, bodyHtml: string, cta?: { href: string; label: string }, opts: { eyebrow?: string; lead?: string; after?: string } = {}) {
