@@ -11,6 +11,14 @@
   var byName = function (i) { return i.invited_by_name || i.invited_by_email || 'Unknown'; };
   var av = function (n) { return '<span class="av" style="background:' + color(n) + '">' + esc(initials(n)) + '</span>'; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  // Turn URLs in already-escaped text into tappable links: https://..., www.... and bare domains like salesops.localairegistry.com/join/?t=...
+  var linkify = function (h) {
+    return String(h).replace(/(^|[\s(>])((?:https?:\/\/|www\.)[^\s<]+|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|io|co|ai|app|us)(?:\/[^\s<]*)?)/gi, function (m, pre, url) {
+      var trail = (url.match(/[.,!?;:)]+$/) || [''])[0]; url = url.slice(0, url.length - trail.length);
+      var href = /^https?:/i.test(url) ? url : 'https://' + url;
+      return pre + '<a class="tlink" href="' + href + '" target="_blank" rel="noopener">' + url + '</a>' + trail;
+    });
+  };
   var first = function (n) { return String(n || '').trim().split(/\s+/)[0]; };
   function ago(iso, now) {
     if (!iso) return '';
@@ -131,8 +139,8 @@
     var read = t.some(function (e) { return e.type === 'sms_read'; }), deliv = t.some(function (e) { return e.type === 'sms_delivered'; });
     var html = t.map(function (e, k) {
       var tm = new Date(e.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), d = e.data || {};
-      if (e.type === 'sms_out' || e.type === 'sms_fail') return '<div class="bub out' + (e.type === 'sms_fail' ? ' fail' : '') + '"><p>' + esc(d.text || '').replace(/\n/g, '<br>') + (d.card ? '<span class="vc">&#128100; Contact card: Marcus Hale</span>' : '') + '</p><time>' + tm + (e.type === 'sms_fail' ? ' · did not send' : k === lastOut ? (read ? ' · Read' : deliv ? ' · Delivered' : ' · Sent') : '') + '</time></div>';
-      if (e.type === 'sms_in') return '<div class="bub in"><p>' + esc(d.text || '') + '</p><time>' + tm + '</time></div>';
+      if (e.type === 'sms_out' || e.type === 'sms_fail') return '<div class="bub out' + (e.type === 'sms_fail' ? ' fail' : '') + '"><p>' + linkify(esc(d.text || '')).replace(/\n/g, '<br>') + (d.card ? '<span class="vc">&#128100; Contact card: Marcus Hale</span>' : '') + '</p><time>' + tm + (e.type === 'sms_fail' ? ' · did not send' : k === lastOut ? (read ? ' · Read' : deliv ? ' · Delivered' : ' · Sent') : '') + '</time></div>';
+      if (e.type === 'sms_in') return '<div class="bub in"><p>' + linkify(esc(d.text || '')) + '</p><time>' + tm + '</time></div>';
       return '';
     }).join('');
     return '<div class="thread">' + html + '</div><p class="cs">Their link goes out on its own once they reply. Replies also ping Slack.</p>';
@@ -440,8 +448,8 @@
     var tl = items.map(function (it) {
       var d = new Date(it.at).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }), sep = d !== day ? '<div class="tday">' + d + '</div>' : ''; day = d;
       var tm = new Date(it.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      if (it.k === 'sms_in') return sep + '<div class="bub in' + (it.e.data.group ? ' grp' : '') + '">' + (it.e.data.group ? '<span class="who">' + (it.e.data.from ? esc(it.e.data.from) + ', in the group text' : esc(first(i.name)) + ', in the group text') + '</span>' : '') + '<p>' + esc(it.e.data.text || '') + '</p><time>' + tm + '</time></div>';
-      if (it.k === 'sms_out' || it.k === 'sms_fail') { var dd = it.e.data || {}; return sep + '<div class="bub out' + (it.k === 'sms_fail' ? ' fail' : '') + (dd.group ? ' grp' : '') + '"><span class="who">' + (dd.group ? 'Marcus, in the group text' : 'Marcus') + '</span><p>' + esc(String(dd.text || '').replace(/^\[Group text with [^\]]+\] /, '')).replace(/\n/g, '<br>') + (dd.card ? '<span class="vc">&#128100; Contact card: Marcus Hale</span>' : '') + '</p><time>' + tm + (it.k === 'sms_fail' ? ' · Didn\'t send' + failWhy(dd.err) : it.e.at === lastOutAt ? (read ? ' · Read' : deliv ? ' · Delivered' : ' · Sent') : '') + '</time></div>'; }
+      if (it.k === 'sms_in') return sep + '<div class="bub in' + (it.e.data.group ? ' grp' : '') + '">' + (it.e.data.group ? '<span class="who">' + (it.e.data.from ? esc(it.e.data.from) + ', in the group text' : esc(first(i.name)) + ', in the group text') + '</span>' : '') + '<p>' + linkify(esc(it.e.data.text || '')) + '</p><time>' + tm + '</time></div>';
+      if (it.k === 'sms_out' || it.k === 'sms_fail') { var dd = it.e.data || {}; return sep + '<div class="bub out' + (it.k === 'sms_fail' ? ' fail' : '') + (dd.group ? ' grp' : '') + '"><span class="who">' + (dd.group ? 'Marcus, in the group text' : 'Marcus') + '</span><p>' + linkify(esc(String(dd.text || '').replace(/^\[Group text with [^\]]+\] /, ''))).replace(/\n/g, '<br>') + (dd.card ? '<span class="vc">&#128100; Contact card: Marcus Hale</span>' : '') + '</p><time>' + tm + (it.k === 'sms_fail' ? ' · Didn\'t send' + failWhy(dd.err) : it.e.at === lastOutAt ? (read ? ' · Read' : deliv ? ' · Delivered' : ' · Sent') : '') + '</time></div>'; }
       return sep + '<div class="tact' + (it.good ? ' good' : '') + '"><i></i><div><b>' + it.h + '</b><span>' + it.sub + '</span>' + (it.bits && it.bits.length ? '<ul>' + it.bits.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '') + '</div><time>' + tm + '</time></div>';
     }).join('');
     var canText = i.phone && !i.archived;

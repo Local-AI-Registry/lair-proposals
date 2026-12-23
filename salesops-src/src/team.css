@@ -545,3 +545,5 @@ body.ib-on{background:#F4F5F7;overflow:hidden}
 
 .pterms{border:1px solid #E2DDD2;border-radius:12px;padding:10px 12px;margin:4px 0 10px}.pterms summary{cursor:pointer;font-weight:600}.pterms .tgrid{margin:8px 0}.pterms .tf{width:100%}.pterms .tf input:not([type=checkbox]){width:100%;flex:1;min-width:0}.pterms .pth{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#556070;margin:14px 0 2px}
 .tc label.wide .tf input:not([type=checkbox]){max-width:none}
+.bub p a.tlink{color:inherit;text-decoration:underline;text-underline-offset:2px;word-break:break-all;font-weight:600}
+.bub.in p a.tlink{color:#1F4FE0}
