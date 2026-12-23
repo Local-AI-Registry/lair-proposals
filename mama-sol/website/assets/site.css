@@ -1525,3 +1525,7 @@ span.tag:not(.s){background:none!important;padding:0!important;border-radius:0!i
 @media(min-width:801px){.fb-banner.ans-ban .fb-tx,.fb-banner.ans-ban .fb-tx *{color:#fff!important}
 .fb-banner.ans-ban .fb-tx{text-shadow:0 1px 12px rgba(42,34,48,.45)}}
 
+/* p21 set shade charts */
+.set-sf .sf-blk{margin-top:clamp(28px,4vw,48px)}
+.set-sf .sf-blk h3{text-align:center;margin:0 0 14px;font-size:clamp(18px,2vw,22px);letter-spacing:.04em}
+.set-sf .sf-blk+.sf-blk{padding-top:clamp(28px,4vw,48px);border-top:1px solid rgba(0,0,0,.08)}
