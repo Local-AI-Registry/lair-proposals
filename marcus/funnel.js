@@ -222,11 +222,11 @@ ${foot(`<p class="fine" style="margin:0 0 12px;font-size:15px;color:var(--ink)">
     on: () => {
       const pays = async e => { if (!navigator.onLine) return note('No signal. Your spot is saved. Try again in a moment.', 5000); const r = run; e.currentTarget.textContent = 'One moment...'; $('#next').disabled = true; $('#cc').disabled = true; await CFG.pay(); if (r !== run) return; S.paid = 1; next(); }; onNext(pays); $('#cc').onclick = pays;
       const rec = $('.rec'), scr = $('.scr'), pb = $('.paybox'); Trip.load(); if (S.trip === FILM) Trip.clue(pb); window.Live?.join();
-      if (!CFG.preview && self.Wallet && navigator.onLine) { const r = run, wal = $('#wal'); wal.className = 'wait'; wal.hidden = false; Wallet.mount(wal, payRef(), {
+      const wallet = () => { if (CFG.preview || !self.Wallet || !navigator.onLine) return; const r = run, wal = $('#wal'); wal.className = 'wait'; wal.hidden = false; Wallet.mount(wal, payRef(), {
         show: ok => { if (r !== run) return; wal.className = ok ? '' : 'wait'; wal.hidden = !ok; $('#next').hidden = ok; },
         paid: () => { S.paid = 1; S.step = STEPS.length - 1; draw(); },
-        fail: m => note(m || "That didn't go through. You weren't charged. Try again.", 6000) }); }
-      const leap = () => { if (S.trip === FILM || !Trip.ready || S.paid || $('#next').disabled) return; S.trip = FILM; save(); Trip.go({ hold: ms => { S.until += ms; save(); tick(); }, game: { price: money(CFG.first), terms: `${money(CFG.first)} today. Then ${money(CFG.monthly)} a month from ${fmt(nextBill())} until you cancel.` }, end: went => { if (!$('.rec')) return; $('.rec').scrollTop = 0; Trip.clue($('.paybox')); const b = $('#next'); if (went === 'pay' && !b.hidden && !b.disabled) b.click(); } }); };
+        fail: m => note(m || "That didn't go through. You weren't charged. Try again.", 6000) }); }; wallet();
+      const leap = () => { if (S.trip === FILM || !Trip.ready || S.paid || $('#next').disabled) return; S.trip = FILM; save(); Trip.go({ hold: ms => { S.until += ms; save(); tick(); }, game: { wallet: !CFG.preview && self.Wallet && navigator.onLine ? (b, hooks) => Wallet.mount(b, payRef(), hooks) : null, price: money(CFG.first), terms: `${money(CFG.first)} today. Then ${money(CFG.monthly)} a month from ${fmt(nextBill())} until you cancel.` }, end: went => { if (went === 'paid') { S.paid = 1; S.step = STEPS.length - 1; return draw(); } if (!$('.rec')) return; wallet(); $('.rec').scrollTop = 0; Trip.clue($('.paybox')); const b = $('#next'); if (went === 'pay' && !b.hidden && !b.disabled) b.click(); } }); };
       rec.onscroll = () => { scr.classList.toggle('end', rec.scrollTop + rec.clientHeight > rec.scrollHeight - 24); if (rec.scrollTop > 70) leap(); };
       // A swipe or wheel anywhere on the page scrolls the receipt too.
       // If the receipt can't scroll, a real push down still counts.
@@ -249,7 +249,7 @@ const tasks = () => [
 
 /* ---------- state ---------- */
 const KEY = 'lair-claim-v3' + (new URLSearchParams(location.search).has('jump') ? '-demo' : ''); // the demo link never touches a real visitor's answers
-const FILM = 3; // raise this when the video changes, so everyone sees the new one once
+const FILM = 4; // raise this when the video changes, so everyone sees the new one once
 let S = { step: 0, type: '', noun: '', label: '', biz: '', zip: '', topics: [], pain: '', area: null, until: 0, ok: 0, paid: 0, manual: 0, auto: 0, pid: '', addr: '', trip: 0 };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
