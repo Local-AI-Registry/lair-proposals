@@ -2,6 +2,7 @@
 /* ---------- SETTINGS: change these to go live ---------- */
 const CFG = {
   first: 5, monthly: 5000, holdMinutes: 15, remindDays: 7,
+  gkey: 'AIzaSyAM_oWtpPy_P8I__Os1wxe9Koyd2Ma30k4', // Google Places browser key. Locked to the audit and proposals sites.
   preview: true,            // true = sample zones, no card charged
   // Live: return the ZIPs already held by LAIR clients for this business type.
   taken: (zips, type) => zips.slice(2).map(z => [hash(z.zip + type), z.zip]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1]),
@@ -56,6 +57,76 @@ const CORD = ['M-10 520C60 520 40 700 120 690S210 560 150 540 60 620 180 690 300
 const cord = i => { const d = CORD[i % CORD.length]; return `<svg id="cord" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" stroke="#0B1A2E" stroke-width="13" vector-effect="non-scaling-stroke"/><path d="${d}" stroke="#FFC93C" stroke-width="7.5" vector-effect="non-scaling-stroke"/></svg>`; };
 const say = t => `<div class="say in"><span class="av">${img('head', 'Marcus')}</span><p id="sy" aria-live="polite">${t}</p></div>`;
 
+
+/* ---------- business picker (Google Places) ---------- */
+const PHONE = () => `<div class="art" style="margin:12px 0 calc(-1*var(--pb))">${img('phone', 'Marcus with his phone and bulldog')}</div>`;
+const GTYPE = [ // first match wins; anything else gets asked
+  ['disp', /cannabis|dispensary|marijuana/], ['plastic', /plastic.?surg|cosmetic.?surg|facial plastic/], ['derm', /dermatolog/], ['eye', /ophthalm|optometr|optician|lasik|\beye\b|eye.?care|vision/],
+  ['dental', /dentist|dental|orthodont/], ['medspa', /med.?spa|medical.?spa|aesthetic|skin.?care.?clinic|botox|injectable/], ['vet', /veterinar|animal.?hospital/], ['law', /lawyer|law.?firm|attorney/],
+  ['home', /plumb|electrician|roof|hvac|heating|air.?condition|general.?contractor|remodel|painter|locksmith|landscap/], ['auto', /car.?(repair|dealer|wash)|auto.?(body|repair|shop)|tire/], ['gym', /\bgym\b|fitness|yoga|pilates/],
+  ['salon', /hair|nail.?salon|beauty.?salon|barber/], ['food', /restaurant|cafe|coffee|bakery|pizza|meal/], ['real', /real.?estate/]];
+const guess = (types, name) => (GTYPE.find(g => g[1].test(types)) || GTYPE.find(g => g[1].test(name.toLowerCase())) || [''])[0];
+const setType = k => { const v = TYPES[k] && k !== 'more' ? TYPES[k] : MORE[k]; if (!v) return false; if (S.type !== k) { S.topics = []; S.ok = 0; } more = !!MORE[k]; S.type = k; S.label = v[0]; S.noun = v[1]; return true; };
+const goTo = id => { S.step = STEPS.findIndex(s => s.id === id); draw(); };
+function chose({ biz, zip, type, pid = '', addr = '' }) {
+  if (zip !== S.zip || biz !== S.biz) { S.area = null; S.until = 0; S.ok = 0; }
+  Object.assign(S, { biz, zip, pid, addr }); S.auto = setType(type) ? 1 : 0;
+  S.auto ? goTo('answer') : goTo('type');
+}
+const G = (path, o = {}) => fetch('https://places.googleapis.com/v1/' + path, { ...o, headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': CFG.gkey, ...o.headers } }).then(r => { if (!r.ok) throw r.status; return r.json(); });
+const tok = () => self.crypto?.randomUUID?.() || String(Date.now()) + Math.random().toString(36).slice(2);
+function picker() {
+  const q = $('#gq'), ul = $('#gl'), er = $('#er'), r0 = run; let t, seq = 0, items = [], act = -1, sess = tok();
+  const open = on => { ul.hidden = !on; q.setAttribute('aria-expanded', on); $('#s').classList.toggle('srch', on && items.length > 0); };
+  const say = m => { er.textContent = m; er.hidden = !m; };
+  const toManual = m => { S.manual = 1; S.biz = S.biz || q.value.trim().slice(0, 40); draw(); if (m) { $('#er').textContent = m; $('#er').hidden = false; } };
+  const paint = () => { ul.innerHTML = items.map((p, i) => `<li role="option" id="go${i}" data-i="${i}" aria-selected="${i === act}"><b>${esc(p.n)}</b><small>${esc(p.a)}</small></li>`).join('') + (items.length ? '<li class="gm" role="presentation">Google Maps</li>' : `<li class="gm" role="presentation">No match yet. Add your city, or keep typing.</li>`); q.setAttribute('aria-activedescendant', act > -1 ? 'go' + act : ''); };
+  const search = async v => {
+    const n = ++seq;
+    try {
+      const j = await G('places:autocomplete', { method: 'POST', body: JSON.stringify({ input: v, includedRegionCodes: ['us'], sessionToken: sess }) });
+      if (n !== seq || r0 !== run) return;
+      items = (j.suggestions || []).map(s => s.placePrediction).filter(Boolean).slice(0, 4).map(p => ({ id: p.placeId, n: p.structuredFormat?.mainText?.text || p.text?.text || '', a: (p.structuredFormat?.secondaryText?.text || '').replace(/, USA$/, ''), t: (p.types || []).join(' ') }));
+      act = -1; say(''); paint(); open(true);
+    } catch (e) { if (n === seq && r0 === run) toManual("Google search didn't load. Type your name and ZIP instead."); }
+  };
+  q.oninput = () => { clearTimeout(t); const v = q.value.trim(); if (v.length < 3) { seq++; return open(false); } t = setTimeout(() => search(v), 220); };
+  const take = async p => {
+    seq++; open(false); q.value = p.n; q.disabled = true; q.blur(); say(''); $('#sw').hidden = true; q.classList.add('busy');
+    try {
+      const d = await G('places/' + encodeURIComponent(p.id) + '?sessionToken=' + encodeURIComponent(sess), { headers: { 'X-Goog-FieldMask': 'formattedAddress,addressComponents,location,primaryType,types' } });
+      if (r0 !== run) return; sess = tok();
+      const zip = (d.addressComponents || []).find(c => c.types?.includes('postal_code'))?.shortText?.slice(0, 5) || '';
+      const me = await loadZips(zip, d.location?.latitude, d.location?.longitude); if (r0 !== run) return;
+      const name = p.n.split(/\s+[|\u2013\u2014]\s+/)[0].trim() || p.n;
+      if (!me) { S.biz = name.slice(0, 60); return toManual("Google doesn't list a ZIP for you. Add it here."); }
+      chose({ biz: name.slice(0, 60), zip: me.zip, type: guess([d.primaryType, ...(d.types || []), p.t].join(' ').replace(/_/g, ' '), p.n), pid: p.id, addr: (d.formattedAddress || p.a).replace(/, USA$/, '') });
+    } catch (e) { if (r0 === run) { S.biz = p.n.slice(0, 40); toManual("We couldn't load that listing. Add your ZIP to go on."); } }
+  };
+  ul.onpointerdown = e => e.preventDefault();
+  ul.onclick = e => { const li = e.target.closest('[data-i]'); if (li) take(items[+li.dataset.i]); };
+  q.onkeydown = e => {
+    if (e.key === 'Escape') return open(false); if (ul.hidden || !items.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); act = (act + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; paint(); }
+    if (e.key === 'Enter') { e.preventDefault(); take(items[Math.max(act, 0)]); }
+  };
+  $('#sw').onclick = () => toManual();
+}
+function manual() {
+  $('#sw').onclick = () => { S.manual = 0; draw(); };
+      const er = t => { $('#er').textContent = t; $('#er').hidden = false; };
+      $('#zip').oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); };
+      $('#f').onsubmit = async e => {
+        e.preventDefault(); const b = $('#biz').value.trim(), z = $('#zip').value;
+        if (!b) return er('Add your business name to go on.');
+        if (z.length < 5) return er('Add your 5-digit ZIP code to go on.');
+        $('#next').disabled = true; $('#next').textContent = 'Looking...';
+        try { const m = await loadZips(z); if (!m) { $('#next').disabled = false; $('#next').textContent = 'Show me'; return er("We can't find that ZIP code. Try one nearby."); } }
+        catch (x) { $('#next').disabled = false; $('#next').textContent = 'Show me'; return er("The map didn't load. Your answers are saved. Tap again."); }
+        document.activeElement?.blur(); chose({ biz: b, zip: z, type: '' });
+      };
+    }
+
 /* ---------- screens ---------- */
 const go = (label, cls = '', dis) => `<button class="go ${cls}" id="next" ${dis ? 'disabled' : ''}>${label}</button>`, foot = h => `<div class="foot">${h}</div>`;
 const tile = (k, t, ic, on, chk) => `<button class="tile" data-k="${k}" aria-pressed="${!!on}">${ic ? I(ic) : ''}<span>${esc(t)}</span>${chk ? `<span class="ck">${CK}</span>` : ''}</button>`;
@@ -70,29 +141,18 @@ const STEPS = [
     html: () => `${pop('Meet Marcus', { size: 60, arc: 44 })}<h1 style="margin-top:-4px">He gets your business named in AI</h1><div class="seal in">${CK}<span>90 days. <b>Guaranteed.</b></span></div><div style="width:100%;display:grid;place-items:center;margin-top:14px">${go('Get started', '')}</div><p class="sub">He does the work. You tap approve.</p><div class="art in" style="margin:10px 0 calc(-1*var(--pb))">${img('stamp', 'Marcus with a giant stamp, a laptop and his bulldog')}</div>`,
     on: () => onNext(next) },
 
+  { id: 'name', bg: 'coral', clouds: [['right:-60px', '60%', 140], ['left:-70px', '68%', 130, -1]],
+    html: () => S.manual ? `<h1>What's your business called?</h1><form id="f" novalidate style="width:100%;display:flex;flex-direction:column;align-items:center"><div class="two"><label for="biz">Name<input id="biz" autocomplete="organization" maxlength="40" value="${esc(S.biz)}"></label><label for="zip">ZIP code<input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" value="${esc(S.zip)}"></label></div><p class="err" id="er" role="alert" hidden></p><div style="height:12px"></div>${go('Show me')}<button type="button" class="lnk" id="sw">Search Google instead</button></form>${PHONE()}`
+      : `<h1>Find your business</h1><div class="pick"><input id="gq" type="search" role="combobox" aria-expanded="false" aria-controls="gl" aria-label="Business name" placeholder="Start typing your name" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80"><ul id="gl" role="listbox" hidden></ul></div><p class="err" id="er" role="alert" hidden></p><button type="button" class="lnk" id="sw">I'm not on Google</button>${PHONE()}`,
+    on: () => S.manual ? manual() : picker() },
+
   { id: 'type', bg: 'paper',
     html: () => `<h1>What do you do?</h1><div class="tiles">${more ? Object.entries(MORE).map(([k, v]) => tile(k, v[0], '', S.type === k)).join('') : Object.entries(TYPES).map(([k, v]) => tile(k, v[0], v[2], S.type === k)).join('')}</div><div class="art" style="margin-top:12px">${img('shop', 'A small shop running with a flag')}</div>`,
-    on: () => bind(k => { if (k === 'more') { more = true; return draw(); } const v = more ? MORE[k] : TYPES[k]; if (S.type !== k) S.topics = []; S.type = k; S.label = v[0]; S.noun = v[1]; next(); }) },
-
-  { id: 'name', bg: 'coral', clouds: [['right:-60px', '60%', 140], ['left:-70px', '68%', 130, -1]],
-    html: () => `<h1>What's your business called?</h1><form id="f" novalidate style="width:100%;display:flex;flex-direction:column;align-items:center"><div class="two"><label for="biz">Name<input id="biz" autocomplete="organization" maxlength="40" value="${esc(S.biz)}"></label><label for="zip">ZIP code<input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" value="${esc(S.zip)}"></label></div><p class="err" id="er" role="alert" hidden></p><div style="height:12px"></div>${go('Show me')}</form><div class="art" style="margin:12px 0 calc(-1*var(--pb))">${img('phone', 'Marcus with his phone and bulldog')}</div>`,
-    on: () => {
-      const er = t => { $('#er').textContent = t; $('#er').hidden = false; };
-      $('#zip').oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); };
-      $('#f').onsubmit = async e => {
-        e.preventDefault(); const b = $('#biz').value.trim(), z = $('#zip').value;
-        if (!b) return er('Add your business name to go on.');
-        if (z.length < 5) return er('Add your 5-digit ZIP code to go on.');
-        $('#next').disabled = true; $('#next').textContent = 'Looking...';
-        try { const m = await loadZips(z); if (!m) { $('#next').disabled = false; $('#next').textContent = 'Show me'; return er("We can't find that ZIP code. Try one nearby."); } }
-        catch (x) { $('#next').disabled = false; $('#next').textContent = 'Show me'; return er("The map didn't load. Your answers are saved. Tap again."); }
-        if (z !== S.zip) { S.area = null; S.until = 0; } S.biz = b; S.zip = z; document.activeElement?.blur(); next();
-      };
-    } },
+    on: () => bind(k => { if (k === 'more') { more = true; return draw(); } setType(k); S.auto = 0; next(); }) },
 
   { id: 'answer', bg: 'sky', cord: 0, clouds: [['left:-64px', '23%', 120], ['right:-66px', '25%', 120, -1]],
-    html: () => `<h1>Picture this in AI</h1><div class="seal in">${CK}<span>90 days. <b>Guaranteed.</b></span></div><div class="frame in" style="margin:auto 0"><div class="ai"><div class="h">${I('<circle cx="12" cy="12" r="10"/><path d="M12 6.5c.6 3.6 1.9 4.9 5.5 5.5-3.6.6-4.9 1.9-5.5 5.5-.6-3.6-1.9-4.9-5.5-5.5 3.6-.6 4.9-1.9 5.5-5.500z" fill="currentColor"/>', 1.6)}AI assistant</div><div class="q">${ask()}</div><div class="a" id="ty"><span class="dots"><i></i><i></i><i></i></span></div></div></div>${foot(go('I want this'))}`,
-    on: () => { onNext(next); const r = run; setTimeout(() => { if (r !== run) return; $('#ty').innerHTML = ''; type($('#ty'), [`For a ${S.noun} near ${S.home?.city || 'you'}, I'd start with `, { m: S.biz || 'Your business' }, `. They're a strong match for what you asked.`]); }, 900); } },
+    html: () => `<h1>Picture this in AI</h1><div class="seal in">${CK}<span>90 days. <b>Guaranteed.</b></span></div><div class="frame in" style="margin:auto 0"><div class="ai"><div class="h">${I('<circle cx="12" cy="12" r="10"/><path d="M12 6.5c.6 3.6 1.9 4.9 5.5 5.5-3.6.6-4.9 1.9-5.5 5.5-.6-3.6-1.9-4.9-5.5-5.5 3.6-.6 4.9-1.9 5.5-5.500z" fill="currentColor"/>', 1.6)}AI assistant</div><div class="q">${ask()}</div><div class="a" id="ty"><span class="dots"><i></i><i></i><i></i></span></div></div></div>${foot(go('I want this') + (S.auto ? `<button class="lnk" id="chg">Not ${/^[aeiou]/i.test(S.noun) ? 'an' : 'a'} ${esc(S.noun)}? Change it</button>` : ''))}`,
+    on: () => { onNext(next); if ($('#chg')) $('#chg').onclick = () => { S.auto = 0; more = false; goTo('type'); }; const r = run; setTimeout(() => { if (r !== run) return; $('#ty').innerHTML = ''; type($('#ty'), [`For a ${S.noun} near ${S.home?.city || 'you'}, I'd start with `, { m: S.biz || 'Your business' }, `. They're a strong match for what you asked.`]); }, 900); } },
 
   { id: 'topics', bg: 'paper',
     html: () => `<h1>What should AI know you for?</h1><div style="margin:auto 0;width:100%">${say('')}<div class="tiles">${topicList().map(t => tile(t, t, '', S.topics.includes(t), 1)).join('')}</div></div>${foot(go(''))}`,
@@ -109,7 +169,7 @@ const STEPS = [
     html: () => `<h1 id="mh">Claim your area</h1><p class="sub" id="ms"></p><div class="frame mapf"><svg id="map" role="group" aria-label="Map of areas near you"></svg>${CFG.preview ? '<div class="smp">Sample zones</div>' : ''}</div>${foot(go('', 'b'))}`,
     on: async () => {
       if (!near.length && S.zip) try { await loadZips(S.zip); } catch (e) {}
-      if (!near.length) { S.step = 2; return draw(); }
+      if (!near.length) return goTo('name');
       if (!S.area) S.area = pick(near[0]);
       const up = () => { const n = drawMap(); $('#ms').textContent = S.ended ? 'Your answers are saved. Claim it again to go on.' : `${n === 1 ? '1 area' : n + ' areas'} near you ${n === 1 ? 'is' : 'are'} taken. We take one ${S.noun || 'business'} per area.`; $('#next').textContent = `Claim ${S.area.city} ${S.area.zip}`; save(); };
       if (S.ended) $('#mh').textContent = 'Your hold ended'; up(); const tap = e => { const g = e.target.closest('.z'); if (!g || g.classList.contains('no')) return; const z = near.find(p => p.zip === g.dataset.z); if (S.area.zip !== z.zip) S.until = 0; S.area = pick(z); up(); };
@@ -151,7 +211,7 @@ ${foot(`<p class="fine" style="margin:0 0 10px;font-size:15px;color:var(--ink)">
 
   { id: 'done', bg: 'coral', clouds: [['left:-50px', '40%', 130], ['right:-50px', '52%', 140, -1]],
     html: () => `${pop("You're in!", { size: 72, arc: 40, top: '#fff' })}<div class="art in">${img('jump', 'Marcus and his bulldog jumping for joy')}</div><h1 style="margin-top:8px">Marcus will text you</h1><p class="sub">He'll send your first thing to approve. ${area()} is yours.</p><p class="fine">Your next bill is ${money(CFG.monthly)} on ${fmt(nextBill())}. We'll text you first.${CFG.preview ? ' This is a preview, so nothing was charged.' : ''}</p>${CFG.preview ? foot(go('Start over')) : ''}`,
-    on: () => { if ($('#next')) onNext(() => { try { localStorage.removeItem(KEY); } catch (e) {} S = { step: 0, type: '', noun: '', label: '', biz: '', zip: '', topics: [], pain: '', area: null, until: 0, ok: 0, paid: 0 }; near = []; more = false; draw(); }); } }
+    on: () => { if ($('#next')) onNext(() => { try { localStorage.removeItem(KEY); } catch (e) {} S = { step: 0, type: '', noun: '', label: '', biz: '', zip: '', topics: [], pain: '', area: null, until: 0, ok: 0, paid: 0, manual: 0, auto: 0, pid: '', addr: '' }; near = []; more = false; draw(); }); } }
 ];
 const pick = z => ({ zip: z.zip, city: z.city, st: z.st });
 const tasks = () => [
@@ -161,8 +221,8 @@ const tasks = () => [
 ];
 
 /* ---------- state ---------- */
-const KEY = 'lair-claim-v2';
-let S = { step: 0, type: '', noun: '', label: '', biz: '', zip: '', topics: [], pain: '', area: null, until: 0, ok: 0, paid: 0 };
+const KEY = 'lair-claim-v3';
+let S = { step: 0, type: '', noun: '', label: '', biz: '', zip: '', topics: [], pain: '', area: null, until: 0, ok: 0, paid: 0, manual: 0, auto: 0, pid: '', addr: '' };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 let near = [], run = 0, more = false;
@@ -173,10 +233,11 @@ const nextBill = () => { const d = new Date(), m = d.getMonth(); d.setMonth(m + 
 const fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
 /* ---------- ZIP data and map ---------- */
-async function loadZips(zip) {
+async function loadZips(zip, lat, lng) {
+  if (!/^\d{5}$/.test(zip)) return null;
   const r = await fetch('zips/' + zip[0] + '.csv'); if (!r.ok) throw 0;
   const all = (await r.text()).trim().split('\n').slice(1).map(l => { const [z, c, s, a, o] = l.split(','); return { zip: z, city: c, st: s, lat: +a, lng: +o }; });
-  const me = all.find(z => z.zip === zip); if (!me) return null;
+  let me = all.find(z => z.zip === zip); if (!me && lat) me = all.reduce((a, b) => Math.hypot(b.lat - lat, b.lng - lng) < Math.hypot(a.lat - lat, a.lng - lng) ? b : a); if (!me) return null;
   const k = Math.cos(me.lat * Math.PI / 180);
   all.forEach(z => { z.x = (z.lng - me.lng) * k * 69; z.y = (me.lat - z.lat) * 69; z.d = Math.hypot(z.x, z.y); });
   const s = all.sort((a, b) => a.d - b.d).slice(0, 60), out = [];
@@ -228,12 +289,12 @@ function draw(soft) {
   run++; const s = STEPS[S.step], pct = Math.max(4, S.step / (STEPS.length - 1) * 100);
   $('#app').dataset.bg = s.bg; $('#app').dataset.id = s.id; $('#bar i').style.width = pct + '%'; $('#bar').setAttribute('aria-valuenow', Math.round(pct));
   $('#bgart').innerHTML = (s.clouds || []).map(c => cloud(...c)).join('') + ('cord' in s ? cord(s.cord) : '');
-  box.innerHTML = s.html(); box.scrollTop = 0;
+  box.classList.remove('srch'); box.innerHTML = s.html(); box.scrollTop = 0;
   $('#back').hidden = !S.step || s.id === 'done'; s.on?.(); tick(); save();
   if (!soft) (window.dataLayer = window.dataLayer || []).push({ event: 'funnel_step', step: s.id });
 }
 const next = () => { S.step = Math.min(S.step + 1, STEPS.length - 1); draw(); };
-$('#back').onclick = () => { if (STEPS[S.step].id === 'type' && more) { more = false; return draw(); } S.step--; if (STEPS[S.step].id === 'approve') S.ok = 0; draw(); };
+$('#back').onclick = () => { if (STEPS[S.step].id === 'type' && more) { more = false; return draw(); } S.step--; if (STEPS[S.step].id === 'type' && S.auto) S.step--; if (STEPS[S.step].id === 'approve') S.ok = 0; draw(); };
 function tick() {
   const id = STEPS[S.step].id, held = STEPS.findIndex(s => s.id === 'held'), on = S.step >= held && id !== 'done';
   $('#clock').hidden = !on || id === 'held'; if (!on) return;
