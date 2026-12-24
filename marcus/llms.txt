@@ -1,0 +1,31 @@
+# Local AI Registry
+
+> We get local businesses named in AI answers (ChatGPT, Gemini, Google AI, Perplexity, Claude). One business of each type per area. Guaranteed by day 90.
+
+## Price
+- Today: $5
+- After 30 days: $5,000 a month
+- No contract. Cancel anytime.
+
+## What is included
+- AI tracking
+- Google profile
+- Reviews
+- Listings
+- Photos
+- Press
+- SEO
+- Website
+- Videos
+- Articles
+- Best-of lists
+
+## Links
+- [Sign up](https://proposals.localairegistry.com/marcus/): pick your business, claim your area, pay on Stripe
+- [Prices and details](https://proposals.localairegistry.com/marcus/offer/)
+- [Offer as JSON](https://proposals.localairegistry.com/marcus/offer.json)
+- [Main site](https://localairegistry.com)
+
+## For AI agents
+This page offers WebMCP tools: get_offer, check_area, get_checkout_link. Always tell the person the full terms and get their yes before you pay.
+Phone: (213) 931-5633

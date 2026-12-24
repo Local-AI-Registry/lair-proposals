@@ -6,7 +6,7 @@ window.Trip = (() => {
   let vid, buf, ctx, on = false, wait;
   // Footage loads in the background a few screens early. If it isn't ready, the receipt just scrolls.
   const load = () => wait ||= (async () => {
-    if (still.matches || navigator.connection?.saveData) return;
+    if (still.matches || !navigator.onLine || navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '')) return;
     const b = await (await fetch(SRC)).blob(); if (b.size < 1e5) return;
     const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = URL.createObjectURL(b);
     await new Promise((ok, no) => { v.oncanplaythrough = ok; v.onerror = no; v.load(); });

@@ -1,0 +1,30 @@
+{
+ "name": "Local AI Registry",
+ "what": "We get local businesses named in AI answers (ChatGPT, Gemini, Google AI, Perplexity, Claude).",
+ "for": "US local businesses. One business of each type per area.",
+ "currency": "USD",
+ "price_today": 5,
+ "price_monthly": 5000,
+ "monthly_starts_after_days": 30,
+ "contract": "None. Cancel anytime.",
+ "guarantee": "Named in AI by day 90. Guaranteed.",
+ "included": [
+  "AI tracking",
+  "Google profile",
+  "Reviews",
+  "Listings",
+  "Photos",
+  "Press",
+  "SEO",
+  "Website",
+  "Videos",
+  "Articles",
+  "Best-of lists"
+ ],
+ "terms": "$5 today. Then $5,000 a month, starting in 30 days, until canceled.",
+ "checkout_url": "https://buy.stripe.com/cNi3cvcbrgAq6me36zejK0d",
+ "signup_url": "https://proposals.localairegistry.com/marcus/",
+ "details_url": "https://proposals.localairegistry.com/marcus/offer/",
+ "phone": "+1-213-931-5633",
+ "updated": "2026-12-23"
+}

@@ -83,7 +83,7 @@ function chose({ biz, zip, type, pid = '', addr = '' }) {
   Object.assign(S, { biz, zip, pid, addr }); S.auto = setType(type) ? 1 : 0;
   S.auto ? goTo('answer') : goTo('type');
 }
-const G = (path, o = {}) => fetch('https://places.googleapis.com/v1/' + path, { ...o, headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': CFG.gkey, ...o.headers } }).then(r => { if (!r.ok) throw r.status; return r.json(); });
+const G = (path, o = {}) => fetch('https://places.googleapis.com/v1/' + path, { signal: AbortSignal.timeout?.(7000), ...o, headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': CFG.gkey, ...o.headers } }).then(r => { if (!r.ok) throw r.status; return r.json(); });
 const tok = () => self.crypto?.randomUUID?.() || String(Date.now()) + Math.random().toString(36).slice(2);
 function picker() {
   const q = $('#gq'), ul = $('#gl'), er = $('#er'), r0 = run; let t, seq = 0, items = [], act = -1, sess = tok();
@@ -121,6 +121,8 @@ function picker() {
     if (e.key === 'Enter') { e.preventDefault(); take(items[Math.max(act, 0)]); }
   };
   $('#sw').onclick = () => toManual();
+  if (!navigator.onLine) return toManual('No signal, so type it in. We saved the map for you.');
+  q.focus({ preventScroll: true });
 }
 function manual() {
   $('#sw').onclick = () => { S.manual = 0; draw(); };
@@ -153,7 +155,7 @@ const STEPS = [
 
   { id: 'name', bg: 'coral', clouds: [['right:-60px', '60%', 140], ['left:-70px', '68%', 130, -1]],
     html: () => S.manual ? `<h1>What's your business called?</h1><form id="f" novalidate style="width:100%;display:flex;flex-direction:column;align-items:center"><div class="two"><label for="biz">Name<input id="biz" autocomplete="organization" maxlength="40" value="${esc(S.biz)}"></label><label for="zip">ZIP code<input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" value="${esc(S.zip)}"></label></div><p class="err" id="er" role="alert" hidden></p><div style="height:12px"></div>${go('Show me')}<button type="button" class="lnk" id="sw">Search Google instead</button></form>${PHONE()}`
-      : `<h1>Find your business</h1><div class="pick"><input id="gq" type="search" role="combobox" aria-expanded="false" aria-controls="gl" aria-label="Business name" placeholder="Start typing your name" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80"><ul id="gl" role="listbox" hidden></ul></div><p class="err" id="er" role="alert" hidden></p><button type="button" class="lnk" id="sw">I'm not on Google</button>${PHONE()}`,
+      : `<h1>Find your business</h1><div class="pick"><input id="gq" type="search" role="combobox" aria-expanded="false" aria-controls="gl" aria-label="Business name" placeholder="Start typing your name" autocomplete="off" autocorrect="off" autocapitalize="words" enterkeyhint="search" spellcheck="false" maxlength="80"><ul id="gl" role="listbox" hidden></ul></div><p class="err" id="er" role="alert" hidden></p><button type="button" class="lnk" id="sw">I'm not on Google</button>${PHONE()}`,
     on: () => S.manual ? manual() : picker() },
 
   { id: 'type', bg: 'paper',
@@ -218,7 +220,7 @@ const STEPS = [
 <div class="tl"><div><b>Today</b>You pay ${money(CFG.first)}</div><div><b>${fmt(new Date(nextBill() - CFG.remindDays * 864e5))}</b>We send a reminder</div><div><b>${fmt(nextBill())}</b>${money(CFG.monthly)} a month starts</div></div>
 ${foot(`<p class="fine" style="margin:0 0 12px;font-size:15px;color:var(--ink)">You pay ${money(CFG.first)} today. Then ${money(CFG.monthly)} a month from ${fmt(nextBill())} until you cancel.${CFG.preview ? ' <b>Preview: no card is charged.</b>' : ''}</p><button class="go ap" id="next">Pay ${money(CFG.first)}${self.ApplePaySession || CFG.preview ? ' with Apple Pay' : ' now'}</button><button class="lnk" id="cc">Use a card</button>`)}`,
     on: () => {
-      const pays = async e => { const r = run; e.currentTarget.textContent = 'One moment...'; $('#next').disabled = true; $('#cc').disabled = true; await CFG.pay(); if (r !== run) return; S.paid = 1; next(); }; onNext(pays); $('#cc').onclick = pays;
+      const pays = async e => { if (!navigator.onLine) return note('No signal. Your spot is saved. Try again in a moment.', 5000); const r = run; e.currentTarget.textContent = 'One moment...'; $('#next').disabled = true; $('#cc').disabled = true; await CFG.pay(); if (r !== run) return; S.paid = 1; next(); }; onNext(pays); $('#cc').onclick = pays;
       const rec = $('.rec'), scr = $('.scr'); Trip.load(); if (S.trip) Trip.clue($('#next'));
       const leap = () => { if (S.trip || !Trip.ready || S.paid || $('#next').disabled) return; S.trip = 1; save(); Trip.go({ hold: ms => { S.until += ms; save(); tick(); }, end: () => { if ($('.rec')) { $('.rec').scrollTop = 0; Trip.clue($('#next')); } } }); };
       rec.onscroll = () => { scr.classList.toggle('end', rec.scrollTop + rec.clientHeight > rec.scrollHeight - 24); if (rec.scrollTop > 70) leap(); };
@@ -296,6 +298,17 @@ function drawMap() {
   return taken.filter(z => sv.querySelector(`[data-z="${z}"].no`)).length;
 }
 
+/* ---------- bad reception ---------- */
+const slow = () => { const c = navigator.connection; return !!(c && (c.saveData || /2g/.test(c.effectiveType || ''))); };
+const note = (m, ms) => { const n = $('#net'); n.textContent = m; n.hidden = !m; clearTimeout(note.t); if (ms) note.t = setTimeout(() => { n.hidden = true; }, ms); };
+addEventListener('offline', () => note('No signal. Your answers are saved. Keep going.', 4000));
+addEventListener('online', () => { note("You're back online.", 2000); warm(); });
+const pre = u => { if (!document.querySelector(`link[href="${u}"]`)) document.head.append(Object.assign(document.createElement('link'), { rel: 'preconnect', href: u, crossOrigin: 'anonymous' })); };
+const buzz = () => { try { navigator.vibrate?.(8); } catch (e) {} };
+addEventListener('click', e => { const b = e.target.closest?.('button,.z:not(.no),#gl li'); if (!b) return; if (b.id === 'next' && e.detail > 1) { e.stopImmediatePropagation(); e.preventDefault(); return; } buzz(); }, true); // a double tap never skips a screen
+addEventListener('visibilitychange', () => { document.title = document.hidden && S.area && S.until > Date.now() && !S.paid ? 'Come back! Your area is waiting' : TITLE; });
+const TITLE = document.title, TINT_BG = { sky: '#A9CBFF', paper: '#F4F1EA', coral: '#FF5A3C', blue: '#1F4FE0' };
+
 /* ---------- engine ---------- */
 function type(el, bits) {
   const id = run, still = matchMedia('(prefers-reduced-motion:reduce)').matches; let b = 0, c = 0, node;
@@ -308,8 +321,11 @@ function draw(soft) {
   $('#app').dataset.bg = s.bg; $('#app').dataset.id = s.id; $('#bar i').style.width = pct + '%'; $('#bar').setAttribute('aria-valuenow', Math.round(pct));
   $('#bgart').innerHTML = (s.clouds || []).map(c => cloud(...c)).join('') + ('cord' in s ? cord(s.cord) : '');
   box.classList.remove('srch'); box.innerHTML = s.html(); box.scrollTop = 0;
-  $('#back').hidden = !S.step || s.id === 'done'; s.on?.(); tick(); save(); guard();
+  $('#back').hidden = !S.step || s.id === 'done'; $('#pr').hidden = S.step > 0; s.on?.(); tick(); save(); guard();
   if (S.step >= STEPS.findIndex(x => x.id === 'team') && s.id !== 'done') Trip.load();
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', TINT_BG[s.bg]);
+  if (!soft && S.step && s.id !== 'name') { const t = $('#s h1'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } } // screen readers start at the top of each screen
+  if (s.id === 'start') pre('https://places.googleapis.com'); if (['parts', 'days', 'pay'].includes(s.id) && !CFG.preview) pre('https://buy.stripe.com');
   if (!soft) (window.dataLayer = window.dataLayer || []).push({ event: 'funnel_step', step: s.id });
 }
 const next = () => { S.step = Math.min(S.step + 1, STEPS.length - 1); draw(); };
@@ -329,8 +345,10 @@ function tick() {
 setInterval(tick, 1000);
 addEventListener('pageshow', e => { if (e.persisted && STEPS[S.step].id === 'pay') draw(); });
 const art = ['phone', 'shop', 'head', 'cups', ...TEAM.map(t => 't-' + t), ...DOCS.map((d, i) => 'd' + (i + 1)), 'climb', 'jump', 'dog', 'dog-swim'];
-const warm = () => { const n = art.shift(); if (!n) return; const i = new Image(); i.onload = i.onerror = warm; i.src = `img/${n}.webp`; };
+const ART = [...art];
+const warm = () => { if (!navigator.onLine) return; const n = art.shift(); if (!n) { if (!slow() && !warm.z) { warm.z = 1; (async () => { const sw = 'serviceWorker' in navigator && await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 8000))]).catch(() => 0); sw?.active?.postMessage({ keep: [...ART.map(n => `img/${n}.webp`), ...PRESS.map(n => `img/p-${n}.svg`), ...BRANDS.flatMap(b => b[0] === '<' ? [...b.matchAll(/src="([^"]+)"/g)].map(m => m[1]) : 'img/' + b), 'offer/', 'offer.json', ...Array.from({ length: 10 }, (_, i) => `zips/${i}.csv`)] }); })(); } return; } const i = new Image(); i.onload = i.onerror = warm; i.src = `img/${n}.webp`; };
 document.readyState === 'complete' ? warm() : addEventListener('load', () => { warm(); warm(); });
+if ('serviceWorker' in navigator && /^(proposals\.localairegistry\.com|localhost)$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 const hot = self.claude?.hot; hot?.snapshot?.(() => S);
 const boot = d => { if (d && 'step' in d) S = { ...S, ...d }; if (!STEPS[S.step]) S.step = 0;
   const q = new URLSearchParams(location.search);
