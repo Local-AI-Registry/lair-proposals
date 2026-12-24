@@ -1,18 +1,20 @@
 /* The arcade fight: plays right after the jump. Drag to move, tap the sword to swing.
    About 5 seconds of fair fight, then the crowd wins. The pay button and Skip are on screen the whole time.
-   Every fighter says what it is: BOT for ours, LIVE for a real visitor (only when live.js is connected). */
+    The rivals are characters. A real visitor is tagged LIVE (only when live.js is connected). */
 window.Fight = (() => {
   // Little people, drawn as pixels. Letters are colors.
   const MAN = ['...hhhh...', '..hhhhhh..', '..hssssh..', '..sesses..', '..ssssss..', '...rrrr...', '..bbrrbb..', '.bbbbbbbb.', '.sbbbbbbs.', '.s.bbbb.s.', '...kkkk...', '..kk..kk..', '..oo..oo..'];
   const FOE = ['..HHHHHH..', '.HHHHHHHH.', '..ssssss..', '..xesexs..', '..ssssss..', '...AAAA...', '..AAwwAA..', '.sAwwwwAs.', '.s.wwww.s.', '...wwww...', '...kkkk...', '..kk..kk..', '..oo..oo..'];
   const DOG = ['.d.....d..', '.dd...dd..', '.ddddddd..', '.gwggwgd..', '.ddddddd.d', '..rrrrrddd', '..dwwddddd', '..dd..dd..'];
-  const GLY = { B: '110101110101110', O: '111101101101111', T: '111010010010010', L: '100100100100111', I: '111010010010111', V: '101101101101010', E: '111100110100111' };
+  const GLY = { A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', F: '111100110100100', G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010', K: '101101110101101', L: '100100100100111', M: '101111111101101', N: '110101101101101', O: '111101101101111', P: '110101110100100', R: '110101110101101', S: '011100010001110', T: '111010010010010', U: '101101101101111', V: '101101101101010', W: '101101111111101', X: '101101010101101', Y: '101101010010010' };
+  // Made-up rivals, the kind every local owner knows. Never real people or visitors.
+  const NAMES = ['BIG BOB', 'CHAIN CHAD', 'COPY CAL', 'CHEAP CHET', 'SLY SAL', 'LOUD LOU', 'PUSHY PAT', 'FAST FAYE', 'NEW GUS', 'NOSY NED'];
   const C = { h: '#4a2c1a', s: '#f0b48a', e: '#0b1a2e', r: '#ff5a3c', b: '#3f7bff', k: '#c9a86a', o: '#6b4226', w: '#fff', d: '#6f7e99', g: '#dff6ff', x: '#0b1a2e' };
   const COATS = [['#ffd23f', '#e0457b'], ['#7cf0a8', '#1f8a5c'], ['#ff9f43', '#7a3cff'], ['#ff7ab8', '#c2255c'], ['#9be7ff', '#0b7285'], ['#f4f1ea', '#c92a2a']];
   const paint = (rows, map) => { const c = document.createElement('canvas'); c.width = 10; c.height = rows.length; const x = c.getContext('2d'); rows.forEach((r, j) => [...r].forEach((k, i) => { if (k !== '.') { x.fillStyle = map[k] || C[k]; x.fillRect(i, j, 1, 1); } })); return c; };
   let art;
   const make = () => art ||= { man: paint(MAN, {}), dog: paint(DOG, {}), foes: COATS.map(([H, A]) => paint(FOE, { H, A })), live: paint(MAN, { b: '#19b6c9', r: '#ffd23f', h: '#0b1a2e' }), hurt: paint(MAN, Object.fromEntries('hsrbko'.split('').map(k => [k, '#fff']))) };
-  const word = (x, t, px, py, c) => { x.fillStyle = 'rgba(5,14,30,.8)'; x.fillRect(px - 1, py - 1, t.length * 4 + 1, 7); x.fillStyle = c; [...t].forEach((ch, n) => [...GLY[ch]].forEach((b, i) => { if (b === '1') x.fillRect(px + n * 4 + i % 3, py + (i / 3 | 0), 1, 1); })); };
+  const word = (x, t, px, py, c) => { x.fillStyle = 'rgba(5,14,30,.8)'; x.fillRect(px - 1, py - 1, t.length * 4 + 1, 7); x.fillStyle = c; [...t].forEach((ch, n) => [...(GLY[ch] || '')].forEach((b, i) => { if (b === '1') x.fillRect(px + n * 4 + i % 3, py + (i / 3 | 0), 1, 1); })); };
 
   const SWORD = `<svg viewBox="0 0 420 116" aria-hidden="true"><defs><linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".47" stop-color="#cfe4f7"/><stop offset=".5" stop-color="#7f9dbd"/><stop offset="1" stop-color="#e8f4ff"/></linearGradient><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe89a"/><stop offset=".5" stop-color="#f2a81d"/><stop offset="1" stop-color="#a85f06"/></linearGradient></defs>
 <g stroke="#0B1A2E" stroke-width="4" stroke-linejoin="round"><path d="M112 31L352 37 412 58 352 79 112 85Z" fill="url(#st)"/><path d="M120 51H330l22 7-22 7H120Z" fill="#19B6C9" stroke-width="2.500"/><path d="M34 47H98V69H34Z" fill="#8a3b1c"/><path d="M46 47l8 22M62 47l8 22M78 47l8 22" stroke-width="3.500" fill="none"/><circle cx="24" cy="58" r="16" fill="url(#gd)"/><circle cx="24" cy="58" r="6.500" fill="#FF5A3C" stroke-width="3"/><path d="M92 20q14-14 28-12l3 100q-16 2-31-12 9-38 0-76Z" fill="url(#gd)"/><circle cx="108" cy="58" r="9" fill="#FF5A3C" stroke-width="3"/></g><path d="M130 39L350 44" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/><path class="gl" d="M190 8l5 11 11 5-11 5-5 11-5-11-11-5 11-5zM318 84l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" fill="#fff"/></svg>`;
@@ -26,15 +28,15 @@ window.Fight = (() => {
       const $ = s => el.querySelector(s), cv = $('canvas'), x = cv.getContext('2d'), ring = $('.ring0'), fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
       $('.mv').textContent = fine ? 'Mouse or arrow keys' : 'Drag your thumb'; $('.sg').textContent = fine ? 'Click or press space' : 'Tap the big sword';
       root.append(el);
-      const live = window.Live?.on ? Live : null, who = () => { const n = live?.count() || 0; $('.who').textContent = n ? `${n} real ${n === 1 ? 'person is' : 'people are'} at checkout right now.` : 'These are bots. They all want your area.'; }; who();
-      let W, H, k, stars = [], raf, prev = 0, mode = 'card', t = 0, hp, kills, foes, bits, me, pup, cool, arc, safe, next, beam = 0, shake = 0, said = 0, sent = 0, over = false, tapped = 0;
+      const live = window.Live?.on ? Live : null, who = () => { const n = live?.count() || 0; $('.who').textContent = n ? `${n} real ${n === 1 ? 'person is' : 'people are'} at checkout right now.` : 'In real life, your rivals want this spot too.'; }; who();
+      let W, H, k, stars = [], raf, prev = 0, mode = 'card', t = 0, hp, kills, foes, bits, me, pup, cool, arc, safe, next, beam = 0, shake = 0, said = 0, sent = 0, over = false, tapped = 0, named = 0;
       const size = () => { const r = ring.getBoundingClientRect(); k = Math.max(2, Math.min(6, Math.round(Math.min(r.width, r.height * 1.1) / 118 * 2) / 2)); const w = Math.max(60, Math.round(r.width / k)), h = Math.max(60, Math.round(r.height / k)); if (me) { me.x *= w / W; me.y *= h / H; me.tx = me.x; me.ty = me.y; } W = cv.width = w; H = cv.height = h; stars = Array.from({ length: 46 }, (_, i) => [Math.random() * W, Math.random() * H, i % 3]); };
       const reset = () => { t = kills = said = cool = arc = safe = 0; hp = 100; next = .3; foes = []; bits = []; me = { x: W / 2, y: H * .62, f: 1 }; me.tx = me.x; me.ty = me.y; pup = { x: me.x - 14, y: me.y + 6, c: 0 }; for (let i = 0; i < 5; i++) spawn(); $('.kd').textContent = '0 down'; $('.hp i').style.width = '100%'; };
       const beep = (f, d, type = 'square', to = f) => { if (audio?.ctx.state !== 'running') return; const c = audio.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, c.currentTime); o.frequency.exponentialRampToValueAtTime(to, c.currentTime + d); g.gain.setValueAtTime(.07, c.currentTime); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + d); o.connect(g).connect(audio.out); o.start(); o.stop(c.currentTime + d); };
       let bt; const ban = (s, ms = 1300) => { const b = $('.ban'); b.textContent = s; b.hidden = false; b.style.animation = 'none'; b.offsetWidth; b.style.animation = ''; clearTimeout(bt); if (ms) bt = setTimeout(() => { b.hidden = true; }, ms); };
       const boom = (a, b, c, n = 9) => { for (let i = 0; i < n; i++) { const q = Math.random() * 6.3, v = 25 + Math.random() * 60; bits.push({ x: a, y: b, vx: Math.cos(q) * v, vy: Math.sin(q) * v, l: .5, c }); } if (bits.length > 260) bits.splice(0, bits.length - 260); };
       const kill = f => { f.dead = 1; kills++; boom(f.x, f.y, COATS[f.i][f.x % 2 | 0]); $('.kd').textContent = kills + ' down'; };
-      const spawn = () => { const s = Math.random(), m = 8; foes.push({ x: s < .5 ? Math.random() * W : s < .75 ? -m : W + m, y: s < .5 ? -m : Math.random() * H * .7, i: Math.random() * COATS.length | 0, v: 30 + Math.random() * 14, w: Math.random() * 6 }); };
+      const spawn = () => { const s = Math.random(), m = 8; foes.push({ x: s < .5 ? Math.random() * W : s < .75 ? -m : W + m, y: s < .5 ? -m : Math.random() * H * .7, i: Math.random() * COATS.length | 0, n: NAMES[named++ % NAMES.length], v: 30 + Math.random() * 14, w: Math.random() * 6 }); };
       const swing = () => {
         if (mode === 'card') return begin(); if (mode !== 'go' || cool > 0) return; cool = .24; arc = .2; tapped = performance.now(); beep(700, .12, 'sawtooth', 180); navigator.vibrate?.(8);
         const s = $('.sword'); s.classList.remove('sw'); s.offsetWidth; s.classList.add('sw');
@@ -67,7 +69,9 @@ window.Fight = (() => {
         if (me) {
           const all = foes.map(f => ({ y: f.y, d: () => { const z = me.x < f.x ? -1 : 1, b = f.y + Math.sin(f.w) * .8; put(art.foes[f.i], f.x, b, z); blade(f.x, b, z, '#ff8f7a'); } })); all.push({ y: me.y, d: () => { put(safe > 0 && (safe * 20 | 0) % 2 ? art.hurt : art.man, me.x, me.y, me.f); if (arc <= 0) blade(me.x, me.y, me.f, '#e8f4ff'); } }, { y: pup.y, d: () => put(art.dog, pup.x, pup.y, -(pup.f || 1)) });
           live?.players().forEach(p => all.push({ y: p.y * H, d: () => { put(art.live, p.x * W, p.y * H, p.f); word(x, 'LIVE', p.x * W - 8 | 0, p.y * H - 15 | 0, '#7cf0a8'); if (p.s) { x.strokeStyle = '#7cf0a8'; x.beginPath(); x.arc(p.x * W, p.y * H, 22, 0, 7); x.stroke(); } } }));
-          all.sort((a, b) => a.y - b.y).forEach(o => o.d()); foes.slice(0, 9).forEach(f => word(x, 'BOT', f.x - 6 | 0, f.y - 15 | 0, '#a9cbff'));
+          all.sort((a, b) => a.y - b.y).forEach(o => o.d()); 
+          // Name the closest few, and skip any name that would sit on top of another.
+          const tags = []; if (mode !== 'won') foes.filter(f => f.y - 16 > 62 / k).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)).slice(0, 14).forEach(f => { const w = f.n.length * 4, a = Math.max(7, Math.min(W - w - 7, f.x - w / 2)) | 0, b = f.y - 15 | 0; if (tags.length < 6 && !tags.some(q => Math.abs(q[1] - b) < 8 && a < q[0] + q[2] + 2 && q[0] < a + w + 2)) { tags.push([a, b, w]); word(x, f.n, a, b, '#ffd9cf'); } });
           if (arc > 0) { const p = 1 - arc / .2; [['#19b6c9', 5], ['#d9fbff', 2.5]].forEach(([c, w]) => { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.arc(me.x, me.y, 25, p * 6.3 - 2.6, p * 6.3); x.stroke(); }); }
         }
         bits.forEach(b => { x.fillStyle = b.c; x.fillRect(b.x | 0, b.y | 0, 2, 2); });
