@@ -1,6 +1,6 @@
 /* Offline helper for /marcus/. Pages: try the network, fall back to the saved copy after 2 seconds.
    Files: saved copy first. Prices and taken areas: always fresh when online. To retire it, ship a sw.js that only calls registration.unregister(). */
-const V = 'marcus-15', SHELL = ['./', 'funnel.js?v=15', 'trip.js?v=15', 'fight.js?v=15', 'live.js?v=15', 'agent.js?v=15', 'wallet.js?v=15', 'fonts/bric800.woff2', 'fonts/capra.woff2', 'fonts/hanken.woff2', 'img/lair.svg', 'img/stamp.webp', 'img/phone.webp', 'taken.json'];
+const V = 'marcus-16', SHELL = ['./', 'funnel.js?v=16', 'trip.js?v=16', 'fight.js?v=16', 'live.js?v=16', 'agent.js?v=16', 'wallet.js?v=16', 'fonts/bric800.woff2', 'fonts/capra.woff2', 'fonts/hanken.woff2', 'img/lair.svg', 'img/stamp.webp', 'img/phone.webp', 'taken.json'];
 addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))); });
 addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('marcus-') && n !== V).map(n => caches.delete(n)))).then(() => clients.claim())));
 const keep = async (key, r) => { if (r.ok && r.status === 200 && r.type === 'basic') { try { await (await caches.open(V)).put(key, r.clone()); } catch (e) {} } return r; };
