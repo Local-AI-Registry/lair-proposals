@@ -229,8 +229,11 @@ ${foot(`<p class="fine" style="margin:0 0 12px;font-size:15px;color:var(--ink)">
       const leap = () => { if (S.trip || !Trip.ready || S.paid || $('#next').disabled) return; S.trip = 1; save(); Trip.go({ hold: ms => { S.until += ms; save(); tick(); }, end: () => { if ($('.rec')) { $('.rec').scrollTop = 0; Trip.clue($('.paybox')); } } }); };
       rec.onscroll = () => { scr.classList.toggle('end', rec.scrollTop + rec.clientHeight > rec.scrollHeight - 24); if (rec.scrollTop > 70) leap(); };
       // A swipe or wheel anywhere on the page scrolls the receipt too.
-      let y0 = null; box.onwheel = e => { if (STEPS[S.step].id === 'pay' && !rec.contains(e.target)) rec.scrollTop += e.deltaY; };
-      box.ontouchstart = e => { y0 = rec.contains(e.target) ? null : e.touches[0].clientY; }; box.ontouchmove = e => { if (y0 === null || STEPS[S.step].id !== 'pay') return; const y = e.touches[0].clientY; rec.scrollTop += y0 - y; y0 = y; };
+      // If the receipt can't scroll, a real push down still counts.
+      let y0 = null, push = 0; const down = d => { const was = rec.scrollTop; if (d) rec.scrollTop += d; if (rec.scrollTop === was && rec.scrollHeight <= rec.clientHeight + 2) { push += d; if (push > 70) leap(); } }, here = () => STEPS[S.step].id === 'pay' && rec.isConnected;
+      box.onwheel = e => { if (here() && (!rec.contains(e.target) || rec.scrollHeight <= rec.clientHeight + 2)) down(e.deltaY); };
+      box.ontouchstart = e => { y0 = rec.contains(e.target) && rec.scrollHeight > rec.clientHeight + 2 ? null : e.touches[0].clientY; }; box.ontouchmove = e => { if (y0 === null || !here()) return; const y = e.touches[0].clientY; down(y0 - y); y0 = y; };
+      document.onkeydown = e => { if (here() && !$('#trip') && ['ArrowDown', 'PageDown', 'End'].includes(e.key) && !rec.contains(e.target)) down(e.key === 'ArrowDown' ? 40 : 300); };
     } },
 
   { id: 'done', bg: 'coral', clouds: [['left:-50px', '40%', 130], ['right:-50px', '52%', 140, -1]],

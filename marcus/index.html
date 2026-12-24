@@ -150,6 +150,8 @@ html{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100
 @media(min-width:900px){.scr,.tl{max-width:560px}}
 @media(max-width:300px){#logo{padding:0 7px}#logo img{height:12px!important}#clock{font-size:16px;gap:4px;padding:0 7px}#clock small{font-size:12px}#clock i{width:7px;height:7px}#top{gap:6px;padding-left:10px;padding-right:10px}.pop{max-width:250px}}
 .paybox{width:100%;max-width:440px;position:relative;border-radius:18px}.paybox #wal{position:relative;z-index:1;min-height:58px;background:#000;border-radius:18px;overflow:hidden;padding:1.5px}.paybox #wal.wait{position:absolute;inset:0;opacity:0;pointer-events:none}#next[hidden]{display:none!important}
+@media(min-height:481px){.scr{max-height:400px}} /* the receipt always scrolls, even on a huge screen */
+@media(min-height:481px){#app[data-id=pay] .foot{margin-top:8px}}
 </style>
 </head>
 <body>
@@ -160,9 +162,9 @@ html{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100
   <div id="bgart"></div>
   <main id="s"><h1>He gets your business named in AI</h1><p class="sub">Named in AI by day 90. Guaranteed. $5 today, then $5,000 a month after 30 days. No contract. Cancel anytime.</p><p class="sub"><a href="offer/">See prices and what you get</a></p></main>
 </div>
-<script src="trip.js?v=8"></script>
-<script src="wallet.js?v=8"></script>
-<script src="funnel.js?v=8"></script>
-<script src="agent.js?v=8" defer></script>
+<script src="trip.js?v=9"></script>
+<script src="wallet.js?v=9"></script>
+<script src="funnel.js?v=9"></script>
+<script src="agent.js?v=9" defer></script>
 </body>
 </html>
