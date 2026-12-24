@@ -1,7 +1,7 @@
 /* The checkout surprise: scroll the receipt, the page tears open, you jump, you land back at checkout.
    Runs once per visitor. Add ?jump to the link to go straight there. */
 window.Trip = (() => {
-  const SRC = 'img/jump-dog.mp4', LINE = [7.35, 10.05, "Let's do this again. Together!"];
+  const SRC = 'img/jump-pup.mp4', LINE = [7.35, 10.05, "Let's do this again. Together!"];
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   let vid, buf, ctx, on = false, wait;
   // Footage loads in the background a few screens early. If it isn't ready, the receipt just scrolls.
