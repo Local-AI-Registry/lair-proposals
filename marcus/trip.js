@@ -33,7 +33,7 @@ window.Trip = (() => {
   const E = 'cubic-bezier(.7,0,.2,1)', done = a => a.finished.catch(() => {});
 
   const go = async o => { try { return await run(o); } catch (e) { document.querySelector('#trip')?.remove(); const a = document.querySelector('#app'); a.style.visibility = ''; a.inert = false; on = false; o.end(); return false; } };
-  async function run({ hold, end }) {
+  async function run({ hold, end, game }) {
     if (on || !vid || still.matches) return false; on = true;
     const t0 = Date.now(), app = document.querySelector('#app'), root = document.createElement('div'); root.id = 'trip'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'A short jungle adventure');
     root.innerHTML = `<div class="world"><div class="glow"></div><p class="cap" hidden></p><i class="white"></i></div><div class="ctl"><button class="snd" aria-label="Turn sound off">Sound off</button><button class="skip">Skip</button></div>`;
@@ -66,11 +66,17 @@ window.Trip = (() => {
     root.classList.remove('open'); cap.hidden = true;
     if (gain) gain.gain.linearRampToValueAtTime(0, ctx.currentTime + .5);
     await done(white.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, fill: 'forwards' }));
+    // 3b. the arcade fight, if there is one. It ends with 'pay' or 'back'.
+    let went; if (game && window.Fight) {
+      vid.pause(); vid.remove(); try { src?.stop(); } catch (e) {}
+      const out = ctx?.createGain(); if (out) { out.connect(ctx.destination); out.gain.value = gain && snd.textContent === 'Sound on' ? 0 : 1; snd.hidden = ctx.state !== 'running'; snd.onclick = () => { const off = out.gain.value > 0; out.gain.value = off ? 0 : 1; snd.textContent = off ? 'Sound on' : 'Sound off'; snd.setAttribute('aria-label', off ? 'Turn sound on' : 'Turn sound off'); }; }
+      root.classList.add('open'); went = await Fight.play(root, { ...game, audio: out && { ctx, out }, skip: skipB }); root.classList.remove('open');
+    }
     u.hidden = d.hidden = false; sync(); const c = { duration: 620, easing: 'cubic-bezier(.5,0,.1,1)', fill: 'forwards' };
     u.animate([{ transform: 'translateY(-72%) rotate(-9deg)' }, { transform: 'none' }], c); await done(d.animate([{ transform: 'translateY(72%) rotate(7deg)' }, { transform: 'none' }], c));
     navigator.vibrate?.(25); hold(Date.now() - t0); // the hold timer doesn't run while they're away
     app.style.visibility = ''; app.inert = false; vid.pause(); try { src?.stop(); } catch (e) {}
-    await done(root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' })); root.remove(); on = false; end(); return true;
+    await done(root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' })); root.remove(); on = false; end(went); return true;
   }
 
   // The clue: Marcus's bulldog cannonballs into the button, then paddles off.

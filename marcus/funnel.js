@@ -221,12 +221,12 @@ const STEPS = [
 ${foot(`<p class="fine" style="margin:0 0 12px;font-size:15px;color:var(--ink)">You pay ${money(CFG.first)} today. Then ${money(CFG.monthly)} a month from ${fmt(nextBill())} until you cancel.${CFG.preview ? ' <b>Preview: no card is charged.</b>' : ''}</p><div class="paybox"><button class="go ap" id="next">Pay ${money(CFG.first)}</button><div id="wal" hidden></div></div><button class="lnk" id="cc">Use a card</button>`)}`,
     on: () => {
       const pays = async e => { if (!navigator.onLine) return note('No signal. Your spot is saved. Try again in a moment.', 5000); const r = run; e.currentTarget.textContent = 'One moment...'; $('#next').disabled = true; $('#cc').disabled = true; await CFG.pay(); if (r !== run) return; S.paid = 1; next(); }; onNext(pays); $('#cc').onclick = pays;
-      const rec = $('.rec'), scr = $('.scr'), pb = $('.paybox'); Trip.load(); if (S.trip === FILM) Trip.clue(pb);
+      const rec = $('.rec'), scr = $('.scr'), pb = $('.paybox'); Trip.load(); if (S.trip === FILM) Trip.clue(pb); window.Live?.join();
       if (!CFG.preview && self.Wallet && navigator.onLine) { const r = run, wal = $('#wal'); wal.className = 'wait'; wal.hidden = false; Wallet.mount(wal, payRef(), {
         show: ok => { if (r !== run) return; wal.className = ok ? '' : 'wait'; wal.hidden = !ok; $('#next').hidden = ok; },
         paid: () => { S.paid = 1; S.step = STEPS.length - 1; draw(); },
         fail: m => note(m || "That didn't go through. You weren't charged. Try again.", 6000) }); }
-      const leap = () => { if (S.trip === FILM || !Trip.ready || S.paid || $('#next').disabled) return; S.trip = FILM; save(); Trip.go({ hold: ms => { S.until += ms; save(); tick(); }, end: () => { if ($('.rec')) { $('.rec').scrollTop = 0; Trip.clue($('.paybox')); } } }); };
+      const leap = () => { if (S.trip === FILM || !Trip.ready || S.paid || $('#next').disabled) return; S.trip = FILM; save(); Trip.go({ hold: ms => { S.until += ms; save(); tick(); }, game: { price: money(CFG.first), terms: `${money(CFG.first)} today. Then ${money(CFG.monthly)} a month from ${fmt(nextBill())} until you cancel.` }, end: went => { if (!$('.rec')) return; $('.rec').scrollTop = 0; Trip.clue($('.paybox')); const b = $('#next'); if (went === 'pay' && !b.hidden && !b.disabled) b.click(); } }); };
       rec.onscroll = () => { scr.classList.toggle('end', rec.scrollTop + rec.clientHeight > rec.scrollHeight - 24); if (rec.scrollTop > 70) leap(); };
       // A swipe or wheel anywhere on the page scrolls the receipt too.
       // If the receipt can't scroll, a real push down still counts.
@@ -249,7 +249,7 @@ const tasks = () => [
 
 /* ---------- state ---------- */
 const KEY = 'lair-claim-v3' + (new URLSearchParams(location.search).has('jump') ? '-demo' : ''); // the demo link never touches a real visitor's answers
-const FILM = 2; // raise this when the video changes, so everyone sees the new one once
+const FILM = 3; // raise this when the video changes, so everyone sees the new one once
 let S = { step: 0, type: '', noun: '', label: '', biz: '', zip: '', topics: [], pain: '', area: null, until: 0, ok: 0, paid: 0, manual: 0, auto: 0, pid: '', addr: '', trip: 0 };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -332,6 +332,7 @@ function draw(soft) {
   $('#back').hidden = !S.step || s.id === 'done'; $('#pr').hidden = S.step > 0; s.on?.(); tick(); save(); sync();
   if (S.step >= STEPS.findIndex(x => x.id === 'team') && s.id !== 'done') Trip.load();
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', TINT_BG[s.bg]);
+  if (s.id !== 'pay' && window.Live?.on) Live.leave();
   if (!soft && S.step && s.id !== 'name') { const t = $('#s h1'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } } // screen readers start at the top of each screen
   if (s.id === 'start') pre('https://places.googleapis.com'); if (['parts', 'days', 'pay'].includes(s.id) && !CFG.preview) pre('https://buy.stripe.com');
   if (!soft) (window.dataLayer = window.dataLayer || []).push({ event: 'funnel_step', step: s.id });
