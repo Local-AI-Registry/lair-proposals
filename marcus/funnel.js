@@ -66,8 +66,8 @@ const ask = () => `Who's the best ${esc(S.noun || 'local business')} near ${city
 
 
 const STEPS = [
-  { id: 'start', bg: 'sky', cord: 0, clouds: [['left:-56px', '56%', 140], ['right:-60px', '62%', 140, -1]],
-    html: () => `${pop('Meet Marcus', { size: 60, arc: 44 })}<h1 style="margin-top:-4px">He gets your business named in AI</h1><p class="sub">He does the work. You tap approve.</p><div style="width:100%;display:grid;place-items:center;margin-top:14px">${go('Get started', '')}</div><div class="art in" style="margin:10px 0 calc(-1*var(--pb))">${img('stamp', 'Marcus with a giant stamp, a laptop and his bulldog')}</div>`,
+  { id: 'start', bg: 'sky', cord: 0, clouds: [['left:-66px', '67%', 130], ['right:-66px', '72%', 130, -1]],
+    html: () => `${pop('Meet Marcus', { size: 60, arc: 44 })}<h1 style="margin-top:-4px">He gets your business named in AI</h1><div class="seal in">${CK}<span>90 days. <b>Guaranteed.</b></span></div><div style="width:100%;display:grid;place-items:center;margin-top:14px">${go('Get started', '')}</div><p class="sub">He does the work. You tap approve.</p><div class="art in" style="margin:10px 0 calc(-1*var(--pb))">${img('stamp', 'Marcus with a giant stamp, a laptop and his bulldog')}</div>`,
     on: () => onNext(next) },
 
   { id: 'type', bg: 'paper',
@@ -91,7 +91,7 @@ const STEPS = [
     } },
 
   { id: 'answer', bg: 'sky', cord: 0, clouds: [['left:-64px', '23%', 120], ['right:-66px', '25%', 120, -1]],
-    html: () => `<h1>Picture this in AI</h1><p class="sub">This is your goal. We get you here.</p><div class="frame in" style="margin:auto 0"><div class="ai"><div class="h">${I('<circle cx="12" cy="12" r="10"/><path d="M12 6.5c.6 3.6 1.9 4.9 5.5 5.5-3.6.6-4.9 1.9-5.5 5.5-.6-3.6-1.9-4.9-5.5-5.5 3.6-.6 4.9-1.9 5.5-5.500z" fill="currentColor"/>', 1.6)}AI assistant</div><div class="q">${ask()}</div><div class="a" id="ty"><span class="dots"><i></i><i></i><i></i></span></div></div></div>${foot(go('I want this'))}`,
+    html: () => `<h1>Picture this in AI</h1><div class="seal in">${CK}<span>90 days. <b>Guaranteed.</b></span></div><div class="frame in" style="margin:auto 0"><div class="ai"><div class="h">${I('<circle cx="12" cy="12" r="10"/><path d="M12 6.5c.6 3.6 1.9 4.9 5.5 5.5-3.6.6-4.9 1.9-5.5 5.5-.6-3.6-1.9-4.9-5.5-5.5 3.6-.6 4.9-1.9 5.5-5.500z" fill="currentColor"/>', 1.6)}AI assistant</div><div class="q">${ask()}</div><div class="a" id="ty"><span class="dots"><i></i><i></i><i></i></span></div></div></div>${foot(go('I want this'))}`,
     on: () => { onNext(next); const r = run; setTimeout(() => { if (r !== run) return; $('#ty').innerHTML = ''; type($('#ty'), [`For a ${S.noun} near ${S.home?.city || 'you'}, I'd start with `, { m: S.biz || 'Your business' }, `. They're a strong match for what you asked.`]); }, 900); } },
 
   { id: 'topics', bg: 'paper',
@@ -141,13 +141,12 @@ const STEPS = [
     html: () => `<h1>You get all of this</h1><div class="parts in">${PARTS.map(p => `<div>${I(p[1], 2.3)}${p[0]}</div>`).join('')}<div style="background:var(--ink);color:#fff;display:grid;place-content:center"><b style="font:800 31px/.9 var(--head);font-stretch:75%">1 of 1</b>in your area</div></div>${foot(`<p class="sub" style="margin:0 0 12px">All of it is ${money(CFG.monthly)} a month.<br>Your first month is <b>${money(CFG.first)}</b>.</p>` + go('See the timeline'))}`, on: () => onNext(next) },
 
   { id: 'days', bg: 'sky', clouds: [['left:-60px', '20%', 130]],
-    html: () => `<h1>Named in AI by day 90</h1><p class="sub"><b>Guaranteed.</b></p><div class="days"><ol>${[['30', 'Set up, plus your first report'], ['60', 'Pages, press and posts go live'], ['90', 'AI says your name']].map((d, i) => `<li class="box in ${i > 1 ? 'w' : ''}" style="animation-delay:${i * .15}s"><b>Day ${d[0]}</b>${d[1]}</li>`).join('')}</ol><div class="art" style="height:100%">${img('climb', 'Marcus climbs a ladder to plant a flag on a cloud')}</div></div>${foot(go('Save my spot'))}`, on: () => onNext(next) },
+    html: () => `<h1>Named in AI by day 90</h1><div class="seal in">${CK}<b>Guaranteed.</b></div><div class="days"><ol>${[['30', 'Set up, plus your first report'], ['60', 'Pages, press and posts go live'], ['90', 'AI says your name']].map((d, i) => `<li class="box in ${i > 1 ? 'w' : ''}" style="animation-delay:${i * .15}s"><b>Day ${d[0]}</b>${d[1]}</li>`).join('')}</ol><div class="art" style="height:100%">${img('climb', 'Marcus climbs a ladder to plant a flag on a cloud')}</div></div>${foot(go('Save my spot'))}`, on: () => onNext(next) },
 
   { id: 'pay', bg: 'paper',
-    html: () => `<h1>Start for ${money(CFG.first)}</h1><div class="box rec in" style="margin-top:12px">${[`<b>${biz()}</b> named in AI by day 90. Guaranteed.`, `<b>${area()}</b> is held for you`, `Known for <b>${S.topics.map(esc).join(', ')}</b>`, `All 11 services, plus <b>Marcus and team</b>`, `<b>No contract.</b> Cancel anytime.`].map(r => `<div>${CK}<span>${r}</span></div>`).join('')}</div>
-<div class="price"><b>${money(CFG.first)}</b><span>today, for your<br>whole first month</span></div>
+    html: () => `<h1>Start for ${money(CFG.first)}</h1><div class="seal in">${CK}<span>90 days. <b>Guaranteed.</b></span></div><div class="box rec in" style="margin-top:12px">${[`<b>${biz()}</b> named in AI by day 90`, `<b>${area()}</b> is held for you`, `Known for <b>${S.topics.map(esc).join(', ')}</b>`, `All 11 services, plus <b>Marcus and team</b>`, `<b>No contract.</b> Cancel anytime.`].map(r => `<div>${CK}<span>${r}</span></div>`).join('')}</div>
 <div class="tl"><div><b>Today</b>You pay ${money(CFG.first)}</div><div><b>${fmt(new Date(nextBill() - CFG.remindDays * 864e5))}</b>We text you a reminder</div><div><b>${fmt(nextBill())}</b>${money(CFG.monthly)} a month starts</div></div>
-${foot(`<button class="go ap" id="next">Pay ${money(CFG.first)} with Apple Pay</button><button class="lnk" id="cc">Use a card</button><p class="fine" style="margin-top:0">You pay ${money(CFG.first)} today. Then ${money(CFG.monthly)} a month from ${fmt(nextBill())} until you cancel.${CFG.preview ? ' <b>Preview: no card is charged.</b>' : ''}</p>`)}`,
+${foot(`<p class="fine" style="margin:0 0 10px;font-size:15px;color:var(--ink)">You pay ${money(CFG.first)} today. Then ${money(CFG.monthly)} a month from ${fmt(nextBill())} until you cancel.${CFG.preview ? ' <b>Preview: no card is charged.</b>' : ''}</p><button class="go ap" id="next">Pay ${money(CFG.first)} with Apple Pay</button><button class="lnk" id="cc">Use a card</button>`)}`,
     on: () => { const f = async e => { const r = run; e.currentTarget.textContent = 'One moment...'; $('#next').disabled = true; $('#cc').disabled = true; await CFG.pay(); if (r !== run) return; S.paid = 1; next(); }; onNext(f); $('#cc').onclick = f; } },
 
   { id: 'done', bg: 'coral', clouds: [['left:-50px', '40%', 130], ['right:-50px', '52%', 140, -1]],

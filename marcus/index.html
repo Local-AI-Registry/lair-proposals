@@ -93,7 +93,7 @@ input{display:block;width:100%;height:56px;margin-top:5px;border-radius:16px;bor
 .faces .p{border:2.5px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--c);aspect-ratio:4/4.6}
 .faces img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;mix-blend-mode:multiply;display:block}
 .faces figcaption{margin-top:3px}.faces figcaption small{display:block;font-weight:500;font-size:13px}
-.faces.d{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.faces.d .p{aspect-ratio:auto;height:min(118px,14.5vh)}.faces.d img{object-fit:contain;object-position:50% 100%}
+.faces.d{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.faces.d .p{aspect-ratio:auto;height:min(118px,13.4vh)}.faces.d img{object-fit:contain;object-position:50% 100%}
 .parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%;margin:auto 0}
 .parts div{background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:16px;padding:10px 5px;font:700 16px/1.1 var(--text)}.parts svg{display:block;width:32px;height:32px;margin:0 auto 5px;color:var(--blue)}
 .days{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px;width:100%;flex:1 1 0!important;min-height:0;margin-top:12px}
@@ -109,6 +109,8 @@ input{display:block;width:100%;height:56px;margin-top:5px;border-radius:16px;bor
 .faces:not(.d){max-width:500px;gap:7px 8px;margin-top:12px}.faces:not(.d) .p{aspect-ratio:auto!important;height:min(120px,11.4vh)!important}.faces:not(.d) img{object-fit:contain;object-position:50% 100%}
 #app[data-id=team] .pop{max-width:min(100%,54vh)}
 @media (prefers-reduced-motion:reduce){.strip{overflow-x:auto}}
+.seal{display:inline-flex;align-items:center;gap:9px;margin-top:11px;padding:8px 17px 8px 12px;background:var(--coral);color:var(--ink);border:2.5px solid var(--ink);border-radius:13px;font:800 27px/1 var(--head);font-stretch:75%;letter-spacing:-.01em;rotate:-2deg;box-shadow:3px 4px 0 var(--ink);white-space:nowrap}.seal svg{width:24px;height:24px;flex:none}.seal b{font-weight:800}
+@media(min-width:900px){.seal{font-size:33px}}@media(max-height:660px){.seal{font-size:21px;margin-top:7px;padding:5px 13px 5px 9px}.seal svg{width:18px;height:18px}}
 </style>
 </head>
 <body>
@@ -118,6 +120,6 @@ input{display:block;width:100%;height:56px;margin-top:5px;border-radius:16px;bor
   <div id="bgart"></div>
   <main id="s"><h1>Meet Marcus</h1><p class="sub">He gets your business named in AI.</p></main>
 </div>
-<script src="funnel.js"></script>
+<script src="funnel.js?v=2"></script>
 </body>
 </html>
