@@ -197,7 +197,7 @@ const STEPS = [
     on: () => onNext(() => { if (S.ok > 2) return next(); $('#next').disabled = true; box.querySelectorAll('.steps i')[S.ok].classList.add('f'); $('#st').classList.add('hit'); $('#tk').classList.remove('in'); $('#tk').classList.add('done', 'gone'); S.ok++; save(); const r = run; setTimeout(() => { if (r !== run) return; S.ok > 2 ? next() : draw(1); }, 950); }) },
 
   { id: 'press', bg: 'sky', clouds: [['left:-60px', '40%', 130], ['right:-60px', '46%', 120, -1]],
-    html: () => `${pop('Big news', { size: 80, arc: 38 })}<h1 style="margin-top:-6px">You may have seen us</h1><div class="table" role="img" aria-label="A kitchen table from above, covered in newspapers. Local AI Registry guarantees AI visibility. The first B2A platform for local business. Also carried by Yahoo Finance, Nasdaq, AFP and The National Law Review."><div><img src="img/newsstand.webp" alt="" width="3040" height="760"><img src="img/newsstand.webp" alt="" width="3040" height="760"></div></div><p class="sub">Named in AI by day 90. Guaranteed.</p>${foot(go('Meet the team'))}`, on: () => onNext(next) },
+    html: () => `${pop('Big news', { size: 80, arc: 38 })}<h1 style="margin-top:-6px">You may have seen us</h1><div class="table" role="img" aria-label="A kitchen table from above, covered in newspapers. Local AI Registry guarantees AI visibility. The first B2A platform for local business. Also carried by Yahoo Finance, Nasdaq, AFP and The National Law Review."><div><img src="img/press-table.webp" alt="" width="3040" height="760"><img src="img/press-table.webp" alt="" width="3040" height="760"></div></div><p class="sub">Named in AI by day 90. Guaranteed.</p>${foot(go('Meet the team'))}`, on: () => onNext(next) },
 
   { id: 'team', bg: 'paper',
     html: () => `${pop('500 years', { size: 78, arc: 34 })}<h1 style="margin-top:-8px;font-size:clamp(30px,8.6vw,46px)">of combined digital and medical experience</h1><div class="faces in">${TEAM.map((t, i) => `<figure><div class="p" style="--c:${TINT[(i + (i / 5 | 0)) % 6]}"><img src="img/t-${t}.webp" alt=""></div><figcaption>${t === 'flavia' ? 'Flávia' : t[0].toUpperCase() + t.slice(1)}</figcaption></figure>`).join('')}</div>${foot(go('See where they worked'))}`, on: () => onNext(next) },
@@ -363,7 +363,7 @@ function tick() {
 }
 setInterval(tick, 1000);
 addEventListener('pageshow', e => { if (e.persisted && STEPS[S.step].id === 'pay') draw(); });
-const art = ['phone', 'shop', 'head', 'newsstand', ...TEAM.map(t => 't-' + t), ...DOCS.map((d, i) => 'd' + (i + 1)), 'climb', 'jump', 'dog', 'dog-swim'];
+const art = ['phone', 'shop', 'head', 'press-table', ...TEAM.map(t => 't-' + t), ...DOCS.map((d, i) => 'd' + (i + 1)), 'climb', 'jump', 'dog', 'dog-swim'];
 const ART = [...art];
 const warm = () => { if (!navigator.onLine) return; const n = art.shift(); if (!n) { if (!slow() && !warm.z) { warm.z = 1; (async () => { const sw = 'serviceWorker' in navigator && await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 8000))]).catch(() => 0); sw?.active?.postMessage({ keep: [...ART.map(n => `img/${n}.webp`), ...BRANDS.flatMap(b => b[0] === '<' ? [...b.matchAll(/src="([^"]+)"/g)].map(m => m[1]) : 'img/' + b), 'offer/', 'offer.json', ...Array.from({ length: 10 }, (_, i) => `zips/${i}.csv`)] }); })(); } return; } const i = new Image(); i.onload = i.onerror = warm; i.src = `img/${n}.webp`; };
 document.readyState === 'complete' ? warm() : addEventListener('load', () => { warm(); warm(); });
