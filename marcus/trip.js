@@ -1,7 +1,7 @@
 /* The checkout surprise: scroll the receipt, the page tears open, you jump, you land back at checkout.
    Runs once per visitor. Add ?jump to the link to go straight there. */
 window.Trip = (() => {
-  const SRC = 'img/jump.mp4', LINE = [6.8, 10.2, "Let's do this again. Together!"];
+  const SRC = 'img/jump-dog.mp4', LINE = [7.35, 10.05, "Let's do this again. Together!"];
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   let vid, buf, ctx, on = false, wait;
   // Footage loads in the background a few screens early. If it isn't ready, the receipt just scrolls.
@@ -26,7 +26,7 @@ window.Trip = (() => {
       const h = document.createElement('div'); h.className = 'half ' + (top ? 'up' : 'dn'); h.inert = true; h.setAttribute('aria-hidden', 'true');
       const edge = document.createElement('div'); edge.className = 'edge'; edge.style.clipPath = poly(B, top, top ? 11 : -11);
       const face = document.createElement('div'); face.className = 'face'; face.style.clipPath = poly(A, top, 0);
-      face.append(app.cloneNode(true)); h.append(edge, face); return h;
+      const copy = app.cloneNode(true); copy.querySelectorAll('iframe').forEach(f => f.remove()); face.append(copy); h.append(edge, face); return h;
     };
     const u = mk(true), d = mk(false); return { u, d, sync: () => [u, d].forEach(h => { const r = h.querySelector('.rec'); if (r) r.scrollTop = scroll; }) };
   }
@@ -74,8 +74,8 @@ window.Trip = (() => {
   }
 
   // The clue: Marcus's bulldog cannonballs into the button, then paddles off.
-  const clue = btn => {
-    if (btn.closest('.pool')) return; const w = document.createElement('div'); w.className = 'pool'; btn.replaceWith(w); w.append(btn);
+  const clue = w => {
+    if (!w || w.classList.contains('pool')) return; w.classList.add('pool'); // never move the button: that would reload Apple Pay
     w.insertAdjacentHTML('beforeend', `<div class="fx" aria-hidden="true"><div class="air"><div class="jx"><img class="jy" src="img/dog.webp" alt=""></div><div class="sx"><div class="sy"><img src="img/dog-swim.webp" alt=""></div></div></div><div class="hit"><i class="ring"></i><i class="ring"></i>${[-26, -17, -8, 7, 16, 27].map((x, i) => `<b style="--x:${x}px;--y:${-18 - (i * 7) % 15}px;--s:${4 + i % 3}px"></b>`).join('')}</div><div class="sx wk"><svg viewBox="0 0 44 8"><path d="M44 4q-6-5-11 0t-11 0-11 0-11 0"/></svg></div></div>`);
   };
   return { load, go, clue, get ready() { return !!vid; } };

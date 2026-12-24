@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' blob: https://places.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://js.stripe.com https://*.js.stripe.com; frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.stripe.com; font-src 'self'; media-src 'self' blob:; connect-src 'self' blob: https://places.googleapis.com https://localairegistry.com https://api.stripe.com; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Get your business named in AI | Local AI Registry</title>
 <meta name="claude:search" content="A tap-through sign-up funnel for Local AI Registry, a service that gets local businesses named in AI answers. You meet Marcus, an inked cartoon AI engineer with a French bulldog, pick a business type, see your name in an AI answer, claim an area on a map, approve sample work and reach a $5 first-month checkout. Flat blue, coral and paper screens with thick ink outlines and arched 3D lettering. Also called a self-service flow, quiz funnel or onboarding prototype.">
@@ -149,6 +149,7 @@ html{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100
 @media(horizontal-viewport-segments:2){#s{max-width:min(520px,env(viewport-segment-width 0 0,520px));margin:0}#net{left:calc(env(viewport-segment-width 0 0,100vw)/2)}}
 @media(min-width:900px){.scr,.tl{max-width:560px}}
 @media(max-width:300px){#logo{padding:0 7px}#logo img{height:12px!important}#clock{font-size:16px;gap:4px;padding:0 7px}#clock small{font-size:12px}#clock i{width:7px;height:7px}#top{gap:6px;padding-left:10px;padding-right:10px}.pop{max-width:250px}}
+.paybox{width:100%;max-width:440px;position:relative;border-radius:18px}.paybox #wal{position:relative;z-index:1;min-height:58px;background:#000;border-radius:18px;overflow:hidden;padding:1.5px}.paybox #wal.wait{position:absolute;inset:0;opacity:0;pointer-events:none}#next[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -159,8 +160,9 @@ html{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100
   <div id="bgart"></div>
   <main id="s"><h1>He gets your business named in AI</h1><p class="sub">Named in AI by day 90. Guaranteed. $5 today, then $5,000 a month after 30 days. No contract. Cancel anytime.</p><p class="sub"><a href="offer/">See prices and what you get</a></p></main>
 </div>
-<script src="trip.js?v=7"></script>
-<script src="funnel.js?v=7"></script>
-<script src="agent.js?v=7" defer></script>
+<script src="trip.js?v=8"></script>
+<script src="wallet.js?v=8"></script>
+<script src="funnel.js?v=8"></script>
+<script src="agent.js?v=8" defer></script>
 </body>
 </html>

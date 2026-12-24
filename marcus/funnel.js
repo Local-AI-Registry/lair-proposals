@@ -12,13 +12,12 @@ const CFG = {
   taken: (zips, type) => !CFG.preview ? zips.map(z => z.zip).filter(z => (sold[type] || []).includes(z)) : zips.slice(2).map(z => [hash(z.zip + type), z.zip]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1]),
   // Live: hand off to Stripe's own secure page (Apple Pay, Google Pay, card). We never see a card number.
   pay: () => CFG.preview || !CFG.payLink ? new Promise(r => setTimeout(r, 1300)) : new Promise(() => {
-    const tag = s => String(s || '').replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '');
-    const ref = [S.area?.zip, tag(S.type), tag(S.biz).slice(0, 60), tag(S.pid)].join('__').slice(0, 200);
-    location.href = CFG.payLink + (CFG.payLink.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent(ref);
+    location.href = CFG.payLink + (CFG.payLink.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent(payRef());
   })
 };
 let sold = {};
 if (!CFG.preview) fetch('taken.json', { cache: 'no-cache' }).then(r => r.json()).then(t => { sold = t; }).catch(() => {});
+const payRef = () => { const tag = s => String(s || '').replace(/[^\w-]+/g, '-').replace(/^-|-$/g, ''); return [S.area?.zip, tag(S.type), tag(S.biz).slice(0, 60), tag(S.pid)].join('__').slice(0, 200); };
 const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const $ = s => document.querySelector(s), box = $('#s');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -219,11 +218,15 @@ const STEPS = [
   { id: 'pay', bg: 'paper',
     html: () => `<h1>Start for ${money(CFG.first)}</h1><div class="seal in">${CK}<span>90 days. <b>Guaranteed.</b></span></div><div class="scr"><div class="box rec" tabindex="0" role="region" aria-label="Your receipt">${[`<b>${biz()}</b> named in AI by day 90`, `<b>${area()}</b> is held for you`, `Known for <b>${S.topics.map(esc).join(', ')}</b>`, `<b>No contract.</b> Cancel anytime.`].map(r => `<div>${CK}<span>${r}</span></div>`).join('')}${PARTS.map(p => `<div class="li"><span>${p[0]}</span><span>Included</span></div>`).join('')}<div class="li"><span>Marcus and the full team</span><span>Included</span></div><div class="li"><b>Due today</b><b>${money(CFG.first)}</b></div></div><div class="more" aria-hidden="true">Scroll your receipt${I('<path d="M6 9l6 6 6-6"/>', 3.4)}</div></div>
 <div class="tl"><div><b>Today</b>You pay ${money(CFG.first)}</div><div><b>${fmt(new Date(nextBill() - CFG.remindDays * 864e5))}</b>We send a reminder</div><div><b>${fmt(nextBill())}</b>${money(CFG.monthly)} a month starts</div></div>
-${foot(`<p class="fine" style="margin:0 0 12px;font-size:15px;color:var(--ink)">You pay ${money(CFG.first)} today. Then ${money(CFG.monthly)} a month from ${fmt(nextBill())} until you cancel.${CFG.preview ? ' <b>Preview: no card is charged.</b>' : ''}</p><button class="go ap" id="next">Pay ${money(CFG.first)}${self.ApplePaySession || CFG.preview ? ' with Apple Pay' : ' now'}</button><button class="lnk" id="cc">Use a card</button>`)}`,
+${foot(`<p class="fine" style="margin:0 0 12px;font-size:15px;color:var(--ink)">You pay ${money(CFG.first)} today. Then ${money(CFG.monthly)} a month from ${fmt(nextBill())} until you cancel.${CFG.preview ? ' <b>Preview: no card is charged.</b>' : ''}</p><div class="paybox"><button class="go ap" id="next">Pay ${money(CFG.first)}</button><div id="wal" hidden></div></div><button class="lnk" id="cc">Use a card</button>`)}`,
     on: () => {
       const pays = async e => { if (!navigator.onLine) return note('No signal. Your spot is saved. Try again in a moment.', 5000); const r = run; e.currentTarget.textContent = 'One moment...'; $('#next').disabled = true; $('#cc').disabled = true; await CFG.pay(); if (r !== run) return; S.paid = 1; next(); }; onNext(pays); $('#cc').onclick = pays;
-      const rec = $('.rec'), scr = $('.scr'); Trip.load(); if (S.trip) Trip.clue($('#next'));
-      const leap = () => { if (S.trip || !Trip.ready || S.paid || $('#next').disabled) return; S.trip = 1; save(); Trip.go({ hold: ms => { S.until += ms; save(); tick(); }, end: () => { if ($('.rec')) { $('.rec').scrollTop = 0; Trip.clue($('#next')); } } }); };
+      const rec = $('.rec'), scr = $('.scr'), pb = $('.paybox'); Trip.load(); if (S.trip) Trip.clue(pb);
+      if (!CFG.preview && self.Wallet && navigator.onLine) { const r = run, wal = $('#wal'); wal.className = 'wait'; wal.hidden = false; Wallet.mount(wal, payRef(), {
+        show: ok => { if (r !== run) return; wal.className = ok ? '' : 'wait'; wal.hidden = !ok; $('#next').hidden = ok; },
+        paid: () => { S.paid = 1; S.step = STEPS.length - 1; draw(); },
+        fail: m => note(m || "That didn't go through. You weren't charged. Try again.", 6000) }); }
+      const leap = () => { if (S.trip || !Trip.ready || S.paid || $('#next').disabled) return; S.trip = 1; save(); Trip.go({ hold: ms => { S.until += ms; save(); tick(); }, end: () => { if ($('.rec')) { $('.rec').scrollTop = 0; Trip.clue($('.paybox')); } } }); };
       rec.onscroll = () => { scr.classList.toggle('end', rec.scrollTop + rec.clientHeight > rec.scrollHeight - 24); if (rec.scrollTop > 70) leap(); };
       // A swipe or wheel anywhere on the page scrolls the receipt too.
       let y0 = null; box.onwheel = e => { if (STEPS[S.step].id === 'pay' && !rec.contains(e.target)) rec.scrollTop += e.deltaY; };
