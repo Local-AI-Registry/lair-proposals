@@ -9,8 +9,9 @@ window.Wallet = (() => {
     const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reference: ref }), signal: AbortSignal.timeout?.(8000) });
     if (!r.ok) throw 0; const { data } = await r.json(); await script();
     const checkout = window.Stripe(KEY).initCheckoutElementsSdk({ clientSecret: data.clientSecret }), never = 'never';
-    const el = checkout.createExpressCheckoutElement({ buttonHeight: 55, buttonType: { applePay: 'subscribe', googlePay: 'subscribe' }, buttonTheme: { applePay: 'black', googlePay: 'black' }, paymentMethods: { applePay: 'always', googlePay: 'always', link: never, paypal: never, amazonPay: never, klarna: never }, layout: { maxColumns: 1, maxRows: 1, overflow: 'never' } });
-    const w = { el, ok: false, hooks }, ready = m => { w.ok = !!(m && (m.applePay || m.googlePay)); w.hooks.show(w.ok); };
+    const el = checkout.createExpressCheckoutElement({ buttonHeight: 55, buttonType: { applePay: 'subscribe', googlePay: 'subscribe' }, buttonTheme: { applePay: 'black', googlePay: 'black' }, paymentMethods: { applePay: 'always', googlePay: 'always', link: never, paypal: never, amazonPay: never, klarna: never }, layout: { maxColumns: 1, maxRows: 1 } });
+    // Don't add layout.overflow:'never' here: with maxRows set, Stripe never draws the button and reports no error.
+    const w = { el, ok: false, hooks }, ready = m => { const has = x => x === true || x?.available === true; w.ok = !!m && (has(m.applePay) || has(m.googlePay)); w.hooks.show(w.ok); };
     el.on('availablepaymentmethodschange', e => ready(e.paymentMethods)); el.on('ready', e => ready(e.availablePaymentMethods));
     const a = await checkout.loadActions(); if (a.type !== 'success') throw 0;
     el.on('confirm', async e => { try { const res = await a.actions.confirm({ expressCheckoutConfirmEvent: e, redirect: 'if_required' }); res.type === 'success' ? w.hooks.paid() : w.hooks.fail(res.error?.message); } catch (x) { w.hooks.fail(); } });
