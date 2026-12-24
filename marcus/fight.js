@@ -26,7 +26,7 @@ window.Fight = (() => {
       make(); const el = document.createElement('div'); el.className = 'fight';
       el.innerHTML = `<div class="ring0"><canvas aria-hidden="true"></canvas><div class="hud"><b class="hp" role="img" aria-label="Your health"><i></i></b><span class="kd">0 down</span></div><p class="ban" aria-live="polite" hidden></p><b class="tag" hidden></b>
 <div class="card"><h2>Fight for your spot!</h2><p class="who"></p><label class="nm">Your name<input maxlength="10" autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Type it here"></label><ul><li><b>Move</b><span class="mv"></span></li><li><b>Swing</b><span class="sg"></span></li></ul><button class="start">Start fighting</button></div></div>
-<div class="deck"><button class="sword" aria-label="Swing your sword">${SWORD}</button><div class="slot"><button class="win">Pay ${price} to win</button><div class="gw" hidden></div></div><p class="tm">${terms}</p><p class="more2 off"><button class="again">Fight again</button><button class="out">Back to checkout</button></p></div>`;
+<i class="rays" aria-hidden="true"></i><div class="deck"><button class="sword" aria-label="Swing your sword">${SWORD}</button><p class="save">Tap here to win!</p><div class="slot"><button class="win">Pay ${price} to win</button><div class="gw" hidden></div></div><p class="tm">${terms}</p><p class="more2 off"><button class="again">Fight again</button><button class="out">Back to checkout</button></p></div>`;
       const $ = s => el.querySelector(s), cv = $('canvas'), x = cv.getContext('2d'), ring = $('.ring0'), fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
       $('.mv').textContent = fine ? 'Mouse or arrow keys' : 'Drag your thumb'; $('.sg').textContent = fine ? 'Click or press space' : 'Tap anywhere';
       root.append(el);
@@ -52,11 +52,11 @@ window.Fight = (() => {
         const s = $('.sword'); s.classList.remove('sw'); s.offsetWidth; s.classList.add('sw');
         const near = foes.filter(f => Math.hypot(f.x - me.x, f.y - me.y) < 31).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)).slice(0, t < FAIR ? 99 : 4); near.forEach(kill); if (near.length) { shake = .12; beep(220, .1, 'square', 90); }
       };
-      const begin = () => { if (mode === 'go') return; const nm = $('.nm input'); tag = nm.value.normalize('NFD').toUpperCase().replace(/[^A-Z ]/g, '').trim().slice(0, 10) || 'YOU'; try { localStorage.setItem('lair-fighter', nm.value.trim()); } catch (e) {} nm.blur(); el.classList.add('on'); $('.tag').textContent = tag; reset(); el.classList.remove('lost'); $('.card').hidden = true; $('.more2').classList.add('off'); mode = 'go'; ban('Fight!', 900); beep(330, .3, 'square', 880); ring.focus?.(); };
+      const begin = () => { if (mode === 'go') return; const nm = $('.nm input'); tag = nm.value.normalize('NFD').toUpperCase().replace(/[^A-Z ]/g, '').trim().slice(0, 10) || 'YOU'; try { localStorage.setItem('lair-fighter', nm.value.trim()); } catch (e) {} nm.blur(); el.classList.add('on'); $('.tag').textContent = tag; reset(); el.classList.remove('lost', 'save-me'); $('.card').hidden = true; $('.more2').classList.add('off'); mode = 'go'; ban('Fight!', 900); beep(330, .3, 'square', 880); ring.focus?.(); };
       const lose = () => { mode = 'lost'; el.classList.add('lost'); ban('Too many to fight!', 0); $('.more2').classList.remove('off'); tapped = performance.now() + 350; beep(300, .8, 'sawtooth', 50); navigator.vibrate?.([40, 40, 80]); if (!$('.win').hidden) $('.win').focus({ preventScroll: true }); };
       const step = dt => {
         t += dt; cool -= dt; arc -= dt; safe -= dt; shake -= dt; const flood = Math.max(0, t - FAIR); land();
-        if (t >= FAIR && !said) { said = 1; ban('More are coming!'); beep(140, .5, 'sawtooth', 90); } if (t >= FAIR + 3 && said === 1) { said = 2; ban("They won't stop!"); }
+        if (t >= FAIR && !said) { said = 1; el.classList.add('save-me'); ban('More are coming!'); beep(140, .5, 'sawtooth', 90); } if (t >= FAIR + 3 && said === 1) { said = 2; ban("They won't stop!"); }
         next -= dt; while (next < 0) { if (foes.length < 95) spawn(); next += flood ? Math.max(.035, .2 - flood * .05) : .42 - Math.min(.16, t * .016); }
         // keys, then drag or mouse
         const kx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0), ky = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0); if (kx || ky) { me.tx = me.x + kx * 9; me.ty = me.y + ky * 9; }
