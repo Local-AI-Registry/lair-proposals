@@ -133,8 +133,8 @@ function manual() {
         if (!b) return er('Add your business name to go on.');
         if (z.length < 5) return er('Add your 5-digit ZIP code to go on.');
         $('#next').disabled = true; $('#next').textContent = 'Looking...';
-        try { const m = await loadZips(z); if (!m) { $('#next').disabled = false; $('#next').textContent = 'Show me'; return er("We can't find that ZIP code. Try one nearby."); } }
-        catch (x) { $('#next').disabled = false; $('#next').textContent = 'Show me'; return er("The map didn't load. Your answers are saved. Tap again."); }
+        const r = run; try { const m = await loadZips(z); if (r !== run) return; if (!m) { $('#next').disabled = false; $('#next').textContent = 'Show me'; return er("We can't find that ZIP code. Try one nearby."); } }
+        catch (x) { if (r !== run) return; $('#next').disabled = false; $('#next').textContent = 'Show me'; return er("The map didn't load. Your answers are saved. Tap again."); }
         document.activeElement?.blur(); chose({ biz: b, zip: z, type: '' });
       };
     }
@@ -180,9 +180,10 @@ const STEPS = [
   { id: 'map', bg: 'paper',
     html: () => `<h1 id="mh">Claim your area</h1><p class="sub" id="ms"></p><div class="frame mapf"><svg id="map" role="group" aria-label="Map of areas near you"></svg>${CFG.preview ? '<div class="smp">Sample zones</div>' : ''}</div>${foot(go('', 'b'))}`,
     on: async () => {
-      if (!near.length && S.zip) try { await loadZips(S.zip); } catch (e) {}
+      const r = run; if (!near.length && S.zip) try { await loadZips(S.zip); } catch (e) {} if (r !== run) return;
       if (!near.length) return goTo('name');
-      if (!S.area) S.area = pick(near[0]);
+      if (!S.area || !near.slice(0, 34).some(z => z.zip === S.area.zip)) { S.area = pick(near[0]); S.until = 0; }
+      if (!$('#ms')) return;
       const up = () => { const n = drawMap(); $('#ms').textContent = S.ended ? 'Your answers are saved. Claim it again to go on.' : `${n ? `${n === 1 ? '1 area' : n + ' areas'} near you ${n === 1 ? 'is' : 'are'} taken. ` : ''}We take one ${S.noun || 'business'} per area.`; $('#next').textContent = `Claim ${S.area.city} ${S.area.zip}`; save(); };
       if (S.ended) $('#mh').textContent = 'Your hold ended'; up(); const tap = e => { const g = e.target.closest('.z'); if (!g || g.classList.contains('no')) return; const z = near.find(p => p.zip === g.dataset.z); if (S.area.zip !== z.zip) S.until = 0; S.area = pick(z); up(); };
       $('#map').onclick = tap; $('#map').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(e); $(`#map [data-z="${S.area.zip}"]`)?.focus(); } };
@@ -241,7 +242,7 @@ const tasks = () => [
 ];
 
 /* ---------- state ---------- */
-const KEY = 'lair-claim-v3';
+const KEY = 'lair-claim-v3' + (new URLSearchParams(location.search).has('jump') ? '-demo' : ''); // the demo link never touches a real visitor's answers
 let S = { step: 0, type: '', noun: '', label: '', biz: '', zip: '', topics: [], pain: '', area: null, until: 0, ok: 0, paid: 0, manual: 0, auto: 0, pid: '', addr: '', trip: 0 };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -321,7 +322,7 @@ function draw(soft) {
   $('#app').dataset.bg = s.bg; $('#app').dataset.id = s.id; $('#bar i').style.width = pct + '%'; $('#bar').setAttribute('aria-valuenow', Math.round(pct));
   $('#bgart').innerHTML = (s.clouds || []).map(c => cloud(...c)).join('') + ('cord' in s ? cord(s.cord) : '');
   box.classList.remove('srch'); box.innerHTML = s.html(); box.scrollTop = 0;
-  $('#back').hidden = !S.step || s.id === 'done'; $('#pr').hidden = S.step > 0; s.on?.(); tick(); save(); guard();
+  $('#back').hidden = !S.step || s.id === 'done'; $('#pr').hidden = S.step > 0; s.on?.(); tick(); save(); sync();
   if (S.step >= STEPS.findIndex(x => x.id === 'team') && s.id !== 'done') Trip.load();
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', TINT_BG[s.bg]);
   if (!soft && S.step && s.id !== 'name') { const t = $('#s h1'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } } // screen readers start at the top of each screen
@@ -329,9 +330,16 @@ function draw(soft) {
   if (!soft) (window.dataLayer = window.dataLayer || []).push({ event: 'funnel_step', step: s.id });
 }
 const next = () => { S.step = Math.min(S.step + 1, STEPS.length - 1); draw(); };
-$('#back').onclick = () => { if (STEPS[S.step].id === 'type' && more) { more = false; return draw(); } S.step--; if (STEPS[S.step].id === 'type' && S.auto) S.step--; if (STEPS[S.step].id === 'approve') S.ok = 0; draw(); };
-const guard = () => { try { if (S.step && !history.state?.lair) history.pushState({ lair: 1 }, ''); } catch (e) {} };
-addEventListener('popstate', () => { if (history.state?.lair) return; if ($('#trip')) { $('#trip .skip').click(); return guard(); } if (S.step && STEPS[S.step].id !== 'done') { $('#back').click(); guard(); } });
+$('#back').onclick = () => { if (STEPS[S.step].id === 'type' && more) { more = false; return draw(); } if (history.state?.d) return history.back(); S.step--; if (STEPS[S.step].id === 'type' && S.auto) S.step--; if (STEPS[S.step].id === 'approve') S.ok = 0; draw(); };
+// Every screen is a real stop in the browser's history, so Back and Forward just work, however fast.
+const sync = () => { try { const c = history.state, s = S.step; if (c?.lair == null) history.replaceState({ lair: s, d: 0 }, ''); else if (s > c.lair) history.pushState({ lair: s, d: c.d + 1 }, ''); else if (s < c.lair) history.replaceState({ lair: s, d: c.d }, ''); } catch (e) {} };
+addEventListener('popstate', e => {
+  const stay = () => { try { history.pushState({ lair: S.step, d: (e.state?.d || 0) + 1 }, ''); } catch (x) {} };
+  if ($('#trip')) { $('#trip .skip').click(); return stay(); }
+  if (S.paid) return stay();
+  if (STEPS[S.step].id === 'type' && more) { more = false; stay(); return draw(); }
+  S.step = Math.min(Math.max(e.state?.lair || 0, 0), STEPS.length - 2); S.ended = 0; if (STEPS[S.step].id === 'approve') S.ok = 0; draw();
+});
 function tick() {
   const id = STEPS[S.step].id, held = STEPS.findIndex(s => s.id === 'held'), on = S.step >= held && id !== 'done';
   $('#clock').hidden = !on || id === 'held'; if (!on) return;

@@ -32,7 +32,8 @@ window.Trip = (() => {
   }
   const E = 'cubic-bezier(.7,0,.2,1)', done = a => a.finished.catch(() => {});
 
-  async function go({ hold, end }) {
+  const go = async o => { try { return await run(o); } catch (e) { document.querySelector('#trip')?.remove(); const a = document.querySelector('#app'); a.style.visibility = ''; a.inert = false; on = false; o.end(); return false; } };
+  async function run({ hold, end }) {
     if (on || !vid || still.matches) return false; on = true;
     const t0 = Date.now(), app = document.querySelector('#app'), root = document.createElement('div'); root.id = 'trip'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'A short jungle adventure');
     root.innerHTML = `<div class="world"><div class="glow"></div><p class="cap" hidden></p><i class="white"></i></div><div class="ctl"><button class="snd" aria-label="Turn sound off">Sound off</button><button class="skip">Skip</button></div>`;
@@ -52,11 +53,12 @@ window.Trip = (() => {
     await done(open); u.hidden = d.hidden = true; root.classList.add('open'); skipB.focus({ preventScroll: true });
     // 2. the adventure
     await new Promise(fin => {
+      let last = -1, moved = performance.now(); const wake = () => { if (document.hidden) { vid.pause(); ctx?.suspend?.(); } else { moved = performance.now(); vid.play().catch(() => stop()); if (src) ctx.resume(); } }; document.addEventListener('visibilitychange', wake);
       const t = setInterval(() => {
         const n = vid.currentTime; const say = n > LINE[0] && n < LINE[1]; cap.hidden = !say; if (say && !cap.textContent) cap.textContent = LINE[2];
-        if (vid.ended || n > vid.duration - .35 || Date.now() - t0 > 24000) stop();
+        if (n !== last) { last = n; moved = performance.now(); } if (vid.ended || n > vid.duration - .35 || (!document.hidden && performance.now() - moved > 2500)) stop(); // never leave anyone stuck here
       }, 80);
-      const stop = () => { clearInterval(t); removeEventListener('keydown', key); fin(); }, key = e => e.key === 'Escape' && stop();
+      const stop = () => { clearInterval(t); document.removeEventListener('visibilitychange', wake); removeEventListener('keydown', key); fin(); }, key = e => e.key === 'Escape' && stop();
       addEventListener('keydown', key); skipB.onclick = stop;
       snd.onclick = () => { const off = gain.gain.value > 0; gain.gain.value = off ? 0 : .9; snd.textContent = off ? 'Sound on' : 'Sound off'; snd.setAttribute('aria-label', off ? 'Turn sound on' : 'Turn sound off'); };
     });

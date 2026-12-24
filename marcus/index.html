@@ -145,6 +145,10 @@ input{display:block;width:100%;height:56px;margin-top:5px;border-radius:16px;bor
 html{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overscroll-behavior:none}button,a,.z,#gl li{touch-action:manipulation}button{-webkit-user-select:none;user-select:none}h1:focus{outline:none}a.lnk{display:inline-flex;align-items:center;color:inherit}
 #net{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:40;background:var(--ink);color:#fff;border-radius:13px;padding:10px 16px;font-weight:600;font-size:16px;line-height:1.25;width:max-content;max-width:calc(100% - 28px);text-align:center;text-wrap:balance;animation:pin .3s}@keyframes pin{from{opacity:0;translate:0 -10px}}
 #pr{margin-left:auto;height:44px;display:flex;align-items:center;padding:0 14px;background:#fff;border:2.5px solid var(--ink);border-radius:12px;color:inherit;font-weight:700;font-size:16px;text-decoration:none}
+/* fold phones: keep everything on one side of the hinge */
+@media(horizontal-viewport-segments:2){#s{max-width:min(520px,env(viewport-segment-width 0 0,520px));margin:0}#net{left:calc(env(viewport-segment-width 0 0,100vw)/2)}}
+@media(min-width:900px){.scr,.tl{max-width:560px}}
+@media(max-width:300px){#logo{padding:0 7px}#logo img{height:12px!important}#clock{font-size:16px;gap:4px;padding:0 7px}#clock small{font-size:12px}#clock i{width:7px;height:7px}#top{gap:6px;padding-left:10px;padding-right:10px}.pop{max-width:250px}}
 </style>
 </head>
 <body>
@@ -155,8 +159,8 @@ html{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100
   <div id="bgart"></div>
   <main id="s"><h1>He gets your business named in AI</h1><p class="sub">Named in AI by day 90. Guaranteed. $5 today, then $5,000 a month after 30 days. No contract. Cancel anytime.</p><p class="sub"><a href="offer/">See prices and what you get</a></p></main>
 </div>
-<script src="trip.js?v=6"></script>
-<script src="funnel.js?v=6"></script>
-<script src="agent.js?v=6" defer></script>
+<script src="trip.js?v=7"></script>
+<script src="funnel.js?v=7"></script>
+<script src="agent.js?v=7" defer></script>
 </body>
 </html>
