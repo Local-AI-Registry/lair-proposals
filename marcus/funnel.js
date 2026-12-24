@@ -204,14 +204,22 @@ const STEPS = [
     html: () => `<h1>Named in AI by day 90</h1><div class="seal in">${CK}<b>Guaranteed.</b></div><div class="days"><ol>${[['30', 'Set up, plus your first report'], ['60', 'Pages, press and posts go live'], ['90', 'AI says your name']].map((d, i) => `<li class="box in ${i > 1 ? 'w' : ''}" style="animation-delay:${i * .15}s"><b>Day ${d[0]}</b>${d[1]}</li>`).join('')}</ol><div class="art" style="height:100%">${img('climb', 'Marcus climbs a ladder to plant a flag on a cloud')}</div></div>${foot(go('Save my spot'))}`, on: () => onNext(next) },
 
   { id: 'pay', bg: 'paper',
-    html: () => `<h1>Start for ${money(CFG.first)}</h1><div class="seal in">${CK}<span>90 days. <b>Guaranteed.</b></span></div><div class="box rec in" style="margin-top:12px">${[`<b>${biz()}</b> named in AI by day 90`, `<b>${area()}</b> is held for you`, `Known for <b>${S.topics.map(esc).join(', ')}</b>`, `All 11 services, plus <b>Marcus and team</b>`, `<b>No contract.</b> Cancel anytime.`].map(r => `<div>${CK}<span>${r}</span></div>`).join('')}</div>
+    html: () => `<h1>Start for ${money(CFG.first)}</h1><div class="seal in">${CK}<span>90 days. <b>Guaranteed.</b></span></div><div class="scr"><div class="box rec" tabindex="0" role="region" aria-label="Your receipt">${[`<b>${biz()}</b> named in AI by day 90`, `<b>${area()}</b> is held for you`, `Known for <b>${S.topics.map(esc).join(', ')}</b>`, `<b>No contract.</b> Cancel anytime.`].map(r => `<div>${CK}<span>${r}</span></div>`).join('')}${PARTS.map(p => `<div class="li"><span>${p[0]}</span><span>Included</span></div>`).join('')}<div class="li"><span>Marcus and the full team</span><span>Included</span></div><div class="li"><b>Due today</b><b>${money(CFG.first)}</b></div></div><div class="more" aria-hidden="true">Scroll your receipt${I('<path d="M6 9l6 6 6-6"/>', 3.4)}</div></div>
 <div class="tl"><div><b>Today</b>You pay ${money(CFG.first)}</div><div><b>${fmt(new Date(nextBill() - CFG.remindDays * 864e5))}</b>We text you a reminder</div><div><b>${fmt(nextBill())}</b>${money(CFG.monthly)} a month starts</div></div>
-${foot(`<p class="fine" style="margin:0 0 10px;font-size:15px;color:var(--ink)">You pay ${money(CFG.first)} today. Then ${money(CFG.monthly)} a month from ${fmt(nextBill())} until you cancel.${CFG.preview ? ' <b>Preview: no card is charged.</b>' : ''}</p><button class="go ap" id="next">Pay ${money(CFG.first)} with Apple Pay</button><button class="lnk" id="cc">Use a card</button>`)}`,
-    on: () => { const f = async e => { const r = run; e.currentTarget.textContent = 'One moment...'; $('#next').disabled = true; $('#cc').disabled = true; await CFG.pay(); if (r !== run) return; S.paid = 1; next(); }; onNext(f); $('#cc').onclick = f; } },
+${foot(`<p class="fine" style="margin:0 0 12px;font-size:15px;color:var(--ink)">You pay ${money(CFG.first)} today. Then ${money(CFG.monthly)} a month from ${fmt(nextBill())} until you cancel.${CFG.preview ? ' <b>Preview: no card is charged.</b>' : ''}</p><button class="go ap" id="next">Pay ${money(CFG.first)} with Apple Pay</button><button class="lnk" id="cc">Use a card</button>`)}`,
+    on: () => {
+      const pays = async e => { const r = run; e.currentTarget.textContent = 'One moment...'; $('#next').disabled = true; $('#cc').disabled = true; await CFG.pay(); if (r !== run) return; S.paid = 1; next(); }; onNext(pays); $('#cc').onclick = pays;
+      const rec = $('.rec'), scr = $('.scr'); Trip.load(); if (S.trip) Trip.clue($('#next'));
+      const leap = () => { if (S.trip || !Trip.ready || S.paid || $('#next').disabled) return; S.trip = 1; save(); Trip.go({ hold: ms => { S.until += ms; save(); tick(); }, end: () => { if ($('.rec')) { $('.rec').scrollTop = 0; Trip.clue($('#next')); } } }); };
+      rec.onscroll = () => { scr.classList.toggle('end', rec.scrollTop + rec.clientHeight > rec.scrollHeight - 24); if (rec.scrollTop > 70) leap(); };
+      // A swipe or wheel anywhere on the page scrolls the receipt too.
+      let y0 = null; box.onwheel = e => { if (STEPS[S.step].id === 'pay' && !rec.contains(e.target)) rec.scrollTop += e.deltaY; };
+      box.ontouchstart = e => { y0 = rec.contains(e.target) ? null : e.touches[0].clientY; }; box.ontouchmove = e => { if (y0 === null || STEPS[S.step].id !== 'pay') return; const y = e.touches[0].clientY; rec.scrollTop += y0 - y; y0 = y; };
+    } },
 
   { id: 'done', bg: 'coral', clouds: [['left:-50px', '40%', 130], ['right:-50px', '52%', 140, -1]],
     html: () => `${pop("You're in!", { size: 72, arc: 40, top: '#fff' })}<div class="art in">${img('jump', 'Marcus and his bulldog jumping for joy')}</div><h1 style="margin-top:8px">Marcus will text you</h1><p class="sub">He'll send your first thing to approve. ${area()} is yours.</p><p class="fine">Your next bill is ${money(CFG.monthly)} on ${fmt(nextBill())}. We'll text you first.${CFG.preview ? ' This is a preview, so nothing was charged.' : ''}</p>${CFG.preview ? foot(go('Start over')) : ''}`,
-    on: () => { if ($('#next')) onNext(() => { try { localStorage.removeItem(KEY); } catch (e) {} S = { step: 0, type: '', noun: '', label: '', biz: '', zip: '', topics: [], pain: '', area: null, until: 0, ok: 0, paid: 0, manual: 0, auto: 0, pid: '', addr: '' }; near = []; more = false; draw(); }); } }
+    on: () => { if ($('#next')) onNext(() => { try { localStorage.removeItem(KEY); } catch (e) {} S = { step: 0, type: '', noun: '', label: '', biz: '', zip: '', topics: [], pain: '', area: null, until: 0, ok: 0, paid: 0, manual: 0, auto: 0, pid: '', addr: '', trip: 0 }; near = []; more = false; draw(); }); } }
 ];
 const pick = z => ({ zip: z.zip, city: z.city, st: z.st });
 const tasks = () => [
@@ -222,7 +230,7 @@ const tasks = () => [
 
 /* ---------- state ---------- */
 const KEY = 'lair-claim-v3';
-let S = { step: 0, type: '', noun: '', label: '', biz: '', zip: '', topics: [], pain: '', area: null, until: 0, ok: 0, paid: 0, manual: 0, auto: 0, pid: '', addr: '' };
+let S = { step: 0, type: '', noun: '', label: '', biz: '', zip: '', topics: [], pain: '', area: null, until: 0, ok: 0, paid: 0, manual: 0, auto: 0, pid: '', addr: '', trip: 0 };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 let near = [], run = 0, more = false;
@@ -291,6 +299,7 @@ function draw(soft) {
   $('#bgart').innerHTML = (s.clouds || []).map(c => cloud(...c)).join('') + ('cord' in s ? cord(s.cord) : '');
   box.classList.remove('srch'); box.innerHTML = s.html(); box.scrollTop = 0;
   $('#back').hidden = !S.step || s.id === 'done'; s.on?.(); tick(); save();
+  if (S.step >= STEPS.findIndex(x => x.id === 'team') && s.id !== 'done') Trip.load();
   if (!soft) (window.dataLayer = window.dataLayer || []).push({ event: 'funnel_step', step: s.id });
 }
 const next = () => { S.step = Math.min(S.step + 1, STEPS.length - 1); draw(); };
@@ -298,6 +307,7 @@ $('#back').onclick = () => { if (STEPS[S.step].id === 'type' && more) { more = f
 function tick() {
   const id = STEPS[S.step].id, held = STEPS.findIndex(s => s.id === 'held'), on = S.step >= held && id !== 'done';
   $('#clock').hidden = !on || id === 'held'; if (!on) return;
+  if ($('#trip')) return;
   const l = Math.ceil((S.until - Date.now()) / 1000);
   if (l <= 0) { // the hold really ends: release it and let them claim again
     S.step = held - 1; S.until = 0; S.ended = 1; draw(); return;
@@ -307,6 +317,10 @@ function tick() {
 setInterval(tick, 1000);
 ['stamp', 'shop', 'phone', 'head', 'cups', 'climb', 'jump'].forEach(n => { new Image().src = `img/${n}.webp`; });
 const hot = self.claude?.hot; hot?.snapshot?.(() => S);
-const boot = d => { if (d && 'step' in d) S = { ...S, ...d }; if (!STEPS[S.step]) S.step = 0; if (MORE[S.type]) more = true; draw(); };
+const boot = d => { if (d && 'step' in d) S = { ...S, ...d }; if (!STEPS[S.step]) S.step = 0;
+  if (new URLSearchParams(location.search).has('jump')) { // demo link: straight to checkout
+    if (!S.biz) Object.assign(S, { biz: 'Your Business', zip: '92618', topics: ['Service', 'Reviews', 'Results'] }); S.type ||= 'other'; S.noun ||= 'local business'; S.area ||= { zip: '92618', city: 'Irvine', st: 'CA' }; S.until = Date.now() + CFG.holdMinutes * 6e4; S.trip = S.paid = 0; S.step = STEPS.findIndex(s => s.id === 'pay');
+  }
+  if (MORE[S.type]) more = true; draw(); };
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 }

@@ -117,6 +117,19 @@ input{display:block;width:100%;height:56px;margin-top:5px;border-radius:16px;bor
 #gl li[data-i]{padding:10px 15px;min-height:60px;cursor:pointer;border-bottom:2px solid rgba(11,26,46,.12)}#gl li[data-i]:active,#gl li[aria-selected=true]{background:var(--sky)}@media(hover:hover){#gl li[data-i]:hover{background:#E7EDFC}}
 #gl b{display:block;font-size:18px;line-height:1.2}#gl small{display:block;font-size:15px;line-height:1.25;margin-top:2px;color:#33415a}#gl .gm{padding:8px 15px;font-size:14px;font-weight:600;color:#4d586b}
 #s.srch .art,#s.srch .lnk{display:none}
+#app[data-id=pay] #s{overflow:hidden}.scr{position:relative;flex:1 1 0!important;min-height:112px;width:100%;margin-top:12px;display:flex}.scr .rec{margin:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:34px;text-align:left}.scr .rec .li{justify-content:space-between}.scr .rec .li span:last-child{white-space:nowrap}
+.scr::after{content:"";position:absolute;left:3px;right:3px;bottom:2px;height:62px;border-radius:0 0 16px 16px;background:linear-gradient(rgba(255,255,255,0),#fff 50%);pointer-events:none;transition:opacity .2s}.scr.end::after,.scr.end .more{opacity:0}.more{position:absolute;left:0;right:0;bottom:9px;z-index:1;text-align:center;font-size:15px;font-weight:700;pointer-events:none;color:var(--blue)}.more svg{width:16px;height:16px;vertical-align:-3px;margin-left:5px;animation:bob 1.1s ease-in-out infinite}@keyframes bob{50%{transform:translateY(4px)}}
+#trip{position:fixed;inset:0;z-index:50;overflow:hidden}#trip .world{position:absolute;inset:0;background:#06120d}#trip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#trip .glow{position:absolute;inset:-60px;background:url(img/jump-poster.webp) center/cover;filter:blur(34px) brightness(.6)}@media(min-aspect-ratio:3/4){#trip video{object-fit:contain}}
+#trip .half{position:absolute;inset:0;z-index:2;filter:drop-shadow(0 6px 22px rgba(0,0,0,.55));will-change:transform}#trip .face,#trip .edge{position:absolute;inset:0}#trip .edge{background:#fff}#trip .face>#app{height:100%}#trip .face *{animation:none!important}
+#trip .white{position:absolute;inset:0;background:#E6F8FA;opacity:0}#trip .ctl{position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top,0px));right:14px;display:flex;gap:9px;opacity:0;pointer-events:none;transition:opacity .3s}#trip.open .ctl{opacity:1;pointer-events:auto}#trip .ctl button{height:44px;padding:0 16px;border-radius:14px;background:rgba(5,14,22,.72);color:#fff;font-size:16px;font-weight:600}
+#trip .cap{position:absolute;left:18px;right:18px;bottom:calc(9% + env(safe-area-inset-bottom,0px));text-align:center;text-wrap:balance;color:#fff;font-size:23px;line-height:1.25;font-weight:700;text-shadow:0 1px 3px #000,0 0 16px rgba(0,0,0,.8)}
+.pool{position:relative;margin-top:24px;width:100%;max-width:440px;border-radius:20px}.pool::before{content:"";position:absolute;inset:-4px;border-radius:22px;background:linear-gradient(100deg,#19B6C9,#19B6C9 30%,#D9FBFF 45%,#7CE7F0 52%,#19B6C9 68%,#19B6C9);background-size:260% 100%;animation:shim 3.4s linear infinite}@keyframes shim{from{background-position:130% 0}to{background-position:-130% 0}}
+.fx{position:absolute;left:-5.555%;width:111.11%;top:0;transform:translateY(-52.46%);height:auto;pointer-events:none;overflow:visible;z-index:2}.pool{--d:8s}.fx g{transform-box:view-box;transform-origin:0 0}
+.rip ellipse{fill:none;stroke:#BFF6FB;stroke-width:1.6;opacity:0;transform-origin:62px 1px;animation:rip var(--d) ease-out infinite}.rip ellipse+ellipse{animation-delay:.32s}@keyframes rip{0%,14.5%{opacity:0;transform:scale(.3)}15.5%{opacity:1}27%,to{opacity:0;transform:scale(5)}}
+.drops circle{fill:#BFF6FB;opacity:0;animation:drop var(--d) infinite}@keyframes drop{0%,14.5%{opacity:0;transform:none}15%{opacity:1;animation-timing-function:ease-out}19%{opacity:1;transform:translate(calc(var(--x)*.6),var(--y));animation-timing-function:ease-in}23.5%{opacity:1;transform:translate(var(--x),3px)}24%,to{opacity:0;transform:translate(var(--x),3px)}}
+.air .j1,.air .j2{animation:jx var(--d) linear infinite}.air .j2{animation-delay:.32s}.air .tuck{animation:jy var(--d) infinite}.air .j2 .tuck{animation-delay:.32s}@keyframes jx{0%,3%{transform:translateX(-16px)}15%,to{transform:translateX(62px)}}@keyframes jy{0%,3%{transform:translateY(24px);opacity:0;animation-timing-function:ease-out}4%{opacity:1;animation-timing-function:cubic-bezier(.2,.6,.4,1)}8.5%{transform:translateY(-15px) rotate(14deg);opacity:1;animation-timing-function:cubic-bezier(.6,0,.9,.6)}15.5%{transform:translateY(24px) rotate(50deg);opacity:1}15.6%,to{transform:translateY(24px);opacity:0}}
+.swim{animation:sw var(--d) linear infinite}@keyframes sw{0%,24%{transform:translate(78px,8px);opacity:0}28%{transform:translate(94px,1px);opacity:1}88%{transform:translate(338px,1px);opacity:1}93%,to{transform:translate(352px,3px);opacity:0}}.swim .arm{transform-origin:-2px 0;animation:arm .7s linear infinite}@keyframes arm{to{transform:rotate(360deg)}}.swim .wake{fill:none;stroke:#BFF6FB;stroke-width:1.5;stroke-linecap:round}
+@media(prefers-reduced-motion:reduce){.fx{display:none}.pool::before,.more svg{animation:none}}
 </style>
 </head>
 <body>
@@ -126,6 +139,7 @@ input{display:block;width:100%;height:56px;margin-top:5px;border-radius:16px;bor
   <div id="bgart"></div>
   <main id="s"><h1>Meet Marcus</h1><p class="sub">He gets your business named in AI.</p></main>
 </div>
-<script src="funnel.js?v=3"></script>
+<script src="trip.js?v=4"></script>
+<script src="funnel.js?v=4"></script>
 </body>
 </html>
