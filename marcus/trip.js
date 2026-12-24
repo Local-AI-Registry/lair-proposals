@@ -71,11 +71,10 @@ window.Trip = (() => {
     await done(root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' })); root.remove(); on = false; end(); return true;
   }
 
-  // The clue: two tiny people jump into the button, then one swims off.
-  const man = (c, x) => `<g class="${c}"><g class="tuck"><circle cx="0" cy="-15" r="3.3" fill="#E9B48F"/><path d="M-3.3-16.200a3.3 3.3 0 0 1 6.6 0z" fill="#17120f"/><path d="M-2.8-11.600h5.600l-1 2.200h-3.600z" fill="#FF5A3C"/><path d="M-3-10.500h6l.6 7h-7.200z" fill="${x}"/><path d="M-2.5-9.500l-4.5-5.500M2.5-9.500l4.5-5.5" stroke="#E9B48F" stroke-width="2" stroke-linecap="round"/><path d="M-1.6-4l-3 4.5 1.5 3.500M1.6-4l3.6 3-1 4.5" stroke="#B79B6C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g>`;
+  // The clue: Marcus's bulldog cannonballs into the button, then paddles off.
   const clue = btn => {
     if (btn.closest('.pool')) return; const w = document.createElement('div'); w.className = 'pool'; btn.replaceWith(w); w.append(btn);
-    w.insertAdjacentHTML('beforeend', `<svg class="fx" viewBox="-20 -64 400 122" aria-hidden="true"><g class="rip"><ellipse cx="62" cy="1" rx="8" ry="2.2"/><ellipse cx="62" cy="1" rx="8" ry="2.2"/></g><g class="drops">${[-15, -9, -3, 4, 10, 16].map((x, i) => `<circle cx="62" cy="0" r="${1.4 + i % 3 * .5}" style="--x:${x}px;--y:${-14 - (i * 7) % 13}px"/>`).join('')}</g><g class="swim"><path class="wake" d="M-7 1q-7-3-13 0t-13 0"/><circle cx="0" cy="-2.5" r="3" fill="#E9B48F"/><path d="M-3-3a3 3 0 0 1 6 0z" fill="#17120f"/><path class="arm" d="M-2 0q5-9 9-1" stroke="#E9B48F" stroke-width="2.2" fill="none" stroke-linecap="round"/></g></svg><svg class="fx air" viewBox="-20 -64 400 122" aria-hidden="true"><defs><clipPath id="wl"><rect x="-20" y="-64" width="400" height="65"/></clipPath></defs><g clip-path="url(#wl)">${man('j1', '#3B6FE8')}${man('j2', '#F4F1EA')}</g></svg>`);
+    w.insertAdjacentHTML('beforeend', `<div class="fx" aria-hidden="true"><div class="air"><div class="jx"><img class="jy" src="img/dog.webp" alt=""></div><div class="sx"><div class="sy"><img src="img/dog-swim.webp" alt=""></div></div></div><div class="hit"><i class="ring"></i><i class="ring"></i>${[-26, -17, -8, 7, 16, 27].map((x, i) => `<b style="--x:${x}px;--y:${-18 - (i * 7) % 15}px;--s:${4 + i % 3}px"></b>`).join('')}</div><div class="sx wk"><svg viewBox="0 0 44 8"><path d="M44 4q-6-5-11 0t-11 0-11 0-11 0"/></svg></div></div>`);
   };
   return { load, go, clue, get ready() { return !!vid; } };
 })();
