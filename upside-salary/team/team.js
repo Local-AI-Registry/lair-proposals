@@ -146,7 +146,9 @@
     return '<div class="thread">' + html + '</div><p class="cs">Their link goes out on its own once they reply. Replies also ping Slack.</p>';
   }
   function pkgLink(i) { return i.link || ('https://salesops.localairegistry.com/join/?t=' + i.token); }
-  function preview(i) { window.open(pkgLink(i) + (pkgLink(i).indexOf('?') > -1 ? '&' : '?') + 'pv=1', '_blank', 'noopener'); }
+  // Previews open with a read-only key of their own (from ob-detail), never the rep's personal link. Demo data has no key.
+  function pvLink(i, path) { return i.pv ? 'https://salesops.localairegistry.com/join/' + (path || '') + '?t=' + encodeURIComponent(i.pv) + '&pv=1' : pkgLink(i).replace('/join/?', '/join/' + (path || '') + '?') + '&pv=1'; }
+  function preview(i) { window.open(pvLink(i), '_blank', 'noopener'); }
   function invText(i) { return first(i.name) + ', welcome to Local AI Registry and Lumis. This is the beginning of the rest of your life. Your custom onboarding package is ready: ' + pkgLink(i); }
   function congrats(i) { return 'Congrats ' + first(i.name) + ", you're officially in! Look out for Bridgette (sales training) and Eric (payments, setup and access). They'll be in touch soon."; }
   $('fchips').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; FILTER = b.getAttribute('data-f'); render(); });
@@ -547,7 +549,7 @@
       var box = f.parentNode, fit = function () { var sc = box.clientWidth / W; f.style.transform = 'scale(' + sc + ')'; box.style.height = Math.round(H * sc) + 'px'; };
       requestAnimationFrame(fit);
       f.onload = function () { try { var h = f.contentDocument.documentElement.scrollHeight - H; setTimeout(function () { f.contentWindow.scrollTo(0, Math.max(0, h * dp / 100)); }, 400); } catch (e) {} };
-      f.src = pkgLink(Object.assign({ link: j.link }, i)).replace('/join/?', '/join/' + PATH[lastEv.page] + '?') + '&pv=1';
+      f.src = pvLink(Object.assign({ link: j.link, pv: j.pv }, i), PATH[lastEv.page]);
     }
     $('ibclose').onclick = function () { document.body.classList.remove('ib-info'); };
     if ($('emain')) {
@@ -561,7 +563,7 @@
         }).catch(function (e) { b.disabled = false; $('tmsg').textContent = e.message || 'Could not save.'; });
       };
     }
-    $('dpv').onclick = function () { preview(Object.assign({ link: j.link }, i)); };
+    $('dpv').onclick = function () { preview(Object.assign({ link: j.link, pv: j.pv }, i)); };
     if ($('dres')) $('dres').onclick = function () { var b = $('dres'); b.textContent = 'Sending...'; api('ob-resend', { method: 'POST', body: JSON.stringify({ id: i.id }) }).then(function (r) { b.textContent = r.ok ? (r.texted ? 'Email and text sent' : 'Email sent') : 'Email failed'; select(i.id); }).catch(function () { b.textContent = 'Email failed'; }); };
     if ($('dteam')) $('dteam').onclick = function () {
       var on = !i.team, btn = $('dteam'); btn.disabled = true;

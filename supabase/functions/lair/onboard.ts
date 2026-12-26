@@ -615,10 +615,112 @@ async function leadProposals(leads: any[]) {
   return out;
 }
 
+// Team preview keys: the console's "See what they see" opens the rep's app with a key of its own instead of the rep's link.
+// pv.<invite id>.<expiry>.<signature>, signed with a key only the backend holds, good for 4 hours, read-only (see _pv).
+const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+async function pvSig(id: string, exp: string) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode("ob-preview|" + env("SUPABASE_SERVICE_ROLE_KEY")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(id + "." + exp))).slice(0, 40);
+}
+async function pvKey(id: string) { const exp = Math.floor(Date.now() / 1000 + 4 * 3600).toString(36); return `pv.${id}.${exp}.${await pvSig(id, exp)}`; }
 async function obInvite(t: string) {
+  if (t && t.startsWith("pv.")) {
+    const [, id, exp, sig] = t.split(".");
+    if (!id || !exp || !sig || parseInt(exp, 36) * 1000 < Date.now() || sig !== await pvSig(id, exp)) return null;
+    const { data } = await db.from("ob_invites").select("*").eq("id", id).eq("archived", false).maybeSingle();
+    return data ? { ...data, _pv: true } : null;
+  }
   if (!t || t.length < 20) return null;
   const { data } = await db.from("ob_invites").select("*").eq("token", t).eq("archived", false).maybeSingle();
   return data;
+}
+// ---- Founders lead desk -> each founder's Leads in Sales Ops (route ob-desk-sync) ----
+// A daily scheduled task reads the desk (claude.ai) and posts its leads here, with the key in the x-desk-key header.
+// Lead ids are the same uuid5 the first import used, so the desk and the app update the same leads.
+// The app wins for what a founder changed there: the desk only moves a stage forward, adds timeline entries,
+// links, contacts and profile gaps, and sets the next step only when the desk heard about it after the last edit in the app.
+async function uuid5(name: string) {
+  const ns = "6ba7b8119dad11d180b400c04fd430c8".match(/../g)!.map((h) => parseInt(h, 16));
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-1", new Uint8Array([...ns, ...new TextEncoder().encode(name)]))).slice(0, 16);
+  h[6] = (h[6] & 0x0f) | 0x50; h[8] = (h[8] & 0x3f) | 0x80;
+  const x = hex(h.buffer); return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
+}
+const DESK_STAGE: Record<string, string> = { Booked: "booked", Met: "booked", "Audit sent": "proposal", "Proposal sent": "proposal", Negotiating: "nego", Won: "signed", Nurture: "lost" };
+const STAGE_ORDER = ["list", "talked", "intro", "booked", "proposal", "nego", "signed"];
+const DESK_SRC: Record<string, string> = { proposal: "proposal", audit: "proposal", email: "email", calendar: "calendar", calendly: "calendly", manual: "manual" };
+const FREE_RE = /@(gmail|googlemail|yahoo|hotmail|outlook|live|icloud|me|aol|msn|comcast|att|proton)\./i;
+function deskIso(d: string, t = "") {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d || "")) return null;
+  const m = /(\d+):(\d+)\s*(am|pm)/i.exec(t || ""); const h = m ? (Number(m[1]) % 12) + (m[3].toLowerCase() === "pm" ? 12 : 0) : 12;
+  // Pacific time; the desk keeps dates only, so DST is close enough at noon and for meeting times it uses the zone in force that day.
+  const probe = new Date(`${d}T12:00:00Z`); const off = probe.toLocaleString("en-US", { timeZone: "America/Los_Angeles", timeZoneName: "short" }).includes("PDT") ? "-07:00" : "-08:00";
+  return new Date(`${d}T${String(h).padStart(2, "0")}:${m ? m[2] : "00"}:00${off}`).toISOString();
+}
+function deskProfile(l: any) {
+  const txt = [l.note || "", ...(l.t || []).map((t: any) => t[2] || "")].join(" "); const pr: Record<string, string> = {};
+  if (l.seg) pr.industry = String(l.seg).slice(0, 160);
+  const m = /\$([\d,]{3,7})\s*(?:\/mo|\/month| a month| per month|\/ month)/.exec(txt); if (m) pr.value = m[1].replace(/,/g, "");
+  const m2 = /(AI visibility[^.,;()]{0,40}|website[^.,;()]{0,30}\$[\d,]+ one time|\$[\d,]+ one time)/i.exec(txt); if (m2) pr.plan = m2[1].trim().slice(0, 80);
+  const em = (l.people || []).map((p: any) => p[1] || "").find((e: string) => e && !FREE_RE.test(e)); if (em) pr.website = em.split("@")[1];
+  return pr;
+}
+async function deskSync(b: any) {
+  const dry = !!b.dry, changes: string[] = [];   // dry: report what would change, write nothing
+  const leads = (Array.isArray(b.leads) ? b.leads : []).slice(0, 1000), removed = (Array.isArray(b.removed) ? b.removed : []).slice(0, 2000).map(String);
+  const { data: cof } = await db.from("ob_invites").select("id,name").eq("role", "Co-founder").eq("archived", false);
+  const byFirst: Record<string, string> = {}; for (const c of cof || []) byFirst[firstName(c.name).toLowerCase()] = c.id;
+  const def = byFirst[String(b.default_owner || "").toLowerCase()] || "";
+  const ownersOf = (o: string) => { const ids = String(o || "").split(/\+|,|&| and /).map((x) => byFirst[x.trim().toLowerCase()]).filter(Boolean); return ids.length ? [...new Set(ids)] : def ? [def] : []; };
+  const want: { id: string; inv: string; l: any }[] = [];
+  for (const l of leads) { if (!l || !l.id || !l.co || !DESK_STAGE[l.stage]) continue; for (const inv of ownersOf(l.owner)) want.push({ id: await uuid5(`lumis-desk/${l.id}/${inv}`), inv, l }); }
+  const ids = want.map((w) => w.id), invs = Object.values(byFirst);
+  const have: Record<string, any> = {};
+  for (let i = 0; i < ids.length; i += 200) { const { data } = await db.from("ob_leads").select("*").in("id", ids.slice(i, i + 200)); for (const r of data || []) have[r.id] = r; }
+  const sums: Record<string, Set<string>> = {};
+  for (let i = 0; i < ids.length; i += 200) { const rows = await allRows(() => db.from("ob_lead_touches").select("lead_id,summary").in("lead_id", ids.slice(i, i + 200)), 20000); for (const r of rows) (sums[r.lead_id] ||= new Set()).add(r.summary); }
+  let added = 0, updated = 0, touched = 0, archived = 0;
+  for (const { id, inv, l } of want) {
+    const last = deskIso(l.last) || new Date().toISOString(), ppl = (l.people || []).filter((p: any) => Array.isArray(p)).map((p: any) => [String(p[0] || "").slice(0, 80), String(p[1] || "").toLowerCase().slice(0, 160), ""]);
+    const nx = Array.isArray(l.next) ? l.next : [], nAt = nx[0] ? deskIso(nx[0], nx[1]) : null, nTxt = String(nx[2] || "").slice(0, 200);
+    const stage = DESK_STAGE[l.stage], won = stage === "signed", slugs = (l.links || []).map((x: any) => String(x[1] || "")).filter((u: string) => slugOf(u)).slice(0, 20);
+    const cur = have[id]; const tl = (l.t || []).filter((t: any) => Array.isArray(t) && t[2]);
+    if (!cur) {
+      const first = [...tl.map((t: any) => t[0]), l.last].filter(Boolean).sort()[0];
+      if (dry) { added++; changes.push(`add ${l.co} (${stage})`); continue; }
+      const { error } = await db.from("ob_leads").insert({ id, invite_id: inv, at: deskIso(first) || last, updated_at: last, business: String(l.co).slice(0, 120), contact: ppl[0]?.[0] || "", phone: "", email: ppl.find((p: any) => p[1])?.[1] || "",
+        people: ppl, profile: deskProfile(l), how: "Founders lead desk", stage, note: [l.seg, l.note].filter(Boolean).join("\n\n").slice(0, 1000), next_at: nAt, next_text: nTxt, slugs,
+        confirmed_at: won ? last : null, confirmed_by: won ? "Founders lead desk" : "" });
+      if (error) { console.log("desk add", error.message); continue; }
+      added++; await leadTouch(id, inv, "manual", "Added from the founders lead desk. Stage there: " + l.stage, "desk:import", last);
+    } else if (!cur.archived) {
+      const up: any = {}, edited = new Date(cur.updated_at || cur.at).getTime(), newer = new Date(last).getTime() >= edited - 864e5;
+      const ci = STAGE_ORDER.indexOf(cur.stage), ni = STAGE_ORDER.indexOf(stage);
+      if (won && cur.stage !== "signed") { up.stage = "signed"; up.confirmed_at = last; up.confirmed_by = "Founders lead desk"; }
+      else if (stage === "lost" && cur.stage !== "lost" && cur.stage !== "signed" && newer) up.stage = "lost";
+      else if (ni > ci && (cur.stage !== "lost" || newer)) up.stage = stage;
+      if (newer && (nTxt !== (cur.next_text || "") || (nAt || null) !== (cur.next_at ? new Date(cur.next_at).toISOString() : null)) && (nTxt || nAt)) { up.next_text = nTxt; up.next_at = nAt; }
+      const sl = [...new Set([...(cur.slugs || []), ...slugs])]; if (sl.length !== (cur.slugs || []).length) up.slugs = sl.slice(0, 20);
+      const op = cur.profile || {}, np = deskProfile(l), mp = { ...np, ...op }; if (cur.profile !== undefined && JSON.stringify(mp) !== JSON.stringify(op)) up.profile = mp;
+      const cp = Array.isArray(cur.people) ? cur.people : [], key = (p: any) => (p[1] || p[0] || "").toLowerCase();
+      const merged = [...cp]; for (const p of ppl) if (!merged.some((q: any) => key(q) === key(p))) merged.push(p); if (merged.length !== cp.length) up.people = merged;
+      if (!cur.email && ppl.find((p: any) => p[1])) up.email = ppl.find((p: any) => p[1])[1];
+      if (!cur.contact && ppl[0]?.[0]) up.contact = ppl[0][0];
+      if (!cur.note && (l.seg || l.note)) up.note = [l.seg, l.note].filter(Boolean).join("\n\n").slice(0, 1000);
+      if (Object.keys(up).length) { if (new Date(last).getTime() > edited) up.updated_at = last; updated++; changes.push(`update ${l.co}: ${Object.keys(up).filter((k) => k !== "updated_at").join(", ")}${up.stage ? " -> " + up.stage : ""}`); if (!dry) await db.from("ob_leads").update(up).eq("id", id); }
+    } else continue;
+    const seen = sums[id] || new Set();
+    for (const t of tl) {
+      const sum = String(t[2]).slice(0, 300); if (seen.has(sum)) continue; seen.add(sum);
+      if (dry) { touched++; changes.push(`timeline ${l.co}: ${sum.slice(0, 60)}`); continue; }
+      await leadTouch(id, inv, DESK_SRC[t[1]] || "manual", sum, "desk:" + hex(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(`${t[0]}|${sum}`))).slice(0, 16), deskIso(t[0]) || ""); touched++;
+    }
+  }
+  if (removed.length && invs.length) {
+    const rid: string[] = []; for (const r of removed) for (const inv of invs) rid.push(await uuid5(`lumis-desk/${r}/${inv}`));
+    if (dry) { const { data } = await db.from("ob_leads").select("id,business").in("id", rid).eq("archived", false); archived = (data || []).length; (data || []).forEach((x: any) => changes.push(`archive ${x.business}`)); }
+    else for (let i = 0; i < rid.length; i += 200) { const { data } = await db.from("ob_leads").update({ archived: true }).in("id", rid.slice(i, i + 200)).eq("archived", false).select("id"); archived += (data || []).length; }
+  }
+  return { ok: true, dry, founders: Object.keys(byFirst), leads: want.length, added, updated, timeline_added: touched, archived, changes: changes.slice(0, 300) };
 }
 async function obOpened(inviteId: string) {
   const data = await allRows(() => db.from("ob_events").select("page,type,ms,data").eq("invite_id", inviteId).in("type", ["open", "tick", "outlink"]).order("at", { ascending: true }));
@@ -903,7 +1005,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const { data: leads0 } = await db.from("ob_leads").select("id,business,stage,confirmed_at").eq("invite_id", id).eq("archived", false).order("updated_at", { ascending: false }).limit(200);
       const leads = (leads0 || []).map((l: any) => l.stage === "signed" ? l : { id: l.id, business: l.business });
       const streak = inv ? await obStreak(inv.id) : 0;
-      return json(req, { streak, streak_max: STREAK_MAX, leads: leads || [], invite: inv, events: evs || [], signature: sig || null, link: inv ? obLink(inv.token) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
+      return json(req, { streak, streak_max: STREAK_MAX, leads: leads || [], invite: inv, events: evs || [], signature: sig || null, pv: inv ? await pvKey(inv.id) : "", link: inv ? obLink(inv.token) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
     }
   }
 
@@ -1006,6 +1108,13 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const ip = clientIp(req), g = await geo(ip, req);
     await db.from("ob_events").insert({ invite_id: inv.id, sid: "ref", page: "", type: "ref_click", ms: 0, ip, ua: (req.headers.get("user-agent") || "").slice(0, 300), city: g.city, region: g.region, country: g.country, data: { ref: String(url.searchParams.get("ref") || "").slice(0, 200) } });
     return json(req, { url: bookLink(inv.code) });
+  }
+
+  if (route === "ob-desk-sync") {
+    const want = env("DESK_SYNC_KEY"), got = req.headers.get("x-desk-key") || "";
+    if (!want) return json(req, { error: "DESK_SYNC_KEY isn't set on the backend yet." }, 503);
+    if (got.length !== want.length || (await pvSig("desk", got)) !== (await pvSig("desk", want))) return json(req, { error: "Not allowed." }, 403);
+    return json(req, await deskSync(JSON.parse((await req.text()) || "{}")));
   }
 
   if (route === "ob-calendly") {
@@ -1145,6 +1254,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     // The rep's own leads: add, update stage, list. A lead stays theirs for 60 days after the last touch.
     const b = JSON.parse((await req.text()) || "{}");
     const inv = await obInvite(String(b.t || ""));
+    if (inv?._pv && b.action !== "list") return json(req, { error: "Preview only. Changes aren't saved here." }, 403);
     if (!inv || !inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
     const str = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
     const STAGES = ["list", "talked", "intro", "booked", "proposal", "nego", "signed", "lost"];
@@ -1239,7 +1349,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     if (b.action === "remove") { await db.from("ob_leads").update({ archived: true }).eq("id", str(b.id, 60)).eq("invite_id", inv.id); return json(req, { ok: true }); }
     const { data: list } = await db.from("ob_leads").select(await leadCols()).eq("invite_id", inv.id).eq("archived", false).order("updated_at", { ascending: false }).limit(300);
     // The console's "See what they see" preview gets lead names and stages only, no contacts, notes or timeline.
-    if (b.pv) return json(req, { leads: (list || []).map((l: any) => ({ id: l.id, at: l.at, updated_at: l.updated_at, business: l.business, stage: l.stage, confirmed_at: l.confirmed_at, t: [], props: [] })) });
+    if (b.pv || inv._pv) return json(req, { leads: (list || []).map((l: any) => ({ id: l.id, at: l.at, updated_at: l.updated_at, business: l.business, stage: l.stage, confirmed_at: l.confirmed_at, t: [], props: [] })) });
     const leads = list || [], ids = leads.map((l: any) => l.id);
     const tch = ids.length ? await allRows(() => db.from("ob_lead_touches").select("lead_id,at,source,summary").eq("invite_id", inv.id).in("lead_id", ids).order("at", { ascending: false }), 3000) : [];
     const props = await leadProposals(leads);
@@ -1251,6 +1361,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     // The rep edits their own info from Account.
     const b = JSON.parse((await req.text()) || "{}");
     const inv = await obInvite(String(b.t || ""));
+    if (inv?._pv) return json(req, { error: "Preview only. Changes aren't saved here." }, 403);
     if (!inv) return json(req, { error: "This link isn't active." }, 404);
     const pr = { ...(inv.profile || {}) }; const up: Record<string, unknown> = {};
     const str = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
@@ -1417,6 +1528,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
   if (route === "ob-ev") {
     const b = JSON.parse((await req.text()) || "{}");
     const inv = await obInvite(String(b.t || ""));
+    if (inv?._pv) return json(req, { ok: true });
     if (!inv || !Array.isArray(b.events)) return json(req, { ok: true });
     const ip = clientIp(req); const ua = (req.headers.get("user-agent") || "").slice(0, 300);
     const hasOpen = b.events.some((e: any) => e && e.t === "open");
@@ -1438,6 +1550,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
   if (route === "ob-sign") {
     const b = JSON.parse((await req.text()) || "{}");
     const inv = await obInvite(String(b.t || ""));
+    if (inv?._pv) return json(req, { error: "Preview only. Changes aren't saved here." }, 403);
     if (!inv) return json(req, { error: "This link isn't active." }, 404);
     if (inv.emp_type === "W-2") return json(req, { error: "Your offer letter comes from Eric directly." }, 400);
     const legal = String(b.legal_name || "").trim().slice(0, 120);
