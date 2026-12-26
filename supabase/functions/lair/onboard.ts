@@ -1117,7 +1117,10 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const { data: kv } = env0 ? { data: null } : await db.from("ob_kv").select("v").eq("k", "desk-sync").maybeSingle();
     const wantHash = env0 ? hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(env0))) : String((kv as any)?.v?.sha256 || "").toLowerCase();
     if (!wantHash) return json(req, { error: "The desk sync key isn't set up on the backend yet." }, 503);
-    if (got.length < 32 || (await pvSig("desk", hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(got))))) !== (await pvSig("desk", wantHash))) return json(req, { error: "Not allowed." }, 403);
+    const gotHash = got ? hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(got))) : "";
+    // Rejections say what arrived (no part of the key itself) so a mismatched key is easy to tell from a missing header.
+    if (got.length < 32 || (await pvSig("desk", gotHash)) !== (await pvSig("desk", wantHash)))
+      return json(req, { error: "Not allowed.", header_arrived: !!got, header_chars: got.length, got_starts: gotHash.slice(0, 6), want_starts: wantHash.slice(0, 6) }, 403);
     return json(req, await deskSync(JSON.parse((await req.text()) || "{}")));
   }
 
