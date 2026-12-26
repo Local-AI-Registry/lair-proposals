@@ -581,6 +581,12 @@ const mailDomain = (e: string) => { const d = String(e || "").toLowerCase().spli
 const LEAD_COLS = "id,at,updated_at,business,city,contact,phone,email,people,profile,how,stage,note,next_at,next_text,slugs,confirmed_at";
 // The draft account profile on each lead (what the account will look like once they sign).
 const PROFILE_KEYS = ["industry", "website", "locations", "size", "decision", "plan", "value", "competitors"];
+// Until the profile column exists (onboarding.sql), leave it out instead of failing every lead read.
+let HAS_PROFILE: boolean | null = null;
+async function leadCols() {
+  if (HAS_PROFILE === null) { const { error } = await db.from("ob_leads").select("profile").limit(1); HAS_PROFILE = !error; if (error) console.log("lead profile column missing:", error.message); }
+  return HAS_PROFILE ? LEAD_COLS : LEAD_COLS.replace(",profile", "");
+}
 // Tracker slug for a proposal or audit link: the path, joined with dashes (proposals.localairegistry.com/usdp/phase-1/ -> usdp-phase-1).
 const slugOf = (u: string) => { try { const x = new URL(/^https?:/.test(u) ? u : "https://" + u); if (!/localairegistry\.com$/.test(x.hostname)) return ""; return x.pathname.split("/").filter(Boolean).filter((s) => !/\.html?$/.test(s)).join("-").toLowerCase().slice(0, 120); } catch (_e) { return ""; } };
 async function leadTouch(leadId: string, invId: string, source: string, summary: string, ref = "", at = "") {
@@ -1193,7 +1199,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       return json(req, { ok: true, id: data.id });
     }
     if (b.action === "edit") {
-      const { data: l } = await db.from("ob_leads").select(LEAD_COLS).eq("id", str(b.id, 60)).eq("invite_id", inv.id).single();
+      const { data: l } = await db.from("ob_leads").select(await leadCols()).eq("id", str(b.id, 60)).eq("invite_id", inv.id).single();
       if (!l) return json(req, { error: "Couldn't find that lead." }, 404);
       const up: any = {}, f = b.fields || {};
       if (f.log !== undefined) {   // Log activity: a call, a visit or a note, straight onto the timeline.
@@ -1202,7 +1208,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
         await db.from("ob_leads").update({ updated_at: new Date().toISOString() }).eq("id", l.id);
         return json(req, { ok: true });
       }
-      if (f.profile && typeof f.profile === "object") {
+      if (f.profile && typeof f.profile === "object" && HAS_PROFILE) {
         const pr: Record<string, string> = {};
         for (const k of PROFILE_KEYS) { const v = k === "value" ? String(f.profile[k] ?? "").replace(/[^\d.]/g, "").slice(0, 9) : str(f.profile[k], 160); if (v) pr[k] = v; }
         up.profile = pr;
@@ -1231,7 +1237,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       return json(req, { ok: true });
     }
     if (b.action === "remove") { await db.from("ob_leads").update({ archived: true }).eq("id", str(b.id, 60)).eq("invite_id", inv.id); return json(req, { ok: true }); }
-    const { data: list } = await db.from("ob_leads").select(LEAD_COLS).eq("invite_id", inv.id).eq("archived", false).order("updated_at", { ascending: false }).limit(300);
+    const { data: list } = await db.from("ob_leads").select(await leadCols()).eq("invite_id", inv.id).eq("archived", false).order("updated_at", { ascending: false }).limit(300);
     // The console's "See what they see" preview gets lead names and stages only, no contacts, notes or timeline.
     if (b.pv) return json(req, { leads: (list || []).map((l: any) => ({ id: l.id, at: l.at, updated_at: l.updated_at, business: l.business, stage: l.stage, confirmed_at: l.confirmed_at, t: [], props: [] })) });
     const leads = list || [], ids = leads.map((l: any) => l.id);
