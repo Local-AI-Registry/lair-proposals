@@ -1112,9 +1112,12 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
   }
 
   if (route === "ob-desk-sync") {
-    const want = env("DESK_SYNC_KEY"), got = req.headers.get("x-desk-key") || "";
-    if (!want) return json(req, { error: "DESK_SYNC_KEY isn't set on the backend yet." }, 503);
-    if (got.length !== want.length || (await pvSig("desk", got)) !== (await pvSig("desk", want))) return json(req, { error: "Not allowed." }, 403);
+    // The key is either a function secret (DESK_SYNC_KEY) or, for whoever can't manage secrets, its SHA-256 in ob_kv "desk-sync" {sha256}.
+    const got = req.headers.get("x-desk-key") || "", env0 = env("DESK_SYNC_KEY");
+    const { data: kv } = env0 ? { data: null } : await db.from("ob_kv").select("v").eq("k", "desk-sync").maybeSingle();
+    const wantHash = env0 ? hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(env0))) : String((kv as any)?.v?.sha256 || "").toLowerCase();
+    if (!wantHash) return json(req, { error: "The desk sync key isn't set up on the backend yet." }, 503);
+    if (got.length < 32 || (await pvSig("desk", hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(got))))) !== (await pvSig("desk", wantHash))) return json(req, { error: "Not allowed." }, 403);
     return json(req, await deskSync(JSON.parse((await req.text()) || "{}")));
   }
 
