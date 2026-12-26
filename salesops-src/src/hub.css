@@ -1079,3 +1079,14 @@ section.on .pw-okp{stroke-dasharray:90;stroke-dashoffset:90;animation:pwDraw .45
 .ldr[hidden]{display:none}.lmv2{color:var(--ink)}
 .lrn span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:560px){.ldr{flex-wrap:wrap;row-gap:6px}.ldr .lrn{flex:1 1 calc(100% - 46px)}.ldr .lhot,.ldr .lpill{margin-left:44px}.ldr .lhot+.lpill{margin-left:0}}
+/* Gmail and Calendar connect card, suggested leads */
+.lgm{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#F3F6FE;border:1px solid #DCE4FA;border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.lgm>div{flex:1 1 260px;min-width:0}.lgm b{display:block;font-size:15px}.lgm span{display:block;color:#5B6576;font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}
+.lgm.on{background:#F2FAF6;border-color:#CFEBDD;padding:10px 14px}.lgm.on b{font-size:14px}
+.lgbtn{background:#fff;border:1px solid #D5DBE5;border-radius:10px;padding:7px 12px;font:600 13px/1 var(--text);color:#2A3342;cursor:pointer}
+.lgbtn:hover{border-color:#AEB7C6}
+.lsug{margin-bottom:14px}.lsug .lmiss{margin:-4px 0 8px}
+.lsg{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #EEF1F5}
+.lsg .lrn{flex:1;min-width:0;display:flex;flex-direction:column}.lsg .lrn span{color:#7A8494;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lsg .cta{padding:7px 14px;font-size:13px}
+@media (max-width:560px){.lsg{flex-wrap:wrap}.lsg .lrn{flex-basis:calc(100% - 44px)}.lsg .lgbtn,.lsg .cta{flex:1}}

@@ -95,3 +95,27 @@ create table if not exists ob_lead_touches (
 );
 create index if not exists ob_lead_touches_lead on ob_lead_touches (invite_id, lead_id, at desc);
 alter table ob_lead_touches enable row level security;  -- no policies: edge function only
+
+-- Step 2: each rep connects their own work Gmail and Calendar (read-only). Edge function only: RLS on, no policies.
+create table if not exists ob_google (
+  invite_id uuid primary key references ob_invites(id) on delete cascade,
+  email text not null,
+  refresh_token text not null,
+  scopes text,
+  connected_at timestamptz default now(),
+  synced_at timestamptz,
+  mail_after bigint,
+  status text default 'ok',
+  error text
+);
+alter table ob_google enable row level security;
+create table if not exists ob_lead_suggest (
+  id uuid primary key default gen_random_uuid(),
+  invite_id uuid references ob_invites(id) on delete cascade,
+  email text not null, name text, domain text, subject text,
+  n int default 1, last_at timestamptz, status text default 'new',
+  at timestamptz default now(),
+  unique (invite_id, email)
+);
+alter table ob_lead_suggest enable row level security;
+select cron.schedule('ob-google-sync', '17 * * * *', $$ select net.http_post(url := 'https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-google-sync', body := '{}'::jsonb, headers := '{"content-type":"application/json"}'::jsonb) $$);

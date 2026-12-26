@@ -466,8 +466,41 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   function loadLeads() {
     var box = $('leads'); if (!box) return;
     if (!LEADS) box.innerHTML = '<p class="dsub">Loading your leads...</p>';
-    post('ob-lead', { action: 'list' }).then(function (j) { LEADS = j.leads || []; LEADN = LEADS.length; drawLeads(); checks(); }).catch(function (x) { box.innerHTML = '<p class="dsub">' + esc(x.message) + '</p>'; });
+    Promise.all([post('ob-lead', { action: 'list' }), gLoad()]).then(function (r) { var j = r[0]; LEADS = j.leads || []; LEADN = LEADS.length; drawLeads(); checks(); }).catch(function (x) { box.innerHTML = '<p class="dsub">' + esc(x.message) + '</p>'; });
   }
+  /* Gmail and Calendar: the rep connects their own work account (read-only). Mail and meetings with leads land on the timeline,
+     and people they write to or meet who aren't leads yet show up as suggestions. */
+  var GST = null;
+  function gLoad() { return post('ob-google', { action: 'status' }).then(function (j) { GST = j; }, function () { GST = null; }); }
+  function gAgo(s) { var m = Math.round((Date.now() - new Date(s).getTime()) / 6e4); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; }
+  function gBox() {
+    var g = GST; if (!g || !g.ready) return '';
+    if (!g.connected) return '<div class="lgm"><div><b>' + (g.reconnect ? 'Reconnect your Gmail and Calendar' : 'Connect your work Gmail and Calendar') + '</b><span>Emails and meetings with your leads land on their timeline on their own, and people you email show up here as suggested leads. Read-only. Only you see it.</span></div><button type="button" class="cta" id="gcon">Connect</button></div>';
+    var sg = g.suggestions || [];
+    return '<div class="lgm on"><div><b>Gmail and Calendar connected</b><span>' + esc(g.email) + (g.synced_at ? ' \u00b7 synced ' + esc(gAgo(g.synced_at)) : ' \u00b7 first sync running') + '</span></div><button type="button" class="lgbtn" id="gsync">Sync now</button><button type="button" class="lgbtn" id="gdis">Disconnect</button></div>' +
+      (sg.length ? '<div class="lcard lsug"><h3 class="lh">Suggested leads \u00b7 ' + sg.length + '</h3><p class="lmiss">People you emailed or met who aren\u2019t in your leads yet.</p>' + sg.slice(0, 8).map(function (x) {
+        return '<div class="lsg"><span class="lav">' + esc(initials(x.name || x.email)) + '</span><span class="lrn"><b>' + esc(x.name || x.email) + '</b><span>' + esc(x.name ? x.email : '') + (x.subject ? (x.name ? ' \u00b7 ' : '') + esc(x.subject) : '') + ' \u00b7 ' + esc(lago(x.last_at)) + '</span></span>' +
+          '<button type="button" class="lgbtn" data-gno="' + esc(x.id) + '">Not a lead</button><button type="button" class="cta" data-gadd="' + esc(x.id) + '">Add</button></div>';
+      }).join('') + '</div>' : '');
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.closest('#gcon')) { t.disabled = true; post('ob-google', { action: 'start' }).then(function (j) { location.href = j.url; }).catch(function (x) { t.disabled = false; xpToast(x.message); }); return; }
+    if (t.closest('#gsync')) { t.disabled = true; t.textContent = 'Syncing...'; post('ob-google', { action: 'sync' }).then(function (j) { xpToast(j.recent ? 'Already up to date' : 'Synced \u00b7 ' + (j.touches || 0) + ' new on your timeline'); LEADS = null; loadLeads(); }).catch(function (x) { t.disabled = false; t.textContent = 'Sync now'; xpToast(x.message); }); return; }
+    if (t.closest('#gdis')) { if (!confirm('Disconnect your Gmail and Calendar? What\u2019s already on your timeline stays.')) return; post('ob-google', { action: 'disconnect' }).then(function () { xpToast('Disconnected'); loadLeads(); }).catch(function (x) { xpToast(x.message); }); return; }
+    var a = t.closest('[data-gadd]'), n = t.closest('[data-gno]');
+    if (a || n) {
+      var id = (a || n).getAttribute(a ? 'data-gadd' : 'data-gno');
+      if (GST && GST.suggestions) GST.suggestions = GST.suggestions.filter(function (x) { return x.id !== id; });
+      post('ob-google', { action: a ? 'suggest-add' : 'suggest-dismiss', id: id }).then(function () { if (a) { xpToast('+25 points \u00b7 Lead logged'); LEADS = null; loadLeads(); } else drawLeads(); }).catch(function (x) { xpToast(x.message); loadLeads(); });
+    }
+  });
+  (function () {   // back from Google's connect screen
+    var g = new URLSearchParams(location.search).get('g'); if (!g) return;
+    var M = { ok: 'Connected. Your emails and meetings are syncing.', domain: 'Use your @localairegistry.com Google account to connect.', scopes: 'Allow both Gmail and Calendar, then try again.', cancelled: 'Connect cancelled.', expired: 'That connect link expired. Try again.', setup: 'Gmail connect isn\u2019t set up yet.', failed: 'Couldn\u2019t connect. Try again.' };
+    setTimeout(function () { try { xpToast(M[g] || M.failed); } catch (e) {} }, 800);
+    try { var u = new URL(location.href); u.searchParams.delete('g'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
+  })();
   /* Lead desk, laid out like a CRM: a pipeline summary, Table / Board / Today views, and a lead record with the prospect,
      a draft account profile (filled from what we know, gaps marked), the next step, activity and proposals. */
   var LVIEW = null, LSORT = 'last'; try { LVIEW = localStorage.getItem('lead.view'); } catch (e) {}
@@ -519,7 +552,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     var nToday = up.length + hot.length + due.length;
     var wide = innerWidth >= 760;
     var view = ['today', 'pipe', 'table'].indexOf(LVIEW) >= 0 ? LVIEW : 'table';
-    var html = '<div class="lkpi"><div><span>Open pipeline</span><b>' + (pipe ? money(pipe) + '<small>/mo</small>' : open.length + ' deals') + '</b><em>' + open.length + ' open deal' + (open.length === 1 ? '' : 's') + '</em></div>' +
+    var html = gBox() + '<div class="lkpi"><div><span>Open pipeline</span><b>' + (pipe ? money(pipe) + '<small>/mo</small>' : open.length + ' deals') + '</b><em>' + open.length + ' open deal' + (open.length === 1 ? '' : 's') + '</em></div>' +
       '<div><span>Calls coming up</span><b>' + up.length + '</b><em>next 14 days</em></div>' +
       '<div><span>Need a follow-up</span><b>' + due.length + '</b><em>quiet 3+ days</em></div>' +
       '<div><span>Won</span><b>' + won.length + '</b><em>' + (won.reduce(function (a, l) { return a + lval(l); }, 0) ? money(won.reduce(function (a, l) { return a + lval(l); }, 0)) + '/mo' : 'signed accounts') + '</em></div></div>' +

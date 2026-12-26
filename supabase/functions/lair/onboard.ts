@@ -723,6 +723,122 @@ async function deskSync(b: any) {
   }
   return { ok: true, dry, founders: Object.keys(byFirst), leads: want.length, added, updated, timeline_added: touched, archived, changes: changes.slice(0, 300) };
 }
+// ---------- Gmail and Calendar (step 2): each rep connects their own @localairegistry.com account, read-only. ----------
+// Only message headers (who, subject, date) and calendar attendees are read; bodies are never fetched or stored.
+const G_REDIRECT = () => (env("SUPABASE_URL") || "https://wuizvwjkxszawqvutceu.supabase.co") + "/functions/v1/lair/ob-google-callback";
+const G_SCOPES = "openid https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/calendar.readonly";
+const G_DOMAIN = "localairegistry.com";
+const G_SKIP = /^(no-?reply|do-?not-?reply|notifications?|mailer-daemon|postmaster|calendar-notification|support|billing|receipts?|news|newsletter|info|hello|team|marketing|updates?)@|@(.*\.)?(localairegistry\.com|lumiscognition\.com|google\.com|calendly\.com|fathom\.video|zoom\.us|stripe\.com|slack\.com|github\.com|linkedin\.com|facebookmail\.com|resend\.dev|docusign\.net|intuit\.com|amazon\.com)$/i;
+async function gApp(): Promise<{ id: string; secret: string } | null> {
+  if (env("GOOGLE_OAUTH_CLIENT_ID") && env("GOOGLE_CLIENT_SECRET")) return { id: env("GOOGLE_OAUTH_CLIENT_ID"), secret: env("GOOGLE_CLIENT_SECRET") };
+  const { data } = await db.from("ob_kv").select("v").eq("k", "google-oauth").maybeSingle();
+  const v = (data as any)?.v || {};
+  return v.client_id && v.client_secret ? { id: String(v.client_id), secret: String(v.client_secret) } : null;
+}
+async function gState(invId: string) { const exp = (Math.floor(Date.now() / 1000) + 900).toString(36); return `${invId}.${exp}.${await pvSig("g:" + invId, exp)}`; }
+async function gStateCheck(s: string) {
+  const [id, exp, sig] = String(s || "").split(".");
+  if (!id || !exp || !sig || parseInt(exp, 36) * 1000 < Date.now()) return "";
+  return (await pvSig("g:" + id, exp)) === sig ? id : "";
+}
+async function gToken(row: any): Promise<string> {
+  const app = await gApp(); if (!app) throw new Error("no-app");
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: app.id, client_secret: app.secret, refresh_token: row.refresh_token, grant_type: "refresh_token" }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) {
+    if (j.error === "invalid_grant") await db.from("ob_google").update({ status: "reconnect", error: "Google access was removed or expired." }).eq("invite_id", row.invite_id);
+    throw new Error(j.error || "token");
+  }
+  return j.access_token;
+}
+const gGet = async (at: string, u: string) => { const r = await fetch(u, { headers: { authorization: "Bearer " + at }, signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error("google " + r.status); return r.json(); };
+const gAddr = (s: string) => { const out: [string, string][] = []; for (const m of String(s || "").matchAll(/(?:"?([^",<]*?)"?\s*)?<?([^\s<>,"]+@[^\s<>,"]+)>?/g)) out.push([(m[1] || "").trim(), m[2].toLowerCase()]); return out; };
+const gDom = (em: string) => em.split("@")[1] || "";
+const G_FREE = /^(gmail|googlemail|yahoo|ymail|hotmail|outlook|live|icloud|me|mac|aol|msn|comcast|att|sbcglobal|verizon|proton|protonmail)\./i;
+// One rep: new mail since the last run (first run: 30 days) and calendar from 2 days back to 3 weeks ahead.
+async function gSyncRep(row: any) {
+  const at = await gToken(row);
+  const { data: leads } = await db.from("ob_leads").select(await leadCols()).eq("invite_id", row.invite_id).eq("archived", false).limit(500);
+  const byEm: Record<string, any> = {}, byDom: Record<string, any> = {};
+  for (const l of (leads || []) as any[]) {
+    const ems = [l.email, ...(Array.isArray(l.people) ? l.people.map((p: any) => Array.isArray(p) ? p[1] : p?.email) : [])].map((x) => String(x || "").toLowerCase()).filter((x) => x.includes("@"));
+    for (const e of ems) { byEm[e] ||= l; const d = gDom(e); if (d && !G_FREE.test(d)) byDom[d] ||= l; }
+    const w = String(l.profile?.website || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
+    if (w && w.includes(".")) byDom[w] ||= l;
+  }
+  const match = (em: string) => byEm[em] || byDom[gDom(em)] || null;
+  const me = String(row.email).toLowerCase(), out = { mail: 0, meetings: 0, touches: 0, suggested: 0 };
+  const sugg: Record<string, { name: string; subject: string; at: string; n: number }> = {};
+  const bump: Record<string, string> = {};
+  const suggest = (name: string, em: string, subject: string, when: string) => { const s = (sugg[em] ||= { name, subject, at: when, n: 0 }); s.n++; if (when >= s.at) { s.at = when; s.subject = subject; if (name) s.name = name; } };
+  // Mail
+  const after = row.mail_after ? Number(row.mail_after) : Math.floor(Date.now() / 1000) - 30 * 86400;
+  const q = `after:${after} -in:chats -category:promotions -category:social -category:forums`;
+  const lst = await gGet(at, `https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=100&q=${encodeURIComponent(q)}`);
+  let newest = after;
+  for (const m of (lst.messages || []).slice(0, 100)) {
+    const msg = await gGet(at, `https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Cc&metadataHeaders=Subject`).catch(() => null);
+    if (!msg) continue;
+    out.mail++;
+    const H: Record<string, string> = {}; for (const h of msg.payload?.headers || []) H[h.name.toLowerCase()] = h.value;
+    const when = new Date(Number(msg.internalDate) || Date.now()).toISOString(); newest = Math.max(newest, Math.floor((Number(msg.internalDate) || 0) / 1000));
+    const from = gAddr(H.from)[0] || ["", ""], mine = from[1] === me || (msg.labelIds || []).includes("SENT");
+    const subj = String(H.subject || "(no subject)").replace(/\s+/g, " ").slice(0, 120);
+    const others = (mine ? [...gAddr(H.to), ...gAddr(H.cc)] : [from]).filter(([, e]) => e && e !== me && !gDom(e).endsWith(G_DOMAIN));
+    const seen = new Set<string>();
+    for (const [nm, em] of others) {
+      const l = match(em);
+      if (l) {
+        if (seen.has(l.id)) continue; seen.add(l.id);
+        await leadTouch(l.id, row.invite_id, "email", (mine ? `You emailed ${nm || em}: ` : `${nm || em} emailed you: `) + subj, "gm:" + m.id, when); out.touches++;
+        if (!bump[l.id] || when > bump[l.id]) bump[l.id] = when;
+      } else if (mine && !G_SKIP.test(em)) suggest(nm, em, subj, when);
+    }
+  }
+  // Calendar
+  const tmin = new Date(Date.now() - 2 * 864e5).toISOString(), tmax = new Date(Date.now() + 21 * 864e5).toISOString();
+  const ev = await gGet(at, `https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=100&timeMin=${encodeURIComponent(tmin)}&timeMax=${encodeURIComponent(tmax)}`).catch(() => ({ items: [] }));
+  for (const e of ev.items || []) {
+    if (e.status === "cancelled" || !e.start?.dateTime) continue;
+    const ext = (e.attendees || []).filter((a: any) => a.email && !a.resource && !a.self && !gDom(String(a.email).toLowerCase()).endsWith(G_DOMAIN));
+    if (!ext.length) continue;
+    out.meetings++;
+    const start = new Date(e.start.dateTime).toISOString(), title = String(e.summary || "Meeting").slice(0, 100), past = Date.parse(start) < Date.now();
+    const seen = new Set<string>();
+    for (const a of ext) {
+      const em = String(a.email).toLowerCase(), l = match(em);
+      if (!l) { if (!G_SKIP.test(em)) suggest(a.displayName || "", em, "Meeting: " + title, start); continue; }
+      if (seen.has(l.id)) continue; seen.add(l.id);
+      if (past) { await leadTouch(l.id, row.invite_id, "calendar", "Meeting: " + title, "gc:" + e.id, start); out.touches++; if (!bump[l.id] || start > bump[l.id]) bump[l.id] = start; }
+      else {
+        const cur = l.next_at ? Date.parse(l.next_at) : 0;
+        if (!cur || cur < Date.now() || Date.parse(start) < cur) { await db.from("ob_leads").update({ next_at: start, next_text: title.slice(0, 200) }).eq("id", l.id); l.next_at = start; }
+        await leadTouch(l.id, row.invite_id, "calendar", "Meeting booked: " + title + " on " + new Date(start).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " PT", "gcb:" + e.id);
+      }
+    }
+  }
+  for (const [id, when] of Object.entries(bump)) { const l = (leads as any[]).find((x) => x.id === id); if (l && (!l.updated_at || when > l.updated_at)) await db.from("ob_leads").update({ updated_at: when }).eq("id", id); }
+  // Suggested leads: people the rep wrote to or met who aren't leads yet. Dismissed ones stay dismissed.
+  const sk = Object.keys(sugg).slice(0, 60);
+  if (sk.length) {
+    const { data: old } = await db.from("ob_lead_suggest").select("email,status,n").eq("invite_id", row.invite_id).in("email", sk);
+    const O: Record<string, any> = {}; for (const o of old || []) O[o.email] = o;
+    for (const em of sk) {
+      const s = sugg[em], o = O[em];
+      if (o && o.status !== "new") continue;
+      await db.from("ob_lead_suggest").upsert({ invite_id: row.invite_id, email: em, name: s.name.slice(0, 80), domain: gDom(em), subject: s.subject.slice(0, 160), n: (o?.n || 0) + s.n, last_at: s.at, status: "new" }, { onConflict: "invite_id,email" });
+      out.suggested++;
+    }
+  }
+  await db.from("ob_google").update({ synced_at: new Date().toISOString(), mail_after: newest, status: "ok", error: null }).eq("invite_id", row.invite_id);
+  return out;
+}
+async function gSyncAll() {
+  const { data: rows } = await db.from("ob_google").select("*").eq("status", "ok").limit(200);
+  const res: any[] = [];
+  for (const r of rows || []) { try { res.push(await gSyncRep(r)); } catch (e) { await db.from("ob_google").update({ error: String((e as Error).message).slice(0, 200) }).eq("invite_id", r.invite_id); res.push({ error: true }); } }
+  return { reps: (rows || []).length, synced: res.filter((x) => !x.error).length };
+}
 async function obOpened(inviteId: string) {
   const data = await allRows(() => db.from("ob_events").select("page,type,ms,data").eq("invite_id", inviteId).in("type", ["open", "tick", "outlink"]).order("at", { ascending: true }));
   const m: Record<string, number> = {};
@@ -1111,6 +1227,77 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     return json(req, { url: bookLink(inv.code) });
   }
 
+  if (route === "ob-google-callback") {
+    // Google sends the rep back here after they allow access. Only @localairegistry.com accounts are kept.
+    const back = (inv: any, k: string) => new Response(null, { status: 302, headers: { location: (inv ? obLink(inv.token) + "&g=" + k : "https://salesops.localairegistry.com/join/") + "#links" } });
+    const invId = await gStateCheck(url.searchParams.get("state") || "");
+    const { data: inv } = invId ? await db.from("ob_invites").select("id,token,name,signed_at").eq("id", invId).maybeSingle() : { data: null };
+    if (!inv || !inv.signed_at) return back(null, "expired");
+    if (url.searchParams.get("error") || !url.searchParams.get("code")) return back(inv, "cancelled");
+    const app = await gApp(); if (!app) return back(inv, "setup");
+    const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code: url.searchParams.get("code")!, client_id: app.id, client_secret: app.secret, redirect_uri: G_REDIRECT(), grant_type: "authorization_code" }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.access_token) return back(inv, "failed");
+    const who = await gGet(j.access_token, "https://www.googleapis.com/oauth2/v3/userinfo").catch(() => ({}));
+    const em = String(who.email || "").toLowerCase();
+    if (!em.endsWith("@" + G_DOMAIN) || who.email_verified === false) return back(inv, "domain");
+    const sc = String(j.scope || "");
+    if (!sc.includes("gmail.readonly") || !sc.includes("calendar.readonly")) return back(inv, "scopes");
+    const { data: old } = await db.from("ob_google").select("refresh_token").eq("invite_id", inv.id).maybeSingle();
+    const rt = j.refresh_token || old?.refresh_token; if (!rt) return back(inv, "failed");
+    await db.from("ob_google").upsert({ invite_id: inv.id, email: em, refresh_token: rt, scopes: sc, connected_at: new Date().toISOString(), status: "ok", error: null, mail_after: null }, { onConflict: "invite_id" });
+    await slack(`${inv.name} connected their work Gmail and Calendar.`);
+    try { await gSyncRep({ invite_id: inv.id, email: em, refresh_token: rt, mail_after: null }); } catch (_e) { /* the hourly run retries */ }
+    return back(inv, "ok");
+  }
+  if (route === "ob-google-sync") {
+    // Hourly from pg_cron. Anyone may call it, so it runs at most once every 10 minutes.
+    const { data: last } = await db.from("ob_kv").select("v").eq("k", "google-sync-last").maybeSingle();
+    if (Date.now() - Date.parse((last as any)?.v?.at || 0) < 10 * 6e4) return json(req, { ok: true, skipped: true });
+    await db.from("ob_kv").upsert({ k: "google-sync-last", v: { at: new Date().toISOString() }, at: new Date().toISOString() });
+    return json(req, { ok: true, ...(await gSyncAll()) });
+  }
+  if (route === "ob-google") {
+    const b = JSON.parse((await req.text()) || "{}");
+    const inv = await obInvite(String(b.t || ""));
+    if (!inv || !inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
+    const { data: g } = await db.from("ob_google").select("email,status,synced_at,connected_at,error").eq("invite_id", inv.id).maybeSingle();
+    const status = { connected: !!g && g.status === "ok", reconnect: g?.status === "reconnect", email: g?.email || "", synced_at: g?.synced_at || null, ready: !!(await gApp()) };
+    if (inv._pv || b.pv) { if (b.action && b.action !== "status") return json(req, { error: "Preview only. Changes aren't saved here." }, 403); return json(req, { ...status, email: "", suggestions: [] }); }
+    if (b.action === "start") {
+      const app = await gApp(); if (!app) return json(req, { error: "Gmail connect isn't set up yet." }, 503);
+      const u = "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: app.id, redirect_uri: G_REDIRECT(), response_type: "code", scope: G_SCOPES, access_type: "offline", prompt: "consent", include_granted_scopes: "true", hd: G_DOMAIN, state: await gState(inv.id) });
+      return json(req, { url: u });
+    }
+    if (b.action === "disconnect") {
+      const { data: row } = await db.from("ob_google").select("refresh_token").eq("invite_id", inv.id).maybeSingle();
+      if (row) await fetch("https://oauth2.googleapis.com/revoke?token=" + encodeURIComponent(row.refresh_token), { method: "POST" }).catch(() => {});
+      await db.from("ob_google").delete().eq("invite_id", inv.id);
+      return json(req, { ok: true });
+    }
+    if (b.action === "sync") {
+      const { data: row } = await db.from("ob_google").select("*").eq("invite_id", inv.id).maybeSingle();
+      if (!row || row.status !== "ok") return json(req, { error: "Connect your Gmail first." }, 400);
+      if (row.synced_at && Date.now() - Date.parse(row.synced_at) < 2 * 6e4) return json(req, { ok: true, recent: true });
+      try { return json(req, { ok: true, ...(await gSyncRep(row)) }); } catch (_e) { return json(req, { error: "Couldn't reach Google. Try again in a minute." }, 502); }
+    }
+    if (b.action === "suggest-add" || b.action === "suggest-dismiss") {
+      const { data: s } = await db.from("ob_lead_suggest").select("*").eq("id", String(b.id || "")).eq("invite_id", inv.id).maybeSingle();
+      if (!s) return json(req, { error: "Couldn't find that suggestion." }, 404);
+      if (b.action === "suggest-dismiss") { await db.from("ob_lead_suggest").update({ status: "dismissed" }).eq("id", s.id); return json(req, { ok: true }); }
+      const dom = String(s.domain || ""), biz = String(b.business || "").trim().slice(0, 120) || (G_FREE.test(dom) ? (s.name || s.email) : dom.split(".")[0].replace(/^\w/, (c: string) => c.toUpperCase()));
+      const row: any = { invite_id: inv.id, business: biz, contact: s.name || "", email: s.email, how: "From my email", stage: "talked" };
+      if (HAS_PROFILE && !G_FREE.test(dom)) row.profile = { website: dom };
+      const { data: l, error } = await db.from("ob_leads").insert(row).select("id").single();
+      if (error || !l) return json(req, { error: "Couldn't save that lead." }, 500);
+      await db.from("ob_lead_suggest").update({ status: "added" }).eq("id", s.id);
+      await leadTouch(l.id, inv.id, "manual", "You added this lead from your email" + (s.subject ? ": " + String(s.subject).slice(0, 100) : ""));
+      await slack(`${inv.name} logged a lead: ${biz}`);
+      return json(req, { ok: true, id: l.id });
+    }
+    const { data: sg } = g ? await db.from("ob_lead_suggest").select("id,email,name,domain,subject,n,last_at").eq("invite_id", inv.id).eq("status", "new").order("last_at", { ascending: false }).limit(30) : { data: [] };
+    return json(req, { ...status, suggestions: sg || [] });
+  }
   if (route === "ob-desk-sync") {
     // The key is either a function secret (DESK_SYNC_KEY) or, for whoever can't manage secrets, its SHA-256 in ob_kv "desk-sync" {sha256}.
     const got = req.headers.get("x-desk-key") || "", env0 = env("DESK_SYNC_KEY");
