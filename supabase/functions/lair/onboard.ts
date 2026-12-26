@@ -295,9 +295,11 @@ const ptNow = () => { const d = new Date(new Date().toLocaleString("en-US", { ti
 // Points follow the money: a real conversation 25, a booked call 250, a close the team confirmed 1000.
 // Names on a rep's warm list (stage "list") earn nothing until they actually reach out. Training earns badges, not points.
 const PTS = { lead: 25, booked: 250, close: 1000 };
+// A call booked, and every stage after it, counts as booked. Proposal sent and Negotiating sit between Call booked and Signed.
+const BOOKED_UP = ["booked", "proposal", "nego", "signed"];
 function repScore(leads: any[], calBooked = 0) {
   const real = (leads || []).filter((l) => l.stage !== "list");
-  const booked = Math.max(calBooked, real.filter((l) => l.stage === "booked" || l.stage === "signed").length);
+  const booked = Math.max(calBooked, real.filter((l) => BOOKED_UP.includes(l.stage)).length);
   const closes = real.filter((l) => l.stage === "signed" && l.confirmed_at).length;
   return { leads: real.length, booked, closes, pending: real.filter((l) => l.stage === "signed" && !l.confirmed_at).length, pts: real.length * PTS.lead + booked * PTS.booked + closes * PTS.close };
 }
@@ -315,7 +317,7 @@ function milestones(inv: any, leads: any[], calBooked = 0) {
   const firstAt = (arr: any[]) => arr.map((l) => l.updated_at || l.at).sort()[0] || "";
   const done: Record<string, string> = {
     lead: firstAt(real),
-    booked: calBooked ? "booked" : firstAt(real.filter((l) => l.stage === "booked" || l.stage === "signed")),
+    booked: calBooked ? "booked" : firstAt(real.filter((l) => BOOKED_UP.includes(l.stage))),
     close: real.filter((l) => l.stage === "signed" && l.confirmed_at).map((l) => l.confirmed_at).sort()[0] || "",
   };
   return MILESTONES.map((m) => { const due = t0 + m.days * 864e5; return { k: m.k, label: m.label, days: m.days, due: new Date(due).toISOString(), done: !!done[m.k], missed: !done[m.k] && Date.now() > due }; });
@@ -576,7 +578,9 @@ async function obRepData(inv: any) {
 // ---- Rep lead desk: each rep's own account leads, with a timeline filled in from Calendly and the proposal tracker ----
 const FREE_MAIL = new Set(["gmail.com", "googlemail.com", "yahoo.com", "hotmail.com", "outlook.com", "live.com", "icloud.com", "me.com", "aol.com", "msn.com", "comcast.net", "att.net", "proton.me", "protonmail.com"]);
 const mailDomain = (e: string) => { const d = String(e || "").toLowerCase().split("@")[1] || ""; return d && !FREE_MAIL.has(d) ? d : ""; };
-const LEAD_COLS = "id,at,updated_at,business,city,contact,phone,email,people,how,stage,note,next_at,next_text,slugs,confirmed_at";
+const LEAD_COLS = "id,at,updated_at,business,city,contact,phone,email,people,profile,how,stage,note,next_at,next_text,slugs,confirmed_at";
+// The draft account profile on each lead (what the account will look like once they sign).
+const PROFILE_KEYS = ["industry", "website", "locations", "size", "decision", "plan", "value", "competitors"];
 // Tracker slug for a proposal or audit link: the path, joined with dashes (proposals.localairegistry.com/usdp/phase-1/ -> usdp-phase-1).
 const slugOf = (u: string) => { try { const x = new URL(/^https?:/.test(u) ? u : "https://" + u); if (!/localairegistry\.com$/.test(x.hostname)) return ""; return x.pathname.split("/").filter(Boolean).filter((s) => !/\.html?$/.test(s)).join("-").toLowerCase().slice(0, 120); } catch (_e) { return ""; } };
 async function leadTouch(leadId: string, invId: string, source: string, summary: string, ref = "", at = "") {
@@ -1137,7 +1141,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const inv = await obInvite(String(b.t || ""));
     if (!inv || !inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
     const str = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
-    const STAGES = ["list", "talked", "intro", "booked", "signed", "lost"];
+    const STAGES = ["list", "talked", "intro", "booked", "proposal", "nego", "signed", "lost"];
     if (b.action === "warm") {
       // Day one: owners the rep already knows. Saved as "On my list" (no points until they reach out).
       const rows = (Array.isArray(b.people) ? b.people : []).slice(0, 30).map((x: any) => {
@@ -1192,6 +1196,17 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const { data: l } = await db.from("ob_leads").select(LEAD_COLS).eq("id", str(b.id, 60)).eq("invite_id", inv.id).single();
       if (!l) return json(req, { error: "Couldn't find that lead." }, 404);
       const up: any = {}, f = b.fields || {};
+      if (f.log !== undefined) {   // Log activity: a call, a visit or a note, straight onto the timeline.
+        const t = str(f.log, 300); if (!t) return json(req, { error: "Write what happened." }, 400);
+        await leadTouch(l.id, inv.id, "manual", t);
+        await db.from("ob_leads").update({ updated_at: new Date().toISOString() }).eq("id", l.id);
+        return json(req, { ok: true });
+      }
+      if (f.profile && typeof f.profile === "object") {
+        const pr: Record<string, string> = {};
+        for (const k of PROFILE_KEYS) { const v = k === "value" ? String(f.profile[k] ?? "").replace(/[^\d.]/g, "").slice(0, 9) : str(f.profile[k], 160); if (v) pr[k] = v; }
+        up.profile = pr;
+      }
       const ph = f.phone !== undefined ? normPhone(String(f.phone || "")) : "";
       if (f.business !== undefined) { const v = str(f.business, 120); if (v.length < 2) return json(req, { error: "Add the business name." }, 400); up.business = v; }
       for (const [k, n] of [["city", 80], ["contact", 80], ["how", 40], ["note", 1000], ["next_text", 200]] as [string, number][]) if (f[k] !== undefined) up[k] = str(f[k], n);
@@ -1203,14 +1218,14 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       if (!changed.length) return json(req, { ok: true });
       up.updated_at = new Date().toISOString();
       await db.from("ob_leads").update(up).eq("id", l.id);
-      const NAMES: Record<string, string> = { business: "name", city: "city", contact: "contact", how: "how you met", note: "notes", next_text: "next step", next_at: "next date", phone: "phone", email: "email", slugs: "proposal links" };
+      const NAMES: Record<string, string> = { business: "name", city: "city", contact: "contact", how: "how you met", note: "notes", next_text: "next step", next_at: "next date", phone: "phone", email: "email", slugs: "proposal links", profile: "account profile" };
       await leadTouch(l.id, inv.id, "manual", (changed.includes("next_at") || changed.includes("next_text")) && up.next_text ? "Next step: " + up.next_text : "You updated the " + changed.map((k) => NAMES[k] || k).join(", "));
       return json(req, { ok: true });
     }
     if (b.action === "stage") {
       if (!STAGES.includes(b.stage)) return json(req, { error: "Pick a stage." }, 400);
       const { data: sl } = await db.from("ob_leads").update({ stage: b.stage, updated_at: new Date().toISOString() }).eq("id", str(b.id, 60)).eq("invite_id", inv.id).select("id").maybeSingle();
-      const STG_N: Record<string, string> = { list: "On my list", talked: "Talked", intro: "Reached out", booked: "Call booked", signed: "Signed", lost: "Not now" };
+      const STG_N: Record<string, string> = { list: "On my list", talked: "Talked", intro: "Reached out", booked: "Call booked", proposal: "Proposal sent", nego: "Negotiating", signed: "Signed", lost: "Not now" };
       if (sl) await leadTouch(sl.id, inv.id, "manual", "Moved to " + STG_N[b.stage]);
       if (b.stage === "signed") await slack(`${inv.name} says ${str(b.business, 80) || "a lead"} signed. Confirm it in the console so the close counts: ${consoleLink(inv.id)}`);
       return json(req, { ok: true });

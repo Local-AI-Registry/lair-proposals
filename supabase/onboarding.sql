@@ -82,6 +82,7 @@ alter table ob_leads add column if not exists people jsonb default '[]'::jsonb;
 alter table ob_leads add column if not exists next_at timestamptz;
 alter table ob_leads add column if not exists next_text text default '';
 alter table ob_leads add column if not exists slugs text[] default '{}';
+alter table ob_leads add column if not exists profile jsonb default '{}'::jsonb;  -- draft account profile: industry, website, locations, size, decision, plan, value, competitors
 create table if not exists ob_lead_touches (
   id bigserial primary key,
   lead_id uuid not null references ob_leads(id) on delete cascade,
