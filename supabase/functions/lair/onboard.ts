@@ -670,7 +670,8 @@ async function deskSync(b: any) {
   const { data: cof } = await db.from("ob_invites").select("id,name").eq("role", "Co-founder").eq("archived", false);
   const byFirst: Record<string, string> = {}; for (const c of cof || []) byFirst[firstName(c.name).toLowerCase()] = c.id;
   const def = byFirst[String(b.default_owner || "").toLowerCase()] || "";
-  const ownersOf = (o: string) => { const ids = String(o || "").split(/\+|,|&| and /).map((x) => byFirst[x.trim().toLowerCase()]).filter(Boolean); return ids.length ? [...new Set(ids)] : def ? [def] : []; };
+  // No owner: the default founder. Someone else (Bridgette, a rep): left out, like the first import.
+  const ownersOf = (o: string) => { if (!String(o || "").trim()) return def ? [def] : []; return [...new Set(String(o).split(/\+|,|&| and /).map((x) => byFirst[x.trim().toLowerCase()]).filter(Boolean))]; };
   const want: { id: string; inv: string; l: any }[] = [];
   for (const l of leads) { if (!l || !l.id || !l.co || !DESK_STAGE[l.stage]) continue; for (const inv of ownersOf(l.owner)) want.push({ id: await uuid5(`lumis-desk/${l.id}/${inv}`), inv, l }); }
   const ids = want.map((w) => w.id), invs = Object.values(byFirst);
