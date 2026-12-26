@@ -552,7 +552,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
       (l.note ? '<h3 class="lh">Notes</h3><p class="lnote">' + esc(l.note) + '</p>' : '') +
       '<details class="ledit"><summary>Edit details</summary><form class="lform" id="ledit" data-id="' + esc(l.id) + '">' +
         [['business', 'Business name', l.business], ['contact', 'Who you talk to', l.contact], ['phone', 'Their phone', l.phone ? l.phone.replace(/^\+1/, '') : ''], ['email', 'Their email', l.email], ['city', 'City', l.city]].map(function (f) { return '<label>' + f[1] + '<input name="' + f[0] + '" value="' + esc(f[2] || '') + '"></label>'; }).join('') +
-        '<label class="lwide">Proposal or audit links (one per line)<textarea name="links" rows="2" placeholder="proposals.localairegistry.com/glow-med-spa/">' + esc((l.slugs || []).join('\n')) + '</textarea></label>' +
+        '<label class="lwide">Proposal or audit links (one per line)<textarea name="links" rows="2" placeholder="Paste the link to their proposal or audit">' + esc((l.slugs || []).join('\n')) + '</textarea></label>' +
         '<label class="lwide">Notes<textarea name="note" rows="3">' + esc(l.note || '') + '</textarea></label>' +
         '<button type="submit" class="cta">Save details</button><span class="lerr" id="leerr"></span></form></details>' +
       '<p class="lfoot">Only you see this page. The team sees the lead\u2019s name only. <button type="button" class="lrm" data-lrm="' + esc(l.id) + '">Remove lead</button></p>', 'lsheet');
