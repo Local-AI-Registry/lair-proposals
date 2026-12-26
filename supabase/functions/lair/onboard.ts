@@ -701,7 +701,7 @@ async function deskSync(b: any) {
       else if (ni > ci && (cur.stage !== "lost" || newer)) up.stage = stage;
       if (newer && (nTxt !== (cur.next_text || "") || (nAt || null) !== (cur.next_at ? new Date(cur.next_at).toISOString() : null)) && (nTxt || nAt)) { up.next_text = nTxt; up.next_at = nAt; }
       const sl = [...new Set([...(cur.slugs || []), ...slugs])]; if (sl.length !== (cur.slugs || []).length) up.slugs = sl.slice(0, 20);
-      const op = cur.profile || {}, np = deskProfile(l), mp = { ...np, ...op }; if (cur.profile !== undefined && JSON.stringify(mp) !== JSON.stringify(op)) up.profile = mp;
+      const op = cur.profile || {}, np: Record<string, string> = deskProfile(l), gaps = Object.keys(np).filter((k) => !op[k]); if (cur.profile !== undefined && gaps.length) up.profile = { ...op, ...Object.fromEntries(gaps.map((k) => [k, np[k]])) };
       const cp = Array.isArray(cur.people) ? cur.people : [], key = (p: any) => (p[1] || p[0] || "").toLowerCase();
       const merged = [...cp]; for (const p of ppl) if (!merged.some((q: any) => key(q) === key(p))) merged.push(p); if (merged.length !== cp.length) up.people = merged;
       if (!cur.email && ppl.find((p: any) => p[1])) up.email = ppl.find((p: any) => p[1])[1];
@@ -1123,10 +1123,9 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const { data: done } = await db.from("ob_kv").update({ v: { sha256: gotHash, enrolled_at: new Date().toISOString() }, at: new Date().toISOString() }).eq("k", "desk-sync").eq("v->>enroll", "true").select("k");
       return json(req, { ok: true, enrolled: !!(done && done.length), starts: gotHash.slice(0, 6) });
     }
-    // Rejections say what arrived (no part of the key itself) so a mismatched key is easy to tell from a missing header.
     if (!wantHash) return json(req, { error: "The desk sync key isn't set up on the backend yet." }, 503);
     if (got.length < 32 || (await pvSig("desk", gotHash)) !== (await pvSig("desk", wantHash)))
-      return json(req, { error: "Not allowed.", header_arrived: !!got, header_chars: got.length, got_starts: gotHash.slice(0, 6), want_starts: wantHash.slice(0, 6) }, 403);
+      return json(req, { error: "Not allowed." }, 403);
     return json(req, await deskSync(JSON.parse((await req.text()) || "{}")));
   }
 
