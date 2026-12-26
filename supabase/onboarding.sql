@@ -74,3 +74,23 @@ create table if not exists ob_team (email text primary key, name text, added_by 
 -- Run-once keys for weekly jobs (e.g. the Monday coach summary).
 create table if not exists ob_kv (k text primary key, v jsonb default '{}'::jsonb, at timestamptz default now());
 alter table ob_leads enable row level security; alter table ob_team enable row level security; alter table ob_kv enable row level security;
+
+-- ---- Rep lead desk (Dec 2026): each rep's own account leads with a timeline. Additive only. ----
+-- The team sees lead names only (ob-detail); everything else is the rep's own (ob-lead).
+alter table ob_leads add column if not exists email text default '';
+alter table ob_leads add column if not exists people jsonb default '[]'::jsonb;
+alter table ob_leads add column if not exists next_at timestamptz;
+alter table ob_leads add column if not exists next_text text default '';
+alter table ob_leads add column if not exists slugs text[] default '{}';
+create table if not exists ob_lead_touches (
+  id bigserial primary key,
+  lead_id uuid not null references ob_leads(id) on delete cascade,
+  invite_id uuid not null,
+  at timestamptz default now(),
+  source text not null,          -- manual | calendly | proposal | email | calendar (email and calendar come in step 2)
+  summary text not null,
+  ref text not null,
+  unique (lead_id, source, ref)
+);
+create index if not exists ob_lead_touches_lead on ob_lead_touches (invite_id, lead_id, at desc);
+alter table ob_lead_touches enable row level security;  -- no policies: edge function only

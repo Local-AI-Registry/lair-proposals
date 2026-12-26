@@ -573,6 +573,38 @@ async function obRepData(inv: any) {
     milestones: milestones(inv, lds || [], bookings.length),
     stats: { clicks: clicks.length, clicks_week: clicks.filter((e) => Date.now() - new Date(e.at).getTime() < 7 * 864e5).length, last_click: clicks[0]?.at || "", bookings } };
 }
+// ---- Rep lead desk: each rep's own account leads, with a timeline filled in from Calendly and the proposal tracker ----
+const FREE_MAIL = new Set(["gmail.com", "googlemail.com", "yahoo.com", "hotmail.com", "outlook.com", "live.com", "icloud.com", "me.com", "aol.com", "msn.com", "comcast.net", "att.net", "proton.me", "protonmail.com"]);
+const mailDomain = (e: string) => { const d = String(e || "").toLowerCase().split("@")[1] || ""; return d && !FREE_MAIL.has(d) ? d : ""; };
+const LEAD_COLS = "id,at,updated_at,business,city,contact,phone,email,people,how,stage,note,next_at,next_text,slugs,confirmed_at";
+// Tracker slug for a proposal or audit link: the path, joined with dashes (proposals.localairegistry.com/usdp/phase-1/ -> usdp-phase-1).
+const slugOf = (u: string) => { try { const x = new URL(/^https?:/.test(u) ? u : "https://" + u); if (!/localairegistry\.com$/.test(x.hostname)) return ""; return x.pathname.split("/").filter(Boolean).filter((s) => !/\.html?$/.test(s)).join("-").toLowerCase().slice(0, 120); } catch (_e) { return ""; } };
+async function leadTouch(leadId: string, invId: string, source: string, summary: string, ref = "", at = "") {
+  const row: any = { lead_id: leadId, invite_id: invId, source, summary: summary.slice(0, 300), ref: ref || crypto.randomUUID() };
+  if (at) row.at = at;
+  const { error } = await db.from("ob_lead_touches").upsert(row, { onConflict: "lead_id,source,ref", ignoreDuplicates: true });
+  if (error) console.log("touch", error.message);
+}
+// Proposals that belong to a rep's leads: links the rep pasted, plus any proposal sent to the lead's email or company domain.
+async function leadProposals(leads: any[]) {
+  const out: Record<string, any[]> = {};
+  if (!leads.length) return out;
+  const { data: props } = await db.from("proposals").select("slug,company,contact_email,sent_at,status");
+  const want: Record<string, string[]> = {};
+  for (const l of leads) {
+    const em = String(l.email || "").toLowerCase(), dom = mailDomain(em), own = (l.slugs || []).map((u: string) => slugOf(u)).filter(Boolean);
+    const hits = (props || []).filter((p: any) => { const ce = String(p.contact_email || "").toLowerCase(); return own.includes(p.slug) || (em && ce === em) || (dom && mailDomain(ce) === dom); }).map((p: any) => p.slug);
+    if (hits.length) want[l.id] = [...new Set(hits as string[])];
+  }
+  const slugs = [...new Set(Object.values(want).flat())];
+  if (!slugs.length) return out;
+  const evs = await allRows(() => db.from("events").select("slug,at,data").eq("type", "page_open").eq("is_test", false).in("slug", slugs).order("at", { ascending: true }));
+  const by: Record<string, { opens: number; last: string }> = {};
+  for (const e of evs) { const b = (by[e.slug] ||= { opens: 0, last: "" }); b.opens++; b.last = e.at; }
+  for (const [id, ss] of Object.entries(want)) out[id] = ss.map((sl) => { const p = (props || []).find((x: any) => x.slug === sl) || {}; const b = by[sl] || { opens: 0, last: "" }; return { slug: sl, company: p.company || "", sent_at: p.sent_at || "", status: p.status || "", opens: b.opens, last: b.last }; });
+  return out;
+}
+
 async function obInvite(t: string) {
   if (!t || t.length < 20) return null;
   const { data } = await db.from("ob_invites").select("*").eq("token", t).eq("archived", false).maybeSingle();
@@ -857,7 +889,9 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const { data: inv } = await db.from("ob_invites").select("*").eq("id", id).single();
       const evs = await allRows(() => db.from("ob_events").select("sid,page,type,ms,data,at,city,region,country,ua").eq("invite_id", id).order("at", { ascending: true }));
       const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,ip,ua,agreement_version,agreement_sha256,terms").eq("invite_id", id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
-      const { data: leads } = await db.from("ob_leads").select("id,at,updated_at,business,city,contact,phone,how,stage,note,confirmed_at").eq("invite_id", id).eq("archived", false).order("updated_at", { ascending: false }).limit(200);
+      // The team sees each rep's lead names only (plus a rep-marked close to confirm, which sets their pay).
+      const { data: leads0 } = await db.from("ob_leads").select("id,business,stage,confirmed_at").eq("invite_id", id).eq("archived", false).order("updated_at", { ascending: false }).limit(200);
+      const leads = (leads0 || []).map((l: any) => l.stage === "signed" ? l : { id: l.id, business: l.business });
       const streak = inv ? await obStreak(inv.id) : 0;
       return json(req, { streak, streak_max: STREAK_MAX, leads: leads || [], invite: inv, events: evs || [], signature: sig || null, link: inv ? obLink(inv.token) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
     }
@@ -975,6 +1009,29 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const type = ev.event === "invitee.canceled" ? "ref_cancel" : "ref_booked";
     const start = p.scheduled_event?.start_time || "";
     await db.from("ob_events").insert({ invite_id: inv.id, sid: "ref", page: "", type, ms: 0, data: { name: String(p.name || "").slice(0, 120), email: String(p.email || "").slice(0, 160), start, uri: String(p.uri || "").slice(0, 300) } });
+    {
+      // Put the booking on the rep's own lead desk: match by email or company domain, or start a new lead.
+      const em = String(p.email || "").toLowerCase().slice(0, 160), dom = mailDomain(em);
+      const { data: mine } = await db.from("ob_leads").select("id,email,stage").eq("invite_id", inv.id).eq("archived", false).limit(500);
+      let lead = (mine || []).find((l: any) => em && String(l.email || "").toLowerCase() === em) || (dom ? (mine || []).find((l: any) => mailDomain(l.email) === dom) : null);
+      const qa = (p.questions_and_answers || []).find((x: any) => /business|company|practice|clinic|website/i.test(String(x.question || "")));
+      const whenT = start ? new Date(start).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " PT" : "";
+      if (type === "ref_booked") {
+        if (!lead) {
+          const { data: nl } = await db.from("ob_leads").insert({ invite_id: inv.id, business: String((qa && qa.answer) || p.name || "New booking").slice(0, 120), contact: String(p.name || "").slice(0, 80), email: em, how: "My booking link", stage: "booked", next_at: start || null, next_text: "Call with Aneesh and Steve" }).select("id,email,stage").single();
+          lead = nl;
+        } else {
+          const up: any = { next_at: start || null, next_text: "Call with Aneesh and Steve", updated_at: new Date().toISOString() };
+          if (["list", "talked", "intro", "lost"].includes(lead.stage)) up.stage = "booked";
+          if (!lead.email && em) up.email = em;
+          await db.from("ob_leads").update(up).eq("id", lead.id);
+        }
+        if (lead) await leadTouch(lead.id, inv.id, "calendly", `${p.name || "They"} booked a call with Aneesh and Steve${whenT ? " for " + whenT : ""}`, String(p.uri || ""));
+      } else if (lead) {
+        await db.from("ob_leads").update({ next_at: null, next_text: "Rebook the call", updated_at: new Date().toISOString() }).eq("id", lead.id);
+        await leadTouch(lead.id, inv.id, "calendly", `${p.name || "They"} canceled the call${whenT ? " for " + whenT : ""}`, String(p.uri || "") + "#cancel");
+      }
+    }
     if (type === "ref_booked") {
       const when = start ? new Date(start).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " PT" : "soon";
       await slack(`:calendar: ${p.name || "Someone"} booked a call with Aneesh and Steve (${when}) from ${inv.name}'s link.`);
@@ -1121,24 +1178,52 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     if (b.action === "add") {
       const business = str(b.business, 120); if (business.length < 2) return json(req, { error: "Add the business name." }, 400);
       const ph = b.phone ? normPhone(String(b.phone)) : "";
-      const row = { invite_id: inv.id, business, place_id: str(b.place_id, 200) || null, city: str(b.city, 80), contact: str(b.contact, 80), phone: /^\+1\d{10}$/.test(ph) ? ph : "", how: str(b.how, 40), stage: STAGES.includes(b.stage) ? b.stage : "talked", note: str(b.note, 500) };
+      const em = str(b.email, 160).toLowerCase();
+      const row = { invite_id: inv.id, business, place_id: str(b.place_id, 200) || null, city: str(b.city, 80), contact: str(b.contact, 80), phone: /^\+1\d{10}$/.test(ph) ? ph : "", email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? em : "", how: str(b.how, 40), stage: STAGES.includes(b.stage) ? b.stage : "talked", note: str(b.note, 500) };
       if (row.place_id) { const { data: dup } = await db.from("ob_leads").select("id").eq("invite_id", inv.id).eq("place_id", row.place_id).eq("archived", false).limit(1); if (dup && dup[0]) return json(req, { ok: true, id: dup[0].id, dup: true }); }
       const { data, error } = await db.from("ob_leads").insert(row).select("id").single();
       if (error) return json(req, { error: "Couldn't save that lead." }, 500);
-      await slack(`${inv.name} logged a lead: ${business}${row.city ? " (" + row.city + ")" : ""}, stage: ${row.stage}${row.note ? ". Note: " + row.note : ""}`);
+      await leadTouch(data.id, inv.id, "manual", "You added this lead" + (row.how ? " (" + row.how.toLowerCase() + ")" : ""));
+      // The team sees lead names only.
+      await slack(`${inv.name} logged a lead: ${business}`);
       return json(req, { ok: true, id: data.id });
+    }
+    if (b.action === "edit") {
+      const { data: l } = await db.from("ob_leads").select(LEAD_COLS).eq("id", str(b.id, 60)).eq("invite_id", inv.id).single();
+      if (!l) return json(req, { error: "Couldn't find that lead." }, 404);
+      const up: any = {}, f = b.fields || {};
+      const ph = f.phone !== undefined ? normPhone(String(f.phone || "")) : "";
+      if (f.business !== undefined) { const v = str(f.business, 120); if (v.length < 2) return json(req, { error: "Add the business name." }, 400); up.business = v; }
+      for (const [k, n] of [["city", 80], ["contact", 80], ["how", 40], ["note", 1000], ["next_text", 200]] as [string, number][]) if (f[k] !== undefined) up[k] = str(f[k], n);
+      if (f.phone !== undefined) { if (f.phone && !/^\+1\d{10}$/.test(ph)) return json(req, { error: "Add a 10-digit phone, or leave it blank." }, 400); up.phone = f.phone ? ph : ""; }
+      if (f.email !== undefined) { const em = str(f.email, 160).toLowerCase(); if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return json(req, { error: "That email doesn't look right." }, 400); up.email = em; }
+      if (f.next_at !== undefined) { const d = str(f.next_at, 40); up.next_at = d && !isNaN(Date.parse(d)) ? new Date(d).toISOString() : null; }
+      if (f.links !== undefined) { const ls = (Array.isArray(f.links) ? f.links : String(f.links).split(/\s+/)).map((x: unknown) => str(x, 300)).filter((x: string) => slugOf(x)); up.slugs = [...new Set(ls)].slice(0, 20); }
+      const changed = Object.keys(up).filter((k) => JSON.stringify(up[k] ?? "") !== JSON.stringify((l as any)[k] ?? ""));
+      if (!changed.length) return json(req, { ok: true });
+      up.updated_at = new Date().toISOString();
+      await db.from("ob_leads").update(up).eq("id", l.id);
+      const NAMES: Record<string, string> = { business: "name", city: "city", contact: "contact", how: "how you met", note: "notes", next_text: "next step", next_at: "next date", phone: "phone", email: "email", slugs: "proposal links" };
+      await leadTouch(l.id, inv.id, "manual", (changed.includes("next_at") || changed.includes("next_text")) && up.next_text ? "Next step: " + up.next_text : "You updated the " + changed.map((k) => NAMES[k] || k).join(", "));
+      return json(req, { ok: true });
     }
     if (b.action === "stage") {
       if (!STAGES.includes(b.stage)) return json(req, { error: "Pick a stage." }, 400);
-      await db.from("ob_leads").update({ stage: b.stage, updated_at: new Date().toISOString() }).eq("id", str(b.id, 60)).eq("invite_id", inv.id);
-      if (b.stage === "booked") await slack(`${inv.name} booked a call with ${str(b.business, 80) || "a lead"}.`);
+      const { data: sl } = await db.from("ob_leads").update({ stage: b.stage, updated_at: new Date().toISOString() }).eq("id", str(b.id, 60)).eq("invite_id", inv.id).select("id").maybeSingle();
+      const STG_N: Record<string, string> = { list: "On my list", talked: "Talked", intro: "Reached out", booked: "Call booked", signed: "Signed", lost: "Not now" };
+      if (sl) await leadTouch(sl.id, inv.id, "manual", "Moved to " + STG_N[b.stage]);
       if (b.stage === "signed") await slack(`${inv.name} says ${str(b.business, 80) || "a lead"} signed. Confirm it in the console so the close counts: ${consoleLink(inv.id)}`);
-      if (b.stage === "intro") await slack(`${inv.name} reached out to ${str(b.business, 80) || "someone"}.`);
       return json(req, { ok: true });
     }
     if (b.action === "remove") { await db.from("ob_leads").update({ archived: true }).eq("id", str(b.id, 60)).eq("invite_id", inv.id); return json(req, { ok: true }); }
-    const { data: list } = await db.from("ob_leads").select("id,at,updated_at,business,city,contact,phone,how,stage,note,confirmed_at").eq("invite_id", inv.id).eq("archived", false).order("updated_at", { ascending: false }).limit(300);
-    return json(req, { leads: list || [] });
+    const { data: list } = await db.from("ob_leads").select(LEAD_COLS).eq("invite_id", inv.id).eq("archived", false).order("updated_at", { ascending: false }).limit(300);
+    // The console's "See what they see" preview gets lead names and stages only, no contacts, notes or timeline.
+    if (b.pv) return json(req, { leads: (list || []).map((l: any) => ({ id: l.id, at: l.at, updated_at: l.updated_at, business: l.business, stage: l.stage, confirmed_at: l.confirmed_at, t: [], props: [] })) });
+    const leads = list || [], ids = leads.map((l: any) => l.id);
+    const tch = ids.length ? await allRows(() => db.from("ob_lead_touches").select("lead_id,at,source,summary").eq("invite_id", inv.id).in("lead_id", ids).order("at", { ascending: false }), 3000) : [];
+    const props = await leadProposals(leads);
+    const T: Record<string, any[]> = {}; for (const t of tch) (T[t.lead_id] ||= []).length < 40 && T[t.lead_id].push([t.at, t.source, t.summary]);
+    return json(req, { leads: leads.map((l: any) => ({ ...l, t: T[l.id] || [], props: props[l.id] || [] })) });
   }
 
   if (route === "ob-profile") {

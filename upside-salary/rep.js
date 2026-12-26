@@ -8,7 +8,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   var ME = null, NEAR = null;
   function post(path, body) {
     if (OB.preview && (path === 'ob-profile' || (path === 'ob-lead' && body.action !== 'list'))) return Promise.reject(new Error('Preview only. Changes aren\'t saved here.'));
-    return fetch(OB.api + path, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(Object.assign({ t: OB.t }, body)) })
+    return fetch(OB.api + path, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(Object.assign({ t: OB.t }, OB.preview ? { pv: 1 } : {}, body)) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || j.error) { var e = new Error(j.error || 'Something went wrong.'); e.j = j; throw e; } return j; }); });
   }
   function fmtPhone(p) { var d = String(p || '').replace(/\D/g, '').slice(-10); return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : ''; }
@@ -468,27 +468,117 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     if (!LEADS) box.innerHTML = '<p class="dsub">Loading your leads...</p>';
     post('ob-lead', { action: 'list' }).then(function (j) { LEADS = j.leads || []; LEADN = LEADS.length; drawLeads(); checks(); }).catch(function (x) { box.innerHTML = '<p class="dsub">' + esc(x.message) + '</p>'; });
   }
+  /* Lead desk: Today (calls coming up, follow-ups due, proposals being read), Pipeline (by stage) and All.
+     Each lead opens a page with its timeline, filled in from what the rep logs, their booking link and the proposal tracker. */
+  var LVIEW = null; try { LVIEW = localStorage.getItem('lead.view'); } catch (e) {}
+  var DAY = 864e5;
+  function ldate(s) { return s ? new Date(s) : null; }
+  function lshort(s) { var d = ldate(s); return d ? d.toLocaleDateString([], { month: 'short', day: 'numeric' }) : ''; }
+  function lwhen(s) { var d = ldate(s); return d ? d.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; }
+  function lago(s) { var d = ldate(s); if (!d) return ''; var n = Math.floor((Date.now() - d.getTime()) / DAY); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'; }
+  function llast(l) { var t = [l.updated_at, l.at]; (l.t || []).forEach(function (x) { t.push(x[0]); }); (l.props || []).forEach(function (p) { if (p.last) t.push(p.last); }); return t.filter(Boolean).sort().pop() || ''; }
+  function lnextUp(l) { var d = ldate(l.next_at); return d && d.getTime() > Date.now() - 2 * 36e5 && d.getTime() < Date.now() + 14 * DAY; }
+  function lhot(l) { return (l.props || []).some(function (p) { return p.last && Date.now() - new Date(p.last).getTime() < 3 * DAY; }); }
+  function ldue(l) {
+    if (l.stage === 'signed' || l.stage === 'lost' || l.stage === 'list' || lnextUp(l)) return false;
+    var nd = ldate(l.next_at); if (nd && nd.getTime() < Date.now()) return true;
+    return Date.now() - new Date(llast(l)).getTime() > 3 * DAY;
+  }
+  function stName(k) { var s = STG.filter(function (x) { return x[0] === k; })[0]; return s ? s[1] : k; }
+  function lrow(l, sub) {
+    return '<button type="button" class="lrow s-' + esc(l.stage) + '" data-lopen="' + esc(l.id) + '"><span class="lrn"><b>' + esc(l.business) + '</b><span>' + sub + '</span></span>' +
+      (lhot(l) ? '<i class="lhot">Reading</i>' : '') + '<em class="lst">' + esc(stName(l.stage)) + '</em></button>';
+  }
   function drawLeads(msg) {
     var box = $('leads'), L = LEADS || [];
     var cnt = {}; STG.forEach(function (s) { cnt[s[0]] = 0; }); L.forEach(function (l) { cnt[l.stage] = (cnt[l.stage] || 0) + 1; });
-    box.innerHTML = '<div class="lfun">' + STG.slice(0, 5).map(function (s) { return '<div><b>' + cnt[s[0]] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div>' +
+    var up = L.filter(lnextUp).sort(function (a, b) { return a.next_at.localeCompare(b.next_at); });
+    var hot = L.filter(function (l) { return lhot(l) && !lnextUp(l); });
+    var due = L.filter(function (l) { return ldue(l) && !lhot(l); }).sort(function (a, b) { return llast(a).localeCompare(llast(b)); });
+    var nToday = up.length + hot.length + due.length;
+    var view = ['today', 'pipe', 'all'].indexOf(LVIEW) >= 0 ? LVIEW : (nToday ? 'today' : 'all');
+    var html = '<div class="lfun">' + STG.slice(0, 5).map(function (s) { return '<div><b>' + cnt[s[0]] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div>' +
       '<details class="ladd"' + (L.length ? '' : ' open') + '><summary><span class="cta">+ Log a lead</span><em>Takes 20 seconds. Logged leads are yours for 60 days. +25 points each, +250 when they book a call.</em></summary><form id="lform" class="lform" autocomplete="off">' +
       '<label>Business name<input name="business" required placeholder="Glow Med Spa"></label>' +
       '<label>City<input name="city" placeholder="Irvine"></label>' +
       '<label>Who you talked to<input name="contact" placeholder="Dana, office manager"></label>' +
       '<label>Their phone<input name="phone" inputmode="tel" placeholder="(949) 555-0123"></label>' +
+      '<label>Their email<input name="email" type="email" inputmode="email" placeholder="dana@glowmedspa.com"></label>' +
       '<label>How you met<select name="how"><option>Walk-in</option><option>Phone call</option><option>Someone I know</option><option>Instagram or LinkedIn</option><option>Event</option><option>Other</option></select></label>' +
       '<label>Where it stands<select name="stage">' + STG.slice(1, 5).map(function (s) { return '<option value="' + s[0] + '">' + s[1] + '</option>'; }).join('') + '</select></label>' +
       '<label class="lwide">Notes<textarea name="note" rows="2" placeholder="Owner is in Thursdays. Interested, wants to see the audit."></textarea></label>' +
       '<button type="submit" class="cta">Save lead</button><span class="lerr" id="lerr"></span></form></details>' +
-      (msg ? '<p class="lok">' + esc(msg) + '</p>' : '') +
-      (L.length ? '<div class="llist">' + L.map(function (l) {
-        return '<div class="lcard s-' + esc(l.stage) + '"><div class="lct"><b>' + esc(l.business) + '</b><span>' + esc([l.city, l.contact, l.how].filter(Boolean).join(' \u00b7 ')) + '</span>' + (l.note ? '<em>' + esc(l.note) + '</em>' : '') + '</div>' +
-          '<div class="lstg">' + STG.map(function (s) { return '<button type="button" data-lstage="' + s[0] + '" data-lid="' + esc(l.id) + '" class="' + (l.stage === s[0] ? 'on' : '') + '">' + s[1] + '</button>'; }).join('') + '</div>' +
-          (l.stage === 'signed' ? '<p class="lconf">' + (l.confirmed_at ? '&#10003; Confirmed by the team. +1,000 points.' : 'Waiting for the team to confirm the close.') + '</p>' : '') +
-          '<div class="lact">' + (l.stage === 'list' ? '<button type="button" class="cpy" data-wtext="' + esc(l.id) + '">Write my text</button>' : '') + (l.phone ? '<a class="cpy" href="sms:' + esc(l.phone) + '&body=' + encodeURIComponent('Hi! Here\u2019s that link to grab 20 minutes with our founders: ' + shortLink()) + '">Text my link</a><a class="cpy" href="tel:' + esc(l.phone) + '">Call</a>' : '') + '<button type="button" class="cpy" data-lrm="' + esc(l.id) + '">Remove</button></div></div>';
-      }).join('') + '</div>' : '<p class="dsub">No leads yet. Visit a business from Near me, or log anyone you\u2019ve talked to.</p>');
+      (msg ? '<p class="lok">' + esc(msg) + '</p>' : '');
+    if (!L.length) { box.innerHTML = html + '<p class="dsub">No leads yet. Visit a business from Near me, or log anyone you\u2019ve talked to. Anyone who books from your link shows up here on their own.</p>'; return; }
+    html += '<div class="lviews" role="tablist">' + [['today', 'Today' + (nToday ? ' \u00b7 ' + nToday : '')], ['pipe', 'Pipeline'], ['all', 'All ' + L.length]].map(function (v) { return '<button type="button" role="tab" data-lview="' + v[0] + '" aria-selected="' + (view === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div>';
+    if (view === 'today') {
+      html += (up.length ? '<h3 class="lh">Coming up</h3>' + up.map(function (l) { return lrow(l, esc(lwhen(l.next_at)) + (l.next_text ? ' \u00b7 ' + esc(l.next_text) : '')); }).join('') : '') +
+        (hot.length ? '<h3 class="lh">Reading your proposal</h3>' + hot.map(function (l) { var p = (l.props || []).slice().sort(function (a, b) { return (b.last || '').localeCompare(a.last || ''); })[0]; return lrow(l, 'Opened ' + p.opens + (p.opens === 1 ? ' time' : ' times') + ', last ' + esc(lago(p.last)) + '. A good moment to check in.'); }).join('') : '') +
+        (due.length ? '<h3 class="lh">Follow up</h3>' + due.map(function (l) { return lrow(l, (l.next_text ? esc(l.next_text) + ' \u00b7 ' : '') + 'Last touch ' + esc(lago(llast(l)))); }).join('') : '') +
+        (nToday ? '' : '<p class="lempty">Nothing due. Every lead is moving or waiting on them. Log someone new, or check Near me.</p>');
+    } else if (view === 'pipe') {
+      html += '<div class="lboard">' + STG.map(function (s) {
+        var ls = L.filter(function (l) { return l.stage === s[0]; });
+        return '<div class="lcol s-' + s[0] + '"><p>' + s[1] + ' <span>' + ls.length + '</span></p>' + (ls.map(function (l) {
+          return '<button type="button" class="lmini" data-lopen="' + esc(l.id) + '"><b>' + esc(l.business) + '</b><span>' + esc(l.next_at && lnextUp(l) ? lwhen(l.next_at) : (l.contact || l.city || 'Last touch ' + lago(llast(l)))) + '</span>' + (lhot(l) ? '<i class="lhot">Reading</i>' : '') + '</button>';
+        }).join('') || '<p class="lnone">None</p>') + '</div>';
+      }).join('') + '</div>';
+    } else {
+      html += '<input type="search" class="lq" id="lq" placeholder="Search your leads" aria-label="Search your leads"><div id="lall">' + L.map(function (l) { return lrow(l, esc([l.contact, l.city].filter(Boolean).join(' \u00b7 ') || 'Added ' + lshort(l.at)) + ' \u00b7 ' + esc(lago(llast(l)))); }).join('') + '</div>';
+    }
+    box.innerHTML = html;
   }
+  var SRCN = { manual: 'You', calendly: 'Booking link', proposal: 'Proposal', email: 'Email', calendar: 'Calendar' };
+  function leadPage(id, note) {
+    var l = (LEADS || []).filter(function (x) { return x.id === id; })[0]; if (!l) return;
+    var tl = (l.t || []).map(function (t) { return { at: t[0], src: t[1], s: t[2] }; });
+    (l.props || []).forEach(function (p) {
+      if (p.sent_at) tl.push({ at: p.sent_at, src: 'proposal', s: 'Proposal sent' + (p.company ? ' to ' + p.company : '') });
+      if (p.opens) tl.push({ at: p.last, src: 'proposal', s: p.opens === 1 ? 'Opened the proposal' : 'Opened the proposal again (' + p.opens + ' opens so far)' });
+    });
+    tl.sort(function (a, b) { return (b.at || '').localeCompare(a.at || ''); });
+    var nd = l.next_at ? new Date(l.next_at) : null, ndv = nd ? new Date(nd.getTime() - nd.getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : '';
+    var m = modal('<span class="dkick">Your lead</span><h2>' + esc(l.business) + '</h2>' +
+      '<p class="lsub">' + esc([l.contact, l.city, l.how].filter(Boolean).join(' \u00b7 ')) + '</p>' +
+      (note ? '<p class="lok">' + esc(note) + '</p>' : '') +
+      '<div class="lstg">' + STG.map(function (s) { return '<button type="button" data-lstage="' + s[0] + '" data-lid="' + esc(l.id) + '" class="' + (l.stage === s[0] ? 'on' : '') + '">' + s[1] + '</button>'; }).join('') + '</div>' +
+      (l.stage === 'signed' ? '<p class="lconf">' + (l.confirmed_at ? '&#10003; Confirmed by the team. +1,000 points.' : 'Waiting for the team to confirm the close.') + '</p>' : '') +
+      '<div class="lact">' + (l.stage === 'list' ? '<button type="button" class="cpy" data-wtext="' + esc(l.id) + '">Write my text</button>' : '') +
+        (l.phone ? '<a class="cpy" href="' + smsLink(l.phone, 'Hi! Here\u2019s that link to grab 20 minutes with our founders: ' + shortLink()) + '">Text my link</a><a class="cpy" href="tel:' + esc(l.phone) + '">Call</a>' : '') +
+        (l.email ? '<a class="cpy" href="mailto:' + esc(l.email) + '">Email</a>' : '') + '</div>' +
+      '<form class="lnext" id="lnext" data-id="' + esc(l.id) + '"><h3 class="lh">Next step</h3><input name="next_text" value="' + esc(l.next_text || '') + '" placeholder="Drop off the audit Thursday" aria-label="Next step"><input name="next_at" type="datetime-local" value="' + esc(ndv) + '" aria-label="When"><button type="submit" class="cpy">Save</button></form>' +
+      ((l.props || []).length ? '<h3 class="lh">Proposals</h3><ul class="lprops">' + l.props.map(function (p) { return '<li><b>' + esc(p.company || p.slug) + '</b><span>' + (p.opens ? 'Opened ' + p.opens + (p.opens === 1 ? ' time' : ' times') + ', last ' + esc(lago(p.last)) : 'Not opened yet') + (p.status === 'won' ? ' \u00b7 Won' : '') + '</span></li>'; }).join('') + '</ul>' : '') +
+      '<h3 class="lh">Timeline</h3>' + (tl.length ? '<ol class="ltl">' + tl.map(function (t) { return '<li class="src-' + esc(t.src) + '"><span>' + esc(lshort(t.at)) + ' \u00b7 ' + esc(SRCN[t.src] || t.src) + '</span>' + esc(t.s) + '</li>'; }).join('') + '</ol>' : '<p class="dsub">Nothing yet. Bookings from your link and proposal opens show up here on their own.</p>') +
+      (l.note ? '<h3 class="lh">Notes</h3><p class="lnote">' + esc(l.note) + '</p>' : '') +
+      '<details class="ledit"><summary>Edit details</summary><form class="lform" id="ledit" data-id="' + esc(l.id) + '">' +
+        [['business', 'Business name', l.business], ['contact', 'Who you talk to', l.contact], ['phone', 'Their phone', l.phone ? l.phone.replace(/^\+1/, '') : ''], ['email', 'Their email', l.email], ['city', 'City', l.city]].map(function (f) { return '<label>' + f[1] + '<input name="' + f[0] + '" value="' + esc(f[2] || '') + '"></label>'; }).join('') +
+        '<label class="lwide">Proposal or audit links (one per line)<textarea name="links" rows="2" placeholder="proposals.localairegistry.com/glow-med-spa/">' + esc((l.slugs || []).join('\n')) + '</textarea></label>' +
+        '<label class="lwide">Notes<textarea name="note" rows="3">' + esc(l.note || '') + '</textarea></label>' +
+        '<button type="submit" class="cta">Save details</button><span class="lerr" id="leerr"></span></form></details>' +
+      '<p class="lfoot">Only you see this page. The team sees the lead\u2019s name only. <button type="button" class="lrm" data-lrm="' + esc(l.id) + '">Remove lead</button></p>', 'lsheet');
+    m.setAttribute('data-lead', l.id);
+  }
+  function leadEdit(id, fields, okMsg) {
+    return post('ob-lead', { action: 'edit', id: id, fields: fields }).then(function () { return refreshLeads(); }).then(function () { if ($('wmod') && $('wmod').getAttribute('data-lead') === id) leadPage(id, okMsg); });
+  }
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (f.id === 'lnext') { e.preventDefault(); var v = f.elements.next_at.value; leadEdit(f.getAttribute('data-id'), { next_text: f.elements.next_text.value, next_at: v ? new Date(v).toISOString() : '' }, 'Next step saved.').catch(function (x) { xpToast(x.message); }); return; }
+    if (f.id === 'ledit') {
+      e.preventDefault(); var b = {}; ['business', 'contact', 'phone', 'email', 'city', 'note', 'links'].forEach(function (k) { b[k] = f.elements[k].value; });
+      b.links = b.links.split(/\s+/).filter(Boolean);
+      f.querySelector('button').disabled = true;
+      leadEdit(f.getAttribute('data-id'), b, 'Saved.').catch(function (x) { $('leerr').textContent = x.message; f.querySelector('button').disabled = false; });
+    }
+  });
+  document.addEventListener('click', function (e) {
+    var v = e.target.closest('[data-lview]'); if (v) { LVIEW = v.getAttribute('data-lview'); try { localStorage.setItem('lead.view', LVIEW); } catch (x) {} drawLeads(); return; }
+    var o = e.target.closest('[data-lopen]'); if (o) { leadPage(o.getAttribute('data-lopen')); track('click', { text: 'Lead opened', sec: 'leads' }); }
+  });
+  document.addEventListener('input', function (e) {
+    if (e.target.id !== 'lq') return; var q = e.target.value.toLowerCase();
+    document.querySelectorAll('#lall .lrow').forEach(function (r) { r.hidden = q && r.textContent.toLowerCase().indexOf(q) < 0; });
+  });
   function addLead(b, fromNear) {
     b.action = 'add';
     return post('ob-lead', b).then(function (j) { xpToast(j.dup ? 'Already in your leads' : '+25 points \u00b7 Lead logged'); LEADS = null; if (fromNear) { post('ob-lead', { action: 'list' }).then(function (k) { LEADS = k.leads || []; LEADN = LEADS.length; checks(); }); } else loadLeads(); })
@@ -496,16 +586,16 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   }
   document.addEventListener('submit', function (e) {
     if (e.target.id !== 'lform') return; e.preventDefault();
-    var f = e.target, b = {}; ['business', 'city', 'contact', 'phone', 'how', 'stage', 'note'].forEach(function (k) { b[k] = f.elements[k].value; });
+    var f = e.target, b = {}; ['business', 'city', 'contact', 'phone', 'email', 'how', 'stage', 'note'].forEach(function (k) { b[k] = f.elements[k].value; });
     if (b.phone && b.phone.replace(/\D/g, '').length < 10) { $('lerr').textContent = 'Add a 10-digit phone, or leave it blank.'; return; }
     f.querySelector('button').disabled = true; addLead(b);
     track('click', { text: 'Lead logged', sec: 'leads' });
   });
   document.addEventListener('click', function (e) {
     var s = e.target.closest('[data-lstage]');
-    if (s) { var id = s.getAttribute('data-lid'), st = s.getAttribute('data-lstage'), l = (LEADS || []).filter(function (x) { return x.id === id; })[0]; if (l) { l.stage = st; drawLeads(); } post('ob-lead', { action: 'stage', id: id, stage: st, business: l ? l.business : '' }); if (st === 'booked' || st === 'signed') xpToast(st === 'signed' ? 'Signed! The team will confirm it, then +1,000 points.' : '+250 points \u00b7 Call booked'); checks(); return; }
+    if (s) { var id = s.getAttribute('data-lid'), st = s.getAttribute('data-lstage'), l = (LEADS || []).filter(function (x) { return x.id === id; })[0]; if (l) { l.stage = st; drawLeads(); if ($('wmod') && $('wmod').getAttribute('data-lead') === id) leadPage(id); } post('ob-lead', { action: 'stage', id: id, stage: st, business: l ? l.business : '' }).then(function () { if ($('wmod') && $('wmod').getAttribute('data-lead') === id) refreshLeads().then(function () { leadPage(id); }); }); if (st === 'booked' || st === 'signed') xpToast(st === 'signed' ? 'Signed! The team will confirm it, then +1,000 points.' : '+250 points \u00b7 Call booked'); checks(); return; }
     var r = e.target.closest('[data-lrm]');
-    if (r && confirm('Remove this lead?')) { var rid = r.getAttribute('data-lrm'); LEADS = (LEADS || []).filter(function (x) { return x.id !== rid; }); LEADN = LEADS.length; drawLeads(); post('ob-lead', { action: 'remove', id: rid }); }
+    if (r && confirm('Remove this lead?')) { var rid = r.getAttribute('data-lrm'); if ($('wmod') && $('wmod').getAttribute('data-lead') === rid) closeModal(); LEADS = (LEADS || []).filter(function (x) { return x.id !== rid; }); LEADN = LEADS.length; drawLeads(); post('ob-lead', { action: 'remove', id: rid }); }
   });
 
   /* ---------- one modal for the small flows (warm list, first text, weekly number, a win on the phone) ---------- */
