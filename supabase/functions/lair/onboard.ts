@@ -1116,9 +1116,15 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const got = req.headers.get("x-desk-key") || "", env0 = env("DESK_SYNC_KEY");
     const { data: kv } = env0 ? { data: null } : await db.from("ob_kv").select("v").eq("k", "desk-sync").maybeSingle();
     const wantHash = env0 ? hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(env0))) : String((kv as any)?.v?.sha256 || "").toLowerCase();
-    if (!wantHash) return json(req, { error: "The desk sync key isn't set up on the backend yet." }, 503);
+
     const gotHash = got ? hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(got))) : "";
+    // One-time enroll: when ob_kv "desk-sync" is {"enroll": true}, the next call's key becomes the key, and enrollment closes.
+    if (!env0 && (kv as any)?.v?.enroll === true && got.length >= 32) {
+      const { data: done } = await db.from("ob_kv").update({ v: { sha256: gotHash, enrolled_at: new Date().toISOString() }, at: new Date().toISOString() }).eq("k", "desk-sync").eq("v->>enroll", "true").select("k");
+      return json(req, { ok: true, enrolled: !!(done && done.length), starts: gotHash.slice(0, 6) });
+    }
     // Rejections say what arrived (no part of the key itself) so a mismatched key is easy to tell from a missing header.
+    if (!wantHash) return json(req, { error: "The desk sync key isn't set up on the backend yet." }, 503);
     if (got.length < 32 || (await pvSig("desk", gotHash)) !== (await pvSig("desk", wantHash)))
       return json(req, { error: "Not allowed.", header_arrived: !!got, header_chars: got.length, got_starts: gotHash.slice(0, 6), want_starts: wantHash.slice(0, 6) }, 403);
     return json(req, await deskSync(JSON.parse((await req.text()) || "{}")));
