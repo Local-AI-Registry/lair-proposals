@@ -210,10 +210,10 @@ const clampX=x=>Math.max(16,Math.min(28,x));
 const goal=()=>cl(scrollY/unit,0,END+HX);let prev=0,idle=0;
 function tick(ms){requestAnimationFrame(tick);if(document.hidden)return;const past=scrollY>(END+HX)*unit+vh;document.body.classList.toggle('past',scrollY>(END+HX)*unit+vh*.6);if(past)return;
  if(inkAt){ink=cl((performance.now()-inkAt)/3200);if(goal()>.12)ink=Math.max(ink,cl(goal()/.6));if(ink>=1)inkAt=0;idle=0}
- const g=goal(),dt=Math.min(.05,(ms-prev)/1000||.016);const go=Math.abs(g-cur)>.0008;if(!go&&(calm||ms-idle<70))return;prev=idle=ms;
+ const raw=ms-prev;const g=goal(),dt=Math.min(.05,(ms-prev)/1000||.016);const go=Math.abs(g-cur)>.0008;if(!go&&(calm||ms-idle<70))return;prev=idle=ms;
  cur=calm?g:go?cur+(g-cur)*(1-Math.exp(-dt*(Math.abs(g-cur)>3?9:6.5))):g;const t0=performance.now();{const k=oneK(cur);if(k<.16||k>.9)draw(filmT(cur),ms/1000);one(k)}
  /* if the device struggles, draw smaller, never choppier */
- const c=performance.now()-t0;tick.s=(tick.s||0)*.9+c*.1;if(tick.s>34&&PR>1&&!tick.w){PR=Math.max(1,PR-.3);V.size(vw,vh,PR);tick.s=0}}
+ if(go&&raw>4&&raw<250){tick.s=(tick.s||16)*.93+raw*.07;if(tick.s>27&&PR>1){PR=Math.max(1,PR*.82);V.size(vw,vh,PR);tick.s=16}}}
 window.FILM={one,HX,H0,at:(t,now=1)=>{cur=t<H0?t:t+HX;draw(t,now)},show:()=>show(1),V,rig,L,pr,B};
 size();measure();document.fonts.ready.then(measure);addEventListener('resize',()=>{size();measure()});cur=goal();
 function show(fast){if(ready)return;ready=1;pop('#i1',0);pop('#i2',0);if(fast)$('#intro').style.display='none';if(!fast&&!calm){ink=0;inkAt=performance.now()}$('#film').style.opacity=1;$('#book').classList.add('in')}

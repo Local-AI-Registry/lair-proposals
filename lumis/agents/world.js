@@ -82,7 +82,7 @@ function buildWorld(S){
   if(k%4===1)for(let i=0;i<5;i++)line(.05,h,.05,x-w/2+w*(i+.5)/5,G0,z+d/2+.02,'#8f95a0')};
  let kt=0;for(let gx=-7;gx<=7;gx++)for(let gz=-9;gz<=6;gz++){const x=2+gx*4.1,z=.8+gz*3.9;kt++;if(Math.abs(gx)<2&&Math.abs(gz)<2)continue;const far=Math.hypot(gx,gz),behind=gz<-1;if(far>8.6)continue;
   const n=rnd()>.55?2:1;for(let q=0;q<n;q++){const w=(n>1?1.35:2.3)+rnd()*.4,d=2.0+rnd()*.8,hh=behind?6.5+rnd()*7+(rnd()>.82?4:0):4+rnd()*(gx<2?4.2:5.6);tower(x+(n>1?(q-.5)*1.62:0),z,w,d,hh,kt+q*2)}}
- for(let i=0;i<150;i++){const a=rnd()*6.283,R=7+rnd()*14,x=2+Math.round(Math.cos(a)*R/4.1)*4.1+2.05,z=.8+Math.sin(a)*R;const k=.6+rnd()*.5;cyl(.03,.05,.5*k,ink,x,G0,z,5);for(const[p,q,r]of[[0,0,.26],[.14,-.08,.2],[-.13,-.05,.19]])ball(r*k,'#8d949f',x+p*k,G0+(.72+q)*k,z+p*k*.6,1.05)}
+ for(let i=0;i<150;i++){const a=rnd()*6.283,R=7+rnd()*14,x=2+Math.round(Math.cos(a)*R/4.1)*4.1+2.05,z=.8+Math.sin(a)*R;const k=.6+rnd()*.5;cyl(.03,.05,.5*k,ink,x,G0,z,5);for(const[p,q,r]of[[0,0,.26],[.14,-.08,.2],[-.13,-.05,.19]])at(x+p*k,G0+(.72+q)*k,z+p*k*.6,0,()=>put(G('tr'+r,()=>new THREE.IcosahedronGeometry(r,1)),'#8d949f'))}
  const m=mat('#ffffff');m.vertexColors=true;const weld=b=>{const g=new THREE.BufferGeometry();['position','normal','color'].forEach((k,i)=>g.setAttribute(k,new THREE.Float32BufferAttribute(b[i],3)));const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;S.add(o);return o};
  const mesh=weld([P,N,C]),trimMesh=weld(trim);
  /* words that live in the room */
