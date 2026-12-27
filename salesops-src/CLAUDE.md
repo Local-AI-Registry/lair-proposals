@@ -1,6 +1,6 @@
 # Sales Ops platform: how to change it
 
-This folder is the source for **salesops.localairegistry.com**: the rep hub (`/join/`), the team console (root), the onboarding package pages, and Sales Training 101. The backend is the Supabase edge function in `supabase/functions/lair/`. Marcus Hale (the iMessage assistant) lives in that backend.
+This folder is the source for **salesops.localairegistry.com**: the rep hub (`/join/`), the team console (root), the onboarding package pages, and Sales Training 101. The backend is the Supabase edge function in `supabase/functions/lair/`. Zara Fontaine (the AI coach; Zara Fontaine until Dec 2026) (the iMessage assistant) lives in that backend.
 
 **Owner: Aneesh (as of Dec 21, 2026).** Always `git pull --rebase` before you start and again before you push. Never force-push.
 
@@ -20,7 +20,7 @@ This folder is the source for **salesops.localairegistry.com**: the rep hub (`/j
 | Sales Training 101 handbook | `salesops-src/src/pb_body.html`, `salesops-src/src/pb.css` |
 | Company, compensation and agreement pages | `salesops-src/src/co_top.html`, `co_bot.html`, `agr_top.html`, `frag1.html`, `frag2.html`, `body2.html`, `template.html` |
 | Shared page plumbing (tracking, sign-in by link) | `upside-salary/ob.js`, `upside-salary/terms.js`, `upside-salary/sign.js` |
-| Backend: Marcus's replies, texts, drips, leads, points, milestones, console API | `supabase/functions/lair/onboard.ts` |
+| Backend: Zara's replies, texts, drips, leads, points, milestones, console API | `supabase/functions/lair/onboard.ts` |
 | Database tables | `supabase/onboarding.sql` (a record only; changes are run in the Supabase SQL editor) |
 
 Never edit the built files in the `salesops` repo by hand, or the redirect stubs in `upside-salary/*.html`. They are overwritten on every build.
@@ -58,8 +58,8 @@ Never edit the built files in the `salesops` repo by hand, or the redirect stubs
 - **Testing never texts real people.** Use names starting with `ZZ Test` and phone numbers like `+1555000000X`. Those numbers are dry-run: nothing is sent, and Slack and email are skipped. Delete your test rows when you're done (`... where name like 'ZZ Test%'` across ob_events, ob_leads, ob_signatures, ob_invites).
 - **No keys or passwords in code.** All secrets (Gemini, Blooio, Google, Calendly, Maps) live in Supabase, under Edge Functions, then Secrets. Code reads them with `env("NAME")`.
 - **No email addresses hardcoded in code.** Use the `OB_NOTIFY` / `OB_COACH` secrets or the `ob_team` table.
-- **Blooio's texting limit:** Marcus can send at most 4 texts in a row before the person texts him back 1:1. Group texts don't count. Automatic texts stop at 3. Don't remove that guard (`obStreak`).
-- **Group texts:** the webhook files group messages under the rep the group was started for, with `data.group` and `data.from`. Marcus only answers in a group when someone says his name.
+- **Blooio's texting limit:** Zara can send at most 4 texts in a row before the person texts him back 1:1. Group texts don't count. Automatic texts stop at 3. Don't remove that guard (`obStreak`).
+- **Group texts:** the webhook files group messages under the rep the group was started for, with `data.group` and `data.from`. Zara only answers in a group when someone says his name.
 - **Points come from real results only:** 25 per owner reached, 250 per booked call, 1,000 per close the team confirms. Training earns titles, not points.
 
 ## Writing style (Steve's rules)
@@ -70,3 +70,11 @@ Never edit the built files in the `salesops` repo by hand, or the redirect stubs
 - Never write terms or fine print in copy. Say "Guaranteed" and stop.
 - Only use stats we have a source for (see the Stats course in `training.js`).
 - Make the company look big: real team, real logos.
+
+## Zara Fontaine (the AI coach)
+- Zara replaced Marcus Hale in Dec 2026: same texting number, same history (internal names keep "marcus": `ob_marcus`, `ob-marcus`, `marcusAI()`).
+- Her portrait is the pencil "Job Fair" style from the Lumis campus (`lumis/campus/t/s157.webp`), saved as `upside-salary/zara.jpg` and published at
+  `/zara.jpg` and `/join/zara.jpg`. The contact card uses it unless `OB_SMS_PHOTO_URL` points to another (non-Marcus) photo.
+- Her voice lives in one place, `ZARA_VOICE` in onboard.ts. Group texts still wake her for "Marcus" as well as "Zara".
+- Audit practice: Zara plays the owner of the demo med spa, screen by screen, from the audit site's `ai-audit/training/steps.json`
+  (re-shot by lair-audit's audit-training workflow). Talking points per screen: `TALK` in onboard.ts.

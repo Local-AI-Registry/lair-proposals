@@ -344,7 +344,7 @@ details.log summary{cursor:pointer;font-weight:600;color:#4B5563}
 .tc .ract>*{height:42px;min-height:42px;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0}
 .tc .ract select{padding:0 34px 0 14px}
 @media (max-width:760px){.tc .ract>*{flex:1 1 0}}
-/* Messages (Marcus inbox) */
+/* Messages (Zara inbox) */
 .tc .msgs{margin-top:22px}
 .tc .msgs .mhd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .tc .msgs .msub{font-size:13px;color:#6B7280}
@@ -547,7 +547,7 @@ body.ib-on{background:#F4F5F7;overflow:hidden}
 .tc label.wide .tf input:not([type=checkbox]){max-width:none}
 .bub p a.tlink{color:inherit;text-decoration:underline;text-underline-offset:2px;word-break:break-all;font-weight:600}
 .bub.in p a.tlink{color:#1F4FE0}
-/* What Marcus remembers */
+/* What Zara remembers */
 .mmem{margin:0 16px 10px;border:1px solid #E3E7EE;border-radius:12px;background:#FAFBFC;font-size:13.5px}
 .mmem summary{cursor:pointer;padding:9px 12px;font-weight:700;color:#2A3342}
 .mmem dl{margin:0;padding:0 12px 10px;display:grid;grid-template-columns:120px 1fr;gap:6px 10px}

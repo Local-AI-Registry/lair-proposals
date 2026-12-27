@@ -8,6 +8,7 @@ mkdir -p $S/join
 cp -r $U/index.html $U/ob.js $U/terms.js $U/sign.js $U/rep.js $U/icons.js $U/kit.js $U/social.js $U/pay.js $U/training.js $U/manifest.json $U/icon-180.png $U/icon-192.png $U/icon-512.png $U/a2h $U/company $U/compensation $U/agreement $U/playbook $S/join/
 cp -r $U/corporate $S/
 cp $U/sw.js $S/sw.js
+cp $U/zara.jpg $S/zara.jpg; cp $U/zara.jpg $S/join/zara.jpg
 cp $U/team/team.js $S/team.js; cp $U/team/index.html $S/index.html
 cd $S && python3 - <<'PY'
 import glob

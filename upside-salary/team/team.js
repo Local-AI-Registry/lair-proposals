@@ -123,7 +123,7 @@
     function m2(l) { return String(l).replace(/^First /, 'first '); }
     $('rows').innerHTML = list.map(function (i) {
       var x = insight(i, now)[0], la = lastAct(i), t = (i.texts || []).filter(function (e) { return /sms_(in|out)/.test(e.type); }).pop();
-      var snip = t ? (t.type === 'sms_in' ? '' : 'Marcus: ') + t.text : x.t;
+      var snip = t ? (t.type === 'sms_in' ? '' : 'Zara: ') + t.text : x.t;
       return '<button type="button" class="pr' + (i.id === SEL ? ' on' : '') + (unread(i) ? ' unread' : '') + '" data-id="' + i.id + '">' + av(i.name) +
         '<span class="prm"><span class="prt"><b>' + esc(i.name) + '</b><time>' + (la ? ago(la, now) : '') + '</time></span>' +
         '<span class="prs"><i class="dot ' + x.c + '"></i>' + esc(i.archived ? 'Canceled' : x.h) + flags(i) + '</span><span class="prx">' + esc(snip) + '</span></span>' + (unread(i) ? '<span class="badge" aria-label="New reply"></span>' : '') + '</button>';
@@ -139,13 +139,13 @@
     var read = t.some(function (e) { return e.type === 'sms_read'; }), deliv = t.some(function (e) { return e.type === 'sms_delivered'; });
     var html = t.map(function (e, k) {
       var tm = new Date(e.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), d = e.data || {};
-      if (e.type === 'sms_out' || e.type === 'sms_fail') return '<div class="bub out' + (e.type === 'sms_fail' ? ' fail' : '') + '"><p>' + linkify(esc(d.text || '')).replace(/\n/g, '<br>') + (d.card ? '<span class="vc">&#128100; Contact card: Marcus Hale</span>' : '') + '</p><time>' + tm + (e.type === 'sms_fail' ? ' · did not send' : k === lastOut ? (read ? ' · Read' : deliv ? ' · Delivered' : ' · Sent') : '') + '</time></div>';
+      if (e.type === 'sms_out' || e.type === 'sms_fail') return '<div class="bub out' + (e.type === 'sms_fail' ? ' fail' : '') + '"><p>' + linkify(esc(d.text || '')).replace(/\n/g, '<br>') + (d.card ? '<span class="vc">&#128100; Contact card: Zara Fontaine</span>' : '') + '</p><time>' + tm + (e.type === 'sms_fail' ? ' · did not send' : k === lastOut ? (read ? ' · Read' : deliv ? ' · Delivered' : ' · Sent') : '') + '</time></div>';
       if (e.type === 'sms_in') return '<div class="bub in"><p>' + linkify(esc(d.text || '')) + '</p><time>' + tm + '</time></div>';
       return '';
     }).join('');
     return '<div class="thread">' + html + '</div><p class="cs">Their link goes out on its own once they reply. Replies also ping Slack.</p>';
   }
-  // What Marcus remembers about this rep: the profile he rewrites after every conversation (texts and the app).
+  // What Zara remembers about this rep: the profile she rewrites after every conversation (texts and the app).
   // How the rep uses Sales Ops after signing: last visit, active days, time per tab, training read and passed.
   // Live AI audits: the training checklist, and the team's sign-off after a practice audit with Bridgette.
   function audBox(a, i) {
@@ -167,7 +167,7 @@
     m = m || {}; var rows = [['Who they are', m.summary], ['Goals', m.goals], ['Strengths', m.strengths], ['Working on', m.struggles], ['Said they\u2019d do', (m.commitments || []).map(function (c) { return c.what + (c.due ? ' (by ' + c.due + ')' : ''); })], ['Already taught', m.taught], ['Teaching next', m.next_lesson], ['Coaching style', m.style], ['Facts', m.facts]]
       .filter(function (r) { return r[1] && (Array.isArray(r[1]) ? r[1].length : String(r[1]).trim()); });
     if (!rows.length) return '';
-    return '<details class="mmem"><summary>What Marcus remembers</summary><dl>' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(Array.isArray(r[1]) ? r[1].join(' \u00b7 ') : r[1]) + '</dd>'; }).join('') + '</dl></details>';
+    return '<details class="mmem"><summary>What Zara remembers</summary><dl>' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(Array.isArray(r[1]) ? r[1].join(' \u00b7 ') : r[1]) + '</dd>'; }).join('') + '</dl></details>';
   }
   function pkgLink(i) { return i.link || ('https://salesops.localairegistry.com/join/?t=' + i.token); }
   // Previews open with a read-only key of their own (from ob-detail), never the rep's personal link. Demo data has no key.
@@ -188,8 +188,8 @@
       $('ai-calls').textContent = f.calls || 0;
       $('ai-left').parentNode.classList.toggle('low', f.daysLeft != null && f.daysLeft <= 10);
       var e = f.lastError; $('ai-err').hidden = !(e && /prepay|credit|billing|quota|exhaust/i.test(e.err || '') && Date.now() - new Date(e.at).getTime() < 864e5);
-      if (!$('ai-err').hidden) $('ai-err').textContent = 'Gemini is out of credit right now. Marcus auto-replies and the AI check are paused until you top up.';
-      $('ai-auto').textContent = f.auto ? 'Marcus auto-replies are on. If anyone on the team replies from the console, Marcus stays quiet for 30 minutes.' : 'Marcus auto-replies are off.';
+      if (!$('ai-err').hidden) $('ai-err').textContent = 'Gemini is out of credit right now. Zara auto-replies and the AI check are paused until you top up.';
+      $('ai-auto').textContent = f.auto ? 'Zara auto-replies are on. If anyone on the team replies from the console, Zara stays quiet for 30 minutes.' : 'Zara auto-replies are off.';
     }).catch(function () {});
   }
   if ($('aitop')) $('aitop').onsubmit = function (e) {
@@ -251,7 +251,7 @@
     var rows = [['Name', $('iname').value], ['Email', $('iemail').value], ['Mobile', $('iphone').value || 'None, email only'], ['Role', kind + ' · ' + $('itype').value], ['Title', $('ititle').value || $('ititlesel').value], ['Reports to', $('ireports').selectedOptions[0].textContent], ['Pay', payPlain(t)]];
     var go = { Name: 1, Email: 1, Mobile: 1, Role: 2, Title: 3, 'Reports to': 3, Pay: 3 };
     $('review').innerHTML = rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b>' + (go[r[0]] ? '<button type="button" class="redit" data-goto="' + go[r[0]] + '"' + (r[0] === 'Pay' ? ' data-open="pct"' : '') + '>Edit</button>' : '') + '</div>'; }).join('') +
-      '<p class="cs">They get a branded welcome email' + ($('iphone').value ? ' and two texts, a welcome and an intro from Marcus,' : '') + ' with their own onboarding&nbsp;package.</p>';
+      '<p class="cs">They get a branded welcome email' + ($('iphone').value ? ' and two texts, a welcome and an intro from Zara,' : '') + ' with their own onboarding&nbsp;package.</p>';
   }
   $('invopen').onclick = function () { openInv(true); };
   $('fab').onclick = function () { openInv(true); };
@@ -370,7 +370,7 @@
       last = j; goStep(5);
       var f = esc(first(j.invite.name)), li = [];
       li.push(j.invite.email_sent ? ['ok', 'Email sent to ' + esc(j.invite.email) + ' with their package link.'] : ['no', 'The email did not send. Check the address, then use Resend.']);
-      if (j.invite.phone) li.push(j.invite.sms_sent ? ['ok', 'Marcus texted ' + f + ' to say hi. When ' + f + ' replies, the package link and his contact card go out on their own.'] : ['no', 'The text did not go out. Use Resend from their details.']);
+      if (j.invite.phone) li.push(j.invite.sms_sent ? ['ok', 'Zara texted ' + f + ' to say hi. When ' + f + ' replies, the package link and her contact card go out on their own.'] : ['no', 'The text did not go out. Use Resend from their details.']);
       else li.push(['na', 'No phone number, so no text. Email only.']);
       $('sentmsg').textContent = f.replace(/&amp;/g, '&') + ' is on the list. Nothing else to do.';
       $('sentlist').innerHTML = li.map(function (x) { return '<li class="' + x[0] + '"><i>' + (x[0] === 'ok' ? '&#10003;' : x[0] === 'no' ? '!' : '&ndash;') + '</i><span>' + x[1] + '</span></li>'; }).join('');
@@ -396,7 +396,7 @@
       if (min < 5) out.push({ c: 'amber', h: 'Signed without reading', t: 'Only ' + dur(ms) + ' on the package before signing. Have Bridgette walk them through Sales 101 before their first call.' });
       else out.push({ c: 'green', h: 'Signed and did the reading', t: 'Read ' + seen + ' of ' + PAGES.length + ' pages. Ready for training with Bridgette and setup with Eric.' });
     } else if (!i.first_open_at) {
-      if (hrs < 24) out.push({ c: 'gray', h: 'Just sent', t: 'Give it a day. Marcus already said hi by text.' });
+      if (hrs < 24) out.push({ c: 'gray', h: 'Just sent', t: 'Give it a day. Zara already said hi by text.' });
       else out.push({ c: 'amber', h: 'No response yet', t: 'Nothing opened in ' + span(i.sent_at, now) + '. A personal call or text from ' + first(byName(i)) + ' works better than another automated nudge.' });
     } else if (agr && min >= 5) {
       out.push({ c: 'green', h: 'Close to signing', t: 'Opened the agreement and read for ' + dur(ms) + '. A quick call to answer questions could get it signed today.' });
@@ -476,12 +476,12 @@
       var d = new Date(it.at).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }), sep = d !== day ? '<div class="tday">' + d + '</div>' : ''; day = d;
       var tm = new Date(it.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       if (it.k === 'sms_in') return sep + '<div class="bub in' + (it.e.data.group ? ' grp' : '') + '">' + (it.e.data.group ? '<span class="who">' + (it.e.data.from ? esc(it.e.data.from) + ', in the group text' : esc(first(i.name)) + ', in the group text') + '</span>' : it.e.data.ch === 'app' ? '<span class="who">' + esc(first(i.name)) + ', in the app</span>' : '') + '<p>' + linkify(esc(it.e.data.text || '')) + '</p><time>' + tm + '</time></div>';
-      if (it.k === 'sms_out' || it.k === 'sms_fail') { var dd = it.e.data || {}; return sep + '<div class="bub out' + (it.k === 'sms_fail' ? ' fail' : '') + (dd.group ? ' grp' : '') + '"><span class="who">' + (dd.group ? 'Marcus, in the group text' : dd.ch === 'app' ? 'Marcus, in the app' : dd.by === 'coach' ? 'Marcus, coaching' : 'Marcus') + '</span><p>' + linkify(esc(String(dd.text || '').replace(/^\[Group text with [^\]]+\] /, ''))).replace(/\n/g, '<br>') + (dd.card ? '<span class="vc">&#128100; Contact card: Marcus Hale</span>' : '') + '</p><time>' + tm + (it.k === 'sms_fail' ? ' · Didn\'t send' + failWhy(dd.err) : it.e.at === lastOutAt ? (read ? ' · Read' : deliv ? ' · Delivered' : ' · Sent') : '') + '</time></div>'; }
+      if (it.k === 'sms_out' || it.k === 'sms_fail') { var dd = it.e.data || {}; return sep + '<div class="bub out' + (it.k === 'sms_fail' ? ' fail' : '') + (dd.group ? ' grp' : '') + '"><span class="who">' + (dd.group ? 'Zara, in the group text' : dd.ch === 'app' ? 'Zara, in the app' : dd.by === 'coach' ? 'Zara, coaching' : 'Zara') + '</span><p>' + linkify(esc(String(dd.text || '').replace(/^\[Group text with [^\]]+\] /, ''))).replace(/\n/g, '<br>') + (dd.card ? '<span class="vc">&#128100; Contact card: Zara Fontaine</span>' : '') + '</p><time>' + tm + (it.k === 'sms_fail' ? ' · Didn\'t send' + failWhy(dd.err) : it.e.at === lastOutAt ? (read ? ' · Read' : deliv ? ' · Delivered' : ' · Sent') : '') + '</time></div>'; }
       return sep + '<div class="tact' + (it.good ? ' good' : '') + '"><i></i><div><b>' + it.h + '</b><span>' + it.sub + '</span>' + (it.bits && it.bits.length ? '<ul>' + it.bits.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '') + '</div><time>' + tm + '</time></div>';
     }).join('');
     var canText = i.phone && !i.archived;
     $('pconv').innerHTML = convHead(i) + audBox(j.audit, i) + useBox(j.usage) + memBox(j.marcus) + '<div class="tl" id="tl">' + tl + '</div>' +
-      (canText ? '<div class="sugg" id="sugg"><button type="button" class="sgbtn" id="sgo">&#10024; Suggest replies</button></div><div class="comp"><textarea id="mtxt" rows="1" placeholder="Text ' + esc(first(i.name)) + ' as Marcus"></textarea><button type="button" class="cta" id="msend">Send</button></div><p class="compn' + (j.streak >= (j.streak_max || 4) ? ' stop' : '') + '" id="compn">' + streakNote(j, i, replied) + '</p>' : '<p class="compn">' + (i.archived ? 'Canceled. Restore them to text again.' : 'No phone number, so email only.') + '</p>');
+      (canText ? '<div class="sugg" id="sugg"><button type="button" class="sgbtn" id="sgo">&#10024; Suggest replies</button></div><div class="comp"><textarea id="mtxt" rows="1" placeholder="Text ' + esc(first(i.name)) + ' as Zara"></textarea><button type="button" class="cta" id="msend">Send</button></div><p class="compn' + (j.streak >= (j.streak_max || 4) ? ' stop' : '') + '" id="compn">' + streakNote(j, i, replied) + '</p>' : '<p class="compn">' + (i.archived ? 'Canceled. Restore them to text again.' : 'No phone number, so email only.') + '</p>');
     bindHead(i);
     var tlEl = $('tl'); tlEl.scrollTop = tlEl.scrollHeight;
     if (canText) {
@@ -495,7 +495,7 @@
       var paused = (j.streak || 0) >= (j.streak_max || 4);
       var setTo = function (v) {
         TO = v; var tb = $('tobar'); if (tb) tb.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-to') === v); });
-        ta.placeholder = v === 'group' ? 'Text the group as Marcus' : 'Text ' + first(i.name) + ' as Marcus';
+        ta.placeholder = v === 'group' ? 'Text the group as Zara' : 'Text ' + first(i.name) + ' as Zara';
         $('msend').disabled = v === '1on1' && paused;
         $('compn').textContent = v === 'group' ? 'Goes to the group text. Everyone in it sees this.' : $('compn').getAttribute('data-base');
         $('compn').classList.toggle('stop', v === '1on1' && paused);
@@ -528,11 +528,11 @@
     }
     info(i, j);
   }
-  // Texting rule from our provider: at most 4 texts in a row until they text Marcus back (group texts don't count).
+  // Texting rule from our provider: at most 4 texts in a row until they text Zara back (group texts don't count).
   function streakNote(j, i, replied) {
     var n = j.streak || 0, mx = j.streak_max || 4, f = esc(first(i.name)), left = mx - n;
-    if (left <= 0) return 'Paused: Marcus has sent ' + mx + ' texts in a row and ' + f + ' hasn\u2019t replied to him directly. More can\u2019t go out until ' + f + ' texts Marcus back. Reach ' + f + ' in the group text or by phone.';
-    var base = replied ? 'Texts go out from Marcus over iMessage.' : 'Until they reply, iMessage only allows plain text. No links yet.';
+    if (left <= 0) return 'Paused: Zara has sent ' + mx + ' texts in a row and ' + f + ' hasn\u2019t replied to her directly. More can\u2019t go out until ' + f + ' texts Zara back. Reach ' + f + ' in the group text or by phone.';
+    var base = replied ? 'Texts go out from Zara over iMessage.' : 'Until they reply, iMessage only allows plain text. No links yet.';
     return base + (n ? ' ' + left + ' more text' + (left > 1 ? 's' : '') + ' can go out before ' + f + ' has to reply.' : '');
   }
   function failWhy(e) {
@@ -613,16 +613,16 @@
   function demo(path, opts) {
     var now = Date.now(), iso = function (h) { return new Date(now - h * 36e5).toISOString(); };
     var inv = [
-      { id: 'a', texts: [{ type: 'sms_out', at: iso(70), text: "Hey Jordan, it's Marcus Hale with Local AI Registry and Lumis. Welcome aboard! Steve just sent your custom onboarding package to your email.\n\nReply YES and I'll text your package here too, plus my contact card so you can save me." }, { type: 'sms_read', at: iso(69) }, { type: 'sms_in', at: iso(69), text: 'YES' }, { type: 'sms_out', at: iso(69), text: "Here's your custom onboarding package, Jordan: https://salesops.localairegistry.com/join/?t=demo" }, { type: 'sms_out', at: iso(69), text: "Hey Jordan! I'm Marcus Hale, your dedicated sales support...", card: true }, { type: 'sms_in', at: iso(2), text: 'When is my first training?' }], token: 'demo-token-a-1234567890', name: 'Jordan Rivera', email: 'jordan@example.com', phone: '+15555550101', emp_type: '1099', role: 'Sales rep', stage: 'signed', sent_at: iso(70), first_open_at: iso(68), last_seen_at: iso(20), signed_at: iso(20), invited_by_name: 'Steve Lee', terms: { pct_lead: 5, pct_meet: 5, pct_close: 5, pct_intro: 25, intro_months: 3, pct_lumis: 10 }, city: 'Irvine, California', pages: { hub: { ms: 95000, opens: 3 }, company: { ms: 240000, opens: 1 }, culture: { opens: 1, ms: 0 }, brand: { opens: 1, ms: 0 }, compensation: { ms: 520000, opens: 2, depth: 100 }, training: { ms: 310000, opens: 1 }, agreement: { ms: 410000, opens: 2 } }, copies: 3, shots: 1, aways: 4, active_ms: 1575000 },
+      { id: 'a', texts: [{ type: 'sms_out', at: iso(70), text: "Hey Jordan, it's Zara Fontaine with Local AI Registry and Lumis. Welcome aboard! Steve just sent your custom onboarding package to your email.\n\nReply YES and I'll text your package here too, plus my contact card so you can save me." }, { type: 'sms_read', at: iso(69) }, { type: 'sms_in', at: iso(69), text: 'YES' }, { type: 'sms_out', at: iso(69), text: "Here's your custom onboarding package, Jordan: https://salesops.localairegistry.com/join/?t=demo" }, { type: 'sms_out', at: iso(69), text: "Hey Jordan! I'm Zara Fontaine, your dedicated sales support...", card: true }, { type: 'sms_in', at: iso(2), text: 'When is my first training?' }], token: 'demo-token-a-1234567890', name: 'Jordan Rivera', email: 'jordan@example.com', phone: '+15555550101', emp_type: '1099', role: 'Sales rep', stage: 'signed', sent_at: iso(70), first_open_at: iso(68), last_seen_at: iso(20), signed_at: iso(20), invited_by_name: 'Steve Lee', terms: { pct_lead: 5, pct_meet: 5, pct_close: 5, pct_intro: 25, intro_months: 3, pct_lumis: 10 }, city: 'Irvine, California', pages: { hub: { ms: 95000, opens: 3 }, company: { ms: 240000, opens: 1 }, culture: { opens: 1, ms: 0 }, brand: { opens: 1, ms: 0 }, compensation: { ms: 520000, opens: 2, depth: 100 }, training: { ms: 310000, opens: 1 }, agreement: { ms: 410000, opens: 2 } }, copies: 3, shots: 1, aways: 4, active_ms: 1575000 },
       { id: 'b', token: 'demo-token-b-1234567890', name: 'Taylor Brooks', email: 'taylor@example.com', phone: '+15555550102', emp_type: '1099', role: 'Referral partner', stage: 'opened', sent_at: iso(30), first_open_at: iso(26), last_seen_at: iso(3), invited_by_name: 'Aneesh Patel', city: 'Austin, Texas', pages: { hub: { ms: 40000, opens: 2 }, compensation: { ms: 300000, opens: 1, depth: 75 } }, copies: 1, shots: 0, aways: 2, active_ms: 340000 },
-      { id: 'c', texts: [{ type: 'sms_out', at: iso(76), text: "Hey Morgan, it's Marcus Hale with Local AI Registry and Lumis. Welcome aboard!" }, { type: 'sms_read', at: iso(70) }], token: 'demo-token-c-1234567890', name: 'Morgan Lee', email: 'morgan@example.com', phone: '+15555550103', emp_type: 'W-2', role: 'Sales rep', stage: 'invited', sent_at: iso(76), invited_by_name: 'Steve Lee', pages: {}, copies: 0, shots: 0, aways: 0, active_ms: 0 },
+      { id: 'c', texts: [{ type: 'sms_out', at: iso(76), text: "Hey Morgan, it's Zara Fontaine with Local AI Registry and Lumis. Welcome aboard!" }, { type: 'sms_read', at: iso(70) }], token: 'demo-token-c-1234567890', name: 'Morgan Lee', email: 'morgan@example.com', phone: '+15555550103', emp_type: 'W-2', role: 'Sales rep', stage: 'invited', sent_at: iso(76), invited_by_name: 'Steve Lee', pages: {}, copies: 0, shots: 0, aways: 0, active_ms: 0 },
       { id: 'd', token: 'demo-token-d-1234567890', name: 'Casey Kim', email: 'casey@example.com', phone: '', emp_type: '1099', role: 'Referral partner', stage: 'invited', sent_at: iso(5), invited_by_name: 'Bridgette DeBrino', pages: {}, copies: 0, shots: 0, aways: 0, active_ms: 0 },
       { id: 'f', token: 'demo-token-f-1234567890', name: 'Sam Ortiz', email: 'sam@example.com', phone: '', emp_type: '1099', role: 'Sales rep', stage: 'invited', archived: true, sent_at: iso(90), invited_by_name: 'Steve Lee', pages: {}, copies: 0, shots: 0, aways: 0, active_ms: 0 },
       { id: 'e', token: 'demo-token-e-1234567890', name: 'Riley Chen', email: 'riley@example.com', phone: '+15555550105', emp_type: '1099', role: 'Sales rep', stage: 'opened', sent_at: iso(50), first_open_at: iso(49), last_seen_at: iso(30), invited_by_name: 'Eric Sim', city: 'Riverside, California', pages: { hub: { ms: 60000, opens: 1 }, company: { ms: 90000, opens: 1 } }, copies: 0, shots: 0, aways: 1, active_ms: 150000 }];
     if (path === 'ob-list') return { me: { name: 'Steve Lee', email: 'team@example.com', picture: '' }, now: new Date(now).toISOString(), invites: inv };
     if (path.indexOf('ob-detail') === 0) {
       var t0 = now - 68 * 36e5, ev = function (m, page, type, d, ms, extra) { return Object.assign({ sid: 's' + Math.floor(m / 600), page: page, type: type, data: d || {}, ms: ms || 0, at: new Date(t0 + m * 60000).toISOString() }, extra || {}); };
-      var evs = [ev(0, 'hub', 'open', { ref: '' }, 0, { city: 'Irvine', region: 'California', ua: 'iPhone' }), ev(1, 'hub', 'tick', {}, 95000), ev(2, 'hub', 'click', { text: 'The Upside Salary: ethos and how it works' }), ev(2, 'compensation', 'open', {}, 0, { city: 'Irvine', region: 'California', ua: 'iPhone' }), ev(4, 'compensation', 'depth', { pct: 50, sec: 'x:How we pay' }), ev(6, 'compensation', 'copy', { text: '25% of the first 3 months' }), ev(7, 'compensation', 'tick', {}, 520000), ev(9, 'compensation', 'away', { sec: 'x:Calculator' }), ev(12, 'compensation', 'back', {}), ev(13, 'compensation', 'shot', { keys: 'cmd+shift+4' }), ev(610, 'agreement', 'open', {}, 0, { city: 'Irvine', region: 'California', ua: 'Mac' }), ev(611, 'agreement', 'tick', {}, 410000), ev(618, 'agreement', 'sign_draw'), ev(619, 'agreement', 'signed'), ev(-2, '', 'sms_out', { text: "Hey Jordan, it's Marcus Hale with Local AI Registry and Lumis. Welcome aboard! Steve just sent your custom onboarding package to your email.\n\nReply YES and I'll text your package here too, plus my contact card so you can save me." }), ev(-1, '', 'sms_in', { text: 'Yes!' }), ev(-1, '', 'sms_out', { text: "Here's your custom onboarding package, Jordan: https://salesops.localairegistry.com/join/?t=demo" }), ev(-1, '', 'sms_out', { text: "Hey Jordan! I'm Marcus Hale, your dedicated sales support...", card: true }), ev(0, '', 'sms_read', {})];
+      var evs = [ev(0, 'hub', 'open', { ref: '' }, 0, { city: 'Irvine', region: 'California', ua: 'iPhone' }), ev(1, 'hub', 'tick', {}, 95000), ev(2, 'hub', 'click', { text: 'The Upside Salary: ethos and how it works' }), ev(2, 'compensation', 'open', {}, 0, { city: 'Irvine', region: 'California', ua: 'iPhone' }), ev(4, 'compensation', 'depth', { pct: 50, sec: 'x:How we pay' }), ev(6, 'compensation', 'copy', { text: '25% of the first 3 months' }), ev(7, 'compensation', 'tick', {}, 520000), ev(9, 'compensation', 'away', { sec: 'x:Calculator' }), ev(12, 'compensation', 'back', {}), ev(13, 'compensation', 'shot', { keys: 'cmd+shift+4' }), ev(610, 'agreement', 'open', {}, 0, { city: 'Irvine', region: 'California', ua: 'Mac' }), ev(611, 'agreement', 'tick', {}, 410000), ev(618, 'agreement', 'sign_draw'), ev(619, 'agreement', 'signed'), ev(-2, '', 'sms_out', { text: "Hey Jordan, it's Zara Fontaine with Local AI Registry and Lumis. Welcome aboard! Steve just sent your custom onboarding package to your email.\n\nReply YES and I'll text your package here too, plus my contact card so you can save me." }), ev(-1, '', 'sms_in', { text: 'Yes!' }), ev(-1, '', 'sms_out', { text: "Here's your custom onboarding package, Jordan: https://salesops.localairegistry.com/join/?t=demo" }), ev(-1, '', 'sms_out', { text: "Hey Jordan! I'm Zara Fontaine, your dedicated sales support...", card: true }), ev(0, '', 'sms_read', {})];
       return { invite: inv[0], events: evs, signature: { legal_name: 'Jordan A. Rivera', signed_at: new Date(t0 + 619 * 60000).toISOString(), ip: '203.0.113.7', agreement_sha256: 'a1b2c3d4e5f6a7b8' }, link: location.origin + '/join/?t=demo', sms: 'Welcome text', congrats_sms: 'Congrats text' };
     }
     if (path === 'ob-invite') return { invite: { id: 'z', terms: JSON.parse(opts.body).terms, name: $('iname').value, email: $('iemail').value, phone: $('iphone').value, emp_type: $('itype').value, role: $('irole').value, email_sent: true, sms_sent: !!$('iphone').value, sent_at: new Date().toISOString(), stage: 'invited' }, link: location.origin + '/join/?t=demo', sms: 'Welcome text' };

@@ -46,7 +46,7 @@
       localStorage.setItem('ob_me', JSON.stringify({ t: t, me: lite }));
     } catch (e) {}
     document.querySelectorAll('[data-backlbl]').forEach(function (el) { el.textContent = me.signed ? 'Your dashboard' : 'Your package'; });
-    // Rep dashboard: Marcus's number and the earnings calculator.
+    // Rep dashboard: Zara's number and the earnings calculator.
     if (me.marcus_phone) {
       var d = String(me.marcus_phone).replace(/\D/g, '').slice(-10), f = d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : me.marcus_phone;
       document.querySelectorAll('[data-ob-marcus-fmt]').forEach(function (el) { el.textContent = f; });
@@ -198,7 +198,7 @@
       bn.textContent = 'Preview. This is what they see. Nothing you do here is tracked or signed.';
       document.body.appendChild(bn);
     }
-    // Paint last-known details right away (name, pay, Marcus), then refresh from the server.
+    // Paint last-known details right away (name, pay, Zara), then refresh from the server.
     try { var c = JSON.parse(localStorage.getItem('ob_me') || '{}'); if (!pv && c.t === t && c.me) fill(c.me); } catch (e) {}
     fetch(API + 'ob-me?t=' + encodeURIComponent(t)).then(function (r) { return r.json().catch(function () { return null; }); }).then(function (me) {
       if (!me || me.error) {

@@ -69,7 +69,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     return [
       { k: 'app', xp: 50, i: OBIcon('phone'), t: 'Get the LAIR Hub app', d: 'Your hub on your home screen. Opens like an app.', a: '<a class="cpy" href="#" data-install>Add it</a>', auto: !!(standalone() || pwaDone()) },
       { k: 'li_job', star: 1, xp: 300, leads: 3, i: OBIcon('brief'), t: 'Add Local AI Registry to your LinkedIn', d: 'Your #1 move. People in your network see it and reach out. Takes 3 minutes.', a: '<a class="cpy" href="#kit" data-go="li">Show me how</a>' },
-      { k: 'card', xp: 50, i: OBIcon('card'), t: 'Save Marcus to your contacts', d: 'So his texts never land in spam.', a: '<a class="cpy" href="https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard" data-mark="card">Save contact</a>' },
+      { k: 'card', xp: 50, i: OBIcon('card'), t: 'Save Zara to your contacts', d: 'So her texts never land in spam.', a: '<a class="cpy" href="https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard" data-mark="card">Save contact</a>' },
       { k: 'handbook', xp: 100, i: OBIcon('cap'), t: 'Read Sales Training 101 first', d: 'About 20 minutes. The basics before the courses.', a: '<a class="cpy" href="playbook/">Open</a>', auto: !!(seen.training || (ME.opened && ME.opened.training)) },
       { k: 'training', xp: 150, leads: 1, i: OBIcon('cap'), t: 'Pass your first training course', d: 'Short lessons, a quiz, and points for every course you pass.', a: '<a class="cpy" href="#training">Start</a>', auto: !!(window.OBTrain && OBTrain.passedAny()) },
       { k: 'igsetup', xp: 200, leads: 2, i: OBIcon('camera'), t: 'Get your Instagram ready', d: 'Bio, link, highlights. A 10-minute guide, step by step.', a: '<a class="cpy" href="#kit">Start</a>' },
@@ -149,7 +149,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     $('lshare').onclick = function () { if (navigator.share) navigator.share({ title: 'Book a call with Local AI Registry', text: 'Get your practice named by AI. Guaranteed.', url: link() }).catch(function () {}); else $('lcopy').click(); };
     if (window.QRCode && link() && !$('qr').hasChildNodes()) new QRCode($('qr'), { text: link(), width: 132, height: 132, colorDark: '#0B1A2E', colorLight: '#ffffff' });
     var bk = (ME.stats && ME.stats.bookings) || [];
-    $('bookings').innerHTML = bk.length ? bk.map(function (b) { return '<div class="brow"><b>' + esc(b.name || 'Someone') + '</b><span>' + (b.start ? 'Call on ' + new Date(b.start).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Booked ' + new Date(b.at).toLocaleDateString()) + '</span></div>'; }).join('') : '<p class="dsub">No bookings yet. Send your link to a few people you know and they\'ll show up here. Marcus will text you the moment someone books.</p>';
+    $('bookings').innerHTML = bk.length ? bk.map(function (b) { return '<div class="brow"><b>' + esc(b.name || 'Someone') + '</b><span>' + (b.start ? 'Call on ' + new Date(b.start).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Booked ' + new Date(b.at).toLocaleDateString()) + '</span></div>'; }).join('') : '<p class="dsub">No bookings yet. Send your link to a few people you know and they\'ll show up here. Zara will text you the moment someone books.</p>';
     var open = 0; $('scripts').innerHTML = scripts().map(function (x) { if (x.g) return '<div class="scg"><h3>' + x.g + '</h3><p>' + x.sub + '</p></div>'; return '<details class="scr2"' + (open++ === 0 ? ' open' : '') + '><summary><i>' + x.i + '</i><span><b>' + x.h + '</b><em>' + x.w + '</em></span></summary><p>' + esc(x.b).replace(/\n/g, '<br>') + '</p><div class="scbtn">' + copyBtn(x.b, 'Copy message') + '</div></details>'; }).join('');
   }
 
@@ -463,7 +463,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     };
   }
 
-  /* ---------- Message Marcus: the same conversation as texts, so he remembers both ---------- */
+  /* ---------- Message Zara: the same conversation as texts, so she remembers both ---------- */
   var MC = { open: false, msgs: [], busy: false, t: null };
   function mcSeen() { try { return localStorage.getItem('marcus_seen') || ''; } catch (e) { return ''; } }
   function mcMark() { var l = MC.msgs[MC.msgs.length - 1]; if (l) try { localStorage.setItem('marcus_seen', l.at); } catch (e) {} mcDot(); }
@@ -473,9 +473,9 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   function mcDraw() {
     var box = $('mclist'); if (!box) return;
     var last = '';
-    box.innerHTML = (MC.msgs.length ? '' : '<p class="mcempty">Ask Marcus anything: what to say to an owner, how to handle a pushback, what to do next. He remembers your texts too.</p><p class="mcempty"><button type="button" class="cpy" data-mcprac>Practice the AI audit with Marcus</button></p>') + MC.msgs.map(function (m) {
+    box.innerHTML = (MC.msgs.length ? '' : '<p class="mcempty">Ask Zara anything: what to say to an owner, how to handle a pushback, what to do next. She remembers your texts too.</p><p class="mcempty"><button type="button" class="cpy" data-mcprac>Practice the AI audit with Zara</button></p>') + MC.msgs.map(function (m) {
       var d = new Date(m.at).toDateString(), sep = d !== last ? '<p class="mcday">' + new Date(m.at).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + '</p>' : ''; last = d;
-      var img = m.img && /^https:\/\/audit\.localairegistry\.com\//.test(m.img) ? '<a class="mcimg" href="' + esc(m.img) + '" target="_blank" rel="noopener"><img src="' + esc(m.img) + '" alt="The audit screen Marcus is asking about" loading="lazy"></a>' : '';
+      var img = m.img && /^https:\/\/audit\.localairegistry\.com\//.test(m.img) ? '<a class="mcimg" href="' + esc(m.img) + '" target="_blank" rel="noopener"><img src="' + esc(m.img) + '" alt="The audit screen Zara is asking about" loading="lazy"></a>' : '';
       var demo = m.demo && /^https:\/\/audit\.localairegistry\.com\//.test(m.demo) ? '<a class="mcdemo" href="' + esc(m.demo) + '" target="_blank" rel="noopener">Open this screen in the demo</a>' : '';
       return sep + '<div class="mcb ' + (m.me ? 'me' : 'him') + (img ? ' wide' : '') + '"><p>' + mcLink(m.text).replace(/\n/g, '<br>') + '</p>' + img + demo + '<time>' + new Date(m.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + (m.ch === 'text' ? ' \u00b7 by text' : '') + (m.team ? ' \u00b7 from the team' : '') + '</time></div>';
     }).join('') + (MC.busy ? '<div class="mcb him typing"><p><i></i><i></i><i></i></p></div>' : '');
@@ -484,25 +484,25 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   function mcOpen(v) {
     MC.open = v; var pn = $('mcpanel'); if (!pn) return;
     pn.hidden = !v; document.body.classList.toggle('mc-on', v);
-    if (v) { mcDraw(); mcLoad(); mcMark(); setTimeout(function () { var i = $('mcin'); if (i && innerWidth > 760) i.focus(); }, 50); clearInterval(MC.t); MC.t = setInterval(mcLoad, 30000); track('click', { text: 'Opened Marcus chat', sec: 'marcus' }); }
+    if (v) { mcDraw(); mcLoad(); mcMark(); setTimeout(function () { var i = $('mcin'); if (i && innerWidth > 760) i.focus(); }, 50); clearInterval(MC.t); MC.t = setInterval(mcLoad, 30000); track('click', { text: 'Opened Zara chat', sec: 'marcus' }); }
     else clearInterval(MC.t);
     mcDot();
   }
-  // Audit practice: Marcus plays the owner of the demo business and shows each screen of the real audit; the rep answers in the chat.
+  // Audit practice: Zara plays the owner of the demo business and shows each screen of the real audit; the rep answers in the chat.
   function mcPractice(restart) {
     if (OB.preview) return; if (!$('mcbtn')) mcMount(); if (!MC.open) mcOpen(true); if (MC.busy) return;
-    MC.busy = true; mcDraw(); track('click', { text: 'Started the audit practice with Marcus', sec: 'marcus' });
+    MC.busy = true; mcDraw(); track('click', { text: 'Started the audit practice with Zara', sec: 'marcus' });
     post('ob-marcus', { action: 'practice', restart: !!restart }).then(function (j) { MC.busy = false; MC.msgs = j.messages || MC.msgs; mcDraw(); mcMark(); })
       .catch(function (x) { MC.busy = false; MC.msgs.push({ at: new Date().toISOString(), me: false, text: x.message, ch: 'app' }); mcDraw(); });
   }
   window.OBPractice = mcPractice;
   function mcMount() {
     if ($('mcbtn') || OB.preview) return;
-    var b = document.createElement('button'); b.type = 'button'; b.id = 'mcbtn'; b.className = 'mcbtn'; b.setAttribute('aria-label', 'Message Marcus');
-    b.innerHTML = '<span class="mcav">M</span><span class="mct">Message Marcus</span>';
-    var pn = document.createElement('section'); pn.id = 'mcpanel'; pn.className = 'mcpanel'; pn.hidden = true; pn.setAttribute('aria-label', 'Chat with Marcus');
-    pn.innerHTML = '<header><span class="mcav">M</span><div><b>Marcus Hale</b><span>Your coach. Same chat as your texts.</span></div><button type="button" class="mcprac" data-mcprac title="Marcus plays the owner and walks you through every screen of the audit">Practice the audit</button><button type="button" class="mcx" id="mcx" aria-label="Close">\u00d7</button></header><div class="mclist" id="mclist" aria-live="polite"></div>' +
-      '<form id="mcform" class="mcform"><textarea id="mcin" rows="1" maxlength="1500" placeholder="Message Marcus" aria-label="Message Marcus"></textarea><button type="submit" class="cta">Send</button></form>';
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'mcbtn'; b.className = 'mcbtn'; b.setAttribute('aria-label', 'Message Zara');
+    b.innerHTML = '<span class="mcav"><img src="/zara.jpg" alt="" width="34" height="34"></span><span class="mct">Message Zara</span>';
+    var pn = document.createElement('section'); pn.id = 'mcpanel'; pn.className = 'mcpanel'; pn.hidden = true; pn.setAttribute('aria-label', 'Chat with Zara');
+    pn.innerHTML = '<header><span class="mcav"><img src="/zara.jpg" alt="" width="34" height="34"></span><div><b>Zara Fontaine</b><span>Your coach. Same chat as your texts.</span></div><button type="button" class="mcprac" data-mcprac title="Zara plays the owner and walks you through every screen of the audit">Practice the audit</button><button type="button" class="mcx" id="mcx" aria-label="Close">\u00d7</button></header><div class="mclist" id="mclist" aria-live="polite"></div>' +
+      '<form id="mcform" class="mcform"><textarea id="mcin" rows="1" maxlength="1500" placeholder="Message Zara" aria-label="Message Zara"></textarea><button type="submit" class="cta">Send</button></form>';
     document.body.appendChild(b); document.body.appendChild(pn);
     b.onclick = function () { mcOpen(!MC.open); };
     $('mcx').onclick = function () { mcOpen(false); };
@@ -709,8 +709,8 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     var left = AUD.reqs.filter(function (r) { return !r.done; }).length;
     return '<div class="laudlock" id="laudlock" hidden><b>' + (AUD.trained ? 'Training done. One step left.' : 'Unlock live AI audits: ' + (AUD.reqs.length - left) + ' of ' + AUD.reqs.length + ' done') + '</b>' +
       '<ul>' + AUD.reqs.map(function (r) { return '<li class="' + (r.done ? 'ok' : '') + '">' + esc(r.t) + '</li>'; }).join('') + '<li class="' + (AUD.cleared ? 'ok' : '') + '">A practice audit with Bridgette, then the team clears you</li></ul>' +
-      (AUD.reqs.some(function (r) { return r.k === 'practice' && !r.done; }) ? '<p><button type="button" class="cpy" data-audprac>Practice the audit with Marcus</button></p>' : '') +
-      '<p>' + (AUD.trained ? '<button type="button" class="cpy" data-audmc>Ask Marcus to set up your practice audit</button>' : '<a class="cpy" href="#training" data-audtr>Go to Training</a>') + '</p></div>';
+      (AUD.reqs.some(function (r) { return r.k === 'practice' && !r.done; }) ? '<p><button type="button" class="cpy" data-audprac>Practice the audit with Zara</button></p>' : '') +
+      '<p>' + (AUD.trained ? '<button type="button" class="cpy" data-audmc>Ask Zara to set up your practice audit</button>' : '<a class="cpy" href="#training" data-audtr>Go to Training</a>') + '</p></div>';
   }
   function leadPage(id, note, tab) {
     var l = (LEADS || []).filter(function (x) { return x.id === id; })[0]; if (!l) return;
@@ -828,10 +828,10 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     var stale = L.filter(function (l) { return (l.stage === 'intro' || l.stage === 'talked') && Date.now() - new Date(l.updated_at || l.at).getTime() > 3 * 864e5; })[0];
     var card;
     if (total < 3) card = { k: 'warm', h: 'Write down 10 owners you already know.', d: 'Friends, family, past clients, your own doctor, dentist, stylist or gym. People who already trust you say yes fastest. Takes 5 minutes.', b: '<button type="button" class="cta" data-warm>Start my list</button>' };
-    else if (onList.length) { var p = onList[0]; card = { k: 'text', h: 'Text ' + esc(p.contact || p.business) + '.', d: 'Marcus writes the first text for you. You send it from your own phone, so it comes from you.', b: '<button type="button" class="cta" data-wtext="' + esc(p.id) + '">Write my text</button><button type="button" class="tsk" data-tskip="' + esc(p.id) + '">Someone else first</button>' }; }
+    else if (onList.length) { var p = onList[0]; card = { k: 'text', h: 'Text ' + esc(p.contact || p.business) + '.', d: 'Zara writes the first text for you. You send it from your own phone, so it comes from you.', b: '<button type="button" class="cta" data-wtext="' + esc(p.id) + '">Write my text</button><button type="button" class="tsk" data-tskip="' + esc(p.id) + '">Someone else first</button>' }; }
     else if (!ME.goal) card = { k: 'goal', h: 'Pick your number for this week.', d: 'How many owners will you reach out to by Friday? Bridgette checks in on it with you each week.', b: '<button type="button" class="cta" data-goalset>Pick my number</button>' };
     else if (stale) card = { k: 'follow', h: 'Follow up with ' + esc(stale.contact || stale.business) + '.', d: 'It\u2019s been a few days. A short, friendly nudge is how most calls get booked.', b: '<a class="cta" href="' + smsLink(stale.phone, 'Hey! Just bumping this in case it got buried. Happy to answer anything, or grab 20 minutes with our founders here: ' + shortLink()) + '" data-fup="' + esc(stale.id) + '">Text a follow-up</a>' };
-    else if (total < 10) card = { k: 'warm', h: 'Add more owners you know.', d: 'You have ' + total + ' so far. Get to 10, then Marcus writes a text for each one.', b: '<button type="button" class="cta" data-warm>Add people</button>' };
+    else if (total < 10) card = { k: 'warm', h: 'Add more owners you know.', d: 'You have ' + total + ' so far. Get to 10, then Zara writes a text for each one.', b: '<button type="button" class="cta" data-warm>Add people</button>' };
     else card = { k: 'near', h: 'Find one business near you.', d: 'Near me shows businesses AI isn\u2019t naming yet, with the proof to show them on your phone.', b: '<a class="cta" href="#near">Open Near me</a>' };
     var rw = reachedWeek();
     el.innerHTML = '<span class="dkick">Today</span><h2>' + card.h + '</h2><p>' + card.d + '</p><div class="tbtn">' + card.b + '</div>' +
@@ -868,11 +868,11 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     };
   }
 
-  /* ---------- Marcus writes the first text; the rep sends it from their own phone ---------- */
+  /* ---------- Zara writes the first text; the rep sends it from their own phone ---------- */
   function writeText(id) {
     var l = (LEADS || []).filter(function (x) { return x.id === id; })[0]; if (!l) return;
     var who = esc(l.contact || l.business);
-    var m = modal('<span class="dkick">Your first text</span><h2>To ' + who + '</h2><div id="wtbody"><p class="wsub">Marcus is writing it...</p></div>');
+    var m = modal('<span class="dkick">Your first text</span><h2>To ' + who + '</h2><div id="wtbody"><p class="wsub">Zara is writing it...</p></div>');
     post('ob-lead', { action: 'text', id: id }).then(function (j) {
       var ph = j.phone || l.phone || '';
       $('wtbody').innerHTML = '<textarea id="wtxt" rows="6">' + esc(j.text) + '</textarea><p class="wsub">Edit anything. It sends from your phone, so it comes from you.</p>' +

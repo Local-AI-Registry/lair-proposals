@@ -86,7 +86,7 @@ async function aiAsk(engine: string, niche: string, city: string, st: string) {
 }
 
 
-/* ======================= AI: metered Gemini, credit forecast, Marcus auto-replies ======================= */
+/* ======================= AI: metered Gemini, credit forecast, Zara auto-replies ======================= */
 // Every Gemini call goes through here so we can log tokens, estimate cost and warn Steve before credit runs out.
 // Rates are estimates (USD per 1M tokens); change them with secrets if Google's prices change.
 const AI_IN = () => Number(env("OB_AI_IN_RATE") || 1.5), AI_OUT = () => Number(env("OB_AI_OUT_RATE") || 7.5), AI_GROUND = () => Number(env("OB_AI_GROUND_RATE") || 14) / 1000;
@@ -132,7 +132,7 @@ async function aiAlert(kind: string, detail: string) {
   if (last && last[0] && Date.now() - new Date(last[0].at).getTime() < 12 * 36e5) return;
   const f = await aiForecast();
   const lines = [
-    kind === "depleted" ? "Gemini just refused a request because the prepaid credit ran out. Marcus auto-replies, the AI check in Near me and suggested replies are paused until you top up." : "Your Gemini credit is getting low.",
+    kind === "depleted" ? "Gemini just refused a request because the prepaid credit ran out. Zara auto-replies, the AI check in Near me and suggested replies are paused until you top up." : "Your Gemini credit is getting low.",
     f.balance != null ? `Estimated balance: $${f.balance.toFixed(2)}` : "No top-up logged yet, so I can't estimate the balance.",
     `Spending: about $${f.perDay.toFixed(2)} a day over the last 7 days ($${f.last7.toFixed(2)} total).`,
     f.daysLeft != null ? `At that pace it runs out in about ${Math.max(0, Math.floor(f.daysLeft))} days${f.runsOut ? ", around " + f.runsOut : ""}.` : "",
@@ -159,7 +159,9 @@ async function aiForecast() {
   return { added, spent, balance, last7, perDay, daysLeft, runsOut, calls: calls || 0, toppedUp: !!since };
 }
 
-// What Marcus knows: the real Sales Training 101, plus the rep's own terms and links.
+// Zara's voice, shared by every prompt she speaks in. She took over from Marcus Hale (same number, same history) in December 2026.
+const ZARA_VOICE = "Your voice: confident, warm and direct, with a little swagger. You hype reps up when they win and tell them straight when they're off. Short sentences, no fluff, never mean, never flirty, always professional. If a rep asks about Marcus, say Marcus handed their coaching to you, and you have the whole history, so nothing is lost.";
+// What Zara knows: the real Sales Training 101, plus the rep's own terms and links.
 const MARCUS_KB = "How the whole thing works\nWe train you.\nYou build trust.\nWe're training the trainers. You already have people who trust you. We teach you how to spot the moment, you make the intro, and we do the selling and the work.\n1\nWe train you\nThis guide, plus real calls with the team.\n2\nYou talk to your people\nOwners, doctors, friends. People who already trust you.\n3\nYou make the intro\nA three-way text, an email or our calendar link. That's it.\n4\nThe deal closes. You get paid.\nEvery month the client stays. Plus a cash bonus on day 91, bigger if you closed it yourself.\nYou bring the trust. \nWe bring the work.\nWhy this is easy to bring up\nLocal search is AI search now.\nSearch Google for a local business and 3 in 4 times an AI answer sits at the top, 5 times more often than other searches (The Local Answer Gap, Local AI Registry research, LAIR-R-2026-001). ChatGPT and Gemini work the same way. When someone asks where to go, AI doesn't show ten blue links. It names a few businesses. If you're not one of them, you're invisible. Most business owners have never checked.\nChatGPT\nExample\nWho's the best dentist near Irvine?\nHere are \nthree\n I'd recommend:\n1\nA dental office\nNamed by AI\nNamed\n2\nAnother dental office\nNamed by AI\nNamed\n3\nOne more\nNamed by AI\nNamed\n?\nYour friend's business\nNot in the answer\nInvisible\nSlow business is often \na visibility problem.\nWhat Local AI Registry does\nWe get businesses\nnamed by AI.\nWhen people ask ChatGPT, Gemini, Perplexity, Claude or Google AI where to go, we make sure the answer includes our client. Guaranteed. One team does all of it, and the website is included.\nOne plan\n$5,000 a month, website included\nOne team\nDoes the work of a pile of vendors\nGuaranteed\nNamed when people ask AI\nYour secret weapon\nThey get named.\nGuaranteed.\nThis is the line that makes it easy. Most marketing companies promise effort. We promise the result: your friend's business shows up when people ask AI where to go.\nSay it like this\n\"And here's the best part. It's guaranteed.\"\nIf they ask, \"Really?\"\n\"Really. They don't get paid to try. They get paid to get you named.\"\nThen stop talking\nDon't explain how. Don't add conditions. The guarantee is the pitch. Hand it to the team. Passed the demo check? Close it yourself for a bigger 3-month bonus.\nOther agencies sell hours. \nWe sell the result.\nIt saves them money\nMany agencies.\nOne team.\nMost businesses pay a different company for every piece of their marketing. Each one sends a bill, and nobody owns the result. We replace the whole pile with one team, one plan and one price.\nSay it like this\n\"Honestly, you'll probably save money. You can fire your PR firm, your website company, your SEO agency and your video guy. They do all of it, in one.\"\nThen ask\n\"What are you paying all of them right now?\" Let them add it up out loud.\nClose the loop\n\"And none of them guarantee anything. This one does.\"\nSeven bills, zero promises. \nOr one bill, guaranteed.\nThe bigger fish\nKnow a brand leader?\nThat's Lumis.\nLumis Cognition works with pharma, device and consumer brands. It shows them where demand is, who is behind it and what to do next, using search, AI prompts and people data. You don't sell it. You make the intro to Aneesh, and earn 10% of first-year cash when they sign.\nAneesh Patel, PharmD\nCo-founder and CEO, Lumis Cognition\nWhat to say\nDon't pitch.\nJust segue.\nYou'll hear these openings every week. Each one is a natural door. Walk through it, then make the intro.\nWhen someone says \"AI\"\nEveryone's talking about AI lately.\nRight? Funny, I know a guy who gets businesses named when people ask ChatGPT where to go. Want me to connect you?\n\"How's business?\" \"Slow.\"\nHonestly, it's been slow.\nYou're not alone. 3 in 4 local searches on Google show an AI answer first now, and it only names a few places. I know a guy who fixes that.\n\"Business is great\"\nWe're doing great.\nLove that. Have you checked if ChatGPT recommends you? Let's ask it right now.\n\"We have an agency\"\nWe already have a marketing company.\nCool. Are they getting you named in ChatGPT? Most aren't set up for that yet. I know a guy, it's all they do.\n\"We're expanding\"\nWe're opening a second location.\nCongrats. Make sure AI knows about it, or nobody asking will hear about it. I know a guy.\n\"Too many vendors\"\nMarketing is a mess. Too many vendors.\nThat's exactly it. One team does the whole thing, website included. I know a guy.\nThe 10-second demo\nPull out your phone.\nOpen ChatGPT.\nAsk: \n\"Who's the best [what they do] near [their city]?\"\nHand them the phone.\nNot named? The conversation sells itself. Named? Ask about their next service, or their second location.\nIf they ask, \"So what do they do?\"\n\"They get local businesses named when people ask ChatGPT and Google AI where to go. They rebuild your website as part of it, and it's guaranteed. One person owns your account, start to finish.\"\nThat's the whole 30-second version. Stop there and make the intro.\nWho to keep an eye out for\nMed spas\nPlastic surgeons\nDentists\nEye doctors\nDermatologists\nDispensaries\nRestaurants\nJewelers\nHome services\nContractors\nCar dealers\nAnyone who needs new customers\nWhen they push back\n\"$5,000 a month?\"\nYep. Here's why.\nPrice is the first thing you'll hear. Don't flinch. You have two easy counters, and both are true.\nCounter 1\nIt pays for itself, and then some.\n\"Yeah, it's $5K. What's one new customer worth to you? Being the name AI gives out means new people find you every month. You spend money to make way more money.\"\nThen do the math with them. Ask what one new customer is worth and how many a month would cover it. Let them say the number out loud.\nCounter 2\nIt can actually save them money.\n\"Honestly? You might save money. You can fire your PR firm, your website company, your SEO agency and your video guy. They do it all, in one, for one price.\"\nAsk them to add up what they pay those vendors today. Let the total do the talking.\nEvery other pushback, with the counter\n\"Is this just SEO?\"\n\"SEO gets you on a list of links. This gets you named in the answer itself. Different game, and most agencies aren't playing it yet.\"\n\"I already have an agency.\"\n\"Ask them one thing: are we named in ChatGPT? If the answer is no, you're paying for last year's internet.\"\n\"I tried SEO before. It didn't work.\"\n\"That's why this is guaranteed. And the audit is free, so you see exactly where you stand before you spend a dime.\"\n\"Is AI really that big?\"\n\"Ask your kids how they find a restaurant. Then let's ask ChatGPT about your business, right now.\"\n\"I'll just do it myself with ChatGPT.\"\n\"ChatGPT can't make itself recommend you. Getting named takes real work across your whole online presence. That's what the team does.\"\n\"We're busy enough right now.\"\n\"Love that. Busy is the best time to lock in your spot, before a competitor becomes the name AI gives out.\"\n\"I need to think about it.\"\n\"Totally. Start with the free audit. It's a quick call, and you'll have something real to think about.\"\n\"Send me some info.\"\n\"Better: I'll put you on a text with our team. They'll show you what AI says about you, live. Way more useful than a PDF.\"\nYour worry: \"I'm not technical.\"\nNeither are they. Your job is the intro. If it gets deep, say \"Great question for our team.\" That's a perfect answer.\nYour worry: \"I don't want to sound salesy.\"\nDon't sell. Share. \"I know a guy\" is a favor. You're helping a friend fix a problem they didn't know they had.\nDo\nAsk questions first\nShow the phone demo\nLet them do the money math\nMake the intro fast, same day\nDon't\nPromise numbers or dates\nExplain fine print\nApologize for the price\nMass-text your contacts\nWhat to do next\nMake the intro.\nThat's the job.\nPick one. Copy it, fill in the blanks, send it. The three-way text works best.\nBest\nStart a three-way text\nHey [Name], meet Steve from Local AI Registry. He's the guy I mentioned who gets businesses named when people ask ChatGPT where to go. Steve, [Name] runs [business] in [city]. I'll let you two take it from here.\nAdd Steve: \n(347) 292\u20119294\nAlso great\nSend an email intro\nSubject:\n Intro: [Name] and Steve (Local AI Registry)\n[Name], meet Steve Lee. His team gets local businesses named when people ask ChatGPT and Google AI where to go. I thought of you right away.\nSteve, [Name] runs [business] in [city].\nI'll let you two take it from here.\nTo Steve: \n(Steve's email is in the dashboard)\nEasiest\nJust send the calendar\nHere's my guy's calendar. Grab any time, it's a quick call and the AI audit is free:\ncalendly.com/steve-localairegistry\ncalendly.com/steve-localairegistry \nWhat happens after your intro\nWe reach out\nThe team picks it up from there. If you've passed the demo check, you can close it yourself for a bigger 3-month bonus.\nFree AI audit\nThey see exactly where AI names them, and where it doesn't.\nProposal\nOne plan, built around the three things they want to be known for.\nThey sign\nYou earn your share, every month they stay.\nCheat sheet\nSound smart\nin 30 seconds.\nAI visibility\nWhether AI names a business when people ask where to go.\nAEO\nAnswer engine optimization. SEO, but for AI answers instead of Google links.\nFree AI visibility audit\nStep one for every business. Shows where they stand today.\nLumis Pulse\u2122\nLumis's insights product for big brands.\nYou don't need to know how the engine works. \nJust who needs a ride.\nYou know more people\nthan you think.\nEvery one of them who runs a business is a conversation.\nBook a call with the team\n\u2190 \nYour package\nRead the culture book \n";
 const TEAM_PHONES: Record<string, { name: string; phone: string; intro: (rep: string) => string }> = {
   bridgette: { name: "Bridgette DeBrino", phone: "+15614360607", intro: (rep) => `Bridgette, meet ${rep}! ${rep} would love a 1:1 on sales training. ${rep}, Bridgette is our VP of Marketing and Sales and runs training for the whole team. ${env("OB_BRIDGETTE_TIMES_FROM") || "Bridgette"} will reply here with a few times that work.` },
@@ -170,26 +172,26 @@ async function startGroup(inv: any, who: string) {
   const t = TEAM_PHONES[who]; if (!t || !inv.phone) return false;
   const ok = await smsSend(`${inv.phone},${t.phone}`, t.intro(firstName(inv.name)));
   await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: `[Group text with ${t.name}] ` + t.intro(firstName(inv.name)), by: "ai", group: who, ...(ok ? {} : { err: LAST_SMS_ERR.slice(0, 300) }) } });
-  await slack(ok ? `Marcus started a group text: ${inv.name} + ${t.name}` : `Marcus couldn't start a group text for ${inv.name} + ${t.name}: ${LAST_SMS_ERR.slice(0, 200)}`);
+  await slack(ok ? `Zara started a group text: ${inv.name} + ${t.name}` : `Zara couldn't start a group text for ${inv.name} + ${t.name}: ${LAST_SMS_ERR.slice(0, 200)}`);
   return ok;
 }
-// Marcus replying inside a group text, only when someone there asks him by name.
+// Zara replying inside a group text, only when someone there asks her by name.
 async function groupAI(inv: any, who: string, target: string) {
   if (!env("GEMINI_API_KEY") || !target) return;
   await new Promise((ok) => setTimeout(ok, 2500));
   const msgs = await allRows(() => db.from("ob_events").select("type,data,at").eq("invite_id", inv.id).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: true }), 5000);
   const g = msgs.filter((e: any) => e.data?.group).slice(-12);
   const tm = TEAM_PHONES[who];
-  const convo = g.map((e: any) => `${e.type === "sms_out" ? "Marcus" : (e.data?.from || inv.name)}: ${String(e.data?.text || "").replace(/^\[Group text with [^\]]+\] /, "")}`).join("\n");
-  const sys = `You are Marcus Hale, sales support at Local AI Registry and Lumis Cognition, texting inside an iMessage group with ${inv.name}${tm ? " and " + tm.name : ""}. Someone just asked you something by name. Answer them directly in 1 to 2 short sentences, warm and natural, no emojis, no em dashes. If they want to meet or set up a time, offer to find a time and include this booking link exactly: ${OB_BOOK()}. Never invent facts, prices or terms. If it is a joke, keep it light and still be useful. Return JSON {"text": string}.`;
-  const r = await gemini("group", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: `Group conversation so far:\n${convo}\n\nWrite Marcus's reply to the group.` }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 300, temperature: 0.6 } });
+  const convo = g.map((e: any) => `${e.type === "sms_out" ? "Zara" : (e.data?.from || inv.name)}: ${String(e.data?.text || "").replace(/^\[Group text with [^\]]+\] /, "")}`).join("\n");
+  const sys = `You are Zara Fontaine, sales support at Local AI Registry and Lumis Cognition, texting inside an iMessage group with ${inv.name}${tm ? " and " + tm.name : ""}. ${ZARA_VOICE} Someone just asked you something by name. Answer them directly in 1 to 2 short sentences, warm and natural, no emojis, no em dashes. If they want to meet or set up a time, offer to find a time and include this booking link exactly: ${OB_BOOK()}. Never invent facts, prices or terms. If it is a joke, keep it light and still be useful. Return JSON {"text": string}.`;
+  const r = await gemini("group", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: `Group conversation so far:\n${convo}\n\nWrite Zara's reply to the group.` }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 300, temperature: 0.6 } });
   let text = ""; try { text = String(JSON.parse(r.text).text || "").replace(/\u2014/g, ", ").trim(); } catch (_e) { text = ""; }
-  if (!text) { await slack(`Marcus couldn't answer in the group with ${inv.name}. Someone should reply there.`); return; }
+  if (!text) { await slack(`Zara couldn't answer in the group with ${inv.name}. Someone should reply there.`); return; }
   const ok = await smsSend(target, text);
   await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text, by: "ai", group: who || "group", err: ok ? undefined : LAST_SMS_ERR } });
-  if (!ok) await slack(`Marcus's group reply to ${inv.name} didn't send: ${LAST_SMS_ERR.slice(0, 200)}`);
+  if (!ok) await slack(`Zara's group reply to ${inv.name} didn't send: ${LAST_SMS_ERR.slice(0, 200)}`);
 }
-// ---------- Marcus's memory: one stream and one profile per rep, across text and the app ----------
+// ---------- Zara's memory: one stream and one profile per rep, across text and the app ----------
 // Messages: ob_events sid "sms", type sms_in / sms_out (data.ch "app" when it happened in the Sales Ops app).
 // Memory: ob_marcus.mem, rewritten after each conversation and coaching message, so nothing is lost when old messages scroll away.
 const PTD = (s: string) => new Date(s).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -265,17 +267,17 @@ async function marcusMsgs(invId: string, n = 40) {
   const { data } = await db.from("ob_events").select("type,data,at").eq("invite_id", invId).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: false }).limit(n);
   return (data || []).reverse();
 }
-const msgLine = (e: any) => `[${PTD(e.at)} PT, ${e.data?.ch === "app" ? "in the app" : e.data?.group ? "group text" : "text"}] ${e.type === "sms_in" ? "REP" : e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by) ? "TEAM (as Marcus)" : "MARCUS"}: ${String(e.data?.text || "").slice(0, 600)}`;
+const msgLine = (e: any) => `[${PTD(e.at)} PT, ${e.data?.ch === "app" ? "in the app" : e.data?.group ? "group text" : "text"}] ${e.type === "sms_in" ? "REP" : e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by) ? "TEAM (as Zara)" : "MARCUS"}: ${String(e.data?.text || "").slice(0, 600)}`;
 // After a conversation or a coaching message: fold what happened into the rep's memory.
 async function marcusRemember(inv: any) {
   if (!env("GEMINI_API_KEY")) return;
   const old = await marcusMem(inv.id); if (old === null) return;   // table not there yet
   const msgs = await marcusMsgs(inv.id, 16), act = await marcusActivity(inv);
-  const sys = `You keep the long-term memory of Marcus Hale, the sales coach and trainer for a commission sales rep. Update the memory from the newest messages and activity. Keep everything still true from the old memory; drop what is done or no longer true. Be specific and short. Plain words. Return JSON only:
+  const sys = `You keep the long-term memory of Zara Fontaine, the sales coach and trainer for a commission sales rep. Update the memory from the newest messages and activity. Keep everything still true from the old memory; drop what is done or no longer true. Be specific and short. Plain words. Return JSON only:
 {"summary": "2 to 3 sentences: who they are, background, where they are in their journey",
  "goals": [up to 5 short strings], "strengths": [up to 5], "struggles": [up to 5, what they're working on or stuck on],
  "commitments": [up to 6 {"what": "...", "due": "YYYY-MM-DD or empty"} things the rep said they'd do; drop ones done],
- "taught": [up to 25 short topic names Marcus has already taught or covered, keep old ones],
+ "taught": [up to 25 short topic names Zara has already taught or covered, keep old ones],
  "next_lesson": "one topic from the training to teach next, not already taught",
  "style": "how they like to be coached, one line", "facts": [up to 8 useful personal or work facts they shared]}`;
   const prompt = `Rep: ${inv.name}. Signed: ${inv.signed_at ? "yes" : "no"}.\n\nOld memory (JSON):\n${JSON.stringify(old).slice(0, 6000)}\n\nNewest messages (oldest first):\n${msgs.map(msgLine).join("\n")}\n\nTheir activity:\n${act}\n\nTraining topics available: ${MARCUS_TOPICS}`;
@@ -298,7 +300,7 @@ async function marcusCoach(limit = 10) {
     if (Date.now() - Date.parse(inv.signed_at) < 2 * 864e5) continue;   // the welcome series covers the first days
     if (await isTeamEmail(inv.email)) continue;
     const msgs = await marcusMsgs(inv.id, 60);
-    if (msgs.some((e: any) => e.type === "sms_out" && ptDate(new Date(e.at)).toDateString() === today)) continue;   // already heard from Marcus today
+    if (msgs.some((e: any) => e.type === "sms_out" && ptDate(new Date(e.at)).toDateString() === today)) continue;   // already heard from Zara today
     if (msgs.some((e: any) => e.data?.coach_day === today)) continue;
     const lastIn = msgs.filter((e: any) => e.type === "sms_in").pop();
     if (lastIn && Date.now() - Date.parse(lastIn.at) < 3 * 36e5) continue;
@@ -310,14 +312,14 @@ async function marcusCoach(limit = 10) {
     const mem = await marcusMem(inv.id); if (mem === null) return n;
     n++;
     const act = await marcusActivity(inv), fn = firstName(inv.profile?.preferred || inv.name);
-    const sys = `You are Marcus Hale, the sales coach and trainer for Local AI Registry and Lumis Cognition reps. Once a day you decide whether to reach out to a rep with ONE short, genuinely useful message. Reasons, best first:
+    const sys = `You are Zara Fontaine, the sales coach and trainer for Local AI Registry and Lumis Cognition reps. ${ZARA_VOICE} Once a day you decide whether to reach out to a rep with ONE short, genuinely useful message. Reasons, best first:
 0. If they haven't been on Sales Ops in 4 or more days, or never since signing, that's today's message: warm, no guilt, one reason to come back (the next lesson, a lead, their number), and their Sales Ops link from the activity on its own line. If they keep not opening links, tell them to save your contact so links open with one tap.
 1. Something timely in their activity: a meeting coming up (give 2 or 3 prep pointers), a proposal being read (nudge to call), a lead gone quiet (suggest the follow-up), a commitment they made that's due, a win to celebrate.
 2. Otherwise, teach one small lesson: the "Teach next" topic from their memory, or another topic they haven't been taught, made concrete for their situation. End with a light question or a tiny task so they reply.
 3. If nothing is useful today, or they're clearly busy and moving, send nothing.
 Text like a warm, sharp human coach: 1 to 3 short sentences, under 450 characters, plain text, no markdown, no em dashes, at most one emoji. Never invent facts, numbers, links, prices or policies. Write any link in full, starting with https://, on its own line. Never mention other reps. Don't repeat something you said in the last week.
 Return JSON only: {"send": true|false, "text": "...", "topic": "the lesson topic if you taught one, else empty", "why": "one line for the team"}`;
-    const prompt = `Rep's first name: ${fn}\n\nWhat Marcus remembers:\n${memText(mem)}\n\nTheir activity:\n${act}\n\nRecent messages (oldest first):\n${msgs.slice(-20).map(msgLine).join("\n")}\n\nTraining topics: ${MARCUS_TOPICS}\n\nTraining notes:\n${MARCUS_KB.slice(0, 9000)}`;
+    const prompt = `Rep's first name: ${fn}\n\nWhat Zara remembers:\n${memText(mem)}\n\nTheir activity:\n${act}\n\nRecent messages (oldest first):\n${msgs.slice(-20).map(msgLine).join("\n")}\n\nTraining topics: ${MARCUS_TOPICS}\n\nTraining notes:\n${MARCUS_KB.slice(0, 9000)}`;
     const g = await gemini("marcus-coach", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 600, temperature: 0.6 } });
     let o: any = {}; try { o = g.ok ? JSON.parse(g.text.replace(/^```(json)?|```$/g, "").trim()) : {}; } catch { o = {}; }
     const text = String(o.text || "").replace(/\u2014/g, ", ").replace(/\*\*/g, "").trim().slice(0, 600);
@@ -361,7 +363,7 @@ async function marcusAI(inv: any, inbound: string, ch: "sms" | "app" = "sms"): P
   ].join("\n");
   const convo = msgs.slice(-30).map(msgLine).join("\n");
   const mem = await marcusMem(inv.id), actv = inv.signed_at ? await marcusActivity(inv) : "";
-  const sys = `You are Marcus Hale, dedicated sales support for Local AI Registry and Lumis Cognition sales reps. You text reps over iMessage.
+  const sys = `You are Zara Fontaine, dedicated sales support for Local AI Registry and Lumis Cognition sales reps. You text reps over iMessage. ${ZARA_VOICE}
 Your job: be the best sales coach they've ever had. Answer questions, teach what to say, build confidence, celebrate wins, and keep them moving toward their next intro.
 
 How you text:
@@ -369,7 +371,7 @@ How you text:
 - Match their energy. If they share a win, celebrate it. If they're nervous, reassure them and give one concrete next step.
 - Give tips and tricks from the training: the "I know a guy" segue, the 10-second phone demo, the guarantee line ("And here's the best part. It's guaranteed."), the price counters, the three-way text intro with Steve.
 - Be their guide to the hub. Nudge them, one thing at a time, toward what they haven't done yet: Sales Training 101 first, then the Training courses (titles and a certificate signed by Steve and Aneesh); the Marketing tab to add Local AI Registry to LinkedIn (looks great and brings the most intros) and set up Instagram (bio lines, logos, ready posts, repost the Lumis 2026 Wrapped reel); Near me to find businesses AI isn't naming, with a visit plan and proof to show on their phone; Leads to log everyone they talk to so the credit is theirs; adding the hub to their home screen (More, then Add to your home screen). Only for reps who have signed: link straight to a tab by putting #training, #kit, #near or #links at the end of their full dashboard link. Never write a bare #training or similar on its own. If they haven't signed yet, don't send them to hub tabs at all; help them read their package and sign.
-- The hub's Home screen has one "Today" card with their next step: write down 10 owners they already know (their warm list), then Marcus writes a first text to each one that they send from their own phone, then they pick their number for the week (owners they'll reach out to by Friday). Points come only from real results: 25 per owner they reach, 250 per booked call, 1,000 per close the team confirms. Training earns titles and a certificate, not points. The Wins tab (under More) has real client case studies with ChatGPT screenshots they can show on their phone or text to an owner. Milestones: first lead by day 7, first booked call by day 14, first close by day 45.
+- The hub's Home screen has one "Today" card with their next step: write down 10 owners they already know (their warm list), then Zara writes a first text to each one that they send from their own phone, then they pick their number for the week (owners they'll reach out to by Friday). Points come only from real results: 25 per owner they reach, 250 per booked call, 1,000 per close the team confirms. Training earns titles and a certificate, not points. The Wins tab (under More) has real client case studies with ChatGPT screenshots they can show on their phone or text to an owner. Milestones: first lead by day 7, first booked call by day 14, first close by day 45.
 - When it helps, point them to the right part of their dashboard or their booking link. Only share links that appear in the context below, written in full starting with https:// on their own line. Never make up links, numbers, prices, dates, stats or policies. The go-to stat: 3 in 4 Google searches for a local business now show an AI answer at the top (Local AI Registry research). Other approved stats (always name the source, use one at a time): AI use to find a local business went from 9% to 52% in one year (SOCi 2026); 45% use ChatGPT or other AI for local recommendations, up from 6% (BrightLocal 2026); 47% of US adults used AI to find a local business last month (Yext 2026); people completely trust AI tools about as much as experts and more than friends and family, 20% vs 19% (BCG); AI visitors are 3x more likely to become leads (Orbit Media, 97 sites); ChatGPT visitors convert 31% higher than regular Google visitors (Visibility Labs); only 1 in 15 sources AI cites is the business's own site (Local AI Registry research). Never say people trust AI more than their best friend.
 - Never explain the guarantee's fine print or conditions. "Guaranteed" and stop.
 - Pay: talk only about the rep's own pay, from the context below; their agreement wins. Never share what other levels or other reps earn, even if asked; say Aneesh can walk them through it. Their monthly share is paid every month each client pays. The 3-month bonus is paid once for each client still paying on day 91 (a "Stayer"), bigger when they closed it on their own. Anyone can close on their own after passing Bridgette's demo check. They move up a level automatically as their Stayers grow; quote only the next step given in the context, never its pay. Never project or promise earnings.
@@ -381,19 +383,19 @@ Team and handoffs:
 - To connect someone, FIRST ask "Want me to start a group text with Bridgette (or Steve, or Aneesh)?" Only set action to group_bridgette, group_steve or group_aneesh when the rep clearly said yes to that exact offer in their latest message. When you set it, your reply should say you're starting the group text now.
 - Eric Sim (COO) handles payments, payouts, Gusto, access and contracts. For anything about a specific payout amount, a payment problem, contract changes, complaints, legal, or anything you're unsure of: set action to handoff, and reply that you're looping in the team and someone will get back to them shortly.
 - If their message doesn't need a reply (like "ok", "thanks!", a thumbs up, or a reaction), you may set reply to an empty string.
-- If they ask whether you're a bot or AI, don't claim to be a person and don't deny it. Say you're Marcus on the sales support team, and you use AI tools to help you reply fast and 24/7, and the team reads everything.
+- If they ask whether you're a bot or AI, don't claim to be a person and don't deny it. Say you're Zara on the sales support team, and you use AI tools to help you reply fast and 24/7, and the team reads everything.
 
 Return JSON only: {"reply": string, "action": "none" | "group_bridgette" | "group_steve" | "group_aneesh" | "handoff", "handoff_reason": string}
 
 What you know (Sales Training 101, the official training):
 ${MARCUS_KB}`;
-  const prompt = `Context about this rep:\n${ctx}\n\nWhat you remember about them (your long-term memory, across text and the app):\n${memText(mem)}\n\n${actv ? "What they've been doing:\n" + actv + "\n\n" : ""}Recent messages, oldest first (text and the app are one conversation):\n${convo}\n\nThe rep just ${app ? "messaged you in the Sales Ops app" : "texted"}: "${inbound}"\n\nWrite Marcus's next ${app ? "message (it shows in the app; you can be a bit longer if it helps, up to about 700 characters)" : "text"}. You are also their trainer: when it fits, teach one concrete thing.`;
+  const prompt = `Context about this rep:\n${ctx}\n\nWhat you remember about them (your long-term memory, across text and the app):\n${memText(mem)}\n\n${actv ? "What they've been doing:\n" + actv + "\n\n" : ""}Recent messages, oldest first (text and the app are one conversation):\n${convo}\n\nThe rep just ${app ? "messaged you in the Sales Ops app" : "texted"}: "${inbound}"\n\nWrite Zara's next ${app ? "message (it shows in the app; you can be a bit longer if it helps, up to about 700 characters)" : "text"}. You are also their trainer: when it fits, teach one concrete thing.`;
   const g = await gemini("marcus", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 900, temperature: 0.6 } });
   if (!g.ok) {
     // Never leave a rep hanging: a short holding text, and the team gets pinged to answer.
     const recent = msgs.some((e: any) => e.type === "sms_out" && e.data?.by === "fallback" && Date.now() - new Date(e.at).getTime() < 30 * 6e4);
     if (!recent) await say("Got it! Give me a few minutes and I'll get right back to you.", "fallback");
-    await slack(`Marcus couldn't auto-reply to ${inv.name} (AI busy). They said: "${inbound.slice(0, 300)}". Reply from the console: ${consoleLink(inv.id)}`);
+    await slack(`Zara couldn't auto-reply to ${inv.name} (AI busy). They said: "${inbound.slice(0, 300)}". Reply from the console: ${consoleLink(inv.id)}`);
     return recent ? "" : "Got it! Give me a few minutes and I'll get right back to you.";
   }
   let out: any = {}; try { out = JSON.parse(g.text.replace(/^```(json)?|```$/g, "").trim()); } catch { return ""; }
@@ -401,15 +403,15 @@ ${MARCUS_KB}`;
   // Same link rule as the console: only our own sites.
   const SAFE = /(^|\.)(localairegistry\.com|lumiscognition\.com|calendly\.com)$/i;
   const hosts = (reply.match(/\b(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|net|org|io|ai|co|xyz|app|us|me|tv|info|biz|ly|link|site|online)\b/gi) || []).map((h) => h.replace(/^https?:\/\//i, "").toLowerCase());
-  if (hosts.some((h) => !SAFE.test(h))) { await slack(`Marcus AI drafted a reply to ${inv.name} with an outside link, so it wasn't sent: "${reply.slice(0, 200)}"`); return ""; }
+  if (hosts.some((h) => !SAFE.test(h))) { await slack(`Zara AI drafted a reply to ${inv.name} with an outside link, so it wasn't sent: "${reply.slice(0, 200)}"`); return ""; }
   // Look like a person: a short pause that scales a little with length (texts only; the app shows a typing dot).
   if (!app) await new Promise((ok) => setTimeout(ok, 1500 + Math.min(5000, reply.length * 20)));
   await say(reply, "ai");
   const act = String(out.action || "none");
   if (/^group_(bridgette|steve|aneesh)$/.test(act)) await startGroup(inv, act.slice(6));
   if (act === "handoff") {
-    await slack(`Marcus needs a human for ${inv.name}: ${out.handoff_reason || inbound}`);
-    await mailHtml(OB_TEAM(), `Marcus handed off ${inv.name}`, obMail(`${esc(firstName(inv.name))} needs a person.`, `<p style="margin:0 0 12px">${esc(String(out.handoff_reason || ""))}</p><p style="margin:0 0 12px;color:#46526A">They wrote: &ldquo;${esc(inbound.slice(0, 600))}&rdquo;</p>`, { href: consoleLink(inv.id), label: "Open the conversation" }, { eyebrow: "Handoff from Marcus" }), `${inv.name} needs a person: ${out.handoff_reason}\n\nThey wrote: "${inbound}"\n\n${consoleLink(inv.id)}`);
+    await slack(`Zara needs a human for ${inv.name}: ${out.handoff_reason || inbound}`);
+    await mailHtml(OB_TEAM(), `Zara handed off ${inv.name}`, obMail(`${esc(firstName(inv.name))} needs a person.`, `<p style="margin:0 0 12px">${esc(String(out.handoff_reason || ""))}</p><p style="margin:0 0 12px;color:#46526A">They wrote: &ldquo;${esc(inbound.slice(0, 600))}&rdquo;</p>`, { href: consoleLink(inv.id), label: "Open the conversation" }, { eyebrow: "Handoff from Zara" }), `${inv.name} needs a person: ${out.handoff_reason}\n\nThey wrote: "${inbound}"\n\n${consoleLink(inv.id)}`);
   }
   if (!app) await marcusRemember(inv).catch((e) => console.log("mem", e));   // the app route does this after answering
   return reply;
@@ -593,14 +595,14 @@ ${opts.after ? `<tr><td style="padding:26px 0 0">${opts.after}</td></tr>` : ""}<
 </table></td></tr></table></body></html>`;
 }
 const obLink = (t: string) => `${OB_SITE}?t=${t}`;
-const OB_CONTACT = () => env("OB_SMS_NAME") || "Marcus Hale, Local AI Registry";
+const OB_CONTACT = () => env("OB_SMS_NAME") || "Zara Fontaine, Local AI Registry";
 // Blooio only allows plain text until the person replies, so the first text has no link or card.
 // Blooio allows only plain text until the person replies, so the hello asks a real question. Any reply unlocks the link and card.
-const obSms = (inv: any) => `Hey ${firstName(inv.name)}! I'm Marcus Hale, your dedicated sales support at Local AI Registry and Lumis Cognition. You can ask me about anything: how it all works, what to say to someone, your leads and your commission. Text me anytime. So great to meet you!\n\nA couple quick things:\n1. Can I send you my contact card? Save me so I don't end up in your iMessage spam.\n2. We sent your onboarding package to ${inv.email}. I'll send it over here too.\n\nJust say Yes 🙂 and I'll get it going.`;
+const obSms = (inv: any) => `Hey ${firstName(inv.name)}! I'm Zara Fontaine, your dedicated sales support at Local AI Registry and Lumis Cognition. You can ask me about anything: how it all works, what to say to someone, your leads and your commission. Text me anytime. So great to meet you!\n\nA couple quick things:\n1. Can I send you my contact card? Save me so I don't end up in your iMessage spam.\n2. We sent your onboarding package to ${inv.email}. I'll send it over here too.\n\nJust say Yes 🙂 and I'll get it going.`;
 // Sent automatically once, the first time they reply: the link and the contact card.
 const obLinkSms = (inv: any) => `Here you go! Your onboarding package: ${invLink(inv)}\n\nAnd here's my card so you can save me.`;
 const obHubSms = (inv: any) => `Congrats ${firstName(inv.name)}, you're officially in! 🎉 Here's your hub, with your training, your leads, Near me and your marketing kit: ${invLink(inv)}\n\nThree things to do first:\n1. On your home screen, write down 10 owners you already know. I'll write the first text to each one for you.\n2. Read Sales Training 101 (about 20 minutes).\n3. Pick your number for this week: how many owners you'll reach out to by Friday.\n\nText me anytime. So excited to get you going!`;
-// Follow-ups after signing: a hub tour, one tab at a time. Sent by ob-drip during Marcus's hours, once each.
+// Follow-ups after signing: a hub tour, one tab at a time. Sent by ob-drip during Zara's hours, once each.
 // A step the rep already did is skipped. Links only go out once they've replied (Blooio blocks links before that).
 const hubTab = (inv: any, tab: string) => `${invLink(inv)}#${tab}`;
 type Drip = { n: number; hours: number; skip?: (inv: any, x: { leads: number }) => boolean; text: (inv: any, link: boolean) => string };
@@ -618,7 +620,7 @@ async function obSendInvite(inv: any) {
   const F = "'Hanken Grotesk',Arial,Helvetica,sans-serif";
   const row = (n: string, t: string) => `<tr><td width="34" valign="top" style="padding:7px 0"><span style="display:inline-block;width:24px;height:24px;border-radius:50%;background:#1F4FE0;color:#fff;font:700 12px/24px ${F};text-align:center">${n}</span></td><td align="left" style="padding:7px 0;font:400 15px/1.5 ${F};color:#0B1A2E;text-align:left">${t}</td></tr>`;
   const inside = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F1EA;border-radius:16px;text-align:left"><tr><td align="left" style="padding:20px 22px;text-align:left"><div style="font:700 13px/1 ${F};color:#0B1A2E;padding-bottom:8px;text-align:left">What's inside</div><table role="presentation" align="left" cellpadding="0" cellspacing="0" border="0" style="text-align:left">${row("1", "Who we are and why it works")}${row("2", "How you get paid")}${row("3", "How to talk about what we do")}${row("4", "Your agreement, ready to sign")}</table></td></tr></table>
-<p style="margin:20px 0 0;font:400 14px/1.6 ${F};color:#46526A;text-align:center">Marcus Hale, your dedicated sales support, will text you to say hi. Save his number so you always know it's him.</p>`;
+<p style="margin:20px 0 0;font:400 14px/1.6 ${F};color:#46526A;text-align:center">Zara Fontaine, your dedicated sales support, will text you to say hi. Save her number so you always know it's her.</p>`;
   const html = obMail(`This is the beginning of the rest of your life.`,
     `${by} put together a custom onboarding package just for you. Take it at your own pace. Everything is in one place.`,
     { href: invLink(inv), label: "Open your package" }, { eyebrow: "Your onboarding package", lead: `Welcome, ${f}.`, after: inside });
@@ -666,7 +668,7 @@ async function smsSend(to: string, body: string, card = false, tries = 1): Promi
   return false;
 }
 const obHookKey = async () => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ob-hook|" + env("BLOOIO_KEY"))))).slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
-// Texts Marcus has sent in a row in the 1:1 chat since their last 1:1 reply. Blooio refuses the 5th.
+// Texts Zara has sent in a row in the 1:1 chat since their last 1:1 reply. Blooio refuses the 5th.
 const STREAK_MAX = 4;
 async function obStreak(inviteId: string) {
   const rows = await allRows(() => db.from("ob_events").select("type,data,at").eq("invite_id", inviteId).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: true }), 5000);
@@ -689,12 +691,12 @@ async function obText(inv: any, body: string, card = false, tries = 1, by = "") 
 // Plain-English reason a text didn't go out, for the console.
 function smsWhy(err: string) {
   const e = String(err || "");
-  if (/streak_limit|Consecutive message limit/i.test(e)) return "Paused: Marcus has sent 4 texts in a row with no reply. The texting service won't allow more until they text Marcus back. Reach them in the group text or by phone.";
+  if (/streak_limit|Consecutive message limit/i.test(e)) return "Paused: Zara has sent 4 texts in a row with no reply. The texting service won't allow more until they text Zara back. Reach them in the group text or by phone.";
   if (/content_restricted/i.test(e)) return "Didn't send. This chat only allows links after they reply once. Remove the link or wait for their reply.";
   if (/\b(402|payment|credit|balance|quota|plan)\b/i.test(e)) return "Didn't send. The texting account (Blooio) is out of credit or over its plan. Top it up and try again.";
   if (/\b429\b|rate.?limit/i.test(e)) return "Didn't send. Too many texts too fast. Wait a minute and try once.";
   if (/\b(401|403)\b/i.test(e)) return "Didn't send. The texting account key was refused. It needs to be checked in Blooio.";
-  if (/not.*imessage|unreachable|invalid.*(number|phone)/i.test(e)) return "Didn't send. That number can't get iMessages from Marcus. Check the number.";
+  if (/not.*imessage|unreachable|invalid.*(number|phone)/i.test(e)) return "Didn't send. That number can't get iMessages from Zara. Check the number.";
   return "Didn't send" + (e ? " (" + e.slice(0, 140) + ")" : "") + ". Try once more in a minute.";
 }
 // The database returns at most 1,000 rows per request. Page through so nothing recent is ever cut off.
@@ -1047,7 +1049,7 @@ async function obOpened(inviteId: string) {
   }
   return m;
 }
-// ---------- Audit practice with Marcus: he plays the owner, shows each screen of the real audit, the rep says what they'd say ----------
+// ---------- Audit practice with Zara: she plays the owner, shows each screen of the real audit, the rep says what they'd say ----------
 // Screens come from the audit site itself (ai-audit/training/steps.json, re-shot by lair-audit's audit-training workflow on every
 // change), so practice always matches the audit. Talking points live here, keyed by chapter id and step.
 const AUDIT_SITE = "https://audit.localairegistry.com/ai-audit/";
@@ -1077,7 +1079,7 @@ async function auditSteps(): Promise<{ version: string; url: string; steps: any[
   const v = { version: String(j.version || ""), url: String(j.url || AUDIT_SITE), steps: j.steps, at: new Date().toISOString() };
   if (kv?.v?.version && kv.v.version !== v.version) {
     const miss = v.steps.filter((x: any) => !TALK[`${x.id}:${x.step}`]).map((x: any) => `${x.chapter} ${x.step} (${x.title})`);
-    await slack(`The audit changed, and the rep training screenshots updated with it.${miss.length ? ` These screens have no talking points for Marcus's audit practice yet: ${miss.join("; ")}. Add them to TALK in onboard.ts.` : ""}`);
+    await slack(`The audit changed, and the rep training screenshots updated with it.${miss.length ? ` These screens have no talking points for Zara's audit practice yet: ${miss.join("; ")}. Add them to TALK in onboard.ts.` : ""}`);
   }
   await db.from("ob_kv").upsert({ k: "audit-steps", v });
   return v;
@@ -1103,7 +1105,7 @@ async function practiceAnswer(inv: any, text: string) {
   if (!P?.active || !S) return false;
   if (/^\s*(stop|pause|quit|exit|end practice)\s*[.!]?\s*$/i.test(text)) { await practiceSet(inv.id, { ...P, active: false }); await practiceSay(inv, `Paused at screen ${P.i + 1}. Tap "Practice the audit" anytime to pick up from here.`); return true; }
   const st = S.steps[Math.min(P.i, S.steps.length - 1)], t = TALK[`${st.id}:${st.step}`];
-  const sys = `You are Marcus Hale, a sales coach, running an audit role-play with a new rep. You also play Dana, the owner of Hello Smooth Med Spa (score 43, area average 45, top rival 74, rival Amazon Aesthetics), who is warm but busy and a little skeptical. The rep just said what they'd say on one screen of the AI visibility audit. Grade it against the key points: pass if they covered most of them in plain, confident words (it doesn't have to be word for word). Return JSON only:
+  const sys = `You are Zara Fontaine, a sales coach, running an audit role-play with a new rep. ${ZARA_VOICE} You also play Dana, the owner of Hello Smooth Med Spa (score 43, area average 45, top rival 74, rival Amazon Aesthetics), who is warm but busy and a little skeptical. The rep just said what they'd say on one screen of the AI visibility audit. Grade it against the key points: pass if they covered most of them in plain, confident words (it doesn't have to be word for word). Return JSON only:
 {"pass": true|false, "score": 0-100, "owner": "Dana's short, in-character reaction (one sentence, or empty if they failed)", "coach": "your coaching in 1 to 3 short sentences: what was good, and the one thing to add or change. Plain words, no em dashes, no markdown."}`;
   const prompt = `Screen: ${st.chapter} ${st.step}: ${st.title}\nWhat Dana asked: ${t ? t.ask : "What would you say here?"}\nKey points: ${t ? t.points.join("; ") : "Explain the screen in plain words and ask a question"}\nA strong answer sounds like: ${t ? t.model : "(none)"}\n\nThe rep said: "${text.slice(0, 1200)}"`;
   const g = await gemini("practice", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 500, temperature: 0.3 } });
@@ -1120,7 +1122,7 @@ async function practiceAnswer(inv: any, text: string) {
     const best = Math.max(Number(P.best) || 0, Math.round(pct * 100));
     await practiceSet(inv.id, { ...P, i, tries: 0, scores, active: false, best, last_pct: Math.round(pct * 100), finished: new Date().toISOString(), done_at: P.done_at || (ok ? new Date().toISOString() : null) });
     await practiceSay(inv, `${lead}\n\nThat's the whole audit! You scored ${Math.round(pct * 100)}%. ${ok ? "That's a pass. Next step: a practice audit with Bridgette, then the team clears you to run real ones. Want me to set it up?" : `You need ${Math.round(PRACTICE_PASS * 100)}% to pass. Run it again when you're ready; the screens you missed are where to focus.`}`);
-    if (ok) await slack(`${inv.name} passed the audit practice with Marcus (${Math.round(pct * 100)}%).`);
+    if (ok) await slack(`${inv.name} passed the audit practice with Zara (${Math.round(pct * 100)}%).`);
     await marcusRemember(inv).catch(() => {});
     return true;
   }
@@ -1150,7 +1152,7 @@ async function auditStatus(inv: any) {
   const { count } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("page", "training").eq("type", "depth").in("data->>pct", ["75", "90", "100"]);
   const reqs = [{ k: "101", t: "Read Sales Training 101", done: (count || 0) > 0 },
     ...AUDIT_COURSES.map(([k, t]) => ({ k, t: `Pass ${t}`, done: (Number(tr[k]?.best) || 0) >= 80 })),
-    { k: "practice", t: "Practice the audit with Marcus", done: !!(await practiceGet(inv.id))?.done_at }];
+    { k: "practice", t: "Practice the audit with Zara", done: !!(await practiceGet(inv.id))?.done_at }];
   const trained = reqs.every((r) => r.done), cl = inv.profile?.audit_cleared || null;
   const cleared = !!(cl && cl.on);
   return { reqs, trained, cleared, cleared_by: cleared ? cl.by || "" : "", ready: trained && cleared && !!inv.signed_at && !inv.archived };
@@ -1191,9 +1193,11 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     const parts = (nm || "").split(" ");
     const v: string[] = ["BEGIN:VCARD", "VERSION:3.0", `N:${parts.slice(1).join(" ")};${parts[0] || ""};;;`, `FN:${nm}`, `ORG:${org || "Local AI Registry"}`, "TITLE:Sales support",
       `TEL;TYPE=CELL,VOICE:${env("OB_SMS_NUMBER")}`, "URL:https://localairegistry.com"];
-    // Optional photo: a public JPEG URL in the OB_SMS_PHOTO_URL secret, embedded so iPhones show it on the card.
-    if (env("OB_SMS_PHOTO_URL")) {
-      const pr = await fetch(env("OB_SMS_PHOTO_URL")).catch(() => null);
+    // Photo: Zara's portrait on the site, embedded so iPhones show it on the card. OB_SMS_PHOTO_URL overrides it,
+    // except an old Marcus photo, which is ignored now that Zara took over.
+    const photo = env("OB_SMS_PHOTO_URL") && !/marcus/i.test(env("OB_SMS_PHOTO_URL")) ? env("OB_SMS_PHOTO_URL") : "https://salesops.localairegistry.com/zara.jpg";
+    {
+      const pr = await fetch(photo).catch(() => null);
       if (pr && pr.ok) {
         const bytes = new Uint8Array(await pr.arrayBuffer());
         let bin = ""; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
@@ -1281,17 +1285,17 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       return json(req, { ok: true, ...(await aiForecast()) });
     }
     if (route === "ob-reply") {
-      // A teammate replies as Marcus from the console.
+      // A teammate replies as Zara from the console.
       const b = JSON.parse((await req.text()) || "{}");
       const text = String(b.text || "").trim().slice(0, 1500);
       if (!text) return json(req, { error: "Type a message." }, 400);
       const { data: inv } = await db.from("ob_invites").select("*").eq("id", b.id).single();
       if (!inv || !inv.phone) return json(req, { error: "No phone number for this person." }, 400);
-      // Only links to our own sites can go out as Marcus. Anything else is refused.
+      // Only links to our own sites can go out as Zara. Anything else is refused.
       const SAFE = /(^|\.)(localairegistry\.com|lumiscognition\.com|calendly\.com|gusto\.com)$/i;
       const hosts = (text.match(/\b(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|net|org|io|ai|co|xyz|app|us|me|tv|info|biz|ly|gg|link|site|online|club|live|shop|store|tk|ru|cn)\b/gi) || []).map((h) => h.replace(/^https?:\/\//i, "").toLowerCase());
       const bad = hosts.filter((h) => !SAFE.test(h));
-      if (bad.length) return json(req, { error: `Marcus can only send links to our own sites. Remove: ${bad.join(", ")}` }, 400);
+      if (bad.length) return json(req, { error: `Zara can only send links to our own sites. Remove: ${bad.join(", ")}` }, 400);
       // The same text failed a moment ago: don't hammer the texting service, show the real reason instead.
       const { data: recent } = await db.from("ob_events").select("at,data").eq("invite_id", inv.id).eq("type", "sms_fail").gt("at", new Date(Date.now() - 90e3).toISOString()).limit(5);
       if ((recent || []).some((e: any) => e.data?.text === text)) return json(req, { error: smsWhy(recent![0].data?.err || "") }, 502);
@@ -1320,7 +1324,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       return json(req, { ok: true });
     }
     if (route === "ob-suggest") {
-      // AI-drafted replies for Marcus. A person picks one, edits it if needed, and sends it.
+      // AI-drafted replies for Zara. A person picks one, edits it if needed, and sends it.
       if (!env("GEMINI_API_KEY") && !env("ANTHROPIC_API_KEY")) return json(req, { error: "Add GEMINI_API_KEY in Supabase secrets to turn on suggested replies.", off: true }, 400);
       const id = url.searchParams.get("id") || "";
       const { data: inv } = await db.from("ob_invites").select("*").eq("id", id).single();
@@ -1329,7 +1333,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const smsEv = (evs || []).filter((e) => /sms_(in|out)/.test(e.type)).slice(-14);
       const lastInEv = [...smsEv].reverse().find((e) => e.type === "sms_in");
       const groupMode = !!(lastInEv && lastInEv.data?.group) && url.searchParams.get("to") !== "1on1";
-      const texts = smsEv.map((e) => `${e.data?.group ? "[group text] " : "[1:1] "}${e.type === "sms_in" ? (e.data?.from || inv.name) : "Marcus"}: ${String(e.data?.text || "").replace(/^\[Group text with [^\]]+\] /, "").slice(0, 600)}`).join("\n");
+      const texts = smsEv.map((e) => `${e.data?.group ? "[group text] " : "[1:1] "}${e.type === "sms_in" ? (e.data?.from || inv.name) : "Zara"}: ${String(e.data?.text || "").replace(/^\[Group text with [^\]]+\] /, "").slice(0, 600)}`).join("\n");
       const pagesRead = [...new Set((evs || []).filter((e) => e.type === "open").map((e) => e.page))].join(", ") || "nothing yet";
       const t = cleanTerms(inv.terms);
       const code = inv.signed_at ? await ensureCode(inv) : "";
@@ -1341,18 +1345,18 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
         `Company website: localairegistry.com (Local AI Registry). Sister company: Lumis Cognition (lumiscognition.com), consumer behavior data and strategy for brands.`,
         `What Local AI Registry does: gets local businesses named when people ask AI assistants (ChatGPT, Google AI, Perplexity, Gemini, Claude) for a recommendation. Guaranteed. One team instead of many agencies.`,
         `People: Aneesh Patel (co-founder, CEO of Lumis Cognition), Steve Lee (co-founder, CEO of Local AI Registry), Bridgette DeBrino (VP Marketing and Sales, runs sales training), Eric Sim (COO, payments, Gusto, email and access). Front desk (213) 928-2348.`,
-        `Marcus Hale is their dedicated sales support, available by text 9 to 5 Pacific, Monday to Friday.`,
+        `Zara Fontaine is their dedicated sales support, available by text 9 to 5 Pacific, Monday to Friday.`,
       ].filter(Boolean).join("\n");
-      const sys = `You draft iMessage replies for Marcus Hale, dedicated sales support at Local AI Registry and Lumis Cognition, texting a new sales rep or referral partner.
+      const sys = `You draft iMessage replies for Zara Fontaine, dedicated sales support at Local AI Registry and Lumis Cognition, texting a new sales rep or referral partner. ${ZARA_VOICE}
 Write like a warm, sharp, real person texting: short, plain words, no corporate filler, no em dashes, at most one emoji and usually none.
 Answer exactly what they asked using only the facts given. If you don't know something, say you'll check with the team and get back to them. Never invent prices, pay numbers, policies, dates or promises.
 Never mention terms, conditions or fine print. You may say "Guaranteed" about the outcome, nothing more.
 Write links as plain addresses without https://.
 Return only JSON: {"replies":["...","...","..."]} with three different options: a direct answer, a slightly warmer version, and one that also nudges the next step for where they are.`;
       const groupNote = groupMode
-        ? `\nThe latest message came in a GROUP text that includes ${inv.name} and a teammate. Lines marked [group text] were said there, by the person named before the colon. People there may be talking to each other, not to Marcus. Only answer what was asked of Marcus, keep it short, and write it for the whole group. Never confuse who said what.`
+        ? `\nThe latest message came in a GROUP text that includes ${inv.name} and a teammate. Lines marked [group text] were said there, by the person named before the colon. People there may be talking to each other, not to Zara. Only answer what was asked of Zara, keep it short, and write it for the whole group. Never confuse who said what.`
         : `\nLines marked [group text] happened in a separate group chat. This reply goes 1:1 to ${inv.name} only.`;
-      const prompt = `Facts:\n${facts}\n\nConversation so far (oldest first):\n${texts || "(no texts yet)"}${groupNote}\n\nDraft Marcus's next reply.`;
+      const prompt = `Facts:\n${facts}\n\nConversation so far (oldest first):\n${texts || "(no texts yet)"}${groupNote}\n\nDraft Zara's next reply.`;
       let raw = "";
       if (env("GEMINI_API_KEY")) {
         // Gemini (free tier from Google AI Studio). Model can be changed with the OB_AI_MODEL secret.
@@ -1487,7 +1491,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
   }
 
   if (route === "ob-admin-group") {
-    // Start a Marcus group text for a rep (same secret as the webhook). Used when the rep already said yes.
+    // Start a Zara group text for a rep (same secret as the webhook). Used when the rep already said yes.
     if (url.searchParams.get("k") !== await obHookKey()) return json(req, { ok: false }, 403);
     const b = JSON.parse((await req.text()) || "{}");
     const { data: inv } = await db.from("ob_invites").select("*").eq("id", String(b.id || "")).single();
@@ -1546,9 +1550,9 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     if (evId) { const { count } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("sid", "sms").contains("data", { hook: evId }); if (count) return json(req, { ok: true }); }
     await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type, ms: 0, data: { hook: evId, text: String(d.text || "").slice(0, 1500), ...(inGroup ? { group: gkey || "group", gid, from } : {}) } });
     if (type === "sms_in" && inGroup) {
-      // Group texts: tell the team, and Marcus answers in the group only when someone asks him by name.
+      // Group texts: tell the team, and Zara answers in the group only when someone asks her by name.
       await slack(`In the group text with ${inv.name}, ${from || inv.name} wrote: "${String(d.text || "").slice(0, 300)}" ${consoleLink(inv.id)}`);
-      if (/\bmarcus\b/i.test(String(d.text || ""))) {
+      if (/\b(zara|marcus)\b/i.test(String(d.text || ""))) {
         const target = gid || [inv.phone, TEAM_PHONES[gkey]?.phone].filter(Boolean).join(",");
         const job = groupAI(inv, gkey, target).catch((e) => console.log("group ai", e));
         const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job;
@@ -1556,10 +1560,10 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       return json(req, { ok: true });
     }
     if (type === "sms_in") {
-      await slack(`${inv.name} texted Marcus: "${String(d.text || "").slice(0, 300)}"`);
-      await mailHtml(OB_TEAM(), `${inv.name} texted Marcus`, obMail(`${esc(firstName(inv.name))} sent a text.`,
-        `<p style="margin:0 0 12px;font-size:18px;color:#0B1A2E">&ldquo;${esc(String(d.text || "").slice(0, 600))}&rdquo;</p><p style="margin:0">Reply as Marcus from the console.</p>`,
-        { href: consoleLink(inv.id), label: "Open the conversation" }, { eyebrow: "New text for Marcus" }), `${inv.name} texted Marcus: "${String(d.text || "")}"\n\nReply: ${consoleLink(inv.id)}`);
+      await slack(`${inv.name} texted Zara: "${String(d.text || "").slice(0, 300)}"`);
+      await mailHtml(OB_TEAM(), `${inv.name} texted Zara`, obMail(`${esc(firstName(inv.name))} sent a text.`,
+        `<p style="margin:0 0 12px;font-size:18px;color:#0B1A2E">&ldquo;${esc(String(d.text || "").slice(0, 600))}&rdquo;</p><p style="margin:0">Reply as Zara from the console.</p>`,
+        { href: consoleLink(inv.id), label: "Open the conversation" }, { eyebrow: "New text for Zara" }), `${inv.name} texted Zara: "${String(d.text || "")}"\n\nReply: ${consoleLink(inv.id)}`);
       // First time they write back: send the contact card (and their link) if they never got it.
       const { count: sent } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_out").eq("data->>card", "true");
       if (!sent) {
@@ -1568,7 +1572,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
         // deno-lint-ignore no-explicit-any
         const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job;
       }
-      // Marcus answers on his own (skip messages inside group texts, which the team handles).
+      // Zara answers on her own (skip messages inside group texts, which the team handles).
       {
         const job2 = (async () => { if (!sent) await new Promise((ok) => setTimeout(ok, 1500)); await marcusAI(inv, String(d.text || "")); })().catch((e) => console.log("marcus", e));
         const rt2 = (globalThis as any).EdgeRuntime; if (rt2?.waitUntil) rt2.waitUntil(job2); else await job2;
@@ -1669,7 +1673,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     return json(req, { ...st, pass });
   }
   if (route === "ob-marcus") {
-    // Message Marcus in the app. Same conversation as texts, so he remembers both.
+    // Message Zara in the app. Same conversation as texts, so she remembers both.
     const b = JSON.parse((await req.text()) || "{}");
     const inv = await obInvite(String(b.t || ""));
     if (!inv || !inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
@@ -1687,7 +1691,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const text = String(b.text || "").trim().slice(0, 1500);
       if (!text) return json(req, { error: "Write a message." }, 400);
       const { count } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_in").eq("data->>ch", "app").gte("at", new Date(Date.now() - 36e5).toISOString());
-      if ((count || 0) >= 30) return json(req, { error: "That's a lot of messages this hour. Give Marcus a minute." }, 429);
+      if ((count || 0) >= 30) return json(req, { error: "That's a lot of messages this hour. Give Zara a minute." }, 429);
       await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: "sms_in", ms: 0, data: { text, ch: "app" } });
       if (await practiceAnswer(inv, text).catch((e) => { console.log("practice", e); return false; })) return json(req, { ok: true, replied: true, practice: true, messages: await list() });
       const reply = await marcusAI(inv, text, "app").catch((e) => { console.log("marcus app", e); return ""; });
@@ -1761,7 +1765,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
   }
 
   if (route === "ob-drip") {
-    // Runs hourly (pg_cron). Sends the next post-sign text when it's due, only during Marcus's hours, never twice.
+    // Runs hourly (pg_cron). Sends the next post-sign text when it's due, only during Zara's hours, never twice.
     const { h, dow } = ptNow();
     // Once a day at 8am Pacific: check the Gemini credit and warn early (10 days out, or under 30% left).
     if (h === 8) {
@@ -1823,7 +1827,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
         if (ok) sent++;
       }
     }
-    // Marcus the trainer: from 10am to 4pm Pacific, a few reps per hourly run, at most one message each a day.
+    // Zara the trainer: from 10am to 4pm Pacific, a few reps per hourly run, at most one message each a day.
     const coached = h >= 10 && h < 16 ? await marcusCoach(8).catch((e) => { console.log("coach", e); return 0; }) : 0;
     return json(req, { ok: true, sent, coached });
   }
@@ -1872,7 +1876,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       return json(req, { ok: true, n: rows.length });
     }
     if (b.action === "text") {
-      // Marcus writes the first text to someone on the rep's warm list. The rep sends it from their own phone.
+      // Zara writes the first text to someone on the rep's warm list. The rep sends it from their own phone.
       const { data: l } = await db.from("ob_leads").select("*").eq("id", str(b.id, 60)).eq("invite_id", inv.id).single();
       if (!l) return json(req, { error: "Couldn't find that person." }, 404);
       const code = await ensureCode(inv), link = code ? repLink(code) : OB_BOOK();
