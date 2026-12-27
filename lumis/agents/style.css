@@ -246,20 +246,7 @@ body:not(.night) .brand{color:#1b1b1c}
 #cta{bottom:calc(max(24px,5vh) + var(--tb))}#hint{bottom:calc(18px + var(--tb))}
 @media(max-width:759px){.pop{bottom:calc(10px + var(--tb))!important}#callpop{bottom:calc(18px + var(--tb))}}
 
-/* ---- on the drawing: the wall, and screens that lift out of it ---- */
-.wall{position:absolute;left:0;top:0;transform-origin:0 0;visibility:hidden;text-align:center;color:#1b1b1d;mix-blend-mode:multiply;overflow:hidden}.wall p{margin:0}
-#uiCert{width:500px;height:720px}#uiDip{width:340px;height:350px}
-.ct1{font:400 46px/1 Garamond,Georgia,serif;letter-spacing:.13em;text-transform:uppercase;padding-top:46px;margin-right:-.13em!important}.ct2{font:400 19px/1 Garamond,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;margin-top:14px!important}.ct3{font:52px/1.1 Pinyon,cursive;margin-top:26px!important}.ct4{font:700 156px/1 Garamond,Georgia,serif;letter-spacing:-.045em;margin-top:26px!important;white-space:nowrap}.ct5{font:400 33px/1.2 Garamond,Georgia,serif;margin-top:8px!important}
-#uiDip .ct2{font-size:30px;padding-top:54px;margin-right:-.2em!important}#uiDip .ct3{font-size:50px}#uiDip .ct5{font-size:25px;margin-top:22px!important}
-#uiCode{position:absolute;left:0;top:0;width:1024px;height:640px;transform-origin:0 0;visibility:hidden}
-#uiDock{width:330px;height:710px;border-radius:43px;padding:0 28px}
-.lift{z-index:14!important;box-shadow:0 0 0 calc(var(--b)*10px) #131416,0 0 0 calc(var(--b)*11.5px) #5b5d62,0 40px 90px rgba(16,18,24,calc(var(--b)*.34))}
-#uiDoc{overflow:hidden;box-shadow:0 30px 80px rgba(16,18,24,calc(var(--b,0)*.28))}
-#uiMail{height:auto!important;padding-bottom:0}.mr{margin:26px 0 28px}
+.mb p{text-wrap:balance}#uiMail{height:auto!important;min-height:0}.mr{margin:22px 0 26px}
 /* phones may turn numbers and emails into links: keep them in line */
 chrome_annotation,a[href^="tel:"],a[href^="mailto:"],a[x-apple-data-detectors]{display:inline!important;color:inherit!important;text-decoration:none!important;border:0!important;font:inherit!important;margin:0!important;padding:0!important}
 .sig span,.mf span,.ips span,#ncard dd{white-space:nowrap}
-
-.mb p{text-wrap:balance}@media(max-width:759px){#veil{height:214px;background:linear-gradient(var(--vc,#f6f5f3) 80%,transparent)}}
-
-@media(min-width:760px){#veil{width:44vw;background:linear-gradient(90deg,var(--vc,#f6f5f3) 60%,transparent)}}
