@@ -1090,3 +1090,9 @@ section.on .pw-okp{stroke-dasharray:90;stroke-dashoffset:90;animation:pwDraw .45
 .lsg .lrn{flex:1;min-width:0;display:flex;flex-direction:column}.lsg .lrn span{color:#7A8494;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lsg .cta{padding:7px 14px;font-size:13px}
 @media (max-width:560px){.lsg{flex-wrap:wrap}.lsg .lrn{flex-basis:calc(100% - 44px)}.lsg .lgbtn,.lsg .cta{flex:1}}
+/* Pay: what the open pipeline is worth to the rep */
+.ppipe{background:#fff;border:1px solid #E3E7EE;border-radius:16px;padding:18px 20px;margin:0 0 18px}
+.ppe{display:block;margin-bottom:10px;font:700 12px/1 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.ppn{display:flex;flex-wrap:wrap;gap:12px 28px}.ppn b{display:block;font-size:30px;font-weight:800;line-height:1.1;color:var(--ink);letter-spacing:-.01em}.ppn b small{font-size:14px;font-weight:600;color:#7A8494}.ppn em{font-style:normal;color:#7A8494;font-size:13.5px}
+.ppipe p{margin:12px 0 0;color:#5B6576;font-size:14px}
+#asignin .lgm{margin:0 0 18px}#asignin #agbtn{min-height:44px}#asignin .lmiss{flex-basis:100%;margin:0;color:#C2410C}

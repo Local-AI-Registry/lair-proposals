@@ -119,3 +119,11 @@ create table if not exists ob_lead_suggest (
 );
 alter table ob_lead_suggest enable row level security;
 select cron.schedule('ob-google-sync', '17 * * * *', $$ select net.http_post(url := 'https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-google-sync', body := '{}'::jsonb, headers := '{"content-type":"application/json"}'::jsonb) $$);
+
+-- Reps sign in with Google: one row per signed-in device. Edge function only.
+create table if not exists ob_rep_sessions (
+  token text primary key,
+  invite_id uuid references ob_invites(id) on delete cascade,
+  email text, created_at timestamptz default now(), expires_at timestamptz not null
+);
+alter table ob_rep_sessions enable row level security;

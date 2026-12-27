@@ -450,8 +450,8 @@ const OB_CONTACT = () => env("OB_SMS_NAME") || "Marcus Hale, Local AI Registry";
 // Blooio allows only plain text until the person replies, so the hello asks a real question. Any reply unlocks the link and card.
 const obSms = (inv: any) => `Hey ${firstName(inv.name)}! I'm Marcus Hale, your dedicated sales support at Local AI Registry and Lumis Cognition. You can ask me about anything: how it all works, what to say to someone, your leads and your commission. Text me anytime. So great to meet you!\n\nA couple quick things:\n1. Can I send you my contact card? Save me so I don't end up in your iMessage spam.\n2. We sent your onboarding package to ${inv.email}. I'll send it over here too.\n\nJust say Yes 🙂 and I'll get it going.`;
 // Sent automatically once, the first time they reply: the link and the contact card.
-const obLinkSms = (inv: any) => `Here you go! Your onboarding package: ${obLink(inv.token)}\n\nAnd here's my card so you can save me.`;
-const obHubSms = (inv: any) => `Congrats ${firstName(inv.name)}, you're officially in! 🎉 Here's your hub, with your training, your leads, Near me and your marketing kit: ${OB_SITE}?t=${inv.token}\n\nThree things to do first:\n1. On your home screen, write down 10 owners you already know. I'll write the first text to each one for you.\n2. Read Sales Training 101 (about 20 minutes).\n3. Pick your number for this week: how many owners you'll reach out to by Friday.\n\nText me anytime. So excited to get you going!`;
+const obLinkSms = (inv: any) => `Here you go! Your onboarding package: ${invLink(inv)}\n\nAnd here's my card so you can save me.`;
+const obHubSms = (inv: any) => `Congrats ${firstName(inv.name)}, you're officially in! 🎉 Here's your hub, with your training, your leads, Near me and your marketing kit: ${invLink(inv)}\n\nThree things to do first:\n1. On your home screen, write down 10 owners you already know. I'll write the first text to each one for you.\n2. Read Sales Training 101 (about 20 minutes).\n3. Pick your number for this week: how many owners you'll reach out to by Friday.\n\nText me anytime. So excited to get you going!`;
 // Follow-ups after signing: a hub tour, one tab at a time. Sent by ob-drip during Marcus's hours, once each.
 // A step the rep already did is skipped. Links only go out once they've replied (Blooio blocks links before that).
 const hubTab = (inv: any, tab: string) => `${OB_SITE}?t=${inv.token}#${tab}`;
@@ -473,7 +473,7 @@ async function obSendInvite(inv: any) {
 <p style="margin:20px 0 0;font:400 14px/1.6 ${F};color:#46526A;text-align:center">Marcus Hale, your dedicated sales support, will text you to say hi. Save his number so you always know it's him.</p>`;
   const html = obMail(`This is the beginning of the rest of your life.`,
     `${by} put together a custom onboarding package just for you. Take it at your own pace. Everything is in one place.`,
-    { href: obLink(inv.token), label: "Open your package" }, { eyebrow: "Your onboarding package", lead: `Welcome, ${f}.`, after: inside });
+    { href: invLink(inv), label: "Open your package" }, { eyebrow: "Your onboarding package", lead: `Welcome, ${f}.`, after: inside });
   const text = `Welcome, ${firstName(inv.name)}. This is the beginning of the rest of your life.\n\n${inv.invited_by_name || "The team"} put together a custom onboarding package just for you: who we are, how you get paid, how to talk about what we do, and your agreement.\n\n${obLink(inv.token).replace("https://", "")}\n\nLocal AI Registry and Lumis Cognition`;
   return await mailHtml(inv.email, `${firstName(inv.name)}, your onboarding package is ready`, html, text, inv.invited_by_email || "");
 }
@@ -630,9 +630,52 @@ async function obInvite(t: string) {
     const { data } = await db.from("ob_invites").select("*").eq("id", id).eq("archived", false).maybeSingle();
     return data ? { ...data, _pv: true } : null;
   }
+  if (t && t.startsWith("rs.")) {
+    const { data: ss } = await db.from("ob_rep_sessions").select("invite_id,expires_at").eq("token", t).maybeSingle();
+    if (!ss || Date.parse(ss.expires_at) < Date.now()) return null;
+    const { data } = await db.from("ob_invites").select("*").eq("id", ss.invite_id).eq("archived", false).maybeSingle();
+    return data;
+  }
   if (!t || t.length < 20) return null;
   const { data } = await db.from("ob_invites").select("*").eq("token", t).eq("archived", false).maybeSingle();
+  // After a rep's first Google sign-in, their old personal link stops working: only Google sign-in opens their account.
+  if (data && data.profile?.google_login) return null;
   return data;
+}
+const repLocked = (inv: any) => !!inv?.profile?.google_login;
+// The link the team sends or shows: the rep's personal link, or just the sign-in page once they sign in with Google.
+const invLink = (inv: any) => repLocked(inv) ? OB_SITE : obLink(inv.token);
+// Leads that look like the same business in two people's lists (same Google listing, company email domain or name).
+// The console hears about it once, privately, with who holds credit under the lead-credit rule. Reps never see each other's leads.
+const FREE_DOM = /^(gmail|googlemail|yahoo|ymail|hotmail|outlook|live|icloud|me|mac|aol|msn|comcast|att|sbcglobal|verizon|proton|protonmail)\./i;
+async function overlapCheck(leadId: string) {
+  try {
+    const { data: l } = await db.from("ob_leads").select(await leadCols()).eq("id", leadId).maybeSingle() as any;
+    if (!l || l.archived) return;
+    const doms = new Set<string>();
+    const ems = [l.email, ...(Array.isArray(l.people) ? l.people.map((p: any) => Array.isArray(p) ? p[1] : p?.email) : [])].map((x: any) => String(x || "").toLowerCase()).filter((x: string) => x.includes("@"));
+    for (const e of ems) { const d = e.split("@")[1]; if (d && !FREE_DOM.test(d)) doms.add(d); }
+    const w = String(l.profile?.website || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0]; if (w.includes(".")) doms.add(w);
+    const found: Record<string, any> = {};
+    const add = (rows: any) => { for (const r of rows || []) if (r.invite_id !== l.invite_id && !r.archived) found[r.id] = r; };
+    const cols = "id,invite_id,business,at,updated_at,stage,archived";
+    if (l.place_id) add((await db.from("ob_leads").select(cols).eq("place_id", l.place_id).limit(20)).data);
+    if (String(l.business || "").trim().length >= 4) add((await db.from("ob_leads").select(cols).ilike("business", String(l.business).trim().replace(/[%_]/g, "")).limit(20)).data);
+    for (const d of [...doms].slice(0, 3)) add((await db.from("ob_leads").select(cols).ilike("email", "%@" + d.replace(/[%_]/g, "")).limit(20)).data);
+    const others = Object.values(found); if (!others.length) return;
+    const ids = [...new Set([l.invite_id, ...others.map((o: any) => o.invite_id)])];
+    const { data: invs } = await db.from("ob_invites").select("id,name,terms").in("id", ids);
+    const nm = (id: string) => (invs || []).find((i: any) => i.id === id)?.name || "someone";
+    const all = [l, ...others].sort((a: any, b: any) => String(a.at).localeCompare(String(b.at)));
+    const key = "overlap:" + all.map((x: any) => x.id).sort().join(":").slice(0, 300);
+    const { data: seen } = await db.from("ob_kv").select("k").eq("k", key).maybeSingle(); if (seen) return;
+    await db.from("ob_kv").upsert({ k: key, v: { leads: all.map((x: any) => x.id), at: new Date().toISOString() } });
+    // Lead credit: the earliest one still active within that rep's lead-credit days keeps it.
+    const days = (id: string) => Number(cleanTerms((invs || []).find((i: any) => i.id === id)?.terms).lead_days) || 60;
+    const holder = all.find((x: any) => Date.now() - Date.parse(x.updated_at || x.at) < days(x.invite_id) * 864e5) || all[0];
+    const ln = (x: any) => `${nm(x.invite_id)} (added ${new Date(x.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}, last touch ${new Date(x.updated_at || x.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })})`;
+    await slack(`Possible overlap: ${l.business} is in more than one list: ${all.map(ln).join(" and ")}. Under the lead-credit rule, credit sits with ${nm(holder.invite_id)}. Sort it out in the console before either one closes.`);
+  } catch (e) { console.log("overlap", (e as Error).message); }
 }
 // ---- Founders lead desk -> each founder's Leads in Sales Ops (route ob-desk-sync) ----
 // A daily scheduled task reads the desk (claude.ai) and posts its leads here, with the key in the x-desk-key header.
@@ -888,6 +931,33 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     const vc = v.join("\r\n");
     return new Response(vc, { headers: { "content-type": "text/vcard; charset=utf-8", "content-disposition": 'attachment; filename="Local AI Registry.vcf"', "access-control-allow-origin": "*" } });
   }
+  if (route === "ob-rep-auth") {
+    // Reps sign in with Google: any verified Google account whose email is their invite email, their work email or their connected Gmail.
+    // The first sign-in turns their old personal link off (unless "keep" is set by the team).
+    const b = JSON.parse((await req.text()) || "{}");
+    if (!b.credential || !env("GOOGLE_CLIENT_ID")) return json(req, { error: "Google sign-in isn't available right now." }, 503);
+    const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(b.credential));
+    const j = r.ok ? await r.json() : {};
+    if (j.aud !== env("GOOGLE_CLIENT_ID") || String(j.email_verified) !== "true") return json(req, { error: "Google sign-in failed. Try again." }, 401);
+    const em = String(j.email).toLowerCase().trim();
+    let inv: any = null;
+    const cur = b.t ? await obInvite(String(b.t)) : null;   // signing in from inside the app links this Google account to that rep
+    if (cur && !cur._pv && cur.signed_at) inv = cur;
+    if (!inv) { const { data } = await db.from("ob_invites").select("*").eq("archived", false).not("signed_at", "is", null).or(`email.ilike.${em.replace(/[,()%_]/g, "")},profile->>work_email.eq.${em.replace(/[,()]/g, "")},profile->>google_login.eq.${em.replace(/[,()]/g, "")}`).limit(2); if (data && data.length === 1) inv = data[0]; }
+    if (!inv) { const { data: g } = await db.from("ob_google").select("invite_id").eq("email", em).maybeSingle(); if (g) { const { data } = await db.from("ob_invites").select("*").eq("id", g.invite_id).eq("archived", false).not("signed_at", "is", null).maybeSingle(); inv = data; } }
+    if (!inv) return json(req, { error: `${em} isn't linked to a rep account. Open your personal link once and sign in from there, or ask the team.` }, 404);
+    if (inv.profile?.google_login && inv.profile.google_login !== em) return json(req, { error: `This account signs in with ${inv.profile.google_login}.` }, 403);
+    const pr = { ...(inv.profile || {}) };
+    if (!pr.google_login) { pr.google_login = em; if (em.endsWith("@localairegistry.com") && !pr.work_email) pr.work_email = em; await db.from("ob_invites").update({ profile: pr }).eq("id", inv.id); await slack(`${inv.name} now signs in with Google (${em}). Their old personal link is off.`); }
+    const tok = "rs." + token();
+    await db.from("ob_rep_sessions").insert({ token: tok, invite_id: inv.id, email: em, expires_at: new Date(Date.now() + 180 * 864e5).toISOString() });
+    return json(req, { t: tok, name: inv.name });
+  }
+  if (route === "ob-rep-signout") {
+    const b = JSON.parse((await req.text()) || "{}");
+    if (String(b.t || "").startsWith("rs.")) await db.from("ob_rep_sessions").delete().eq("token", String(b.t));
+    return json(req, { ok: true });
+  }
   if (route === "ob-terms") return json(req, { fields: OB_TERMS });
 
   if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply", "ob-calendly-setup", "ob-suggest", "ob-ai-status", "ob-ai-topup", "ob-team", "ob-confirm"].includes(route)) {
@@ -918,7 +988,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const ok = await obSendInvite(inv);
       const { count: replied } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_in");
       const texted = b.text !== false && inv.phone ? await obText(inv, replied ? obLinkSms(inv) : obSms(inv), !!replied) : false;
-      return json(req, { ok, texted, sms: obSms(inv), link: obLink(inv.token) });
+      return json(req, { ok, texted, sms: obSms(inv), link: invLink(inv) });
     }
     if (route === "ob-ai-status") {
       // Console card: estimated Gemini balance, spend and forecast.
@@ -1109,7 +1179,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
         const em = String(inv.email || "").toLowerCase();
         const myLeads = allLeads.filter((l: any) => l.invite_id === inv.id), cb = calBookedFrom(mine);
         const sc = repScore(myLeads, cb);
-        return { ...inv, score: sc, milestones: milestones(inv, myLeads, cb), goal: Number(inv.profile?.goals?.[wkK]) || 0, reached_week: reachedSince(myLeads, wkS), list_n: myLeads.filter((l: any) => l.stage === "list").length, team: teamSet.has(em) || OB_DOMAINS().includes(em.split("@")[1] || ""), refs, texts, pages, copies, shots, clicks, aways, city, active_ms: Object.values(pages).reduce((a, p) => a + p.ms, 0) };
+        return { ...inv, token: repLocked(inv) ? "" : inv.token, link: invLink(inv), google_login: repLocked(inv), score: sc, milestones: milestones(inv, myLeads, cb), goal: Number(inv.profile?.goals?.[wkK]) || 0, reached_week: reachedSince(myLeads, wkS), list_n: myLeads.filter((l: any) => l.stage === "list").length, team: teamSet.has(em) || OB_DOMAINS().includes(em.split("@")[1] || ""), refs, texts, pages, copies, shots, clicks, aways, city, active_ms: Object.values(pages).reduce((a, p) => a + p.ms, 0) };
       });
       return json(req, { me: { email: me.email, name: me.name, picture: me.picture }, now: new Date().toISOString(), invites: out, sms_ready: smsReady() });
     }
@@ -1122,7 +1192,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const { data: leads0 } = await db.from("ob_leads").select("id,business,stage,confirmed_at").eq("invite_id", id).eq("archived", false).order("updated_at", { ascending: false }).limit(200);
       const leads = (leads0 || []).map((l: any) => l.stage === "signed" ? l : { id: l.id, business: l.business });
       const streak = inv ? await obStreak(inv.id) : 0;
-      return json(req, { streak, streak_max: STREAK_MAX, leads: leads || [], invite: inv, events: evs || [], signature: sig || null, pv: inv ? await pvKey(inv.id) : "", link: inv ? obLink(inv.token) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
+      return json(req, { streak, streak_max: STREAK_MAX, leads: leads || [], invite: inv ? { ...inv, token: repLocked(inv) ? "" : inv.token } : inv, events: evs || [], signature: sig || null, pv: inv ? await pvKey(inv.id) : "", link: inv ? invLink(inv) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
     }
   }
 
@@ -1229,9 +1299,9 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
 
   if (route === "ob-google-callback") {
     // Google sends the rep back here after they allow access. Only @localairegistry.com accounts are kept.
-    const back = (inv: any, k: string) => new Response(null, { status: 302, headers: { location: (inv ? obLink(inv.token) + "&g=" + k : "https://salesops.localairegistry.com/join/") + "#links" } });
+    const back = (inv: any, k: string) => new Response(null, { status: 302, headers: { location: (inv && !repLocked(inv) ? obLink(inv.token) + "&g=" + k : OB_SITE + "?g=" + k) + "#links" } });
     const invId = await gStateCheck(url.searchParams.get("state") || "");
-    const { data: inv } = invId ? await db.from("ob_invites").select("id,token,name,signed_at").eq("id", invId).maybeSingle() : { data: null };
+    const { data: inv } = invId ? await db.from("ob_invites").select("id,token,name,signed_at,profile").eq("id", invId).maybeSingle() : { data: null };
     if (!inv || !inv.signed_at) return back(null, "expired");
     if (url.searchParams.get("error") || !url.searchParams.get("code")) return back(inv, "cancelled");
     const app = await gApp(); if (!app) return back(inv, "setup");
@@ -1291,6 +1361,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const { data: l, error } = await db.from("ob_leads").insert(row).select("id").single();
       if (error || !l) return json(req, { error: "Couldn't save that lead." }, 500);
       await db.from("ob_lead_suggest").update({ status: "added" }).eq("id", s.id);
+      await overlapCheck(l.id);
       await leadTouch(l.id, inv.id, "manual", "You added this lead from your email" + (s.subject ? ": " + String(s.subject).slice(0, 100) : ""));
       await slack(`${inv.name} logged a lead: ${biz}`);
       return json(req, { ok: true, id: l.id });
@@ -1503,6 +1574,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const { data, error } = await db.from("ob_leads").insert(row).select("id").single();
       if (error) return json(req, { error: "Couldn't save that lead." }, 500);
       await leadTouch(data.id, inv.id, "manual", "You added this lead" + (row.how ? " (" + row.how.toLowerCase() + ")" : ""));
+      await overlapCheck(data.id);
       // The team sees lead names only.
       await slack(`${inv.name} logged a lead: ${business}`);
       return json(req, { ok: true, id: data.id });
@@ -1534,6 +1606,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       up.updated_at = new Date().toISOString();
       await db.from("ob_leads").update(up).eq("id", l.id);
       const NAMES: Record<string, string> = { business: "name", city: "city", contact: "contact", how: "how you met", note: "notes", next_text: "next step", next_at: "next date", phone: "phone", email: "email", slugs: "proposal links", profile: "account profile" };
+      if (["business", "email", "profile"].some((k) => changed.includes(k))) await overlapCheck(l.id);
       await leadTouch(l.id, inv.id, "manual", (changed.includes("next_at") || changed.includes("next_text")) && up.next_text ? "Next step: " + up.next_text : "You updated the " + changed.map((k) => NAMES[k] || k).join(", "));
       return json(req, { ok: true });
     }
@@ -1717,11 +1790,15 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
   }
 
   if (route === "ob-me") {
-    const inv = await obInvite(url.searchParams.get("t") || "");
-    if (!inv) return json(req, { error: "This link isn't active." }, 404);
+    const t0 = url.searchParams.get("t") || "", inv = await obInvite(t0);
+    if (!inv) {
+      // A rep who now signs in with Google: say so, so the page shows the sign-in button instead of a dead end.
+      const { data: lk } = t0.length >= 20 && !t0.includes(".") ? await db.from("ob_invites").select("id,profile").eq("token", t0).maybeSingle() : { data: null };
+      return json(req, { error: "This link isn't active.", google: true, locked: !!lk?.profile?.google_login }, 404);
+    }
     const opened = await obOpened(inv.id);
     const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,sig_png,company_signed_at,terms").eq("invite_id", inv.id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
-    return json(req, { team: await isTeamEmail(inv.email), name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, terms: cleanTerms(inv.terms), opened, signed: sig || null, marcus_phone: sig ? env("OB_SMS_NUMBER") : "", ...(sig ? await obRepData(inv) : {}) });
+    return json(req, { google_login: inv.profile?.google_login || "", session: String(t0).startsWith("rs."), team: await isTeamEmail(inv.email), name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, terms: cleanTerms(inv.terms), opened, signed: sig || null, marcus_phone: sig ? env("OB_SMS_NUMBER") : "", ...(sig ? await obRepData(inv) : {}) });
   }
 
   if (route === "ob-ev") {

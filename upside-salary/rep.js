@@ -26,6 +26,8 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     if (tab === 'near') loadNear();
     if (tab === 'kit') drawCreatives();
     if (tab === 'pay' && window.OBPay) OBPay($('payroot'), ME);
+    if (tab === 'pay') payPipe();
+    if (tab === 'account') signinCard();
     if (tab === 'training' && window.OBTrain) OBTrain.mount($('academy'), ME);
     if (tab === 'links') loadLeads();
     if (tab === 'wins') drawWins();
@@ -458,6 +460,36 @@ window.OBIcon = window.OBIcon || function () { return ""; };
       post('ob-profile', body).then(function (j) { ME.profile = j.profile; ME.phone = j.phone; b.textContent = 'Saved'; drawn = false; nearLoaded = false; NEAR = null; checks(); renderLinks(); linkedin(); setTimeout(function () { b.textContent = 'Save'; b.disabled = false; }, 1400); })
         .catch(function (x) { $('a_err').textContent = x.message; b.textContent = 'Save'; b.disabled = false; });
     };
+  }
+
+  /* ---------- sign in with Google (Account tab) ---------- */
+  function signinCard() {
+    var el = $('asignin'); if (!el || !ME || OB.preview) return;
+    if (ME.google_login) { el.innerHTML = '<div class="lgm on"><div><b>You sign in with Google</b><span>' + esc(ME.google_login) + '. Your old personal link no longer opens your account.</span></div><button type="button" class="lgbtn" id="asout">Sign out of this device</button></div>'; return; }
+    el.innerHTML = '<div class="lgm"><div><b>Sign in with Google from now on</b><span>Safer than your personal link. Once you do, the link stops working, so nobody you forwarded it to can get in. Use your @localairegistry.com account.</span></div><div id="agbtn"></div><p class="lmiss" id="agerr" role="alert"></p></div>';
+    OB.googleButton($('agbtn'), function (j) { if (j && j.t) { xpToast('Done. You sign in with Google now.'); setTimeout(function () { OB.signedIn(j); }, 900); } else $('agerr').textContent = (j && j.error) || 'That didn\u2019t work. Try again.'; });
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('#asout')) return;
+    post('ob-rep-signout', {}).catch(function () {}).then(function () { try { localStorage.removeItem('ob_t'); localStorage.removeItem('ob_me'); localStorage.removeItem('ob_state'); } catch (x) {} location.href = location.pathname; });
+  });
+
+  /* ---------- Pay: what the rep's open pipeline is worth to them, from their own terms ---------- */
+  var ODDS = { talked: 0.1, intro: 0.1, booked: 0.25, proposal: 0.4, nego: 0.6 };
+  function payPipe() {
+    var el = $('paypipe'); if (!el || !ME) return;
+    var go = function () {
+      var tt = window.OBTerms ? OBTerms.clean(ME.terms || {}) : {}, rate = window.OBTerms ? OBTerms.total(tt) : 5, bonus = Number(tt.bonus_team) || 0;
+      var open = (LEADS || []).filter(function (l) { return OPEN.indexOf(l.stage) >= 0; }), priced = open.filter(function (l) { return lval(l) > 0; });
+      if (!open.length) { el.innerHTML = ''; return; }
+      var all = priced.reduce(function (a, l) { return a + lval(l) * rate / 100; }, 0), likely = priced.reduce(function (a, l) { return a + lval(l) * rate / 100 * (ODDS[l.stage] || 0); }, 0);
+      var top = priced.slice().sort(function (a, b) { return lval(b) - lval(a); }).slice(0, 3);
+      el.innerHTML = '<div class="ppipe"><span class="ppe">Your pipeline, paid to you</span><div class="ppn"><div><b>' + money(all) + '<small>/mo</small></b><em>if every open deal signs</em></div><div><b>' + money(likely) + '<small>/mo</small></b><em>likely, by stage</em></div>' +
+        (bonus ? '<div><b>' + money(bonus * priced.length) + '</b><em>in 3-month bonuses</em></div>' : '') + '</div>' +
+        '<p>' + rate + '% of ' + priced.length + ' priced deal' + (priced.length === 1 ? '' : 's') + (open.length > priced.length ? '. ' + (open.length - priced.length) + (open.length - priced.length === 1 ? ' more has' : ' more have') + ' no value yet: add one in the lead\u2019s account profile.' : '.') +
+        (top.length ? ' Biggest: ' + top.map(function (l) { return esc(l.business) + ' (' + money(lval(l) * rate / 100) + '/mo to you)'; }).join(', ') + '.' : '') + '</p></div>';
+    };
+    if (LEADS) go(); else post('ob-lead', { action: 'list' }).then(function (j) { LEADS = j.leads || []; LEADN = LEADS.length; go(); }).catch(function () {});
   }
 
   /* ---------- leads ---------- */
@@ -1005,7 +1037,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   OB.onMe(function (me) {
     if (!me.signed || !$('dtabs')) return;
     ME = me;
-    stats(); checks(); renderLinks(); linkedin(); account(); teamCard(); pwaStart();
+    stats(); checks(); renderLinks(); linkedin(); account(); teamCard(); pwaStart(); signinCard();
     post('ob-lead', { action: 'list' }).then(function (j) { LEADS = j.leads || []; LEADN = LEADS.length; checks(); }).catch(function () {});
     board();
     show((location.hash || '#home').slice(1));

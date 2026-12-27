@@ -14,7 +14,12 @@
   try { if (!pv && sessionStorage.getItem('ob_pv') === '1' && (!t || t === sessionStorage.getItem('ob_pvt'))) pv = true; } catch (e) {}
   try {
     if (pv) { if (t) sessionStorage.setItem('ob_pvt', t); else t = sessionStorage.getItem('ob_pvt'); sessionStorage.setItem('ob_pv', '1'); }
-    else if (t) { localStorage.setItem('ob_t', t); sessionStorage.removeItem('ob_pv'); } else t = localStorage.getItem('ob_t');
+    else if (t) {
+      // An old personal link opened on a device that's already signed in with Google keeps the Google session.
+      var keep = localStorage.getItem('ob_t');
+      if (keep && keep.indexOf('rs.') === 0 && t.indexOf('rs.') !== 0) t = keep; else localStorage.setItem('ob_t', t);
+      sessionStorage.removeItem('ob_pv');
+    } else t = localStorage.getItem('ob_t');
   } catch (e) {}
   if (q.get('team') === '1') { try { localStorage.removeItem('ob_t'); } catch (e) {} t = null; }
   var OB = window.OB = { t: t, page: page, api: API, me: null, preview: pv };
@@ -146,9 +151,44 @@
   }
   OB.track = ev; OB.flush = flush;
 
+  /* Google sign-in for reps. OB.googleButton(el, cb) draws the button; cb gets the server's answer ({t} or {error}). */
+  var gsiP = null;
+  function gsi() {
+    return gsiP || (gsiP = fetch(API + 'ob-config').then(function (r) { return r.json(); }).then(function (c) {
+      if (!c.google_client_id) throw new Error('Google sign-in isn\u2019t available right now.');
+      return new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = function () { ok(c.google_client_id); }; sc.onerror = function () { no(new Error('Couldn\u2019t load Google sign-in.')); }; document.head.appendChild(sc); });
+    }));
+  }
+  OB.googleButton = function (el, cb) {
+    gsi().then(function (id) {
+      google.accounts.id.initialize({ client_id: id, ux_mode: 'popup', callback: function (r) {
+        fetch(API + 'ob-rep-auth', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ credential: r.credential, t: t && !pv ? t : '' }) })
+          .then(function (x) { return x.json(); }).then(cb).catch(function () { cb({ error: 'Couldn\u2019t reach the server. Try again.' }); });
+      } });
+      google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 280 });
+    }).catch(function (e) { cb({ error: e.message }); });
+  };
+  OB.signedIn = function (j) {   // keep the Google session on this device and reopen the hub without the old link in the address
+    try { localStorage.setItem('ob_t', j.t); localStorage.removeItem('ob_me'); localStorage.removeItem('ob_state'); } catch (e) {}
+    location.href = location.pathname.replace(/[^/]*$/, '') + location.hash;
+  };
+  function signInScreen(locked, full) {
+    if (pv || q.get('team') === '1' || document.getElementById('obsign')) return;
+    var st = document.createElement('style');
+    st.textContent = '.obsign{position:fixed;inset:0;z-index:9000;background:rgba(244,245,247,.97);display:grid;place-items:center;padding:20px}.obsign.bar{inset:auto 12px 12px auto;background:none;padding:0;display:block}' +
+      '.obsbox{background:#fff;border:1px solid #E3E7EE;border-radius:20px;box-shadow:0 12px 40px rgba(11,26,46,.12);padding:28px 26px;max-width:380px;text-align:center;font:15px/1.45 Hanken Grotesk,Arial,sans-serif;color:#1B2433}' +
+      '.obsbox h2{font-size:22px;margin:0 0 8px}.obsbox p{margin:0 0 16px;color:#5B6576}.obsbox .obg{display:flex;justify-content:center;min-height:44px}.obsbox .oberr{color:#C2410C;margin:12px 0 0;min-height:1em}.obsbox small{display:block;color:#8A93A3;margin-top:14px}' +
+      '.obsign.bar .obsbox{padding:14px 16px;max-width:320px;text-align:left}.obsign.bar h2{font-size:15px;margin:0 0 8px}.obsign.bar p,.obsign.bar small{display:none}';
+    document.head.appendChild(st);
+    var d = document.createElement('div'); d.id = 'obsign'; d.className = 'obsign' + (full ? '' : ' bar');
+    d.innerHTML = '<div class="obsbox" role="dialog" aria-labelledby="obsh"><h2 id="obsh">' + (full ? 'Sign in to Sales Ops' : 'On the team? Sign in') + '</h2><p>' + (locked ? 'Your account now opens with Google sign-in. Use the Google account you signed in with before.' : 'Sign in with the Google account you use for Local AI Registry.') + '</p><div class="obg" id="obg"></div><p class="oberr" id="oberr" role="alert"></p><small>New to the team? Open the link from your invite.</small></div>';
+    document.body.appendChild(d);
+    OB.googleButton(document.getElementById('obg'), function (j) { if (j && j.t) OB.signedIn(j); else document.getElementById('oberr').textContent = (j && j.error) || 'That didn\u2019t work. Try again.'; });
+  }
+
   function boot() {
     carry();
-    if (!t) { document.body.classList.add('ob-anon'); return; }
+    if (!t) { document.body.classList.add('ob-anon'); if (page === 'hub') signInScreen(false, false); return; }
     document.body.classList.add('ob-tok');
     document.querySelectorAll('[data-backlbl]').forEach(function (el) { el.textContent = document.body.classList.contains('ob-signed') ? 'Your dashboard' : 'Your package'; });
     if (pv) {
@@ -160,8 +200,12 @@
     }
     // Paint last-known details right away (name, pay, Marcus), then refresh from the server.
     try { var c = JSON.parse(localStorage.getItem('ob_me') || '{}'); if (!pv && c.t === t && c.me) fill(c.me); } catch (e) {}
-    fetch(API + 'ob-me?t=' + encodeURIComponent(t)).then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
-      if (!me || me.error) { document.body.classList.remove('ob-wait'); document.body.classList.add('ob-anon'); return; }
+    fetch(API + 'ob-me?t=' + encodeURIComponent(t)).then(function (r) { return r.json().catch(function () { return null; }); }).then(function (me) {
+      if (!me || me.error) {
+        document.body.classList.remove('ob-wait'); document.body.classList.add('ob-anon');
+        if (me && me.google && !pv) { try { if (t && t.indexOf('rs.') === 0) localStorage.removeItem('ob_t'); localStorage.removeItem('ob_me'); } catch (e) {} signInScreen(!!me.locked, true); }
+        return;
+      }
       OB.me = me; fill(me); ready.splice(0).forEach(function (fn) { try { fn(me); } catch (e) {} });
     }).catch(function () {});
     start();
