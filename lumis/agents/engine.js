@@ -72,23 +72,19 @@ const PENCIL=(()=>{
    float ao=1.-oc/wt;ao=mix(1.,mix(ao,ao*ao,.35),.9);
    float A=dot(pig,vec3(.30,.59,.11)),L=c.a*1.25*ao;
    float V=pow(clamp(A,0.,1.),.92)*(.17+.92*L);V=V*(1.+V*.10);float D=clamp(1.-V,0.,1.);D=smoothstep(.02,1.06,D);
-   /* her headshot sets the rule: soft tone, then long strokes that run around each form */
-   vec2 dg=vec2(.60,.80),nn=(n.xy*2.+texture2D(b,v+vec2(5.,2.)*px*k).xy+texture2D(b,v-vec2(3.,5.)*px*k).xy)*.25;float bend=smoothstep(.10,.55,length(nn))*step(length(nn),1.2);
-   vec2 pr=vec2(-nn.y,nn.x)/max(.001,length(nn));if(dot(pr,dg)<0.)pr=-pr;vec2 td=normalize(mix(dg,pr,bend*.85)+vec2(.0001));
-   vec2 wob=(vec2(vn(P*.018),vn(P*.018+40.))-.5)*.55;td=normalize(td+wob);
-   float l1=0.,l2=0.;for(int i=0;i<13;i++){float o=(float(i)-6.);l1+=texture2D(nz2,(P+td*o*2.1)/256./1.15).r;l2+=texture2D(nz2,(P+td*o*3.4)/256./2.7+.37).g;}
-   l1=clamp((l1/13.-.5)*4.6+.5,0.,1.);l2=clamp((l2/13.-.5)*4.2+.5,0.,1.);float st=l1*.48+l2*.52;
-   D=smoothstep(0.,1.,D*.94);float amp=.14*smoothstep(.02,.16,D)+.62*D*(1.05-D*.55);
-   float I=D*.90+(st-.5)*amp;I-=smoothstep(.70,.92,l2)*.26*smoothstep(.45,.9,D);
-   col=paper*(1.-clamp(I,0.,.90));dk=D;
+   /* soft tone first, then fine strokes that belong to each surface and move with it */
+   float l1=1.-hA,l2=1.-hB,st=clamp(l1*.55+l2*.45,0.,1.);
+   D=smoothstep(0.,1.,D*.92);float amp=.07*smoothstep(.02,.14,D)+.42*D*(1.05-D*.55);
+   float I=D*.93+(st-.48)*amp;I*=.96+.08*tooth;
+   col=paper*(1.-clamp(I,0.,.88));dk=D;
    /* night: white pencil on black paper */
-   if(nite>0.){float Vn=clamp(pow(clamp(A,0.,1.),.8)*(.10+1.25*L),0.,1.);col=mix(col,paper*.80+vec3(.80)*clamp(Vn*(.74+(st-.5)*1.0)+(st-.5)*.10,0.,1.),nite);}}}
-  float press=.45+.8*vn(P*.055+5.);float e1=edge(v+w1*px*k,k*(.20+.20*press))*press;float e2=edge(v+w2*.7*px*k,k*.22)*.30*smoothstep(.35,.65,vn(P*.045+200.));
-  float ink=clamp(max(e1,e2),0.,1.)*mix(.42,1.,smoothstep(.12,.6,dk));ink*=.55+.45*smoothstep(.2,.7,tooth);
+   if(nite>0.){float Vn=clamp(pow(clamp(A,0.,1.),.8)*(.10+1.25*L),0.,1.);col=mix(col,paper*.92+vec3(.66)*clamp(Vn*(.80+(st-.48)*.5),0.,1.),nite);}}}
+  float press=.45+.8*vn(P*.055+5.);float e1=edge(v+w1*px*k,k*(.20+.20*press))*press;
+  float ink=clamp(e1,0.,1.)*mix(.42,1.,smoothstep(.12,.6,dk));ink*=.55+.45*smoothstep(.2,.7,tooth);
   if(!(fl&&n.x<8.))col=mix(col,vec3(.09),clamp(ink*.62,0.,.75)*(1.-.75*nite));
   /* graphite only: colour belongs to the real world */
   float g=dot(col,vec3(.30,.59,.11));col=vec3(g)*mix(vec3(1.),paperC/dot(paperC,vec3(.30,.59,.11)),.8);
-  {vec2 e=abs((v-vg.xy)/vg.zw);float f=pow(pow(e.x,3.6)+pow(e.y,3.6),1./3.6);vec2 r1=vec2(P.x*.60-P.y*-.80,P.y*.60-P.x*.80);float t1=vn(vec2(r1.x*.010,r1.y*.085))*.5+vn(vec2(r1.x*.022+9.,r1.y*.30))*.32+vn(vec2(r1.x*.05,r1.y*.75+4.))*.18;col=mix(col,paper,smoothstep(.93,.985,f+(t1-.5)*.42));}
+  {vec2 e=abs((v-vg.xy)/vg.zw);float f=pow(pow(e.x,3.6)+pow(e.y,3.6),1./3.6);vec2 r1=vec2(P.x*.60-P.y*-.80,P.y*.60-P.x*.80);float t1=vn(vec2(r1.x*.010,r1.y*.085))*.5+vn(vec2(r1.x*.022+9.,r1.y*.30))*.32+vn(vec2(r1.x*.05,r1.y*.75+4.))*.18;col=mix(col,paper,smoothstep(.86,1.0,f+(t1-.5)*.26));}
   /* the opening: her real headshot, laid on the same paper, drawn dark lines first */
   if(pf>0.){vec2 u=(v-pm.xy)/pm.zw;float pt=(u.x<0.||u.y<0.||u.x>1.||u.y>1.)?1.:mix(texture2D(port,u).r,texture2D(port2,u).r,pk);pt=mix(pt,1.,max(smoothstep(.93,.985,pt),1.-smoothstep(0.,.02,min(min(u.x,u.y),min(1.-u.x,1.-u.y)))));float sm2=vn(vec2((P.x*.62+P.y*.78)*.10,(P.y*.62-P.x*.78)*.008))*.45+vn(P*.006)*.25+(1.-u.y)*.30;float ap=smoothstep(0.,.22,draw*1.75-sm2-.42*smoothstep(.12,.85,pt));vec3 pc=paper*mix(1.,pt,ap);
    float f=smoothstep(0.,.25,pf*1.25-vn(vec2((P.x*.62+P.y*.78)*.12,(P.y*.62-P.x*.78)*.01))*.25);col=mix(col,pc,f);}
