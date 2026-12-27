@@ -303,7 +303,7 @@ body.low #book{top:52px}body.low #meet{display:none}body.low .pop#textpop{paddin
 .pg.rv .crt8{list-style:none;padding:0;margin:0 0 4px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.crt8 li{border:1px solid #17181a;outline:1px solid #17181a;outline-offset:-5px;padding:16px 10px;text-align:center;font-size:16px;line-height:1.2;display:grid;place-items:center;min-height:42px;text-wrap:balance}.crt8+.nte{margin:10px 0 16px!important}
 @media(max-width:759px){.nts{grid-template-columns:1fr;gap:18px}.pln{grid-template-columns:1fr 1fr;gap:20px 16px}.pg.rv .crt8{grid-template-columns:1fr 1fr}}
 @media(max-width:359px){.next strong{font-size:21px}.pln{grid-template-columns:1fr}}
-.nts i{width:58px}.nts a+a{margin-left:12px}.pg.rv .tr span{white-space:normal}.rv i.gv{font-size:15px}
+.nts i{width:58px}.nts a+a{margin-left:12px}.pg.rv .tr span{white-space:normal}
 /* hired: small red tag, top right */
 .gone{position:absolute;right:12px;top:12px;font-style:normal;font:600 15px/1 var(--ui);letter-spacing:.06em;background:#e5121f;color:#fff;border-radius:6px;padding:10px 10px}
 .own{grid-template-columns:1fr;padding-bottom:56px}.own>div:first-child{padding-bottom:0}
@@ -311,3 +311,5 @@ body.low #book{top:52px}body.low #meet{display:none}body.low .pop#textpop{paddin
 @media(max-width:359px){.gone{font-size:12px;padding:8px 6px}.o1{font-size:14px;padding:8px 9px}}
 @media(max-width:759px){.card>img{margin-top:24px}.o1{font-size:14px;padding:7px 10px}.gone{font-size:12.5px;padding:7.5px 8px}}
 @media(max-width:359px){.o1{font-size:13px;padding:7px 8px}.gone{font-size:11.5px;padding:7px 6px}}
+.rv i.gv{border:0;border-radius:0;display:block}.gv svg{display:block;width:100%;height:100%}.gv text{font-family:Garamond,Georgia,serif;font-weight:700;fill:currentColor}
+.doc .tp strong{max-width:128px}.doc .tp{gap:4px}.doc .tp .ed{padding-left:9px}.doc .tp .ed b{font-size:23px}
