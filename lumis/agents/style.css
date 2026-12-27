@@ -304,5 +304,10 @@ body.low #book{top:52px}body.low #meet{display:none}body.low .pop#textpop{paddin
 @media(max-width:759px){.nts{grid-template-columns:1fr;gap:18px}.pln{grid-template-columns:1fr 1fr;gap:20px 16px}.pg.rv .crt8{grid-template-columns:1fr 1fr}}
 @media(max-width:359px){.next strong{font-size:21px}.pln{grid-template-columns:1fr}}
 .nts i{width:58px}.nts a+a{margin-left:12px}.pg.rv .tr span{white-space:normal}.rv i.gv{font-size:15px}
-/* hired: 1 slim red slip across the shoulders, face and price stay clear */
-.gone{position:absolute;left:0;right:0;top:0;aspect-ratio:1;pointer-events:none;font-size:0}.gone:after{content:"HIRED";position:absolute;left:0;right:0;top:80%;background:#c9000f;background:#e5121f;color:#fff;text-align:center;font:600 17px/30px var(--ui);letter-spacing:.14em;text-indent:.14em}
+/* hired: small red tag, top right */
+.gone{position:absolute;right:12px;top:12px;font-style:normal;font:600 15px/1 var(--ui);letter-spacing:.06em;background:#e5121f;color:#fff;border-radius:6px;padding:10px 10px}
+.own{grid-template-columns:1fr;padding-bottom:56px}.own>div:first-child{padding-bottom:0}
+@media(min-width:760px) and (max-width:1100px){.own{padding-bottom:48px}}@media(max-width:759px){.own{padding-bottom:26px}.gone{right:9px;top:9px;font-size:14px;padding:9px 8px}.o1{left:9px;top:9px;font-size:16px;padding:9px 11px}}
+@media(max-width:359px){.gone{font-size:12px;padding:8px 6px}.o1{font-size:14px;padding:8px 9px}}
+@media(max-width:759px){.card>img{margin-top:24px}.o1{font-size:14px;padding:7px 10px}.gone{font-size:12.5px;padding:7.5px 8px}}
+@media(max-width:359px){.o1{font-size:13px;padding:7px 8px}.gone{font-size:11.5px;padding:7px 6px}}
