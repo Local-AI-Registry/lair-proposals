@@ -261,3 +261,13 @@ chrome_annotation,a[href^="tel:"],a[href^="mailto:"],a[x-apple-data-detectors]{d
 #uiMail{box-shadow:0 22px 70px rgba(20,24,34,.30),0 0 0 1px rgba(20,24,34,.06)}
 
 #uiPhone{border-radius:40px/38px}
+
+#stage>#first{display:none}
+body:not(.later) :is(.cos span i,.lgs i,.cw i,.rv i,.tfaces i){background-image:none!important}
+
+#ncard{transform-origin:0 0}#team{scroll-margin-top:72px}
+body.low #book{top:52px}body.low #meet{display:none}body.low .pop#textpop{padding:9px}body.low #uiDock{padding:12px 16px}body.low #uiDock .wave{height:18px;margin-bottom:4px}body.low #uiDock h4{font-size:18px}body.low #uiDock #trans p{margin-bottom:3px;font-size:14px}body.low #uiDock #trans p:nth-child(n+3){display:none}body.low #callpop .callb{min-height:40px;font-size:16px}
+@media(min-width:760px) and (max-height:820px){#uiDock .dm,#uiDock .linked{display:none}#uiDock #trans p{margin-bottom:7px}}
+@media(max-width:759px) and (max-height:640px){#uiDock #trans p:nth-child(n+3){display:none}}
+@media(max-width:379px){#ncard{padding:22px 18px 20px}#ncard dl{column-gap:12px}#ncard dd{font-size:13.5px;letter-spacing:-.025em}}@media(max-width:374px){.chips button{font-size:13px!important;padding:0 5px!important}#meet b{font-size:24px}#meet span{font-size:15px}}
+@media(min-width:760px) and (orientation:portrait){#photo #hands{-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 88%,transparent)}}
