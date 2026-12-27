@@ -4,8 +4,8 @@ const {v,cl,ss,Rig,path,basis,V3,Q}=MOVE,mix=(a,b,k)=>a+(b-a)*k;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,stage=$('#stage'),story=$('#story'),END=32.8,H0=12.62,HX=2.3,filmT=g=>g<H0?g:g<H0+HX?H0:g-HX,oneK=g=>Math.max(0,Math.min(1,(g-H0)/HX));
 let V;try{V=new PENCIL.View($('#film'))}catch(e){$('#load').textContent='This browser can’t show the 3D story. The candidates are below.';return}
 const {U}=PENCIL,S=V.S,cam=V.cam;
-S.add(new THREE.HemisphereLight('#ffffff','#cfd6e6',1.75));
-const sun=new THREE.DirectionalLight('#fff3e0',1.9);sun.castShadow=true;sun.shadow.normalBias=.012;sun.shadow.bias=-.0004;sun.shadow.radius=4;S.add(sun,sun.target);
+S.add(new THREE.HemisphereLight('#ffffff','#9aa0ac',1.15));
+const sun=new THREE.DirectionalLight('#ffffff',3.0);sun.castShadow=true;sun.shadow.normalBias=.012;sun.shadow.bias=-.0004;sun.shadow.radius=4;S.add(sun,sun.target);
 await Promise.all([...['500 40px Geist','400 40px Garamond','700 40px Garamond','40px Pinyon','700 40px Fraktur'].map(f=>document.fonts.load(f))]);
 const W=buildWorld(S);const pr=buildProps(S),L=await loadLayla();S.add(L.root);const PORT=await new THREE.TextureLoader().loadAsync('art/portrait.webp');PORT.colorSpace=THREE.NoColorSpace;PORT.anisotropy=8;const rig=new Rig(L),B=L.B;
 
@@ -116,7 +116,7 @@ function shoot(t){
  camD=vh/(2*tan*ppu);cam.position.set(tg.x+Math.sin(az)*Math.cos(el)*camD,tg.y+Math.sin(el)*camD,tg.z+Math.cos(az)*Math.cos(el)*camD);cam.up.set(0,1,0);cam.lookAt(tg);
  cam.near=Math.max(.03,camD*.12);cam.far=camD+60;cam.aspect=vw/vh;cam.updateProjectionMatrix();cam.projectionMatrix.elements[8]=-(bx/vw*2-1);cam.projectionMatrix.elements[9]=(by/vh*2-1);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();cam.updateMatrixWorld(true);
  const ext=cl(camD*tan*1.5,.55,9),sx=ext>4?9:ext>1.6?3.2:ext>.8?1.5:.75;const c=sun.shadow.camera;if(c.right!==sx){c.left=c.bottom=-sx;c.right=c.top=sx;c.near=.5;c.far=34;c.updateProjectionMatrix();sun.shadow.normalBias=sx*.008}
- sun.target.position.copy(tg);sun.position.copy(tg).add(v(-4.2,9,6.2));sun.target.updateMatrixWorld()}
+ sun.target.position.copy(tg);sun.position.copy(tg).add(v(-6.4,7.4,5.6));sun.target.updateMatrixWorld()}
 
 /* ---------- lock real screens onto drawn ones ---------- */
 const px=p=>{const q=p.clone().project(cam);return[(q.x+1)/2*vw,(1-q.y)/2*vh,q.z]};

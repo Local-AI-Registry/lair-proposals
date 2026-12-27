@@ -6,7 +6,7 @@ const PENCIL=(()=>{
  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}`;
  const HEAD=`layout(location=1) out highp vec4 gData;varying vec3 vWP;uniform float uPx,uRef,uNight,uT,uBody;uniform vec4 uInk[6],uCol[6];uniform vec3 uLamp;${NOISE}
  float stroke(vec2 p,float f){float l=p.y*f+vn(vec2(p.x*f*.045,p.y*f*.09))*1.7+vn(p*f*.30)*.22;float k=floor(l),r=hh(vec2(k,k*.37+3.));float x=p.x*f*(.055+.05*r)+r*17.;float s=fract(x),id=floor(x);float tip=1.-smoothstep(0.,.10,s)*(1.-smoothstep(.82,1.,s));float press=hh(vec2(k*1.7,id*2.3));float bow=(s-.5)*(s-.5)*.5;return clamp(abs(fract(l+bow)-.5)*1.45+tip*.55+press*.42-.12,0.,1.);}
- float hatch(vec2 p){float o=log2(uPx/3.0),b=floor(o);return mix(stroke(p,exp2(b)),stroke(p,exp2(b+1.)),smoothstep(.35,.65,o-b));}
+ float hatch(vec2 p){float o=log2(uPx/2.3),b=floor(o);return mix(stroke(p,exp2(b)),stroke(p,exp2(b+1.)),smoothstep(.35,.65,o-b));}
  float reach(vec4 s,float n){return s.w<=0.?0.:smoothstep(0.,1.,(s.w-distance(vWP,s.xyz))/(.12+s.w*.16)+n);}`;
  const hook=function(sh){
   if(!sh.fragmentShader.includes('#include <opaque_fragment>'))return;
@@ -28,16 +28,20 @@ const PENCIL=(()=>{
  bk*=mix(.80,1.,smoothstep(-.2,.7,normalize(vLn).z));diffuseColor.rgb=mix(bk,diffuseColor.rgb,smoothstep(.3,.7,vKk.x+hn*.6));vec3 ln=normalize(vLn);diffuseColor.rgb*=mix(.60,1.,smoothstep(-.75,.05,ln.y))*mix(.86,1.,smoothstep(-.9,.2,dot(ln,normalize(vec3(-.4,.6,.6)))));}`:''}
  vec3 alb=pow(clamp(diffuseColor.rgb,0.,1.),vec3(1./2.2));float lit=1.;vec3 wn=vec3(0.);float hs=.5,h2=.5;vec2 en=vec2(5.);
  ${std?`wn=normalize(inverseTransformDirection(normal,viewMatrix));lit=dot(outgoingLight,vec3(.3,.6,.1))/max(.02,dot(diffuseColor.rgb,vec3(.3,.6,.1)));
- vec3 an=abs(wn);vec2 q=an.y>an.x&&an.y>an.z?mat2(.82,.57,-.57,.82)*vWP.xz:an.x>an.z?mat2(.5,.87,-.87,.5)*vWP.zy:mat2(.5,-.87,.87,.5)*vWP.xy;${own?'q=mat2(.62,.78,-.78,.62)*(viewMatrix*vec4(vWP,1.)).xy;':''}hs=hatch(q);h2=hatch(mat2(.36,.93,-.93,.36)*q+5.3);${gentle?'hs*=.8;lit=mix(lit,1.06,.2);':''}
+ vec3 an=abs(wn);vec2 q=an.y>an.x&&an.y>an.z?mat2(.82,.57,-.57,.82)*vWP.xz:an.x>an.z?mat2(.5,.87,-.87,.5)*vWP.zy:mat2(.5,-.87,.87,.5)*vWP.xy;${own?'q=mat2(.62,.78,-.78,.62)*(viewMatrix*vec4(vWP,1.)).xy;':''}hs=hatch(q);h2=hatch(mat2(.36,.93,-.93,.36)*q+5.3);
+ ${own||flat?'':`{float hz=0.;if(vWP.y<-.5||vWP.z<-3.6||vWP.x>7.8||vWP.x<-3.8||vWP.z>5.4){hz=.30+.70*smoothstep(7.,32.,distance(vWP,vec3(2.,0.,1.)));if(abs(vWP.x-2.)<5.6&&abs(vWP.z-.8)<4.4)hz=.1+.6*smoothstep(-1.,-10.,vWP.y);if(an.y<.5){vec2 g=vec2(an.x>an.z?vWP.z:vWP.x,vWP.y)/vec2(.27,.40);vec2 f=abs(fract(g)-.5);float win=step(f.x,.34)*step(f.y,.30)*(1.-.6*step(f.x,.02)*step(140.,uPx));float r=hh(floor(g)+floor(vWP.xz*.05)*3.);alb*=1.-win*(.34+.42*r);}alb=mix(alb,vec3(.985),hz*.80);lit=mix(lit,1.2,hz*.75);}
+  float big=vn(vWP.xz*1.3+vWP.y*1.7)*.6+vn(vWP.zy*4.1+vWP.x*3.3)*.4;alb*=.93+.12*big;
+  float wd=smoothstep(.10,.30,alb.r-alb.b)*step(alb.g,alb.r);if(wd>.01){vec2 g=an.y>.7?vWP.zx:vec2(an.x>an.z?vWP.z:vWP.x,vWP.y);float w=g.x*46.+vn(g*vec2(9.,1.3))*7.;float gr=smoothstep(.25,.95,abs(fract(w*.5)-.5)*2.)*.55+vn(g*vec2(160.,5.))*.45;alb*=1.-wd*.34*gr;}
+  if(an.y>.9&&vWP.y<.02&&vWP.y>-.01){vec2 g=vWP.zx;float w=vn(g*vec2(70.,2.2)+floor((g.x+3.05)/.21)*17.);float r0=floor((g.x+3.05)/.21),u0=g.y*.43+r0*.37;alb*=.84+.16*w+.16*(hh(vec2(r0,floor(u0)))-.5);float jx=abs(fract((g.x+3.05)/.21)-.5)*2.,jy=abs(fract(u0)-.5)*2.;float th=clamp(2.6/(uPx*.105),.008,.5);alb*=1.-.50*max(smoothstep(1.-th*1.6,1.-th*.5,jx),smoothstep(1.-th*.22,1.-th*.08,jy)*.8)*clamp(uPx/110.,.30,1.);}}`}
  ${flat?'':'en=normalize((viewMatrix*vec4(wn,0.)).xyz).xy;'}`:''}
- ${soft?'lit=mix(lit,1.05,.45);':''}float lm=dot(alb,vec3(.3,.59,.11));
+ ${soft?'lit=mix(lit,1.,.18);':''}float lm=dot(alb,vec3(.3,.59,.11));
  float lmA=dot(alb,vec3(.3,.59,.11));float glow=${glow.toFixed(2)};
  /* night falls: blue on everything, warm where the lamp reaches */
  float lp=exp(-dot(vWP-uLamp,vWP-uLamp)*.38);
  vec3 nightc=mix(mix(vec3(lmA),alb,.72)*vec3(.44,.50,.70)+vec3(.03,.04,.08),alb*vec3(1.05,.95,.80)+vec3(.05,.03,0.),clamp(lp*1.5,0.,1.));
  alb=mix(alb,nightc,uNight*(1.-glow));lit=mix(lit,mix(lit*.62,lit*.9+.12,clamp(lp*1.3,0.,1.)),uNight*(1.-glow));
- alb=mix(vec3(mix(${std?'.90':'lm'},${tone?'mix(lm,1.02,smoothstep(.5,.66,lm))':'lm'},${std?(tone?'.88':'.22'):'1.'})),alb,pc);
- gl_FragColor=vec4(alb,clamp(lit*.88,0.,1.));
+ ${own?'pc=1.;':''}alb=mix(vec3(mix(${std?'.90':'lm'},${tone?'mix(lm,1.02,smoothstep(.5,.66,lm))':'lm'},${std?(tone?'.88':'.22'):'1.'})),alb,pc);
+ gl_FragColor=vec4(alb,clamp(lit*.80,.004,1.));
  gData=vec4(en,(vViewPosition.z-uRef)*clamp(uPx/55.,.02,14.),floor(clamp(h2,0.,1.)*15.)+clamp(hs,0.,1.25)*.72);`).replace('#include <tonemapping_fragment>','').replace('#include <colorspace_fragment>','');
  };
  THREE.Material.prototype.onBeforeCompile=hook;
@@ -55,23 +59,27 @@ const PENCIL=(()=>{
   vec4 c=texture2D(a,v+w1*.35*px*k),n=texture2D(b,v+w1*.35*px*k);
   float tooth=vn(P*1.55)*.55+vn(P*2.9+9.)*.45,fib=vn(P*vec2(.30,2.4)+50.);
   vec3 paper=paperC-(tooth-.5)*.030-(fib-.5)*.012;
-  bool fl=n.x>3.;float hA=fract(n.w)/.72,hB=floor(n.w)/15.;float grain=(tooth-.5)*.55;vec3 col;
+  bool fl=n.x>3.;float hA=fract(n.w)/.72,hB=floor(n.w)/15.;float grain=(tooth-.5)*.55;vec3 col;float dk=.3,nite=1.-smoothstep(.16,.9,paperC.r);
   if(c.a<.004&&n.x>8.){col=paper;}
   else{
-  float dark=clamp(1.-c.a*1.02,0.,1.);vec3 pig=c.rgb;float white=smoothstep(.86,.97,min(pig.r,min(pig.g,pig.b)));
-  float rim=fl?0.:edge(v+w1*px*k,k*2.4)*.20;
+  float dark=clamp(1.-c.a*1.02,0.,1.);vec3 pig=c.rgb;
   if(fl)col=mix(pig,paper,.03+.10*smoothstep(.5,.8,tooth));
-  else{float sat=1.-white,d2=clamp(dark+rim,0.,1.);
-   float a1=smoothstep(hA-.16,hA+.16,.46+d2*.52+grain),a2=smoothstep(hB-.15,hB+.15,d2*1.05-.04+grain*.8);
-   vec3 rich=mix(pig*pig*(3.-2.*pig),pig,.6),deep=rich*mix(vec3(.62,.66,.80),vec3(.70),.4);
-   col=mix(paper,mix(pig,paper,.40),sat*.46*(.45+.55*tooth));
-   col=mix(col,rich,a1*sat*(.72+.2*d2));
-   col=mix(col,mix(vec3(.56,.60,.70),deep,sat*.92),a2*.66*smoothstep(.10,.34,d2));
-   float a3=smoothstep(hA-.14,hA+.14,d2*1.30-.66+grain);col=mix(col,vec3(.20,.23,.32),a3*.48);
-   col=mix(col,paper,smoothstep(.72,.94,tooth)*.22*(1.-d2));}}
-  float press=.5+.8*vn(P*.055+5.);float e1=edge(v+w1*px*k,k*(.26+.28*press))*press;float e2=edge(v+w2*px*k,k*.26)*.5*smoothstep(.30,.62,vn(P*.045+200.));float e3=edge(v+w3*px*k,k*.24)*.42*smoothstep(.48,.75,vn(P*.03+90.));
-  float ink=clamp(max(e1,e2)+e3*.7,0.,1.);ink*=smoothstep(.12,.70,tooth*.95+ink*.34);
-  if(!(fl&&n.x<8.))col=mix(col,vec3(.10),clamp(ink*.95,0.,.93));
+  else{
+   /* contact shadows: what sits close takes the light */
+   float nz=sqrt(max(.04,1.-dot(n.xy,n.xy))),oc=0.,wt=0.,rt=hh(floor(P*1.))*6.283;
+   for(int i=0;i<14;i++){float fi=float(i)+.5,rr=sqrt(fi/14.)*(i%2==0?13.:34.),an=fi*2.39996+rt;vec2 o=vec2(cos(an),sin(an))*rr;float sz=texture2D(b,v+o*px*k).z,ex=n.z+dot(n.xy,o)/nz/44.;float df=ex-sz-.035;oc+=smoothstep(0.,.22,df)*(1.-smoothstep(.9,2.4,df));wt+=1.;}
+   float ao=1.-oc/wt;ao=mix(1.,mix(ao,ao*ao,.35),.9);
+   float A=dot(pig,vec3(.30,.59,.11)),L=c.a*1.25*ao;
+   float V=pow(clamp(A,0.,1.),.92)*(.17+.92*L);V=V*(1.+V*.10);float D=clamp(1.-V,0.,1.);D=smoothstep(.02,1.06,D);
+   /* graphite: a rubbed base, then fine strokes that thicken as it darkens */
+   float s1=smoothstep(hA-.20,hA+.15,D*1.10+grain*.22),s2=smoothstep(hB-.20,hB+.14,D*1.25-.36+grain*.22),s3=smoothstep(hA-.10,hA+.12,D*1.5-.72);
+   float I=D*(.36+.12*(fib-.5))+D*.42*s1+D*.20*s2+.06*s3;I*=mix(.84+.34*(tooth),1.,smoothstep(.55,.95,D));
+   col=paper*(1.-clamp(I,0.,.90));dk=D;
+   /* night: white pencil on black paper */
+   if(nite>0.){float Vn=clamp(pow(clamp(A,0.,1.),.8)*(.10+1.25*L),0.,1.);float cs=smoothstep(hA-.2,hA+.2,Vn*1.5+.05+grain*.3)*.6+smoothstep(hB-.2,hB+.2,Vn*1.4-.25)*.25+.25;col=mix(col,paper*.62+vec3(.86)*Vn*cs*(.75+.5*tooth),nite);}}}
+  float press=.45+.8*vn(P*.055+5.);float e1=edge(v+w1*px*k,k*(.20+.20*press))*press;float e2=edge(v+w2*.7*px*k,k*.22)*.30*smoothstep(.35,.65,vn(P*.045+200.));
+  float ink=clamp(max(e1,e2),0.,1.)*mix(.42,1.,smoothstep(.12,.6,dk));ink*=smoothstep(.10,.70,tooth*.95+ink*.34);
+  if(!(fl&&n.x<8.))col=mix(col,vec3(.09),clamp(ink*.86,0.,.9)*(1.-.75*nite));
   /* graphite only: colour belongs to the real world */
   float g=dot(col,vec3(.30,.59,.11));col=vec3(g)*mix(vec3(1.),paperC/dot(paperC,vec3(.30,.59,.11)),.8);
   /* the opening: her real headshot, laid on the same paper, drawn dark lines first */

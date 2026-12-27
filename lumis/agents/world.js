@@ -15,7 +15,7 @@ function buildWorld(S){
  const slab=(x0,z0,x1,z1,r,h,c,y)=>{const s=new THREE.Shape(),w=x1-x0,d=z1-z0;s.moveTo(r,0);s.lineTo(w-r,0);s.absarc(w-r,r,r,-1.5708,0);s.lineTo(w,d-r);s.absarc(w-r,d-r,r,0,1.5708);s.lineTo(r,d);s.absarc(r,d-r,r,1.5708,3.1416);s.lineTo(0,r);s.absarc(r,r,r,3.1416,4.7124);const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:14});g.rotateX(1.5708);g.translate(x0,y,z0);put(g,c)};
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  const leaf=(l,w,c)=>put(G('l'+[l,w],()=>{const g=new THREE.PlaneGeometry(w,l,4,8);const p=g.attributes.position;for(let i=0;i<p.count;i++){const t=p.getY(i)/l+.5,x=p.getX(i)*Math.sin(Math.PI*Math.min(1,t*.92+.06))**.8;p.setXYZ(i,x,t*l,-t*t*l*.45+Math.abs(x)*.35)}g.computeVertexNormals();const b=g.clone(),ix=b.index.array;for(let i=0;i<ix.length;i+=3){const q=ix[i];ix[i]=ix[i+1];ix[i+1]=q}b.computeVertexNormals();const A=g.toNonIndexed(),B=b.toNonIndexed(),o=new THREE.BufferGeometry();for(const k of['position','normal'])o.setAttribute(k,new THREE.BufferAttribute(Float32Array.from([...A.attributes[k].array,...B.attributes[k].array]),3));return o}),c);
- const plant=(x,z,s,pot='#f3efe8',y=0)=>at(x,y,z,rnd()*6,()=>{lathe([[0,0],[.13*s,0],[.17*s,.30*s],[.155*s,.30*s],[.14*s,.24*s],[0,.24*s]],pot);for(let i=0;i<13;i++)at(0,.24*s,0,i*2.4,()=>at(0,0,.02*s,0,()=>leaf((.5+rnd()*.35)*s,.13*s,['#3f9a62','#57b377','#2f7f58'][i%3]),.25+rnd()*.75))});
+ const plant=(x,z,s,pot='#f3efe8',y=0)=>at(x,y,z,rnd()*6,()=>{lathe([[0,0],[.13*s,0],[.17*s,.30*s],[.155*s,.30*s],[.14*s,.24*s],[0,.24*s]],pot);for(let i=0;i<30;i++)at(0,.24*s,0,i*2.4,()=>at(0,0,.02*s,0,()=>leaf((.38+(i%6)*.085)*s,(.05+(i%3)*.018)*s,['#3f9a62','#57b377','#2f7f58'][i%3]),.10+rnd()*1.05))});
  const line=(w,h,d,x,y,z,c='#8f949e')=>box(w,h,d,c,x,y,z,0);
  const books=(x,y,z,w,h,ry=0)=>at(x,y,z,ry,()=>{let u=-w/2;const cs=['#e8694a','#3f7fd8','#f1bd4b','#3fa38a','#f3ede2','#8b6fd0','#28344f'];while(u<w/2-.03){const t=.022+rnd()*.026,k=h*(.72+rnd()*.24);box(t,k,.17,cs[rnd()*7|0],u+t/2,0,0,.004);for(const sg of[1,-1]){line(t*.72,.004,.002,u+t/2,k*.86,sg*.0855);line(t*.72,.004,.002,u+t/2,k*.80,sg*.0855);if(t>.03)line(t*.4,k*.32,.002,u+t/2,k*.36,sg*.0855)}u+=t+.002}});
  const wall='#eef1f6',wood='#e3bd8c',white='#fbfaf7',ink='#26304a',blue='#3f6fe0',coral='#ff6f4d',teal='#58b9b2',yel='#f4c14f';
@@ -57,7 +57,6 @@ function buildWorld(S){
  fr(1.45,-.9,.752,1.0,ink);fr(1.79,-1.98,.78,.58,'#b98a45');fr(1.08,-1.98,.78,.58,'#2b2f3d');fr(1.79,.18,.78,.58,'#2b2f3d');fr(1.08,.18,.78,.58,'#b98a45');
  box(.35,.42,2.4,wood,7.1,0,-.9);
  /* detail: the closer you look, the more there is */
- for(let i=0;i<24;i++){const z=-3.05+i*.33;line(10.5,.003,.007,2,.0005,z,'#b9b4aa');for(let k=0;k<5;k++)line(.007,.003,.33,-2.9+((k*2.3+(i%3)*.77+rnd()*.3)%10),.0005,z+.165,'#c4bfb5')}
  for(let x=-3.1;x<1.8;x+=.62)line(.028,.86,.016,x,.09,-3.19,'#dfe3ea');line(5.2,.035,.03,-.75,.95,-3.185,'#dfe3ea');for(let x=5.5;x<7.3;x+=.6)line(.028,.86,.016,x,.09,-3.19,'#dfe3ea');line(2.1,.035,.03,6.3,.95,-3.185,'#dfe3ea');
  for(let z=1.6;z<4.8;z+=.62)line(.016,2.6,.028,7.285,.09,z,'#dfe3ea');
  /* wall clock and prints by the front desk */
@@ -74,11 +73,16 @@ function buildWorld(S){
  at(5.0,.73,2.10,0,()=>{for(let i=0;i<9;i++){line(.115,.001,.003,.012,.014,-.10+i*.021);line(.115,.001,.003,.165,.014,-.10+i*.021)}at(.42,0,-.12,.4,()=>{box(.15,.010,.21,'#7d828c',0,0,0,.003);box(.12,.004,.17,white,0,.010,0,0)})});
  at(5.35,0,4.45,0,()=>{for(const[x,y]of[[-.2,1.035],[1.1,1.535],[-1.12,1.535]]){cyl(.045,.035,.10,white,x,y,0);for(let i=0;i<7;i++)at(x,y+.09,0,i*.9,()=>leaf(.17,.05,'#57b377'),.5)}});
  for(const[x,y,w]of[[-.30,1.52,.13],[.12,1.58,.13],[.36,1.40,.13]])at(3.55,0,3.2,2.45,()=>{});
- /* the city: same shapes as the Lumis campus */
- const tw=(x,z,k,s)=>at(x,-3.2,z,rnd()*6,()=>{const c=[blue,teal,coral,yel,'#8b6fd0','#57b377'][k%6];if(k%4===0){for(let i=0;i<7;i++){cyl(.62*s,.62*s,.10*s,white,0,i*.62*s,0);cyl(.42*s,.42*s,.5*s,'#d5e4f7',0,.1*s+i*.62*s,0);for(let a=0;a<12;a++)at(0,.16*s+i*.62*s,0,a*.5236,()=>line(.10*s,.36*s,.02,0,0,.42*s,'#8f97a6'))}ball(.42*s,c,0,4.35*s,0,.8)}else if(k%4===1){lathe([[1,0],[.95,.6],[.5,1.6],[.28,3.4],[.10,5.4],[0,6.4]].map(p=>[p[0]*s*.8,p[1]*s]),'#bfe0f4');cyl(.75*s,.75*s,.12*s,white,0,1.5*s,0);cyl(.5*s,.5*s,.1*s,c,0,3.1*s,0)}else if(k%4===2){for(let i=0;i<8;i++)at(0,i*.52*s,0,i*.22,()=>{box(1.05*s,.44*s,1.05*s,i%2?white:c,0,0,0,.05);for(let a=0;a<4;a++)at(0,0,0,a*1.5708,()=>{for(let w=-1;w<2;w++)line(.18*s,.24*s,.02,w*.3*s,.10*s,.528*s,'#7f8796')})})}else{cyl(.16*s,.22*s,3.6*s,white,0,0,0,16);lathe([[0,0],[.9,.2],[1.1,.5],[.9,.75],[.3,.95],[0,1]].map(p=>[p[0]*s,p[1]*s]),c,0,3.4*s,0);cyl(.7*s,.7*s,.1*s,white,0,2.2*s,0)}});
- [[-7,-13,1,1.35],[-3.4,-15,0,1.2],[-.4,-18,3,1.5],[1.6,-10.5,2,.85],[2.9,-15,1,1.5],[4.6,-11,0,.95],[6.3,-15.5,3,1.35],[8.4,-11.5,2,1.05],[10.6,-14.5,5,1.45],[12.4,-7,4,1.05],[13.4,-1,7,1.1],[14,5,6,1.1],[-8.6,-6.5,4,1.05],[-10.6,-1,3,1.15],[-9.8,5,2,.95],[-5.4,-9,6,.85],[12.8,10.5,5,1],[-8,10,8,.9]].forEach(a=>tw(...a));
- for(const[x,z,r]of[[1.8,-12.5,6.8],[-9,0,4],[13,1,4.6],[-6.4,-10.6,3.6],[10.4,-11,4.4],[-8,9.6,2.6],[12.6,10,3]]){cyl(r,r*.86,.5,'#dcecd2',x,-3.72,z,54);for(let i=0;i<r*3.2;i++){const a=rnd()*6.283,d=Math.sqrt(rnd())*r*.86,tx=x+Math.cos(a)*d,tz=z+Math.sin(a)*d,k=.5+rnd()*.5;cyl(.035*k,.05*k,.5*k,ink,tx,-3.22,tz,7);ball(.26*k,'#7fae86',tx,-3.22+.72*k,tz,1.25)}}
- for(const[x,y,z,s]of[[-2,5.2,-19,1.2],[5.5,6.2,-21,1.5],[1.8,3.6,-24,1.1],[11,4.6,-15,1]])for(const[a,b,r]of[[0,0,.8],[.9,-.12,.62],[-.85,-.15,.58],[.3,.38,.6]])ball(r*s,'#ffffff',x+a*s,y+b*s,z,.62)
+ /* the office is the top floor of a real block, with a city around it */
+ const G0=-11,tone=['#d9dce2','#c4c8d0','#aeb3bd','#e6e8ec','#959ba6'];box(10.9,-G0-.40,8.3,'#c9cdd5',2,G0,.8,.02);
+ for(let i=1;i<27;i+=2)line(10.96,.05,8.36,2,G0+i*.4,.8,'#8f95a0');
+ const tower=(x,z,w,d,h,k)=>{const c=tone[k%5];box(w,h,d,c,x,G0,z,.01);const T=G0+h;box(w+.10,.10,d+.10,'#f0f1f4',x,T,z,.01);
+  if(k%3===0){const u=.6+rnd()*.15,H=h*.28;box(w*u,H,d*u,c,x,T,z,.01);box(w*u+.08,.08,d*u+.08,'#f0f1f4',x,T+H,z,.01);if(rnd()>.4)cyl(.012,.03,1.6,ink,x,T+H,z,6)}
+  else{for(let i=0;i<4;i++)box(.18+rnd()*.35,.14+rnd()*.22,.18+rnd()*.35,'#9da3ad',x+(rnd()-.5)*w*.6,T+.05,z+(rnd()-.5)*d*.6,.01);if(k%3===1){cyl(.22,.22,.34,'#b9bec7',x+w*.25,T+.26,z-d*.2,14);cyl(0,.25,.14,'#7f8590',x+w*.25,T+.60,z-d*.2,14);for(const a of[-1,1])for(const b of[-1,1])cyl(.012,.012,.28,ink,x+w*.25+a*.14,T,z-d*.2+b*.14,5)}}
+  if(k%4===1)for(let i=0;i<5;i++)line(.05,h,.05,x-w/2+w*(i+.5)/5,G0,z+d/2+.02,'#8f95a0')};
+ let kt=0;for(let gx=-7;gx<=7;gx++)for(let gz=-9;gz<=6;gz++){const x=2+gx*4.1,z=.8+gz*3.9;kt++;if(Math.abs(gx)<2&&Math.abs(gz)<2)continue;const far=Math.hypot(gx,gz),behind=gz<-1;if(far>8.6)continue;
+  const n=rnd()>.55?2:1;for(let q=0;q<n;q++){const w=(n>1?1.35:2.3)+rnd()*.4,d=2.0+rnd()*.8,hh=behind?6.5+rnd()*7+(rnd()>.82?4:0):4+rnd()*(gx<2?4.2:5.6);tower(x+(n>1?(q-.5)*1.62:0),z,w,d,hh,kt+q*2)}}
+ for(let i=0;i<150;i++){const a=rnd()*6.283,R=7+rnd()*14,x=2+Math.round(Math.cos(a)*R/4.1)*4.1+2.05,z=.8+Math.sin(a)*R;const k=.6+rnd()*.5;cyl(.03,.05,.5*k,ink,x,G0,z,5);for(const[p,q,r]of[[0,0,.26],[.14,-.08,.2],[-.13,-.05,.19]])ball(r*k,'#8d949f',x+p*k,G0+(.72+q)*k,z+p*k*.6,1.05)}
  const m=mat('#ffffff');m.vertexColors=true;const weld=b=>{const g=new THREE.BufferGeometry();['position','normal','color'].forEach((k,i)=>g.setAttribute(k,new THREE.Float32BufferAttribute(b[i],3)));const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;S.add(o);return o};
  const mesh=weld([P,N,C]),trimMesh=weld(trim);
  /* words that live in the room */
