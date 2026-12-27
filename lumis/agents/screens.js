@@ -1,7 +1,7 @@
 /* what is on her screens */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const STORY={t:0},HIRE='https://lumiscognition.com/campus/',L0=PEOPLE[0];
+const STORY={t:0},L0=PEOPLE[0];
 /* the texts. at = the moment in the scroll when each one lands */
 const THREAD=[
  [3.45,'time','Today 9:41 AM'],
@@ -23,7 +23,7 @@ const MEM={mail:'',topic:''};
 const answer=q=>{const s=q.toLowerCase(),m=q.match(/[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}/i);
  if(m){MEM.mail=m[0].slice(0,60);return'Got it. Keep scrolling and watch your email.'}
  const ask=' What’s the best email for you?';
- if(/how much|price|cost|\$|pay/.test(s)){MEM.topic='price';return'You can try me for $1.'+ask}
+ if(/how much|price|cost|\$|pay/.test(s)){MEM.topic='price';return'I’m taken, but my team starts at $1 an hour.'+ask}
  if(/real|human|robot|\bbot\b|\bai\b|person/.test(s)){MEM.topic='who I am';return'I’m an AI agent. The drawing is me. The work is real.'+ask}
  if(/what.*do|help|job|work|can you/.test(s)){MEM.topic='what I do';return'I answer calls, take messages and remember every caller.'+ask}
  if(/book|appoint|schedul|meet|call/.test(s)){MEM.topic='setting up a call';return'Happy to set up a call.'+ask}
