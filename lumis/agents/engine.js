@@ -42,7 +42,7 @@ const PENCIL=(()=>{
  };
  THREE.Material.prototype.onBeforeCompile=hook;
  THREE.Material.prototype.customProgramCacheKey=function(){const u=this.userData;return 'p'+(u.flat?1:0)+(u.always?1:0)+(u.glow||0)+(u.soft?'s':'')+(u.own?'o':'')+(u.back?'b':'')+(u.head?'h':'')+(u.gentle?'g':'')+(u.tone?'t':'')};
- const POST=`varying vec2 v;uniform sampler2D a,b;uniform vec2 px,off;uniform float k,zoom,boil,draw;uniform vec3 paperC;${NOISE}
+ const POST=`varying vec2 v;uniform sampler2D a,b;uniform vec2 px,off;uniform float k,zoom,boil,draw,pf;uniform sampler2D port;uniform vec4 pm;uniform vec3 paperC;${NOISE}
  float edge(vec2 u,float r){vec2 d=px*r;vec4 n0=texture2D(b,u),A=texture2D(b,u+vec2(d.x,0.)),B=texture2D(b,u-vec2(d.x,0.)),C=texture2D(b,u+vec2(0.,d.y)),D=texture2D(b,u-vec2(0.,d.y));
   float n=length(A.xy-B.xy)+length(C.xy-D.xy);float z=abs(A.z+B.z-2.*n0.z)+abs(C.z+D.z-2.*n0.z);z=max(0.,z-.13);
   vec4 c0=texture2D(a,u);vec3 c=abs(texture2D(a,u+vec2(d.x,0.)).rgb-texture2D(a,u-vec2(d.x,0.)).rgb)+abs(texture2D(a,u+vec2(0.,d.y)).rgb-texture2D(a,u-vec2(0.,d.y)).rgb);
@@ -69,19 +69,21 @@ const PENCIL=(()=>{
    col=mix(col,mix(vec3(.56,.60,.70),deep,sat*.92),a2*.66*smoothstep(.10,.34,d2));
    float a3=smoothstep(hA-.14,hA+.14,d2*1.30-.66+grain);col=mix(col,vec3(.20,.23,.32),a3*.48);
    col=mix(col,paper,smoothstep(.72,.94,tooth)*.22*(1.-d2));}}
-  float mk=vn(P*.011+3.)*.55+vn(P*.05+60.)*.2+(1.-v.y)*.25,fd=clamp(draw*1.9-.75-mk*.55,0.,1.);col=mix(paper,col,smoothstep(0.,.18,fd*1.35-(fl?.3:min(hA,hB))));
   float press=.5+.8*vn(P*.055+5.);float e1=edge(v+w1*px*k,k*(.26+.28*press))*press;float e2=edge(v+w2*px*k,k*.26)*.5*smoothstep(.30,.62,vn(P*.045+200.));float e3=edge(v+w3*px*k,k*.24)*.42*smoothstep(.48,.75,vn(P*.03+90.));
-  float ink=clamp(max(e1,e2)+e3*.7,0.,1.);ink*=smoothstep(.12,.70,tooth*.95+ink*.34)*smoothstep(0.,.07,draw*1.5-mk);
+  float ink=clamp(max(e1,e2)+e3*.7,0.,1.);ink*=smoothstep(.12,.70,tooth*.95+ink*.34);
   if(!(fl&&n.x<8.))col=mix(col,vec3(.10),clamp(ink*.95,0.,.93));
   /* graphite only: colour belongs to the real world */
   float g=dot(col,vec3(.30,.59,.11));col=vec3(g)*mix(vec3(1.),paperC/dot(paperC,vec3(.30,.59,.11)),.8);
+  /* the opening: her real headshot, laid on the same paper, drawn dark lines first */
+  if(pf>0.){vec2 u=(v-pm.xy)/pm.zw;float pt=(u.x<0.||u.y<0.||u.x>1.||u.y>1.)?1.:texture2D(port,u).r;float sm2=vn(vec2((P.x*.62+P.y*.78)*.10,(P.y*.62-P.x*.78)*.008))*.45+vn(P*.006)*.25+(1.-u.y)*.30;float ap=smoothstep(0.,.22,draw*1.75-sm2-.42*smoothstep(.12,.85,pt));vec3 pc=paper*mix(1.,pt,ap);
+   float f=smoothstep(0.,.25,pf*1.25-vn(vec2((P.x*.62+P.y*.78)*.12,(P.y*.62-P.x*.78)*.01))*.25);col=mix(col,pc,f);}
   gl_FragColor=vec4(col,1.);}`;
  class View{
   constructor(canvas,paper='#f6f5f3'){
    const gl=this.gl=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});gl.outputColorSpace=THREE.LinearSRGBColorSpace;gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;gl.autoClear=true;
    gl.extensions.has('EXT_color_buffer_float');gl.extensions.has('EXT_color_buffer_half_float');
    this.S=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(26,1,.05,120);
-   this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{a:{value:null},b:{value:null},px:{value:new V2()},k:{value:2},zoom:U.uPx,boil:{value:0},draw:{value:1},off:{value:new V2()},paperC:{value:new THREE.Vector3(...[1,3,5].map(i=>parseInt(paper.slice(i,i+2),16)/255))}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:POST}));
+   this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{a:{value:null},b:{value:null},px:{value:new V2()},k:{value:2},zoom:U.uPx,boil:{value:0},draw:{value:1},pf:{value:0},port:{value:null},pm:{value:new THREE.Vector4(0,0,1,1)},off:{value:new V2()},paperC:{value:new THREE.Vector3(...[1,3,5].map(i=>parseInt(paper.slice(i,i+2),16)/255))}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:POST}));
    this.quad.frustumCulled=false;this.Q=new THREE.Scene();this.Q.add(this.quad);this.flat=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
    /* bare paper is marked with x = 9 */
    const bg=this.bg=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,depthWrite:false,depthTest:false,vertexShader:'void main(){gl_Position=vec4(position.xy,.9999,1.);}',fragmentShader:'layout(location=0) out vec4 o;layout(location=1) out highp vec4 g;void main(){o=vec4(1.,1.,1.,0.);g=vec4(9.,9.,40.,0.);}'}));bg.frustumCulled=false;bg.renderOrder=-99;this.S.add(bg);

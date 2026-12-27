@@ -11,7 +11,7 @@ const THREAD=[
  [4.25,'th','Nice. What do you do?'],
  [4.45,'me','I answer calls, take messages and remember every caller.'],
  [4.68,'me','What’s the best email for you?'],
- [4.86,'th mail','dana@example.com'],
+ [4.86,'th mail','rick@example.com'],
  [4.98,'me','Got it. Sending you a note now.'],
  [5.04,'dl','Delivered']];
 const chat=$('#chat');
@@ -41,12 +41,12 @@ $$('.chips button').forEach(b=>b.addEventListener('click',()=>text(b.textContent
 /* the email */
 $('#glist').innerHTML=[['Park Dental','Friday at 2 works. Thank you'],['Corner Med Spa','New hours for the holidays'],['West Vet','Can you change our phone number?'],['Lumis Cognition','Your week, on 1 page'],['Main St. Eye Care','Lunch and learn, Tuesday'],['Harbor Pilates','Class list for Monday'],['Oak Dental Lab','Your order is on its way'],['City Permits','Form received'],['Bright Smiles','Thank you, Layla'],['Sunset Print','Proof is ready']].map(a=>`<p><b>${a[0]}</b><span>${a[1]}</span></p>`).join('');
 let MAIL=[];
-const nm=()=>MEM.mail?'':'Dana';
+const nm=()=>MEM.mail?'':'Rick';
 function fill(){
- $('#gto').textContent=MEM.mail||'dana@example.com';const m=$('.msg.mail');if(m)m.textContent=MEM.mail||'dana@example.com';
- $$('.yn').forEach(e=>e.textContent=MEM.mail?'you':'Dana');
+ $('#gto').textContent=MEM.mail||'rick@example.com';const m=$('.msg.mail');if(m)m.textContent=MEM.mail||'rick@example.com';
+ $$('.yn').forEach(e=>e.textContent=MEM.mail?'you':'Rick');
  MAIL=[['t',`Hi${nm()?' '+nm():''},\n`],['t',MEM.topic?`You asked me about ${MEM.topic}. I moved our text thread here.\n`:'I moved our text thread here so it’s easy to find.\n'],['t','Are you free at one of these times?\n'],['h','<span class="slot">Mon 10:00 AM</span>'],['h','<span class="slot">Tue 1:30 PM</span>'],['h','<span class="slot">Wed 4:00 PM</span>\n'],['h','Or <a>pick your own time</a>.\n'],['t','Rather talk? Call me: '+L0.tel+'.\nI’m in weekdays, 9 to 5.\n\n'],['t','Layla Nassar\nFront desk, Lumis']];
- $('#trans').innerHTML=[['you','Hi Layla. I got your text and your email.'],['l','I have both right here.'+(MEM.topic?' You asked about '+esc(MEM.topic)+'.':' You asked what I do.')],['you','Can we do Tuesday?'],['l','Tuesday at 1:30. I’ll send the invite and text you that morning.']].map(a=>`<p class="${a[0]}"><b>${a[0]==='l'?'Layla':MEM.mail?'You':'Dana'}</b>${a[1]}</p>`).join('');typed=-1}
+ $('#trans').innerHTML=[['you','Hi Layla. I got your text and your email.'],['l','I have both right here.'+(MEM.topic?' You asked about '+esc(MEM.topic)+'.':' You asked what I do.')],['you','Can we do Tuesday?'],['l','Tuesday at 1:30. I’ll send the invite and text you that morning.']].map(a=>`<p class="${a[0]}"><b>${a[0]==='l'?'Layla':MEM.mail?'You':'Rick'}</b>${a[1]}</p>`).join('');typed=-1}
 let typed=-1;
 const type=k=>{const len=MAIL.reduce((n,a)=>n+(a[0]==='t'?a[1].length:14),0),n=Math.round(k*len);if(n===typed)return;typed=n;let left=n,h='';
  for(const[a,s]of MAIL){if(left<=0)break;if(a==='t')h+=esc(s.slice(0,left));else if(left>=7)h+=s;left-=a==='t'?s.length:14}
@@ -59,7 +59,7 @@ $('#uiDoc').innerHTML=`<div class="cv">${resume(L0)}</div>`;
 /* she speaks up */
 const IM='<span class="ic"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3.500c-5.200 0-9.300 3.300-9.300 7.400 0 2.500 1.500 4.700 3.900 6-.2 1.200-.9 2.300-1.700 3 1.700-.1 3.300-.8 4.500-1.800.8.1 1.700.2 2.600.2 5.200 0 9.300-3.300 9.300-7.400S17.200 3.500 12 3.500z"/></svg></span>',GM='<span class="ic g">'+$('.glogo').outerHTML.replace('class="glogo"','')+'</span>';
 const NOTES=[
- [14.95,16.35,IM,'Layla Nassar','now','Hey, I’m planning to take a day to train on the new rules. Then I’ll put them to work for you. That okay?',['Yes, go ahead','Not yet'],['Thank you. I’ll share what I learn.','No problem. I’ll ask again Friday.']],
+ [14.95,16.35,IM,'Layla Nassar','now','Hey, our state just passed a new privacy law. I’d like a day to study it, so we follow it from day 1. That okay?',['Yes, go ahead','Not yet'],['Thank you. I’ll send you what has to change.','No problem. I’ll ask again Friday.']],
  [15.5,16.35,IM,'Layla Nassar','now','Also, not sure if you want to do a performance review. I’m always trying to be better.',null],
  [18.0,19.75,GM,'Layla Nassar','10:14 PM','<b>Quick idea</b><br>Hey, I think I can build us a missed call tool with Claude Code. Want me to take a stab?',['Yes, build it','Not now'],['On it. You’ll have a first look Monday.','Okay. It’s on my list for later.']],
  [18.7,19.75,GM,'Layla Nassar','10:20 PM','<b>Your goals</b><br>Want to get on a call about KPIs and OKRs? It would help to line up goals with your priorities.',null]];
