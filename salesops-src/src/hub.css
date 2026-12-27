@@ -1122,3 +1122,13 @@ section.on .pw-okp{stroke-dasharray:90;stroke-dashoffset:90;animation:pwDraw .45
 @media (prefers-reduced-motion:reduce){.mcb.typing i{animation:none}}
 .lsec h3 .laud{float:right;font:700 13px/1 var(--text);color:#fff;background:var(--blue);padding:7px 12px;border-radius:999px;text-decoration:none;text-transform:none;letter-spacing:0}
 .lsec h3 .laud:hover{filter:brightness(1.1)}
+.lsec h3 .laud.lock{background:#EEF1F5;color:#46526A;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.lsec h3 .laud.lock .oi{width:14px;height:14px}
+.laudlock{border:1px solid #E3E7EE;background:#FAFBFC;border-radius:14px;padding:14px 16px;margin:0 0 12px}
+.laudlock b{display:block;font-size:15px;margin-bottom:8px}
+.laudlock ul{list-style:none;margin:0 0 10px;padding:0}
+.laudlock li{position:relative;padding:4px 0 4px 26px;font-size:14.5px;color:#46526A}
+.laudlock li::before{content:"";position:absolute;left:0;top:6px;width:16px;height:16px;border-radius:50%;border:2px solid #C5CCD8;box-sizing:border-box}
+.laudlock li.ok{color:#1B2433}.laudlock li.ok::before{background:#12B76A;border-color:#12B76A}
+.laudlock li.ok::after{content:"";position:absolute;left:5px;top:9px;width:6px;height:3px;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.laudlock p{margin:0}

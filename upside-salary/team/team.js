@@ -147,6 +147,14 @@
   }
   // What Marcus remembers about this rep: the profile he rewrites after every conversation (texts and the app).
   // How the rep uses Sales Ops after signing: last visit, active days, time per tab, training read and passed.
+  // Live AI audits: the training checklist, and the team's sign-off after a practice audit with Bridgette.
+  function audBox(a, i) {
+    if (!a) return '';
+    var left = a.reqs.filter(function (r) { return !r.done; });
+    var head = a.cleared ? 'Live AI audits: cleared' + (a.cleared_by ? ' by ' + esc(a.cleared_by) : '') : a.trained ? 'Live AI audits: training done, ready for a practice audit' : 'Live AI audits: locked (' + (a.reqs.length - left.length) + ' of ' + a.reqs.length + ' done)';
+    return '<details class="mmem' + (a.trained && !a.cleared ? ' cold' : '') + '"><summary>' + head + '</summary><dl>' + a.reqs.map(function (r) { return '<dt>' + (r.done ? '\u2713 Done' : 'Not yet') + '</dt><dd>' + esc(r.t) + '</dd>'; }).join('') + '</dl>' +
+      '<p class="maud">' + (a.cleared ? '<button type="button" class="dsave" data-audclear="' + esc(i.id) + '" data-on="0">Turn off live audits</button>' : '<button type="button" class="cta" data-audclear="' + esc(i.id) + '" data-on="1"' + (a.trained ? '' : ' title="They haven\u2019t finished the training yet"') + '>Cleared for audits</button>' + (a.trained ? '' : '<span>You can still clear them early. The training isn\u2019t done yet.</span>')) + '</p></details>';
+  }
   function useBox(u) {
     if (!u) return '';
     var rows = [['Last on Sales Ops', u.last_seen_ago], ['Active days', u.days_active_14 + ' of the last 14 \u00b7 ' + u.visits_30 + ' visits in 30 days'], ['Last 7 days', u.minutes_7 + ' min' + (u.by_area && u.by_area.length ? ': ' + u.by_area.map(function (a) { return a[0] + ' ' + a[1]; }).join(', ') : '')],
@@ -472,7 +480,7 @@
       return sep + '<div class="tact' + (it.good ? ' good' : '') + '"><i></i><div><b>' + it.h + '</b><span>' + it.sub + '</span>' + (it.bits && it.bits.length ? '<ul>' + it.bits.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '') + '</div><time>' + tm + '</time></div>';
     }).join('');
     var canText = i.phone && !i.archived;
-    $('pconv').innerHTML = convHead(i) + useBox(j.usage) + memBox(j.marcus) + '<div class="tl" id="tl">' + tl + '</div>' +
+    $('pconv').innerHTML = convHead(i) + audBox(j.audit, i) + useBox(j.usage) + memBox(j.marcus) + '<div class="tl" id="tl">' + tl + '</div>' +
       (canText ? '<div class="sugg" id="sugg"><button type="button" class="sgbtn" id="sgo">&#10024; Suggest replies</button></div><div class="comp"><textarea id="mtxt" rows="1" placeholder="Text ' + esc(first(i.name)) + ' as Marcus"></textarea><button type="button" class="cta" id="msend">Send</button></div><p class="compn' + (j.streak >= (j.streak_max || 4) ? ' stop' : '') + '" id="compn">' + streakNote(j, i, replied) + '</p>' : '<p class="compn">' + (i.archived ? 'Canceled. Restore them to text again.' : 'No phone number, so email only.') + '</p>');
     bindHead(i);
     var tlEl = $('tl'); tlEl.scrollTop = tlEl.scrollHeight;
@@ -621,4 +629,11 @@
     return { ok: true };
   }
   boot();
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-audclear]'); if (!b) return;
+    var on = b.getAttribute('data-on') === '1';
+    if (!confirm(on ? 'Clear them to run live AI audits? Each scan costs money. Do this after their practice audit with Bridgette.' : 'Turn off live audits for them? Their pass stops working within 5 minutes.')) return;
+    b.disabled = true;
+    api('ob-audit-clear', { method: 'POST', body: JSON.stringify({ id: b.getAttribute('data-audclear'), on: on }) }).then(function () { if (SEL) { load(); select(SEL); } }).catch(function (x) { b.disabled = false; alert(x.message); });
+  });
 })();

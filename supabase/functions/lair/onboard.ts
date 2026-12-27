@@ -219,6 +219,8 @@ async function marcusActivity(inv: any) {
   if (tr && tr.length) out.push("Training: " + [...new Set(tr.map((e: any) => String(e.data?.text || "")))].slice(-12).join("; "));
   const u = await repUsage(inv).catch(() => null);
   if (u) out.push(u.text);
+  const au = await auditStatus(inv).catch(() => null);
+  if (au) out.push(au.ready ? "Cleared to run live AI audits from their leads." : `Live AI audits: locked until they finish ${au.reqs.filter((r) => !r.done).map((r) => r.t).join(", ") || "nothing (training done)"}${au.trained && !au.cleared ? "; training is done, next is a practice audit with Bridgette so the team can clear them" : ""}.`);
   out.push(`Their Sales Ops link (to send if they need to get back in${repLocked(inv) ? "; they sign in with Google there" : ""}): ${invLink(inv)}`);
   const goal = Number(inv.profile?.goals?.[weekKey()]) || 0; if (goal) out.push(`Their number this week: ${goal} owners`);
   return out.join("\n");
@@ -1045,8 +1047,45 @@ async function obOpened(inviteId: string) {
   }
   return m;
 }
+// ---------- Audit access: reps run live AI audits once they finish the audit training and the team clears them ----------
+// The pass is "rp_<rep id>_<signature>": lair-api asks ob-audit-pass-check whether it's live, so clearing a rep off stops it.
+const AUDIT_COURSES: [string, string][] = [["ai-basics", "How AI search works"], ["why-ai", "Why practices struggle, and how AI helps"], ["spokes", "How we do it: the 11 spokes"], ["stats", "Stats to memorize"], ["first-talk", "The first conversation"], ["objections", "Objection handling"]];
+async function auditSecret() {
+  const { data } = await db.from("ob_kv").select("v").eq("k", "audit-pass").maybeSingle();
+  if (data?.v?.secret) return String(data.v.secret);
+  const secret = Array.from(crypto.getRandomValues(new Uint8Array(32))).map((x) => x.toString(16).padStart(2, "0")).join("");
+  await db.from("ob_kv").upsert({ k: "audit-pass", v: { secret, at: new Date().toISOString() } });
+  const { data: again } = await db.from("ob_kv").select("v").eq("k", "audit-pass").maybeSingle();   // two at once: keep the one saved
+  return String(again?.v?.secret || secret);
+}
+async function auditSig(id: string, ver: number) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(await auditSecret()), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${id}:${ver}`)));
+  return Array.from(sig.slice(0, 18)).map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+async function auditStatus(inv: any) {
+  const tr = inv.profile?.training || {};
+  const { count } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("page", "training").eq("type", "depth").in("data->>pct", ["75", "90", "100"]);
+  const reqs = [{ k: "101", t: "Read Sales Training 101", done: (count || 0) > 0 },
+    ...AUDIT_COURSES.map(([k, t]) => ({ k, t: `Pass ${t}`, done: (Number(tr[k]?.best) || 0) >= 80 }))];
+  const trained = reqs.every((r) => r.done), cl = inv.profile?.audit_cleared || null;
+  const cleared = !!(cl && cl.on);
+  return { reqs, trained, cleared, cleared_by: cleared ? cl.by || "" : "", ready: trained && cleared && !!inv.signed_at && !inv.archived };
+}
 async function obHandle(route: string, req: Request, url: URL): Promise<Response | null> {
   if (route === "ob-config") return json(req, { google_client_id: env("GOOGLE_CLIENT_ID") || "" });
+  if (route === "ob-audit-pass-check") {
+    // Asked by lair-api (the audit tool's server) for every new rep pass: is it live, and whose is it?
+    const b = JSON.parse((await req.text().catch(() => "")) || "{}");
+    const m = /^rp_([0-9a-f]{32})_([0-9a-f]{36})$/.exec(String(b.pass || ""));
+    if (!m) return json(req, { ok: false });
+    const id = m[1].replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+    const { data: inv } = await db.from("ob_invites").select("id,name,profile,signed_at,archived").eq("id", id).maybeSingle();
+    if (!inv) return json(req, { ok: false });
+    const ver = Number(inv.profile?.audit_cleared?.v) || 0;
+    const good = m[2] === await auditSig(inv.id, ver) && !!inv.profile?.audit_cleared?.on && !!inv.signed_at && !inv.archived;
+    return json(req, good ? { ok: true, rep: inv.id.replace(/-/g, "") } : { ok: false });
+  }
 
   if (route === "ob-auth") {
     const b = JSON.parse((await req.text()) || "{}");
@@ -1113,7 +1152,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
   }
   if (route === "ob-terms") return json(req, { fields: OB_TERMS });
 
-  if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply", "ob-calendly-setup", "ob-suggest", "ob-ai-status", "ob-ai-topup", "ob-team", "ob-confirm"].includes(route)) {
+  if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply", "ob-calendly-setup", "ob-suggest", "ob-ai-status", "ob-ai-topup", "ob-team", "ob-confirm", "ob-audit-clear"].includes(route)) {
     const me = await obSession(req);
     if (!me) return json(req, { error: "Please sign in again." }, 401);
     if (route === "ob-invite") {
@@ -1284,6 +1323,19 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       await db.from("ob_invites").update(up).eq("id", b.id);
       return json(req, { ok: true });
     }
+    if (route === "ob-audit-clear") {
+      // The team clears a rep to run live audits after a practice audit, or takes it back (their pass stops working within minutes).
+      const b = JSON.parse((await req.text()) || "{}");
+      const { data: inv } = await db.from("ob_invites").select("*").eq("id", String(b.id || "")).single();
+      if (!inv) return json(req, { error: "Couldn't find that rep." }, 404);
+      const on = !!b.on, old = inv.profile?.audit_cleared || {};
+      if (on && !inv.signed_at) return json(req, { error: "They need to sign their agreement first." }, 409);
+      const cl = { on, by: me.name || me.email, at: new Date().toISOString(), v: (Number(old.v) || 0) + (on ? 0 : 1) };
+      await db.from("ob_invites").update({ profile: { ...(inv.profile || {}), audit_cleared: cl } }).eq("id", inv.id);
+      await slack(on ? `${me.name} cleared ${inv.name} to run live AI audits.` : `${me.name} turned off live AI audits for ${inv.name}.`);
+      if (on && inv.phone) { const st = await auditStatus({ ...inv, profile: { ...(inv.profile || {}), audit_cleared: cl } }); if (st.ready) await obText(inv, `Big one, ${firstName(inv.profile?.preferred || inv.name)}: you're cleared to run live AI audits! Open any lead in Sales Ops and tap "Run the AI audit".\n${invLink(inv)}#links`, false, 2, "auto").catch(() => {}); }
+      return json(req, { ok: true, audit: await auditStatus({ ...inv, profile: { ...(inv.profile || {}), audit_cleared: cl } }) });
+    }
     if (route === "ob-confirm") {
       // The team confirms (or un-confirms) a close the rep reported, so it counts toward points and the first-close milestone.
       const b = JSON.parse((await req.text()) || "{}");
@@ -1347,7 +1399,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const streak = inv ? await obStreak(inv.id) : 0;
       const marcus = inv ? await marcusMem(inv.id) : null;
       const usage = inv && inv.signed_at ? (await repUsage(inv).catch(() => null))?.sum || null : null;
-      return json(req, { marcus: marcus || {}, usage, streak, streak_max: STREAK_MAX, leads: leads || [], invite: inv ? { ...inv, token: repLocked(inv) ? "" : inv.token } : inv, events: evs || [], signature: sig || null, pv: inv ? await pvKey(inv.id) : "", link: inv ? invLink(inv) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
+      return json(req, { audit: inv && inv.signed_at ? await auditStatus(inv) : null, marcus: marcus || {}, usage, streak, streak_max: STREAK_MAX, leads: leads || [], invite: inv ? { ...inv, token: repLocked(inv) ? "" : inv.token } : inv, events: evs || [], signature: sig || null, pv: inv ? await pvKey(inv.id) : "", link: inv ? invLink(inv) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
     }
   }
 
@@ -1523,6 +1575,15 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     }
     const { data: sg } = g ? await db.from("ob_lead_suggest").select("id,email,name,domain,subject,n,last_at").eq("invite_id", inv.id).eq("status", "new").order("last_at", { ascending: false }).limit(30) : { data: [] };
     return json(req, { ...status, suggestions: sg || [] });
+  }
+  if (route === "ob-audit") {
+    // The rep's audit access: what's left before they can run live audits, or their pass once they're cleared.
+    const b = JSON.parse((await req.text()) || "{}");
+    const inv = await obInvite(String(b.t || ""));
+    if (!inv || !inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
+    const st = await auditStatus(inv);
+    const pass = st.ready && !inv._pv ? `rp_${inv.id.replace(/-/g, "")}_${await auditSig(inv.id, Number(inv.profile?.audit_cleared?.v) || 0)}` : "";
+    return json(req, { ...st, pass });
   }
   if (route === "ob-marcus") {
     // Message Marcus in the app. Same conversation as texts, so he remembers both.

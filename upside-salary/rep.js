@@ -689,7 +689,17 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   }
   var SRCN = { manual: 'You', calendly: 'Booking link', proposal: 'Proposal', email: 'Email', calendar: 'Calendar' };
   // The AI audit tool, opened on this lead's business (its Google place when we have it). A saved audit opens without a new scan.
-  function auditUrl(l) { var a = 'https://audit.localairegistry.com/ai-audit/?'; return l.place_id ? a + 'id=' + encodeURIComponent(l.place_id) : a + 'q=' + encodeURIComponent([l.business, l.city].filter(Boolean).join(' ')); }
+  // Live audits unlock after the audit training and a practice audit with Bridgette (the team clears them in the console).
+  var AUD = null;
+  function audLoad() { if (OB.preview) return Promise.resolve(); return post('ob-audit', {}).then(function (j) { AUD = j; }).catch(function () {}); }
+  function auditUrl(l) { var a = 'https://audit.localairegistry.com/ai-audit/?' + (AUD && AUD.pass ? 'team=' + encodeURIComponent(AUD.pass) + '&' : ''); return a + (l.place_id ? 'id=' + encodeURIComponent(l.place_id) : 'q=' + encodeURIComponent([l.business, l.city].filter(Boolean).join(' '))); }
+  function audLock() {
+    if (!AUD || AUD.ready) return '';
+    var left = AUD.reqs.filter(function (r) { return !r.done; }).length;
+    return '<div class="laudlock" id="laudlock" hidden><b>' + (AUD.trained ? 'Training done. One step left.' : 'Unlock live AI audits: ' + (AUD.reqs.length - left) + ' of ' + AUD.reqs.length + ' done') + '</b>' +
+      '<ul>' + AUD.reqs.map(function (r) { return '<li class="' + (r.done ? 'ok' : '') + '">' + esc(r.t) + '</li>'; }).join('') + '<li class="' + (AUD.cleared ? 'ok' : '') + '">A practice audit with Bridgette, then the team clears you</li></ul>' +
+      '<p>' + (AUD.trained ? '<button type="button" class="cpy" data-audmc>Ask Marcus to set up your practice audit</button>' : '<a class="cpy" href="#training" data-audtr>Go to Training</a>') + '</p></div>';
+  }
   function leadPage(id, note, tab) {
     var l = (LEADS || []).filter(function (x) { return x.id === id; })[0]; if (!l) return;
     var tl = (l.t || []).map(function (t) { return { at: t[0], src: t[1], s: t[2] }; });
@@ -716,7 +726,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     var right = '<form class="lnext" id="lnext" data-id="' + esc(l.id) + '"><h3>Next step</h3><input name="next_text" value="' + esc(l.next_text || '') + '" placeholder="Drop off the audit Thursday" aria-label="Next step"><input name="next_at" type="datetime-local" value="' + esc(ndv) + '" aria-label="When"><button type="submit" class="cpy">Save</button></form>' +
       '<section class="lsec"><h3>Activity</h3><form class="llog" id="llog" data-id="' + esc(l.id) + '"><textarea name="log" rows="2" placeholder="Log a call, a visit or a note" aria-label="Log activity"></textarea><button type="submit" class="cpy">Log</button></form>' +
         (tl.length ? '<ol class="ltl">' + tl.map(function (t) { return '<li class="src-' + esc(t.src) + '"><span>' + esc(lshort(t.at)) + ' \u00b7 ' + esc(SRCN[t.src] || t.src) + '</span>' + esc(t.s) + '</li>'; }).join('') + '</ol>' : '<p class="lmiss">Nothing yet. Bookings from your link and proposal opens show up here on their own.</p>') + '</section>' +
-      '<section class="lsec"><h3>Proposals and audits<a class="laud" data-laudit="' + esc(l.id) + '" href="' + esc(auditUrl(l)) + '" target="_blank" rel="noopener">Run the AI audit</a></h3>' + ((l.props || []).length || (l.slugs || []).length ? '<ul class="lprops">' + (l.props || []).map(function (p) { return '<li><b>' + esc(p.company || p.slug) + '</b><span>' + (p.opens ? 'Opened ' + p.opens + (p.opens === 1 ? ' time' : ' times') + ', last ' + esc(lago(p.last)) : 'Not opened yet') + (p.status === 'won' ? ' \u00b7 Won' : '') + '</span></li>'; }).join('') +
+      '<section class="lsec"><h3>Proposals and audits' + (AUD && AUD.ready ? '<a class="laud" data-laudit="' + esc(l.id) + '" href="' + esc(auditUrl(l)) + '" target="_blank" rel="noopener">Run the AI audit</a>' : '<button type="button" class="laud lock" data-laudlock>' + OBIcon('lock') + ' Run the AI audit</button>') + '</h3>' + audLock() + ((l.props || []).length || (l.slugs || []).length ? '<ul class="lprops">' + (l.props || []).map(function (p) { return '<li><b>' + esc(p.company || p.slug) + '</b><span>' + (p.opens ? 'Opened ' + p.opens + (p.opens === 1 ? ' time' : ' times') + ', last ' + esc(lago(p.last)) : 'Not opened yet') + (p.status === 'won' ? ' \u00b7 Won' : '') + '</span></li>'; }).join('') +
         (l.slugs || []).filter(function (u) { return !(l.props || []).some(function (p) { return u.indexOf('/' + p.slug + '/') > -1; }); }).map(function (u) { return '<li><a href="' + esc(/^https?:/.test(u) ? u : 'https://' + u) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</a></li>'; }).join('') + '</ul>' : '<p class="lmiss">None yet. Paste a link under Edit, or send one to their email and it shows up here.</p>') + '</section>' +
       (l.note ? '<section class="lsec"><h3>Notes</h3><p class="lnote">' + esc(l.note) + '</p></section>' : '');
     var edit = '<details class="ledit" id="ledwrap"' + (tab === 'edit' ? ' open' : '') + '><summary>Edit lead and profile</summary><form class="lform" id="ledit" data-id="' + esc(l.id) + '">' +
@@ -881,6 +891,9 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     var wt = e.target.closest('[data-wtext]'); if (wt) { writeText(wt.getAttribute('data-wtext')); return; }
     var sk = e.target.closest('[data-tskip]'); if (sk) { SKIP[sk.getAttribute('data-tskip')] = 1; today(); return; }
     if (e.target.closest('[data-goalset]')) { goalPick(); return; }
+    if (e.target.closest('[data-audtr]')) closeModal();
+    if (e.target.closest('[data-audmc]')) { closeModal(); mcOpen(true); var mi = $('mcin'); if (mi) mi.value = 'I finished the audit training. Can you set up my practice audit with Bridgette?'; return; }
+    var ak = e.target.closest('[data-laudlock]'); if (ak) { var lk = $('laudlock'); if (lk) lk.hidden = !lk.hidden; track('click', { text: 'Audit locked: opened the checklist', sec: 'leads' }); return; }
     var au = e.target.closest('[data-laudit]'); if (au) { var aid = au.getAttribute('data-laudit'), al = (LEADS || []).filter(function (x) { return x.id === aid; })[0]; track('click', { text: 'Ran the AI audit', sec: 'leads' }); if (al && !(al.t || []).some(function (t) { return /AI audit/.test(t[2] || '') && Date.now() - Date.parse(t[0]) < 864e5; })) leadEdit(aid, { log: 'Opened the AI audit' }); }
     var fu = e.target.closest('[data-fup]'); if (fu) { var fid = fu.getAttribute('data-fup'), fl = (LEADS || []).filter(function (x) { return x.id === fid; })[0]; if (fl) { fl.updated_at = new Date().toISOString(); post('ob-lead', { action: 'stage', id: fid, stage: fl.stage, business: fl.business }); setTimeout(today, 600); } }
     var ws = e.target.closest('[data-wshow]'); if (ws) { var w = WINS[Number(ws.getAttribute('data-wshow'))]; modal('<img class="wbig" src="' + w.img + '" alt="' + esc(w.alt) + '"><p class="wsub"><b>' + esc(w.name) + '</b> \u00b7 ' + esc(w.when) + '</p>', 'wfull'); track('click', { text: 'Win shown: ' + w.name, sec: 'wins' }); }
@@ -1087,7 +1100,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   OB.onMe(function (me) {
     if (!me.signed || !$('dtabs')) return;
     ME = me;
-    stats(); checks(); renderLinks(); linkedin(); account(); teamCard(); pwaStart(); signinCard(); mcMount();
+    stats(); checks(); renderLinks(); linkedin(); account(); teamCard(); pwaStart(); signinCard(); mcMount(); audLoad();
     post('ob-lead', { action: 'list' }).then(function (j) { LEADS = j.leads || []; LEADN = LEADS.length; checks(); }).catch(function () {});
     board();
     show((location.hash || '#home').slice(1));
