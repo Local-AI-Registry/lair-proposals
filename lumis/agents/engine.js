@@ -24,10 +24,11 @@ const PENCIL=(()=>{
  float ink=0.,pc=0.;for(int i=0;i<6;i++){ink=max(ink,reach(uInk[i],nz*.8));pc=max(pc,reach(uCol[i],nz*1.1));}
  ${own||this.userData.back?'if('+(own?'':'vWP.z<-.035&&')+'vWP.y<uBody'+''+'+(vn(vec2((vWP.x*.75+vWP.y)*150.,3.))-.5)*.07+(vn(vec2((vWP.x*.75+vWP.y)*520.,9.))-.5)*.04)discard;':''}
  ${always?'':'if(ink<.45)discard;'}
+ vec3 d0=diffuseColor.rgb;
  ${hd?`{float hn=(vn(vUb*vec2(260.,190.))-.5)*.5;vec3 hr=texture2D(map,vUb).rgb;vec3 sk=vec3(.88-.13*smoothstep(.45,.75,vn(vec2((vLo.z*.9+vLo.y)*430.,(vLo.y*.9-vLo.z)*42.)))-.07*smoothstep(.4,.7,vn(vec2((vLo.z+vLo.y*.6)*900.,(vLo.y-vLo.z*.6)*70.+9.))));vec3 bk=mix(hr,sk,smoothstep(.35,.65,vKk.y+hn*.5));{vec2 ee=(vLo.zy-vec2(-.006,1.411))/vec2(.0150,.0270);float r=length(ee+vec2(-.10*ee.y,0.)),on=step(.070,abs(vLo.x))*step(r,1.12);bk=mix(bk,vec3(.72),on*.35);bk*=1.-on*(.55*smoothstep(.13,.02,abs(r-.98))+.42*smoothstep(.12,.02,abs(length(ee-vec2(.06,.12))-.62))*smoothstep(-.5,.2,ee.y-ee.x*.6)+.42*smoothstep(.42,.10,length((ee-vec2(.22,-.10))*vec2(1.3,.8))));bk*=1.-.9*step(.072,abs(vLo.x))*smoothstep(.0052,.0040,length(vLo.zy-vec2(-.003,1.3835)));}
- bk*=mix(.80,1.,smoothstep(-.2,.7,normalize(vLn).z));diffuseColor.rgb=mix(bk,diffuseColor.rgb,smoothstep(.3,.7,vKk.x+hn*.6));vec3 ln=normalize(vLn);diffuseColor.rgb*=mix(.60,1.,smoothstep(-.75,.05,ln.y))*mix(.86,1.,smoothstep(-.9,.2,dot(ln,normalize(vec3(-.4,.6,.6)))));}`:''}
+ bk*=mix(.80,1.,smoothstep(-.2,.7,normalize(vLn).z));vec3 fr=diffuseColor.rgb;fr=mix(fr,vec3(.80),.45*smoothstep(.10,.5,dot(fr,vec3(.333))));diffuseColor.rgb=mix(bk,fr,smoothstep(.3,.7,vKk.x+hn*.6));vec3 ln=normalize(vLn);diffuseColor.rgb*=mix(.60,1.,smoothstep(-.75,.05,ln.y))*mix(.86,1.,smoothstep(-.9,.2,dot(ln,normalize(vec3(-.4,.6,.6)))));}`:''}
  vec3 alb=pow(clamp(diffuseColor.rgb,0.,1.),vec3(1./2.2));float lit=1.;vec3 wn=vec3(0.);float hs=.5,h2=.5;vec2 en=vec2(5.);
- ${std?`wn=normalize(inverseTransformDirection(normal,viewMatrix));lit=dot(outgoingLight,vec3(.3,.6,.1))/max(.02,dot(diffuseColor.rgb,vec3(.3,.6,.1)));
+ ${std?`wn=normalize(inverseTransformDirection(normal,viewMatrix));lit=dot(outgoingLight,vec3(.3,.6,.1))/max(.02,dot(d0,vec3(.3,.6,.1)));
  vec3 an=abs(wn);vec2 q=an.y>an.x&&an.y>an.z?mat2(.82,.57,-.57,.82)*vWP.xz:an.x>an.z?mat2(.5,.87,-.87,.5)*vWP.zy:mat2(.5,-.87,.87,.5)*vWP.xy;${own?'q=mat2(.62,.78,-.78,.62)*(viewMatrix*vec4(vWP,1.)).xy;':''}hs=hatch(q);h2=hatch(mat2(.36,.93,-.93,.36)*q+5.3);
  ${own||flat?'':`{float hz=0.;if(vWP.y<-.5||vWP.z<-3.6||vWP.x>7.8||vWP.x<-3.8||vWP.z>5.4){hz=.30+.70*smoothstep(7.,32.,distance(vWP,vec3(2.,0.,1.)));if(abs(vWP.x-2.)<5.6&&abs(vWP.z-.8)<4.4)hz=.1+.6*smoothstep(-1.,-10.,vWP.y);if(an.y<.5){vec2 g=vec2(an.x>an.z?vWP.z:vWP.x,vWP.y)/vec2(.27,.40);vec2 f=abs(fract(g)-.5);float win=step(f.x,.34)*step(f.y,.30)*(1.-.6*step(f.x,.02)*step(140.,uPx));float r=hh(floor(g)+floor(vWP.xz*.05)*3.);alb*=1.-win*(.34+.42*r);}alb=mix(alb,vec3(.985),hz*.80);lit=mix(lit,1.2,hz*.75);}
   float big=vn(vWP.xz*1.3+vWP.y*1.7)*.6+vn(vWP.zy*4.1+vWP.x*3.3)*.4;alb*=.93+.12*big;
@@ -46,7 +47,7 @@ const PENCIL=(()=>{
  };
  THREE.Material.prototype.onBeforeCompile=hook;
  THREE.Material.prototype.customProgramCacheKey=function(){const u=this.userData;return 'p'+(u.flat?1:0)+(u.always?1:0)+(u.glow||0)+(u.soft?'s':'')+(u.own?'o':'')+(u.back?'b':'')+(u.head?'h':'')+(u.gentle?'g':'')+(u.tone?'t':'')};
- const POST=`varying vec2 v;uniform sampler2D a,b;uniform vec2 px,off;uniform float k,zoom,boil,draw,pf;uniform sampler2D port;uniform vec4 pm;uniform vec3 paperC;${NOISE}
+ const POST=`varying vec2 v;uniform sampler2D a,b;uniform vec2 px,off;uniform float k,zoom,boil,draw,pf;uniform sampler2D port,port2,nz2;uniform float pk;uniform vec4 pm,vg;uniform vec3 paperC;${NOISE}
  float edge(vec2 u,float r){vec2 d=px*r;vec4 n0=texture2D(b,u),A=texture2D(b,u+vec2(d.x,0.)),B=texture2D(b,u-vec2(d.x,0.)),C=texture2D(b,u+vec2(0.,d.y)),D=texture2D(b,u-vec2(0.,d.y));
   float n=length(A.xy-B.xy)+length(C.xy-D.xy);float z=abs(A.z+B.z-2.*n0.z)+abs(C.z+D.z-2.*n0.z);z=max(0.,z-.13);
   vec4 c0=texture2D(a,u);vec3 c=abs(texture2D(a,u+vec2(d.x,0.)).rgb-texture2D(a,u-vec2(d.x,0.)).rgb)+abs(texture2D(a,u+vec2(0.,d.y)).rgb-texture2D(a,u-vec2(0.,d.y)).rgb);
@@ -71,19 +72,25 @@ const PENCIL=(()=>{
    float ao=1.-oc/wt;ao=mix(1.,mix(ao,ao*ao,.35),.9);
    float A=dot(pig,vec3(.30,.59,.11)),L=c.a*1.25*ao;
    float V=pow(clamp(A,0.,1.),.92)*(.17+.92*L);V=V*(1.+V*.10);float D=clamp(1.-V,0.,1.);D=smoothstep(.02,1.06,D);
-   /* graphite: a rubbed base, then fine strokes that thicken as it darkens */
-   float s1=smoothstep(hA-.20,hA+.15,D*1.10+grain*.22),s2=smoothstep(hB-.20,hB+.14,D*1.25-.36+grain*.22),s3=smoothstep(hA-.10,hA+.12,D*1.5-.72);
-   float I=D*(.36+.12*(fib-.5))+D*.42*s1+D*.20*s2+.06*s3;I*=mix(.84+.34*(tooth),1.,smoothstep(.55,.95,D));
+   /* her headshot sets the rule: soft tone, then long strokes that run around each form */
+   vec2 dg=vec2(.60,.80),nn=(n.xy*2.+texture2D(b,v+vec2(5.,2.)*px*k).xy+texture2D(b,v-vec2(3.,5.)*px*k).xy)*.25;float bend=smoothstep(.10,.55,length(nn))*step(length(nn),1.2);
+   vec2 pr=vec2(-nn.y,nn.x)/max(.001,length(nn));if(dot(pr,dg)<0.)pr=-pr;vec2 td=normalize(mix(dg,pr,bend*.85)+vec2(.0001));
+   vec2 wob=(vec2(vn(P*.018),vn(P*.018+40.))-.5)*.55;td=normalize(td+wob);
+   float l1=0.,l2=0.;for(int i=0;i<13;i++){float o=(float(i)-6.);l1+=texture2D(nz2,(P+td*o*2.1)/256./1.15).r;l2+=texture2D(nz2,(P+td*o*3.4)/256./2.7+.37).g;}
+   l1=clamp((l1/13.-.5)*4.6+.5,0.,1.);l2=clamp((l2/13.-.5)*4.2+.5,0.,1.);float st=l1*.48+l2*.52;
+   D=smoothstep(0.,1.,D*.94);float amp=.14*smoothstep(.02,.16,D)+.62*D*(1.05-D*.55);
+   float I=D*.90+(st-.5)*amp;I-=smoothstep(.70,.92,l2)*.26*smoothstep(.45,.9,D);
    col=paper*(1.-clamp(I,0.,.90));dk=D;
    /* night: white pencil on black paper */
-   if(nite>0.){float Vn=clamp(pow(clamp(A,0.,1.),.8)*(.10+1.25*L),0.,1.);float cs=smoothstep(hA-.2,hA+.2,Vn*1.5+.05+grain*.3)*.6+smoothstep(hB-.2,hB+.2,Vn*1.4-.25)*.25+.25;col=mix(col,paper*.62+vec3(.86)*Vn*cs*(.75+.5*tooth),nite);}}}
+   if(nite>0.){float Vn=clamp(pow(clamp(A,0.,1.),.8)*(.10+1.25*L),0.,1.);col=mix(col,paper*.80+vec3(.80)*clamp(Vn*(.74+(st-.5)*1.0)+(st-.5)*.10,0.,1.),nite);}}}
   float press=.45+.8*vn(P*.055+5.);float e1=edge(v+w1*px*k,k*(.20+.20*press))*press;float e2=edge(v+w2*.7*px*k,k*.22)*.30*smoothstep(.35,.65,vn(P*.045+200.));
-  float ink=clamp(max(e1,e2),0.,1.)*mix(.42,1.,smoothstep(.12,.6,dk));ink*=smoothstep(.10,.70,tooth*.95+ink*.34);
-  if(!(fl&&n.x<8.))col=mix(col,vec3(.09),clamp(ink*.86,0.,.9)*(1.-.75*nite));
+  float ink=clamp(max(e1,e2),0.,1.)*mix(.42,1.,smoothstep(.12,.6,dk));ink*=.55+.45*smoothstep(.2,.7,tooth);
+  if(!(fl&&n.x<8.))col=mix(col,vec3(.09),clamp(ink*.62,0.,.75)*(1.-.75*nite));
   /* graphite only: colour belongs to the real world */
   float g=dot(col,vec3(.30,.59,.11));col=vec3(g)*mix(vec3(1.),paperC/dot(paperC,vec3(.30,.59,.11)),.8);
+  {vec2 e=abs((v-vg.xy)/vg.zw);float f=pow(pow(e.x,3.6)+pow(e.y,3.6),1./3.6);vec2 r1=vec2(P.x*.60-P.y*-.80,P.y*.60-P.x*.80);float t1=vn(vec2(r1.x*.010,r1.y*.085))*.5+vn(vec2(r1.x*.022+9.,r1.y*.30))*.32+vn(vec2(r1.x*.05,r1.y*.75+4.))*.18;col=mix(col,paper,smoothstep(.93,.985,f+(t1-.5)*.42));}
   /* the opening: her real headshot, laid on the same paper, drawn dark lines first */
-  if(pf>0.){vec2 u=(v-pm.xy)/pm.zw;float pt=(u.x<0.||u.y<0.||u.x>1.||u.y>1.)?1.:texture2D(port,u).r;float sm2=vn(vec2((P.x*.62+P.y*.78)*.10,(P.y*.62-P.x*.78)*.008))*.45+vn(P*.006)*.25+(1.-u.y)*.30;float ap=smoothstep(0.,.22,draw*1.75-sm2-.42*smoothstep(.12,.85,pt));vec3 pc=paper*mix(1.,pt,ap);
+  if(pf>0.){vec2 u=(v-pm.xy)/pm.zw;float pt=(u.x<0.||u.y<0.||u.x>1.||u.y>1.)?1.:mix(texture2D(port,u).r,texture2D(port2,u).r,pk);pt=mix(pt,1.,max(smoothstep(.93,.985,pt),1.-smoothstep(0.,.02,min(min(u.x,u.y),min(1.-u.x,1.-u.y)))));float sm2=vn(vec2((P.x*.62+P.y*.78)*.10,(P.y*.62-P.x*.78)*.008))*.45+vn(P*.006)*.25+(1.-u.y)*.30;float ap=smoothstep(0.,.22,draw*1.75-sm2-.42*smoothstep(.12,.85,pt));vec3 pc=paper*mix(1.,pt,ap);
    float f=smoothstep(0.,.25,pf*1.25-vn(vec2((P.x*.62+P.y*.78)*.12,(P.y*.62-P.x*.78)*.01))*.25);col=mix(col,pc,f);}
   gl_FragColor=vec4(col,1.);}`;
  class View{
@@ -91,7 +98,7 @@ const PENCIL=(()=>{
    const gl=this.gl=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});gl.outputColorSpace=THREE.LinearSRGBColorSpace;gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;gl.autoClear=true;
    gl.extensions.has('EXT_color_buffer_float');gl.extensions.has('EXT_color_buffer_half_float');
    this.S=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(26,1,.05,120);
-   this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{a:{value:null},b:{value:null},px:{value:new V2()},k:{value:2},zoom:U.uPx,boil:{value:0},draw:{value:1},pf:{value:0},port:{value:null},pm:{value:new THREE.Vector4(0,0,1,1)},off:{value:new V2()},paperC:{value:new THREE.Vector3(...[1,3,5].map(i=>parseInt(paper.slice(i,i+2),16)/255))}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:POST}));
+   this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{a:{value:null},b:{value:null},px:{value:new V2()},k:{value:2},zoom:U.uPx,boil:{value:0},draw:{value:1},pf:{value:0},port:{value:null},port2:{value:null},pk:{value:0},vg:{value:new THREE.Vector4(.5,.5,2,2)},nz2:{value:(()=>{const n=256,d=new Uint8Array(n*n*4);let r=9;for(let i=0;i<d.length;i++){r=r*16807%2147483647;d[i]=r>>12&255}const t=new THREE.DataTexture(d,n,n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t})()},pm:{value:new THREE.Vector4(0,0,1,1)},off:{value:new V2()},paperC:{value:new THREE.Vector3(...[1,3,5].map(i=>parseInt(paper.slice(i,i+2),16)/255))}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:POST}));
    this.quad.frustumCulled=false;this.Q=new THREE.Scene();this.Q.add(this.quad);this.flat=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
    /* bare paper is marked with x = 9 */
    const bg=this.bg=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,depthWrite:false,depthTest:false,vertexShader:'void main(){gl_Position=vec4(position.xy,.9999,1.);}',fragmentShader:'layout(location=0) out vec4 o;layout(location=1) out highp vec4 g;void main(){o=vec4(1.,1.,1.,0.);g=vec4(9.,9.,40.,0.);}'}));bg.frustumCulled=false;bg.renderOrder=-99;this.S.add(bg);
