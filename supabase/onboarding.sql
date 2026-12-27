@@ -127,3 +127,11 @@ create table if not exists ob_rep_sessions (
   email text, created_at timestamptz default now(), expires_at timestamptz not null
 );
 alter table ob_rep_sessions enable row level security;
+
+-- Marcus's long-term memory of each rep (profile he rewrites after every conversation). Edge function only.
+create table if not exists ob_marcus (
+  invite_id uuid primary key references ob_invites(id) on delete cascade,
+  mem jsonb default '{}'::jsonb,
+  updated_at timestamptz default now()
+);
+alter table ob_marcus enable row level security;

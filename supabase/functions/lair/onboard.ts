@@ -189,11 +189,114 @@ async function groupAI(inv: any, who: string, target: string) {
   await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text, by: "ai", group: who || "group", err: ok ? undefined : LAST_SMS_ERR } });
   if (!ok) await slack(`Marcus's group reply to ${inv.name} didn't send: ${LAST_SMS_ERR.slice(0, 200)}`);
 }
-async function marcusAI(inv: any, inbound: string) {
-  if (env("OB_AUTOREPLY") === "off" || !env("GEMINI_API_KEY") || !inv.phone) return;
+// ---------- Marcus's memory: one stream and one profile per rep, across text and the app ----------
+// Messages: ob_events sid "sms", type sms_in / sms_out (data.ch "app" when it happened in the Sales Ops app).
+// Memory: ob_marcus.mem, rewritten after each conversation and coaching message, so nothing is lost when old messages scroll away.
+const PTD = (s: string) => new Date(s).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+async function marcusMem(invId: string): Promise<any> {
+  const { data, error } = await db.from("ob_marcus").select("mem").eq("invite_id", invId).maybeSingle();
+  return error ? null : (data?.mem || {});
+}
+function memText(m: any) {
+  if (!m || !Object.keys(m).length) return "Nothing yet. This is a new rep or a fresh start.";
+  const L = (k: string, v: any) => v && (Array.isArray(v) ? v.length : String(v).trim()) ? `${k}: ${Array.isArray(v) ? v.map((x: any) => typeof x === "string" ? x : `${x.what}${x.due ? " (by " + x.due + ")" : ""}`).join("; ") : v}` : "";
+  return [L("Who they are", m.summary), L("Goals", m.goals), L("Strengths", m.strengths), L("Working on", m.struggles), L("They said they'd do", m.commitments), L("Already taught", m.taught), L("Teach next", m.next_lesson), L("How they like to be coached", m.style), L("Other facts", m.facts)].filter(Boolean).join("\n");
+}
+// What the rep has done lately, from every part of the platform.
+async function marcusActivity(inv: any) {
+  const since = new Date(Date.now() - 14 * 864e5).toISOString(), out: string[] = [];
+  const { data: leads } = await db.from("ob_leads").select("id,business,stage,next_at,next_text,updated_at,at").eq("invite_id", inv.id).eq("archived", false).limit(500);
+  const L = leads || [], by: Record<string, number> = {}; for (const l of L) by[l.stage] = (by[l.stage] || 0) + 1;
+  out.push(`Leads: ${L.length} total` + (L.length ? " (" + Object.entries(by).map(([k, v]) => `${v} ${k}`).join(", ") + ")" : ""));
+  const soon = L.filter((l: any) => l.next_at && Date.parse(l.next_at) > Date.now() && Date.parse(l.next_at) < Date.now() + 3 * 864e5);
+  for (const l of soon) out.push(`Coming up: ${l.business}, ${l.next_text || "next step"} on ${PTD(l.next_at)} PT`);
+  const stale = L.filter((l: any) => ["talked", "intro", "booked", "proposal", "nego"].includes(l.stage) && Date.now() - Date.parse(l.updated_at || l.at) > 5 * 864e5 && !(l.next_at && Date.parse(l.next_at) > Date.now()));
+  if (stale.length) out.push(`Gone quiet 5+ days with no next step: ${stale.slice(0, 5).map((l: any) => l.business).join(", ")}`);
+  const nm: Record<string, string> = {}; for (const l of L) nm[l.id] = l.business;
+  const { data: tch } = await db.from("ob_lead_touches").select("lead_id,at,source,summary").eq("invite_id", inv.id).gte("at", since).order("at", { ascending: false }).limit(25);
+  for (const t of (tch || []).reverse()) out.push(`${PTD(t.at)}: ${nm[t.lead_id] || "a lead"}, ${t.summary}`);
+  const { data: tr } = await db.from("ob_events").select("at,data").eq("invite_id", inv.id).eq("type", "click").eq("data->>sec", "training").gte("at", new Date(Date.now() - 60 * 864e5).toISOString()).order("at", { ascending: true }).limit(40);
+  if (tr && tr.length) out.push("Training: " + [...new Set(tr.map((e: any) => String(e.data?.text || "")))].slice(-12).join("; "));
+  const { data: op } = await db.from("ob_events").select("at").eq("invite_id", inv.id).eq("type", "open").order("at", { ascending: false }).limit(1);
+  out.push(op && op[0] ? `Last opened the hub: ${PTD(op[0].at)} PT` : "Hasn't opened the hub yet.");
+  const goal = Number(inv.profile?.goals?.[weekKey()]) || 0; if (goal) out.push(`Their number this week: ${goal} owners`);
+  return out.join("\n");
+}
+async function marcusMsgs(invId: string, n = 40) {
+  const { data } = await db.from("ob_events").select("type,data,at").eq("invite_id", invId).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: false }).limit(n);
+  return (data || []).reverse();
+}
+const msgLine = (e: any) => `[${PTD(e.at)} PT, ${e.data?.ch === "app" ? "in the app" : e.data?.group ? "group text" : "text"}] ${e.type === "sms_in" ? "REP" : e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by) ? "TEAM (as Marcus)" : "MARCUS"}: ${String(e.data?.text || "").slice(0, 600)}`;
+// After a conversation or a coaching message: fold what happened into the rep's memory.
+async function marcusRemember(inv: any) {
+  if (!env("GEMINI_API_KEY")) return;
+  const old = await marcusMem(inv.id); if (old === null) return;   // table not there yet
+  const msgs = await marcusMsgs(inv.id, 16), act = await marcusActivity(inv);
+  const sys = `You keep the long-term memory of Marcus Hale, the sales coach and trainer for a commission sales rep. Update the memory from the newest messages and activity. Keep everything still true from the old memory; drop what is done or no longer true. Be specific and short. Plain words. Return JSON only:
+{"summary": "2 to 3 sentences: who they are, background, where they are in their journey",
+ "goals": [up to 5 short strings], "strengths": [up to 5], "struggles": [up to 5, what they're working on or stuck on],
+ "commitments": [up to 6 {"what": "...", "due": "YYYY-MM-DD or empty"} things the rep said they'd do; drop ones done],
+ "taught": [up to 25 short topic names Marcus has already taught or covered, keep old ones],
+ "next_lesson": "one topic from the training to teach next, not already taught",
+ "style": "how they like to be coached, one line", "facts": [up to 8 useful personal or work facts they shared]}`;
+  const prompt = `Rep: ${inv.name}. Signed: ${inv.signed_at ? "yes" : "no"}.\n\nOld memory (JSON):\n${JSON.stringify(old).slice(0, 6000)}\n\nNewest messages (oldest first):\n${msgs.map(msgLine).join("\n")}\n\nTheir activity:\n${act}\n\nTraining topics available: ${MARCUS_TOPICS}`;
+  const g = await gemini("marcus-mem", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 1400, temperature: 0.2 } });
+  if (!g.ok) return;
+  let m: any; try { m = JSON.parse(g.text.replace(/^```(json)?|```$/g, "").trim()); } catch { return; }
+  if (!m || typeof m !== "object") return;
+  const arr = (v: any, n: number) => (Array.isArray(v) ? v : []).slice(0, n);
+  const mem = { summary: String(m.summary || old.summary || "").slice(0, 600), goals: arr(m.goals, 5), strengths: arr(m.strengths, 5), struggles: arr(m.struggles, 5), commitments: arr(m.commitments, 6), taught: [...new Set([...arr(old.taught, 40), ...arr(m.taught, 25)].map(String))].slice(-40), next_lesson: String(m.next_lesson || "").slice(0, 120), style: String(m.style || old.style || "").slice(0, 200), facts: arr(m.facts, 8) };
+  await db.from("ob_marcus").upsert({ invite_id: inv.id, mem, updated_at: new Date().toISOString() });
+}
+const MARCUS_TOPICS = "How AI search works; How AI really finds answers; How practices make money; Why practices struggle and how AI helps; The 11 spokes; Stats to memorize; Getting past the front desk; The first conversation; Follow-up that books calls; Objection handling; The warm list; The 10-second phone demo; The 'I know a guy' segue; The guarantee line; Price counters; The three-way text intro with Steve; Using your booking link; LinkedIn and Instagram setup; Logging leads and next steps";
+// Once a day per rep (weekdays, business hours): one useful message, or nothing.
+async function marcusCoach(limit = 10) {
+  if (!env("GEMINI_API_KEY") || env("OB_COACH") === "off") return 0;
+  const { data: reps } = await db.from("ob_invites").select("*").not("signed_at", "is", null).eq("archived", false).limit(300);
+  const today = ptDate().toDateString(); let n = 0;
+  for (const inv of reps || []) {
+    if (n >= limit) break;
+    if (Date.now() - Date.parse(inv.signed_at) < 2 * 864e5) continue;   // the welcome series covers the first days
+    if (await isTeamEmail(inv.email)) continue;
+    const msgs = await marcusMsgs(inv.id, 60);
+    if (msgs.some((e: any) => e.type === "sms_out" && ptDate(new Date(e.at)).toDateString() === today)) continue;   // already heard from Marcus today
+    if (msgs.some((e: any) => e.data?.coach_day === today)) continue;
+    const lastIn = msgs.filter((e: any) => e.type === "sms_in").pop();
+    if (lastIn && Date.now() - Date.parse(lastIn.at) < 3 * 36e5) continue;
+    if (msgs.some((e: any) => e.type === "sms_out" && e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by) && Date.now() - Date.parse(e.at) < 864e5)) continue;   // the team stepped in
+    const quietOuts = (() => { let k = 0; for (const e of [...msgs].reverse()) { if (e.type === "sms_in") break; if (e.data?.by === "coach") k++; } return k; })();
+    if (quietOuts >= 2) continue;   // two coaching texts with no reply: wait for them
+    const mem = await marcusMem(inv.id); if (mem === null) return n;
+    n++;
+    const act = await marcusActivity(inv), fn = firstName(inv.profile?.preferred || inv.name);
+    const sys = `You are Marcus Hale, the sales coach and trainer for Local AI Registry and Lumis Cognition reps. Once a day you decide whether to reach out to a rep with ONE short, genuinely useful message. Reasons, best first:
+1. Something timely in their activity: a meeting coming up (give 2 or 3 prep pointers), a proposal being read (nudge to call), a lead gone quiet (suggest the follow-up), a commitment they made that's due, a win to celebrate.
+2. Otherwise, teach one small lesson: the "Teach next" topic from their memory, or another topic they haven't been taught, made concrete for their situation. End with a light question or a tiny task so they reply.
+3. If nothing is useful today, or they're clearly busy and moving, send nothing.
+Text like a warm, sharp human coach: 1 to 3 short sentences, under 450 characters, plain text, no markdown, no em dashes, at most one emoji. Never invent facts, numbers, links, prices or policies. Never mention other reps. Don't repeat something you said in the last week.
+Return JSON only: {"send": true|false, "text": "...", "topic": "the lesson topic if you taught one, else empty", "why": "one line for the team"}`;
+    const prompt = `Rep's first name: ${fn}\n\nWhat Marcus remembers:\n${memText(mem)}\n\nTheir activity:\n${act}\n\nRecent messages (oldest first):\n${msgs.slice(-20).map(msgLine).join("\n")}\n\nTraining topics: ${MARCUS_TOPICS}\n\nTraining notes:\n${MARCUS_KB.slice(0, 9000)}`;
+    const g = await gemini("marcus-coach", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 600, temperature: 0.6 } });
+    let o: any = {}; try { o = g.ok ? JSON.parse(g.text.replace(/^```(json)?|```$/g, "").trim()) : {}; } catch { o = {}; }
+    const text = String(o.text || "").replace(/\u2014/g, ", ").replace(/\*\*/g, "").trim().slice(0, 600);
+    if (!o.send || !text || /https?:\/\/(?!([a-z0-9-]+\.)*(localairegistry\.com|lumiscognition\.com))/i.test(text)) {
+      await db.from("ob_events").insert({ invite_id: inv.id, sid: "coach", page: "", type: "coach_skip", ms: 0, data: { coach_day: today, why: String(o.why || (g.ok ? "nothing useful today" : "AI busy")).slice(0, 200) } });
+      continue;
+    }
+    if (inv.phone && await obStreak(inv.id) < STREAK_MAX - 1) await obText(inv, text, false, 2, "coach");
+    else await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: "sms_out", ms: 0, data: { text, by: "coach", ch: "app" } });
+    if (o.topic) { const mm = { ...(mem || {}) }; mm.taught = [...new Set([...(mm.taught || []), String(o.topic).slice(0, 80)])].slice(-40); await db.from("ob_marcus").upsert({ invite_id: inv.id, mem: mm, updated_at: new Date().toISOString() }); }
+  }
+  return n;
+}
+async function marcusAI(inv: any, inbound: string, ch: "sms" | "app" = "sms"): Promise<string> {
+  if (env("OB_AUTOREPLY") === "off" || !env("GEMINI_API_KEY") || (ch === "sms" && !inv.phone)) return "";
+  const app = ch === "app";
+  // One reply path for both: texts go out by text, app messages come back in the app.
+  const say = async (text: string, by: string) => { if (!text) return; if (app) await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: "sms_out", ms: 0, data: { text, by, ch: "app" } }); else await obText(inv, text, false, 3, by); };
   const msgs = await allRows(() => db.from("ob_events").select("type,data,at").eq("invite_id", inv.id).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: true }), 5000);
   // If a person on the team replied from the console in the last 30 minutes, stay quiet and let them handle it.
-  if (msgs.some((e: any) => e.type === "sms_out" && e.data?.by && !["auto", "ai", "fallback"].includes(e.data.by) && Date.now() - new Date(e.at).getTime() < 30 * 6e4)) return;
+  if (!app && msgs.some((e: any) => e.type === "sms_out" && e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by) && Date.now() - new Date(e.at).getTime() < 30 * 6e4)) return "";
   const t = (globalThis as any).OBTermsClean ? null : null; void t;
   const terms = inv.terms || {}, lead = Number(terms.pct_lead ?? 5), meet = lead + Number(terms.pct_meet ?? 0), close = meet + Number(terms.pct_close ?? 0);
   // "Yes" to a group-text offer: start it right away, no AI needed.
@@ -201,20 +304,21 @@ async function marcusAI(inv: any, inbound: string) {
   const offer = lastOut && String(lastOut.data?.text || "").match(/group text with (Bridgette|Steve|Aneesh)/i);
   if (offer && /^\s*(yes|yeah|yep|yup|sure|ok|okay|please|do it|sounds good|absolutely|definitely|y)\b/i.test(inbound) && inbound.length < 60) {
     const who = offer[1].toLowerCase();
-    await obText(inv, `On it! Starting a group text with ${offer[1]} now.`, false, 3, "ai");
+    await say(`On it! Starting a group text with ${offer[1]} now.`, "ai");
     await startGroup(inv, who);
-    return;
+    return `On it! Starting a group text with ${offer[1]} now.`;
   }
   const code = await ensureCode(inv);
   const ctx = [
     `Rep: ${inv.name} (first name ${firstName(inv.name)}). Title: ${terms.title || "Practice Growth Partner"}. ${inv.signed_at ? "Signed their agreement." : "Has NOT signed their agreement yet. Their onboarding package: " + obLink(inv.token)}`,
     `Their pay (from their agreement): ${lead}% of every payment from each client they bring in${meet > lead ? `, ${meet}% when they close with Aneesh or Steve` : ""}${close > meet ? `, ${close}% when they close on their own` : ""}, every month the client pays.${Number(terms.pct_intro) > 0 && Number(terms.intro_months) > 0 ? ` Closing bonus: ${terms.pct_intro}% of the first ${terms.intro_months} months on deals they close${Number(terms.intro_solo) ? " on their own, without Aneesh or Steve" : ""}, then the normal rate.` : ""}${Number(terms.bonus_team) > 0 || Number(terms.bonus_solo) > 0 ? ` 3-month bonus: $${Number(terms.bonus_team || 0).toLocaleString("en-US")} once for each client still paying on day 91 with no refund requested, or $${Number(terms.bonus_solo || 0).toLocaleString("en-US")} if they closed it on their own (friends-and-family clients pay 70%).` : ""}${Number(terms.pct_lumis) > 0 ? ` Lumis brand intros: ${terms.pct_lumis}% of first-year cash.` : ""}`,
     ({ "Associate Practice Growth Partner": "Next level: Practice Growth Partner, at 10 Stayers plus Sales Training 101.", "Practice Growth Partner": "Next level: Senior Practice Growth Partner, at 20 Stayers with at least 5 closed on their own." } as Record<string, string>)[String(terms.title || "")] || "",
-    inv.signed_at ? `Their dashboard (training, pay calculators, marketing kit, Near me, leads): ${OB_SITE}?t=${inv.token}` : "They have no dashboard until they sign. Don't mention hub tabs.",
+    inv.signed_at ? `Their dashboard (training, pay calculators, marketing kit, Near me, leads): ${invLink(inv)}` : "They have no dashboard until they sign. Don't mention hub tabs.",
     inv.signed_at ? `Their personal booking link (bookings are credited to them): ${repLink(code)}` : "",
     `Steve's number for three-way texts: (347) 292-9294.`,
   ].join("\n");
-  const convo = msgs.slice(-24).map((e: any) => `${e.data?.group ? "(in the group text) " : ""}${e.type === "sms_in" ? "REP" : "MARCUS"}: ${String(e.data?.text || "").slice(0, 700)}`).join("\n");
+  const convo = msgs.slice(-30).map(msgLine).join("\n");
+  const mem = await marcusMem(inv.id), actv = inv.signed_at ? await marcusActivity(inv) : "";
   const sys = `You are Marcus Hale, dedicated sales support for Local AI Registry and Lumis Cognition sales reps. You text reps over iMessage.
 Your job: be the best sales coach they've ever had. Answer questions, teach what to say, build confidence, celebrate wins, and keep them moving toward their next intro.
 
@@ -241,30 +345,32 @@ Return JSON only: {"reply": string, "action": "none" | "group_bridgette" | "grou
 
 What you know (Sales Training 101, the official training):
 ${MARCUS_KB}`;
-  const prompt = `Context about this rep:\n${ctx}\n\nConversation so far (oldest first):\n${convo}\n\nThe rep just texted: "${inbound}"\n\nWrite Marcus's next text.`;
+  const prompt = `Context about this rep:\n${ctx}\n\nWhat you remember about them (your long-term memory, across text and the app):\n${memText(mem)}\n\n${actv ? "What they've been doing:\n" + actv + "\n\n" : ""}Recent messages, oldest first (text and the app are one conversation):\n${convo}\n\nThe rep just ${app ? "messaged you in the Sales Ops app" : "texted"}: "${inbound}"\n\nWrite Marcus's next ${app ? "message (it shows in the app; you can be a bit longer if it helps, up to about 700 characters)" : "text"}. You are also their trainer: when it fits, teach one concrete thing.`;
   const g = await gemini("marcus", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 900, temperature: 0.6 } });
   if (!g.ok) {
     // Never leave a rep hanging: a short holding text, and the team gets pinged to answer.
     const recent = msgs.some((e: any) => e.type === "sms_out" && e.data?.by === "fallback" && Date.now() - new Date(e.at).getTime() < 30 * 6e4);
-    if (!recent) await obText(inv, "Got it! Give me a few minutes and I'll get right back to you.", false, 3, "fallback");
+    if (!recent) await say("Got it! Give me a few minutes and I'll get right back to you.", "fallback");
     await slack(`Marcus couldn't auto-reply to ${inv.name} (AI busy). They said: "${inbound.slice(0, 300)}". Reply from the console: ${consoleLink(inv.id)}`);
-    return;
+    return recent ? "" : "Got it! Give me a few minutes and I'll get right back to you.";
   }
-  let out: any = {}; try { out = JSON.parse(g.text.replace(/^```(json)?|```$/g, "").trim()); } catch { return; }
+  let out: any = {}; try { out = JSON.parse(g.text.replace(/^```(json)?|```$/g, "").trim()); } catch { return ""; }
   let reply = String(out.reply || "").replace(/\*\*/g, "").replace(/\u2014/g, ", ").trim().slice(0, 700);
   // Same link rule as the console: only our own sites.
   const SAFE = /(^|\.)(localairegistry\.com|lumiscognition\.com|calendly\.com)$/i;
   const hosts = (reply.match(/\b(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|net|org|io|ai|co|xyz|app|us|me|tv|info|biz|ly|link|site|online)\b/gi) || []).map((h) => h.replace(/^https?:\/\//i, "").toLowerCase());
-  if (hosts.some((h) => !SAFE.test(h))) { await slack(`Marcus AI drafted a reply to ${inv.name} with an outside link, so it wasn't sent: "${reply.slice(0, 200)}"`); return; }
-  // Look like a person: a short pause that scales a little with length.
-  await new Promise((ok) => setTimeout(ok, 1500 + Math.min(5000, reply.length * 20)));
-  if (reply) await obText(inv, reply, false, 3, "ai");
+  if (hosts.some((h) => !SAFE.test(h))) { await slack(`Marcus AI drafted a reply to ${inv.name} with an outside link, so it wasn't sent: "${reply.slice(0, 200)}"`); return ""; }
+  // Look like a person: a short pause that scales a little with length (texts only; the app shows a typing dot).
+  if (!app) await new Promise((ok) => setTimeout(ok, 1500 + Math.min(5000, reply.length * 20)));
+  await say(reply, "ai");
   const act = String(out.action || "none");
   if (/^group_(bridgette|steve|aneesh)$/.test(act)) await startGroup(inv, act.slice(6));
   if (act === "handoff") {
     await slack(`Marcus needs a human for ${inv.name}: ${out.handoff_reason || inbound}`);
     await mailHtml(OB_TEAM(), `Marcus handed off ${inv.name}`, obMail(`${esc(firstName(inv.name))} needs a person.`, `<p style="margin:0 0 12px">${esc(String(out.handoff_reason || ""))}</p><p style="margin:0 0 12px;color:#46526A">They wrote: &ldquo;${esc(inbound.slice(0, 600))}&rdquo;</p>`, { href: consoleLink(inv.id), label: "Open the conversation" }, { eyebrow: "Handoff from Marcus" }), `${inv.name} needs a person: ${out.handoff_reason}\n\nThey wrote: "${inbound}"\n\n${consoleLink(inv.id)}`);
   }
+  if (!app) await marcusRemember(inv).catch((e) => console.log("mem", e));   // the app route does this after answering
+  return reply;
 }
 
 export async function onboard(route: string, req: Request, url: URL, jsonFn: JsonFn) { json = jsonFn; return await obHandle(route, req, url); }
@@ -454,7 +560,7 @@ const obLinkSms = (inv: any) => `Here you go! Your onboarding package: ${invLink
 const obHubSms = (inv: any) => `Congrats ${firstName(inv.name)}, you're officially in! 🎉 Here's your hub, with your training, your leads, Near me and your marketing kit: ${invLink(inv)}\n\nThree things to do first:\n1. On your home screen, write down 10 owners you already know. I'll write the first text to each one for you.\n2. Read Sales Training 101 (about 20 minutes).\n3. Pick your number for this week: how many owners you'll reach out to by Friday.\n\nText me anytime. So excited to get you going!`;
 // Follow-ups after signing: a hub tour, one tab at a time. Sent by ob-drip during Marcus's hours, once each.
 // A step the rep already did is skipped. Links only go out once they've replied (Blooio blocks links before that).
-const hubTab = (inv: any, tab: string) => `${OB_SITE}?t=${inv.token}#${tab}`;
+const hubTab = (inv: any, tab: string) => `${invLink(inv)}#${tab}`;
 type Drip = { n: number; hours: number; skip?: (inv: any, x: { leads: number }) => boolean; text: (inv: any, link: boolean) => string };
 const OB_DRIP: Drip[] = [
   { n: 1, hours: 20, skip: (inv) => Object.values(inv.profile?.training || {}).some((v: any) => Number(v?.best) >= 80),
@@ -1192,7 +1298,8 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const { data: leads0 } = await db.from("ob_leads").select("id,business,stage,confirmed_at").eq("invite_id", id).eq("archived", false).order("updated_at", { ascending: false }).limit(200);
       const leads = (leads0 || []).map((l: any) => l.stage === "signed" ? l : { id: l.id, business: l.business });
       const streak = inv ? await obStreak(inv.id) : 0;
-      return json(req, { streak, streak_max: STREAK_MAX, leads: leads || [], invite: inv ? { ...inv, token: repLocked(inv) ? "" : inv.token } : inv, events: evs || [], signature: sig || null, pv: inv ? await pvKey(inv.id) : "", link: inv ? invLink(inv) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
+      const marcus = inv ? await marcusMem(inv.id) : null;
+      return json(req, { marcus: marcus || {}, streak, streak_max: STREAK_MAX, leads: leads || [], invite: inv ? { ...inv, token: repLocked(inv) ? "" : inv.token } : inv, events: evs || [], signature: sig || null, pv: inv ? await pvKey(inv.id) : "", link: inv ? invLink(inv) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
     }
   }
 
@@ -1369,6 +1476,26 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const { data: sg } = g ? await db.from("ob_lead_suggest").select("id,email,name,domain,subject,n,last_at").eq("invite_id", inv.id).eq("status", "new").order("last_at", { ascending: false }).limit(30) : { data: [] };
     return json(req, { ...status, suggestions: sg || [] });
   }
+  if (route === "ob-marcus") {
+    // Message Marcus in the app. Same conversation as texts, so he remembers both.
+    const b = JSON.parse((await req.text()) || "{}");
+    const inv = await obInvite(String(b.t || ""));
+    if (!inv || !inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
+    const list = async () => (await marcusMsgs(inv.id, 80)).filter((e: any) => !e.data?.group).map((e: any) => ({ at: e.at, me: e.type === "sms_in", text: String(e.data?.text || "").replace(/^\[Group text with [^\]]+\] /, ""), ch: e.data?.ch === "app" ? "app" : "text", team: e.type === "sms_out" && !!e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by) }));
+    if (b.action === "send") {
+      if (inv._pv) return json(req, { error: "Preview only. Changes aren't saved here." }, 403);
+      const text = String(b.text || "").trim().slice(0, 1500);
+      if (!text) return json(req, { error: "Write a message." }, 400);
+      const { count } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_in").eq("data->>ch", "app").gte("at", new Date(Date.now() - 36e5).toISOString());
+      if ((count || 0) >= 30) return json(req, { error: "That's a lot of messages this hour. Give Marcus a minute." }, 429);
+      await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: "sms_in", ms: 0, data: { text, ch: "app" } });
+      const reply = await marcusAI(inv, text, "app").catch((e) => { console.log("marcus app", e); return ""; });
+      const done = marcusRemember(inv).catch((e) => console.log("mem", e));
+      const wu = (globalThis as any).EdgeRuntime?.waitUntil; if (wu) wu.call((globalThis as any).EdgeRuntime, done); else await done;
+      return json(req, { ok: true, replied: !!reply, messages: await list() });
+    }
+    return json(req, { messages: inv._pv ? [] : await list() });
+  }
   if (route === "ob-desk-sync") {
     // The key is either a function secret (DESK_SYNC_KEY) or, for whoever can't manage secrets, its SHA-256 in ob_kv "desk-sync" {sha256}.
     const got = req.headers.get("x-desk-key") || "", env0 = env("DESK_SYNC_KEY");
@@ -1495,7 +1622,9 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
         if (ok) sent++;
       }
     }
-    return json(req, { ok: true, sent });
+    // Marcus the trainer: from 10am to 4pm Pacific, a few reps per hourly run, at most one message each a day.
+    const coached = h >= 10 && h < 16 ? await marcusCoach(8).catch((e) => { console.log("coach", e); return 0; }) : 0;
+    return json(req, { ok: true, sent, coached });
   }
 
   if (route === "ob-board") {

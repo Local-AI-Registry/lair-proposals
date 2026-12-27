@@ -145,6 +145,13 @@
     }).join('');
     return '<div class="thread">' + html + '</div><p class="cs">Their link goes out on its own once they reply. Replies also ping Slack.</p>';
   }
+  // What Marcus remembers about this rep: the profile he rewrites after every conversation (texts and the app).
+  function memBox(m) {
+    m = m || {}; var rows = [['Who they are', m.summary], ['Goals', m.goals], ['Strengths', m.strengths], ['Working on', m.struggles], ['Said they\u2019d do', (m.commitments || []).map(function (c) { return c.what + (c.due ? ' (by ' + c.due + ')' : ''); })], ['Already taught', m.taught], ['Teaching next', m.next_lesson], ['Coaching style', m.style], ['Facts', m.facts]]
+      .filter(function (r) { return r[1] && (Array.isArray(r[1]) ? r[1].length : String(r[1]).trim()); });
+    if (!rows.length) return '';
+    return '<details class="mmem"><summary>What Marcus remembers</summary><dl>' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(Array.isArray(r[1]) ? r[1].join(' \u00b7 ') : r[1]) + '</dd>'; }).join('') + '</dl></details>';
+  }
   function pkgLink(i) { return i.link || ('https://salesops.localairegistry.com/join/?t=' + i.token); }
   // Previews open with a read-only key of their own (from ob-detail), never the rep's personal link. Demo data has no key.
   function pvLink(i, path) { return i.pv ? 'https://salesops.localairegistry.com/join/' + (path || '') + '?t=' + encodeURIComponent(i.pv) + '&pv=1' : pkgLink(i).replace('/join/?', '/join/' + (path || '') + '?') + '&pv=1'; }
@@ -451,12 +458,12 @@
     var tl = items.map(function (it) {
       var d = new Date(it.at).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }), sep = d !== day ? '<div class="tday">' + d + '</div>' : ''; day = d;
       var tm = new Date(it.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      if (it.k === 'sms_in') return sep + '<div class="bub in' + (it.e.data.group ? ' grp' : '') + '">' + (it.e.data.group ? '<span class="who">' + (it.e.data.from ? esc(it.e.data.from) + ', in the group text' : esc(first(i.name)) + ', in the group text') + '</span>' : '') + '<p>' + linkify(esc(it.e.data.text || '')) + '</p><time>' + tm + '</time></div>';
-      if (it.k === 'sms_out' || it.k === 'sms_fail') { var dd = it.e.data || {}; return sep + '<div class="bub out' + (it.k === 'sms_fail' ? ' fail' : '') + (dd.group ? ' grp' : '') + '"><span class="who">' + (dd.group ? 'Marcus, in the group text' : 'Marcus') + '</span><p>' + linkify(esc(String(dd.text || '').replace(/^\[Group text with [^\]]+\] /, ''))).replace(/\n/g, '<br>') + (dd.card ? '<span class="vc">&#128100; Contact card: Marcus Hale</span>' : '') + '</p><time>' + tm + (it.k === 'sms_fail' ? ' · Didn\'t send' + failWhy(dd.err) : it.e.at === lastOutAt ? (read ? ' · Read' : deliv ? ' · Delivered' : ' · Sent') : '') + '</time></div>'; }
+      if (it.k === 'sms_in') return sep + '<div class="bub in' + (it.e.data.group ? ' grp' : '') + '">' + (it.e.data.group ? '<span class="who">' + (it.e.data.from ? esc(it.e.data.from) + ', in the group text' : esc(first(i.name)) + ', in the group text') + '</span>' : it.e.data.ch === 'app' ? '<span class="who">' + esc(first(i.name)) + ', in the app</span>' : '') + '<p>' + linkify(esc(it.e.data.text || '')) + '</p><time>' + tm + '</time></div>';
+      if (it.k === 'sms_out' || it.k === 'sms_fail') { var dd = it.e.data || {}; return sep + '<div class="bub out' + (it.k === 'sms_fail' ? ' fail' : '') + (dd.group ? ' grp' : '') + '"><span class="who">' + (dd.group ? 'Marcus, in the group text' : dd.ch === 'app' ? 'Marcus, in the app' : dd.by === 'coach' ? 'Marcus, coaching' : 'Marcus') + '</span><p>' + linkify(esc(String(dd.text || '').replace(/^\[Group text with [^\]]+\] /, ''))).replace(/\n/g, '<br>') + (dd.card ? '<span class="vc">&#128100; Contact card: Marcus Hale</span>' : '') + '</p><time>' + tm + (it.k === 'sms_fail' ? ' · Didn\'t send' + failWhy(dd.err) : it.e.at === lastOutAt ? (read ? ' · Read' : deliv ? ' · Delivered' : ' · Sent') : '') + '</time></div>'; }
       return sep + '<div class="tact' + (it.good ? ' good' : '') + '"><i></i><div><b>' + it.h + '</b><span>' + it.sub + '</span>' + (it.bits && it.bits.length ? '<ul>' + it.bits.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '') + '</div><time>' + tm + '</time></div>';
     }).join('');
     var canText = i.phone && !i.archived;
-    $('pconv').innerHTML = convHead(i) + '<div class="tl" id="tl">' + tl + '</div>' +
+    $('pconv').innerHTML = convHead(i) + memBox(j.marcus) + '<div class="tl" id="tl">' + tl + '</div>' +
       (canText ? '<div class="sugg" id="sugg"><button type="button" class="sgbtn" id="sgo">&#10024; Suggest replies</button></div><div class="comp"><textarea id="mtxt" rows="1" placeholder="Text ' + esc(first(i.name)) + ' as Marcus"></textarea><button type="button" class="cta" id="msend">Send</button></div><p class="compn' + (j.streak >= (j.streak_max || 4) ? ' stop' : '') + '" id="compn">' + streakNote(j, i, replied) + '</p>' : '<p class="compn">' + (i.archived ? 'Canceled. Restore them to text again.' : 'No phone number, so email only.') + '</p>');
     bindHead(i);
     var tlEl = $('tl'); tlEl.scrollTop = tlEl.scrollHeight;

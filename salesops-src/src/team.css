@@ -547,3 +547,9 @@ body.ib-on{background:#F4F5F7;overflow:hidden}
 .tc label.wide .tf input:not([type=checkbox]){max-width:none}
 .bub p a.tlink{color:inherit;text-decoration:underline;text-underline-offset:2px;word-break:break-all;font-weight:600}
 .bub.in p a.tlink{color:#1F4FE0}
+/* What Marcus remembers */
+.mmem{margin:0 16px 10px;border:1px solid #E3E7EE;border-radius:12px;background:#FAFBFC;font-size:13.5px}
+.mmem summary{cursor:pointer;padding:9px 12px;font-weight:700;color:#2A3342}
+.mmem dl{margin:0;padding:0 12px 10px;display:grid;grid-template-columns:120px 1fr;gap:6px 10px}
+.mmem dt{color:#7A8494}.mmem dd{margin:0;color:#1B2433}
+@media (max-width:560px){.mmem dl{grid-template-columns:1fr}.mmem dd{margin-bottom:4px}}
