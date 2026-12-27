@@ -113,7 +113,7 @@
     ['scroll', 'mousemove', 'keydown', 'touchstart'].forEach(function (k) { addEventListener(k, function () { activeAt = Date.now(); }, { passive: true }); });
     setInterval(function () {
       if (document.visibilityState !== 'visible') return;
-      ev('tick', { sec: current(), idle: Date.now() - activeAt > 30000 }, 5000);
+      ev('tick', { sec: current(), tab: OB.tab || '', idle: Date.now() - activeAt > 30000 }, 5000);
     }, 5000);
     setInterval(function () { flush(); }, 10000);
     var marks = [25, 50, 75, 90, 100], hit = {};

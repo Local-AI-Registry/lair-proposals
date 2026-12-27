@@ -333,6 +333,7 @@
     P.m.querySelector('.tprog i').style.width = Math.round((P.step + 1) / total() * 100) + '%';
     if (P.step < L) {
       var l = c.lessons[P.step];
+      if (window.OB) OB.track('lesson', { course: c.title, lesson: l.t, n: P.step + 1, of: L, sec: 'training' });
       body.innerHTML = '<span class="eye">Lesson ' + (P.step + 1) + ' of ' + L + '</span><h3>' + esc(l.t) + '</h3>' + (l.art ? '<div class="tillo">' + SV[l.art]() + '</div>' : '') +
         (l.body || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
         (l.cards ? '<div class="tflips">' + l.cards.map(function (x) { return '<button type="button" class="tflip"><span class="tf1"><b>' + esc(x[0]) + '</b><em>Tap to flip</em></span><span class="tf2"><b>' + esc(x[0]) + '</b>' + esc(x[1]) + '<em>' + esc(x[2]) + '</em></span></button>'; }).join('') + '</div>' : '') +

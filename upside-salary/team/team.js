@@ -146,6 +146,15 @@
     return '<div class="thread">' + html + '</div><p class="cs">Their link goes out on its own once they reply. Replies also ping Slack.</p>';
   }
   // What Marcus remembers about this rep: the profile he rewrites after every conversation (texts and the app).
+  // How the rep uses Sales Ops after signing: last visit, active days, time per tab, training read and passed.
+  function useBox(u) {
+    if (!u) return '';
+    var rows = [['Last on Sales Ops', u.last_seen_ago], ['Active days', u.days_active_14 + ' of the last 14 \u00b7 ' + u.visits_30 + ' visits in 30 days'], ['Last 7 days', u.minutes_7 + ' min' + (u.by_area && u.by_area.length ? ': ' + u.by_area.map(function (a) { return a[0] + ' ' + a[1]; }).join(', ') : '')],
+      ['Training', (u.courses && u.courses.length ? u.courses.map(function (c) { return c[0] + ' ' + c[1] + '/' + c[2]; }).join(' \u00b7 ') : 'No courses opened') + (u.passed && u.passed.length ? ' \u00b7 ' + u.passed.length + ' passed' : '')],
+      ['Quizzes', (u.quizzes || []).slice(-4).join(' \u00b7 ')], ['Pages read', (u.pages || []).map(function (p) { return p[0] + ' ' + p[1] + '%'; }).join(', ')]].filter(function (r) { return r[1]; });
+    var cold = !u.last_seen || /never|([4-9]|\d\d) days/.test(u.last_seen_ago);
+    return '<details class="mmem' + (cold ? ' cold' : '') + '"' + (cold ? ' open' : '') + '><summary>Sales Ops usage' + (cold ? ' \u00b7 hasn\u2019t been back' : '') + '</summary><dl>' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl></details>';
+  }
   function memBox(m) {
     m = m || {}; var rows = [['Who they are', m.summary], ['Goals', m.goals], ['Strengths', m.strengths], ['Working on', m.struggles], ['Said they\u2019d do', (m.commitments || []).map(function (c) { return c.what + (c.due ? ' (by ' + c.due + ')' : ''); })], ['Already taught', m.taught], ['Teaching next', m.next_lesson], ['Coaching style', m.style], ['Facts', m.facts]]
       .filter(function (r) { return r[1] && (Array.isArray(r[1]) ? r[1].length : String(r[1]).trim()); });
@@ -463,7 +472,7 @@
       return sep + '<div class="tact' + (it.good ? ' good' : '') + '"><i></i><div><b>' + it.h + '</b><span>' + it.sub + '</span>' + (it.bits && it.bits.length ? '<ul>' + it.bits.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '') + '</div><time>' + tm + '</time></div>';
     }).join('');
     var canText = i.phone && !i.archived;
-    $('pconv').innerHTML = convHead(i) + memBox(j.marcus) + '<div class="tl" id="tl">' + tl + '</div>' +
+    $('pconv').innerHTML = convHead(i) + useBox(j.usage) + memBox(j.marcus) + '<div class="tl" id="tl">' + tl + '</div>' +
       (canText ? '<div class="sugg" id="sugg"><button type="button" class="sgbtn" id="sgo">&#10024; Suggest replies</button></div><div class="comp"><textarea id="mtxt" rows="1" placeholder="Text ' + esc(first(i.name)) + ' as Marcus"></textarea><button type="button" class="cta" id="msend">Send</button></div><p class="compn' + (j.streak >= (j.streak_max || 4) ? ' stop' : '') + '" id="compn">' + streakNote(j, i, replied) + '</p>' : '<p class="compn">' + (i.archived ? 'Canceled. Restore them to text again.' : 'No phone number, so email only.') + '</p>');
     bindHead(i);
     var tlEl = $('tl'); tlEl.scrollTop = tlEl.scrollHeight;

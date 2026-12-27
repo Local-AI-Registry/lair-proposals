@@ -217,10 +217,47 @@ async function marcusActivity(inv: any) {
   for (const t of (tch || []).reverse()) out.push(`${PTD(t.at)}: ${nm[t.lead_id] || "a lead"}, ${t.summary}`);
   const { data: tr } = await db.from("ob_events").select("at,data").eq("invite_id", inv.id).eq("type", "click").eq("data->>sec", "training").gte("at", new Date(Date.now() - 60 * 864e5).toISOString()).order("at", { ascending: true }).limit(40);
   if (tr && tr.length) out.push("Training: " + [...new Set(tr.map((e: any) => String(e.data?.text || "")))].slice(-12).join("; "));
-  const { data: op } = await db.from("ob_events").select("at").eq("invite_id", inv.id).eq("type", "open").order("at", { ascending: false }).limit(1);
-  out.push(op && op[0] ? `Last opened the hub: ${PTD(op[0].at)} PT` : "Hasn't opened the hub yet.");
+  const u = await repUsage(inv).catch(() => null);
+  if (u) out.push(u.text);
+  out.push(`Their Sales Ops link (to send if they need to get back in${repLocked(inv) ? "; they sign in with Google there" : ""}): ${invLink(inv)}`);
   const goal = Number(inv.profile?.goals?.[weekKey()]) || 0; if (goal) out.push(`Their number this week: ${goal} owners`);
   return out.join("\n");
+}
+// How the rep uses Sales Ops: visits, time per tab or page, what they read in training, quizzes. From the tracker's events.
+const TAB_NAMES: Record<string, string> = { home: "Home", training: "Training", near: "Near me", links: "Leads", wins: "Wins", pay: "Pay", kit: "Marketing", account: "Account" };
+async function repUsage(inv: any) {
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const evs = await allRows(() => db.from("ob_events").select("type,page,data,at").eq("invite_id", inv.id).not("sid", "in", "(sms,coach)").gte("at", since).order("at", { ascending: true }), 40000);
+  const day = (x: string) => ptDate(new Date(x)).toDateString();
+  const opens = evs.filter((e: any) => e.type === "open");
+  const lastSeen = evs.length ? evs[evs.length - 1].at : "";
+  const days14 = new Set(evs.filter((e: any) => Date.now() - Date.parse(e.at) < 14 * 864e5).map((e: any) => day(e.at))).size;
+  const mins: Record<string, number> = {}; let m7 = 0;
+  for (const e of evs) if (e.type === "tick" && !e.data?.idle && Date.now() - Date.parse(e.at) < 7 * 864e5) {
+    const k = e.page === "hub" ? (TAB_NAMES[e.data?.tab] || "Home") : e.page; mins[k] = (mins[k] || 0) + 5 / 60; m7 += 5 / 60;
+  }
+  const lessons = new Map<string, string>(); for (const e of evs) if (e.type === "lesson") lessons.set(`${e.data?.course}: ${e.data?.lesson}`, e.at);
+  const courses: Record<string, { n: number; of: number }> = {};
+  for (const e of evs) if (e.type === "lesson") { const c = String(e.data?.course || ""); courses[c] = { n: Math.max(courses[c]?.n || 0, Number(e.data?.n) || 0), of: Number(e.data?.of) || 0 }; }
+  const quizzes = evs.filter((e: any) => e.type === "click" && /^Quiz /.test(String(e.data?.text || ""))).map((e: any) => String(e.data.text));
+  const pages: Record<string, number> = {}; for (const e of evs) if (e.type === "depth" && e.page !== "hub") pages[e.page] = Math.max(pages[e.page] || 0, Number(e.data?.pct) || 0);
+  const tr = inv.profile?.training || {}, passed = Object.entries(tr).filter(([, v]: any) => (v?.best || 0) >= 80).map(([k]) => k);
+  const ago = (x: string) => { const d = Math.floor((Date.now() - Date.parse(x)) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
+  const sum = {
+    last_seen: lastSeen, last_seen_ago: lastSeen ? ago(lastSeen) : "never (in the last 30 days)", days_active_14: days14, visits_30: opens.length,
+    minutes_7: Math.round(m7), by_area: Object.entries(mins).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => [k, Math.round(v)]),
+    courses: Object.entries(courses).map(([c, v]) => [c, v.n, v.of]), lessons_read: lessons.size, quizzes: quizzes.slice(-8), passed,
+    pages: Object.entries(pages).map(([k, v]) => [k, v]),
+  };
+  const lines = [
+    `Last on Sales Ops: ${sum.last_seen_ago}. Active ${days14} of the last 14 days, ${opens.length} visits in 30 days, about ${sum.minutes_7} minutes in the last 7 days.`,
+    sum.by_area.length ? "Time in the last 7 days: " + sum.by_area.map(([k, v]) => `${k} ${v} min`).join(", ") : "",
+    sum.courses.length ? "Training courses read: " + sum.courses.map(([c, n, of]) => `${c} (${n} of ${of} lessons)`).join("; ") : "Hasn't opened a training course in the last 30 days.",
+    passed.length ? `Quizzes passed: ${passed.length}` : "",
+    quizzes.length ? "Recent quiz scores: " + quizzes.slice(-4).join("; ") : "",
+    sum.pages.length ? "Onboarding pages read (furthest scroll): " + sum.pages.map(([k, v]) => `${k} ${v}%`).join(", ") : "",
+  ].filter(Boolean);
+  return { sum, text: lines.join("\n") };
 }
 async function marcusMsgs(invId: string, n = 40) {
   const { data } = await db.from("ob_events").select("type,data,at").eq("invite_id", invId).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: false }).limit(n);
@@ -265,15 +302,18 @@ async function marcusCoach(limit = 10) {
     if (lastIn && Date.now() - Date.parse(lastIn.at) < 3 * 36e5) continue;
     if (msgs.some((e: any) => e.type === "sms_out" && e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by) && Date.now() - Date.parse(e.at) < 864e5)) continue;   // the team stepped in
     const quietOuts = (() => { let k = 0; for (const e of [...msgs].reverse()) { if (e.type === "sms_in") break; if (e.data?.by === "coach") k++; } return k; })();
-    if (quietOuts >= 2) continue;   // two coaching texts with no reply: wait for them
+    const lastCoach = msgs.filter((e: any) => e.data?.by === "coach").pop();
+    if (quietOuts >= 2 && lastCoach && Date.now() - Date.parse(lastCoach.at) < 5 * 864e5) continue;   // two coaching texts with no reply: give them 5 days
+    if (quietOuts >= 4) continue;   // still nothing after that: the team takes it from here
     const mem = await marcusMem(inv.id); if (mem === null) return n;
     n++;
     const act = await marcusActivity(inv), fn = firstName(inv.profile?.preferred || inv.name);
     const sys = `You are Marcus Hale, the sales coach and trainer for Local AI Registry and Lumis Cognition reps. Once a day you decide whether to reach out to a rep with ONE short, genuinely useful message. Reasons, best first:
+0. If they haven't been on Sales Ops in 4 or more days, or never since signing, that's today's message: warm, no guilt, one reason to come back (the next lesson, a lead, their number), and their Sales Ops link from the activity on its own line. If they keep not opening links, tell them to save your contact so links open with one tap.
 1. Something timely in their activity: a meeting coming up (give 2 or 3 prep pointers), a proposal being read (nudge to call), a lead gone quiet (suggest the follow-up), a commitment they made that's due, a win to celebrate.
 2. Otherwise, teach one small lesson: the "Teach next" topic from their memory, or another topic they haven't been taught, made concrete for their situation. End with a light question or a tiny task so they reply.
 3. If nothing is useful today, or they're clearly busy and moving, send nothing.
-Text like a warm, sharp human coach: 1 to 3 short sentences, under 450 characters, plain text, no markdown, no em dashes, at most one emoji. Never invent facts, numbers, links, prices or policies. Never mention other reps. Don't repeat something you said in the last week.
+Text like a warm, sharp human coach: 1 to 3 short sentences, under 450 characters, plain text, no markdown, no em dashes, at most one emoji. Never invent facts, numbers, links, prices or policies. Write any link in full, starting with https://, on its own line. Never mention other reps. Don't repeat something you said in the last week.
 Return JSON only: {"send": true|false, "text": "...", "topic": "the lesson topic if you taught one, else empty", "why": "one line for the team"}`;
     const prompt = `Rep's first name: ${fn}\n\nWhat Marcus remembers:\n${memText(mem)}\n\nTheir activity:\n${act}\n\nRecent messages (oldest first):\n${msgs.slice(-20).map(msgLine).join("\n")}\n\nTraining topics: ${MARCUS_TOPICS}\n\nTraining notes:\n${MARCUS_KB.slice(0, 9000)}`;
     const g = await gemini("marcus-coach", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 600, temperature: 0.6 } });
@@ -328,7 +368,7 @@ How you text:
 - Give tips and tricks from the training: the "I know a guy" segue, the 10-second phone demo, the guarantee line ("And here's the best part. It's guaranteed."), the price counters, the three-way text intro with Steve.
 - Be their guide to the hub. Nudge them, one thing at a time, toward what they haven't done yet: Sales Training 101 first, then the Training courses (titles and a certificate signed by Steve and Aneesh); the Marketing tab to add Local AI Registry to LinkedIn (looks great and brings the most intros) and set up Instagram (bio lines, logos, ready posts, repost the Lumis 2026 Wrapped reel); Near me to find businesses AI isn't naming, with a visit plan and proof to show on their phone; Leads to log everyone they talk to so the credit is theirs; adding the hub to their home screen (More, then Add to your home screen). Only for reps who have signed: link straight to a tab by putting #training, #kit, #near or #links at the end of their full dashboard link. Never write a bare #training or similar on its own. If they haven't signed yet, don't send them to hub tabs at all; help them read their package and sign.
 - The hub's Home screen has one "Today" card with their next step: write down 10 owners they already know (their warm list), then Marcus writes a first text to each one that they send from their own phone, then they pick their number for the week (owners they'll reach out to by Friday). Points come only from real results: 25 per owner they reach, 250 per booked call, 1,000 per close the team confirms. Training earns titles and a certificate, not points. The Wins tab (under More) has real client case studies with ChatGPT screenshots they can show on their phone or text to an owner. Milestones: first lead by day 7, first booked call by day 14, first close by day 45.
-- When it helps, point them to the right part of their dashboard or their booking link. Only share links that appear in the context below. Never make up links, numbers, prices, dates, stats or policies. The go-to stat: 3 in 4 Google searches for a local business now show an AI answer at the top (Local AI Registry research). Other approved stats (always name the source, use one at a time): AI use to find a local business went from 9% to 52% in one year (SOCi 2026); 45% use ChatGPT or other AI for local recommendations, up from 6% (BrightLocal 2026); 47% of US adults used AI to find a local business last month (Yext 2026); people completely trust AI tools about as much as experts and more than friends and family, 20% vs 19% (BCG); AI visitors are 3x more likely to become leads (Orbit Media, 97 sites); ChatGPT visitors convert 31% higher than regular Google visitors (Visibility Labs); only 1 in 15 sources AI cites is the business's own site (Local AI Registry research). Never say people trust AI more than their best friend.
+- When it helps, point them to the right part of their dashboard or their booking link. Only share links that appear in the context below, written in full starting with https:// on their own line. Never make up links, numbers, prices, dates, stats or policies. The go-to stat: 3 in 4 Google searches for a local business now show an AI answer at the top (Local AI Registry research). Other approved stats (always name the source, use one at a time): AI use to find a local business went from 9% to 52% in one year (SOCi 2026); 45% use ChatGPT or other AI for local recommendations, up from 6% (BrightLocal 2026); 47% of US adults used AI to find a local business last month (Yext 2026); people completely trust AI tools about as much as experts and more than friends and family, 20% vs 19% (BCG); AI visitors are 3x more likely to become leads (Orbit Media, 97 sites); ChatGPT visitors convert 31% higher than regular Google visitors (Visibility Labs); only 1 in 15 sources AI cites is the business's own site (Local AI Registry research). Never say people trust AI more than their best friend.
 - Never explain the guarantee's fine print or conditions. "Guaranteed" and stop.
 - Pay: talk only about the rep's own pay, from the context below; their agreement wins. Never share what other levels or other reps earn, even if asked; say Aneesh can walk them through it. Their monthly share is paid every month each client pays. The 3-month bonus is paid once for each client still paying on day 91 (a "Stayer"), bigger when they closed it on their own. Anyone can close on their own after passing Bridgette's demo check. They move up a level automatically as their Stayers grow; quote only the next step given in the context, never its pay. Never project or promise earnings.
 - Reps don't need Steve for every lead. The intro is the job and the team takes it from there. Reps who passed the demo check and want the bigger 3-month bonus can run the demo and close it themselves.
@@ -586,8 +626,15 @@ async function obSendInvite(inv: any) {
 
 /* Texts: TextBee (your own Android phone as the gateway, 300 free a month) or Textbelt (pay per text). Whichever key is set. */
 let LAST_SMS_ERR = "";
+// Links in texts: always the full https:// address, with a space before it, so the phone turns it into a tappable link.
+function smsLinks(body: string) {
+  return String(body || "")
+    .replace(/(^|[^\w\/.@-])((?:[a-z0-9-]+\.)*(?:localairegistry\.com|lumiscognition\.com|calendly\.com)(?:\/[^\s]*)?)/gi, (m, pre, u) => pre + "https://" + u)
+    .replace(/([^\s(])(https?:\/\/)/g, "$1 $2");
+}
 async function smsSend(to: string, body: string, card = false, tries = 1): Promise<boolean> {
   LAST_SMS_ERR = "";
+  body = smsLinks(body);
   if (!to) { LAST_SMS_ERR = "no phone"; return false; }
   if (/\+1555\d{7}/.test(to)) { console.log("dry-run text", to, body.slice(0, 80)); return !/FAILTEST/.test(body); }
   if (env("BLOOIO_KEY")) {
@@ -684,7 +731,7 @@ async function obRepData(inv: any) {
 // ---- Rep lead desk: each rep's own account leads, with a timeline filled in from Calendly and the proposal tracker ----
 const FREE_MAIL = new Set(["gmail.com", "googlemail.com", "yahoo.com", "hotmail.com", "outlook.com", "live.com", "icloud.com", "me.com", "aol.com", "msn.com", "comcast.net", "att.net", "proton.me", "protonmail.com"]);
 const mailDomain = (e: string) => { const d = String(e || "").toLowerCase().split("@")[1] || ""; return d && !FREE_MAIL.has(d) ? d : ""; };
-const LEAD_COLS = "id,at,updated_at,business,city,contact,phone,email,people,profile,how,stage,note,next_at,next_text,slugs,confirmed_at";
+const LEAD_COLS = "id,at,updated_at,business,place_id,city,contact,phone,email,people,profile,how,stage,note,next_at,next_text,slugs,confirmed_at";
 // The draft account profile on each lead (what the account will look like once they sign).
 const PROFILE_KEYS = ["industry", "website", "locations", "size", "decision", "plan", "value", "competitors"];
 // Until the profile column exists (onboarding.sql), leave it out instead of failing every lead read.
@@ -1199,7 +1246,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       }
       let replies: string[] = [];
       try { replies = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)).replies || []; } catch { replies = []; }
-      replies = replies.map((x) => String(x).replace(/\s*—\s*/g, ", ").replace(/https?:\/\//g, "").trim()).filter(Boolean).slice(0, 3);
+      replies = replies.map((x) => String(x).replace(/\s*—\s*/g, ", ").trim()).filter(Boolean).slice(0, 3);
       return json(req, { replies, group: groupMode });
     }
     if (route === "ob-calendly-setup") {
@@ -1299,7 +1346,8 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const leads = (leads0 || []).map((l: any) => l.stage === "signed" ? l : { id: l.id, business: l.business });
       const streak = inv ? await obStreak(inv.id) : 0;
       const marcus = inv ? await marcusMem(inv.id) : null;
-      return json(req, { marcus: marcus || {}, streak, streak_max: STREAK_MAX, leads: leads || [], invite: inv ? { ...inv, token: repLocked(inv) ? "" : inv.token } : inv, events: evs || [], signature: sig || null, pv: inv ? await pvKey(inv.id) : "", link: inv ? invLink(inv) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
+      const usage = inv && inv.signed_at ? (await repUsage(inv).catch(() => null))?.sum || null : null;
+      return json(req, { marcus: marcus || {}, usage, streak, streak_max: STREAK_MAX, leads: leads || [], invite: inv ? { ...inv, token: repLocked(inv) ? "" : inv.token } : inv, events: evs || [], signature: sig || null, pv: inv ? await pvKey(inv.id) : "", link: inv ? invLink(inv) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
     }
   }
 
@@ -1674,7 +1722,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       // Marcus writes the first text to someone on the rep's warm list. The rep sends it from their own phone.
       const { data: l } = await db.from("ob_leads").select("*").eq("id", str(b.id, 60)).eq("invite_id", inv.id).single();
       if (!l) return json(req, { error: "Couldn't find that person." }, 404);
-      const code = await ensureCode(inv), link = (code ? repLink(code) : OB_BOOK()).replace(/^https?:\/\//, "");
+      const code = await ensureCode(inv), link = code ? repLink(code) : OB_BOOK();
       const who = firstName(l.contact || l.business), rep = firstName(inv.profile?.preferred || inv.name);
       const fallback = `Hey ${who}! Random question. Have you checked if ChatGPT recommends ${l.contact ? l.business : "your business"} when someone asks for the best one nearby? I just joined a team that gets local businesses named by AI. Guaranteed. Worth a quick look: ${link}`;
       const sys = "You write one short, warm text message from a sales rep to someone they already know who owns or runs a local business. Plain words, like a friend texting. 2 to 3 short sentences, under 320 characters. No em dashes, no emojis, no hashtags, no exclamation-heavy hype. Mention that they just joined Local AI Registry, a team that gets local businesses named when people ask ChatGPT or Google's AI for a recommendation, and that it's guaranteed. Never mention terms, prices or conditions. Never invent facts about the person. End with the link exactly as given. Return JSON {\"text\": string}.";
@@ -1938,7 +1986,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const ip = clientIp(req); const ua = (req.headers.get("user-agent") || "").slice(0, 300);
     const hasOpen = b.events.some((e: any) => e && e.t === "open");
     const g = hasOpen ? await geo(ip, req) : { city: "", region: "", country: "" };
-    const rows = b.events.slice(0, 150).filter((e: any) => e && typeof e.t === "string").map((e: any) => ({ invite_id: inv.id, sid: String(b.sid || "").slice(0, 40), page: String(e.p || b.page || "").slice(0, 30),
+    const rows = b.events.slice(0, 150).filter((e: any) => e && typeof e.t === "string" && !/^(sms|coach|chat)/.test(e.t)).map((e: any) => ({ invite_id: inv.id, sid: /^(sms|coach)$/.test(String(b.sid || "")) ? "web" : String(b.sid || "").slice(0, 40), page: String(e.p || b.page || "").slice(0, 30),
       type: e.t.slice(0, 20), ms: Math.max(0, Math.min(600000, Math.round(Number(e.ms) || 0))), data: JSON.parse(JSON.stringify(e.d || {}).slice(0, 2000) || "{}"),
       ...(e.t === "open" ? { ip, ua, city: g.city, region: g.region, country: g.country } : {}) }));
     if (rows.length) await db.from("ob_events").insert(rows);

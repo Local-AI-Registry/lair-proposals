@@ -1120,3 +1120,5 @@ section.on .pw-okp{stroke-dasharray:90;stroke-dashoffset:90;animation:pwDraw .45
 @media (max-width:760px){.mcbtn{bottom:calc(92px + env(safe-area-inset-bottom));right:14px;padding:8px}.mcbtn .mct{display:none}
   .mcpanel{inset:0;width:auto;max-width:none;height:auto;border-radius:0;border:0;z-index:300}body.mc-on{overflow:hidden}}
 @media (prefers-reduced-motion:reduce){.mcb.typing i{animation:none}}
+.lsec h3 .laud{float:right;font:700 13px/1 var(--text);color:#fff;background:var(--blue);padding:7px 12px;border-radius:999px;text-decoration:none;text-transform:none;letter-spacing:0}
+.lsec h3 .laud:hover{filter:brightness(1.1)}
