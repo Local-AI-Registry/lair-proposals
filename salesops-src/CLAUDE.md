@@ -73,7 +73,7 @@ Never edit the built files in the `salesops` repo by hand, or the redirect stubs
 
 ## Zara Fontaine (the AI coach)
 - Zara replaced Marcus Hale in Dec 2026: same texting number, same history (internal names keep "marcus": `ob_marcus`, `ob-marcus`, `marcusAI()`).
-- Her portrait is the pencil "Job Fair" style from the Lumis campus (`lumis/campus/t/s106.webp, the Job Fair's "Vera"`), saved as `upside-salary/zara.jpg` and published at
+- Her portrait is the pencil "Job Fair" style from the Lumis campus (`lumis/campus/t/s106.webp`, the Job Fair's "Vera")`), saved as `upside-salary/zara.jpg` and published at
   `/zara.jpg` and `/join/zara.jpg`. The contact card uses it unless `OB_SMS_PHOTO_URL` points to another (non-Marcus) photo.
 - Her voice lives in one place, `ZARA_VOICE` in onboard.ts. Group texts still wake her for "Marcus" as well as "Zara".
 - Audit practice: Zara plays the owner of the demo med spa, screen by screen, from the audit site's `ai-audit/training/steps.json`
