@@ -16,7 +16,7 @@ const THREAD=[
  [5.04,'dl','Delivered']];
 const chat=$('#chat');
 const bubble=(cls,html,at)=>{const e=document.createElement('div');e.className='msg '+cls;e.innerHTML=html;e.at=at;return e};
-THREAD.forEach(([at,c,t])=>chat.append(bubble(c,c==='vc'?'<img src="art/layla.webp" alt=""><div><b>Layla Nassar</b><small>'+L0.tel+'</small></div><em>›</em>':esc(t),at)));
+THREAD.forEach(([at,c,t])=>chat.append(bubble(c,c==='vc'?'<img src="art/layla.webp?v=3" alt=""><div><b>Layla Nassar</b><small>'+L0.tel+'</small></div><em>›</em>':esc(t),at)));
 
 /* visitor texts Layla: lands on her phone, she answers, and she carries it forward */
 const MEM={mail:'',topic:''};
