@@ -1132,3 +1132,14 @@ section.on .pw-okp{stroke-dasharray:90;stroke-dashoffset:90;animation:pwDraw .45
 .laudlock li.ok{color:#1B2433}.laudlock li.ok::before{background:#12B76A;border-color:#12B76A}
 .laudlock li.ok::after{content:"";position:absolute;left:5px;top:9px;width:6px;height:3px;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg)}
 .laudlock p{margin:0}
+/* Audit practice with Marcus: screens in the chat, the header button and the Training card */
+.mcb.wide{max-width:92%}
+.mcimg{display:block;margin-top:6px;border-radius:12px;overflow:hidden;border:1px solid #E3E7EE;background:#fff}
+.mcimg img{display:block;width:100%;height:auto}
+.mcdemo{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--blue)}
+.mcprac{border:1px solid #E3E7EE;background:#fff;color:#0B1A2E;border-radius:999px;padding:7px 11px;font:600 12.5px/1 var(--text);cursor:pointer;white-space:nowrap}
+.mcprac:hover{border-color:var(--blue);color:var(--blue)}
+.tprac{display:flex;flex-direction:column;gap:4px;width:100%;margin:0 0 14px;text-align:left;border:1px solid #CFDAF8;border-radius:18px;padding:18px 20px;background:#F3F6FE;color:#0B1A2E;cursor:pointer;font:inherit}
+.tprac b{font-size:17px}.tprac span:last-child{color:#46526A;font-size:14.5px;line-height:1.45}
+.tprac:hover{border-color:var(--blue)}
+@media (max-width:760px){.mcprac{padding:7px 9px;font-size:12px}}

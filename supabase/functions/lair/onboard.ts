@@ -1047,9 +1047,91 @@ async function obOpened(inviteId: string) {
   }
   return m;
 }
+// ---------- Audit practice with Marcus: he plays the owner, shows each screen of the real audit, the rep says what they'd say ----------
+// Screens come from the audit site itself (ai-audit/training/steps.json, re-shot by lair-audit's audit-training workflow on every
+// change), so practice always matches the audit. Talking points live here, keyed by chapter id and step.
+const AUDIT_SITE = "https://audit.localairegistry.com/ai-audit/";
+const RULE_SAY = ["People don't search anymore, they ask, in whole questions. AI picks whoever matches all of it.", "Google gave ten choices; AI gives one answer. If it doesn't say your name, they never hear it.", "AI doesn't rank websites. It checks what reviews, news, maps and local lists say, and recommends who it can trust.", "AI trusts you when your name, phone and address match everywhere. Old info splits you into several weak businesses.", "AI can only recommend what it can read. If a service is only in a picture, or not on your site, AI doesn't know you offer it.", "Whoever AI trusts first gets named, gets reviews and gets named more. It snowballs, for you or for a rival."];
+const TALK: Record<string, { ask: string; points: string[]; model: string }> = {
+  ...Object.fromEntries(RULE_SAY.map((m, i) => [`how:${i + 1}`, { ask: `Rule ${i + 1} is on the screen. Say it to me, the owner, in your own words. One or two sentences.`, points: ["The rule's idea in plain words", "Short, no jargon", "Ties it to their business or their customers"], model: m }])),
+  "score:1": { ask: "This is my score: 43, and the top rival nearby is at 74. What do you say, and what do you do right after?", points: ["Read the headline out loud", "Say what the score means: how often AI names them compared with rivals", "Pause and let it land, or ask how it feels", "No pitching yet"], model: "This is your AI score, 43 out of 100. It's how often AI names you when people ask for what you do. The top med spa near you is at 74. (pause) Did you expect that?" },
+  "score:2": { ask: "Now I'm looking at the leaderboard. What do you point out?", points: ["Name the rival AI picks more often", "Ask if they know them", "Mention Google visits or reviews side by side, briefly"], model: "AI names Amazon Aesthetics more than anyone. Do you know them? You can see their Google visits and reviews right next to yours." },
+  "score:3": { ask: "This screen says what it's worth. How do you walk me through it?", points: ["Searches a month, times 2.3% that become customers, times average spend", "Ask for my real average spend and move the slider", "Frame it as money going to someone else now"], model: "About 680 people a month search for what you offer here. About 2.3% become patients. At your average visit, that's this much a month, and right now most of it goes to someone AI names instead. What's your real average spend? Let's set it." },
+  "ask:1": { ask: "Here are the searches. What do I need to know about this table?", points: ["These are real searches people make in my area", "Checked in Google and four AIs (ChatGPT, Gemini, Perplexity, Claude)", "Green means AI named me", "Point to one search I care about"], model: "These are real searches people make around you, checked in Google, ChatGPT, Gemini, Perplexity and Claude. Green means AI named you. Look at lip filler: that's one you care about, and AI skips you." },
+  "ask:2": { ask: "Now it shows who shows up when it isn't me. What do you say?", points: ["Show who takes their spot", "Ask who they lose patients to", "Let the owner react before moving on"], model: "When it isn't you, this is who AI names instead. Is that who you lose patients to?" },
+  "checks:1": { ask: "What's this Blueprint thing? Explain it like I'm busy.", points: ["One verified record of the business", "It feeds all 11 things AI checks", "One team instead of separate vendors", "Simple, under 20 seconds"], model: "We build one verified record of your business, the Blueprint, and it feeds all 11 places AI checks. One source of truth everywhere AI looks, run by one team instead of nine vendors." },
+  "checks:2": { ask: "Here are my 11 checks. Walk me through them.", points: ["Pick the one or two that hurt most, don't read all 11", "Say each in plain words", "Tie it back to a rule (looking the same everywhere, what AI can read)"], model: "I won't read all 11. These two matter most: your directory listings don't match, and that's rule 4, AI trusts what looks the same everywhere. And your services aren't written on your site, so AI can't read them." },
+  "why:1": { ask: "Why should I believe this works?", points: ["Results from businesses like theirs, after we started", "Proof, not promises", "Only say what's on the screen"], model: "Here's what happened to practices like yours after we started. This med spa went from a score in the 40s to the 80s. That's the proof, not a promise." },
+  "plan:1": { ask: "OK, what does it cost?", points: ["Value before cost: what a top spot is worth next to the price", "One team, one Blueprint, all 11 checks", "The guarantee: in AI answers by day 90, or billing stops"], model: "A top spot here is worth about $6,700 a month in ads. We're $5,000, one team, all 11 checks. And it's guaranteed: you're in AI answers by day 90, or billing stops until you are." },
+  "plan:2": { ask: "Will it actually pay for itself?", points: ["The number of new patients that covers the price", "Use my own numbers from the questions", "Ask if that number is realistic for me"], model: "It pays for itself at 2 to 10 new patients a month, using your own numbers. How many new patients do you see a month now? Does that sound doable?" },
+  "plan:3": { ask: "How is this different from my SEO agency?", points: ["Only say what's on the screen", "It replaces several vendors with one plan", "Don't bash other agencies"], model: "Side by side: an SEO agency covers some of this list. We cover all of it, plus the AI part they don't touch, as one plan. Your agency isn't wrong, it's just built for ten blue links." },
+  "plan:4": { ask: "What happens after I sign?", points: ["Month by month: foundation, clean-up, content, authority, reach", "The day 90 guarantee", "Keeps it simple"], model: "Month one is the foundation, then clean-up, content, authority and reach. By day 90 you're in AI answers, guaranteed." },
+  "prop:1": { ask: "Sum it up for me.", points: ["Where they are now", "What it would take", "What gets fixed first", "Check for questions"], model: "You're at 43, the top rival is at 74. It takes the Blueprint and the 11 checks. First we fix your listings and your service pages. What questions do you have?" },
+  "prop:2": { ask: "I like it, but $5,000 is a lot. What now?", points: ["Acknowledge the concern, don't argue", "Use a line from objection training (pays for itself, guarantee, month to month)", "Hand off: book the call with the team, don't negotiate price", "Send the proposal by email or text from the page"], model: "That's fair, it's a real number. It pays for itself at a few new patients, it's month to month, and it's guaranteed by day 90. Let's get you on a call with Steve to talk it over. I'll text you this proposal now." },
+};
+async function auditSteps(): Promise<{ version: string; url: string; steps: any[] } | null> {
+  const { data: kv } = await db.from("ob_kv").select("v").eq("k", "audit-steps").maybeSingle();
+  if (kv?.v?.at && Date.now() - Date.parse(kv.v.at) < 36e5 && kv.v.steps?.length) return kv.v;
+  const j = await fetch(AUDIT_SITE + "training/steps.json", { headers: { "cache-control": "no-cache" } }).then((r) => r.ok ? r.json() : null).catch(() => null);
+  if (!j?.steps?.length) return kv?.v?.steps?.length ? kv.v : null;
+  const v = { version: String(j.version || ""), url: String(j.url || AUDIT_SITE), steps: j.steps, at: new Date().toISOString() };
+  if (kv?.v?.version && kv.v.version !== v.version) {
+    const miss = v.steps.filter((x: any) => !TALK[`${x.id}:${x.step}`]).map((x: any) => `${x.chapter} ${x.step} (${x.title})`);
+    await slack(`The audit changed, and the rep training screenshots updated with it.${miss.length ? ` These screens have no talking points for Marcus's audit practice yet: ${miss.join("; ")}. Add them to TALK in onboard.ts.` : ""}`);
+  }
+  await db.from("ob_kv").upsert({ k: "audit-steps", v });
+  return v;
+}
+const PRACTICE_PASS = 0.7;
+async function practiceGet(invId: string) { const { data } = await db.from("ob_kv").select("v").eq("k", "practice:" + invId).maybeSingle(); return data?.v || null; }
+const practiceSet = (invId: string, v: any) => db.from("ob_kv").upsert({ k: "practice:" + invId, v });
+async function practiceSay(inv: any, text: string, extra: any = {}) { await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: "sms_out", ms: 0, data: { text, by: "practice", ch: "app", ...extra } }); }
+async function practiceShow(inv: any, P: any, S: any, lead = "") {
+  const st = S.steps[P.i], t = TALK[`${st.id}:${st.step}`];
+  const ask = t ? t.ask : `This screen is "${st.title}". What would you say to me here?`;
+  await practiceSay(inv, `${lead ? lead + "\n\n" : ""}Screen ${P.i + 1} of ${S.steps.length} · ${st.chapter}${st.title ? `: ${st.title}` : ""}\n\n${ask}`, { img: AUDIT_SITE + "training/" + st.img, demo: `${S.url}#${st.id}`, step: P.i + 1, of: S.steps.length });
+}
+async function practiceStart(inv: any) {
+  const S = await auditSteps(); if (!S) return false;
+  const P = { i: 0, tries: 0, scores: [] as number[], version: S.version, started: new Date().toISOString(), done_at: (await practiceGet(inv.id))?.done_at || null, best: (await practiceGet(inv.id))?.best || 0, active: true };
+  await practiceSet(inv.id, P);
+  await practiceShow(inv, P, S, `Let's practice the audit. I'll play Dana, the owner of Hello Smooth Med Spa, and you run it like a real call. I'll show you each screen here and you tell me what you'd say. If you can, open the demo on a laptop and click along:\n${S.url}\n\n${S.steps.length} screens, about 15 minutes. You can stop anytime and pick up where you left off.`);
+  return true;
+}
+async function practiceAnswer(inv: any, text: string) {
+  const P = await practiceGet(inv.id), S = await auditSteps();
+  if (!P?.active || !S) return false;
+  if (/^\s*(stop|pause|quit|exit|end practice)\s*[.!]?\s*$/i.test(text)) { await practiceSet(inv.id, { ...P, active: false }); await practiceSay(inv, `Paused at screen ${P.i + 1}. Tap "Practice the audit" anytime to pick up from here.`); return true; }
+  const st = S.steps[Math.min(P.i, S.steps.length - 1)], t = TALK[`${st.id}:${st.step}`];
+  const sys = `You are Marcus Hale, a sales coach, running an audit role-play with a new rep. You also play Dana, the owner of Hello Smooth Med Spa (score 43, area average 45, top rival 74, rival Amazon Aesthetics), who is warm but busy and a little skeptical. The rep just said what they'd say on one screen of the AI visibility audit. Grade it against the key points: pass if they covered most of them in plain, confident words (it doesn't have to be word for word). Return JSON only:
+{"pass": true|false, "score": 0-100, "owner": "Dana's short, in-character reaction (one sentence, or empty if they failed)", "coach": "your coaching in 1 to 3 short sentences: what was good, and the one thing to add or change. Plain words, no em dashes, no markdown."}`;
+  const prompt = `Screen: ${st.chapter} ${st.step}: ${st.title}\nWhat Dana asked: ${t ? t.ask : "What would you say here?"}\nKey points: ${t ? t.points.join("; ") : "Explain the screen in plain words and ask a question"}\nA strong answer sounds like: ${t ? t.model : "(none)"}\n\nThe rep said: "${text.slice(0, 1200)}"`;
+  const g = await gemini("practice", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 500, temperature: 0.3 } });
+  let o: any = {}; try { o = g.ok ? JSON.parse(g.text.replace(/^```(json)?|```$/g, "").trim()) : {}; } catch { o = {}; }
+  if (!g.ok) { await practiceSay(inv, "Give me a sec, I couldn't grade that one. Send it again?"); return true; }
+  const clean = (x: any) => String(x || "").replace(/\u2014/g, ", ").replace(/\*\*/g, "").trim();
+  const pass = !!o.pass, tries = P.tries + 1;
+  if (!pass && tries < 2) { await practiceSet(inv.id, { ...P, tries }); await practiceSay(inv, `${clean(o.coach)}\n\nTry it once more.`); return true; }
+  const scores = [...P.scores]; scores[P.i] = pass ? (tries === 1 ? 1 : 0.75) : 0;
+  const lead = pass ? `${o.owner ? `Dana: "${clean(o.owner)}"\n\n` : ""}${clean(o.coach)}` : `${clean(o.coach)}\n\nHere's one way to say it: "${t ? t.model : "Explain what's on screen in one sentence, then ask a question."}"`;
+  const i = P.i + 1;
+  if (i >= S.steps.length) {
+    const pct = scores.reduce((a, b) => a + (b || 0), 0) / S.steps.length, ok = pct >= PRACTICE_PASS;
+    const best = Math.max(Number(P.best) || 0, Math.round(pct * 100));
+    await practiceSet(inv.id, { ...P, i, tries: 0, scores, active: false, best, last_pct: Math.round(pct * 100), finished: new Date().toISOString(), done_at: P.done_at || (ok ? new Date().toISOString() : null) });
+    await practiceSay(inv, `${lead}\n\nThat's the whole audit! You scored ${Math.round(pct * 100)}%. ${ok ? "That's a pass. Next step: a practice audit with Bridgette, then the team clears you to run real ones. Want me to set it up?" : `You need ${Math.round(PRACTICE_PASS * 100)}% to pass. Run it again when you're ready; the screens you missed are where to focus.`}`);
+    if (ok) await slack(`${inv.name} passed the audit practice with Marcus (${Math.round(pct * 100)}%).`);
+    await marcusRemember(inv).catch(() => {});
+    return true;
+  }
+  const N = { ...P, i, tries: 0, scores };
+  await practiceSet(inv.id, N);
+  await practiceShow(inv, N, S, lead);
+  return true;
+}
 // ---------- Audit access: reps run live AI audits once they finish the audit training and the team clears them ----------
 // The pass is "rp_<rep id>_<signature>": lair-api asks ob-audit-pass-check whether it's live, so clearing a rep off stops it.
-const AUDIT_COURSES: [string, string][] = [["ai-basics", "How AI search works"], ["why-ai", "Why practices struggle, and how AI helps"], ["spokes", "How we do it: the 11 spokes"], ["stats", "Stats to memorize"], ["first-talk", "The first conversation"], ["objections", "Objection handling"]];
+const AUDIT_COURSES: [string, string][] = [["rules", "How AI picks: the 6 rules"], ["ai-basics", "How AI search works"], ["why-ai", "Why practices struggle, and how AI helps"], ["spokes", "How we do it: the 11 spokes"], ["stats", "Stats to memorize"], ["first-talk", "The first conversation"], ["objections", "Objection handling"]];
 async function auditSecret() {
   const { data } = await db.from("ob_kv").select("v").eq("k", "audit-pass").maybeSingle();
   if (data?.v?.secret) return String(data.v.secret);
@@ -1067,7 +1149,8 @@ async function auditStatus(inv: any) {
   const tr = inv.profile?.training || {};
   const { count } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("page", "training").eq("type", "depth").in("data->>pct", ["75", "90", "100"]);
   const reqs = [{ k: "101", t: "Read Sales Training 101", done: (count || 0) > 0 },
-    ...AUDIT_COURSES.map(([k, t]) => ({ k, t: `Pass ${t}`, done: (Number(tr[k]?.best) || 0) >= 80 }))];
+    ...AUDIT_COURSES.map(([k, t]) => ({ k, t: `Pass ${t}`, done: (Number(tr[k]?.best) || 0) >= 80 })),
+    { k: "practice", t: "Practice the audit with Marcus", done: !!(await practiceGet(inv.id))?.done_at }];
   const trained = reqs.every((r) => r.done), cl = inv.profile?.audit_cleared || null;
   const cleared = !!(cl && cl.on);
   return { reqs, trained, cleared, cleared_by: cleared ? cl.by || "" : "", ready: trained && cleared && !!inv.signed_at && !inv.archived };
@@ -1590,7 +1673,15 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const b = JSON.parse((await req.text()) || "{}");
     const inv = await obInvite(String(b.t || ""));
     if (!inv || !inv.signed_at) return json(req, { error: "Sign your agreement first." }, 403);
-    const list = async () => (await marcusMsgs(inv.id, 80)).filter((e: any) => !e.data?.group).map((e: any) => ({ at: e.at, me: e.type === "sms_in", text: String(e.data?.text || "").replace(/^\[Group text with [^\]]+\] /, ""), ch: e.data?.ch === "app" ? "app" : "text", team: e.type === "sms_out" && !!e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by) }));
+    const list = async () => (await marcusMsgs(inv.id, 120)).filter((e: any) => !e.data?.group).map((e: any) => ({ at: e.at, me: e.type === "sms_in", text: String(e.data?.text || "").replace(/^\[Group text with [^\]]+\] /, ""), ch: e.data?.ch === "app" ? "app" : "text", img: e.data?.img || "", demo: e.data?.demo || "", team: e.type === "sms_out" && !!e.data?.by && !["auto", "ai", "fallback", "coach", "practice"].includes(e.data.by) }));
+    if (b.action === "practice") {
+      if (inv._pv) return json(req, { error: "Preview only. Changes aren't saved here." }, 403);
+      const P = await practiceGet(inv.id), S = await auditSteps();
+      if (!S) return json(req, { error: "The audit screens didn't load. Try again in a minute." }, 503);
+      if (P && P.i > 0 && P.i < S.steps.length && P.version === S.version && b.restart !== true) { await practiceSet(inv.id, { ...P, active: true }); await practiceShow(inv, P, S, "Welcome back! Picking up where we left off."); }
+      else await practiceStart(inv);
+      return json(req, { ok: true, messages: await list() });
+    }
     if (b.action === "send") {
       if (inv._pv) return json(req, { error: "Preview only. Changes aren't saved here." }, 403);
       const text = String(b.text || "").trim().slice(0, 1500);
@@ -1598,6 +1689,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const { count } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_in").eq("data->>ch", "app").gte("at", new Date(Date.now() - 36e5).toISOString());
       if ((count || 0) >= 30) return json(req, { error: "That's a lot of messages this hour. Give Marcus a minute." }, 429);
       await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: "sms_in", ms: 0, data: { text, ch: "app" } });
+      if (await practiceAnswer(inv, text).catch((e) => { console.log("practice", e); return false; })) return json(req, { ok: true, replied: true, practice: true, messages: await list() });
       const reply = await marcusAI(inv, text, "app").catch((e) => { console.log("marcus app", e); return ""; });
       const done = marcusRemember(inv).catch((e) => console.log("mem", e));
       const wu = (globalThis as any).EdgeRuntime?.waitUntil; if (wu) wu.call((globalThis as any).EdgeRuntime, done); else await done;

@@ -473,9 +473,11 @@ window.OBIcon = window.OBIcon || function () { return ""; };
   function mcDraw() {
     var box = $('mclist'); if (!box) return;
     var last = '';
-    box.innerHTML = (MC.msgs.length ? '' : '<p class="mcempty">Ask Marcus anything: what to say to an owner, how to handle a pushback, what to do next. He remembers your texts too.</p>') + MC.msgs.map(function (m) {
+    box.innerHTML = (MC.msgs.length ? '' : '<p class="mcempty">Ask Marcus anything: what to say to an owner, how to handle a pushback, what to do next. He remembers your texts too.</p><p class="mcempty"><button type="button" class="cpy" data-mcprac>Practice the AI audit with Marcus</button></p>') + MC.msgs.map(function (m) {
       var d = new Date(m.at).toDateString(), sep = d !== last ? '<p class="mcday">' + new Date(m.at).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + '</p>' : ''; last = d;
-      return sep + '<div class="mcb ' + (m.me ? 'me' : 'him') + '"><p>' + mcLink(m.text).replace(/\n/g, '<br>') + '</p><time>' + new Date(m.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + (m.ch === 'text' ? ' \u00b7 by text' : '') + (m.team ? ' \u00b7 from the team' : '') + '</time></div>';
+      var img = m.img && /^https:\/\/audit\.localairegistry\.com\//.test(m.img) ? '<a class="mcimg" href="' + esc(m.img) + '" target="_blank" rel="noopener"><img src="' + esc(m.img) + '" alt="The audit screen Marcus is asking about" loading="lazy"></a>' : '';
+      var demo = m.demo && /^https:\/\/audit\.localairegistry\.com\//.test(m.demo) ? '<a class="mcdemo" href="' + esc(m.demo) + '" target="_blank" rel="noopener">Open this screen in the demo</a>' : '';
+      return sep + '<div class="mcb ' + (m.me ? 'me' : 'him') + (img ? ' wide' : '') + '"><p>' + mcLink(m.text).replace(/\n/g, '<br>') + '</p>' + img + demo + '<time>' + new Date(m.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + (m.ch === 'text' ? ' \u00b7 by text' : '') + (m.team ? ' \u00b7 from the team' : '') + '</time></div>';
     }).join('') + (MC.busy ? '<div class="mcb him typing"><p><i></i><i></i><i></i></p></div>' : '');
     box.scrollTop = box.scrollHeight;
   }
@@ -486,12 +488,20 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     else clearInterval(MC.t);
     mcDot();
   }
+  // Audit practice: Marcus plays the owner of the demo business and shows each screen of the real audit; the rep answers in the chat.
+  function mcPractice(restart) {
+    if (OB.preview) return; if (!$('mcbtn')) mcMount(); if (!MC.open) mcOpen(true); if (MC.busy) return;
+    MC.busy = true; mcDraw(); track('click', { text: 'Started the audit practice with Marcus', sec: 'marcus' });
+    post('ob-marcus', { action: 'practice', restart: !!restart }).then(function (j) { MC.busy = false; MC.msgs = j.messages || MC.msgs; mcDraw(); mcMark(); })
+      .catch(function (x) { MC.busy = false; MC.msgs.push({ at: new Date().toISOString(), me: false, text: x.message, ch: 'app' }); mcDraw(); });
+  }
+  window.OBPractice = mcPractice;
   function mcMount() {
     if ($('mcbtn') || OB.preview) return;
     var b = document.createElement('button'); b.type = 'button'; b.id = 'mcbtn'; b.className = 'mcbtn'; b.setAttribute('aria-label', 'Message Marcus');
     b.innerHTML = '<span class="mcav">M</span><span class="mct">Message Marcus</span>';
     var pn = document.createElement('section'); pn.id = 'mcpanel'; pn.className = 'mcpanel'; pn.hidden = true; pn.setAttribute('aria-label', 'Chat with Marcus');
-    pn.innerHTML = '<header><span class="mcav">M</span><div><b>Marcus Hale</b><span>Your coach. Same chat as your texts.</span></div><button type="button" class="mcx" id="mcx" aria-label="Close">\u00d7</button></header><div class="mclist" id="mclist" aria-live="polite"></div>' +
+    pn.innerHTML = '<header><span class="mcav">M</span><div><b>Marcus Hale</b><span>Your coach. Same chat as your texts.</span></div><button type="button" class="mcprac" data-mcprac title="Marcus plays the owner and walks you through every screen of the audit">Practice the audit</button><button type="button" class="mcx" id="mcx" aria-label="Close">\u00d7</button></header><div class="mclist" id="mclist" aria-live="polite"></div>' +
       '<form id="mcform" class="mcform"><textarea id="mcin" rows="1" maxlength="1500" placeholder="Message Marcus" aria-label="Message Marcus"></textarea><button type="submit" class="cta">Send</button></form>';
     document.body.appendChild(b); document.body.appendChild(pn);
     b.onclick = function () { mcOpen(!MC.open); };
@@ -506,6 +516,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
         .catch(function (x) { MC.busy = false; MC.msgs.push({ at: new Date().toISOString(), me: false, text: x.message, ch: 'app' }); mcDraw(); });
     });
     addEventListener('keydown', function (e) { if (e.key === 'Escape' && MC.open) mcOpen(false); });
+    pn.addEventListener('click', function (e) { if (e.target.closest('[data-mcprac]')) mcPractice(); });
     mcLoad();
   }
 
@@ -698,6 +709,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     var left = AUD.reqs.filter(function (r) { return !r.done; }).length;
     return '<div class="laudlock" id="laudlock" hidden><b>' + (AUD.trained ? 'Training done. One step left.' : 'Unlock live AI audits: ' + (AUD.reqs.length - left) + ' of ' + AUD.reqs.length + ' done') + '</b>' +
       '<ul>' + AUD.reqs.map(function (r) { return '<li class="' + (r.done ? 'ok' : '') + '">' + esc(r.t) + '</li>'; }).join('') + '<li class="' + (AUD.cleared ? 'ok' : '') + '">A practice audit with Bridgette, then the team clears you</li></ul>' +
+      (AUD.reqs.some(function (r) { return r.k === 'practice' && !r.done; }) ? '<p><button type="button" class="cpy" data-audprac>Practice the audit with Marcus</button></p>' : '') +
       '<p>' + (AUD.trained ? '<button type="button" class="cpy" data-audmc>Ask Marcus to set up your practice audit</button>' : '<a class="cpy" href="#training" data-audtr>Go to Training</a>') + '</p></div>';
   }
   function leadPage(id, note, tab) {
@@ -892,6 +904,7 @@ window.OBIcon = window.OBIcon || function () { return ""; };
     var sk = e.target.closest('[data-tskip]'); if (sk) { SKIP[sk.getAttribute('data-tskip')] = 1; today(); return; }
     if (e.target.closest('[data-goalset]')) { goalPick(); return; }
     if (e.target.closest('[data-audtr]')) closeModal();
+    if (e.target.closest('[data-audprac]')) { closeModal(); mcPractice(); return; }
     if (e.target.closest('[data-audmc]')) { closeModal(); mcOpen(true); var mi = $('mcin'); if (mi) mi.value = 'I finished the audit training. Can you set up my practice audit with Bridgette?'; return; }
     var ak = e.target.closest('[data-laudlock]'); if (ak) { var lk = $('laudlock'); if (lk) lk.hidden = !lk.hidden; track('click', { text: 'Audit locked: opened the checklist', sec: 'leads' }); return; }
     var au = e.target.closest('[data-laudit]'); if (au) { var aid = au.getAttribute('data-laudit'), al = (LEADS || []).filter(function (x) { return x.id === aid; })[0]; track('click', { text: 'Ran the AI audit', sec: 'leads' }); if (al && !(al.t || []).some(function (t) { return /AI audit/.test(t[2] || '') && Date.now() - Date.parse(t[0]) < 864e5; })) leadEdit(aid, { log: 'Opened the AI audit' }); }
