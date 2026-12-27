@@ -171,7 +171,7 @@ const CALLS_KB = `Real questions from our audit calls, and what worked:
 - "How will we know it was you?": agree in writing who owns each of the 11 checks; the report shows what we did next to where they're named in AI.
 - "Your audit has something wrong" (wrong page, rivals outside their specialty, missed location): thank them, ask what looks off, fix it in writing within a day. Never defend a wrong number.
 - "Your average spend is off": it's an industry default. Ask their real number and move the slider live.
-- "Price is high": check scope first (what their team covers, which locations need full work), tie it to What it's worth. Reps never offer discounts; price changes: Steve.
+- "Price is high": check scope first, tie it to What it's worth. The one discount a rep can offer: the friends and family rate, $3,500 a month instead of $5,000 for the first 90 days; if they refer 3 paying accounts in those 90 days they keep $3,500 for life, otherwise it goes back to $5,000 after 90 days. Any other discount or smaller scope: Steve.
 - "We already get patients from AI": great, AI trusts them a little; point to the searches where they're left out.
 - "I need to run it by my partner": book 30 minutes with the decision maker now, send the audit link and a short summary today.
 - "Can I talk to a client like me?": yes, Steve sets it up with a client who agreed to take calls. Never name an unsigned or confidential client.
