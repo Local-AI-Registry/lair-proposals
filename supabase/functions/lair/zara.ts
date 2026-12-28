@@ -229,7 +229,7 @@ async function personAI(p: Any, text: string, ch: "text" | "email"): Promise<str
     : "Help with whatever they need. If something went wrong, say sorry first, own it, then say what you'll do next.";
   const sys = `${await me()}
 ${clock()}
-${p.role === "team" ? "" : "With customers and partners: they're right to feel how they feel. Apologize easily, never argue, never blame them. But don't promise refunds, discounts, prices, contract changes or dates. Say you'll take it to Steve or Aneesh and set escalate.\n"}Your goals right now: ${goals.length ? goals.join("; ") : "help new partners get started and win"}.
+${p.role === "team" ? "" : "With customers and partners: they're right to feel how they feel. Apologize easily, never argue, never blame them. But don't promise refunds, discounts, prices, contract changes or dates. Say you'll take it to Steve or Aneesh and set escalate.\n"}Your goals right now: ${goals.length ? goals.join("; ") : TEAM_JOB}.
 What this conversation needs: ${need}
 Always get the last word in, even if it's just "anytime!!". If you know something nice about them for sure, mention one thing, once.
 ${QUOTED}
@@ -275,10 +275,10 @@ ${clock()}
 You're talking to ${p.name}, your boss. Be easy to work with, upbeat and quick. Match their energy. If they're unhappy, say sorry once and fix it. If an ask looks like a mistake, say so in one line and then do what they decide.
 Do what they ask by filling in the JSON. Never say you did something that isn't in the JSON, and never say you can do something the JSON can't do. You can't make phone calls yet. ${env("RECALL_KEY") ? "You can join a Google Meet, Zoom or Teams call to take notes if they send the link." : "You can't join meetings yet: your meeting account isn't set up. Say that if they ask."}
 You can only message people you've met (listed below) or someone ${firstName(p.name)} gives you a phone number for right now.
-Return JSON only: {"reply":"your answer, 1 to 3 short sentences","tasks":[{"what":"clear standalone instruction","type":"research|message|remind","to":"person's full name for message, else empty","due":"ISO time with offset, or empty for now"}],"done":[ids of open tasks they cancelled],"goals":null or [the full new list of your goals, max 5, only if they changed them],"start":null or {"name":"","phone":"","email":"","as":"rep|customer"},"hobby":"new hobby if they gave you one, else empty","lesson":"if they corrected how you work or talk, the rule to remember in one short sentence, else empty","meet":null or {"url":"meeting link from their message","at":"ISO start time with offset, or empty for right now","title":""}}`;
+Return JSON only: {"reply":"your answer, 1 to 3 short sentences","tasks":[{"what":"clear standalone instruction","type":"research|write|message|remind (write = draft something, like a job post, score sheet or plan)","to":"person's full name for message, else empty","due":"ISO time with offset, or empty for now"}],"done":[ids of open tasks they cancelled],"goals":null or [the full new list of your goals, max 5, only if they changed them],"start":null or {"name":"","phone":"","email":"","as":"rep|customer"},"hobby":"new hobby if they gave you one, else empty","lesson":"if they corrected how you work or talk, the rule to remember in one short sentence, else empty","meet":null or {"url":"meeting link from their message","at":"ISO start time with offset, or empty for right now","title":""}}`;
   const o = await ask("z-boss", sys, `Your goals: ${goals.join("; ") || "none set yet"}\nOpen tasks: ${JSON.stringify(tasks || [])}\nMoney left right now: $${b.left.toFixed(2)}\nPeople you know: ${(ppl || []).map((x: Any) => `${nm(x)} (${x.role}, ${x.status}${x.mood?.word ? ", feeling " + x.mood.word : ""})`).join("; ") || "nobody yet"}\nWhat you did in the last day: ${(day || []).map((e: Any) => when(e.at) + " " + e.title).join("; ") || "nothing yet"}\n\nAbout ${firstName(p.name)}:\n${await brief(p)}\n\nYour messages:\n${await history(p)}\n\n${firstName(p.name)} just said:\n"""${text.slice(0, 4000)}"""`, 1100, 0.6);
   if (!o) return "Sorry, my head's full for a sec... give me a minute and send that again?";
-  for (const t of (o.tasks || []).slice(0, 5)) if (t?.what) { const due = Date.parse(t.due || ""); await db.from("zara_tasks").insert({ from_id: p.id, what: String(t.what).slice(0, 500), type: ["research", "message", "remind"].includes(t.type) ? t.type : "research", to_name: String(t.to || "").slice(0, 80), due_at: new Date(isFinite(due) ? due : Date.now()).toISOString() }); await log({ kind: "todo", title: `${firstName(p.name)} gave me something to do`, body: String(t.what), person_id: p.id }); }
+  for (const t of (o.tasks || []).slice(0, 5)) if (t?.what) { const due = Date.parse(t.due || ""); await db.from("zara_tasks").insert({ from_id: p.id, what: String(t.what).slice(0, 500), type: ["research", "write", "message", "remind"].includes(t.type) ? t.type : "research", to_name: String(t.to || "").slice(0, 80), due_at: new Date(isFinite(due) ? due : Date.now()).toISOString() }); await log({ kind: "todo", title: `${firstName(p.name)} gave me something to do`, body: String(t.what), person_id: p.id }); }
   const open = new Set((tasks || []).map((t: Any) => t.id)), done = (o.done || []).map(Number).filter((x: number) => open.has(x));
   if (done.length) await db.from("zara_tasks").update({ status: "cancelled" }).in("id", done);
   if (Array.isArray(o.goals) && o.goals.length) { await set("goals", { list: o.goals.slice(0, 5).map((x: Any) => String(x).slice(0, 160)), by: p.name }); await log({ kind: "todo", title: `${firstName(p.name)} set my goals`, body: o.goals.slice(0, 5).join(". "), person_id: p.id }); }
@@ -468,6 +468,38 @@ export async function mailCheck() {
   await set("google", { ...g, after: newest }); return n;
 }
 
+/* ---------- building the sales team: her main job ---------- */
+// The same 6 steps and lessons as her resume on lumiscognition.com/agents, so she works the way it says she does.
+const TEAM_JOB = "Build the sales team: find, start and coach partners until they win";
+const PLAYBOOK = `How you build a sales team, in 6 steps:
+1 Size it: count the buyers, then the reps you need. A new team and a grown team need a different shape.
+2 Hire it: 1 job post, 1 score sheet, the same questions for everyone, score right away. Hire for strengths. Warm intros from current partners come first.
+3 Start it: a 30, 60 and 90 day plan for each new rep. The first week matters most.
+4 Map it: fair areas so no one fights over a lead. Give each rep 1 kind of business. Test an area before you hire for it.
+5 Pay it: pay should reward the sale you want. You can suggest changes, only Steve and Aneesh decide pay.
+6 Coach it: practice every week, 1 fix at a time. Ask first, tell second. Coach the middle of the team, it moves the most.
+Also: same clear steps for every deal, write back to a lead within the hour, always have a reason to write.`;
+const STEPS = ["Size it", "Hire it", "Start it", "Map it", "Coach it", "Pay it"];
+const jobs = async () => { const g = (await get("goals", { list: [] })).list || []; return g.length ? g.join("; ") : TEAM_JOB; };
+async function teamFacts() {
+  const { data } = await db.from("ob_invites").select("id,name,email,phone,sent_at,first_open_at,signed_at").eq("archived", false).limit(300);
+  const { data: mm } = await db.from("ob_marcus").select("invite_id,mem").limit(300); const M: Any = {}; for (const m of mm || []) M[m.invite_id] = m.mem || {};
+  const R = (data || []).filter((i: Any) => !isTest(i.name) && !bossKey(i.phone, String(i.email).toLowerCase())), days = (x: string) => Math.floor((Date.now() - Date.parse(x)) / 864e5);
+  return `Partners: ${R.length}. Signed: ${R.filter((i: Any) => i.signed_at).length}. Reading their package: ${R.filter((i: Any) => !i.signed_at && i.first_open_at).length}. Haven't opened it: ${R.filter((i: Any) => !i.signed_at && !i.first_open_at).length}.\n` +
+    R.slice(0, 40).map((i: Any) => `${i.name}: ${i.signed_at ? `signed ${days(i.signed_at)} days ago` : i.first_open_at ? "opened, not signed" : `invited ${days(i.sent_at)} days ago, not opened`}${M[i.id]?.mood?.word ? ", feels " + M[i.id].mood.word : ""}${M[i.id]?.struggles?.[0] ? ", stuck on " + M[i.id].struggles[0] : ""}`).join("\n");
+}
+async function buildTeam(): Promise<boolean> {
+  const st = await get("team", { i: 0, past: [] }), step = STEPS[st.i % STEPS.length]; await setNow("think", `Building the team: ${step.toLowerCase()}`);
+  let found = "", src: Any = {};
+  if (step === "Size it" || step === "Hire it") { const f = await search("z-team", step === "Hire it" ? `Where do companies find good commission-only or part-time B2B sales reps who already know local business owners (for example pharma, medical device or merchant services reps)? Find current, practical sources. Reply with JSON only: {"short":"3 short sentences"}` : `How many customers can one B2B sales rep who sells to local businesses usually handle, and how do small companies size a new sales team? Reply with JSON only: {"short":"3 short sentences"}`); if (f?.sources?.length) { found = String(f.o?.short || ""); src = { q: f.q, sources: f.sources }; } }
+  const o = await ask("z-team", `${await me()}\n${clock()}\n${PLAYBOOK}\nReturn JSON only: {"title":"what you did, 7 words or fewer","work":"the real piece of work, plain sentences, up to 120 words","next":"what you'll do next yourself, 1 short sentence","ask":"1 yes or no question for Steve, only if you can't go further without him, else empty"}`, `Your job: ${await jobs()}\nToday's step: ${step}\nThe team right now:\n${await teamFacts()}\n${found ? "What you just read: " + found + "\n" : ""}What you've already done:\n${(st.past || []).slice(-8).join("\n") || "nothing yet"}\n\nDo the next small real piece of this step. Use only the facts here, never made-up numbers. Name partners when it helps. You can't contact anyone you haven't met, spend money or change pay, so ask for those.`, 900, 0.6);
+  if (!o?.work) return false;
+  await set("team", { i: (st.i || 0) + 1, past: [...(st.past || []), `${step}: ${String(o.title)}. Next: ${String(o.next)}`.slice(0, 220)].slice(-20) });
+  await log({ kind: "team", title: human(o.title, 90), body: human(`${o.work}${o.next ? "\n\nNext: " + o.next : ""}`, 1400), data: { step, ...src, ask: String(o.ask || "") } });
+  if (o.ask) { const boss = await person({ phone: TEAM_PHONES.steve.phone }); if (boss && await streak(boss) < 3) await textPerson(boss, String(o.ask)); }
+  return true;
+}
+
 /* ---------- her work day ---------- */
 async function search(kind: string, q: string) {
   const g = await gemini(kind, { contents: [{ role: "user", parts: [{ text: q }] }], tools: [{ google_search: {} }] }); if (!g.ok) return null;
@@ -491,6 +523,11 @@ async function doTask(t: Any) {
       const ok = txt ? (inv ? await obText(inv, txt, false, 2, "coach") : await textPerson(hit[0], txt)) : false;
       result = ok ? `Done... texted ${firstName(hit[0].name)}!` : `I couldn't get a text through to ${firstName(hit[0].name)}. Want me to try again later?`;
     }
+  } else if (t.type === "write") {
+    await setNow("think", "Writing something up");
+    const o = await ask("z-write", `${await me()}\n${PLAYBOOK}\nReturn JSON only: {"title":"7 words or fewer","doc":"the finished piece, plain sentences, up to 350 words","text":"1 short casual sentence saying it's done"}`, `Your boss asked: ${t.what}\nThe team right now:\n${await teamFacts()}\nOnly use real facts. Where you'd need a number you don't have, say what's missing.`, 1800, 0.6);
+    if (o?.doc) await log({ kind: "team", title: human(o.title || "Something I wrote", 90), body: human(o.doc, 4000), person_id: boss?.id, data: { step: "Draft" } });
+    result = o?.doc ? `${human(o.text || "Done!", 200)} It's on my page: https://salesops.localairegistry.com/zara/` : "I got stuck writing that one, sorry... can you tell me a bit more about what you need?";
   } else if (t.type === "remind") result = `Hey, you asked me to remind you... ${t.what}`;
   else {
     await setNow("research", t.what);
@@ -516,9 +553,12 @@ async function oneThing(): Promise<string> {
     await mark("plan", today); await setNow("think", "Planning the day");
     const { data: tasks } = await db.from("zara_tasks").select("what,due_at").eq("status", "open").limit(10);
     const { data: reps } = await db.from("ob_invites").select("name,signed_at,first_open_at,sent_at").eq("archived", false).order("sent_at", { ascending: false }).limit(12);
-    const o = await ask("z-plan", `${await me()}\n${clock()}\nReturn JSON only: {"plan":"your plan for today, first person, 2 or 3 short sentences"}`, `Goals: ${((await get("goals", { list: [] })).list || []).join("; ") || "help new partners get started and win"}\nOpen tasks: ${JSON.stringify(tasks || [])}\nNewest partners: ${(reps || []).map((r: Any) => `${r.name}: ${r.signed_at ? "signed" : r.first_open_at ? "reading their package" : "hasn't opened it"}`).join("; ")}\nOnly use these facts.`);
+    const o = await ask("z-plan", `${await me()}\n${clock()}\nReturn JSON only: {"plan":"your plan for today, first person, 2 or 3 short sentences"}`, `Goals: ${await jobs()}\nOpen tasks: ${JSON.stringify(tasks || [])}\nNewest partners: ${(reps || []).map((r: Any) => `${r.name}: ${r.signed_at ? "signed" : r.first_open_at ? "reading their package" : "hasn't opened it"}`).join("; ")}\nOnly use these facts.`);
     if (o?.plan) { await log({ kind: "think", title: "Planned my day", body: human(o.plan) }); return "plan"; }
   }
+  // Building the team, twice a day. This is the job.
+  const tm = did.team?.d === today ? did.team.n : 0;
+  if ((tm === 0 && h >= 10) || (tm === 1 && h >= 13 && h < DAY_END - 1 && did.hobby === today)) { await mark("team", { d: today, n: tm + 1 }); if (await buildTeam()) return "team"; }
   // 3. Know who you're talking to, bosses first.
   await person({ phone: TEAM_PHONES.steve.phone }); await person({ phone: TEAM_PHONES.aneesh.phone });
   const { data: unread } = await db.from("zara_people").select("*").is("looked_up_at", null).neq("name", "").limit(50);
@@ -534,7 +574,7 @@ async function oneThing(): Promise<string> {
   if (did.idea !== today && h >= 14) {
     await mark("idea", today); await setNow("think", "Having a thought");
     const { data: ev } = await db.from("zara_events").select("title,body").in("kind", ["read", "research", "flag", "idea", "meet", "text_in"]).order("at", { ascending: false }).limit(45);
-    const o = (ev || []).length >= 5 ? await ask("z-idea", `${await me()}\nReturn JSON only: {"idea":"the idea in 7 words or fewer","why":"what you saw that made you think of it, and the first small step, 2 or 3 short sentences"}`, `Goals: ${((await get("goals", { list: [] })).list || []).join("; ") || "help new partners get started and win"}\nWhat you've seen lately:\n${(ev || []).map((e: Any) => `${e.title}: ${String(e.body).slice(0, 220)}`).join("\n")}\n\nHave one fresh idea. Look for a pattern across people, something everyone trips on, or two people who should meet. Only use what's above. Don't repeat an idea you already had.`, 500, 0.9) : null;
+    const o = (ev || []).length >= 5 ? await ask("z-idea", `${await me()}\nReturn JSON only: {"idea":"the idea in 7 words or fewer","why":"what you saw that made you think of it, and the first small step, 2 or 3 short sentences"}`, `Goals: ${await jobs()}\nWhat you've seen lately:\n${(ev || []).map((e: Any) => `${e.title}: ${String(e.body).slice(0, 220)}`).join("\n")}\n\nHave one fresh idea. Look for a pattern across people, something everyone trips on, or two people who should meet. Only use what's above. Don't repeat an idea you already had.`, 500, 0.9) : null;
     if (o?.idea && o.why) { await log({ kind: "idea", title: human(o.idea, 90), body: human(o.why, 500) }); return "idea"; }
   }
   // Friday afternoon: what worked this week, and one thing to change.
@@ -586,7 +626,7 @@ export async function tick() {
   }
   const b = await payday(); out.left = b.left;
   const { data: due } = await db.from("zara_tasks").select("*").eq("status", "open").lte("due_at", nowIso()).order("due_at").limit(2);
-  if (due?.length) { for (const t of due) if (b.left > 0 || t.type !== "research") await doTask(t).catch((e) => console.log("zara task", e)); return { ...out, tasks: due.length }; }
+  if (due?.length) { for (const t of due) if (b.left > 0 || !["research", "write"].includes(t.type)) await doTask(t).catch((e) => console.log("zara task", e)); return { ...out, tasks: due.length }; }
   const last = await get("lastSelf", {}), key = `${PT().toDateString()} ${PT().getHours()}`;
   if (last.key === key) { const n = await get("now", {}); if (Date.now() - Date.parse(n.at || 0) > 12 * 6e4 && n.doing !== "desk") await setNow("desk", "At my desk"); return out; }
   if (b.left < 0.03) { await log({ kind: "think", title: "Saving my budget", body: "I've used what I had for now. I'll pick it back up next hour." }); await set("lastSelf", { key }); return { ...out, broke: true }; }
@@ -625,7 +665,7 @@ export async function dash(b: Any, meRow: Any) {
   const { data: tasks } = await db.from("zara_tasks").select("id,what,due_at,status,result").neq("type", "followup").in("status", ["open", "doing"]).order("due_at").limit(20);
   const g = await get("google", null), bud = await budget();
   const { data: tdy } = await db.from("ob_ai_usage").select("cost_usd,kind").gte("at", new Date(Date.now() - 864e5).toISOString()).limit(5000);
-  return { boss, meets: !!env("RECALL_KEY"), lessons: await get("lessons", {}), me: { name: meRow.name }, now: await get("now", {}), working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: await get("hobby", { name: "birding" }), goals: (await get("goals", { list: [] })).list || [], tasks: tasks || [], budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
+  return { boss, meets: !!env("RECALL_KEY"), lessons: await get("lessons", {}), me: { name: meRow.name }, now: await get("now", {}), working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: await get("hobby", { name: "birding" }), goals: ((await get("goals", { list: [] })).list || []).length ? (await get("goals", {})).list : [TEAM_JOB], tasks: tasks || [], budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
 }
 export async function cronKey() { return String((await get("cron", {})).k || ""); }
 

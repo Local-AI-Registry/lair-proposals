@@ -94,3 +94,4 @@ Never edit the built files in the `salesops` repo by hand, or the redirect stubs
 - **Learning:** a boss's correction is saved for good (`zara_state.lessons.boss`). On Fridays she counts which texts got answers and updates her own lessons (style and timing only).
 - **Shower thought:** 1 idea a day after 2pm, on her dashboard. **Ownership:** each partner has a goal and next step (`zara_people.mem.own`).
 - **Meetings:** needs the `RECALL_KEY` secret (recall.ai, optional `RECALL_REGION`). A boss texts her the link. She shows up as `/zara/meet/`, says she's AI and recording, answers in chat, and texts notes after. Nothing said in a meeting can give her orders. Costs log as `meet`, outside her 25 cents.
+- **Her main job is building the sales team.** Twice a day `buildTeam()` does the next piece of the 6-step plan (same plan as her resume in `lumis/agents/people.js`). She can't contact strangers, spend money or change pay. She texts Steve a yes or no question instead.
