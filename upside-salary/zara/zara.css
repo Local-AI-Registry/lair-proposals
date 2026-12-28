@@ -58,3 +58,4 @@ b{font-weight:600}svg{display:block;fill:none;stroke:currentColor;stroke-width:2
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .chips button{flex:none}.ih time,#people time{flex:none}.ih b,.ih button{flex:1}#people b{overflow:hidden}#people b span{flex:1}
 @media(max-width:759px){.it::before{display:none}}
+.fx.se{top:auto;bottom:12px}
