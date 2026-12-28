@@ -9,6 +9,7 @@ cp -r $U/index.html $U/ob.js $U/terms.js $U/sign.js $U/rep.js $U/icons.js $U/kit
 cp -r $U/corporate $S/
 cp $U/sw.js $S/sw.js
 cp $U/zara.jpg $S/zara.jpg; cp $U/zara.jpg $S/join/zara.jpg
+rm -rf $S/zara; cp -r $U/zara $S/zara
 cp $U/team/team.js $S/team.js; cp $U/team/index.html $S/index.html
 cd $S && python3 - <<'PY'
 import glob

@@ -20,6 +20,8 @@ This folder is the source for **salesops.localairegistry.com**: the rep hub (`/j
 | Sales Training 101 handbook | `salesops-src/src/pb_body.html`, `salesops-src/src/pb.css` |
 | Company, compensation and agreement pages | `salesops-src/src/co_top.html`, `co_bot.html`, `agr_top.html`, `frag1.html`, `frag2.html`, `body2.html`, `template.html` |
 | Shared page plumbing (tracking, sign-in by link) | `upside-salary/ob.js`, `upside-salary/terms.js`, `upside-salary/sign.js` |
+| Zara's day (the dashboard at `/zara/`) | `upside-salary/zara/` (plain HTML, CSS and JS, copied as is) |
+| Zara as one entity: her people, timeline, bosses, budget, work day, email | `supabase/functions/lair/zara.ts` |
 | Backend: Zara's replies, texts, drips, leads, points, milestones, console API | `supabase/functions/lair/onboard.ts` |
 | Database tables | `supabase/onboarding.sql` (a record only; changes are run in the Supabase SQL editor) |
 
@@ -78,3 +80,13 @@ Never edit the built files in the `salesops` repo by hand, or the redirect stubs
 - Her voice lives in one place, `ZARA_VOICE` in onboard.ts. Group texts still wake her for "Marcus" as well as "Zara".
 - Audit practice: Zara plays the owner of the demo med spa, screen by screen, from the audit site's `ai-audit/training/steps.json`
   (re-shot by lair-audit's audit-training workflow). Talking points per screen: `TALK` in onboard.ts.
+
+### Zara as one entity (Dec 27, 2026)
+- **Her world** is `zara_people`, `zara_events` (timeline), `zara_tasks`, `zara_state`, plus the reps in `ob_*`. If someone isn't there, she hasn't met them.
+- **Bosses** are Steve and Aneesh, matched in code by phone or by an email Google verified. Only their messages can create tasks or goals. Don't move that check into a prompt.
+- **How she sounds** is `HOUSE_VOICE` in onboard.ts, used everywhere. `human()` in zara.ts strips dashes, lists and markdown from what she sends.
+- **She never brings up being AI, but says yes if someone asks.** She never makes up a human past. Keep it: California's bot law (Bus. & Prof. Code 17941) covers bots that hide what they are in a sale.
+- **Three-way text:** a boss adds her to a group, says her name and asks her to get someone started. She replies in the group, texts the new person, gets their email, looks them up, adds them to Sales Ops on `TERMS_REG`, and emails their package.
+- **Work day:** `ob-zara-tick` runs every 5 minutes. One thing of her own each working hour, 9 to 5 Pacific, no weekends or holidays. $0.25 an hour, carried forward up to $2. Replies to people are never cut off.
+- **Email** is off until she has her own Google mailbox (`zara...@` a team domain). A boss clicks "Turn on her inbox" on her dashboard while signed in as her.
+- **Test it:** `tests/zara/` runs the whole thing against a local database with fake AI, texts and mail.

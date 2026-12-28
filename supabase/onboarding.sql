@@ -135,3 +135,40 @@ create table if not exists ob_marcus (
   updated_at timestamptz default now()
 );
 alter table ob_marcus enable row level security;
+
+-- ---- Zara as one entity (Dec 27, 2026). Her own people, timeline, to-do list and settings. Edge function only: RLS on, no policies. ----
+create table if not exists zara_people (
+  id uuid primary key default gen_random_uuid(),
+  phone text unique, email text, name text default '', company text default '',
+  role text default 'contact',        -- boss | team | rep | customer | contact
+  status text default 'met',          -- met | awaiting_email | started
+  how_met text default '', introduced_by uuid references zara_people(id) on delete set null,
+  invite_id uuid references ob_invites(id) on delete set null,
+  profile jsonb default '{}'::jsonb,  -- public, professional facts only, with sources
+  mem jsonb default '{}'::jsonb, mood jsonb default '{}'::jsonb,
+  nudges int default 0, opted_out boolean default false,
+  looked_up_at timestamptz, last_in_at timestamptz, last_out_at timestamptz,
+  created_at timestamptz default now(), updated_at timestamptz default now()
+);
+create index if not exists zara_people_email on zara_people (email);
+create table if not exists zara_events (
+  id bigserial primary key, at timestamptz default now(),
+  kind text not null, title text default '', body text default '',
+  person_id uuid references zara_people(id) on delete cascade, thread text default '',
+  data jsonb default '{}'::jsonb, ref text unique
+);
+create index if not exists zara_events_at on zara_events (at desc);
+create index if not exists zara_events_person on zara_events (person_id, at desc);
+create table if not exists zara_tasks (
+  id bigserial primary key, from_id uuid references zara_people(id) on delete cascade,
+  what text not null, type text default 'research', to_name text default '',
+  due_at timestamptz default now(), status text default 'open', result text default '',
+  created_at timestamptz default now(), done_at timestamptz
+);
+create table if not exists zara_state (k text primary key, v jsonb default '{}'::jsonb, at timestamptz default now());
+alter table zara_people enable row level security; alter table zara_events enable row level security;
+alter table zara_tasks enable row level security; alter table zara_state enable row level security;
+grant all on zara_people, zara_events, zara_tasks, zara_state to service_role;
+grant usage, select on all sequences in schema public to service_role;
+insert into zara_state (k, v) values ('cron', jsonb_build_object('k', replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''))) on conflict (k) do nothing;
+select cron.schedule('zara-tick', '*/5 * * * *', $$ select net.http_post(url := 'https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-zara-tick', body := '{}'::jsonb, headers := jsonb_build_object('content-type', 'application/json', 'x-zara-key', (select v->>'k' from zara_state where k = 'cron'))) $$);

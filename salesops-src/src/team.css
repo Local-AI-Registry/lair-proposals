@@ -391,7 +391,7 @@ body.ib-on{background:#F4F5F7;overflow:hidden}
 .ibmark svg{width:26px;height:26px;display:block}
 .ibname{font:700 17px/1 var(--head);color:var(--ink);margin-right:14px}
 .ibtabs{display:flex;gap:4px;background:#F1F3F6;border-radius:999px;padding:3px}
-.ibtabs button{border:0;background:none;border-radius:999px;padding:7px 14px;font:600 14px/1 var(--text);color:#4B5563;cursor:pointer}
+.ibtabs a{color:#4B5563;text-decoration:none;font:600 14px/1 var(--text);padding:7px 14px;white-space:nowrap}.ibtabs button{border:0;background:none;border-radius:999px;padding:7px 14px;font:600 14px/1 var(--text);color:#4B5563;cursor:pointer}
 .ibtabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,26,46,.12)}
 .ibr{display:flex;align-items:center;gap:12px}
 .ibr .ctaw{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
