@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
+import { LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -305,7 +305,7 @@ async function marcusRemember(inv: any) {
  "taught": [up to 25 short topic names Zara has already taught or covered, keep old ones],
  "next_lesson": "one topic from the training to teach next, not already taught",
  "mood": {"score": 0-100, "word": "one word like Warm, Excited, Unsure, Quiet, Upset", "why": [up to 3 short reasons from what they actually did or said lately]},
- "style": "how they like to be coached, one line", "facts": [up to 8 useful personal or work facts they shared]}`;
+ "style": "how they like to be coached, one line", "facts": [up to 8 useful personal or work facts they shared],\n ${LATER}}\nIt is ${new Date().toISOString()} now.`;
   const prompt = `Rep: ${inv.name}. Signed: ${inv.signed_at ? "yes" : "no"}.\n\nOld memory (JSON):\n${JSON.stringify(old).slice(0, 6000)}\n\nNewest messages (oldest first):\n${msgs.map(msgLine).join("\n")}\n\nTheir activity:\n${act}\n\nTraining topics available: ${MARCUS_TOPICS}`;
   const g = await gemini("marcus-mem", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 1400, temperature: 0.2 } });
   if (!g.ok) return;
@@ -315,6 +315,7 @@ async function marcusRemember(inv: any) {
   const mem = { summary: String(m.summary || old.summary || "").slice(0, 600), goals: arr(m.goals, 5), strengths: arr(m.strengths, 5), struggles: arr(m.struggles, 5), commitments: arr(m.commitments, 6), taught: [...new Set([...arr(old.taught, 40), ...arr(m.taught, 25)].map(String))].slice(-40), next_lesson: String(m.next_lesson || "").slice(0, 120), style: String(m.style || old.style || "").slice(0, 200), facts: arr(m.facts, 8),
     mood: m.mood?.word ? { score: Math.max(0, Math.min(100, Math.round(Number(m.mood.score) || 50))), word: String(m.mood.word).slice(0, 14), why: arr(m.mood.why, 3).map((x: any) => String(x).slice(0, 80)), at: new Date().toISOString(), log: [...(old.mood?.log || []), [Date.now(), Math.round(Number(m.mood.score) || 50)]].slice(-20) } : old.mood || {} };
   await db.from("ob_marcus").upsert({ invite_id: inv.id, mem, updated_at: new Date().toISOString() });
+  await laterForRep(inv, m.later).catch((e) => console.log("later", e));
 }
 const MARCUS_TOPICS = "How AI search works; How AI really finds answers; How practices make money; Why practices struggle and how AI helps; The 11 spokes; Stats to memorize; Getting past the front desk; The first conversation; Follow-up that books calls; Objection handling; The warm list; The 10-second phone demo; The 'I know a guy' segue; The guarantee line; Price counters; The three-way text intro with Steve; Using your booking link; LinkedIn and Instagram setup; Logging leads and next steps";
 // Once a day per rep (weekdays, business hours): one useful message, or nothing.
@@ -1814,6 +1815,12 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const m = await obSession(req); if (!m) return json(req, { error: "Please sign in again." }, 401);
     const r: any = await dash(JSON.parse((await req.text()) || "{}"), m);
     return json(req, r, r.error ? 400 : 200);
+  }
+  if (route === "ob-zara-meet") {
+    if (url.searchParams.get("k") !== await meetKey()) return json(req, { ok: false }, 403);
+    const job = meetLine(await req.json().catch(() => ({}))).catch((e) => console.log("zara meet", e)), rt = (globalThis as any).EdgeRuntime;
+    if (rt?.waitUntil) rt.waitUntil(job); else await job;
+    return json(req, { ok: true });
   }
   if (route === "ob-zara-tick") {
     // Every 5 minutes from pg_cron, with a key that lives only in the database.

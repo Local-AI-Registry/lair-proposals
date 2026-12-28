@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light"><title>Zara in a meeting</title>
+<style>/* Her camera in a meeting. Shown at 1280 by 720. She sits, writes, looks up, and says what she is. */
+@font-face{font-family:Geist;src:url(../geist.woff2) format("woff2");font-weight:100 900}
+body{margin:0;height:100vh;background:#fdfdfd;overflow:hidden;font:500 30px Geist,Arial,sans-serif;color:#14161b;display:grid;place-items:center}
+.t{position:relative;height:100vh;aspect-ratio:4/3;animation:s 9s ease-in-out infinite alternate;transform-origin:50% 90%}.t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;transition:opacity 1.6s;opacity:0}.t .on{opacity:1}
+@keyframes s{from{transform:scale(1.01) rotate(-.3deg)}to{transform:scale(1.04) rotate(.3deg) translateY(-5px)}}
+p{position:fixed;right:36px;top:32px;margin:0;background:#fff;border-radius:99px;padding:16px 28px 16px 24px;box-shadow:0 8px 30px -8px rgba(22,30,54,.3);display:flex;gap:14px;align-items:center}p::before{content:"";width:16px;height:16px;border-radius:50%;background:#e2553d;animation:b 1.8s infinite}@keyframes b{50%{opacity:.35}}
+</style></head><body><div class="t"><img class="on" src="../art/think.webp" alt="Drawing of Zara taking notes"><img src="../art/email.webp" alt=""></div><p>AI taking notes</p>
+<script>const m=document.querySelectorAll('img');setInterval(()=>m.forEach(x=>x.classList.toggle('on')),14000)</script></body></html>

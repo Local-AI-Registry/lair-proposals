@@ -90,3 +90,7 @@ Never edit the built files in the `salesops` repo by hand, or the redirect stubs
 - **Work day:** `ob-zara-tick` runs every 5 minutes. One thing of her own each working hour, 9 to 5 Pacific, no weekends or holidays. $0.25 an hour, carried forward up to $2. Replies to people are never cut off.
 - **Email** is off until she has her own Google mailbox (`zara...@` a team domain). A boss clicks "Turn on her inbox" on her dashboard while signed in as her.
 - **Test it:** `tests/zara/` runs the whole thing against a local database with fake AI, texts and mail.
+- **Keeping her word:** `later()` saves a promise or a moment ("big pitch tomorrow") as a follow-up. It can only become a text to that same person.
+- **Learning:** a boss's correction is saved for good (`zara_state.lessons.boss`). On Fridays she counts which texts got answers and updates her own lessons (style and timing only).
+- **Shower thought:** 1 idea a day after 2pm, on her dashboard. **Ownership:** each partner has a goal and next step (`zara_people.mem.own`).
+- **Meetings:** needs the `RECALL_KEY` secret (recall.ai, optional `RECALL_REGION`). A boss texts her the link. She shows up as `/zara/meet/`, says she's AI and recording, answers in chat, and texts notes after. Nothing said in a meeting can give her orders. Costs log as `meet`, outside her 25 cents.
