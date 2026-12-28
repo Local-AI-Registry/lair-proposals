@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
+import { searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -102,6 +102,7 @@ export async function gemini(kind: string, body: any, model = env("OB_AI_MODEL")
     for (let k = 0; k < 2 && Date.now() < deadline; k++) {
       last = await geminiOnce(kind, body, m);
       if (last.ok) return last;
+      if ((body.tools || []).some((t: any) => t.google_search) && /exceeded your current quota/i.test(String(last.j?.error?.message || ""))) return last;
       const msg = String(last.j?.error?.message || "") + " " + String(last.j?.error?.status || "") + " " + String(last.j?.error?.code || "");
       if (/prepay|credit|billing|API key|permission|invalid/i.test(msg) && !/demand|overload|unavailable|503|429|RESOURCE_EXHAUSTED/i.test(msg)) return last;
       if (!/demand|overload|unavailable|503|500|429|RESOURCE_EXHAUSTED|not found|404/i.test(msg)) break;
@@ -123,7 +124,10 @@ async function geminiOnce(kind: string, body: any, model: string): Promise<{ ok:
   const cost = (inT * AI_IN() + outT * AI_OUT()) / 1e6 + (grounded && ok ? AI_GROUND() * Math.max(1, (j.candidates?.[0]?.groundingMetadata?.webSearchQueries || []).length) : 0);
   const err = ok ? null : String(j.error?.message || (r ? r.status : "no response")).slice(0, 300);
   await db.from("ob_ai_usage").insert({ kind, model, in_tok: inT, out_tok: outT, grounded, cost_usd: cost, ok, err }).then(() => null, () => null);
-  if (!ok && /prepay|credit|billing|quota|exhaust/i.test(err || "")) await aiAlert("depleted", `Gemini stopped working: ${err}`);
+  // The free Gemini plan has no web search at all and answers "quota". That isn't the credit running out, so no alert.
+  const noSearch = !ok && grounded && /exceeded your current quota/i.test(err || "");
+  if (noSearch) await searchIsOff();
+  if (!ok && !noSearch && /prepay|credit|billing|quota|exhaust/i.test(err || "")) await aiAlert("depleted", `Gemini stopped working: ${err}`);
   const text = ok ? (j.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join("") : "";
   return { ok, text, j };
 }
@@ -361,7 +365,7 @@ Return JSON only: {"send": true|false, "text": "...", "topic": "the lesson topic
   }
   return n;
 }
-async function marcusAI(inv: any, inbound: string, ch: "sms" | "app" = "sms"): Promise<string> {
+async function marcusAI(inv: any, inbound: string, ch: "sms" | "app" = "sms", justSentLink = false): Promise<string> {
   if (env("OB_AUTOREPLY") === "off" || !env("GEMINI_API_KEY") || (ch === "sms" && !inv.phone)) return "";
   const app = ch === "app";
   // One reply path for both: texts go out by text, app messages come back in the app.
@@ -418,7 +422,7 @@ Return JSON only: {"reply": string, "action": "none" | "group_bridgette" | "grou
 
 What you know (Sales Training 101, the official training):
 ${MARCUS_KB}\n\n${CALLS_KB}`;
-  const prompt = `Context about this rep:\n${ctx}\n\n${known ? "How you met and what you know:\n" + known + "\n\n" : ""}What you remember about them (your long-term memory, across text and the app):\n${memText(mem)}\n\n${actv ? "What they've been doing:\n" + actv + "\n\n" : ""}Recent messages, oldest first (text and the app are one conversation):\n${convo}\n\nThe rep just ${app ? "messaged you in the Sales Ops app" : "texted"}: "${inbound}"\n\nWrite Zara's next ${app ? "message (it shows in the app; you can be a bit longer if it helps, up to about 700 characters)" : "text"}. You are also their trainer: when it fits, teach one concrete thing.`;
+  const prompt = `Context about this rep:\n${ctx}\n\n${known ? "How you met and what you know:\n" + known + "\n\n" : ""}What you remember about them (your long-term memory, across text and the app):\n${memText(mem)}\n\n${actv ? "What they've been doing:\n" + actv + "\n\n" : ""}Recent messages, oldest first (text and the app are one conversation):\n${convo}\n\nThe rep just ${app ? "messaged you in the Sales Ops app" : "texted"}: "${inbound}"\n\nWrite Zara's next ${app ? "message (it shows in the app; you can be a bit longer if it helps, up to about 700 characters)" : "text"}. You are also their trainer: when it fits, teach one concrete thing.${justSentLink ? " IMPORTANT: seconds ago you already texted them their link and your contact card. Don't send, repeat or mention either one. Only answer what they asked. If there's nothing left to answer, reply is an empty string." : " Don't send a link you already sent in the last few messages."}`;
   const g = await gemini("marcus", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 900, temperature: 0.6 } });
   if (!g.ok) {
     // Never leave a rep hanging: a short holding text, and the team gets pinged to answer.
@@ -627,10 +631,10 @@ const obLink = (t: string) => `${OB_SITE}?t=${t}`;
 const OB_CONTACT = () => env("OB_SMS_NAME") || "Zara Fontaine, Local AI Registry";
 // Blooio only allows plain text until the person replies, so the first text has no link or card.
 // Blooio allows only plain text until the person replies, so the hello asks a real question. Any reply unlocks the link and card.
-const obSms = (inv: any) => `Hey ${firstName(inv.name)}! I'm Zara Fontaine, your dedicated sales support at Local AI Registry and Lumis Cognition. You can ask me about anything: how it all works, what to say to someone, your leads and your commission. Text me anytime. So great to meet you!\n\nA couple quick things:\n1. Can I send you my contact card? Save me so I don't end up in your iMessage spam.\n2. We sent your onboarding package to ${inv.email}. I'll send it over here too.\n\nJust say Yes 🙂 and I'll get it going.`;
+const obSms = (inv: any) => `Hey ${firstName(inv.name)}! It's Zara from Local AI Registry and Lumis... ${inv.invited_by_name && !/zara/i.test(inv.invited_by_name) ? firstName(inv.invited_by_name) + " asked me to get you all set up" : "I'm here to get you all set up"}. I just emailed your onboarding package to ${inv.email}. Want me to text it to you here too, with my contact card so you can save me?`;
 // Sent automatically once, the first time they reply: the link and the contact card.
-const obLinkSms = (inv: any) => `Here you go! Your onboarding package: ${invLink(inv)}\n\nAnd here's my card so you can save me.`;
-const obHubSms = (inv: any) => `Congrats ${firstName(inv.name)}, you're officially in! 🎉 Here's your hub, with your training, your leads, Near me and your marketing kit: ${invLink(inv)}\n\nThree things to do first:\n1. On your home screen, write down 10 owners you already know. I'll write the first text to each one for you.\n2. Read Sales Training 101 (about 20 minutes).\n3. Pick your number for this week: how many owners you'll reach out to by Friday.\n\nText me anytime. So excited to get you going!`;
+const obLinkSms = (inv: any) => `Here you go!${repLocked(inv) ? "" : " This link is just yours, so keep it to yourself"}\n\n${invLink(inv)}\n\nAnd here's my card so you can save me.`;
+const obHubSms = (inv: any) => `${firstName(inv.name)}!! You're officially in, congrats 🎉 Here's your hub\n\n${invLink(inv)}\n\nFirst thing... jot down 10 owners you already know on the home screen, and I'll write the first text to each one for you. Who's the first one that comes to mind?`;
 // Follow-ups after signing: a hub tour, one tab at a time. Sent by ob-drip during Zara's hours, once each.
 // A step the rep already did is skipped. Links only go out once they've replied (Blooio blocks links before that).
 const hubTab = (inv: any, tab: string) => `${invLink(inv)}#${tab}`;
@@ -1604,17 +1608,15 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
         { href: consoleLink(inv.id), label: "Open the conversation" }, { eyebrow: "New text for Zara" }), `${inv.name} texted Zara: "${String(d.text || "")}"\n\nReply: ${consoleLink(inv.id)}`);
       // First time they write back: send the contact card (and their link) if they never got it.
       const { count: sent } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_out").eq("data->>card", "true");
-      if (!sent) {
-        // Answer Blooio right away (it wants a 2xx within 15s) and send in the background with retries.
-        const job = (async () => { await new Promise((ok) => setTimeout(ok, 3000)); await obText(inv, inv.signed_at ? obHubSms(inv) + "\n\nAnd here's my card so you can save me." : obLinkSms(inv), true, 6); })();
-        // deno-lint-ignore no-explicit-any
-        const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job;
-      }
-      // Zara answers on her own (skip messages inside group texts, which the team handles).
-      {
-        const job2 = (async () => { if (!sent) await new Promise((ok) => setTimeout(ok, 1500)); await marcusAI(inv, String(d.text || "")); })().catch((e) => console.log("marcus", e));
-        const rt2 = (globalThis as any).EdgeRuntime; if (rt2?.waitUntil) rt2.waitUntil(job2); else await job2;
-      }
+      // Answer Blooio right away (it wants a 2xx within 15s) and do the rest in the background, one step after the other.
+      // On a first "yes" the link and card are the whole answer. She only adds a second text if they asked something.
+      const said = String(d.text || "").trim(), justYes = said.length < 40 && !said.includes("?") && /^\W*(y|yes|yeah|yea|yep|yup|sure|ok|okay|please|absolutely|definitely|sounds good|go ahead|hi|hey|hello|thanks|thank you|got it|great|perfect)\b/i.test(said) || !/[a-z0-9]/i.test(said);
+      const job = (async () => {
+        if (!sent) { await new Promise((ok) => setTimeout(ok, env("Z_FAST") ? 0 : 3000)); await obText(inv, inv.signed_at ? obHubSms(inv) + "\n\nAnd here's my card so you can save me." : obLinkSms(inv), true, 6); }
+        if (sent || !justYes) await marcusAI(inv, said, "sms", !sent); else await marcusRemember(inv);
+      })().catch((e) => console.log("marcus", e));
+      // deno-lint-ignore no-explicit-any
+      const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job;
     }
     return json(req, { ok: true });
   }

@@ -137,7 +137,7 @@ export async function textPerson(p: Any, text: string, by = "ai", card = false):
   // The texting service refuses the 5th text in a row with no reply. Her own texts stop at 3.
   if (await streak(p) >= 3 && by === "ai") { await log({ kind: "held", title: `Holding a text to ${nm(p)}`, body: text, person_id: p.id }); return false; }
   const ok = await smsSend(p.phone, text, card, 3);
-  await log({ kind: ok ? "text_out" : "failed", title: ok ? `Texted ${nm(p)}` : `Couldn't text ${nm(p)}`, body: text, person_id: p.id, data: ok ? { by } : { by, why: smsWhyLast() } });
+  await log({ kind: ok ? "text_out" : "failed", title: ok ? `Texted ${nm(p)}` : `Couldn't text ${nm(p)}`, body: text, person_id: p.id, data: ok ? { by, card } : { by, why: smsWhyLast() } });
   if (ok) await patch(p, { last_out_at: nowIso() });
   return ok;
 }
@@ -149,9 +149,14 @@ async function textGroup(gid: string, text: string, p: Any) {
 }
 async function pause(t: string) { if (env("Z_FAST")) return; await new Promise((ok) => setTimeout(ok, 900 + Math.random() * 2200 + Math.min(6000, t.length * 25))); }
 
+/* ---------- web search on or off ---------- */
+// Google's free AI plan has no web search. When that's the answer, stop trying for 3 hours and do other work.
+export const searchIsOff = () => set("nosearch", { at: nowIso() }).then(() => null, () => null);
+const noSearch = async () => Date.now() - Date.parse((await get("nosearch", {})).at || 0) < 3 * 36e5;
+
 /* ---------- looking someone up ---------- */
 export async function lookUp(p: Any) {
-  if (!p.name || p.name.split(" ").length < 2) return null;
+  if (!p.name || p.name.split(" ").length < 2 || await noSearch()) return null;
   await setNow("research", `Reading up on ${p.name}`);
   const dom = String(p.email || "").split("@")[1] || "";
   const hint = [p.company, dom && !/gmail|yahoo|icloud|outlook|hotmail|aol/.test(dom) ? dom : "", p.how_met].filter(Boolean).join(", ");
@@ -502,6 +507,7 @@ async function buildTeam(): Promise<boolean> {
 
 /* ---------- her work day ---------- */
 async function search(kind: string, q: string) {
+  if (await noSearch()) return null;
   const g = await gemini(kind, { contents: [{ role: "user", parts: [{ text: q }] }], tools: [{ google_search: {} }] }); if (!g.ok) return null;
   const gm = g.j?.candidates?.[0]?.groundingMetadata || {};
   return { o: J(g.text), text: g.text, q: (gm.webSearchQueries || []).slice(0, 4), sources: (gm.groundingChunks || []).map((c: Any) => ({ t: String(c.web?.title || "").slice(0, 80), u: String(c.web?.uri || "") })).filter((s: Any) => s.t).slice(0, 5) };
@@ -534,6 +540,7 @@ async function doTask(t: Any) {
     const go = (x: string) => search("z-task", `${x}You're helping an operations director. Task: ${t.what}\nSearch the web and answer it. Only state what the sources say. Reply with JSON only: {"short":"the answer in 2 or 3 short casual sentences","full":"what you found, up to 150 words, plain sentences"}`);
     let s = await go(""); if (!s?.o?.short) s = await go("The first try found nothing. Try different words and other kinds of sources. ");   // one more angle before asking
     result = s?.o?.short || "I looked but couldn't find a solid answer on that one, sorry... want me to try a different angle?";
+    if (!s && await noSearch()) result = "I can't look that up yet... my web search isn't turned on. It needs billing switched on for our Google AI account. Want me to try again once that's done?";
     if (s) await log({ kind: "research", title: String(t.what), body: s.o?.full || result, person_id: boss?.id, data: { q: s.q, sources: s.sources, boss: true } });
   }
   await db.from("zara_tasks").update({ status: "done", result: human(result), done_at: nowIso() }).eq("id", t.id);
@@ -557,15 +564,16 @@ async function oneThing(): Promise<string> {
     if (o?.plan) { await log({ kind: "think", title: "Planned my day", body: human(o.plan) }); return "plan"; }
   }
   // Building the team, twice a day. This is the job.
-  const tm = did.team?.d === today ? did.team.n : 0;
-  if ((tm === 0 && h >= 10) || (tm === 1 && h >= 13 && h < DAY_END - 1 && did.hobby === today)) { await mark("team", { d: today, n: tm + 1 }); if (await buildTeam()) return "team"; }
+  const off0 = await noSearch(), tm = did.team?.d === today ? did.team.n : 0;
+  if ((tm === 0 && h >= 10) || (tm === 1 && h >= 13 && h < DAY_END - 1 && (did.hobby === today || off0))) { await mark("team", { d: today, n: tm + 1 }); if (await buildTeam()) return "team"; }
   // 3. Know who you're talking to, bosses first.
   await person({ phone: TEAM_PHONES.steve.phone }); await person({ phone: TEAM_PHONES.aneesh.phone });
-  const { data: unread } = await db.from("zara_people").select("*").is("looked_up_at", null).neq("name", "").limit(50);
-  const next = (unread || []).filter((p: Any) => p.name.split(" ").length > 1).sort((a: Any, b: Any) => (a.role === "boss" ? 0 : 1) - (b.role === "boss" ? 0 : 1))[0];
-  if (next) { const r = await lookUp(next); if (!r) await patch(next, { looked_up_at: nowIso() }); return "lookup"; }
+  const { data: unread } = await db.from("zara_people").select("*").neq("name", "").limit(300), off = await noSearch();
+  // Never read up on, or the search failed: try again another day.
+  const next = off ? null : (unread || []).filter((p: Any) => p.name.split(" ").length > 1 && !isTest(p.name) && !p.profile?.match && (!p.looked_up_at || Date.now() - Date.parse(p.looked_up_at) > 20 * 36e5)).sort((a: Any, b: Any) => (a.role === "boss" ? 0 : 1) - (b.role === "boss" ? 0 : 1))[0];
+  if (next) { if (await lookUp(next)) return "lookup"; if (!await noSearch()) { await patch(next, { looked_up_at: nowIso() }); await log({ kind: "research", title: `Tried to read up on ${next.name}`, body: "The search didn't come back with anything I could use, so I'll just ask.", person_id: next.id, data: { q: [next.name] } }); return "lookup"; } }
   // 4. Hobby, once a day around lunch.
-  if (did.hobby !== today && h >= 12) {
+  if (did.hobby !== today && h >= 12 && !await noSearch()) {
     await mark("hobby", today); const hob = await get("hobby", { name: "birding" }); await setNow("hobby", `Lunch break... reading about ${hob.name || "birding"}`);
     const s = await search("z-hobby", `Find one fun, real news story about ${hob.name || "birding"} from the last few days. Reply with JSON only: {"headline":"6 words or fewer","story":"what happened, 2 short casual sentences"}`);
     if (s?.o?.story && s.sources.length) { await set("hobby", { name: hob.name || "birding", latest: human(s.o.story, 300), at: nowIso() }); await log({ kind: "hobby", title: human(s.o.headline || "Something I read", 80), body: human(s.o.story, 500), data: { q: s.q, sources: s.sources, hobby: hob.name || "birding" } }); return "hobby"; }
@@ -589,10 +597,18 @@ async function oneThing(): Promise<string> {
   // 7. Check on a partner: whoever she looked at longest ago.
   const { data: reps } = await db.from("ob_invites").select("*").eq("archived", false).order("sent_at", { ascending: false }).limit(80);
   const seen = did.reps || {}, rep = (reps || []).filter((r: Any) => !bossKey(r.phone, String(r.email).toLowerCase()) && !isTest(r.name) && seen[r.id] !== today).sort((a: Any, b: Any) => (Date.parse(seen[a.id]) || 0) - (Date.parse(seen[b.id]) || 0))[0];
-  if (rep && did.lastKind !== "rep") {
+  if (rep && (did.lastKind !== "rep" || await noSearch())) {
     seen[rep.id] = today; did.lastKind = "rep"; await mark("reps", seen); await setNow("read", `Checking on ${firstName(rep.name)}`);
     const o = await ask("z-rep", `${await me()}\nReturn JSON only: {"note":"what you noticed and what would help them next, first person, 2 short sentences","goal":"what done looks like for them right now, 8 words or fewer","next":"the very next step to get there, 12 words or fewer"}`, `Partner: ${rep.name}. ${rep.signed_at ? "Signed " + when(rep.signed_at) : rep.first_open_at ? "Reading their package, not signed" : "Hasn't opened their package"}.\nWhat you remember: ${memText(await marcusMem(rep.id))}\nActivity:\n${await marcusActivity(rep)}\nOnly use these facts.`);
     if (o?.note) { const p = await person({ phone: rep.phone, email: rep.email, name: rep.name }, { role: "rep", status: "started", invite_id: rep.id, how_met: "A sales partner you coach." }); if (p && o.goal) await patch(p, { mem: { ...(p.mem || {}), own: { goal: human(o.goal, 90), next: human(o.next || "", 120), at: nowIso() } } }); await log({ kind: "read", title: `Checked on ${rep.name}`, body: human(o.note), person_id: p?.id }); return "rep"; }
+  }
+  // No web search: write partners something they can use, from what she already knows.
+  if (await noSearch()) {
+    const w = await get("wrote", { n: 0 }), pick = ["a first text to an owner they already know", "an answer to \"I already have an SEO person\"", "a follow up for an owner who went quiet", "an answer to \"send me some info\"", "a text asking a happy friend for 1 intro", "an answer to \"I'm too busy right now\"", "a first line for walking into a shop", "a text that asks for a 15 minute call"], for_ = pick[(w.n || 0) % pick.length];
+    await set("wrote", { n: (w.n || 0) + 1 }); await setNow("think", "Writing a line for the partners");
+    const o = await ask("z-write", `${await me()}\nReturn JSON only: {"line":"the words a partner can send or say, casual, 1 to 3 short sentences","why":"why it works, 1 short sentence"}`, `Write ${for_}. No prices, no numbers, no promises about results, no made up examples.`, 400, 0.9);
+    if (o?.line) { await log({ kind: "idea", title: `Wrote ${for_}`, body: human(`${o.line}\n\n${o.why || ""}`, 500) }); return "write"; }
+    return "";
   }
   // 8. Learn something that helps the goals.
   await mark("lastKind", "learn"); const goals = (await get("goals", { list: [] })).list || [], old = (await get("learned", { t: [] })).t || [];
@@ -661,11 +677,11 @@ export async function dash(b: Any, meRow: Any) {
     byInv[i.id] = p; p.invite_id ||= i.id; p.stage = i.signed_at ? "Signed" : i.first_open_at ? "Reading the package" : "Invited";
     const mm = M[i.id] || {}; if (mm.mood?.word) p.mood = mm.mood; p.about = mm.summary || ""; if (mm.style) p.mem = { ...p.mem, style: mm.style }; if (mm.facts?.length) p.mem = { ...p.mem, facts: mm.facts };
   }
-  const feed = [...(ev || []), ...(sms || []).filter((e: Any) => byInv[e.invite_id]).map((e: Any) => { const p = byInv[e.invite_id], o = e.type === "sms_out"; return { id: "s" + e.id, at: e.at, kind: o ? "text_out" : "text_in", title: o ? `Texted ${p.name}` : `${p.name} texted`, body: String(e.data?.text || ""), person_id: p.id, data: { group: !!e.data?.group, from: e.data?.from || "", app: e.data?.ch === "app", team: !!(e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by)) } }; })].sort((a, z) => a.at < z.at ? 1 : -1).slice(0, 700);
+  const feed = [...(ev || []), ...(sms || []).filter((e: Any) => byInv[e.invite_id]).map((e: Any) => { const p = byInv[e.invite_id], o = e.type === "sms_out"; return { id: "s" + e.id, at: e.at, kind: o ? "text_out" : "text_in", title: o ? `Texted ${p.name}` : `${p.name} texted`, body: String(e.data?.text || ""), person_id: p.id, data: { card: !!e.data?.card, group: !!e.data?.group, from: e.data?.from || "", app: e.data?.ch === "app", team: !!(e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by)) } }; })].sort((a, z) => a.at < z.at ? 1 : -1).slice(0, 700);
   const { data: tasks } = await db.from("zara_tasks").select("id,what,due_at,status,result").neq("type", "followup").in("status", ["open", "doing"]).order("due_at").limit(20);
   const g = await get("google", null), bud = await budget();
   const { data: tdy } = await db.from("ob_ai_usage").select("cost_usd,kind").gte("at", new Date(Date.now() - 864e5).toISOString()).limit(5000);
-  return { boss, meets: !!env("RECALL_KEY"), lessons: await get("lessons", {}), me: { name: meRow.name }, now: await get("now", {}), working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: await get("hobby", { name: "birding" }), goals: ((await get("goals", { list: [] })).list || []).length ? (await get("goals", {})).list : [TEAM_JOB], tasks: tasks || [], budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
+  return { boss, searchOff: await noSearch(), meets: !!env("RECALL_KEY"), lessons: await get("lessons", {}), me: { name: meRow.name }, now: await get("now", {}), working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: await get("hobby", { name: "birding" }), goals: ((await get("goals", { list: [] })).list || []).length ? (await get("goals", {})).list : [TEAM_JOB], tasks: tasks || [], budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
 }
 export async function cronKey() { return String((await get("cron", {})).k || ""); }
 
