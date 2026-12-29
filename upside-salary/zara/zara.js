@@ -402,6 +402,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => { if (!/^(dys|dcv)$/.test(e.target.id)) return; const p = $('.toff .sms p'), dy = $('#dys').selectedOptions[0].textContent, cv = $('#dcv').selectedOptions[0].textContent; p.textContent = `Hey Dana... I'm off until ${dy}. I passed your note to ${cv} so you're covered. Talk soon!`; });
 $('#files').addEventListener('change', e => { const i = e.target; if (!i.dataset.inv || !i.files[0]) return; const r = new FileReader; i.closest('label').firstChild.textContent = 'Saving'; r.onload = () => act('files', { action: 'put', invite_id: i.dataset.inv, name: i.files[0].name, b64: String(r.result).split(',')[1] }); r.readAsDataURL(i.files[0]); });
 addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector('dialog[open]') || typing(document.body)) return; const b = backBtn(); if (b) b.click(); });
+document.addEventListener('click', e => { if (e.target.closest('#desk.fl')) $('#zc').click(); });
 $('#zc').onclick = e => { view = e.target.closest('u') ? 'resume' : 'screen'; scr = 0; open = 0; pick(''); if (innerWidth < 760) tab(view); else $('#room').scrollTop = 0; };
 /* ---------- her screen ----------
    Like she's sharing it on a call: the real text, email, search or page she has open, never a drawing of one. */
@@ -420,6 +421,23 @@ function onIt(x, big) {
   if (x.k === 'text') return `<div class="sc-m"><b>${esc(e.data?.group ? 'Group text' : x.who?.name || 'New number')}</b><div class="phb">${chat(x.who, e.data?.group)}</div></div>`;
   if (x.k === 'email') return email(e); if (/research|hobby/.test(x.k)) return browser(e); const f = e.data?.file && F(e.data.file); return `<div class="sc-n">${line(e.title, f && big ? String(f.body).replace(/[#*]/g, '').slice(0, 1200) : e.body)}</div>`;
 }
+// The last few things she really did, for the little desktop. The newest first, or what she's on right now.
+let desk = null;
+new ResizeObserver(() => dock()).observe($('#step'));
+// Under her film when her card shows. Anywhere else it floats in the corner, and the x puts it away until the next visit.
+function dock() {
+  const b = $('#desk'), z = $('#zc'), t = $('#tile'); if (!b) return; let x = $('#dkx'), off = false; try { off = sessionStorage.getItem('dkx') === '1'; } catch (e) {}
+  const here = getComputedStyle(z).display !== 'none' && !$('#app').hidden; if (here) { if (b.parentNode !== z) { t.after(b); b.classList.remove('fl'); } x?.remove(); return; }
+  const go = !$('#app').hidden && view !== 'screen' && !off && !b.hidden; if (b.parentNode === z) { document.body.append(b); b.classList.add('fl'); } b.classList.toggle('gone', !go);
+  if (go && !x) { document.body.insertAdjacentHTML('beforeend', '<button type="button" id="dkx" aria-label="Hide her screen">' + I(ic.x) + '</button>'); $('#dkx').onclick = () => { try { sessionStorage.setItem('dkx', '1'); } catch (e) {} dock(); }; } if (!go) x?.remove();
+  // Never on top of the reply box.
+  const st = $('#step'), up = small1() && st && st.offsetHeight ? st.offsetHeight + 10 : small1() ? 14 : 18; b.style.bottom = up + 'px'; if ($('#dkx')) $('#dkx').style.bottom = up + b.offsetHeight - 30 + 'px';
+}
+const deskL = () => shots1().slice(0, 5).map(x => {
+  const e = x.e, g = !!e?.data?.group, k = x.k === 'text' ? 'text' : x.k === 'email' ? 'email' : /research|hobby/.test(x.k) ? 'search' : 'note', to = g ? 'Group text' : x.who?.name || (x.live ? x.t : 'New number');
+  const was = k === 'text' ? D.feed.filter(y => /^text_/.test(y.kind) && y.person_id === x.who?.id && !!y.data?.group === g && y.at < (e?.at || '9')).slice(0, 2).reverse().map(y => ({ me: y.kind === 'text_out', t: y.body })) : [];
+  return { id: x.live ? 'n' + x.t : e.id || e.at, live: x.live, k, when: short(x.at), to, was, t: e?.body || '', sub: e?.data?.subject || '', q: e?.data?.q?.[0] || x.t, src: (e?.data?.sources || []).map(y => y.t).filter(Boolean).slice(0, 2), app: APP1[x.k] || 'Notes', h: x.t || '' };
+});
 const mon1 = (x, big) => `<div class="mon${big ? ' big' : ''}"><div class="mob"><b>${APP1[x.k] || 'Notes'}</b><span>${clock(x.live ? Date.now() : x.at)}</span></div><div class="mow"><div class="moi">${onIt(x, big)}</div></div></div>`;
 // What she's waiting on when nothing is open. Never "at my desk", which says nothing.
 function idle1() {
@@ -449,12 +467,12 @@ function hero() {
   const last = D.feed.find(e => /^(team|read|research|learn|idea|think|crm|text_out|email_out|hobby)$/.test(e.kind) && e.title), mins = last ? Math.round((Date.now() - Date.parse(last.at)) / 6e4) : 0, busy = k !== 'desk', when = mins < 1 ? 'just now' : mins < 60 ? `${mins} min ago` : mins < 1440 ? `${Math.round(mins / 60)} hr ago` : short(last?.at);
   let lb = t.querySelector('.lvb'); if (!lb) { t.insertAdjacentHTML('beforeend', '<span class="lvb"></span>'); lb = t.querySelector('.lvb'); } lb.className = 'lvb' + (offd ? ' z' : ''); lb.textContent = offd ? 'Off' : busy ? 'Working now' : 'Live';
   $('#line').insertAdjacentHTML('beforeend', !offd && last && !busy ? `<em>Last: ${esc(last.title)}, ${when}</em>` : '');
-  // Her screen, small, on top of the film. Tap it to see it full size.
-  const sx = shots1()[0], sh = sx ? mon1(sx) : ''; let sb = t.querySelector('.pip'); if (!sb) { t.insertAdjacentHTML('beforeend', '<button type="button" class="pip" aria-label="See her screen"></button>'); sb = t.querySelector('.pip'); } if (sb.H !== sh) sb.innerHTML = sb.H = sh; sb.hidden = !sh || offd;
+  // Her desktop, always playing under the film. Tap it to see it full size.
+  let sb = $('#desk'); if (!sb) { t.insertAdjacentHTML('afterend', '<button type="button" id="desk" aria-label="See her screen full size"></button>'); sb = $('#desk'); desk = ZaraDesk(sb, { esc, I, ic: { text: ic.chat, email: ic.mail, search: ic.search, note: ic.pen } }); } sb.hidden = !!offd; if (!offd) desk.set(deskL()); dock();
   $('#reach').innerHTML = `<i class="m9">${esc($('#live').textContent)}</i><i>${esc(tel(D.number))}</i><i>${esc(D.place)}</i><u>Zara’s settings</u>`;
 }
 const note = m => { $('#say').value = ''; $('#say').placeholder = m; };
-function draw(force) { asCust(); hero(); const k = JSON.stringify([D.feed[0]?.id, D.feed.length, D.people.map(p => [p.id, p.mood?.at, p.name]), D.goals, D.tasks, D.budget.left, D.board, D.desk, D.know?.got, D.rules, D.book?.got, D.jobs, D.perf, D.want, D.kpi, D.reviewDue, D.duty?.mode, D.now?.line, sel, filt, view, open, msg, D.asks, D.files.map(f => [f.id, f.ver, f.state, f.seen, f.cmts?.length]), D.can, D.agreements, D.past.length, who, listAt]); if (k === lastFeed) return; lastFeed = k; people(); views(); if (!sel) { bar(); jobs(); feed(); needs(force); files(force); rooms(force); } talk(); insight(); mark1(); }
+function draw(force) { asCust(); hero(); const k = JSON.stringify([D.feed[0]?.id, D.feed.length, D.people.map(p => [p.id, p.mood?.at, p.name]), D.goals, D.tasks, D.budget.left, D.board, D.desk, D.know?.got, D.rules, D.book?.got, D.jobs, D.perf, D.want, D.kpi, D.reviewDue, D.duty?.mode, D.now?.line, sel, filt, view, open, msg, D.asks, D.files.map(f => [f.id, f.ver, f.state, f.seen, f.cmts?.length]), D.can, D.agreements, D.past.length, who, listAt]); if (k === lastFeed) return; lastFeed = k; people(); views(); if (!sel) { bar(); jobs(); feed(); needs(force); files(force); rooms(force); } talk(); insight(); mark1(); dock(); }
 /* ---------- going back ----------
    Every place you can be (a room, a file, a person, a page of the book) is 1 stop. The browser hears about each stop, so Back,
    refresh and a copied link all work, and every back button is named after where you really came from. */
