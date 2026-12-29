@@ -612,6 +612,23 @@ export async function isTeamEmail(em: string) {
   const { data } = await db.from("ob_team").select("email").eq("email", em).maybeSingle();
   return !!data;
 }
+// The front page. Each agent is only open to the people named here, and the server checks it, not just the page.
+const LEADERS = ["eric", "aneesh", "steve", "bridgette"];
+const AGENTS = [
+  { id: "zara", name: "Zara Fontaine", job: "Sales operations", does: "Welcomes, trains and texts your sales team.", who: LEADERS, lock: false },
+  { id: "erika", name: "Erika", job: "Operations", does: "Keeps track of money and daily operations.", who: ["eric"], lock: true },
+  { id: "marcus", name: "Marcus", job: "SEO and AEO delivery", does: "Does the work we promise clients, so AI names them.", who: LEADERS, lock: true },
+  { id: "sarah", name: "Sarah", job: "Marketing", does: "Runs DaisyChain. She mails handwritten postcards.", who: LEADERS, lock: true },
+];
+// Which leader is signed in: by work address, or by a personal account on the team list that belongs to a leader's own phone.
+async function leaderOf(email: string): Promise<string> {
+  const em = String(email || "").toLowerCase(), [u, d] = em.split("@");
+  if (OB_DOMAINS().includes(d || "")) return LEADERS.includes(u) ? u : "";
+  const { data: t } = await db.from("ob_team").select("email").eq("email", em).maybeSingle(); if (!t) return "";
+  const { data: iv } = await db.from("ob_invites").select("phone").eq("email", em).eq("archived", false).limit(5);
+  return Object.keys(TEAM_PHONES).find((k) => (iv || []).some((i: any) => i.phone && i.phone === TEAM_PHONES[k].phone)) || "";
+}
+const NOT_OPEN = "Only Eric, Aneesh, Steve and Bridgette can open this.";
 const OB_TEAM = () => env("OB_NOTIFY").split(",").map((d) => d.trim()).filter(Boolean);
 const OB_FROM = () => env("OB_FROM") || env("MAIL_FROM");
 export const esc = (s: string) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
@@ -1317,6 +1334,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
   if (["ob-invite", "ob-hello", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply", "ob-calendly-setup", "ob-suggest", "ob-ai-status", "ob-ai-topup", "ob-team", "ob-confirm", "ob-audit-clear", "ob-log"].includes(route)) {
     const me = await obSession(req);
     if (!me) return json(req, { error: "Please sign in again." }, 401);
+    if (!await leaderOf(me.email)) return json(req, { error: NOT_OPEN }, 403);
     if (route === "ob-invite") {
       const b = JSON.parse((await req.text()) || "{}");
       const s = (k: string, n = 160) => String(b[k] ?? "").trim().slice(0, n);
@@ -1894,8 +1912,15 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     return json(req, { ok: true });
   }
 
+  if (route === "ob-agents") {
+    const m = await obSession(req); if (!m) return json(req, { error: "Please sign in again." }, 401);
+    const k = await leaderOf(m.email); if (!k) return json(req, { error: NOT_OPEN }, 403);
+    // Steve set these up, so he sees every card. Opening one still follows its own list.
+    return json(req, { agents: AGENTS.filter((a) => a.who.includes(k) || k === "steve").map((a) => ({ ...a, who: a.who.map((w) => w[0].toUpperCase() + w.slice(1)), mine: a.who.includes(k) })) });
+  }
   if (route === "ob-zara") {
     const m = await obSession(req); if (!m) return json(req, { error: "Please sign in again." }, 401);
+    if (!await leaderOf(m.email)) return json(req, { error: NOT_OPEN }, 403);
     const r: any = await dash(JSON.parse((await req.text()) || "{}"), m);
     return json(req, r, r.error ? 400 : 200);
   }

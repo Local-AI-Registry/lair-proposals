@@ -23,14 +23,14 @@
   <section class="ib" id="app" hidden>
     <header class="ibtop">
       <div class="ibl"><span class="ibmark">{{EMBLEM}}</span><b class="ibname">Sales Ops</b>
-        <nav class="ibtabs" role="tablist"><button type="button" class="on" data-view="agents">Agents</button><button type="button" data-view="pipe"><span class="lgx">Pipeline and settings</span><span class="sm1">Pipeline</span></button><button type="button" data-view="inbox"><span class="lgx">Old people view</span><span class="sm1">Old view</span></button></nav></div>
+        <nav class="ibtabs" role="tablist"><button type="button" class="on" data-view="agents">Agents</button><button type="button" data-view="pipe"><span class="lgx">Pipeline</span><span class="sm1">Pipeline</span></button></nav></div>
       <div class="ibr"><div class="ctaw"><button class="cta inv-cta" id="invopen" type="button">+ Invite someone</button><span class="capnote" data-cap></span></div>
         <img id="meimg" alt="" class="meimg"><span id="mename" hidden></span><button class="lnk" id="signout" type="button">Sign out</button></div>
     </header>
         <form class="inv" id="invform" novalidate role="dialog" aria-modal="true" aria-labelledby="invtitle">
           <div class="invbox">
           <div class="invhd">
-            <div><span class="stepno" id="stepno">Step 1 of 4</span><h2 class="ch" id="invtitle">Who are you inviting?</h2></div>
+            <div><span class="stepno" id="stepno">Step 1 of 4</span> <span class="capnote inl" data-cap></span><h2 class="ch" id="invtitle">Who are you inviting?</h2></div>
             <button type="button" class="invx" id="invclose" aria-label="Close">&#10005;</button>
           </div>
           <div class="stepbar"><i class="on"></i><i></i><i></i><i></i></div>
@@ -96,50 +96,11 @@
 
     <div class="ibview ag" id="vagents">
       <h1>Your agents</h1>
-      <a class="agc" href="zara/"><span class="agp" id="agpic"></span><span class="agt"><b>Zara Fontaine</b><span>Sales team lead, Irvine, California</span><span id="agline"></span><em id="agneed" hidden></em></span><span class="cta agb">Go to Zara</span></a>
-      <div class="agn"><b>More agents come next</b><span>Each new agent needs a phone number, a mailbox and a job. We can&rsquo;t set those up from here&nbsp;yet.</span></div>
-    </div>
-    <div class="ibview ibin" id="vinbox" hidden>
-      <aside class="ibp" aria-label="People">
-        <div class="ibph"><input id="q" type="search" placeholder="Search people">
-          <div class="chips" id="fchips"><button type="button" class="on" data-f="all">All <em id="c-all"></em></button><button type="button" data-f="nudge">Needs a nudge <em id="c-nudge"></em></button><button type="button" data-f="unopened">Not opened <em id="c-unopened"></em></button><button type="button" data-f="opened">Reading <em id="c-opened"></em></button><button type="button" data-f="signed">Signed <em id="c-signed"></em></button><button type="button" data-f="canceled">Canceled <em id="c-canceled"></em></button></div>
-          <select id="fby" aria-label="Invited by"><option value="">Invited by anyone</option></select></div>
-        <div class="ibrows" id="rows"></div>
-        <p class="empty" id="empty" hidden>No one here. Tap + Invite someone to start.</p>
-      </aside>
-      <section class="ibc" id="pconv" aria-label="Conversation and activity">
-        <div class="ibempty"><b>Pick someone on the left</b><span>Their texts with Zara and everything they did shows up here.</span></div>
-      </section>
-      <aside class="ibi" id="pinfo" aria-label="Profile and insights"></aside>
+      <div id="aglist"></div>
     </div>
 
     <div class="ibview ibpipe" id="vpipe" hidden>
       <div class="wrap wide">
-        <details class="card auto" open>
-          <summary><b>What Zara does on her own</b><span>Every text Zara sends, and when</span></summary>
-          <ol class="autol">
-            <li><b>You send an invite</b><span>Email with their package, plus a short hello text from Zara. No links in that first text (iMessage blocks links until they reply).</span></li>
-            <li><b>They text back for the first time</b><span>Zara sends their package link (or their hub link if they already signed) and her contact card.</span></li>
-            <li><b>Any text from them</b><span>Zara answers in a few seconds as their coach: questions, pay, what to say, next step. If they want help, she offers a group text with Bridgette, Steve or Aneesh, and starts it when they say yes.</span></li>
-            <li><b>They sign</b><span>Welcome text with their hub and the three things to do first.</span></li>
-            <li><b>First week after signing</b><span>Up to 5 tips, one at a time: training, LinkedIn, Instagram, Near me, first lead. Weekdays 9 to 5 Pacific only, skipped if they texted in the last 12 hours or already did that step.</span></li>
-            <li><b>Every Monday and Friday</b><span>Monday morning: &ldquo;What&rsquo;s your number this week?&rdquo; Friday afternoon: how many owners they reached against their number. Never more than one automatic text a day.</span></li>
-            <li><b>First 45 days</b><span>If a rep misses a milestone (first lead by day 7, first booked call by day 14, first close by day 45), Bridgette gets an email and Slack to nudge them personally. Zara doesn&rsquo;t send another automatic text for it.</span></li>
-            <li><b>Monday 8am</b><span>Bridgette gets one summary: each rep&rsquo;s number last week, what they did, this week&rsquo;s number, and who&rsquo;s behind.</span></li>
-            <li><b>You text from here</b><span>Your text goes out as Zara, and Zara stays quiet for 30 minutes so you two don&rsquo;t talk over each other.</span></li>
-          </ol>
-          <p class="autonote"><b>The one hard limit:</b> Zara can send 4 texts in a row before the person has to text her back. That&rsquo;s the texting service&rsquo;s rule, not ours. Automatic texts stop at 3 so you always keep the last one. Group texts don&rsquo;t count toward it. When someone hits the limit, their chat says so and Send is paused.</p>
-          <p class="autonote"><b>Group texts:</b> everything said in a group shows up in the rep&rsquo;s chat here, with who said it. If someone in the group asks Zara something by name, she answers in the group. You can also reply to the group from here: pick &ldquo;The group text&rdquo; above the message box.</p>
-          <p class="autonote"><b>Closes:</b> when a rep marks a lead Signed, confirm it on their profile. Only confirmed closes count for points and the first-close milestone.</p>
-        </details>
-        <div class="card aic" id="aic">
-          <h2 class="ch">AI credit</h2>
-          <p class="aisub">Gemini runs Zara's replies, suggested replies and the AI check in Near me. Google doesn't share the balance, so this is our estimate from every call we make. You'll get an email when it's 10 days from running out.</p>
-          <div class="aigrid"><div><b id="ai-bal">&ndash;</b><span>Estimated balance</span></div><div><b id="ai-day">&ndash;</b><span>Spend per day (last 7 days)</span></div><div><b id="ai-left">&ndash;</b><span>Runs out</span></div><div><b id="ai-calls">&ndash;</b><span>AI calls this week</span></div></div>
-          <p class="aierr" id="ai-err" hidden></p>
-          <form class="aitop" id="aitop"><label>I just added<span class="aimoney">$<input id="ai-usd" type="number" inputmode="decimal" min="1" step="1" placeholder="25"></span></label><button type="submit" class="cta">Log top-up</button><a class="dsave" href="https://aistudio.google.com/projects" target="_blank" rel="noopener">Top up in AI Studio</a></form>
-          <p class="aisub" id="ai-auto"></p>
-        </div>
         <div class="card pipe">
           <h2 class="ch">Pipeline</h2>
           <div class="kpis">
@@ -154,8 +115,32 @@
             <div><h3 class="ch2">By who invited them</h3><div class="byw" id="byw"></div></div></div>
           </details>
         </div>
+        <div class="card aic" id="aic">
+          <h2 class="ch">AI credit</h2>
+          <p class="aisub">Gemini runs Zara's replies, suggested replies and the AI check in Near me. Google doesn't share the balance, so this is our estimate from every call we make. You'll get an email when it's 10 days from running out.</p>
+          <div class="aigrid"><div><b id="ai-bal">&ndash;</b><span>Estimated balance</span></div><div><b id="ai-day">&ndash;</b><span>Spend per day (last 7 days)</span></div><div><b id="ai-left">&ndash;</b><span>Runs out</span></div><div><b id="ai-calls">&ndash;</b><span>AI calls this week</span></div></div>
+          <p class="aierr" id="ai-err" hidden></p>
+          <form class="aitop" id="aitop"><label>I just added<span class="aimoney">$<input id="ai-usd" type="number" inputmode="decimal" min="1" step="1" placeholder="25"></span></label><button type="submit" class="cta">Log top-up</button><a class="dsave" href="https://aistudio.google.com/projects" target="_blank" rel="noopener">Top up in AI Studio</a></form>
+          <p class="aisub" id="ai-auto"></p>
+        </div>
+        <details class="card auto">
+          <summary><b>What Zara does on her own</b><span>Every text Zara sends, and when</span></summary>
+          <ol class="autol">
+            <li><b>You send an invite</b><span>Email with their package, plus a short hello text from Zara. No links in that first text (iMessage blocks links until they reply).</span></li>
+            <li><b>They text back for the first time</b><span>Zara sends their package link (or their hub link if they already signed) and her contact card.</span></li>
+            <li><b>Any text from them</b><span>Zara answers in a few seconds as their coach: questions, pay, what to say, next step. If they want help, she offers a group text with Bridgette, Steve or Aneesh, and starts it when they say yes.</span></li>
+            <li><b>They sign</b><span>Welcome text with their hub and the three things to do first.</span></li>
+            <li><b>First week after signing</b><span>Up to 5 tips, one at a time: training, LinkedIn, Instagram, Near me, first lead. Weekdays 9 to 5 Pacific only, skipped if they texted in the last 12 hours or already did that step.</span></li>
+            <li><b>Every Monday and Friday</b><span>Monday morning: &ldquo;What&rsquo;s your number this week?&rdquo; Friday afternoon: how many owners they reached against their number. Never more than one automatic text a day.</span></li>
+            <li><b>First 45 days</b><span>If a rep misses a milestone (first lead by day 7, first booked call by day 14, first close by day 45), Bridgette gets an email and Slack to nudge them personally. Zara doesn&rsquo;t send another automatic text for it.</span></li>
+            <li><b>Monday 8am</b><span>Bridgette gets one summary: each rep&rsquo;s number last week, what they did, this week&rsquo;s number, and who&rsquo;s behind.</span></li>
+            <li><b>You text from here</b><span>Your text goes out as Zara, and Zara stays quiet for 30 minutes so you two don&rsquo;t talk over each other.</span></li>
+          </ol>
+          <p class="autonote"><b>The one hard limit:</b> Zara can send 4 texts in a row before the person has to text her back. That&rsquo;s the texting service&rsquo;s rule, not ours. Automatic texts stop at 3 so you always keep the last one. Group texts don&rsquo;t count toward it. When someone hits the limit, their chat says so and Send is paused.</p>
+          <p class="autonote"><b>Group texts:</b> everything said in a group shows up in the rep&rsquo;s chat here, with who said it. If someone in the group asks Zara something by name, she answers in the group. You can also reply to the group from here: pick &ldquo;The group text&rdquo; above the message box.</p>
+          <p class="autonote"><b>Closes:</b> when a rep marks a lead Signed, confirm it on their page. Only confirmed closes count for points and the first-close milestone.</p>
+        </details>
       </div>
     </div>
-    <button type="button" class="fab" id="fab">+ Invite <span class="capnote" data-cap></span></button>
   </section>
 </main>

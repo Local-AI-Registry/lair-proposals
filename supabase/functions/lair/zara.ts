@@ -558,7 +558,7 @@ async function buildTeam(): Promise<boolean> {
 const sendTo = async (p: Any, txt: string) => {
   if (outsideLink(txt)) return "That text has an outside link, so it can't go.";
   const inv = p?.invite_id ? (await db.from("ob_invites").select("*").eq("id", p.invite_id).maybeSingle()).data : null;
-  if (inv?.profile?.held) return `${firstName(p.name)} hasn't had a hello yet. Say hello first in the People console.`;
+  if (inv?.profile?.held) return `${firstName(p.name)} hasn't had a hello yet. Say hello first.`;
   if (p?.opted_out) return `${firstName(p.name)} asked for no texts.`;
   const ok = inv ? await obText(inv, txt, false, 2, "coach") : await textPerson(p, txt, "boss");
   return ok ? "" : `The text to ${firstName(p.name)} didn't go through. ${smsWhyLast() || "Nothing was sent."}`;
@@ -803,7 +803,7 @@ export async function dash(b: Any, meRow: Any) {
   if (b.action === "share") {
     const { data: f } = await db.from("zara_events").select("*").eq("id", Number(b.id)).eq("kind", "file").maybeSingle(); if (!f || f.data?.state !== "ready") return { error: "Say yes to this file first. Nothing was sent." };
     const pid = String(b.to || ""), iv = pid.startsWith("i:") ? (await db.from("ob_invites").select("*").eq("id", pid.slice(2)).maybeSingle()).data : null;
-    if (iv?.profile?.held) return { error: `${firstName(iv.name)} hasn't had a hello yet. Say hello first in the People console.` };
+    if (iv?.profile?.held) return { error: `${firstName(iv.name)} hasn't had a hello yet. Say hello first.` };
     const p = iv ? await person({ phone: iv.phone, email: iv.email, name: iv.name }, { role: "rep", status: "started", invite_id: iv.id, how_met: "A sales partner you coach." }) : (await db.from("zara_people").select("*").eq("id", pid).maybeSingle()).data;
     if (!p?.phone) return { error: "Zara has no phone number for them. Nothing was sent." };
     await db.from("zara_events").update({ data: { ...f.data, shared: true } }).eq("id", f.id);

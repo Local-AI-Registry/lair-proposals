@@ -19,7 +19,7 @@ let bad = 0; const ok = (c: any, m: string, x: any = "") => { console.log(c ? " 
 const S = "s".repeat(40);
 const spec: any = await real("http://localhost:3999/").then((r) => r.json());
 const cols = spec.definitions.ob_sessions.properties;
-const srow: any = { email: "tester@team.example", name: "Test Boss", expires_at: "2030-01-01T00:00:00Z", pending: false };
+const srow: any = { email: "eric@team.example", name: "Test Boss", expires_at: "2030-01-01T00:00:00Z", pending: false };
 for (const k of Object.keys(cols)) if (/^(id|token|sid)$/.test(k)) srow[k] = S;
 for (const k of Object.keys(srow)) if (!cols[k]) delete srow[k];
 console.log("session columns:", Object.keys(cols).join());

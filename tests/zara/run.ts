@@ -134,6 +134,6 @@ prompts.length = 0; await hook(ann, "sure, how do I get paid?"); o1 = await outs
 console.log("Stop"); sent.length = 0; await hook(EVE, "STOP"); await hook(EVE, "hello?"); ok(sent.length <= 1 && (await rows("zara_people") as any[]).find((p) => p.phone === EVE).opted_out, "STOP means stop");
 console.log("Dashboard"); await db.from("ob_sessions").insert([{ token: "s1", email: bossMail, name: "Steve", expires_at: "2030-01-01" }, { token: "s2", email: "kody@localairegistry.com", name: "Kody", expires_at: "2030-01-01" }]);
 const D = async (t: string, b: any) => { const u = new URL("http://f/ob-zara"); const x = await onboard("ob-zara", new Request(u, { method: "POST", body: JSON.stringify(b), headers: { "x-ob-session": t } }), u, json); return [x!.status, await x!.json()]; };
-ok((await D("no", {}))[0] === 401, "Signed out sees nothing"); ok((await D("s2", { action: "tell", text: "do x" }))[0] === 400, "A teammate can't instruct her there either");
+ok((await D("no", {}))[0] === 401, "Signed out sees nothing"); ok((await D("s2", { action: "tell", text: "do x" }))[0] === 403, "A teammate can't instruct her there either");
 const [st, dj] = await D("s1", {}); ok(st === 200 && dj.feed.length > 5 && dj.people.length >= 4 && !JSON.stringify(dj).includes('"refresh"'), "Loads her day", [st, dj?.feed?.length]);
 Deno.writeTextFileSync("./dash.json", JSON.stringify(dj)); console.log(bad ? `\n${bad} FAILED` : "\nALL PASS"); Deno.exit(bad ? 1 : 0);
