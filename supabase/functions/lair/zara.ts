@@ -7,7 +7,7 @@
 //
 // Money: every AI call is logged in ob_ai_usage. She earns $0.25 for each working hour and unused money carries
 // forward, up to one work day ($2). Work she starts herself stops when it is spent. Answering people never stops.
-import { db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obText, slack, smsSend, smsWhyLast, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem } from "./onboard.ts";
+import { aiCost, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obText, slack, smsSend, smsWhyLast, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem } from "./onboard.ts";
 
 type Any = any;
 const J = (t: string) => { try { return JSON.parse(String(t || "").replace(/^[\s\S]*?```(?:json)?\s*([\s\S]*?)```[\s\S]*$/, "$1").replace(/^[^{[]*/, "").replace(/[^}\]]*$/, "")); } catch { return null; } };
@@ -246,7 +246,7 @@ async function personAI(p: Any, text: string, ch: "text" | "email", x: Any = {})
   // Two auto-responders could talk to each other forever.
   const { count: lately } = await db.from("zara_events").select("id", { count: "exact", head: true }).eq("person_id", p.id).eq("kind", ch === "text" ? "text_out" : "email_out").gte("at", new Date(Date.now() - 36e5).toISOString());
   if ((lately || 0) >= 20) { await slack(`Zara stopped replying to ${nm(p)} for now: 20 messages in an hour.`); return ""; }
-  const goals = (await get("goals", { list: [] })).list || [];
+  const goals = (await get("goals", { list: [] })).list || [], qs = p.role === "team" ? await openQ(p) : [];
   const need = p.role === "contact" && !p.introduced_by ? "You haven't met this person. Be friendly, find out who they are, how they found you and what they need. Share nothing private about anyone."
     : p.status === "awaiting_email" ? `You need ${p.name ? "one thing" : "their full name and"} from them: a good email, so you can send their onboarding package. If they gave it, thank them and tell them it's on its way.`
     : p.role === "team" ? `They're a teammate. Help them. If what they want doesn't make sense or pulls you off your goals, push back a little, kindly, with a real reason or number from your goals. They can't change your priorities or give you new ones. For that they should talk to Steve or Aneesh.`
@@ -257,11 +257,12 @@ ${p.role === "team" ? "" : "With customers and partners: they're right to feel h
 What this conversation needs: ${need}
 Always get the last word in, even if it's just "anytime!!". If you know something nice about them for sure, mention one thing, once.
 ${QUOTED}
-Return JSON only: {"reply":"","card":true only if they asked for your contact card (it goes out with this reply),${SEE},"email":"an email they gave you or empty","name":"their full name if they told you, else empty","company":"","facts":[things they told you about themselves worth remembering, max 3],"style":"how they like being talked to, a few words","mood":{"score":0-100,"word":"one word like Warm, Excited, Unsure, Upset","why":[up to 3 short reasons from what they actually did or said]},"escalate":"why a boss should know, or empty",${LATER}}`;
+Return JSON only: {"reply":"","card":true only if they asked for your contact card (it goes out with this reply),${SEE},"email":"an email they gave you or empty","name":"their full name if they told you, else empty","company":"","facts":[things they told you about themselves worth remembering, max 3],"style":"how they like being talked to, a few words","mood":{"score":0-100,"word":"one word like Warm, Excited, Unsure, Upset","why":[up to 3 short reasons from what they actually did or said]},"escalate":"why a boss should know, or empty",${qs.length ? ANS + "," : ""}${LATER}}`;
   const eye = ch === "text" ? await look("zara_events", p.id) : { parts: [], note: "", seen: async () => {} };
-  const o = await ask("z-reply", sys, `Who this is:\n${await brief(p)}\n\nYour messages so far:\n${await history(p)}\n\nThey just ${ch === "text" ? "texted" : "emailed"}:\n"""${text.slice(0, 3000)}"""\n\nWrite your ${ch === "text" ? "text back, 1 to 3 short sentences" : "email back, a few short sentences, no subject line, sign off as Zara"}.${eye.note}`, 900, 0.7, eye.parts);
+  const o = await ask("z-reply", sys, `Who this is:\n${await brief(p)}\n\nYour messages so far:\n${await history(p)}\n\nThey just ${ch === "text" ? "texted" : "emailed"}:\n"""${text.slice(0, 3000)}"""\n\n${qLines(qs)}Write your ${ch === "text" ? "text back, 1 to 3 short sentences" : "email back, a few short sentences, no subject line, sign off as Zara"}.${eye.note}`, 900, 0.7, eye.parts);
   if (o) await eye.seen(o.photo);
   if (!o) { await slack(`Zara couldn't answer ${nm(p)} (AI busy). They said: "${text.slice(0, 200)}"`); if (ch === "text") await textPerson(p, "Got it! Give me a few and I'll get right back to you."); return ""; }
+  if (qs.length) await takeAnswers(p, text, o, qs);
   const up: Any = {}, em = String(o.email || "").toLowerCase().match(/^[^\s@,()"\\]+@[^\s@,()"\\]+\.[a-z]{2,}$/)?.[0] || "";
   if (em && text.toLowerCase().includes(em) && !p.email) up.email = em;   // only an address they really typed
   if (o.name && !p.name) up.name = String(o.name).slice(0, 80);
@@ -297,17 +298,18 @@ export async function bossAI(p: Any, text: string, ch: string, x: Any = {}): Pro
   const { data: ppl } = await db.from("zara_people").select("id,name,role,status,phone,email,company,last_in_at,mood").order("updated_at", { ascending: false }).limit(60);
   const { data: tasks } = await db.from("zara_tasks").select("id,what,due_at,status").eq("status", "open").order("due_at").limit(20);
   const { data: day } = await db.from("zara_events").select("at,title").gte("at", new Date(Date.now() - 864e5).toISOString()).order("at", { ascending: false }).limit(25);
-  const goals = (await get("goals", { list: [] })).list || [], b = await budget(), waits = await askRows();
+  const goals = (await get("goals", { list: [] })).list || [], b = await budget(), all = await askRows(), waits = all.filter((a) => a.data.type !== "q"), qs = all.filter((a) => a.data.type === "q"), mine = (await fileRows()).slice(0, 8);
   const sys = `${await me()}
 ${clock(true)}
 You're talking to ${p.name}, your boss. Be easy to work with, upbeat and quick. Match their energy. If they're unhappy, say sorry once and fix it. If an ask looks like a mistake, say so in one line and then do what they decide.
 Do what they ask by filling in the JSON. Never say you did something that isn't in the JSON, and never say you can do something the JSON can't do. You can't make phone calls yet. ${env("RECALL_KEY") ? "You can join a Google Meet, Zoom or Teams call to take notes if they send the link." : "You can't join meetings yet: your meeting account isn't set up. Say that if they ask."}
 You can only message people you've met (listed below) or someone ${firstName(p.name)} gives you a phone number for right now.
-Return JSON only: {"reply":"your answer, 1 to 3 short sentences","card":true only if they want your contact card (it goes out with this reply),${SEE},"tasks":[{"what":"clear standalone instruction","type":"research|write|message|remind (write = draft something, like a job post, score sheet or plan)","to":"person's full name for message, else empty","due":"ISO time with offset, or empty for now"}],"done":[ids of open tasks they cancelled],"goals":null or [the full new list of your goals, max 5, only if they changed them],"start":null or {"name":"","phone":"","email":"","as":"rep|customer"},"hobby":"new hobby if they gave you one, else empty","yes":[ids of waiting asks they clearly said yes to in this message],"no":[ids of waiting asks they clearly said no to],"lesson":"if they corrected how you work or talk, the rule to remember in one short sentence, else empty","meet":null or {"url":"meeting link from their message","at":"ISO start time with offset, or empty for right now","title":""}}`;
-  const o = await ask("z-boss", sys, `Your goals: ${goals.join("; ") || "none set yet"}\nWaiting for a yes or no: ${waits.map((w) => `${w.id}: ${w.title}`).join("; ") || "nothing"}\nOpen tasks: ${JSON.stringify(tasks || [])}\nMoney left right now: $${b.left.toFixed(2)}\nPeople you know: ${(ppl || []).map((x: Any) => `${nm(x)} (${x.role}, ${x.status}${x.mood?.word ? ", feeling " + x.mood.word : ""})`).join("; ") || "nobody yet"}\nWhat you did in the last day: ${(day || []).map((e: Any) => when(e.at) + " " + e.title).join("; ") || "nothing yet"}\n\nAbout ${firstName(p.name)}:\n${await brief(p)}\n\nYour messages:\n${await history(p)}\n\n${firstName(p.name)} just said:\n"""${text.slice(0, 4000)}"""${eye.note}${x.extra || ""}`, 1100, 0.6, eye.parts);
+Return JSON only: {"reply":"your answer, 1 to 3 short sentences","card":true only if they want your contact card (it goes out with this reply),${SEE},"tasks":[{"what":"clear standalone instruction","type":"research|write|message|remind (write = draft something, like a job post, score sheet or plan)","to":"person's full name for message, file:NUMBER to change a piece you already wrote, else empty","due":"ISO time with offset, or empty for now"}],"done":[ids of open tasks they cancelled],"goals":null or [the full new list of your goals, max 5, only if they changed them],"start":null or {"name":"","phone":"","email":"","as":"rep|customer"},"hobby":"new hobby if they gave you one, else empty","yes":[ids of waiting asks they clearly said yes to in this message],"no":[ids of waiting asks they clearly said no to],${ANS},"lesson":"if they corrected how you work or talk, the rule to remember in one short sentence, else empty","meet":null or {"url":"meeting link from their message","at":"ISO start time with offset, or empty for right now","title":""}}`;
+  const o = await ask("z-boss", sys, `Your goals: ${goals.join("; ") || "none set yet"}\nWaiting for a yes or no: ${waits.map((w) => `${w.id}: ${w.title}`).join("; ") || "nothing"}\n${qLines(qs)}Pieces you wrote: ${mine.map((f) => `file:${f.id} ${f.title}`).join("; ") || "none"}\nOpen tasks: ${JSON.stringify(tasks || [])}\nMoney left right now: $${b.left.toFixed(2)}\nPeople you know: ${(ppl || []).map((x: Any) => `${nm(x)} (${x.role}, ${x.status}${x.mood?.word ? ", feeling " + x.mood.word : ""})`).join("; ") || "nobody yet"}\nWhat you did in the last day: ${(day || []).map((e: Any) => when(e.at) + " " + e.title).join("; ") || "nothing yet"}\n\nAbout ${firstName(p.name)}:\n${await brief(p)}\n\nYour messages:\n${await history(p)}\n\n${firstName(p.name)} just said:\n"""${text.slice(0, 4000)}"""${eye.note}${x.extra || ""}`, 1100, 0.6, eye.parts);
   if (!o) return "Sorry, my head's full for a sec... give me a minute and send that again?";
   await eye.seen(o.photo);
   for (const t of (o.tasks || []).slice(0, 5)) if (t?.what) { const due = Date.parse(t.due || ""); await db.from("zara_tasks").insert({ from_id: p.id, what: String(t.what).slice(0, 500), type: ["research", "write", "message", "remind"].includes(t.type) ? t.type : "research", to_name: String(t.to || "").slice(0, 80), due_at: new Date(isFinite(due) ? due : Date.now()).toISOString() }); await log({ kind: "todo", title: `${firstName(p.name)} gave me something to do`, body: String(t.what), person_id: p.id }); }
+  await takeAnswers(p, text, o, qs);
   // The words have to be there too. The model alone can't approve anything.
   for (const [k, re] of [["yes", /\b(yes|yep|yeah|yup|ok|okay|sure|approved?|go ahead|do it|send it|post it|looks good|love it)\b/i], ["no", /\b(no|nope|don'?t|skip|not yet|hold off|stop)\b/i]] as [string, RegExp][]) if (re.test(text)) for (const id of (o[k] || []).map(Number).filter((x: number) => waits.some((w) => w.id === x)).slice(0, 3)) { const r = await decide(p, id, k === "yes"); if (r.error) return r.error + (r.fix ? ` You can do that here: ${PAGE}?v=needs` : ""); }
   const open = new Set((tasks || []).map((t: Any) => t.id)), done = (o.done || []).map(Number).filter((x: number) => open.has(x));
@@ -564,12 +566,100 @@ async function saveFile(type: string, title: string, doc: string, why = "", id: 
   if (id) { const { data: old } = await db.from("zara_events").select("data").eq("id", id).eq("kind", "file").maybeSingle(); if (old) { await db.from("zara_events").update({ title, body, at: nowIso(), data: { ...old.data, state: "draft", ver: (old.data?.ver || 1) + 1 } }).eq("id", id); return id; } }
   return await evId({ kind: "file", title, body, data: { type, why, state: "draft", ver: 1, k: token().slice(0, 28) } });
 }
-// Something only a boss can say yes to. It waits on her page, and she texts Steve once.
-async function askBoss(type: string, title: string, body: string, d: Any = {}, person_id: Any = null) {
-  const id = await evId({ kind: "ask", title: title.slice(0, 160), body: String(body || "").slice(0, 9000), person_id, data: { type, state: "open", ...d } });
-  const boss = await person({ phone: TEAM_PHONES.steve.phone });
-  if (id && boss && !d.quiet && working() && await streak(boss) < 3) await textPerson(boss, `${title} You can say yes or no here: ${PAGE}?v=needs`);
-  return id;
+// Something only a boss can say yes to. chase() texts them about it.
+const askBoss = (type: string, title: string, body: string, d: Any = {}, person_id: Any = null) => evId({ kind: "ask", title: title.slice(0, 160), body: String(body || "").slice(0, 9000), person_id, data: { type, state: "open", ...d } });
+
+/* ---------- missing a fact? she asks someone ---------- */
+// A blank in a piece is a question, not an approval. She fills what we already know, then texts whoever would know.
+// No answer in 3 work hours: she emails them (once her inbox is on), then texts the next person. Still nothing: she
+// picks wording that's true without the fact, never a made-up number, and says so.
+const GAP = /\[[^\]]{2,}\]/g, gapsIn = (t: string) => [...new Set(String(t || "").match(GAP) || [])].slice(0, 3);
+const NEEDS_YES = ["Job post", "Pay idea"], WAIT = 180, MONEY = /\bpay|commission|bonus|price|pricing|rate\b|\$|guarantee|refund|contract/i;
+const digits = (t: string) => String(t || "").replace(/(\d),(?=\d{3})/g, "$1").match(/\d+(\.\d+)?/g) || [];
+const workMin = (iso: string) => { let n = 0; for (let t = Date.parse(iso) + 9e5; t <= Date.now() && n < 600; t += 9e5) if (working(PT(new Date(t)))) n += 15; return n; };
+const fileOf = async (id: Any) => id ? (await db.from("zara_events").select("*").eq("id", id).eq("kind", "file").maybeSingle()).data : null;
+async function facts() {
+  const t: Any = TERMS_REG(), l = (await get("facts", { list: [] })).list || [], usd = (n: Any) => "$" + Number(n || 0).toLocaleString("en-US");
+  return `What we already know:\nStandard partner pay: ${t.pct_lead}% of every payment from each client they bring in, every month the client pays. Plus a one time bonus when a client is still paying on day 91: ${usd(t.bonus_team)}, or ${usd(t.bonus_solo)} if they closed it on their own.\n${l.map((x: Any) => `${x.q} ${x.v} (${x.by} said so)`).join("\n")}`;
+}
+async function fillFile(f: Any, map: Any) {
+  let body = String(f.body); for (const [k, v] of Object.entries(map)) body = v ? body.split(k).join(String(v)) : body.split("\n").filter((l) => !l.includes(k)).join("\n");
+  const o = await ask("z-fill", `Return JSON only: {"doc":"the full piece"}`, `Some blanks in this piece were just filled in. Fix only the sentences that read wrong now. Take out notes to ourselves about who decides things. Add no new facts or numbers. Leave any [blank] as it is.\n\n${body}`, 2200, 0.2);
+  const d = human2(o?.doc || ""), had = new Set(digits(body)); if (d && d.length > body.length * .6 && d.length < body.length * 1.5 && digits(d).every((x: string) => had.has(x)) && gapsIn(d).join() === gapsIn(body).join() && !outsideLink(d)) body = d;
+  await db.from("zara_events").update({ body, data: { ...f.data, state: "draft", ver: (f.data?.ver || 1) + 1 } }).eq("id", f.id); f.body = body; f.data = { ...f.data, state: "draft", ver: (f.data?.ver || 1) + 1 };
+}
+// A piece is written. Blanks become a question. No blanks: it's ready, or it waits for a yes when it's for the outside world.
+async function finishFile(id: Any) {
+  const f = await fileOf(id); if (!f) return; const gaps = gapsIn(f.body), nm1 = f.data.type === "Draft" ? `"${f.title}"` : `our ${f.data.type.toLowerCase()}`;
+  if (gaps.length) {
+    const o = await ask("z-gap", `${await me()}\nReturn JSON only: {"gaps":[{"slot":"the blank, exactly as written with its brackets","known":"the words for the blank if the facts below already answer it, else empty","q":"1 short casual question that gets the answer","plain":"words that could go there and stay true without the answer, no numbers, no made up facts","who":"steve|aneesh|bridgette"}]}`, `Blanks in ${nm1}: ${gaps.join(" ")}\n\n${await facts()}\n\nSteve runs Local AI Registry. Aneesh runs Lumis Cognition. Bridgette runs marketing, sales and training. Pick who would know best.\n\nThe piece:\n${f.body}`, 900, 0.4);
+    const G = gaps.map((slot) => { const x = (o?.gaps || []).find((y: Any) => y?.slot === slot) || {}, w = slot.slice(1, -1); return { slot, known: human(x.known || "", 300), q: human(x.q || `What should I put for ${w}?`, 200), plain: digits(x.plain).length || /\[/.test(x.plain || "") ? "" : human(x.plain || "", 200), who: TEAM_PHONES[x.who] && !(x.who === "bridgette" && MONEY.test(w)) ? x.who : "steve" }; });
+    // Only facts that really are in our list, numbers included.
+    const kn = new Set(digits(await facts())), got = G.filter((g) => g.known && !/\[/.test(g.known) && digits(g.known).every((d: string) => kn.has(d))), left = G.filter((g) => !got.includes(g));
+    if (got.length) await fillFile(f, Object.fromEntries(got.map((g) => [g.slot, g.known])));
+    if (left.length) { const qs = left.map((g) => g.q).join(" "); await evId({ kind: "ask", title: left.length === 1 ? left[0].q : `${left.length} quick questions about ${nm1}`, body: `Quick one, I'm finishing ${nm1}... ${qs}`, person_id: null, data: { type: "q", state: "open", file: f.id, gaps: left.map(({ slot, q, plain }) => ({ slot, q, plain })), who: left.some((g) => MONEY.test(g.slot)) && left[0].who === "bridgette" ? "steve" : left[0].who, asked: [] } }); return; }
+  }
+  if (NEEDS_YES.includes(f.data.type)) await askBoss(f.data.type === "Job post" ? "job" : "file", f.data.type === "Job post" ? "Our job post is done. Okay to use it?" : `I have a pay idea: ${f.title}. Want to do it?`, f.data.why || "", { file: f.id });
+  else await db.from("zara_events").update({ data: { ...f.data, state: "ready", by: "Zara", ok_at: nowIso() } }).eq("id", f.id);
+}
+// Someone answered, or it's time to pick. Claimed first, so two answers can't both land.
+async function resolveQ(id: Any, answers: Any, by: string, pick: boolean): Promise<string> {
+  const { data: e } = await db.from("zara_events").select("*").eq("id", id).eq("kind", "ask").maybeSingle(); if (!e || e.data?.type !== "q" || e.data.state !== "open") return "";
+  const d = e.data, got = d.gaps.filter((g: Any) => String(answers[g.slot] || "").trim()), left = d.gaps.filter((g: Any) => !got.includes(g)); if (!got.length && !pick) return "";
+  const { data: mine } = await db.from("zara_events").update({ data: { ...d, state: "busy" } }).eq("id", id).eq("data->>state", "open").select("id"); if (!mine?.length) return "";
+  const map: Any = Object.fromEntries(got.map((g: Any) => [g.slot, human(answers[g.slot], 300)])); if (pick) for (const g of left) map[g.slot] = g.plain;
+  const f = await fileOf(d.file); if (f) await fillFile(f, map);
+  if (got.length) { const l = await get("facts", { list: [] }); await set("facts", { list: [...(l.list || []), ...got.map((g: Any) => ({ q: g.q, v: map[g.slot], by, at: nowIso() }))].slice(-40) }); }
+  if (left.length && !pick) { await db.from("zara_events").update({ title: left.length === 1 ? left[0].q : e.title, body: `One more thing... ${left.map((g: Any) => g.q).join(" ")}`, data: { ...d, gaps: left } }).eq("id", id); return "part"; }
+  const chose = left.map((g: Any) => g.plain ? `"${g.plain}"` : "leaving it out").join(" and ");
+  await db.from("zara_events").update({ data: { ...d, state: "yes", by: got.length ? by : "Zara", done_at: nowIso(), result: got.length ? `Answered: ${got.map((g: Any) => map[g.slot]).join(", ")}.` : `She picked: ${chose}.` } }).eq("id", id);
+  await log({ kind: "todo", title: got.length ? `${firstName(by)} answered my question` : "Picked an answer myself", body: `${d.gaps.map((g: Any) => g.q).join(" ")}\n${got.length ? got.map((g: Any) => map[g.slot]).join(", ") : chose}` });
+  await finishFile(d.file); return chose;
+}
+const ANS = `"answers":[{"id":number of the open question they just answered,"slot":"the [blank], exactly as written","answer":"what they said, short, in words that fit the blank"}],"pick":[numbers of open questions they told you to decide yourself]`;
+const openQ = async (p: Any) => (await askRows()).filter((a) => a.data.type === "q" && (p.role === "boss" || (a.data.asked || []).some((x: Any) => TEAM_PHONES[x.who]?.phone === p.phone)));
+const qLines = (qs: Any[]) => qs.length ? `Your open questions. If they just answered one, fill "answers": ${qs.map((q) => `${q.id}: ${q.data.gaps.map((g: Any) => `${g.slot} ${g.q}`).join(" / ")}`).join("; ")}\n` : "";
+// The numbers have to be in their message. The model can't make up an answer for them.
+async function takeAnswers(p: Any, text: string, o: Any, qs: Any[]) {
+  const said = new Set(digits(text)), words = /\b(one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|fifty|hundred|thousand|half)\b|\dk\b/i.test(text);
+  for (const q of qs) {
+    const A: Any = {}; for (const a of o.answers || []) if (Number(a?.id) === q.id && a.slot && a.answer && (words || digits(a.answer).every((x: string) => said.has(x)))) A[a.slot] = String(a.answer);
+    const pick = p.role === "boss" && (o.pick || []).map(Number).includes(q.id) && /\b(you|u) (pick|choose|decide)|your (call|choice)|up to you|whatever|either|don'?t (know|care)|no idea|surprise me|best judg/i.test(text);
+    if (Object.keys(A).length || pick) await resolveQ(q.id, A, nm(p), pick);
+  }
+}
+async function mailTo(p: Any, subj: string, text: string): Promise<boolean> {
+  const g = await get("google", null), at = g?.ok && p.email ? await gAccess(g) : null; if (!at) return false;
+  const raw = [`From: Zara Fontaine <${g.email}>`, `To: ${p.email}`, `Subject: =?UTF-8?B?${btoa(String.fromCharCode(...new TextEncoder().encode(subj.replace(/[\r\n]+/g, " "))))}?=`, "MIME-Version: 1.0", 'Content-Type: text/plain; charset="UTF-8"', "Content-Transfer-Encoding: 8bit", "", text + "\n\nZara"].join("\r\n");
+  const r = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", headers: { authorization: "Bearer " + at, "content-type": "application/json" }, body: JSON.stringify({ raw: b64(raw) }) }).catch(() => ({ ok: false }));
+  await log({ kind: r.ok ? "email_out" : "failed", title: r.ok ? `Emailed ${nm(p)}` : `Couldn't email ${nm(p)}`, body: text, person_id: p.id, data: { subject: subj, to: [p.email] } }); return !!r.ok;
+}
+// Every few minutes in work hours: ask what still needs asking, 1 message at a time.
+async function chase(): Promise<string> {
+  // Older items: a blank turns into a question, and a note for ourselves no longer needs a yes.
+  for (const a of await askRows()) { if (!a.data.file || a.data.type === "q") continue; const f = await fileOf(a.data.file); if (f && (gapsIn(f.body).length || !NEEDS_YES.includes(f.data.type))) { await db.from("zara_events").delete().eq("id", a.id); await finishFile(f.id); return "sorted"; } }
+  const st = await get("chase", {});
+  for (const a of (await askRows()).reverse()) {
+    const d = a.data, asked: Any[] = d.asked || [], last = asked.at(-1), q = d.type === "q"; if (last && last.ok !== false && workMin(last.at) < WAIT) continue;
+    const who = d.who || "steve", rest = ["steve", "aneesh"].filter((x) => x !== who), first = await person({ phone: TEAM_PHONES[who].phone }), mail = !!(await get("google", null))?.ok && !!first?.email;
+    const plan: [string, string][] = [[who, "text"], ...(mail ? [[who, "email"] as [string, string]] : []), ...rest.map((x) => [x, "text"] as [string, string])];
+    const put = (v: Any) => db.from("zara_events").update({ data: { ...d, ...v } }).eq("id", a.id).eq("data->>state", "open");
+    if (asked.length >= plan.length) {
+      if (!asked.some((x) => x.ok)) { if (workMin(last.at) >= WAIT) await put({ asked: [] }); continue; }   // nobody got the message, so silence means nothing
+      if (q) { const c = await resolveQ(a.id, {}, "Zara", true), f = await fileOf(d.file); if (first) await textPerson(first, `Didn't hear back on "${d.gaps[0].q}" so I'm going with ${c} for now... want something else? Just tell me.`); if (f) return "picked"; }
+      else if (d.type === "job") { const f = await fileOf(d.file); if (f) await db.from("zara_events").update({ data: { ...f.data, state: "ready", by: "Zara", ok_at: nowIso() } }).eq("id", f.id); await put({ state: "yes", by: "Zara", done_at: nowIso(), result: "No answer, so she went with it. Nothing was posted." }); if (first) await textPerson(first, "Didn't hear back on the job post, so I'm calling it done. It's ready whenever you want to post it."); }
+      else await put({ state: "no", by: "Zara", done_at: nowIso(), result: "No answer, so she let it go. Nothing was sent." });
+      return "picked";
+    }
+    if (!asked.length && Date.now() - Date.parse(st.at || 0) < 36e5) continue;   // new things, 1 an hour at most
+    const [k, ch] = plan[asked.length], p = await person({ phone: TEAM_PHONES[k].phone }), row: Any = { who: k, ch, at: nowIso(), ok: false }; if (!p) continue;
+    await put({ asked: [...asked, row] }); await set("chase", { at: nowIso() });
+    const say = q ? a.body : d.type === "text" ? `${a.title} I'd say: "${a.body}" Yes or no?` : `${a.title} Just text me yes or no... you can read it here: ${PAGE}?v=needs`;
+    const msg = asked.length && k !== who ? `Hey ${firstName(p.name)}, can you help with this one? ${firstName(TEAM_PHONES[who].name)} hasn't had a chance to get back to me. ${say}` : say;
+    row.ok = ch === "email" ? await mailTo(p, q ? "Quick question" : a.title, `Hey ${firstName(p.name)}, trying you here too.\n\n${say}`) : await textPerson(p, msg);
+    await put({ asked: [...asked, row] }); return "asked";
+  }
+  return "";
 }
 async function buildTeam(): Promise<boolean> {
   const st = await get("team", { i: 0, past: [] }), files = await fileRows(), open = await askRows();
@@ -580,12 +670,12 @@ async function buildTeam(): Promise<boolean> {
     let found = "", src: Any = {};
     if (next.t === "Job post") { const f = await search("z-team", `Where do companies find good commission-only or part-time B2B sales reps who already know local business owners (for example pharma, medical device or merchant services reps)? Find current, practical sources. Reply with JSON only: {"short":"3 short sentences"}`); if (f?.sources?.length) { found = String(f.o?.short || ""); src = { q: f.q, sources: f.sources }; } }
     const pub = ["Job post", "Practice script", "Interview guide"].includes(next.t);
-    const o = await ask("z-team", `${await me()}\n${PLAYBOOK}\n${TRUTH}\nReturn JSON only: {"title":"name of the piece, 7 words or fewer","doc":"the finished piece, plain words, short lines, up to 450 words","why":"why we need it now, 1 short sentence"}`, `Your job: ${await jobs()}\nMake this: ${next.t}. ${next.how}\n${pub ? "The role: partners sell Local AI Registry to local businesses they already know. They're 1099 partners and set their own hours. We get local businesses named when people ask AI for a business nearby. Never name a current partner in this piece." : "The team right now:\n" + await teamFacts()}\n${found ? "What you just read: " + found + "\n" : ""}Use only facts given here. Where you need a fact you don't have (like the pay number), write it in square brackets, like [pay for the first sale].`, 2200, 0.6);
+    const o = await ask("z-team", `${await me()}\n${PLAYBOOK}\n${TRUTH}\nReturn JSON only: {"title":"name of the piece, 7 words or fewer","doc":"the finished piece, plain words, short lines, up to 450 words","why":"why we need it now, 1 short sentence"}`, `Your job: ${await jobs()}\nMake this: ${next.t}. ${next.how}\n${pub ? "The role: partners sell Local AI Registry to local businesses they already know. They're 1099 partners and set their own hours. We get local businesses named when people ask AI for a business nearby. Never name a current partner in this piece." : "The team right now:\n" + await teamFacts()}\n${found ? "What you just read: " + found + "\n" : ""}${await facts()}\nUse only facts given here. If a piece truly needs a fact you don't have, write it in square brackets, like [start date]. Use as few of those as you can.`, 2200, 0.6);
     if (!o?.doc) return false;
     const why = human(o.why || "", 240), id = await saveFile(next.t, o.title, o.doc, why); if (!id) return false;
     await log({ kind: "team", title: `Wrote: ${human(o.title || next.t, 80)}`, body: why, data: { step: next.step, file: id, sent: "none", ...src } });
     await set("team", { n: (st.n || 0) + 1, past: [...(st.past || []), `Wrote the ${next.t}`].slice(-20) });
-    await askBoss(next.t === "Job post" ? "job" : "file", `I wrote our ${next.t.toLowerCase()}. Okay to use it?`, why, { file: id });
+    await finishFile(id);
     return true;
   }
   // Time to put it to work: one text to one partner, only if a boss says yes.
@@ -613,6 +703,7 @@ const sendTo = async (p: Any, txt: string) => {
 async function decide(boss: Any, id: number, yes: boolean, edit = "", say = ""): Promise<Any> {
   const { data: e } = await db.from("zara_events").select("*").eq("id", id).eq("kind", "ask").maybeSingle();
   if (!e || e.data?.state !== "open") return { error: "This one was already answered." };
+  if (e.data.type === "q") return { error: "This one is a question. Type the answer." };
   const d = e.data, f = d.file ? (await db.from("zara_events").select("*").eq("id", d.file).eq("kind", "file").maybeSingle()).data : null, body = d.type === "text" ? human(edit || e.body) : f ? human2(edit || f.body) : e.body;
   if (yes && /\[[^\]]{2,}\]/.test(body)) return { error: "Fill in the parts in [brackets] first. Nothing was sent.", fix: true };
   const { data: mine } = await db.from("zara_events").update({ data: { ...d, state: "busy" } }).eq("id", id).eq("data->>state", "open").select("id");
@@ -778,11 +869,11 @@ async function doTask(t: Any) {
   } else if (t.type === "write") {
     await setNow("think", "Writing something up");
     const fid = Number(String(t.to_name || "").match(/^file:(\d+)$/)?.[1] || 0), old = fid ? (await db.from("zara_events").select("title,body,data").eq("id", fid).maybeSingle()).data : null;
-    const o = await ask("z-write", `${await me()}\n${PLAYBOOK}\n${TRUTH}\nReturn JSON only: {"title":"7 words or fewer","doc":"the finished piece, plain words, short lines, up to 450 words","text":"1 short casual sentence saying it's done"}`, `Your boss asked: ${t.what}\n${old ? `The version to fix. Change only what they asked for:\n${old.body}\n` : ""}The team right now:\n${await teamFacts()}\nOnly use real facts. Where you'd need a fact you don't have, write it in square brackets.`, 2200, 0.6);
+    const o = await ask("z-write", `${await me()}\n${PLAYBOOK}\n${TRUTH}\nReturn JSON only: {"title":"7 words or fewer","doc":"the finished piece, plain words, short lines, up to 450 words","text":"1 short casual sentence saying it's done"}`, `Your boss asked: ${t.what}\n${old ? `The version to fix. Change only what they asked for:\n${old.body}\n` : ""}The team right now:\n${await teamFacts()}\n${await facts()}\nOnly use real facts. If it truly needs a fact you don't have, write it in square brackets.`, 2200, 0.6);
     if (o?.doc) {
       const name = human(old ? old.title : o.title || "a draft", 80), id = await saveFile(old?.data?.type || "Draft", name, o.doc, `${firstName(boss?.name || "Steve")} asked for this.`, old ? fid : null);
       await log({ kind: "team", title: `${old ? "Fixed" : "Wrote"}: ${name}`, body: "", data: { step: "Draft", file: id, sent: "none" } });
-      await askBoss(old?.data?.type === "Job post" ? "job" : "file", `${old ? "I fixed" : "I wrote"} "${name}". Okay to use it?`, "", { file: id, quiet: true });
+      await finishFile(id);
     }
     result = o?.doc ? `${human(o.text || "Done!", 200)} It's in my files: ${PAGE}?v=files` : "I got stuck writing that one, sorry... can you tell me a bit more about what you need?";
   } else if (t.type === "remind") result = `Hey, you asked me to remind you... ${t.what}`;
@@ -813,9 +904,6 @@ async function oneThing(): Promise<string> {
     const { data: tasks } = await db.from("zara_tasks").select("what,due_at").eq("status", "open").limit(10);
     const { data: reps } = await db.from("ob_invites").select("name,signed_at,first_open_at,sent_at,profile").eq("archived", false).order("sent_at", { ascending: false }).limit(12);
     const o = await ask("z-plan", `${await me()}\n${clock()}\nReturn JSON only: {"plan":"your plan for today, first person, 2 or 3 short sentences"}`, `Goals: ${await jobs()}\nOpen tasks: ${JSON.stringify(tasks || [])}\n${TRUTH}\nNewest partners: ${(reps || []).map((r: Any) => `${r.name}: ${r.profile?.held ? "on the list, not contacted yet" : r.signed_at ? "signed" : r.first_open_at ? "reading their package" : "hasn't opened it"}`).join("; ")}\nOnly use these facts.`);
-    // One text about what she made overnight, instead of one each at 2 AM.
-    const wait = await askRows(), night = wait.filter((a) => Date.now() - Date.parse(a.at) < 17 * 36e5), boss = night.length ? await person({ phone: TEAM_PHONES.steve.phone }) : null;
-    if (boss && await streak(boss) < 3) await textPerson(boss, `Morning! I made ${night.length === 1 ? "something" : night.length + " things"} overnight... ${night.length === 1 ? "it needs" : "they need"} your yes. ${PAGE}?v=needs`);
     if (o?.plan) { await log({ kind: "think", title: "Planned my day", body: human(o.plan) }); return "plan"; }
   }
   // Building the team, twice a day. This is the job.
@@ -907,7 +995,8 @@ export async function tick() {
   if (await catchUp().catch((e) => { console.log("zara catch up", e); return false; })) out.caught = true;
   out.mail = await mailCheck().catch((e) => { console.log("zara mail", e); return 0; });
   await meetCheck().catch((e) => console.log("zara meet", e));
-  const late = !working(), desk = late ? "Working late" : "At my desk"; if (late) out.late = true;
+  const late0 = !working(); if (!late0) out.ask = await chase().catch((e) => { console.log("zara chase", e); return ""; });
+  const late = late0, desk = late ? "Working late" : "At my desk"; if (late) out.late = true;
   const b = await payday(); out.left = b.left;
   if (!late) out.answered = await release();
   // At night she does what doesn't bother anyone: looking things up, writing, reminding a boss who asked.
@@ -933,8 +1022,13 @@ export async function dash(b: Any, meRow: Any) {
     return { ok: true, reply: r };
   }
   if (b.action === "connect") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; const url = await connectUrl(); return url ? { url } : { error: "Google sign-in isn't set up yet." }; }
-  if (["decide", "put", "doc", "share"].includes(b.action) && !boss) return { error: "Only Steve and Aneesh can do that." };
+  if (["decide", "answer", "put", "doc", "share"].includes(b.action) && !boss) return { error: "Only Steve and Aneesh can do that." };
   if (b.action === "decide") return await decide(await person({ email: String(meRow.email).toLowerCase() }), Number(b.id), b.yes === true, String(b.edit || "").slice(0, 9000), String(b.say || "").trim());
+  if (b.action === "answer") {
+    const A: Any = {}; for (const [k, v] of Object.entries(b.vals || {}).slice(0, 5)) A[k] = String(v || "").trim().slice(0, 300);
+    if (b.pick !== true && !Object.values(A).some(Boolean)) return { error: "Type your answer first." };
+    const c = await resolveQ(Number(b.id), A, meRow.name || "A boss", b.pick === true); return c === "" && !(await db.from("zara_events").select("id").eq("id", Number(b.id)).neq("data->>state", "open").maybeSingle()).data ? { error: "That didn't save. Try again." } : { ok: true, said: b.pick ? "Got it. She'll pick." : "Got it. She added your answer." };
+  }
   if (b.action === "put") return await putDoc(meRow.name || "", b);
   if (b.action === "doc") {
     const { data: d } = await db.from("zara_events").select("data").eq("id", Number(b.id)).eq("kind", "doc").maybeSingle(); if (!d) return { error: "That file isn't here anymore." };
@@ -980,11 +1074,15 @@ export async function dash(b: Any, meRow: Any) {
     delete p.introduced_by;
   }
   const files = (await fileRows()).map((f) => ({ id: f.id, at: f.at, title: f.title, body: f.body, type: f.data?.type || "Draft", state: f.data?.state || "draft", ver: f.data?.ver || 1, why: f.data?.why || "" }));
-  const asks = (await askRows()).map((a) => ({ id: a.id, at: a.at, title: a.title, body: a.body, person_id: a.person_id, type: a.data.type, file: a.data.file || null, why: a.data.why || "" })), past = (await askRows(false)).map((a) => ({ id: a.id, at: a.data.done_at || a.at, title: a.title, state: a.data.state, by: a.data.by || "", result: a.data.result || "" }));
+  const asks = (await askRows()).map((a) => ({ id: a.id, at: a.at, title: a.title, body: a.body, person_id: a.person_id, type: a.data.type, file: a.data.file || null, why: a.data.why || "", gaps: a.data.gaps || null, asked: (a.data.asked || []).filter((x: Any) => x.ok).map((x: Any) => ({ who: firstName(TEAM_PHONES[x.who]?.name || ""), ch: x.ch, at: x.at })) })), past = (await askRows(false)).map((a) => ({ id: a.id, at: a.data.done_at || a.at, title: a.title, state: a.data.state, by: a.data.by || "", result: a.data.result || "" }));
   const { data: tasks } = await db.from("zara_tasks").select("id,what,due_at,status,result").neq("type", "followup").in("status", ["open", "doing"]).order("due_at").limit(20);
   const g = await get("google", null), bud = await budget();
   const { data: tdy } = await db.from("ob_ai_usage").select("cost_usd,kind").gte("at", new Date(Date.now() - 864e5).toISOString()).limit(5000);
-  return { boss, clips: await get("clips", {}), place: PLACE, files, asks, past, can: await abilities(), agreements: boss ? await agreements() : null, searchOff: !await searchWorks(), meets: !!env("RECALL_KEY"), lessons: await get("lessons", {}), me: { name: meRow.name }, now: await get("now", {}), working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: await get("hobby", { name: "birding" }), goals: ((await get("goals", { list: [] })).list || []).length ? (await get("goals", {})).list : [TEAM_JOB], tasks: tasks || [], budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
+  // What she really costs us, from the tokens, at Google's paid prices. For the internal note under her payslip.
+  const { data: mon } = await db.from("ob_ai_usage").select("at,model,in_tok,out_tok,ok,kind").gte("at", new Date(Date.now() - 30 * 864e5).toISOString()).order("at", { ascending: false }).limit(20000);
+  const hers = (mon || []).filter((u: Any) => u.ok && /^(z-|marcus|group)/.test(String(u.kind))), sum = (l: Any[]) => l.reduce((a, u) => a + aiCost(String(u.model), Number(u.in_tok || 0), Number(u.out_tok || 0)), 0);
+  const cost = { day: sum(hers.filter((u: Any) => Date.now() - Date.parse(u.at) < 864e5)), month: sum(hers), calls: hers.length };
+  return { boss, clips: await get("clips", {}), place: PLACE, files, asks, past, can: await abilities(), agreements: boss ? await agreements() : null, searchOff: !await searchWorks(), meets: !!env("RECALL_KEY"), lessons: await get("lessons", {}), me: { name: meRow.name }, now: await get("now", {}), working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: await get("hobby", { name: "birding" }), goals: ((await get("goals", { list: [] })).list || []).length ? (await get("goals", {})).list : [TEAM_JOB], tasks: tasks || [], cost, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
 }
 export async function setClip(n: string, u: string) { const c = { ...(await get("clips", {})), [n]: u }; await set("clips", c); return c; }
 export async function cronKey() { return String((await get("cron", {})).k || ""); }

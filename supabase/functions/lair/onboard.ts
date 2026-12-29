@@ -95,6 +95,8 @@ async function aiAsk(engine: string, niche: string, city: string, st: string) {
 // Rates are estimates (USD per 1M tokens); change them with secrets if Google's prices change.
 const AI_IN = () => Number(env("OB_AI_IN_RATE") || 1.5), AI_OUT = () => Number(env("OB_AI_OUT_RATE") || 7.5), AI_GROUND = () => Number(env("OB_AI_GROUND_RATE") || 14) / 1000;
 const AI_ALERT_TO = () => env("OB_AI_ALERT") ? env("OB_AI_ALERT").split(",").map((x) => x.trim()).filter(Boolean) : OB_TEAM();
+// Google's paid prices, checked Dec 28, 2026 (USD per 1M tokens). The OB_AI_*_RATE secrets win when set.
+export const aiCost = (model: string, inT: number, outT: number) => { const lite = /lite/.test(model), a = env("OB_AI_IN_RATE") ? AI_IN() : lite ? 0.3 : 0.75, b = env("OB_AI_OUT_RATE") ? AI_OUT() : lite ? 2.5 : 3.75; return (inT * a + outT * b) / 1e6; };
 // Busy or rate-limited models are retried, then the next model is tried, so a busy signal never leaves a rep without an answer.
 export async function gemini(kind: string, body: any, model = env("OB_AI_MODEL") || "gemini-flash-latest"): Promise<{ ok: boolean; text: string; j: any }> {
   const chain = [env("OB_AI_MODEL") || "gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-flash-latest"].filter((m, i, a) => a.indexOf(m) === i);
@@ -124,7 +126,7 @@ async function geminiOnce(kind: string, body: any, model: string): Promise<{ ok:
   const j: any = r ? await r.json().catch(() => ({})) : (timedOut ? { error: { message: "timed out" } } : {});
   const ok = !!(r && r.ok && !j.error);
   const u = j.usageMetadata || {}, inT = u.promptTokenCount || 0, outT = (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0);
-  const cost = (inT * AI_IN() + outT * AI_OUT()) / 1e6 + (grounded && ok ? AI_GROUND() * Math.max(1, (j.candidates?.[0]?.groundingMetadata?.webSearchQueries || []).length) : 0);
+  const cost = aiCost(model, inT, outT) + (grounded && ok ? AI_GROUND() * Math.max(1, (j.candidates?.[0]?.groundingMetadata?.webSearchQueries || []).length) : 0);
   const err = ok ? null : String(j.error?.message || (r ? r.status : "no response")).slice(0, 300);
   await db.from("ob_ai_usage").insert({ kind, model, in_tok: inT, out_tok: outT, grounded, cost_usd: cost, ok, err }).then(() => null, () => null);
   // The free Gemini plan has no web search at all and answers "quota". That isn't the credit running out, so no alert.
