@@ -116,3 +116,10 @@ Never edit the built files in the `salesops` repo by hand, or the redirect stubs
 
 ### Zara's office (names for her pages)
 Every page on /zara/ is a real office thing: Desk (day), In tray (needs), Cabinet (files), Rolodex (people), and inside Office: Keys (abilities), Payroll (AI budget and time card), Report card (lessons, notes, counted marks), Resume (about her). `upside-salary/zara/office.js` draws them from the same data. Numbers are always counted, never made up. Under each name goes 1 plain line that says what it is. Buttons stay plain verbs.
+
+- **The office picture** is a pencil drawing that moves (`zara/room.js`, WebGL). Steve wants it hand drawn, black and white, with a beautiful view, like her portrait. Never swap in color or flat vector art. Layers in `zara/art/`: `office.webp` (room), `office-mask.webp` (red glass, green sailboat, blue keys), `view.webp` (coast), `view-mask.webp` (red sea, green palms, blue sky). Sun, clock and night are real for Irvine. If the graphics can't run, the still drawing shows.
+- **Payroll is a payslip in customer format**: $8.00 an hour, $0.00 for everything a person costs, a 100% off card, $0.00 due. The yellow `aside.int` is our own note (real AI cost from `cost` in `dash`). Leave it out of anything a customer can open.
+
+### Zara asks, she doesn't park
+- A missing fact is a question, not an approval. `finishFile` fills blanks from `facts()` first (standard pay, past answers), then files a question. `chase()` texts whoever would know, waits 3 work hours, emails if her inbox is on, then texts the other boss. Still nothing: she picks wording with no invented numbers and says so.
+- Only 3 things need a yes: a job post, a pay idea, and a text to a partner. Silence makes a job post ready, but never sends a text or changes pay.
