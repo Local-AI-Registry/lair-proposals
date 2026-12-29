@@ -788,6 +788,8 @@ export async function missed(dry = false, back = 3 * 36e5) {
   const { data: kv } = await db.from("ob_kv").select("v").eq("k", "missed").maybeSingle(), v: any = (kv as any)?.v || {}, done: string[] = v.ids || [], since = Math.max(Date.now() - back, 0);
   const c = await get("/chats?limit=40&sort=recent"); if (!Array.isArray(c?.chats)) return { found: 0, why: "no chat list" };
   const ms = (x: any) => { const n = Number(x) || 0; return n > 0 && n < 1e12 ? n * 1000 : n; }, flat = (s: any) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 300), out: any[] = [];
+  const look = dry ? c.chats.slice(0, 8).map((x: any) => ({ g: !!x.is_group, id: String(x.group_id || x.id || "").slice(-5), n: x.member_count, in: ms(x.last_inbound_time), out: ms(x.last_outbound_time), last: String(x.last_message?.text || "").slice(0, 40), dir: x.last_message?.direction })) : undefined;
+  if (dry) out.push({ total: c.chats.length, look });
   for (const ch of c.chats) {
     if (ms(ch.last_inbound_time) < since) continue; const gid = ch.is_group ? String(ch.group_id || ch.id) : "", id = gid || String(ch.contact?.identifier || ch.id);
     const m = await get(`/chats/${encodeURIComponent(id)}/messages?direction=inbound&limit=20&sort=desc&since=${since}`);

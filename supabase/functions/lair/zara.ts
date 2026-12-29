@@ -8,7 +8,7 @@
 // Money: every AI call is logged in ob_ai_usage. She earns $0.25 each hour, day and night, and unused money carries
 // forward, up to $2. Work she starts herself stops when it is spent. On top of that sits a hard monthly cap ($25 unless a
 // boss changes it). At the cap every AI call of hers stops, and she tells people she's off until the 1st (see duty()).
-import { aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem, cleanTerms, wake } from "./onboard.ts";
+import { aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem, cleanTerms, wake, missed } from "./onboard.ts";
 
 type Any = any;
 const J = (t: string) => { try { return JSON.parse(String(t || "").replace(/^[\s\S]*?```(?:json)?\s*([\s\S]*?)```[\s\S]*$/, "$1").replace(/^[^{[]*/, "").replace(/[^}\]]*$/, "")); } catch { return null; } };
@@ -2153,6 +2153,8 @@ export async function dash(b: Any, meRow: Any) {
   if (b.action === "taskx") { await db.from("zara_tasks").update({ status: "cancelled" }).eq("id", Number(b.id)).eq("status", "open"); return { ok: true }; }
   if (b.action === "unlearn") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; const L = await rules(); await saveRules(L.filter((x) => x.id !== Number(b.id))); return { ok: true }; }
   if (b.action === "cleanvisits") return boss ? await cleanVisits() : { error: "Only Steve and Aneesh can do that." };
+  // Look only: what the texting service has that her log doesn't. Answers nothing.
+  if (b.action === "missed") return boss ? await missed(true, Math.min(72, Number(b.hours) || 3) * 36e5) : { error: "Only Steve and Aneesh can do that." };
   if (b.action === "mailback") return boss ? await mailBack() : { error: "Only Steve and Aneesh can do that." };
   // A boss shared the job post. That finishes the step, so the tray stops asking.
   if (b.action === "shared") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; await log({ kind: "ask", title: "Share the job post", body: "", data: { type: "share", share: "1", state: "yes", by: meRow.name || "A boss", done_at: nowIso(), result: "Shared." } }); return { ok: true, said: "Nice. I’ll tell you when someone applies." }; }
