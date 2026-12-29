@@ -416,6 +416,8 @@ Return JSON only: {${SEE},"reply":"","card":true only if they asked for your con
   }
   if (p.email && p.name && p.status === "awaiting_email") await patch(p, { status: "awaiting_plan" });
   if (o.ask) await wonder(p, o.ask);
+  // Their plan is still waiting on a boss, so nothing is on its way yet. She says that, not that it's coming together.
+  if (PAPERS.test(String(o.reply)) && ["awaiting_email", "awaiting_plan"].includes(p.status)) { const n = await payNeed(p); if (n) o.reply = `Perfect, thank you! I'm just getting one last yes from ${firstName(TEAM_PHONES[n.data.who || "steve"].name)}... then your agreement comes right to you.`; }
   const back = human(o.reply, ch === "text" ? 600 : 2500), ks = shelf(o, text); if (ch !== "text") return withLinks(back, ks);
   x.card = cardToo(o, text, back); return withLinks(human(await freshen(p, back, ""), 600), ks);
 }
@@ -443,9 +445,10 @@ Return JSON only: {${SEE},"reply":"your answer, 1 to 3 short sentences","card":t
   const o = await ask("z-boss", sys, `Your goals: ${goals.join("; ") || "none set yet"}\nYour score this quarter: ${await aim().then(scoreLine, () => "not counted yet")}\nWaiting for a yes or no: ${waits.map((w) => `${w.id}: ${w.title}`).join("; ") || "nothing"}\n${qLines(qs)}${needLines(ns)}${await knowLine(p)}Pieces you wrote: ${mine.map((f) => `file:${f.id} ${f.title}${f.data.type === "App" ? " (tool)" : ""}`).join("; ") || "none"}\nOpen tasks: ${JSON.stringify(tasks || [])}\nMoney left right now: $${b.left.toFixed(2)}\nPeople you know: ${(ppl || []).map((x: Any) => `${nm(x)} (${x.role}, ${x.status}${x.mood?.word ? ", feeling " + x.mood.word : ""})`).join("; ") || "nobody yet"}\nWhat you did in the last day: ${(day || []).map((e: Any) => when(e.at) + " " + e.title).join("; ") || "nothing yet"}\n\nAbout ${firstName(p.name)}:\n${await brief(p)}\n\nYour messages:\n${await history(p)}\n\n${firstName(p.name)} just said:\n"""${text.slice(0, 4000)}"""${eye.note}${x.extra || ""}`, 1100, 0.6, eye.parts);
   if (!o) return "Sorry, my head's full for a sec... give me a minute and send that again?";
   await eye.seen(o.photo);
+  const pay0 = await payYes(p, text, o, ns);
   for (const t of (o.tasks || []).slice(0, 5)) if (t?.what) { const due = Date.parse(t.due || ""); await db.from("zara_tasks").insert({ from_id: p.id, what: String(t.what).slice(0, 500), type: ["research", "write", "build", "message", "remind"].includes(t.type) ? t.type : "research", to_name: t.type === "build" ? `app:${mine.find((f) => f.data.type === "App" && `file:${f.id}` === t.to)?.id || ""}:` : String(t.to || "").slice(0, 80), due_at: new Date(isFinite(due) ? due : Date.now()).toISOString() }); await log({ kind: "todo", title: `${firstName(p.name)} gave me something to do`, body: String(t.what), person_id: p.id }); }
   await takeAnswers(p, text, o, qs);
-  const back1 = ns.length ? await heard(p, text, o, ns) : ""; if (o.ask) await wonder(p, o.ask);
+  const back1 = (ns.length ? await heard(p, text, o, ns) : "") || pay0; if (o.ask) await wonder(p, o.ask);
   // The words have to be there too. The model alone can't approve anything.
   for (const [k, re] of [["yes", /\b(yes|yep|yeah|yup|ok|okay|sure|approved?|go ahead|do it|send it|post it|looks good|love it)\b/i], ["no", /\b(no|nope|don'?t|skip|not yet|hold off|stop)\b/i]] as [string, RegExp][]) if (re.test(text)) for (const id of (o[k] || []).map(Number).filter((x: number) => waits.some((w) => w.id === x)).slice(0, 3)) { const r = await decide(p, id, k === "yes"); if (r.error) return r.error + (r.fix ? ` You can do that here: ${PAGE}?v=needs` : ""); }
   const open = new Set((tasks || []).map((t: Any) => t.id)), done = (o.done || []).map(Number).filter((x: number) => open.has(x));
@@ -582,6 +585,22 @@ async function readPay(n: Any, text: string): Promise<Any> {
   return { ...o, terms: c, plain: planWords(c), over, lost, moved: planWords(c) !== n.data.plain };
 }
 const AGREE = /\b(yes|yep|yeah|yup|ok|okay|sure|correct|right|same|still|exactly|perfect|standard|usual|regular|good|great|approved?|go ahead|send it|do it|sounds|works|confirmed?)\b|👍|✅|💯/i;
+const PAPERS = /\b(agreement|contract|paperwork|package|pay plan)\b/i;
+// A boss said yes, or she's about to say the agreement went out. What she says and what really happened have to match, so
+// this never depends on the model filling in "told". No clear yes: she shows the numbers and asks. Nothing else goes to that person.
+async function payYes(p: Any, text: string, o: Any, ns: Any[]): Promise<string> {
+  const L = ns.filter((n) => n.data.key === "pay" && n.data.state === "open"); if (!L.length) return "";
+  const nmd = (n: Any, t: string) => new RegExp(`\\b${firstName(n.data.name).replace(/[^\w]/g, "")}\\b`, "i").test(t), says = String(o.reply || ""), T: Any[] = o.tasks || [];
+  let hit = L.filter((n) => (o.told || []).some((t: Any) => Number(t?.id) === n.id));
+  if (!hit.length && AGREE.test(text) && !/\b(no|nope|don'?t|not|wait|hold)\b/i.test(text)) {
+    const { data: last } = await db.from("zara_events").select("body").eq("person_id", p.id).eq("kind", "text_out").is("data->>group", null).order("at", { ascending: false }).limit(1), was = String(last?.[0]?.body || "");
+    hit = L.filter((n) => nmd(n, text)); if (!hit.length && (PAPERS.test(was) || /good to send|\d%/i.test(was))) hit = L.filter((n) => nmd(n, was)); if (hit.length !== 1) hit = [];
+    if (hit.length) o.told = [...(o.told || []), { id: hit[0].id, answer: text }];
+  }
+  const talk = [says, ...T.map((t) => String(t?.what || ""))].join(" "), about = hit.length ? hit : PAPERS.test(talk) ? (L.filter((n) => nmd(n, talk)).length ? L.filter((n) => nmd(n, talk)) : L.length === 1 ? L : []) : [];
+  if (about.length) o.tasks = T.filter((t) => !(t?.type === "message" && about.some((n) => nmd(n, String(t.to || "") + " " + String(t.what || "")))));
+  return PAPERS.test(says) && about.length ? `Before anything goes out... ${firstName(about[0].data.name)} is at ${about[0].data.plain}. Good to send it?` : "";
+}
 // Someone told her about the plan. Returns what she says back.
 async function payHeard(n: Any, p: Any, text: string): Promise<string> {
   const f = firstName(n.data.name), boss = p.role === "boss", b1 = firstName(TEAM_PHONES[n.data.who || "steve"].name), r = await readPay(n, text); if (!r) return `Sorry, can you say that once more? I want ${f}'s plan to be right.`;
