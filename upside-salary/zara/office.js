@@ -108,6 +108,8 @@ function owner(D, h) {
 }
 /* The payslip is what a customer sees. The note under it is ours: aside.int never goes in a customer's copy. */
 const PAY = { rate: 4, week: 40 }, money = n => (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), cents = n => n > 0 && n < .01 ? 'under 1 cent' : n < 1 ? Math.round(n * 100) + (Math.round(n * 100) === 1 ? ' cent' : ' cents') : money(n);
+/* the same price graph as lumiscognition.com/agents: her rate next to what people in the job make */
+const mkt = () => { const C = window.LumisCV, z = C?.plot && C.PEOPLE.find(x => x.id === 'zara'); if (!z) return ''; const w = C.wage(z), n = v => '$' + Math.round(v).toLocaleString('en-US'); return `<section class="nil mkt"><h3>What this job usually pays</h3><p>Zara costs ${C.off(z)}% less an hour than a sales manager.</p>${C.plot(z, 1)}<p class="xl">What sales managers make an hour</p><p class="src9">Middle pay is ${n(w[3])} a year, before benefits. The curve is drawn from 5 pay levels. <a href="https://data.bls.gov/oes/#/area/0000000/2025" target="_blank" rel="noopener">U.S. Bureau of Labor Statistics, May 2025</a></p></section>`; };
 function payroll(D, h) {
   const b = D.budget, m = mine(D), H = [9, 10, 11, 12, 13, 14, 15, 16], days = []; for (let i = 0; days.length < 5 && i < 9; i++) { const d = new Date(Date.now() - i * 864e5), wd = h.T(d, { weekday: 'short' }); if (!/Sat|Sun/.test(wd)) days.push([d, wd]); }
   const hit = {}; for (const e of m) hit[h.dayOf(e.at) + (+h.T(e.at, { hour: 'numeric', hourCycle: 'h23' }))] = 1; const nowH = h.now().h, late = d => [...Array(24)].some((_, x) => (x < 9 || x > 16) && hit[h.dayOf(d) + x]);
@@ -120,6 +122,7 @@ function payroll(D, h) {
   return back(h) + `<article class="slip"><header><div><h2>Payslip</h2><p>${h.T(Date.now(), { month: 'long', year: 'numeric' })}</p></div><p class="slc"><b>Lumis Cognition</b>Irvine, California</p></header>
   <dl class="slw"><div><dt>Employee</dt><dd>Zara Fontaine</dd></div><div><dt>Job</dt><dd>Director of Sales Ops</dd></div><div><dt>Type</dt><dd>Hourly</dd></div><div><dt>Pay rate</dt><dd>${money(PAY.rate)} an hour</dd></div></dl>
   <table><caption>Pay</caption><tbody>${r('Regular hours', money(rg), `${hrs} hours at ${money(PAY.rate)}. Weekdays, 9 to 5.`)}${r('Overtime', money(og), `${ot} hours at ${money(PAY.rate)}. Nights and weekends, same $${PAY.rate}.`)}</tbody></table>
+  ${mkt()}
   <section class="nil"><h3>What a person costs on top</h3><p>Zara’s price for every one is $0.</p>${zero.map(g => `<table><caption>${g[0]}</caption><tbody>${g[1].map(x => Array.isArray(x) ? r(x[0], '$0.00', x[1]) : r(x, '$0.00')).join('')}</tbody></table>`).join('')}<div class="nilt"><span>All ${extras} extras</span><strong>$0.00</strong></div></section>
   <table class="slt"><tbody>${r('Monthly pay', money(gross))}${r('Your discount', money(-gross))}</tbody></table>
   <div class="cpn"><strong>100% off</strong><div><b>Your discount card</b><span>Covers all of Zara’s pay.</span></div></div>
