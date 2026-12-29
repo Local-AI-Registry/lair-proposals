@@ -1194,7 +1194,26 @@ async function partners() {
 const fact = (x: Any) => x.stage === "sign" ? `opened the package but hasn't signed` : x.stage === "start" ? `signed ${dys(ago1(x.i.signed_at))} ago and ${x.quiet >= ago1(x.i.signed_at) ? "hasn't started" : `hasn't been back in ${dys(x.quiet)}`}` : `got the package ${dys(ago1(x.i.sent_at))} ago and hasn't opened it`;
 // Did a text work? Signed, came back, opened it, or wrote back after it went out.
 const won = (a: Any, x: Any) => { const t = a.data.done_at; return a.data.win === "sign" && x.i.signed_at > t ? "signed" : a.data.win === "start" && x.i.last_seen_at > t ? "back" : a.data.win === "open" && x.i.first_open_at > t ? "opened" : x.in > t ? "wrote" : ""; };
+// Nothing made up goes to a partner. Numbers are checked in code, claims by a second reader who only sees the facts.
+// Caught twice? She uses a plain line that's always true.
+const NUMW: Record<string, string> = { one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10", dozen: "12", twenty: "20", fifty: "50", hundred: "100" };
+const nums = (t: string) => digits(String(t).toLowerCase().replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|dozen|twenty|fifty|hundred)\b/g, (w) => NUMW[w]));
+async function madeUp(text: string, src: string): Promise<string[]> {
+  // A number only counts as known with the same thing after it: "10 leads" needs "10 leads" in the facts, not a 10 in some date.
+  const flat = (t: string) => String(t).toLowerCase().replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|dozen|twenty|fifty|hundred)\b/g, (w) => NUMW[w]), pairs = (t: string) => [...flat(t).matchAll(/(\d+(?:\.\d+)?)[\s-]+([a-z]{3,})/g)].map((m) => `${m[1]} ${m[2].replace(/s$/, "")}`);
+  const has = new Set([...nums(src), "1"]), two = new Set(pairs(src)), bad = [...nums(text).filter((n) => !has.has(n)).map((n) => `the number ${n}`), ...pairs(text).filter((x) => !x.startsWith("1 ") && !two.has(x)).map((x) => `"${x}"`)];
+  const o = await ask("z-true", `You check a text before it goes out. Return JSON only: {"made_up":["each claim in the text that the facts don't say: something ready, waiting, sent, done, promised, how long it takes, how many, what someone said or felt"]}\nFriendly words, questions and offers to help by text are fine. If you're not sure the facts say it, list it.`, `Facts:\n${src}\n\nThe text:\n${text}`, 300, 0);
+  if (!o || !Array.isArray(o.made_up)) return [...bad, "it couldn't be checked"];
+  return [...bad, ...o.made_up.map(String).filter(Boolean)];
+}
+const PLAIN: Record<string, (n: string) => string> = {
+  sign: (n) => `Hey ${n}, your agreement is here whenever you're ready... any questions before you sign? Just ask me.`,
+  start: (n) => `Hey ${n}, so glad you're on the team! Want to start your training this week? I can help you by text... here's your link.`,
+  open: (n) => `Hey ${n}, here's your partner package again so it's easy to find... want me to give you the short version by text?`,
+};
 async function nudge(): Promise<boolean> {
+  // Drafts from before the truth check get thrown out and written again.
+  for (const a of await winAsks()) if (a.data.state === "open" && !a.data.true1) await db.from("zara_events").delete().eq("id", a.id);
   const all = await winAsks(), open = (await askRows()).filter((a) => a.data.type === "text"); if (open.length >= 3) return false;
   const waits = await get("waits", {}), P = await partners(), last = (id: string) => all.find((a) => a.data.inv === id);
   const can = P.filter((x: Any) => {
@@ -1207,13 +1226,16 @@ async function nudge(): Promise<boolean> {
   const x = can[0]; if (!x) return false; const i = x.i, n = firstName(i.name), again = all.some((a) => a.data.inv === i.id && a.data.state === "yes" && a.data.win === x.stage);
   await setNow("text", `Writing a text to ${n}`);
   const { data: h } = await db.from("ob_events").select("type,at,data").eq("invite_id", i.id).in("type", ["sms_in", "sms_out"]).order("at", { ascending: false }).limit(12);
+  const act = await marcusActivity(i).catch(() => ""), src = `${i.name} ${fact(x)}.\nWhat we remember: ${memText(await marcusMem(i.id))}\nWhat they've done: ${act}\nTexts with them:\n${(h || []).map((e: Any) => String(e.data?.text || "").slice(0, 300)).join("\n")}\nTheir link opens ${x.stage === "start" ? "their hub, with training inside" : "their partner package, with the agreement inside"}. Zara can answer questions and help by text.\n${COMPANY}`;
   const o = await ask("z-nudge", `${await me()}\n${clock()}\n${TRUTH}\nReturn JSON only: {"text":"the exact text, 1 or 2 short casual sentences, no link (one gets added)","wait":"YYYY-MM-DD if what you know says they're away, sick, busy or asked for time, the day it makes sense to write. Otherwise empty"}`,
-    `Who: ${i.name}. They ${fact(x)}.\nWhat you remember: ${memText(await marcusMem(i.id)) || "nothing yet"}\nYour texts with them:\n${(h || []).reverse().map((e: Any) => `[${when(e.at)}] ${e.type === "sms_out" ? "YOU" : n}: ${String(e.data?.text || "").slice(0, 300)}`).join("\n") || "none"}\n\nGoal: get them to ${STUCK[x.stage].goal}. ${again ? "You already tried once and they didn't answer. New angle, even lighter." : ""} Give 1 real reason to do it that's true for them, zero guilt, never "just checking in". Use only facts here.`, 500, 0.7);
+    `Who: ${i.name}. They ${fact(x)}.\nWhat you remember: ${memText(await marcusMem(i.id)) || "nothing yet"}\nYour texts with them:\n${(h || []).reverse().map((e: Any) => `[${when(e.at)}] ${e.type === "sms_out" ? "YOU" : n}: ${String(e.data?.text || "").slice(0, 300)}`).join("\n") || "none"}\n\nGoal: get them to ${STUCK[x.stage].goal}. ${again ? "You already tried once and they didn't answer. New angle, even lighter." : ""} Give 1 real reason to do it that's true for them, zero guilt, never "just checking in". Use only facts here. Never say something is ready, waiting or takes a certain time unless it says so above.\nWhat they've done: ${act}`, 500, 0.7);
   if (!o) return false;
   const w = Date.parse(`${o.wait || ""}T17:00:00Z`); if (isFinite(w) && w > Date.now() + 36e5 && w < Date.now() + 45 * DAY1) { await set("waits", { ...waits, [i.id]: new Date(w).toISOString() }); return true; }
   if (!o.text) return false;
+  let bad = await madeUp(o.text, src);
+  if (bad.length) { const o2 = await ask("z-nudge", `${await me()}\n${TRUTH}\nReturn JSON only: {"text":""}`, `Rewrite this text to ${n}: "${o.text}"\nThese parts are made up, take them out: ${bad.join("; ")}.\nThe only true facts:\n${src}\n1 or 2 short casual sentences. End with an easy question. No link.`, 400, 0.4); bad = o2?.text ? await madeUp(o2.text, src) : ["nothing came back"]; o.text = bad.length ? PLAIN[x.stage](n) : o2.text; }
   const p = await person({ phone: i.phone, email: i.email, name: i.name }, { role: "rep", status: "started", invite_id: i.id, how_met: "A sales partner you coach." }); if (!p) return false;
-  const text = `${human(o.text)}\n\n${invLink(i)}`, d = { inv: i.id, win: x.stage, why: `${n} ${fact(x)}.` };
+  const text = `${human(o.text)}\n\n${invLink(i)}`, d = { inv: i.id, win: x.stage, true1: 1, why: `${n} ${fact(x)}.` };
   if ((await get("auto", {})).text && working()) { const bad = await sendTo(p, text); if (!bad) { await db.from("zara_events").insert({ kind: "ask", at: nowIso(), title: `Texted ${n}`, body: text, person_id: p.id, data: { ...d, type: "text", state: "yes", by: "Auto-approve", done_at: nowIso(), result: `Texted ${n}.` } }); return true; } }
   await askBoss("text", `Can I text ${n}?`, text, d, p.id); return true;
 }
@@ -1256,6 +1278,7 @@ async function buildTeam(): Promise<boolean> {
   if (!can.length) return next ? await buildTeam() : false;   // no one to text, so write the next piece
   const o = await ask("z-team", `${await me()}\n${TRUTH}\nReturn JSON only: {"to":"full name from the list","text":"the exact text, 1 to 3 short sentences, no links","why":"why them and why now, 1 short sentence"}`, `Partners you could text: ${can.slice(0, 30).map((i: Any) => i.name).join("; ")}\nThe team:\n${await teamFacts()}\nPick 1 partner. Write a text asking if they know 1 person who would be great at selling with us. Use only facts here.`, 500, 0.7);
   const i = can.find((x: Any) => x.name.toLowerCase() === String(o?.to || "").toLowerCase().trim()); if (!i || !o?.text) return false;
+  if ((await madeUp(o.text, `${await teamFacts()}\n${COMPANY}\nWe are looking for more partners. Zara wants to ask them for an intro.`)).length) o.text = `Hey ${firstName(i.name)}, quick question... do you know 1 person owners already trust who'd be great at this? I'd love an intro.`;
   if (jl) o.text = `${human(o.text)}\n\nhttps://salesops.localairegistry.com/jobs/?j=${jl.id}`;   // the live job post goes along, so they can pass it on
   const p = await person({ phone: i.phone, email: i.email, name: i.name }, { role: "rep", status: "started", invite_id: i.id, how_met: "A sales partner you coach." });
   await log({ kind: "team", title: `Wrote a text for ${firstName(i.name)}`, body: human(o.why || "", 240), person_id: p?.id, data: { step: "Hire it", sent: "wait" } });
