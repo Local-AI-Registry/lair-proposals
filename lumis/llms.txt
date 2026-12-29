@@ -66,7 +66,7 @@ Key facts:
 - [Where the Pulse comes from.](https://lumiscognition.com/about/data-sources/index.md): Where the Lumis Pulse data comes from.
 - [We had questions nobody could answer.](https://lumiscognition.com/about/index.md): The story behind Lumis Cognition.
 - [News and announcements.](https://lumiscognition.com/about/news/index.md): Lumis Cognition news.
-- [Operators who built it for ourselves.](https://lumiscognition.com/about/team/index.md): The Lumis Cognition team.
+- [Our team](https://lumiscognition.com/about/team/index.md): The Lumis Cognition team.
 
 ## Help
 
