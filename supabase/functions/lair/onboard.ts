@@ -652,6 +652,45 @@ async function mailHtml(to: string | string[], subject: string, html: string, te
     body: JSON.stringify({ from: OB_FROM(), to, subject, html, text, ...(replyTo?.length ? { reply_to: replyTo } : {}), ...(cc.length ? { cc } : {}) }) }).catch(() => null);
   return !!r && r.ok;
 }
+const deskLinux = (ua: string) => /Linux/.test(ua) && !/Android/.test(ua), robot = (ua: string, tz: string) => /Headless|bot\b|crawl|spider|preview|python|curl/i.test(ua) || (deskLinux(ua) && /^(UTC|Etc\/|)/.test(tz) && !/^[A-Z][a-z]+\/[A-Z]/.test(tz.replace(/^Etc\/.*/, "")));
+// Signed in to the console and it isn't their own link.
+async function staffLook(tok: string, inv: any) {
+  if (tok.length < 12) return false; const { data: s } = await db.from("ob_sessions").select("email").eq("token", tok).maybeSingle(); if (!s?.email) return false;
+  const em = String(s.email).toLowerCase(), k = await leaderOf(em); if (!k && !OB_DOMAINS().includes(em.split("@")[1])) return false; return !(em === String(inv.email || "").toLowerCase() || (k && TEAM_PHONES[k]?.phone && TEAM_PHONES[k].phone === inv.phone));
+}
+// Once, for visits saved before that check. Our own computers are the ones that open our own links (same window, screen and
+// time zone). Those rows get "x_" in front of their type, so nothing counts them and nothing is lost.
+export async function cleanVisits() {
+  const { data: iv } = await db.from("ob_invites").select("id,name,email,phone,first_open_at,sent_at").limit(500), all = await allRows(() => db.from("ob_events").select("id,invite_id,sid,ua,data,at").eq("type", "open").order("at", { ascending: true }), 50000), by = new Map((iv || []).map((i: any) => [i.id, i]));
+  const sig = (e: any) => [/iPhone|iPad/.test(e.ua || "") ? "ios" : /Mac/.test(e.ua || "") ? "mac" : /Windows/.test(e.ua || "") ? "win" : "x", e.data?.vp, e.data?.screen, e.data?.tz].join("|"), boss = (i: any) => Object.keys(TEAM_PHONES).find((k) => TEAM_PHONES[k].phone && TEAM_PHONES[k].phone === i?.phone) || "";
+  const ours: Record<string, string> = {}; for (const e of all) { const b = boss(by.get(e.invite_id)); if (b && !sig(e).startsWith("ios")) ours[sig(e)] ||= b; }
+  const out: Record<string, any> = {};
+  for (const i of iv || []) {
+    const mine = all.filter((e: any) => e.invite_id === i.id), me = boss(i), bad = mine.filter((e: any) => robot(e.ua || "", String(e.data?.tz || "")) || (ours[sig(e)] && ours[sig(e)] !== me && !me)), sids = [...new Set(bad.map((e: any) => e.sid))]; if (!sids.length) continue;
+    const rows = await allRows(() => db.from("ob_events").select("id,type").eq("invite_id", i.id).in("sid", sids).order("id", { ascending: true }), 50000), kinds: Record<string, number[]> = {}; for (const r of rows) if (!String(r.type).startsWith("x_")) (kinds[r.type] ||= []).push(r.id);
+    for (const [k, ids] of Object.entries(kinds)) for (let n = 0; n < ids.length; n += 200) await db.from("ob_events").update({ type: ("x_" + k).slice(0, 20) }).in("id", ids.slice(n, n + 200));
+    const first = mine.find((e: any) => !sids.includes(e.sid))?.at || null; await db.from("ob_invites").update({ first_open_at: first }).eq("id", i.id); out[i.name] = { dropped: sids.length, kept: new Set(mine.map((e: any) => e.sid)).size - sids.length, first };
+  }
+  return { ok: true, out };
+}
+// The first emails went out before copies were kept. Resend, the service that sent them, still has the real ones, so get those.
+// Matched by address and minute. Nothing is ever made up: what Resend doesn't have stays missing.
+export async function mailBack() {
+  const H = { authorization: "Bearer " + env("RESEND_KEY") }, get = async (p: string) => { const r = await fetch("https://api.resend.com/emails" + p, { headers: H }).catch(() => null), j: any = r ? await r.json().catch(() => null) : null; return r?.ok ? j : { error: String(j?.message || r?.status || "no answer") }; };
+  const { data: iv } = await db.from("ob_invites").select("id,name,email,sent_at,email_sent").eq("email_sent", true).limit(300), { data: ev } = await db.from("ob_events").select("invite_id,data").eq("sid", "mail").eq("type", "mail_out").limit(2000);
+  const need = (iv || []).filter((i: any) => i.email && !(ev || []).some((e: any) => e.invite_id === i.id && /(package|dashboard) is ready$/.test(e.data?.subject || ""))); if (!need.length) return { ok: true, found: 0, missing: [] };
+  const all: any[] = []; let after = "", why = "";
+  for (let n = 0; n < 12; n++) { const j = await get(`?limit=100${after ? "&after=" + after : ""}`); if (j.error) { why = j.error; break; } all.push(...(j.data || [])); if (!j.has_more || !j.data?.length) break; after = j.data[j.data.length - 1].id; await new Promise((y) => setTimeout(y, 600)); }
+  const missing: string[] = []; let found = 0;
+  for (const i of need) {
+    const to = String(i.email).toLowerCase(), m = all.find((x) => (Array.isArray(x.to) ? x.to : [x.to]).some((t: string) => String(t).toLowerCase().includes(to)) && /(package|dashboard) is ready$/.test(x.subject || "") && Math.abs(Date.parse(x.created_at) - Date.parse(i.sent_at)) < 3 * 864e5), f = m ? await get("/" + m.id) : null;
+    const text = String(f?.text || String(f?.html || "").replace(/<(style|title)[\s\S]*?<\/\1>/g, "").replace(/<\/(tr|p|div|td)>/g, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/[ \t]+/g, " ").replace(/\s*\n\s*\n\s*/g, "\n\n").trim());
+    if (!f || f.error || !text) { missing.push(i.name); continue; }
+    await db.from("ob_events").insert({ invite_id: i.id, sid: "mail", page: "", type: "mail_out", ms: 0, at: new Date(m.created_at).toISOString(), data: { subject: f.subject, text: text.replace(/([?&]t=)[\w.-]+/g, "$1...").slice(0, 3000), to: i.email, from: String(f.from || "").replace(/\s*<.*$/, "").replace(/"/g, ""), ...(f.cc?.length ? { cc: f.cc } : {}) } }); found++;
+    await new Promise((y) => setTimeout(y, 600));
+  }
+  return { ok: true, found, missing, seen: all.length, oldest: all.length ? all[all.length - 1].created_at : "", why };
+}
 // Every email to a partner goes on their timeline, sent or not.
 export async function mailPerson(inv: any, subject: string, html: string, text: string, replyTo: string | string[] = "", cc: string[] = []) {
   const ok = await mailHtml(inv.email, subject, html, text, replyTo, cc);
@@ -1635,7 +1674,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
         for (const e of mine) {
           const pg = e.page || "?"; pages[pg] = pages[pg] || { ms: 0, opens: 0, depth: 0 };
           if (e.type === "open") { pages[pg].opens++; city = city || [e.city, e.region].filter(Boolean).join(", "); }
-          if (e.type === "tick") pages[pg].ms += e.ms || 0;
+          if (e.type === "tick" && !e.data?.idle) pages[pg].ms += e.ms || 0;   // a tab left open is not reading
           if (e.type === "depth") pages[pg].depth = Math.max(pages[pg].depth, Number(e.data?.pct) || 0);
           if (e.type === "copy") copies++; if (e.type === "shot") shots++; if (e.type === "click") clicks++; if (e.type === "away") aways++;
           if (e.type === "outlink") { const k = String(e.data?.key || ""); if (k) { pages[k] = pages[k] || { ms: 0, opens: 0, depth: 0 }; pages[k].opens++; } }
@@ -2375,13 +2414,17 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     return json(req, { google_login: inv.profile?.google_login || "", session: String(t0).startsWith("rs."), team: await isTeamEmail(inv.email), name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, terms: cleanTerms(inv.terms), opened, signed: sig || null, marcus_phone: sig ? env("OB_SMS_NUMBER") : "", ...(sig ? await obRepData(inv) : {}) });
   }
 
+  // Who is this visit from? Only the partner counts. Someone on our team opening their link, or a robot, never becomes "they read it".
   if (route === "ob-ev") {
     const b = JSON.parse((await req.text()) || "{}");
     const inv = await obInvite(String(b.t || ""));
     if (inv?._pv) return json(req, { ok: true });
     if (!inv || !Array.isArray(b.events)) return json(req, { ok: true });
     const ip = clientIp(req); const ua = (req.headers.get("user-agent") || "").slice(0, 300);
-    const hasOpen = b.events.some((e: any) => e && e.t === "open");
+    const hasOpen = b.events.some((e: any) => e && e.t === "open"), tz0 = String(b.events.find((e: any) => e?.t === "open")?.d?.tz || "");
+    if (await staffLook(String(b.s || ""), inv) || robot(ua, tz0)) return json(req, { ok: true, skip: 1 });
+    // The first message of a robot's visit was dropped above. The rest of that visit goes with it.
+    if (!hasOpen && deskLinux(ua)) { const { data: o1 } = await db.from("ob_events").select("id").eq("invite_id", inv.id).eq("sid", String(b.sid || "").slice(0, 40)).eq("type", "open").limit(1); if (!o1?.length) return json(req, { ok: true, skip: 1 }); }
     const g = hasOpen ? await geo(ip, req) : { city: "", region: "", country: "" };
     const rows = b.events.slice(0, 150).filter((e: any) => e && typeof e.t === "string" && !/^(sms|coach|chat)/.test(e.t)).map((e: any) => ({ invite_id: inv.id, sid: /^(sms|coach)$/.test(String(b.sid || "")) ? "web" : String(b.sid || "").slice(0, 40), page: String(e.p || b.page || "").slice(0, 30),
       type: e.t.slice(0, 20), ms: Math.max(0, Math.min(600000, Math.round(Number(e.ms) || 0))), data: JSON.parse(JSON.stringify(e.d || {}).slice(0, 2000) || "{}"),

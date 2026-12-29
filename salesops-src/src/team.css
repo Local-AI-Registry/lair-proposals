@@ -578,3 +578,6 @@ body:has(#vagents:not([hidden])) .ib .fab{display:none!important}
 /* her headshot next to her name, like every other agent */
 .agt{position:relative;padding-left:116px!important;min-height:96px}.agt .agf{position:absolute;left:0;top:0;width:96px;height:96px;border-radius:24px;object-fit:cover;object-position:50% 20%;background:#f3f5f9;filter:grayscale(1)}@media(max-width:820px){.agt{padding-left:104px!important}.agt .agf{left:8px;width:80px;height:80px;border-radius:20px}}
 .agp video.dk{filter:grayscale(1) brightness(.68)}
+
+/* the bar on top, the same one as Zara's page */
+.ibtop[hidden]{display:none!important}.ltw{flex:none;background:#fff;border-bottom:1px solid #E6E8EC;padding:0 20px}body.inv-only .ltw{display:none}@media(max-width:760px){.ltw{padding:0 12px}}

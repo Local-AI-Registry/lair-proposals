@@ -70,5 +70,5 @@ page('upside-salary/agreement/index.html','Your Agreement | Local AI Registry','
 tb=fill(open(U+'team_body.html').read())
 css_save=css
 css=css+open(U+'team.css').read()
-page('upside-salary/team/index.html','Onboarding Console | Local AI Registry and Lumis','Team only.',tb,'',"upside-salary-team",'','<script src="../terms.js?v=1"></script>\n<script src="zara/live.js?v=1"></script>\n<script src="team.js?v=2"></script>\n')
+page('upside-salary/team/index.html','Onboarding Console | Local AI Registry and Lumis','Team only.',tb,'',"upside-salary-team",'','<script src="../terms.js?v=1"></script>\n<script src="zara/live.js?v=1"></script>\n<script src="zara/top.js?v=1"></script>\n<script src="team.js?v=2"></script>\n')
 css=css_save

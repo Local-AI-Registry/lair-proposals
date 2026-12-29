@@ -8,7 +8,7 @@
 // Money: every AI call is logged in ob_ai_usage. She earns $0.25 each hour, day and night, and unused money carries
 // forward, up to $2. Work she starts herself stops when it is spent. On top of that sits a hard monthly cap ($25 unless a
 // boss changes it). At the cap every AI call of hers stops, and she tells people she's off until the 1st (see duty()).
-import { aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem } from "./onboard.ts";
+import { aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem } from "./onboard.ts";
 
 type Any = any;
 const J = (t: string) => { try { return JSON.parse(String(t || "").replace(/^[\s\S]*?```(?:json)?\s*([\s\S]*?)```[\s\S]*$/, "$1").replace(/^[^{[]*/, "").replace(/[^}\]]*$/, "")); } catch { return null; } };
@@ -1984,6 +1984,10 @@ export async function dash(b: Any, meRow: Any) {
   if (b.action === "jobx") { await set("jobs", { list: (await jobsOf()).filter((x) => x.id !== Number(b.id)) }); return { ok: true }; }
   if (b.action === "taskx") { await db.from("zara_tasks").update({ status: "cancelled" }).eq("id", Number(b.id)).eq("status", "open"); return { ok: true }; }
   if (b.action === "unlearn") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; const L = await rules(); await saveRules(L.filter((x) => x.id !== Number(b.id))); return { ok: true }; }
+  if (b.action === "cleanvisits") return boss ? await cleanVisits() : { error: "Only Steve and Aneesh can do that." };
+  if (b.action === "mailback") return boss ? await mailBack() : { error: "Only Steve and Aneesh can do that." };
+  // A boss shared the job post. That finishes the step, so the tray stops asking.
+  if (b.action === "shared") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; await log({ kind: "ask", title: "Share the job post", body: "", data: { type: "share", share: "1", state: "yes", by: meRow.name || "A boss", done_at: nowIso(), result: "Shared." } }); return { ok: true, said: "Nice. I’ll tell you when someone applies." }; }
   if (b.action === "retry") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; await db.from("zara_tasks").update({ status: "open", result: "", done_at: null, due_at: nowIso() }).eq("id", Number(b.id)).eq("status", "failed"); return { ok: true }; }
   if (b.action === "duty") {
     const cover = TEAM_PHONES[b.cover] ? b.cover : "steve", by = meRow.name || "A boss", days = Math.round(Number(b.days));
@@ -2060,7 +2064,7 @@ export async function dash(b: Any, meRow: Any) {
     byInv[i.id] = p; p.invite_id ||= i.id; p.held = !!i.profile?.held; p.by = i.invited_by_name || ""; p.since = i.sent_at; p.ext = !!i.profile?.ext; p.stage = p.held ? "Not contacted yet" : i.signed_at ? "Signed" : i.first_open_at ? "Reading the package" : "Invited";
     const mm = M[i.id] || {}; if (mm.mood?.word) p.mood = mm.mood; p.about = mm.summary || ""; if (mm.style) p.mem = { ...p.mem, style: mm.style }; if (mm.facts?.length) p.mem = { ...p.mem, facts: mm.facts };
   }
-  const feed = [...(ev || []), ...(sms || []).filter((e: Any) => byInv[e.invite_id]).map((e: Any) => { const p = byInv[e.invite_id], o = e.type === "sms_out"; if (e.type === "mail_out") return { id: "m" + e.id, at: e.at, kind: "email_out", title: `Emailed ${p.name}`, body: String(e.data?.text || ""), person_id: p.id, data: { subject: e.data?.subject || "", to: [e.data?.to || p.email].filter(Boolean), cc: e.data?.cc || [] } }; return { id: "s" + e.id, at: e.at, kind: o ? "text_out" : "text_in", title: o ? `Texted ${p.name}` : `${p.name} texted`, body: String(e.data?.text || ""), person_id: p.id, data: { card: !!e.data?.card, att: e.data?.att, group: !!e.data?.group, from: e.data?.from || "", app: e.data?.ch === "app", team: !!(e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by)) } }; })].sort((a, z) => a.at < z.at ? 1 : -1).slice(0, 700);
+  const feed = [...(ev || []), ...(sms || []).filter((e: Any) => byInv[e.invite_id]).map((e: Any) => { const p = byInv[e.invite_id], o = e.type === "sms_out"; if (e.type === "mail_out") return { id: "m" + e.id, at: e.at, kind: "email_out", title: `Emailed ${p.name}`, body: String(e.data?.text || ""), person_id: p.id, data: { subject: e.data?.subject || "", to: [e.data?.to || p.email].filter(Boolean), cc: e.data?.cc || [], from: e.data?.from || "" } }; return { id: "s" + e.id, at: e.at, kind: o ? "text_out" : "text_in", title: o ? `Texted ${p.name}` : `${p.name} texted`, body: String(e.data?.text || ""), person_id: p.id, data: { card: !!e.data?.card, att: e.data?.att, group: !!e.data?.group, from: e.data?.from || "", app: e.data?.ch === "app", team: !!(e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by)) } }; })].sort((a, z) => a.at < z.at ? 1 : -1).slice(0, 700);
   await Promise.all(feed.filter((e: Any) => e.data?.att?.length).slice(0, 60).map(async (e: Any) => { e.data = { ...e.data, att: await showPhotos(e.data.att) }; }));
   for (const w of line || []) { const p = P.find((x) => x.id === w.person_id || w.data?.args?.inv && x.invite_id === w.data.args.inv); if (p) p.waits = true; }
   // One plain sentence on how she knows each person.

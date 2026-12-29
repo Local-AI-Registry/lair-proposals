@@ -1,0 +1,50 @@
+"""Checks her page for whole kinds of mistakes, on made-up people. Run after run.ts:
+   DASH=/path/dash.json SITE=/path/salesops python3 tests/zara/page.py
+1. The badge, the note on Home and the tray always agree, in every mix of asks, a live job post and an AI credit problem.
+2. No page shows undefined, NaN, null or [object.
+3. Every time in someone's history says whose clock it's on.
+4. A tab left open, a robot or our own look never counts as reading.
+5. Class names shared by 2 parts of the page don't leak (the top bar only uses lt- names).
+6. Nothing says "at my desk" as if it were work."""
+import copy, datetime, itertools, json, os, re, sys
+from playwright.sync_api import sync_playwright
+SITE = os.environ.get('SITE', '/home/claude/salesops').rstrip('/') + '/'; D0 = json.load(open(os.environ.get('DASH', '/tmp/t/dash.json')))
+now = datetime.datetime.now(datetime.timezone.utc); ago = lambda m: (now - datetime.timedelta(minutes=m)).isoformat(); bad = 0
+def ok(c, t, x=''):
+    global bad
+    if not c: bad += 1
+    print('ok  ' if c else 'FAIL', t, '' if c else x)
+INV = dict(id='i1', name='Pat Lane', first_name='Pat', email='pat@example.com', phone='+16025550901', signed_at=None, sent_at=ago(9000), first_open_at=ago(300), email_sent=True, invited_by_name='Steve Lee', terms={}, pages=dict(agreement=dict(opens=1, ms=60000, depth=60)), emp_type='1099', refs={}, milestones=[])
+def ev(t, m, sid='a', ms=0, **d): return dict(sid=sid, page='agreement', type=t, at=ago(m), ms=ms, data=d, ua='Macintosh' if t.endswith('open') else None, city=None)
+EV = [ev('open', 300, tz='America/Phoenix')] + [ev('tick', 299, ms=5000, sec='x:Your agreement', idle=False)] * 60 + [ev('tick', 250, ms=5000, idle=True)] * 1500 + [ev('x_open', 200, 'b', tz='America/Los_Angeles')] + [ev('x_tick', 199, 'b', ms=5000, idle=False)] * 900 + [dict(sid='sms', page='', type='sms_out', at=ago(400), ms=0, data=dict(text='Hi Pat', by='coach'), ua=None, city=None)]
+DET = dict(invite=INV, events=EV, streak=0, streak_max=4, leads=[], groups=[], marcus={}, audit=None, usage=None, pv='', signature=None, link='')
+P1 = dict(id='p1', name='Pat Lane', role='rep', phone=INV['phone'], email=INV['email'], invite_id='i1', profile={}, mem={}, mood={}, stage='Opened')
+def dash(asks=0, job=False, credit=False, **k):
+    d = copy.deepcopy(D0); d['boss'] = True; d['cust'] = False; d['people'] = [P1] + [p for p in d['people'] if not p.get('invite_id')]; d['desk'] = {**d['desk'], 'people': []}; d['reviewDue'] = False
+    d['asks'] = [dict(id=900 + n, at=ago(5), title=f'Can I text person {n}?', body='Hi', person_id='zz', type='text', asked=[]) for n in range(asks)]
+    d['files'] = [dict(id=1, title='Partner', type='Job post', state='ready', ver=1, live='https://x/jobs/?j=1', body='## Hi', at=ago(90), seen=[], cmts=[], cast=[])] if job else []
+    d['desk']['hire'] = {**d['desk']['hire'], 'steps': [['a', True], ['b', True], ['c', job], ['d', False], ['e', False]]}
+    d['can'] = [c for c in d['can'] if not c.get('urgent')] + ([dict(id='ai', name='AI credit', why='Out', on=False, urgent=True, btn='Add', link='https://x')] if credit else []); d.update(k); return d
+JUNK = re.compile(r'undefined|NaN|\bnull\b|\[object')
+with sync_playwright() as p:
+    b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
+    def page(d, u='zara/', w=1440):
+        g = b.new_page(viewport=dict(width=w, height=900)); g.errs = []; g.on('pageerror', lambda e: None if 'localStorage' in str(e) else g.errs.append(str(e)))
+        def rt(r):
+            x = r.request.url
+            if 'functions/v1' in x: return r.fulfill(json=DET if 'ob-detail' in x else dict(invites=[INV], me=dict(name='Steve')) if 'ob-list' in x else dict(agents=[]) if 'ob-agents' in x else d)
+            if x.startswith('http://s/'):
+                f = SITE + x[9:].split('?')[0]; f = f + 'index.html' if f.endswith('/') else f
+                return r.fulfill(path=f) if os.path.exists(f) else r.fulfill(status=404)
+            return r.abort()
+        g.route('**/*', rt); g.add_init_script("localStorage.setItem('ob_sess','t');sessionStorage.setItem('zin',Date.now())"); g.goto('http://s/' + u); g.wait_for_function("document.querySelector('#gate').hidden", timeout=20000); g.wait_for_timeout(300); return g
+    for a, j, c in itertools.product((0, 1, 3), (False, True), (False, True)):
+        n = a + j + c; g = page(dash(a, j, c)); badge = g.inner_text('.gd .lt-n') if g.is_visible('.gd .lt-n') else '0'; note = g.locator('#bar .nb1').count(); g.goto('http://s/zara/?v=needs'); g.wait_for_function("document.querySelector('#gate').hidden"); g.wait_for_timeout(200)
+        cards = g.locator('#needs .ask').count() + g.locator('#needs .cap.urg').count(); empty = 'The tray is empty' in g.inner_text('#needs'); ok(int(badge) == n == cards and bool(note) == bool(n) and empty == (n == 0), f'tray agrees: {a} asks, job {j}, credit {c}', [badge, cards, note, empty]); g.close()
+    for w in (1440, 390):
+        for v in ['', 'screen', 'needs', 'files', 'todo', 'goals', 'resume', 'book', 'diary', 'keys', 'review', 'payroll', 'owner']:
+            g = page(dash(1, True), 'zara/' + (f'?v={v}' if v else ''), w); t = g.inner_text('#app'); ok(not JUNK.search(t) and not g.errs and g.evaluate("document.documentElement.scrollWidth<=innerWidth"), f'{w} {v or "home"} is clean', [JUNK.findall(t), g.errs]); ok('At my desk' not in t, f'{w} {v or "home"} never says at my desk'); g.close()
+        g = page(dash(), 'zara/?p=i1', w); g.wait_for_timeout(500); t = g.inner_text('#talk'); ok(not JUNK.search(t) and not g.errs, f'{w} person is clean', [JUNK.findall(t), g.errs])
+        ok(all(x.endswith('PT') for x in g.eval_on_selector_all('#talk .it time, #talk .gm time', 'l=>l.map(x=>x.textContent)')), f'{w} every time says PT'); ok('5 min' in g.inner_text('.gls') and '1 visit' in g.inner_text('.gls'), f'{w} only real reading counts', g.inner_text('.gls')); ok(re.search(r'Phoenix time', t if w < 760 else g.inner_text('#mood')), f'{w} knows their clock'); ok('Yes, call' in t, f'{w} says to jump in'); g.close()
+css = open(SITE + 'zara/top.css').read(); js = open(SITE + 'zara/top.js').read(); ok(not [c for c in re.findall(r'class="([^"$]*)"', js) for c in c.split() if not re.match(r'lt|gd$', c)], 'the top bar keeps its own class names', [c for c in re.findall(r'class="([^"$]*)"', js) for c in c.split() if not re.match(r'lt|gd$', c)])
+print('ALL PASS' if not bad else f'{bad} FAILED'); sys.exit(bool(bad))

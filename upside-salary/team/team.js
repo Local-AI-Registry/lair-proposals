@@ -69,6 +69,7 @@
       $('mename').textContent = first(j.me.name) || j.me.email;
       if (j.me.picture) { $('meimg').src = j.me.picture; $('meimg').hidden = false; } else $('meimg').hidden = true;
       render(); capNote();
+      if (window.LumisTop) LumisTop.set({ me: j.me, boss: /^(steve|aneesh)@/i.test(j.me.email || '') });
       if (ONLY) { document.body.classList.add('inv-only'); openInv(true); return; }
       show(new URLSearchParams(location.search).get('view') === 'pipe' ? 'pipe' : 'agents');
     }).catch(function (e) { if (!sess) showGate(); else { $('gerr').textContent = e.message; showGate(); } });
@@ -112,8 +113,9 @@
     api('ob-ai-topup', { method: 'POST', body: JSON.stringify({ usd: v }) }).then(function () { b.textContent = 'Logged'; $('ai-usd').value = ''; aiCard(); setTimeout(function () { b.textContent = 'Log top-up'; }, 1600); }).catch(function () { b.textContent = 'Log top-up'; });
   };
   var ONLY = /[?&]invite=1/.test(location.search);
-  function show(v) { VIEW = v; if (v === 'pipe') aiCard(); document.querySelectorAll('.ibtabs [data-view]').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-view') === v); }); $('vagents').hidden = v !== 'agents'; $('vpipe').hidden = v !== 'pipe'; $('invopen').parentNode.hidden = v !== 'pipe'; if (v === 'agents') agents(); }
-  document.querySelectorAll('.ibtabs [data-view]').forEach(function (b) { b.onclick = function () { show(b.getAttribute('data-view')); }; });
+  function show(v) { VIEW = v; if (v === 'pipe') aiCard(); if (window.LumisTop) LumisTop.set({ at: v === 'pipe' ? 'pipe' : 'agents', title: v === 'pipe' ? 'Pipeline' : 'Agents' }); $('vagents').hidden = v !== 'agents'; $('vpipe').hidden = v !== 'pipe'; $('invopen').parentNode.hidden = v !== 'pipe'; if (v === 'agents') agents(); }
+  // The same bar as Zara's page. Her face there switches agents, so this page only shows for people who can't open one yet.
+  if (window.LumisTop) LumisTop.mount($('top'), { base: 'zara/', api: function (p) { return api(p, { method: 'POST', body: '{}' }); }, make: function (k) { if (k !== 'person') return false; openInv(true); return true; }, out: function () { $('signout').click(); } });
   // Zara's card on the front page: the same living picture as her own page.
   var ZL = null, POSES = { text: 'text', email: 'email', research: 'research', hobby: 'hobby', read: 'email', off: 'off' };
   var LOCK = '<span class="lk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V7.500a3.500 3.500 0 0 1 7 0V11"/></svg>Locked</span>';
@@ -122,7 +124,8 @@
     if (DEMO) return;
     var post = { method: 'POST', body: '{}' };
     (($('agpic')) ? Promise.resolve() : api('ob-agents', post).then(function (j) {
-      var z = j.agents.filter(function (a) { return !a.lock; }), k = j.agents.filter(function (a) { return a.lock; });
+      var go = j.agents.filter(function (a) { return !a.lock; })[0]; if (go) { location.replace(go.id + '/'); return new Promise(function () {}); }
+      var z = [], k = j.agents.filter(function (a) { return a.lock; });
       $('aglist').innerHTML = z.map(function (a) { return '<a class="agc" href="' + esc(a.id) + '/"><span class="agp" id="agpic"></span><span class="agt"><img class="agf" src="' + esc(a.id) + '.jpg" alt="' + esc(a.name) + '" width="96" height="96"><b>' + esc(a.name) + '</b><span>' + esc(a.job) + '</span><span>' + esc(a.does) + '</span><span id="agline"></span><em id="agneed" hidden></em></span><span class="cta agb">Go to ' + esc(first(a.name)) + '</span></a>'; }).join('') +
         '<div class="agrid">' + k.map(function (a) { return '<div class="agx"><div class="pic"><img src="zara/art/' + esc(a.id) + '.webp" alt="">' + LOCK + '</div><b>' + esc(a.name) + '</b><p class="job">' + esc(a.job) + '</p><p>' + esc(a.does) + '</p><p class="see">' + esc(names(a.who)) + ' can open this.</p></div>'; }).join('') +
         '<div class="agx add"><div class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' + LOCK + '</div><b>Add new</b><p>Your next agent goes here.</p></div></div>';

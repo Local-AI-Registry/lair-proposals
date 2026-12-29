@@ -97,6 +97,11 @@ Never edit the built files in the `salesops` repo by hand, or the redirect stubs
 - **Test it:** `tests/zara/` runs the whole thing against a local database with fake AI, texts and mail.
 - **Keeping her word:** `later()` saves a promise or a moment ("big pitch tomorrow") as a follow-up. It can only become a text to that same person.
 - **Every channel counts:** partner emails live in `ob_events` (`sid` "mail"), texts in `sid` "sms". Anything that reads a partner's history, on the page or in a prompt, must read both. A log line that says something was sent must open what was sent.
+- **Who counts as a visit:** only the partner. `staffLook()` and `robot()` drop our own looks and robots where visits are saved (`ob-ev`). Never add up `tick` rows without skipping `data.idle`. Rows typed `x_...` are old visits that weren't theirs.
+- **Show the record or say it's missing.** Never fill a gap with a template or a guess that looks real. A guess says it's a guess (see `theirs()`).
+- **1 number, 1 function.** The badge, the note on Home and the tray all use `wait()`. Two counts of the same thing will disagree sooner or later.
+- **Every time says whose clock it is.** Ours is Pacific ("PT"). Theirs comes from their browser.
+- **`tests/zara/page.py` checks these on made-up people.** Add to it when a new kind of mistake shows up, not only the 1 case.
 - **Learning:** a boss's correction is saved for good (`zara_state.lessons.boss`). On Fridays she counts which texts got answers and updates her own lessons (style and timing only).
 - **Shower thought:** 1 idea a day after 2pm, on her dashboard. **Ownership:** each partner has a goal and next step (`zara_people.mem.own`).
 - **Meetings:** needs the `RECALL_KEY` secret (recall.ai, optional `RECALL_REGION`). A boss texts her the link. She shows up as `/zara/meet/`, says she's AI and recording, answers in chat, and texts notes after. Nothing said in a meeting can give her orders. Costs log as `meet`, outside her 25 cents.
