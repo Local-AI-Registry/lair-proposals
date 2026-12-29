@@ -178,9 +178,11 @@
     if (!ok) { var bad = document.querySelector('#invform .bad'); if (bad) bad.focus(); }
     return ok;
   }
+  // Pay split by who did what: source, audit meeting, close.
+  function split3(t) { return +t.pct_lead > 0 && +t.pct_meet > 0 && +t.pct_close > 0 && !+t.bonus_team && !+t.bonus_solo && !+t.pct_intro; }
   function payPlain(t) {
     var p = []; if (t.pct_intro && t.intro_months) p.push(t.pct_intro + '% of the first ' + t.intro_months + ' months on deals they close' + (t.intro_solo ? ' on their own' : ''));
-    p.push(t.pct_lead + '% on everything they bring in'); if (t.bonus_team || t.bonus_solo) p.push('$' + (+t.bonus_team).toLocaleString() + ' on day 91, or $' + (+t.bonus_solo).toLocaleString() + ' if they close it'); if (t.pct_meet) p.push((t.pct_lead + t.pct_meet) + '% closing with us'); if (t.pct_close) p.push(T.total(t) + '% closing solo');
+    if (split3(t)) p.push(t.pct_lead + '% source, ' + t.pct_meet + '% audit meeting, ' + t.pct_close + '% close'); else p.push(t.pct_lead + '% on everything they bring in'); if (t.bonus_team || t.bonus_solo) p.push('$' + (+t.bonus_team).toLocaleString() + ' on day 91, or $' + (+t.bonus_solo).toLocaleString() + ' if they close it'); if (t.pct_meet && !split3(t)) p.push((t.pct_lead + t.pct_meet) + '% closing with us'); if (t.pct_close && !split3(t)) p.push(T.total(t) + '% closing solo');
     if (t.pct_lumis) p.push(t.pct_lumis + '% on Lumis brands'); return p.join(', ');
   }
   function review() {
@@ -268,6 +270,8 @@
   PRESETS.k555 = Object.assign({}, K0, { pct_lead: 5, pct_meet: 5, pct_close: 5 });
   PRESETS.k15 = Object.assign({}, K0, { pct_lead: 15 });
   PRESETS.k5 = Object.assign({}, K0, { pct_lead: 5 });
+  // The plan most of Bridgette's people are on. New people sign for it here; k555 is for deals signed before the platform.
+  PRESETS.s555 = Object.assign({}, PRESETS.k555, { kept: 0, title: 'AI Consultant' });
   function isExt() { return /^k/.test(LASTP); }
   var LASTP = 'reg';
   function setPreset(which) {
@@ -278,17 +282,19 @@
     var v = T.clean(PRESETS[LASTP]);
     termInputs('i', v, { main: $('tmain'), adv: $('tadv') });
     setTitle(v.title);
+    if (which === 's555' || which === 'k555') $('ireports').value = 'Bridgette DeBrino, VP of Marketing and Sales'; else if (which !== 'k15' && which !== 'k5') $('ireports').selectedIndex = [].findIndex.call($('ireports').options, function (o) { return o.defaultSelected; });
     document.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === which); });
     sumTerms();
   }
   function sumTerms() {
     var t = readTerms('i'), m = function (p) { return '$' + Math.round(50 * p).toLocaleString(); }, L = [];
     var bonus = t.pct_intro > 0 && t.intro_months > 0, bn = bonus ? ' (' + t.pct_intro + '% for the first ' + t.intro_months + ' month' + (t.intro_months > 1 ? 's' : '') + ', ' + m(t.pct_intro) + ' a month)' : '';
-    L.push('<b>Brings in a client:</b> ' + t.pct_lead + '%, ' + m(t.pct_lead) + ' a month');
+    if (split3(t)) L.push('<b>Sources the lead:</b> ' + t.pct_lead + '%, ' + m(t.pct_lead) + ' a month', '<b>Also runs the audit meeting:</b> ' + (t.pct_lead + t.pct_meet) + '%, ' + m(t.pct_lead + t.pct_meet) + ' a month', '<b>Also closes:</b> ' + T.total(t) + '%, ' + m(T.total(t)) + ' a month');
+    else L.push('<b>Brings in a client:</b> ' + t.pct_lead + '%, ' + m(t.pct_lead) + ' a month');
     if (t.bonus_team || t.bonus_solo) L.push('<b>Client still paying on day 91:</b> $' + (+t.bonus_team).toLocaleString() + ' once, or $' + (+t.bonus_solo).toLocaleString() + ' if they closed it on their own');
     if (bonus && (t.intro_solo || (!t.pct_meet && !t.pct_close))) L.push('<b>Closes ' + (t.intro_solo ? 'on their own' : 'it') + ':</b> ' + t.pct_intro + '% for the first ' + t.intro_months + ' month' + (t.intro_months > 1 ? 's' : '') + ' (' + m(t.pct_intro) + ' a month), then ' + t.pct_lead + '%');
-    if (t.pct_meet) L.push('<b>Closes with Aneesh or Steve:</b> ' + (t.pct_lead + t.pct_meet) + '%, ' + m(t.pct_lead + t.pct_meet) + ' a month' + bn);
-    if (t.pct_close) L.push('<b>Closes on their own:</b> ' + T.total(t) + '%, ' + m(T.total(t)) + ' a month' + bn);
+    if (t.pct_meet && !split3(t)) L.push('<b>Closes with Aneesh or Steve:</b> ' + (t.pct_lead + t.pct_meet) + '%, ' + m(t.pct_lead + t.pct_meet) + ' a month' + bn);
+    if (t.pct_close && !split3(t)) L.push('<b>Closes on their own:</b> ' + T.total(t) + '%, ' + m(T.total(t)) + ' a month' + bn);
     if (t.pct_lumis) L.push('<b>Brings in a Lumis brand:</b> ' + t.pct_lumis + '% of what the brand pays');
     $('tsum').innerHTML = '<span class="tsh">On a $5,000 a month client, for as long as it stays:</span>' + L.map(function (x) { return '<span class="tsl">' + x + '</span>'; }).join('');
   }

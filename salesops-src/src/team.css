@@ -219,7 +219,7 @@
 .tc .stepbar i.on{background:#1F4FE0}
 .tc .step{display:flex;flex-direction:column;gap:12px}
 .tc .step[hidden]{display:none!important}
-.tc .kinds{display:flex;flex-direction:column;gap:10px}
+.tc .kh{margin:6px 0 0;font-size:15px;font-weight:600;color:#0B1A2E}.tc .kh:not(:first-child){margin-top:14px}.tc .kinds{display:flex;flex-direction:column;gap:10px}
 .tc .kind{text-align:left;border:1.5px solid #E4E8EE;background:#fff;border-radius:16px;padding:14px 16px 14px 46px;position:relative;cursor:pointer;font:inherit;color:#0B1A2E}
 .tc .kind:before{content:'';position:absolute;left:16px;top:17px;width:18px;height:18px;border-radius:50%;border:2px solid #C5CDD8}
 .tc .kind.on{border-color:#1F4FE0;background:#F4F7FE}
