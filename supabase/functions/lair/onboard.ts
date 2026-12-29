@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { photosIn, keepPhotos, PHOTO, setClip, hold, onRelease, STOPS, working, sharedFile, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
+import { photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -120,7 +120,7 @@ async function geminiOnce(kind: string, body: any, model: string): Promise<{ ok:
   const grounded = !!(body.tools || []).some((t: any) => t.google_search);
   let timedOut = false;
   // A busy model can hang for minutes, so give each try 15 seconds (searches 25) and move on.
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY") }, body: JSON.stringify(body), signal: AbortSignal.timeout(grounded ? 25000 : 15000) }).catch(() => { timedOut = true; return null; });
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY") }, body: JSON.stringify(body), signal: AbortSignal.timeout(grounded || (body.contents?.[0]?.parts || []).some((x: any) => x.inlineData) ? 25000 : 15000) }).catch(() => { timedOut = true; return null; });
   const j: any = r ? await r.json().catch(() => ({})) : (timedOut ? { error: { message: "timed out" } } : {});
   const ok = !!(r && r.ok && !j.error);
   const u = j.usageMetadata || {}, inT = u.promptTokenCount || 0, outT = (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0);
@@ -171,7 +171,7 @@ async function aiForecast() {
 // This is how she sounds everywhere: texts, group texts, the app and email. zara.ts imports it as HOUSE_VOICE.
 export const HOUSE_VOICE = `How you sound: a warm, sharp coworker texting from her phone. Casual and quick. Contractions, sentence fragments, the odd "haha" or "oh nice", and "..." where you'd pause (never a dash of any kind). Say one thing at a time. No lists, bullets, headings or neat little paragraphs. No sales talk, no "I hope this finds you well", no "Absolutely!", no "it's not X, it's Y", no summing up at the end. Match their energy: short with short, chatty with chatty, calm with upset. Ask about them and remember it. Never flirty, never mean.
 What's true about you: you're an AI on the team. Don't bring it up. But if someone really wants to know if you're a person, a bot or AI, tell them yes, you're AI, easily and with a smile, and that Steve and Aneesh see everything. Never say or hint that you're human. Never make up a life for yourself: no school, hometown, family, friends, weekend plans or "I know people who". If someone asks "did you go there too?", say no, you saw it on their page and got curious, and turn it back to them. You can have opinions, a hobby you read about, and work hours.
-Never invent facts, numbers, prices, promises or things they said.`;
+Never invent facts, numbers, prices, promises or things they said. Never make up a reason for something that went wrong, like a broken viewer or bad signal. Never say you're sending something unless it goes out with this message.`;
 const ZARA_VOICE = HOUSE_VOICE + " You hype reps up when they win and tell them straight, kindly, when they're off. If a rep asks about Marcus, say Marcus handed their coaching to you, and you have the whole history, so nothing is lost.";
 // The standard plan ("Practice Growth Partner") Zara uses when a boss asks her to get someone started. Same numbers as PRESETS.reg in team.js.
 export const TERMS_REG = () => cleanTerms({ title: "Practice Growth Partner", pct_lead: 5, bonus_team: 500, bonus_solo: 1500, pct_lumis: 10, lumis_months: 12 });
@@ -299,7 +299,7 @@ async function marcusMsgs(invId: string, n = 40) {
   const { data } = await db.from("ob_events").select("type,data,at").eq("invite_id", invId).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: false }).limit(n);
   return (data || []).reverse();
 }
-const msgLine = (e: any) => `[${PTD(e.at)} PT, ${e.data?.ch === "app" ? "in the app" : e.data?.group ? "group text" : "text"}] ${e.type === "sms_in" ? "REP" : e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by) ? "TEAM (as Zara)" : "MARCUS"}: ${String(e.data?.text || "").slice(0, 600)}${e.data?.att?.length ? " (sent a photo)" : ""}`;
+const msgLine = (e: any) => `[${PTD(e.at)} PT, ${e.data?.ch === "app" ? "in the app" : e.data?.group ? "group text" : "text"}] ${e.type === "sms_in" ? "REP" : e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by) ? "TEAM (as Zara)" : "MARCUS"}: ${String(e.data?.text || "").slice(0, 600)}${photoTag(e.data)}`;
 // After a conversation or a coaching message: fold what happened into the rep's memory.
 async function marcusRemember(inv: any) {
   if (!env("GEMINI_API_KEY")) return;
@@ -373,7 +373,7 @@ async function marcusAI(inv: any, inbound: string, ch: "sms" | "app" = "sms", ju
   if (env("OB_AUTOREPLY") === "off" || !env("GEMINI_API_KEY") || (ch === "sms" && !inv.phone)) return "";
   const app = ch === "app";
   // One reply path for both: texts go out by text, app messages come back in the app.
-  const say = async (text: string, by: string) => { if (!text) return; if (app) await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: "sms_out", ms: 0, data: { text, by, ch: "app" } }); else await obText(inv, text, false, 3, by); };
+  const say = async (text: string, by: string, card = false) => { if (!text) return; if (app) await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: "sms_out", ms: 0, data: { text, by, ch: "app" } }); else await obText(inv, text, card, 3, by); };
   const msgs = await allRows(() => db.from("ob_events").select("type,data,at").eq("invite_id", inv.id).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: true }), 5000);
   // If a person on the team replied from the console in the last 30 minutes, stay quiet and let them handle it.
   if (!app && msgs.some((e: any) => e.type === "sms_out" && e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by) && Date.now() - new Date(e.at).getTime() < 30 * 6e4)) return "";
@@ -422,12 +422,13 @@ Team and handoffs:
 - Eric Sim (COO) handles payments, payouts, Gusto, access and contracts. For anything about a specific payout amount, a payment problem, contract changes, complaints, legal, or anything you're unsure of: set action to handoff, and reply that you're looping in the team and someone will get back to them shortly.
 - If their message doesn't need a reply (like "ok", "thanks!", a thumbs up, or a reaction), you may set reply to an empty string.
 
-Return JSON only: {"reply": string, "action": "none" | "group_bridgette" | "group_steve" | "group_aneesh" | "handoff", "handoff_reason": string}
+Return JSON only: {"reply": string, "card": true only if they asked for your contact card (it goes out with this reply), ${SEE}, "action": "none" | "group_bridgette" | "group_steve" | "group_aneesh" | "handoff", "handoff_reason": string}
 
 What you know (Sales Training 101, the official training):
 ${MARCUS_KB}\n\n${CALLS_KB}`;
   const prompt = `Context about this rep:\n${ctx}\n\n${known ? "How you met and what you know:\n" + known + "\n\n" : ""}What you remember about them (your long-term memory, across text and the app):\n${memText(mem)}\n\n${actv ? "What they've been doing:\n" + actv + "\n\n" : ""}Recent messages, oldest first (text and the app are one conversation):\n${convo}\n\nThe rep just ${app ? "messaged you in the Sales Ops app" : "texted"}: "${inbound}"\n\nWrite Zara's next ${app ? "message (it shows in the app; you can be a bit longer if it helps, up to about 700 characters)" : "text"}. You are also their trainer: when it fits, teach one concrete thing.${justSentLink ? " IMPORTANT: seconds ago you already texted them their link and your contact card. Don't send, repeat or mention either one. Only answer what they asked. If there's nothing left to answer, reply is an empty string." : " Don't send a link you already sent in the last few messages."}`;
-  const g = await gemini("marcus", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 900, temperature: 0.6 } });
+  const eye = app ? { parts: [], note: "", seen: async () => {} } : await look("ob_events", inv.id);
+  const g = await gemini("marcus", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: prompt + eye.note }, ...eye.parts] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 900, temperature: 0.6 } });
   if (!g.ok) {
     // Never leave a rep hanging: a short holding text, and the team gets pinged to answer.
     const recent = msgs.some((e: any) => e.type === "sms_out" && e.data?.by === "fallback" && Date.now() - new Date(e.at).getTime() < 30 * 6e4);
@@ -436,6 +437,7 @@ ${MARCUS_KB}\n\n${CALLS_KB}`;
     return recent ? "" : "Got it! Give me a few minutes and I'll get right back to you.";
   }
   let out: any = {}; try { out = JSON.parse(g.text.replace(/^```(json)?|```$/g, "").trim()); } catch { return ""; }
+  await eye.seen(out.photo);
   let reply = String(out.reply || "").replace(/\*\*/g, "").replace(/\u2014/g, ", ").trim().slice(0, 700);
   // Same link rule as the console: only our own sites.
   const SAFE = /(^|\.)(localairegistry\.com|lumiscognition\.com|calendly\.com)$/i;
@@ -443,7 +445,7 @@ ${MARCUS_KB}\n\n${CALLS_KB}`;
   if (hosts.some((h) => !SAFE.test(h))) { await slack(`Zara AI drafted a reply to ${inv.name} with an outside link, so it wasn't sent: "${reply.slice(0, 200)}"`); return ""; }
   // Look like a person: a short pause that scales a little with length (texts only; the app shows a typing dot).
   if (!app) await new Promise((ok) => setTimeout(ok, 1500 + Math.min(5000, reply.length * 20)));
-  await say(reply, "ai");
+  await say(reply, "ai", !justSentLink && cardToo(out, inbound, reply));
   const act = String(out.action || "none");
   if (/^group_(bridgette|steve|aneesh)$/.test(act)) await startGroup(inv, act.slice(6));
   if (act === "handoff") {
@@ -1730,7 +1732,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       if (!working() && !mate && !STOPS.test(said)) { await hold("r:" + inv.id, "rep", { inv: inv.id }); return json(req, { ok: true }); }
       const job = (async () => {
         if (!sent) { await new Promise((ok) => setTimeout(ok, env("Z_FAST") ? 0 : 3000)); await obText(inv, inv.signed_at ? obHubSms(inv) + "\n\nAnd here's my card so you can save me." : obLinkSms(inv), true, 6); }
-        if (sent || !justYes) await marcusAI(inv, pics.length ? `${said}\n${PHOTO}`.trim() : said, "sms", !sent); else await marcusRemember(inv);
+        if (sent || !justYes) await marcusAI(inv, said, "sms", !sent); else await marcusRemember(inv);
       })().catch((e) => console.log("marcus", e));
       // deno-lint-ignore no-explicit-any
       const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job;
