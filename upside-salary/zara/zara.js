@@ -281,7 +281,7 @@ function hero() {
   t.querySelector('.fx')?.remove(); if (k === 'meet') t.insertAdjacentHTML('beforeend', '<div class="fx rc">In a meeting</div>'); if (k === 'text') t.insertAdjacentHTML('beforeend', '<div class="fx tx"><u></u><u></u><u></u></div>'); if (k === 'research' || k === 'hobby') { const q = D.feed.find(e => e.kind === k)?.data?.q?.[0]; t.insertAdjacentHTML('beforeend', `<div class="fx se">${I(ic.search)}<span>${esc(q || line)}</span></div>`); }
   if (!t.querySelector('.hr')) t.insertAdjacentHTML('beforeend', '<span class="hr"></span>'); t.querySelector('.hr').textContent = clock(Date.now()) + ' ' + zone();
   const wd = T(Date.now(), { weekday: 'short' }), hr = +T(Date.now(), { hour: 'numeric', hourCycle: 'h23' }), mon = /Sat|Sun/.test(wd) || wd === 'Fri' && hr >= 17;
-  $('#live').textContent = late ? `Answers partners ${mon ? 'Monday' : 'at'} 9 AM ${z}` : `9 to 5 ${z}`; $('#live').className = 'on9' + (late ? ' late' : ''); $('#line').textContent = line;
+  $('#live').textContent = late ? `Answers partners ${mon ? 'Monday' : 'at'} 9 AM ${z}` : `Answers 9 to 5 ${z}`; $('#live').className = 'on9' + (late ? ' late' : ''); $('#line').textContent = line;
   $('#reach').innerHTML = `<i class="m9">${esc($('#live').textContent)}</i><i>${esc(tel(D.number))}</i><i>${esc(D.place)}</i><u>See her resume</u>`;
 }
 const note = m => { $('#say').value = ''; $('#say').placeholder = m; };
