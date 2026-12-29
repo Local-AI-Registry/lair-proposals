@@ -137,3 +137,6 @@ Every page on /zara/ is a real office thing: Desk (day), In tray (needs), Cabine
 - **The agents page** (`lumis/agents/film.js`) plays 1 scene per tap of Next (`STOPS`). The chat calls `ob-layla`, which answers only from `LAYLA`. Files load by fingerprint: change `film.js`, save a copy as `film-<hash>.js`, and update `index.html` and `BUILD`.
 
 If a drawing changes, give the file a new name. Browsers keep old pictures.
+
+### Her card (Dec 28, 2026)
+- 2 things: the contact file (`ob-vcard`) and her iMessage Name & Photo on the Blooio number (`syncName()`), which is what shows at the top of a thread. Change either one, then raise `CARD_V`. She updates the number herself within 6 hours, or a boss action `card` on `ob-zara` does it now and texts them the card.

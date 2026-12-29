@@ -100,7 +100,8 @@ export const aiCost = (model: string, inT: number, outT: number) => { const lite
 // Busy or rate-limited models are retried, then the next model is tried, so a busy signal never leaves a rep without an answer.
 export async function gemini(kind: string, body: any, model = env("OB_AI_MODEL") || "gemini-flash-latest"): Promise<{ ok: boolean; text: string; j: any }> {
   // Anything longer than a text (posts, plans, guides) gets the bigger Gemini and more time. It costs a cent or two a piece.
-  const big = /^z-(write|edit|fill|build)$/.test(kind);
+  // Photos get it too: the small one miscounts people.
+  const big = /^z-(write|edit|fill|build)$/.test(kind) || JSON.stringify(body.contents || "").slice(0, 4e6).includes("nline_data") || JSON.stringify(body.contents || "").includes("inlineData");
   const chain = [...(big ? [env("OB_AI_BIG") || "gemini-flash-latest"] : []), env("OB_AI_MODEL") || "gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-flash-latest"].filter((m, i, a) => a.indexOf(m) === i);
   void model;
   let last: any = { ok: false, text: "", j: {} };
@@ -734,6 +735,18 @@ function smsLinks(body: string) {
     .replace(/(^|[^\w\/.@-])((?:[a-z0-9-]+\.)*(?:localairegistry\.com|lumiscognition\.com|calendly\.com)(?:\/[^\s]*)?)/gi, (m, pre, u) => pre + "https://" + u)
     .replace(/([^\s(])(https?:\/\/)/g, "$1 $2");
 }
+// Her iMessage Name & Photo: what people see at the top of the thread. It lives on the Blooio number, apart from the contact card file.
+export const CARD_V = "3";
+export async function syncName(): Promise<{ ok: boolean; before: string; after: string; why: string }> {
+  const num = env("OB_SMS_NUMBER"), H = { authorization: `Bearer ${env("BLOOIO_KEY")}`, "content-type": "application/json" }, U = `https://api.blooio.com/v2/api/me/numbers/${encodeURIComponent(num)}/contact-card`;
+  if (!num || !env("BLOOIO_KEY")) return { ok: false, before: "", after: "", why: "No texting number." };
+  const read = async () => { const g = await fetch(U, { headers: H }).then((x) => x.ok ? x.json() : null).catch(() => null); return g ? [g.first_name, g.last_name].filter(Boolean).join(" ") : "unknown"; };
+  const before = await read(), pr = await fetch("https://salesops.localairegistry.com/zara/zara-card.jpg").catch(() => null); let avatar = "";
+  if (pr?.ok) { const b = new Uint8Array(await pr.arrayBuffer()); let bin = ""; for (let i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]); avatar = btoa(bin); }
+  if (!avatar) return { ok: false, before, after: before, why: "Her picture didn't load." };
+  const p = await fetch(U, { method: "PUT", headers: H, body: JSON.stringify({ first_name: "Zara", last_name: "Fontaine", avatar, sharing: { enabled: true, audience: 1, name_format: 0 } }) }).catch(() => null);
+  return { ok: !!p?.ok, before, after: await read(), why: p?.ok ? "" : `${p?.status || "no answer"} ${p ? (await p.text().catch(() => "")).slice(0, 240) : ""}` };
+}
 export async function smsSend(to: string, body: string, card = false, tries = 1): Promise<boolean> {
   LAST_SMS_ERR = "";
   body = smsLinks(body);
@@ -742,9 +755,11 @@ export async function smsSend(to: string, body: string, card = false, tries = 1)
   if (env("BLOOIO_KEY")) {
     // iMessage (blue bubble) via Blooio; one idempotency key per recipient + text so retries don't double-send.
     const idem = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(to + "|" + body)))).slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
-    const r = await fetch(`https://api.blooio.com/v2/api/chats/${encodeURIComponent(to)}/messages`, { method: "POST",
-      headers: { authorization: `Bearer ${env("BLOOIO_KEY")}`, "content-type": "application/json", "idempotency-key": "ob-" + idem },
-      body: JSON.stringify(card && env("OB_SMS_NUMBER") ? { text: body, attachments: [{ url: "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard", name: "Local AI Registry.vcf" }] } : { text: body }) }).catch(() => null);
+    const vc = card && env("OB_SMS_NUMBER") ? { attachments: [{ url: "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard?v=" + CARD_V, name: "Zara Fontaine.vcf" }] } : {};
+    const go = (x: Record<string, unknown>, k: string) => fetch(`https://api.blooio.com/v2/api/chats/${encodeURIComponent(to)}/messages`, { method: "POST",
+      headers: { authorization: `Bearer ${env("BLOOIO_KEY")}`, "content-type": "application/json", "idempotency-key": k + idem }, body: JSON.stringify({ text: body, ...vc, ...x }) }).catch(() => null);
+    // A card also shares her iMessage name and photo. If the plan says no to that part, the text still goes.
+    let r = await go(card ? { share_contact: true } : {}, "ob-"); if (card && r && !r.ok && [400, 403, 422].includes(r.status)) r = await go({}, "ob2-");
     if (r && r.ok) return true;
     const err = r ? (await r.text().catch(() => "")).slice(0, 300) : "no response";
     console.log("blooio send failed", r?.status, err);
@@ -1302,11 +1317,11 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     // Contact card attached to the first text, so the number saves as us. Number comes from the OB_SMS_NUMBER secret.
     const [nm, org] = OB_CONTACT().split(/,\s*/);
     const parts = (nm || "").split(" ");
-    const v: string[] = ["BEGIN:VCARD", "VERSION:3.0", `N:${parts.slice(1).join(" ")};${parts[0] || ""};;;`, `FN:${nm}`, `ORG:${org || "Local AI Registry"}`, "TITLE:Sales support",
+    const v: string[] = ["BEGIN:VCARD", "VERSION:3.0", `N:${parts.slice(1).join(" ")};${parts[0] || ""};;;`, `FN:${nm}`, `ORG:${org || "Local AI Registry"}`, "TITLE:Director of Sales Ops",
       `TEL;TYPE=CELL,VOICE:${env("OB_SMS_NUMBER")}`, "URL:https://localairegistry.com"];
-    // Photo: Zara's portrait on the site, embedded so iPhones show it on the card. OB_SMS_PHOTO_URL overrides it,
-    // except an old Marcus photo, which is ignored now that Zara took over.
-    const photo = env("OB_SMS_PHOTO_URL") && !/marcus/i.test(env("OB_SMS_PHOTO_URL")) ? env("OB_SMS_PHOTO_URL") : "https://salesops.localairegistry.com/zara.jpg";
+    const { data: gm } = await db.from("zara_state").select("v").eq("k", "google").maybeSingle(); if (gm?.v?.ok && gm.v.email) v.push(`EMAIL;TYPE=WORK:${gm.v.email}`);
+    // Her portrait goes inside the file, so iPhones show it on the card. Small on purpose: big ones get dropped.
+    const photo = "https://salesops.localairegistry.com/zara/zara-vcard.jpg";
     {
       const pr = await fetch(photo).catch(() => null);
       if (pr && pr.ok) {
@@ -1319,7 +1334,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     }
     v.push("END:VCARD", "");
     const vc = v.join("\r\n");
-    return new Response(vc, { headers: { "content-type": "text/vcard; charset=utf-8", "content-disposition": 'attachment; filename="Local AI Registry.vcf"', "access-control-allow-origin": "*" } });
+    return new Response(vc, { headers: { "content-type": "text/vcard; charset=utf-8", "content-disposition": 'attachment; filename="Zara Fontaine.vcf"', "access-control-allow-origin": "*" } });
   }
   if (route === "ob-rep-auth") {
     // Reps sign in with Google: any verified Google account whose email is their invite email, their work email or their connected Gmail.
