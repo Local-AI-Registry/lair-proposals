@@ -124,7 +124,8 @@ Never edit the built files in the `salesops` repo by hand, or the redirect stubs
 Every page on /zara/ is a real office thing: Desk (day), In tray (needs), Cabinet (files), Rolodex (people), and inside Office: Keys (abilities), Payroll (AI budget and time card), Report card (lessons, notes, counted marks), Resume (about her). `upside-salary/zara/office.js` draws them from the same data. Numbers are always counted, never made up. Under each name goes 1 plain line that says what it is. Buttons stay plain verbs.
 
 - **The office picture** is the same modern room as the film on lumiscognition.com/agents (frames in `salesops-src/ref/`). Steve wants the two to match, hand drawn, black and white, moving. `zara/room.js` paints it (WebGL). `art/room-day.webp` is the room, `room-mask.webp` is red window glass, green buildings, blue keys and palm. Sun, clock and city lights are real for Irvine. If graphics can't run, the still drawing shows.
-- **The door** (`#gate` in `zara/index.html`) is the loader and the sign-in. Full walk-in once per visit, quick fade after that.
+- **The door** (`#gate` in `zara/index.html`, `enter()` in `zara.js`): an old office door. The glass says the department only. Her framed photo and name plate hang on the wall next to it. It is 1 drawing (`--hall` in `zara.css`) and the door is a crop of it, so a new drawing means new edge numbers. A new agent changes 3 things: the glass, the photo, the plate. It waits for the drawing, then swings in on her film. Never blur it or zoom.
+- **Drawings** made in Canva are saved with `ob-zara-clip?n=art-<name>` (webp), next to her films.
 - **Stamp** is the page for auto-approve switches (`zara_state.auto`: plan, job, draft, pay, text).
 - **Payroll is a payslip in customer format**: $8.00 an hour, $0.00 for everything a person costs, a 100% off card, $0.00 due. The yellow `aside.int` is our own note (real AI cost from `cost` in `dash`). Leave it out of anything a customer can open.
 
