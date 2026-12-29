@@ -123,7 +123,7 @@
     var post = { method: 'POST', body: '{}' };
     (($('agpic')) ? Promise.resolve() : api('ob-agents', post).then(function (j) {
       var z = j.agents.filter(function (a) { return !a.lock; }), k = j.agents.filter(function (a) { return a.lock; });
-      $('aglist').innerHTML = z.map(function (a) { return '<a class="agc" href="' + esc(a.id) + '/"><span class="agp" id="agpic"></span><span class="agt"><b>' + esc(a.name) + '</b><span>' + esc(a.job) + '</span><span>' + esc(a.does) + '</span><span id="agline"></span><em id="agneed" hidden></em></span><span class="cta agb">Go to ' + esc(first(a.name)) + '</span></a>'; }).join('') +
+      $('aglist').innerHTML = z.map(function (a) { return '<a class="agc" href="' + esc(a.id) + '/"><span class="agp" id="agpic"></span><span class="agt"><img class="agf" src="' + esc(a.id) + '.jpg" alt="' + esc(a.name) + '" width="96" height="96"><b>' + esc(a.name) + '</b><span>' + esc(a.job) + '</span><span>' + esc(a.does) + '</span><span id="agline"></span><em id="agneed" hidden></em></span><span class="cta agb">Go to ' + esc(first(a.name)) + '</span></a>'; }).join('') +
         '<div class="agrid">' + k.map(function (a) { return '<div class="agx"><div class="pic"><img src="zara/art/' + esc(a.id) + '.webp" alt="">' + LOCK + '</div><b>' + esc(a.name) + '</b><p class="job">' + esc(a.job) + '</p><p>' + esc(a.does) + '</p><p class="see">' + esc(names(a.who)) + ' can open this.</p></div>'; }).join('') +
         '<div class="agx add"><div class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' + LOCK + '</div><b>Add new</b><p>Your next agent goes here.</p></div></div>';
     })).then(function () { return api('ob-zara', post); }).then(function (d) {

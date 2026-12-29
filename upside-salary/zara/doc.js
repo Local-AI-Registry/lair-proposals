@@ -18,14 +18,16 @@ const put = (b, t) => (b.k === 'h' && /^## /.test(b.raw) ? '## ' : b.k === 'li' 
 const link = t => t.replace(/\b((?:https:\/\/)?(?:[a-z0-9-]+\.)*(?:localairegistry|lumiscognition)\.com(?:\/[^\s<]*)?)/gi, u => `<a href="${/^https/.test(u) ? u : 'https://' + u}" target="_blank" rel="noopener">${u}</a>`);
 const tel = t => t.replace(/\((\d{3})\) (\d{3})-(\d{4})/g, (m, a, b, c) => `<a href="sms:+1${a}${b}${c}">${m}</a>`);
 /* a question with tap choices. Her pick is already on, and "Something else" opens a box to type in. */
+// "No one" and "Not sure" can't sit next to a real pick. These answers stand alone.
+const SOLO = /^(no one\b(?! slips)|nobody\b|none\b|nothing\b|not sure|i.m not sure|i don.t know|everyone\b|anyone,|all of (them|these|the above)|it doesn.t matter)/i;
 function picks(g, have = '') {
   const got = have ? have.split('; ') : null, on = got ? g.opts.flatMap((x, i) => got.includes(x.t) ? [i] : []) : g.pick || [], own = got ? got.filter(v => !g.opts.some(x => x.t === v)).join('; ') : '', hers = g.pick || [];
-  const b = (x, i) => `<button type="button" role="${g.many ? 'checkbox' : 'radio'}" aria-checked="${on.includes(i) && !(own && !g.many)}" data-o="${i}"><i></i><span>${!g.many && hers.includes(i) ? '<em>Zara’s pick</em>' : ''}<b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}</span></button>`;
+  const b = (x, i) => `<button type="button" role="${g.many ? 'checkbox' : 'radio'}" aria-checked="${on.includes(i) && !(own && !g.many)}" data-o="${i}"${g.many && SOLO.test(x.t) ? ' data-solo' : ''}><i></i><span>${!g.many && hers.includes(i) ? '<em>Zara’s pick</em>' : ''}<b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}</span></button>`;
   return `<div class="pk" data-slot="${esc(g.slot)}"${g.many ? ' data-many' : ''}${on.length || own ? '' : ' data-none'}><p class="pkq" id="k${esc(g.slot).replace(/\W/g, '')}">${esc(g.q)}${g.many ? '<small>Tap all that fit</small>' : ''}</p><div role="${g.many ? 'group' : 'radiogroup'}" aria-label="${esc(g.q)}">${g.opts.map(b).join('')}<button type="button" role="${g.many ? 'checkbox' : 'radio'}" aria-checked="${!!own}" data-o="x"><i></i><span><b>Something else</b></span></button></div><textarea rows="2" aria-label="Your own answer" placeholder="Type it here"${own ? '' : ' hidden'}>${esc(own)}</textarea></div>`;
 }
 document.addEventListener('click', e => {
   const t = e.target.closest?.('.pk [data-o]'); if (!t) return; const k = t.closest('.pk'), on = t.getAttribute('aria-checked') === 'true', ta = k.querySelector('textarea'), many = 'many' in k.dataset; k.dataset.hit = 1;
-  if (!many) k.querySelectorAll('[data-o]').forEach(b => b.setAttribute('aria-checked', b === t)); else t.setAttribute('aria-checked', !on);
+  if (!many) k.querySelectorAll('[data-o]').forEach(b => b.setAttribute('aria-checked', b === t)); else { t.setAttribute('aria-checked', !on); if (!on) k.querySelectorAll('[data-o]').forEach(b => { if (b !== t && ('solo' in t.dataset || 'solo' in b.dataset)) b.setAttribute('aria-checked', 'false'); }); }
   const x = k.querySelector('[data-o=x]').getAttribute('aria-checked') === 'true'; ta.hidden = !x; if (x && t.dataset.o === 'x') ta.focus();
 });
 /* every answer on the page: tapped, typed or both */

@@ -644,17 +644,17 @@ const OB_TEAM = () => env("OB_NOTIFY").split(",").map((d) => d.trim()).filter(Bo
 const OB_FROM = () => env("OB_FROM") || env("MAIL_FROM");
 export const esc = (s: string) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 export const firstName = (n: string) => String(n || "").trim().split(/\s+/)[0] || "there";
-async function mailHtml(to: string | string[], subject: string, html: string, text: string, replyTo = "") {
+async function mailHtml(to: string | string[], subject: string, html: string, text: string, replyTo: string | string[] = "", cc: string[] = []) {
   if (!env("RESEND_KEY") || !to || (Array.isArray(to) && !to.length)) return false;
   if (isTest(subject) || isTest(String(to))) return true;
   const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env("RESEND_KEY"), "content-type": "application/json" },
-    body: JSON.stringify({ from: OB_FROM(), to, subject, html, text, ...(replyTo ? { reply_to: replyTo } : {}) }) }).catch(() => null);
+    body: JSON.stringify({ from: OB_FROM(), to, subject, html, text, ...(replyTo?.length ? { reply_to: replyTo } : {}), ...(cc.length ? { cc } : {}) }) }).catch(() => null);
   return !!r && r.ok;
 }
 // Every email to a partner goes on their timeline, sent or not.
-async function mailPerson(inv: any, subject: string, html: string, text: string, replyTo = "") {
-  const ok = await mailHtml(inv.email, subject, html, text, replyTo);
-  if (inv.id) await db.from("ob_events").insert({ invite_id: inv.id, sid: "mail", page: "", type: ok ? "mail_out" : "mail_fail", ms: 0, data: { subject, text: text.replace(/([?&]t=)[\w.-]+/g, "$1...").slice(0, 1500), to: inv.email } }).then(() => null, () => null);
+export async function mailPerson(inv: any, subject: string, html: string, text: string, replyTo: string | string[] = "", cc: string[] = []) {
+  const ok = await mailHtml(inv.email, subject, html, text, replyTo, cc);
+  if (inv.id) await db.from("ob_events").insert({ invite_id: inv.id, sid: "mail", page: "", type: ok ? "mail_out" : "mail_fail", ms: 0, data: { subject, text: text.replace(/([?&]t=)[\w.-]+/g, "$1...").slice(0, 1500), to: inv.email, ...(cc.length ? { cc } : {}) } }).then(() => null, () => null);
   return ok;
 }
 function obMail(title: string, bodyHtml: string, cta?: { href: string; label: string }, opts: { eyebrow?: string; lead?: string; after?: string } = {}) {
@@ -786,8 +786,8 @@ export async function smsSend(to: string, body: string, card = false, tries = 1)
 }
 const obHookKey = async () => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ob-hook|" + env("BLOOIO_KEY"))))).slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
 // Texts Zara has sent in a row in the 1:1 chat since their last 1:1 reply. Blooio refuses the 5th.
-const STREAK_MAX = 4;
-async function obStreak(inviteId: string) {
+export const STREAK_MAX = 4;
+export async function obStreak(inviteId: string) {
   const rows = await allRows(() => db.from("ob_events").select("type,data,at").eq("invite_id", inviteId).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: true }), 5000);
   let n = 0;
   for (const e of rows) { if (e.data?.group) continue; if (e.type === "sms_in") n = 0; else n++; }
@@ -1975,7 +1975,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const m = await obSession(req); if (!m) return json(req, { error: "Please sign in again." }, 401);
     if (!["steve", "aneesh"].includes(await leaderOf(m.email))) return json(req, { error: "Only Steve and Aneesh can do that." }, 403);
     const n = url.searchParams.get("n") || "", bytes = new Uint8Array(await req.arrayBuffer());
-    if (!["day", "night"].includes(n) || bytes.length > 12e6 || new TextDecoder().decode(bytes.slice(4, 8)) !== "ftyp") return json(req, { error: "That isn't an mp4 under 12 MB. Nothing changed." }, 400);
+    if (!/^(day|night)(-(text|read|door))?$/.test(n) || bytes.length > 12e6 || new TextDecoder().decode(bytes.slice(4, 8)) !== "ftyp") return json(req, { error: "That isn't an mp4 under 12 MB. Nothing changed." }, 400);
     await db.storage.createBucket("kit", { public: true }).catch(() => null);
     const name = `zara-${n}-${token().slice(0, 8)}.mp4`, { error } = await db.storage.from("kit").upload(name, bytes, { contentType: "video/mp4", cacheControl: "31536000" });
     if (error) return json(req, { error: "It didn't save. Try again." }, 500);
