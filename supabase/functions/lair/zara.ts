@@ -615,6 +615,8 @@ const RULES: Any = {
   ],
 };
 const RULE_NOTE: Any = { "Job post": "One for a lawyer: in California a 1099 label alone doesn't make someone a contractor. Worth 1 check before we sign California partners." };
+// What she takes off their plate for each piece. Only things she can really do.
+const HANDLE: Any = { "Job post": ["Check the rules for Google and California", "Write it, then edit it hard", "Put it live on our jobs page", "Answer people who text to apply"], "": ["Look up what works", "Write it, then edit it hard", "Keep it ready to send in my cabinet"] };
 // How anything longer than a text gets written: a draft, then a hard edit by "someone else". Numbers that aren't in her facts never survive.
 const SHAPE = `Format: headings on their own line starting with "## ". Lists with "- ". Short paragraphs. No bold, no tables. Don't repeat the title at the top.
 Write for a busy person on a phone. Grade 6 words. Sentences under 15 words. Say specific, true things. Cut every line that could be on any company's page. No hype words, no "win", no "passionate", no notes to ourselves, no talk about who decides what.`;
@@ -787,7 +789,9 @@ export async function jobPosts(id = "") {
 }
 // What she wrote before she had facts, rules or an editor goes back to a plan. One a pass, day or night.
 async function redo(): Promise<boolean> {
-  const all = await fileRows(), f = all.find((x) => !x.data.q && ["draft", "changes"].includes(x.data.state) && MAKES.some((m) => m.t === x.data.type)); if (!f || (await budget()).left < 0.06) return false;
+  const all = await fileRows(), op = all.find((x) => x.data.type === "Plan" && x.data.state === "draft" && x.data.q < 3), om = op && MAKES.find((x) => x.t === op.data.make);
+  if (om && (await budget()).left >= 0.06 && await pitch(om)) { for (const a of await askRows()) if (a.data.file === op.id) await db.from("zara_events").delete().eq("id", a.id); await db.from("zara_events").delete().eq("id", op.id); return true; }
+  const f = all.find((x) => !x.data.q && ["draft", "changes"].includes(x.data.state) && MAKES.some((m) => m.t === x.data.type)); if (!f || (await budget()).left < 0.06) return false;
   if (!await pitch(MAKES.find((x) => x.t === f.data.type)!)) return false;
   await db.from("zara_events").update({ data: { ...f.data, q: 1, state: "changes" } }).eq("id", f.id); for (const a of await askRows()) if (a.data.file === f.id) await db.from("zara_events").delete().eq("id", a.id); return true;
 }
@@ -797,12 +801,12 @@ async function redo(): Promise<boolean> {
 async function pitch(m: Any): Promise<Any> {
   const rules = RULES[m.t] || []; let found = "";
   if (!rules.length || !await noSearch()) { const f = await search("z-plan", `Rules, laws and best practice someone must know before making a "${m.t}" for a U.S. sales team of 1099 partners. Current and practical. Reply with JSON only: {"short":"up to 5 short sentences"}`).catch(() => null); if (f?.sources?.length) found = String(f.o?.short || ""); }
-  const o = await ask("z-write", `${await me()}\n${PLAYBOOK}\n${TRUTH}\nReturn JSON only: {"why":"what this gets us, 1 plain sentence","do":["3 or 4 things you'll handle yourself, each under 10 words"],"ask":[{"slot":"2 to 5 words naming the fact, no brackets","q":"1 short question only a boss can answer","guess":"what you'll go with if they don't say, true without the answer, no made up numbers"}]}`, `You want to make: ${m.t}. ${m.how}\n${await facts()}\n${found ? "What you found on the rules: " + found + "\n" : ""}Ask 3 to 5 questions. The best ones: who's the perfect person or goal, how many and by when, which kinds of business or places come first, what past people got wrong, and anything that must or must never be said. Never ask what the facts above already answer.`, 1400, 0.6);
+  const o = await ask("z-write", `${await me()}\n${PLAYBOOK}\n${TRUTH}\nReturn JSON only: {"why":"1 plain sentence to your boss: what this piece will get us, like 'It brings us people who already know the owners we want.' No rules, no worries, no numbers","ask":[{"slot":"2 to 5 words naming the fact, no brackets","q":"1 short question only a boss can answer","guess":"what you'll go with if they don't say, true without the answer, no made up numbers"}]}`, `You want to make: ${m.t}. ${m.how}\n${await facts()}\n${found ? "What you found on the rules: " + found + "\n" : ""}Ask 3 to 5 questions. The best ones: who's the perfect person or goal, how many and by when, which kinds of business or places come first, what past people got wrong, and what someone must know about us that isn't in the facts. Ask like you'd text a boss you like: short, easy to answer in 5 words. Never ask what the facts above already answer.`, 1400, 0.6);
   if (!o?.why) return 0;   // no thinking came back, so no half-made plan goes out
   const ask2 = (o?.ask || []).filter((x: Any) => x?.slot && x?.q).slice(0, 5).map((x: Any) => ({ slot: `[${human(x.slot, 50).replace(/[\[\]]/g, "")}]`, q: human(x.q, 160), plain: digits(x.guess).length ? "" : human(x.guess || "", 160) }));
   const G = ask2.length ? ask2 : [{ slot: "[the goal]", q: "What would make this a win for you?", plain: "" }], low = m.t.toLowerCase();
-  const body = [`I want to make ${/^[aeiou]/.test(low) ? "an" : "a"} ${low}. ${human(o?.why || "", 200)}`, "", "## What I'll handle", ...(o?.do?.length ? o.do.slice(0, 4).map((x: string) => `\u2022 ${human(x, 100)}`) : ["\u2022 The research, the writing and the edits"]), "", "## What I need from you", ...G.flatMap((g: Any) => [g.q, g.slot, ""]), ...(rules.length || found ? ["## Rules I checked", ...(rules.length ? rules.map((x: string) => `\u2022 ${x}`) : [found]), ""] : []), ...(RULE_NOTE[m.t] ? [RULE_NOTE[m.t], ""] : []), "## All you do after this", "\u2022 Open the finished piece on your phone", "\u2022 Change anything you want, then tap approve"].join("\n");
-  const id = await saveFile("Plan", `Plan: ${low}`, body, human(o?.why || "", 240), null, { make: m.t }); await log({ kind: "team", title: `Planned the ${low}`, body: human(o?.why || "", 240), data: { step: m.step, file: id, sent: "none" } });
+  const body = [`I want to make ${/^[aeiou]/.test(low) ? "an" : "a"} ${low}. ${human(o?.why || "", 200)}`, "", "## What I'll handle", ...(HANDLE[m.t] || HANDLE[""]).map((x: string) => `\u2022 ${x}`), "", "## What I need from you", ...G.flatMap((g: Any) => [g.q, g.slot, ""]), ...(rules.length || found ? ["## Rules I checked", ...(rules.length ? rules.map((x: string) => `\u2022 ${x}`) : [found]), ""] : []), ...(RULE_NOTE[m.t] ? [RULE_NOTE[m.t], ""] : []), "## All you do after this", "\u2022 Open the finished piece on your phone", "\u2022 Change anything you want, then tap approve"].join("\n");
+  const id = await saveFile("Plan", `Plan: ${low}`, body, human(o?.why || "", 240), null, { make: m.t, q: 3 }); await log({ kind: "team", title: `Planned the ${low}`, body: human(o?.why || "", 240), data: { step: m.step, file: id, sent: "none" } });
   if ((await get("auto", {})).plan) { await startWork(await fileOf(id), {}, "Auto-approve"); return id; }
   await askBoss("plan", `Can I make our ${low}? I need ${G.length} quick ${G.length === 1 ? "answer" : "answers"}.`, G.map((g: Any) => g.q).join(" "), { file: id, gaps: G }); return id;
 }
@@ -1348,8 +1352,9 @@ const leaderKey = (email: string) => { const e = String(email || "").toLowerCase
 // The phone in her story is a real chat. Real answers from real facts, or "I don't know, Steve will".
 const LAYLA = `You are Layla Nassar, an AI agent and front desk manager, texting a visitor on the Lumis Agents web page.
 Facts. Use only these:
-Lumis Agents are AI workers that do a real job: they text, email, take calls, remember every person and keep the same memory across all of it. They work around the clock and can answer 9 to 5 if the owner likes.
-Each agent is 1 of 1, with 1 job, 1 name and 1 face. No copies. You are already hired, so nobody else can hire you. So is Zara Fontaine, who runs sales ops.
+Lumis Agents are AI workers that do a real job: they text, email, take calls, remember every person and keep the same memory across all of it. They work around the clock and can answer 9 to 5 if the owner likes. They do front office, sales, marketing, customer care, money and bills, and hiring work.
+Any business that needs that work can ask about one, dentists, clinics and shops included. How patient records or other private files are handled is a question for Steve.
+Each agent is 1 of 1, with 1 job, 1 name and 1 face. No copies. You are already hired, so nobody else can hire you. If someone wants you, say you're taken and another agent can do it. So is Zara Fontaine, who runs sales ops.
 Price: agents cost $1, $5 or $8 an hour, by how senior they are. You can try one for $1. A new agent starts every Friday.
 People can view the others by tapping "View candidates". They can also ask for a custom team, or an FDA approval team of 13 agents.
 To hire or ask anything else: book a call with Steve, with the "Book a call" button.

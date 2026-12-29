@@ -117,7 +117,7 @@ Never edit the built files in the `salesops` repo by hand, or the redirect stubs
 ### Zara's office (names for her pages)
 Every page on /zara/ is a real office thing: Desk (day), In tray (needs), Cabinet (files), Rolodex (people), and inside Office: Keys (abilities), Payroll (AI budget and time card), Report card (lessons, notes, counted marks), Resume (about her). `upside-salary/zara/office.js` draws them from the same data. Numbers are always counted, never made up. Under each name goes 1 plain line that says what it is. Buttons stay plain verbs.
 
-- **The office picture** is the same modern room as the film on lumiscognition.com/agents (frames in `salesops-src/ref/`). Steve wants the two to match, hand drawn, black and white, moving. `zara/room.js` paints it (WebGL). `art/office.webp` is the room, `office-mask.webp` is red window glass, green buildings, blue keys and palm. Sun, clock and city lights are real for Irvine. If graphics can't run, the still drawing shows.
+- **The office picture** is the same modern room as the film on lumiscognition.com/agents (frames in `salesops-src/ref/`). Steve wants the two to match, hand drawn, black and white, moving. `zara/room.js` paints it (WebGL). `art/room-day.webp` is the room, `room-mask.webp` is red window glass, green buildings, blue keys and palm. Sun, clock and city lights are real for Irvine. If graphics can't run, the still drawing shows.
 - **The door** (`#gate` in `zara/index.html`) is the loader and the sign-in. Full walk-in once per visit, quick fade after that.
 - **Stamp** is the page for auto-approve switches (`zara_state.auto`: plan, job, draft, pay, text).
 - **Payroll is a payslip in customer format**: $8.00 an hour, $0.00 for everything a person costs, a 100% off card, $0.00 due. The yellow `aside.int` is our own note (real AI cost from `cost` in `dash`). Leave it out of anything a customer can open.
@@ -135,3 +135,5 @@ Every page on /zara/ is a real office thing: Desk (day), In tray (needs), Cabine
 - **Tools** (`buildTask`) are 1 page web tools at `/zara/app/?k=`, in a locked frame that can't call out. People in the thread can ask for changes, same link.
 - **Resume PDF** is `upside-salary/zara/Zara-Fontaine-Resume.pdf`, printed from her resume on the agents page. Print it again if that resume changes.
 - **The agents page** (`lumis/agents/film.js`) plays 1 scene per tap of Next (`STOPS`). The chat calls `ob-layla`, which answers only from `LAYLA`. Files load by fingerprint: change `film.js`, save a copy as `film-<hash>.js`, and update `index.html` and `BUILD`.
+
+If a drawing changes, give the file a new name. Browsers keep old pictures.

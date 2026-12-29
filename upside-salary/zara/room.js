@@ -1,5 +1,5 @@
 /* Zara's office, drawn in pencil and alive. The same room as the film on lumiscognition.com/agents: big windows, city, lamp, laptop, palm.
-   art/office.webp is the room. office-mask: red = window glass, green = buildings, blue = what sways (keys, palm).
+   art/room-day.webp is the room. room-mask: red = window glass, green = buildings, blue = what sways (keys, palm).
    The sun, the clock and the city lights are real for Irvine. All spots below are in the drawing's own 1800 by 1356 pixels. */
 window.ZaraRoom = (() => {
 const rad = Math.PI / 180, sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -62,14 +62,14 @@ const base = new URL('art/', document.currentScript?.src || location.href).href;
 const load = n => new Promise((y, x) => { const i = new Image; i.onload = () => y(i); i.onerror = x; i.src = base + n + '.webp'; });
 function build() {
   still = matchMedia('(prefers-reduced-motion:reduce)').matches; box = document.createElement('div'); box.className = 'live'; cv = document.createElement('canvas'); cv.width = 1200; cv.height = 904; cv.setAttribute('aria-hidden', 'true');
-  const im = new Image; im.src = base + 'office.webp'; im.alt = ''; im.width = 1440; im.height = 1085; box.append(im, cv);
+  const im = new Image; im.src = base + 'room-day.webp'; im.alt = ''; im.width = 1440; im.height = 1085; box.append(im, cv);
   gl = cv.getContext('webgl', { alpha: false, antialias: false }); if (!gl) return;
   const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; }, P = gl.createProgram();
   gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return; ok = true; gl.useProgram(P);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); const a = gl.getAttribLocation(P, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   for (const u of ['t', 'D', 'bl', 'out1']) U[u] = gl.getUniformLocation(P, u);
   cv.addEventListener('webglcontextlost', () => { ok = false; cv.classList.remove('on'); });
-  Promise.all(['office', 'office-mask', 'think', 'think-mask'].map(load)).then(l => { l.forEach((i, k) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); for (const [q, w] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, q, w); gl.uniform1i(gl.getUniformLocation(P, 'AMPR'[k]), k); }); ready = true; t0 = performance.now(); go(); }).catch(() => {});
+  Promise.all(['room-day', 'room-mask', 'think', 'think-mask'].map(load)).then(l => { l.forEach((i, k) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); for (const [q, w] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, q, w); gl.uniform1i(gl.getUniformLocation(P, 'AMPR'[k]), k); }); ready = true; t0 = performance.now(); go(); }).catch(() => {});
 }
 function paint(t) {
   const e = sun(at || new Date()); let b = (t - blinkAt) / .2; if (b > 1) { blinkAt = t + 2.2 + Math.random() * 3.6; b = 0; }
