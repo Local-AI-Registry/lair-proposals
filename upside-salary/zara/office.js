@@ -20,17 +20,17 @@ function office(D, h) {
   const it = [['day', 'Desk', 'What she’s doing now'], ['needs', 'In tray', n ? `${n} ${n === 1 ? 'thing needs' : 'things need'} you` : 'All clear'], ['files', 'Cabinet', plural(D.files.length, 'file') + (D.agreements ? ', ' + plural(D.agreements.length, 'agreement') : '')], ['people', 'Rolodex', `${pp} people she knows`], ['keys', 'Keys', on === k.length ? `All ${on} turned on` : `${on} of ${k.length} turned on`], ['payroll', 'Payroll', '$8 an hour, $0 due'], ['report', 'Report card', ls ? plural(ls, 'lesson') + ' learned' : 'What she’s learning'], ['resume', 'Resume', 'Who she is'], ['stamp', 'Stamp', Object.values(D.auto || {}).some(Boolean) ? plural(Object.values(D.auto).filter(Boolean).length, 'thing') + ' on auto' : 'She asks every time']];
   return head('Her office', 'Tap anything to open it.') + room(D) + `<div class="drs">${it.map(([g, t, s]) => `<button type="button" data-go="${g}" class="${g === 'needs' && n || g === 'keys' && on < k.length ? 'hot' : ''}"><b>${t}</b><span>${s}</span></button>`).join('')}</div>`;
 }
+/* the same resume as lumiscognition.com/agents, built by that page's own code (zara/cv, copied on every build), plus what she did here */
 function resume(D, h) {
-  const e = h.esc, m = mine(D), tx = m.filter(x => x.kind === 'text_out' && !x.data?.app), who = new Set(tx.map(x => x.person_id)).size, chk = m.filter(x => x.kind === 'read').length, pap = D.files.length, li = a => a.length ? `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
-  const job = [tx.length ? `Sent ${plural(tx.length, 'text')} to ${plural(who, 'person', 'people')}` : '', chk ? `Checked on partners ${chk === 1 ? 'once' : chk + ' times'}` : '', pap ? `Wrote ${plural(pap, 'file')} for the team` : ''].filter(Boolean);
-  return back(h) + '<div class="row" style="margin:0 0 14px"><a class="b2" href="Zara-Fontaine-Resume.pdf" target="_blank" rel="noopener">Open the PDF</a></div>' + `<article class="cv"><header><img src="../zara.jpg" alt="Drawing of Zara"><div><h2>Zara Fontaine</h2><p>Director of Sales Ops</p><p class="sub">${e(D.place)}<br>${e(h.tel(D.number))}${D.email ? '<br>' + e(D.email) : ''}</p></div></header>
-  <section><h3>Goal</h3><p>${D.goals.map(e).join('. ')}</p></section>
-  <section><h3>Experience</h3><p><b>Lumis Cognition and Local AI Registry</b><br><span class="sub">December 2026 to now. Reports to Steve and Aneesh.</span></p>${li(['Took over partner coaching from Marcus'])}${job.length ? `<p class="cvs">In the last 2 weeks</p>${li(job)}` : ''}</section>
-  <section><h3>Skills</h3><div class="tgw">${D.can.filter(c => c.on).map(c => `<span>${e(c.name)}</span>`).join('')}</div></section>
-  <section><h3>Learning next</h3><div class="tgw no">${[...D.can.filter(c => !c.on), ...SOON].map(c => `<span>${e(c.name)}</span>`).join('')}</div></section>
-  <section><h3>Off the clock</h3><p>Reads about ${e(D.hobby?.name || 'birding')} on her lunch break.</p>${D.hobby?.latest ? `<p class="sub">Last thing she read: ${e(D.hobby.latest)}</p>` : ''}</section>
-  <footer>Zara is AI. Steve and Aneesh can see everything she does.</footer></article>`;
+  const e = h.esc, m = mine(D), tx = m.filter(x => x.kind === 'text_out' && !x.data?.app), who = new Set(tx.map(x => x.person_id)).size, chk = m.filter(x => x.kind === 'read').length, pap = D.files.length;
+  const did = [tx.length ? `Sent ${plural(tx.length, 'text')} to ${plural(who, 'person', 'people')}` : '', chk ? `Checked on partners ${chk === 1 ? 'once' : chk + ' times'}` : '', pap ? `Wrote ${plural(pap, 'file')} for the team` : ''].filter(Boolean);
+  const top = back(h) + '<div class="row" style="margin:0 0 14px"><a class="b2" href="Zara-Fontaine-Resume.pdf" target="_blank" rel="noopener">Open the PDF</a></div>', z = window.LumisCV?.PEOPLE.find(p => p.id === 'zara'); if (!z) return top + '<p class="empty">Her resume didn’t load. Refresh to try again.</p>';
+  const now = `<h4>Working now</h4><p><strong>Lumis Cognition and Local AI Registry</strong></p><p>December 2026 to now. Reports to Steve and Aneesh.</p>${did.length ? `<p class="nte">In the last 2 weeks</p><ul>${did.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`;
+  const cv = LumisCV.resume({ ...z, tel: e(h.tel(D.number)), mail: e(D.email || 'lumiscognition.com/agents') }, 1).replace('src="art/', 'src="cv/art/').replace('<h4>Learned from', now + '<h4>Learned from');
+  return top + `<div class="cvh"><template><link rel="stylesheet" href="cv/style.css?v=1"><style>:host{display:block}.pg.rv{max-width:none;margin:0;box-shadow:none;background:#fff}h4,li,p{text-wrap:balance}</style><article class="pg rv">${cv}<p class="nte">Zara is AI. Steve and Aneesh can see everything she does.</p></article></template></div>`;
 }
+/* the website's styles stay inside her resume and never touch the office */
+const paint = el => { const c = el.querySelector('.cvh'), t = c?.querySelector('template'); if (t && !c.shadowRoot) c.attachShadow({ mode: 'open' }).append(t.content.cloneNode(true)); };
 function rack(D, h) {
   const e = h.esc, all = [...keys(D)].sort((a, b) => !!b.urgent - !!a.urgent || !!b.on - !!a.on), miss = all.filter(c => !c.on).length;
   const one = c => `<li class="${c.on ? '' : c.soon ? 'soon' : 'miss'}">${KEY}<div><b>${e(c.name)}</b><span>${e(c.why)}</span>${!c.on && c.btn && D.boss ? c.act ? `<button type="button" class="b2" data-act="${c.act}">${e(c.btn)}</button>` : `<a class="b2" href="${e(c.link)}" target="_blank" rel="noopener">${e(c.btn)}</a>` : ''}</div></li>`;
@@ -69,5 +69,5 @@ function dial(D, h) {
   const all = solo(D), md = all.filter(p => p.mood?.word), av = md.length ? Math.round(md.reduce((a, p) => a + p.mood.score, 0) / md.length) : null, w = av == null ? 'No reading yet' : av >= 75 ? 'Sunny' : av >= 60 ? 'Fair' : av >= 40 ? 'Cloudy' : 'Stormy';
   return `<div class="ttl"><b>Mood barometer</b></div><svg class="dial" viewBox="0 0 200 116" aria-hidden="true"><path class="d1" d="M22 104A78 78 0 0 1 61 36.500"/><path class="d2" d="M67 33A78 78 0 0 1 133 33"/><path class="d3" d="M139 36.500A78 78 0 0 1 178 104"/>${av == null ? '' : `<path class="nd" d="M100 104V44" transform="rotate(${(av - 50) * 1.8} 100 104)"/>`}<circle cx="100" cy="104" r="8"/></svg><p class="dw"><b>${w}</b>${md.length ? `<span>${md.length} of ${plural(all.length, 'person', 'people')} so far. Zara’s guess.</span>` : '<span>It moves after people talk to her.</span>'}</p>`;
 }
-return { office, stamp, resume, keys: rack, payroll, report, dial, head };
+return { paint, office, stamp, resume, keys: rack, payroll, report, dial, head };
 })();

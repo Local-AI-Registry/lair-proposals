@@ -10,6 +10,15 @@ cp -r $U/corporate $S/
 cp $U/sw.js $S/sw.js
 cp $U/zara.jpg $S/zara.jpg; cp $U/zara.jpg $S/join/zara.jpg
 rm -rf $S/zara; cp -r $U/zara $S/zara
+# Her resume is the one on lumiscognition.com/agents: same facts, logos and type. It's copied from there on every build, so there is only 1.
+python3 - "$LP/lumis/agents" "$S/zara/cv" <<'PY'
+import hashlib, os, re, shutil, sys
+A, C = sys.argv[1:]; os.makedirs(C + '/art', exist_ok=True); os.makedirs(C + '/fonts', exist_ok=True)
+h = open(A + '/index.html').read(); css = re.search(r'href="(style-\w+\.css)"', h).group(1); js = re.search(r'src="(people-\w+\.js)"', h).group(1)
+shutil.copy(f'{A}/{css}', C + '/style.css'); shutil.copy(f'{A}/{js}', C + '/people.js')
+for f in ['zara.webp', 'logos.webp']: shutil.copy(f'{A}/art/{f}', f'{C}/art/{f}')
+for f in ['garamond.woff2', 'garamondb.woff2']: shutil.copy(f'{A}/fonts/{f}', f'{C}/fonts/{f}')
+PY
 rm -rf $S/jobs; cp -r $U/jobs $S/jobs
 cp $U/team/team.js $S/team.js; cp $U/team/index.html $S/index.html
 cd $S && python3 - <<'PY'

@@ -147,3 +147,5 @@ If a drawing changes, give the file a new name. Browsers keep old pictures.
 - **1 link per piece for a group:** `/zara/review/?d=` (kind `shr`). It asks "Who's viewing?" and trusts the answer. People there can edit, comment (kind `cmt`) and save a PDF. They can never approve, whatever name they type. Reading time is kept per name and shows in her Cabinet.
 - **New people:** if a boss types a number, `reachOut()` starts a group with that person and the bosses in the chat, with the newest piece. The number has to be in the boss's own message.
 - `ob-zara` action `again` has her redo the last group ask.
+
+**Her resume has 1 source:** `lumis/agents/people.js`. The build copies it with its logos, type and styles into `/zara/cv/`, and `office.js` adds what she did here. Never write a second resume by hand.

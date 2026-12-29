@@ -273,7 +273,7 @@ $('#files').addEventListener('change', e => { const i = e.target; if (!i.dataset
 addEventListener('keydown', e => { if (e.key === 'Escape' && sel) { view = 'day'; pick(''); } });
 $('#home').onclick = $('#zc').onclick = () => { view = 'resume'; open = 0; pick(''); if (innerWidth < 760) tab('resume'); else $('#room').scrollTop = 0; };
 const nowH = () => ({ h: +T(Date.now(), { hour: 'numeric', hourCycle: 'h23' }), m: +T(Date.now(), { minute: 'numeric' }) });
-function rooms(force) { const el = $('#room'); if (!ROOM.test(view)) { el.dataset.v = ''; return; } const html = ZaraOffice[view](D, { esc, I, ic, T, tel, dayOf, short, zone, now: nowH, note: note1 }); if (!force && el.dataset.v === view && el.H === html) return; el.H = html; el.dataset.v = view; el.innerHTML = html; window.ZaraRoom?.mount(el); }
+function rooms(force) { const el = $('#room'); if (!ROOM.test(view)) { el.dataset.v = ''; return; } const html = ZaraOffice[view](D, { esc, I, ic, T, tel, dayOf, short, zone, now: nowH, note: note1 }); if (!force && el.dataset.v === view && el.H === html) return; el.H = html; el.dataset.v = view; el.innerHTML = html; ZaraOffice.paint(el); window.ZaraRoom?.mount(el); }
 function hero() {
   let n = D.now || {}, age = Date.now() - Date.parse(n.at || 0), k = POSE[n.doing] && n.doing !== 'off' ? n.doing : 'desk', line = n.doing === 'off' ? '' : n.line; const z = zone(), late = !D.working, idle = late ? 'Working late' : 'At my desk';
   if (!line || line === 'At my desk' || age > 12 * 6e4) { k = 'desk'; line = idle; }
