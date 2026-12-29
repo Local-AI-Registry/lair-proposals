@@ -844,8 +844,10 @@ export async function smsSend(to: string, body: string, card = false, tries = 1)
       headers: { authorization: `Bearer ${env("BLOOIO_KEY")}`, "content-type": "application/json", "idempotency-key": k + idem }, body: JSON.stringify({ text: body, ...vc, ...x }) }).catch(() => null);
     // A card also shares her iMessage name and photo. If the plan says no to that part, the text still goes.
     let r = await go(card ? { share_contact: true } : {}, "ob-"); if (card && r && !r.ok && [400, 403, 422].includes(r.status)) r = await go({}, "ob2-");
+    // Too many too fast: wait like a person would, then send it once more. The key above keeps it from going twice.
+    if (r?.status === 429) { await new Promise((ok) => setTimeout(ok, env("Z_FAST") ? 5 : 12000)); r = await go({}, "ob-"); }
     if (r && r.ok) return true;
-    const err = r ? (await r.text().catch(() => "")).slice(0, 300) : "no response";
+    const err =r ? (await r.text().catch(() => "")).slice(0, 300) : "no response";
     console.log("blooio send failed", r?.status, err);
     LAST_SMS_ERR = `${r?.status || ""} ${err}`.trim();
     // Right after their first reply Blooio can still treat the chat as new for a few seconds. Wait and try again.

@@ -507,8 +507,9 @@ export async function owes(phone: string) { const p = await person({ phone }); r
 const needLines = (ns: Any[]) => ns.length ? `Things you asked around about. If this message answers one, fill "told": ${ns.map((n) => `${n.id}: ${n.data.key === "pay" ? `${n.data.name}'s pay plan. You have: ${n.data.plain}` : `${n.data.q} (for ${n.data.name})`}`).join("; ")}\n` : "";
 async function askMate(n: Any, k: string, text: string): Promise<boolean> {
   if (askedOf(n, k)) return true; const p = await mate(k); if (!p) return false;
-  const ok = await textPerson(p, text, "auto"); await putNeed(n, { asked: [...(n.data.asked || []), { who: k, at: nowIso(), ok }] });
-  if (!ok) await slack(`${firstName(p.name)}, Zara has a question about ${n.data.name} and her text didn't go through. Can you text her?`);
+  const old = (n.data.asked || []).find((x: Any) => x.who === k), n1 = (old?.n || 0) + 1; await pause(text);
+  const ok = await textPerson(p, text, "auto"); await putNeed(n, { asked: [...(n.data.asked || []).filter((x: Any) => x.who !== k), { who: k, at: nowIso(), ok, n: n1, ...(ok ? {} : { t: text }) }] });
+  if (!ok && n1 === 1) await slack(`${firstName(p.name)}, Zara has a question about ${n.data.name} and her text didn't go through. Can you text her?`);
   return ok;
 }
 // Anything she doesn't know, for anyone she's helping. The answer goes back to them.
@@ -562,7 +563,7 @@ async function openPay(p: Any, boss: Any, said = "") {
   // The people who'd know too. Each gets their own note, and nobody has to answer for it to move.
   const rt = String(inv?.terms?.reports_to || "").toLowerCase().startsWith("bridgette");
   await askMate(n, "eric", `Hey Eric, I'm getting ${inv?.name || nm(p)} set up as a new partner. ${inv ? `I have ${plain}. Does that match what you have?` : `Do you know what pay plan they're on?`} Want it right before the agreement goes out.`);
-  await askMate(n, "bridgette", `Hey Bridgette, ${inv?.name || nm(p)} is getting started with me${rt ? " and I have them reporting to you" : ""}. ${inv ? "" : "Did anyone talk pay with them yet? And "}${inv ? "Anything" : "anything"} I should know so I can help them win?`);
+  await askMate(n, "bridgette", `Hey Bridgette, ${inv?.name || nm(p)} is getting started with me${rt ? " and you're down as their lead" : ""}. ${inv ? "" : "Did anyone talk pay with them yet? And "}${inv ? "Anything" : "anything"} I should know so I can help them win?`);
 }
 // What someone said about the plan, in numbers. Every number has to be in their own message.
 async function readPay(n: Any, text: string): Promise<Any> {
@@ -631,6 +632,8 @@ async function needs(): Promise<number> {
   for (const n of await needRows()) {
     const d = n.data, asked: Any[] = d.asked || [], last = asked.at(-1); if (d.ans) { await relay(n, d.by, d.ans); k++; continue; }
     if (!last) { await askMate(n, d.who, `Hey ${firstName((await mate(d.who))?.name || "")}, quick one about ${firstName(d.name)}... ${d.q}`); k++; continue; }
+    // A text that didn't go through gets sent again, up to 3 times. It isn't the same as no answer.
+    const miss = asked.find((x) => !x.ok && x.t && (x.n || 1) < 3 && Date.now() - Date.parse(x.at) > 3 * 6e4); if (miss) { await askMate(n, miss.who, miss.t); k++; continue; }
     if (workMin(last.at) < WAIT || d.late) continue;
     const boss1 = d.who === "steve" ? "aneesh" : "steve", first = firstName((await mate(d.who))?.name || "the team");
     if (!asked.some((x) => x.who === boss1)) { await askMate(n, boss1, `Hey ${firstName(TEAM_PHONES[boss1].name)}, can you help with this one? ${first} hasn't had a chance to get back to me. ${d.key === "pay" ? `${d.name} is getting started and I have ${d.plain}. Is that right?` : `It's about ${firstName(d.name)}... ${d.q}`}`); k++; continue; }
