@@ -385,7 +385,7 @@ const cover1 = () => { const x = trail[at1 - 1]?.x; return x?.v === 'book' && !x
 const backBtn = () => [...document.querySelectorAll('#bk,.bk1')].find(b => b.offsetParent);
 function track() {
   if (!D) return; const x = spot(); if (key1(x) !== key1(here)) {
-    const same = here && x.v === 'book' && here.v === 'book' && x.g && here.g;   // turning pages isn't a new stop, so Back always lands on the cover
+    const same = here && x.v === 'book' && here.v === 'book' && here.g;   // turning pages isn't a new stop, so Back always lands on the cover
     if (!here) { at1 = history.state?.n || 0; history.replaceState({ n: at1, x }, '', url1(x)); }
     else if (same) history.replaceState({ n: at1, x }, '', url1(x));
     else { trail[at1] = { ...trail[at1], y: last1 }; at1++; trail.length = at1; history.pushState({ n: at1, x }, '', url1(x)); }
