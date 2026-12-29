@@ -30,13 +30,18 @@ document.addEventListener('click', e => {
 });
 /* every answer on the page: tapped, typed or both */
 const vals = root => Object.fromEntries([...root.querySelectorAll('.pk,textarea[data-slot]')].map(k => [k.dataset.slot, k.matches('textarea') ? k.value.trim() : [...k.querySelectorAll('[aria-checked=true]')].map(b => b.dataset.o === 'x' ? k.querySelector('textarea').value.trim() : b.querySelector('b').textContent).filter(Boolean).join('; ')]).filter(x => x[1]));
+/* line starters become designed blocks. The words stay in the text, so typing still works. */
+const KEY = [[/^(Say):\s/i, 'say'], [/^(They say):\s/i, 'they'], [/^(Why):\s/i, 'why'], [/^(Tip):\s/i, 'tip'], [/^(Watch for):\s/i, 'wat'], [/^(Ask next):\s/i, 'nxt'], [/^(Time):\s/i, 'tim'], [/^([1-5]):\s/, 'sc']];
+const key = t => { for (const [re, k] of KEY) { const m = t.match(re); if (m) return [k, m[0], m[1]]; } return null; };
 function html(body, o = {}) {
   let s = '', ul = 0; const B = blocks(body), cl = () => { if (ul) { s += '</ul>'; ul = 0; } };
   B.forEach((b, i) => { let t = esc(text(b)); t = t.replace(/\[([^\]]{2,})\]/g, (m, w) => o.slots?.some(g => esc(g.slot) === m && g.opts) ? picks(o.slots.find(g => esc(g.slot) === m)) : o.slots?.some(g => esc(g.slot) === m) ? `<textarea class="fillin" rows="2" data-slot="${m}" placeholder="${w[0].toUpperCase() + w.slice(1)}" aria-label="${w}"></textarea>` : o.edit ? `<mark>${m}</mark>` : `<mark>${w}</mark>`); if (!o.edit) t = tel(link(t));
     const at = o.edit ? ` data-b="${i}" contenteditable="true" spellcheck="true"` : o.tap ? ` data-b="${i}" tabindex="0" role="button"` : '';
+    const kk = b.k !== 'h' && !t.includes('class="pk"') && key(text(b));
+    if (kk) { cl(); s += `<div class="kb k-${kk[0]}${kk[0] === 'sc' ? ' s' + kk[2] : ''}"${at}><b>${kk[0] === 'sc' ? `${kk[2]}<s>: </s>` : kk[1]}</b>${t.slice(esc(kk[1]).length)}</div>`; return; }
     if (b.k === 'li') { if (!ul) { s += '<ul>'; ul = 1; } s += `<li${at}${b.in ? ' class="in"' : ''}>${t}</li>`; return; }
     if (t.includes('class="pk"')) { cl(); s += t; return; } if (o.slots?.some(g => g.q === text(b))) { cl(); return; }
-    cl(); s += b.k === 'h' ? `<h2${at}>${t}</h2>` : `<p${at}${i === 0 ? ' class="lead"' : ''}>${t}</p>`; });
+    cl(); s += b.k === 'h' ? `<h2${at}${/\?$/.test(text(b)) ? ' class="qh"' : ''}>${t}</h2>` : `<p${at}${i === 0 ? ' class="lead"' : ''}>${t}</p>`; });
   cl(); return s;
 }
 /* a topical map reads as cards: 1 topic each, its pages inside */
@@ -46,7 +51,23 @@ const job = (j, o = {}) => `<article class="job"><p class="co"><svg viewBox="0 0
 /* founders on the piece? their faces go on top */
 const CAST = { steve: ['Steve Lee', 'Co-founder and CEO, Local AI Registry'], aneesh: ['Aneesh Patel, PharmD', 'Co-founder and CEO, Lumis Cognition'] }, art = new URL('art/', document.currentScript?.src || location.href).href;
 const faces = c => (c || []).some(k => CAST[k]) ? `<div class="cast" contenteditable="false">${c.filter(k => CAST[k]).map(k => `<figure><img src="${art}${k}.webp" alt="${CAST[k][0]}"><figcaption><b>${CAST[k][0]}</b><span>${CAST[k][1]}</span></figcaption></figure>`).join('')}</div>` : '';
-const any = (f, o = {}) => f.type === 'Job post' ? job(f, o) : `<article class="pc"><h1${o.edit ? ' data-title contenteditable="true"' : ''}>${esc(f.title)}</h1>${faces(f.cast)}<div class="zd${f.type === 'Topical map' ? ' tm' : ''}">${f.type === 'Topical map' ? map(f.body, o) : html(f.body, o)}</div></article>`;
+const LOGO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 21h-6.2L12 13.6 8.2 21H2z" fill="#1F4FE0"/><path d="M12 2l2.7 5.1H9.3z" fill="#FF5A3C"/></svg>';
+/* an interview guide keeps score: tap 1 to 5 under each question */
+function score(h) {
+  const d = document.createElement('div'); d.innerHTML = h; const hs = [...d.querySelectorAll('h2')], Q = hs.filter(x => { let n = x.nextElementSibling; while (n && n.tagName !== 'H2') { if (n.classList.contains('k-sc')) return true; n = n.nextElementSibling; } return false; }); if (Q.length < 2) return h;
+  Q.forEach((x, i) => { let n = x; while (n.nextElementSibling && n.nextElementSibling.tagName !== 'H2') n = n.nextElementSibling; x.classList.add('qn'); x.dataset.n = i + 1;
+    n.insertAdjacentHTML('afterend', `<div class="scr" contenteditable="false" data-q="${i}"><span>Their score</span><div role="radiogroup" aria-label="Score for question ${i + 1}">${[1, 2, 3, 4, 5].map(v => `<button type="button" role="radio" aria-checked="false" data-sc="${v}">${v}</button>`).join('')}</div></div>`); });
+  const bar = +(d.textContent.match(/([345])(?:\.0)? out of 5/) || [])[1] || 4;
+  d.insertAdjacentHTML('beforeend', `<div class="tot" contenteditable="false" data-bar="${bar}" data-of="${Q.length}"><small>Score card</small><b>Tap a score under each question</b><span>${bar} or more on average is a yes.</span><button type="button" data-scx hidden>Start over for the next person</button></div>`);
+  return d.innerHTML;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest?.('[data-sc],[data-scx]'); if (!t) return; const pc = t.closest('.pc'), T = pc.querySelector('.tot');
+  if ('scx' in t.dataset) pc.querySelectorAll('[data-sc]').forEach(b => b.setAttribute('aria-checked', 'false')); else t.parentElement.querySelectorAll('[data-sc]').forEach(b => b.setAttribute('aria-checked', String(b === t)));
+  const v = [...pc.querySelectorAll('[data-sc][aria-checked=true]')].map(b => +b.dataset.sc), n = +T.dataset.of, avg = v.reduce((a, b) => a + b, 0) / (v.length || 1), done = v.length === n, yes = avg >= +T.dataset.bar;
+  T.className = 'tot' + (done ? yes ? ' y' : ' n' : ''); T.querySelector('b').textContent = !v.length ? 'Tap a score under each question' : done ? `${avg.toFixed(1)} out of 5. ${yes ? 'That’s a yes.' : 'Not this time.'}` : `${avg.toFixed(1)} so far, ${v.length} of ${n} scored`; T.querySelector('button').hidden = !v.length;
+});
+const any = (f, o = {}) => f.type === 'Job post' ? job(f, o) : `<article class="pc${/^(Plan|Topical map)$/.test(f.type) ? '' : ' rich'}"><p class="co" contenteditable="false">${LOGO}Local AI Registry<em>${esc(f.type === 'Draft' ? 'From Zara' : f.type || '')}</em></p><h1${o.edit ? ' data-title contenteditable="true"' : ''}>${esc(f.title)}</h1>${faces(f.cast)}<div class="zd${f.type === 'Topical map' ? ' tm' : ''}">${f.type === 'Topical map' ? map(f.body, o) : f.type === 'Interview guide' ? score(html(f.body, o)) : html(f.body, o)}</div></article>`;
 /* word by word: what's new and what's gone */
 function diff(a, b) {
   const A = a.match(/\s+|[^\s]+/g) || [], B = b.match(/\s+|[^\s]+/g) || [], n = A.length, m = B.length; if (n * m > 4e6) return esc(b);
