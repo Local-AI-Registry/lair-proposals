@@ -8,7 +8,7 @@ const usd = n => '$' + Math.max(0, n).toFixed(2), keys = D => D.can.filter(c => 
 const KEY = '<svg viewBox="0 0 48 92" class="key" aria-hidden="true"><path class="hk" d="M24 2v10"/><circle cx="24" cy="26" r="13"/><circle cx="24" cy="26" r="5"/><path d="M24 39v44M24 68h11M24 79h8"/></svg>';
 
 /* the room: a pencil drawing that moves (room.js paints it). This layer adds the clock's real hands, the quill and the tap spots. */
-const SPOTS = [['keys', 'Keys', 262, 405, 190, 120], ['day', 'Desk', 575, 655, 430, 150], ['needs', 'In tray', 1016, 676, 116, 96], ['people', 'Rolodex', 1134, 676, 84, 96], ['resume', 'Resume', 1352, 246, 262, 274], ['report', 'Report card', 1530, 528, 116, 134], ['stamp', 'Stamp', 1412, 660, 74, 80], ['payroll', 'Payroll', 1488, 690, 122, 52], ['files', 'Cabinet', 1350, 742, 312, 214]];
+const SPOTS = [['keys', 'Keys', 262, 405, 190, 120], ['day', 'Desk', 575, 655, 430, 150], ['needs', 'In tray', 1016, 676, 116, 96], ['people', 'Rolodex', 1134, 676, 84, 96], ['resume', 'Resume', 1352, 246, 262, 274], ['review', 'Performance review', 1530, 528, 116, 134], ['book', 'Culture book', 1412, 660, 74, 80], ['payroll', 'Payroll', 1488, 690, 122, 52], ['files', 'Cabinet', 1350, 742, 312, 214]];
 function room(D) {
   const n = D.asks.length;
   return `<div class="scene"><svg viewBox="0 0 1800 1356" aria-hidden="true"><g class="hands"><path d="M0 0"/><path d="M0 0"/><path d="M0 0"/><circle cx="169" cy="411" r="6"/></g>
@@ -17,7 +17,7 @@ function room(D) {
 }
 function office(D, h) {
   const k = keys(D), on = k.filter(c => c.on).length, n = D.asks.length, pp = D.people.filter(p => !p.gone).length, ls = (D.lessons?.boss || []).length + (D.lessons?.own || []).length;
-  const it = [['day', 'Desk', 'What she’s doing now'], ['needs', 'In tray', n ? `${n} ${n === 1 ? 'thing needs' : 'things need'} you` : 'All clear'], ['files', 'Cabinet', plural(D.files.length, 'file') + (D.agreements ? ', ' + plural(D.agreements.length, 'agreement') : '')], ['people', 'Rolodex', `${pp} people she knows`], ['keys', 'Keys', 'Accounts she can open'], ['todo', 'To-do list', (D.jobs || []).length ? plural(D.jobs.length, 'job') + ' from you' : 'Give her a job'], ['book', 'Culture book', 'How she should act'], ['diary', 'Diary', plural((D.rules || []).length, 'rule') + ' she lives by'], ['review', 'Performance review', D.perf?.[0] ? 'Last one ' + h.short(D.perf[0].at) : 'Tell her how she’s doing'], ['payroll', 'Payroll', '$8 an hour, $0 due'], ['report', 'Report card', ls ? plural(ls, 'lesson') + ' learned' : 'What she’s learning'], ['resume', 'Resume', 'Who she is'], ['stamp', 'Stamp', Object.values(D.auto || {}).some(Boolean) ? plural(Object.values(D.auto).filter(Boolean).length, 'thing') + ' on auto' : 'She asks every time']];
+  const it = [['day', 'Desk', 'What she’s doing now'], ['needs', 'In tray', n ? `${n} ${n === 1 ? 'thing needs' : 'things need'} you` : 'All clear'], ['files', 'Cabinet', plural(D.files.length, 'file') + (D.agreements ? ', ' + plural(D.agreements.length, 'agreement') : '')], ['people', 'Rolodex', `${pp} people she knows`], ['keys', 'Keys', 'Accounts she can open'], ['todo', 'To-do list', (D.jobs || []).length ? plural(D.jobs.length, 'job') + ' from you' : 'Give her a job'], ['book', 'Culture book', 'How she should act'], ['diary', 'Diary', plural((D.rules || []).length, 'rule') + ' she lives by'], ['review', 'Performance review', D.perf?.[0] ? 'Last one ' + h.short(D.perf[0].at) : 'Tell her how she’s doing'], ['payroll', 'Payroll', '$8 an hour, $0 due'], ['resume', 'Resume', 'Who she is']];
   return head('Her office', 'Tap anything to open it.') + room(D) + `<div class="drs">${it.map(([g, t, s]) => `<button type="button" data-go="${g}" class="${g === 'needs' && n ? 'hot' : ''}"><b>${t}</b><span>${s}</span></button>`).join('')}</div>${D.boss && !D.cust ? `<button type="button" class="owd" data-go="owner"><span><small>Platform owner only</small><b>Back office</b>Costs, AI cap and what powers her${on < k.length ? `<em>${k.length - on} to turn on</em>` : ''}</span>${h.I(h.ic.key)}</button>` : ''}`;
 }
 /* the same resume as lumiscognition.com/agents, built by that page's own code (zara/cv, copied on every build), plus what she did here */
@@ -44,10 +44,12 @@ function rack(D, h) {
 /* the culture book: turn the pages, tap how she should act. Saved picks go into everything she says. */
 let pg = 0; const turn = n => { pg = n; };
 function book(D, h) {
-  const B = D.book, n = B.pages.length, p = B.pages[pg - 1], no = D.boss ? '' : ' disabled';
-  const dots = `<div class="bkd">${B.pages.map((x, i) => `<button type="button" data-pg="${i + 1}" aria-label="${x.h}"${pg === i + 1 ? ' aria-current="true"' : ''}></button>`).join('')}</div>`;
-  if (!p) return back(h) + `<article class="cbk cov"><small>The culture book</small><h2>How we do things here</h2><p>${n} short pages. Tap how you want me to act, and I will.</p><button type="button" class="yes" data-pg="1">Open the book</button></article><ol class="cbl">${B.pages.map((x, i) => `<li><button type="button" data-pg="${i + 1}"><b>${x.h}</b><span>${h.esc(String(B.got[x.k]).split('; ').join(', '))}</span></button></li>`).join('')}</ol>`;
-  return back(h) + `<article class="cbk" data-page="${p.k}"><small>Page ${pg} of ${n}</small><h2>${p.h}</h2>${ZDoc.picks({ ...p, pick: [] }, B.got[p.k])}${h.note('book')}<div class="row"><button type="button" class="yes" data-bkv${no}>${pg < n ? 'Save and turn the page' : 'Save and close'}</button>${pg < n ? `<button type="button" class="b2" data-pg="${pg + 1}">Skip</button>` : ''}</div>${dots}</article>`;
+  const B = D.book, n = B.pages.length + 1, p = B.pages[pg - 1], no = D.boss ? '' : ' disabled';
+  const LAST = { k: 'auto', h: 'When I don’t need to ask' }, on = AUTO.filter(([k]) => D.auto?.[k]).map(x => x[1]);
+  const dots = `<div class="bkd">${[...B.pages, LAST].map((x, i) => `<button type="button" data-pg="${i + 1}" aria-label="${x.h}"${pg === i + 1 ? ' aria-current="true"' : ''}></button>`).join('')}</div>`;
+  if (pg === n) return back(h) + `<article class="cbk"><small>Page ${n} of ${n}</small><h2>${LAST.h}</h2><p style="margin:10px 0 0;font-size:17px">Turn 1 on, and I just do it. You still see everything on my desk.</p>${autos(D, h)}<div class="row"><button type="button" class="yes" data-pg="0">Close the book</button></div>${dots}</article>`;
+  if (!p) return back(h) + `<article class="cbk cov"><small>The culture book</small><h2>How we do things here</h2><p>${n} short pages. Tap how you want me to act, and I will.</p><button type="button" class="yes" data-pg="1">Open the book</button></article><ol class="cbl">${B.pages.map((x, i) => `<li><button type="button" data-pg="${i + 1}"><b>${x.h}</b><span>${h.esc(String(B.got[x.k]).split('; ').join(', '))}</span></button></li>`).join('')}<li><button type="button" data-pg="${n}"><b>${LAST.h}</b><span>${on.length ? on.join(', ') : 'I always ask first'}</span></button></li></ol>`;
+  return back(h) + `<article class="cbk" data-page="${p.k}"><small>Page ${pg} of ${n}</small><h2>${p.h}</h2>${ZDoc.picks({ ...p, pick: [] }, B.got[p.k])}${h.note('book')}<div class="row"><button type="button" class="yes" data-bkv${no}>Save and turn the page</button><button type="button" class="b2" data-pg="${pg + 1}">Skip</button></div>${dots}</article>`;
 }
 /* the diary: what you taught her, what she noticed, day by day */
 function diary(D, h) {
@@ -61,7 +63,7 @@ function diary(D, h) {
 function review(D, h) {
   const e = h.esc, L = D.perf || [], last = L[0], w = D.desk?.week || {}, Q = D.perfq || [];
   const avg = x => { const v = Object.values(x.sc).filter(Boolean); return (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1); };
-  return back(h) + head('Performance review', 'Be honest. I turn it into rules.') + `<div class="kyt one"><div><b>My week, in numbers</b><p>${w.sent || 0} texts sent. ${(w.moved || 0) + (w.wrote || 0)} people moved. ${w.made || 0} things made.</p></div></div>` +
+  return back(h) + head('Performance review', 'Be honest. I turn it into rules.') + (report(D, h).match(/<ul class="rc1">[\s\S]*?<\/ul>/)?.[0] || '') + `<div class="kyt one"><div><b>My week, in numbers</b><p>${w.sent || 0} texts sent. ${(w.moved || 0) + (w.wrote || 0)} people moved. ${w.made || 0} things made.</p></div></div>` +
     (D.boss ? `<section class="prf">${Q.map(([k, t]) => `<div class="prr"><b id="pf-${k}">${e(t)}</b><div role="radiogroup" aria-labelledby="pf-${k}">${[1, 2, 3, 4, 5].map(v => `<button type="button" role="radio" aria-checked="false" data-pf="${k}" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('')}<p class="sub">1 is not good. 5 is great.</p><label>Keep doing<textarea id="pfk" rows="2" placeholder="Like: the quick follow ups"></textarea></label><label>Do better<textarea id="pfx" rows="3" placeholder="Like: check your facts before you write"></textarea></label>${h.note('perf')}<button type="button" class="yes" data-pfv>Give the review</button></section>` : '') +
     (L.length ? `<h3 class="h3">Past reviews</h3>${L.map(x => `<article class="pfp"><div class="ttl"><b>${avg(x)} of 5</b><small>${e(String(x.by).split(' ')[0])}, ${h.short(x.at)}</small></div>${x.fix ? `<p><b>Do better:</b> ${e(x.fix)}</p>` : ''}<div class="sms"><p>${e(x.reply)}</p></div>${x.rules?.length ? `<p class="sub">New rules: ${e(x.rules.join(' '))}</p>` : ''}</article>`).join('')}` : '');
 }
@@ -99,8 +101,15 @@ function payroll(D, h) {
   <table class="slt"><tbody>${r('Monthly pay', money(gross))}${r('Your discount', money(-gross))}</tbody></table>
   <div class="cpn"><strong>100% off</strong><div><b>Your discount card</b><span>Covers all of Zara’s pay.</span></div></div>
   <div class="due"><span>You pay this month</span><strong>$0.00</strong></div></article>
-  <h3 class="h3">Time card</h3><div class="tc"><div class="tcr hd"><span></span>${H.map(x => `<i>${(x + 11) % 12 + 1}</i>`).join('')}<i class="lt">After 5</i></div>${days.map(([d, wd], n) => `<div class="tcr"><span>${n ? wd : 'Today'}</span>${H.map(x => `<i class="${hit[h.dayOf(d) + x] ? 'on' : !n && x > nowH ? 'nx' : ''}"></i>`).join('')}<i class="lt ${late(d) ? 'on' : ''}"></i></div>`).join('')}</div><p class="sub">A punch means she did something in that hour, ${h.zone()}.</p>
+  ${timecard(D, h)}
   ${D.duty ? timeOff(D, h) : ''}`;
+}
+/* 7 days, 24 hours each, weekends too. A dark square is an hour she really worked. */
+function timecard(D, h) {
+  const H = new Set(D.hours || []), now = Math.floor(Date.now() / 36e5), days = [], hr = x => +h.T(x * 36e5, { hour: 'numeric', hourCycle: 'h23' });
+  for (let x = now - 24 * 7; x <= now + 24; x++) { const k = h.dayOf(x * 36e5); let d = days.find(y => y.k === k); if (!d) days.push(d = { k, wd: h.T(x * 36e5, { weekday: 'short' }), c: Array(24).fill('nx') }); d.c[hr(x)] = x > now ? 'nx' : H.has(x) ? 'on' : ''; }
+  const t = h.dayOf(Date.now()), L = days.slice(0, days.findIndex(d => d.k === t) + 1).slice(-7).reverse(), all = L.reduce((a, d) => a + d.c.filter(c => c === 'on').length, 0), off = L.reduce((a, d) => a + d.c.filter((c, i) => c === 'on' && (i < 9 || i > 16 || /Sat|Sun/.test(d.wd))).length, 0);
+  return `<h3 class="h3">Time card</h3><div class="tc24"><p class="tcn"><b>${all}</b> hours worked in 7 days<small>${off} of them on nights and weekends</small></p><div class="t24 hd"><span></span><div><i>12 AM</i><i>6 AM</i><i>12 PM</i><i>6 PM</i></div><b></b></div>${L.map((d, n) => { const c = d.c.filter(x => x === 'on').length; return `<div class="t24"><span>${n ? d.wd : 'Today'}</span><div role="img" aria-label="${c} hours worked">${d.c.map((x, i) => `<i class="${x}${i > 8 && i < 17 && !/Sat|Sun/.test(d.wd) ? ' dy9' : ''}"></i>`).join('')}</div><b>${c}</b></div>`; }).join('')}<p class="tck"><i class="on dy9"></i>9 to 5<i class="on"></i>Nights and weekends</p></div><p class="sub" style="margin-top:12px">A filled square means she did real work in that hour, PST.</p>`;
 }
 /* ours only: what she costs now, the most she can cost, and the same on plans meant for business */
 function costs(D, h) {
@@ -128,10 +137,9 @@ function report(D, h) {
   ls('What you taught her', 'Nothing yet. Tell her when something’s off, and it lands here.', [...(L.boss || [])].reverse()) + ls('What she noticed', 'Nothing yet. She looks back at her week every Friday.', L.own || []) + `<h3 class="h3">Her diary</h3>${di.map(x => `<div class="dy"><time>${h.short(x.at)}</time><b>${e(x.title)}</b><p>${e(x.body)}</p></div>`).join('') || '<p class="sub">No entries yet.</p>'}`;
 }
 /* what she can do without asking */
-const AUTO = [['plan', 'Start on her plans', 'She skips the plan and writes a first draft.'], ['job', 'Post jobs', 'New job posts go live with no yes.'], ['draft', 'Finish what you ask for', 'She marks it final without a check.'], ['pay', 'Save pay ideas', 'Nobody’s pay changes until you change it.'], ['text', 'Ask partners for intros', 'She texts partners in work hours.']];
-function stamp(D, h) {
-  return back(h) + head('Stamp', 'Turn 1 on and she stops asking you about it.') + h.note('stamp') + `<div class="stmp">${AUTO.map(([k, t, s]) => `<button type="button" role="switch" aria-checked="${!!D.auto?.[k]}" data-auto="${k}"${D.boss ? '' : ' disabled'}><span><b>${t}</b><small>${s}</small></span><i></i></button>`).join('')}</div><p class="sub" style="margin-top:14px">${D.boss ? 'You still see everything on her desk. Turn it off any time.' : 'Only Steve and Aneesh can change these.'}</p>`;
-}
+const AUTO = [['text', 'Text partners', 'I send follow ups without your yes, in work hours.'], ['plan', 'Start writing', 'I use my own picks and skip the questions.'], ['draft', 'Finish pieces you asked for', 'I mark them done without your yes.'], ['job', 'Post jobs', 'They go live without your yes.']];
+const autos = (D, h) => h.note('stamp') + `<div class="stmp">${AUTO.map(([k, t, x]) => `<button type="button" role="switch" aria-checked="${!!D.auto?.[k]}" data-auto="${k}"${D.boss ? '' : ' disabled'}><span><b>${t}</b><small>${x}</small></span><i></i></button>`).join('')}</div>`;
+let st1 = 0; const stamp = (D, h) => { if (!st1) { st1 = 1; pg = D.book.pages.length + 1; } return book(D, h); };   // old links land on the right page
 /* how the whole team feels, as the dial on the wall */
 function dial(D, h) {
   const all = solo(D), md = all.filter(p => p.mood?.word), av = md.length ? Math.round(md.reduce((a, p) => a + p.mood.score, 0) / md.length) : null, w = av == null ? 'No reading yet' : av >= 75 ? 'Sunny' : av >= 60 ? 'Fair' : av >= 40 ? 'Cloudy' : 'Stormy';
