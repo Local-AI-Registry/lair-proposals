@@ -191,3 +191,4 @@ button.hero{display:block;width:100%;border:0;text-align:left;cursor:pointer}.he
 .jen{display:flex;align-items:center;gap:14px;border-top:1px solid #eceef3;padding-top:13px;margin-top:2px}.jen span{flex:1;min-width:0}.jen b{display:block;font-size:16px;font-weight:600}.jen small{display:block;font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}.jen div{display:flex;gap:4px}.jen i{width:13px;height:26px;border-radius:5px;background:#e4e7ee}.jen .on{background:#36b374}@media(prefers-reduced-motion:reduce){.jx s{animation:none!important}}
 .jb.y .jx small{color:#8a5a08}#day:has(.jb.y) #bar .nb1:not(:has(.ic.re)){display:none}
 .jseg .x{background:#e0745f}.jb.x .jt i{background:#fbe1dc}.jb.x .jt i::after{content:"\00d7";color:#96301c;font-size:16px}.jb.x s{width:55%;background:#e0745f}.jb.x .ln{margin-left:6px;min-height:32px}
+.jtop span{text-wrap:balance}
