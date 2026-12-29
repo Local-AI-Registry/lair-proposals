@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { setClip, hold, onRelease, STOPS, working, sharedFile, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
+import { photosIn, keepPhotos, PHOTO, setClip, hold, onRelease, STOPS, working, sharedFile, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -299,7 +299,7 @@ async function marcusMsgs(invId: string, n = 40) {
   const { data } = await db.from("ob_events").select("type,data,at").eq("invite_id", invId).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: false }).limit(n);
   return (data || []).reverse();
 }
-const msgLine = (e: any) => `[${PTD(e.at)} PT, ${e.data?.ch === "app" ? "in the app" : e.data?.group ? "group text" : "text"}] ${e.type === "sms_in" ? "REP" : e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by) ? "TEAM (as Zara)" : "MARCUS"}: ${String(e.data?.text || "").slice(0, 600)}`;
+const msgLine = (e: any) => `[${PTD(e.at)} PT, ${e.data?.ch === "app" ? "in the app" : e.data?.group ? "group text" : "text"}] ${e.type === "sms_in" ? "REP" : e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by) ? "TEAM (as Zara)" : "MARCUS"}: ${String(e.data?.text || "").slice(0, 600)}${e.data?.att?.length ? " (sent a photo)" : ""}`;
 // After a conversation or a coaching message: fold what happened into the rep's memory.
 async function marcusRemember(inv: any) {
   if (!env("GEMINI_API_KEY")) return;
@@ -1691,7 +1691,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     // Zara's own conversations: her bosses one on one, group texts nobody started from the console, and people she hasn't met.
     const hers = async () => {
       if (evType !== "message.received") return json(req, { ok: true });
-      const job = textIn({ from: phone, text: String(d.text || "").slice(0, 4000), id: evId, gid, group: inGroup, parts, name: String(d.contact?.name || "") }).catch((e) => console.log("zara", e));
+      const job = textIn({ from: phone, text: String(d.text || "").slice(0, 4000), id: evId, gid, group: inGroup, parts, name: String(d.contact?.name || ""), att: photosIn(d) }).catch((e) => console.log("zara", e));
       const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job;
       return json(req, { ok: true });
     };
@@ -1701,7 +1701,9 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const type = ({ "message.received": "sms_in", "message.delivered": "sms_delivered", "message.read": "sms_read", "message.failed": "sms_fail" } as Record<string, string>)[evType];
     if (!type) return json(req, { ok: true });
     if (evId) { const { count } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("sid", "sms").contains("data", { hook: evId }); if (count) return json(req, { ok: true }); }
-    await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type, ms: 0, data: { hook: evId, text: String(d.text || "").slice(0, 1500), ...(inGroup ? { group: gkey || "group", gid, from } : {}) } });
+    const pics = type === "sms_in" ? photosIn(d) : [];
+    const { data: row } = await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type, ms: 0, data: { hook: evId, text: String(d.text || "").slice(0, 1500), ...(pics.length ? { att: pics } : {}), ...(inGroup ? { group: gkey || "group", gid, from } : {}) } }).select("id").single();
+    if (pics.length && row) { const job = keepPhotos("ob_events", row.id, pics).catch((e) => console.log("photo", e)); const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job; }
     if (type === "sms_in" && inGroup) {
       // Group texts: tell the team, and Zara answers in the group only when someone asks her by name.
       await slack(`In the group text with ${inv.name}, ${from || inv.name} wrote: "${String(d.text || "").slice(0, 300)}" ${consoleLink(inv.id)}`);
@@ -1714,7 +1716,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       return json(req, { ok: true });
     }
     if (type === "sms_in") {
-      await slack(`${inv.name} texted Zara: "${String(d.text || "").slice(0, 300)}"`);
+      await slack(`${inv.name} texted Zara: ${pics.length ? "[photo] " : ""}"${String(d.text || "").slice(0, 300)}"`);
       await mailHtml(OB_TEAM(), `${inv.name} texted Zara`, obMail(`${esc(firstName(inv.name))} sent a text.`,
         `<p style="margin:0 0 12px;font-size:18px;color:#0B1A2E">&ldquo;${esc(String(d.text || "").slice(0, 600))}&rdquo;</p><p style="margin:0">Reply as Zara from the console.</p>`,
         { href: consoleLink(inv.id), label: "Open the conversation" }, { eyebrow: "New text for Zara" }), `${inv.name} texted Zara: "${String(d.text || "")}"\n\nReply: ${consoleLink(inv.id)}`);
@@ -1728,7 +1730,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       if (!working() && !mate && !STOPS.test(said)) { await hold("r:" + inv.id, "rep", { inv: inv.id }); return json(req, { ok: true }); }
       const job = (async () => {
         if (!sent) { await new Promise((ok) => setTimeout(ok, env("Z_FAST") ? 0 : 3000)); await obText(inv, inv.signed_at ? obHubSms(inv) + "\n\nAnd here's my card so you can save me." : obLinkSms(inv), true, 6); }
-        if (sent || !justYes) await marcusAI(inv, said, "sms", !sent); else await marcusRemember(inv);
+        if (sent || !justYes) await marcusAI(inv, pics.length ? `${said}\n${PHOTO}`.trim() : said, "sms", !sent); else await marcusRemember(inv);
       })().catch((e) => console.log("marcus", e));
       // deno-lint-ignore no-explicit-any
       const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job;

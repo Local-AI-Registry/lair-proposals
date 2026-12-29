@@ -125,3 +125,4 @@ button.hero{display:block;width:100%;border:0;text-align:left;cursor:pointer}.he
 @media(max-width:759px){#zc:not([hidden]){grid-template-columns:46% 1fr}}
 /* always gray pencil on white, like her drawings */
 .tile canvas,.tile>img{filter:grayscale(1)}.tile video{filter:grayscale(1) brightness(1.12) contrast(1.1)}.tile video.n{filter:grayscale(1) brightness(1.1)}
+.phb .pic{display:block;max-width:74%;padding:0;border-radius:19px;overflow:hidden;color:#1f5fd0}.phb .pic.i{align-self:flex-start}.phb .pic.o{align-self:flex-end}.phb .pic img{display:block;width:100%;height:auto}

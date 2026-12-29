@@ -123,7 +123,7 @@ async function brief(p: Any): Promise<string> {
 export async function briefFor(phone: string) { const { data } = phone ? await db.from("zara_people").select("*").eq("phone", phone).maybeSingle() : { data: null }; return data ? await brief(data) : ""; }
 async function history(p: Any, n = 24) {
   const { data } = await db.from("zara_events").select("kind,title,body,at,thread,data").eq("person_id", p.id).in("kind", ["text_in", "text_out", "email_in", "email_out"]).order("at", { ascending: false }).limit(n);
-  return (data || []).reverse().map((e: Any) => `[${when(e.at)}, ${/^email/.test(e.kind) ? "email" : e.data?.group ? "group text" : "text"}] ${/_out$/.test(e.kind) ? "YOU" : e.data?.from || nm(p)}: ${e.body.slice(0, 700)}`).join("\n") || "Nothing yet. This is the first message.";
+  return (data || []).reverse().map((e: Any) => `[${when(e.at)}, ${/^email/.test(e.kind) ? "email" : e.data?.group ? "group text" : "text"}] ${/_out$/.test(e.kind) ? "YOU" : e.data?.from || nm(p)}: ${e.body.slice(0, 700)}${e.data?.att?.length ? " (sent a photo)" : ""}`).join("\n") || "Nothing yet. This is the first message.";
 }
 
 /* ---------- how she talks ---------- */
@@ -341,22 +341,27 @@ async function members(gid: string, parts: string[]) {
   }
   seen.delete(normPhone(env("OB_SMS_NUMBER") || "")); return [...seen];
 }
-export async function textIn(m: { from: string; text: string; id: string; gid: string; group: boolean; parts: string[]; name?: string }) {
+const saveAtt = async (m: Any) => { if (!m.att?.length || !m.id) return; const { data: e } = await db.from("zara_events").select("id").eq("ref", m.id).maybeSingle(); if (e) await keepPhotos("zara_events", e.id, m.att).catch((x) => console.log("photo", x)); };
+export const PHOTO = "[They sent a photo. You can't open it here, so don't act like you saw it. If it matters, ask what it is.]";
+export async function textIn(m: { from: string; text: string; id: string; gid: string; group: boolean; parts: string[]; name?: string; att?: Any[] }) {
   const known = await person({ phone: m.from });
   if (!m.group) {
     const p = known || await person({ phone: m.from, name: m.name }, { status: "met" });
-    if (!p || !await log({ kind: "text_in", title: `${nm(p)} texted`, body: m.text, person_id: p.id, ref: m.id || undefined })) return;
+    if (!p || !await log({ kind: "text_in", title: `${nm(p)} texted`, body: m.text, person_id: p.id, ref: m.id || undefined, data: m.att?.length ? { att: m.att } : {} })) return;
+    await saveAtt(m);
     await patch(p, { last_in_at: nowIso(), nudges: 0 });
     if (p.opted_out && !/^\s*(start|unstop)\s*$/i.test(m.text)) return;
     if (p.opted_out) await patch(p, { opted_out: false });
     if (!working() && !["boss", "team"].includes(p.role) && !STOPS.test(m.text)) { await hold("p:" + p.id, "person", { id: p.id }, p.id); return; }
-    const r = p.role === "boss" ? await bossAI(p, m.text, "text") : await personAI(p, m.text, "text");
+    const heard = m.att?.length ? `${m.text}\n${PHOTO}`.trim() : m.text;
+    const r = p.role === "boss" ? await bossAI(p, heard, "text") : await personAI(p, heard, "text");
     if (r) { await pause(r); await textPerson(p, r); }
     return;
   }
   // Group text. She speaks when a boss introduces someone or someone says her name.
   const all = await members(m.gid, [...m.parts, m.from]), p = known || await person({ phone: m.from, name: m.name }, { how_met: "In a group text." });
-  if (!p || !await log({ kind: "text_in", title: `${nm(p)} wrote in a group text`, body: m.text, person_id: p.id, thread: m.gid, data: { group: true, from: nm(p) }, ref: m.id || undefined })) return;
+  if (!p || !await log({ kind: "text_in", title: `${nm(p)} wrote in a group text`, body: m.text, person_id: p.id, thread: m.gid, data: { group: true, from: nm(p), ...(m.att?.length ? { att: m.att } : {}) }, ref: m.id || undefined })) return;
+  await saveAtt(m);
   const others = all.filter((x) => x !== m.from), ps: Any[] = []; for (const x of others) ps.push({ phone: x, p: await person({ phone: x }) });
   const strangers = ps.filter((x) => !x.p);
   const named = /\bzara\b/i.test(m.text), boss = p.role === "boss";
@@ -627,6 +632,34 @@ async function decide(boss: Any, id: number, yes: boolean, edit = "", say = ""):
 }
 // Signed agreements live in a private bucket. A boss gets a link that stops working after 5 minutes.
 const VAULT = "zara-files";
+/* ---------- photos people text her ---------- */
+// The texting service hands us a link to each photo. Links can expire, so a private copy is kept and shown only to signed-in leaders.
+const PIC: Any = { "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp", "image/heic": "heic", "image/heif": "heic" };
+export const photosIn = (d: Any): Any[] => (Array.isArray(d?.attachments) ? d.attachments : []).map((a: Any) => ({ u: String(typeof a === "string" ? a : a?.url || a?.attachment_url || ""), t: String(a?.media_type || a?.mime_type || a?.content_type || "").toLowerCase() })).filter((a: Any) => /^https:\/\//.test(a.u)).slice(0, 6);
+export async function keepPhotos(table: "ob_events" | "zara_events", id: Any, att: Any[]) {
+  await db.storage.createBucket(VAULT, { public: false }).catch(() => null);
+  const out: Any[] = [];
+  for (const [i, a] of att.entries()) {
+    const r = await fetch(a.u, { signal: AbortSignal.timeout(20000) }).catch(() => null); if (!r?.ok) { out.push(a); continue; }
+    const t = String(r.headers.get("content-type") || a.t).split(";")[0].toLowerCase(), b = new Uint8Array(await r.arrayBuffer());
+    if (!PIC[t] || b.length > 15e6) { out.push({ ...a, t }); continue; }
+    const p = `texts/${table === "ob_events" ? "r" : "z"}${id}-${i}.${PIC[t]}`, { error } = await db.storage.from(VAULT).upload(p, b, { contentType: t, upsert: true });
+    out.push(error ? { ...a, t } : { p, t });
+  }
+  const { data: e } = await db.from(table).select("data").eq("id", id).maybeSingle();
+  await db.from(table).update({ data: { ...(e?.data || {}), att: out } }).eq("id", id);
+}
+// Photos texted before copies were kept: ask the texting service for them once.
+async function findPhotos(e: Any, phone: string) {
+  const r = await fetch(`https://api.blooio.com/v4/chats/${encodeURIComponent(phone)}/messages?limit=200&order=desc`, { headers: { authorization: `Bearer ${env("BLOOIO_KEY")}` }, signal: AbortSignal.timeout(12000) }).catch(() => null);
+  const j: Any = r ? await r.json().catch(() => ({})) : {}, list: Any[] = Array.isArray(j) ? j : j.messages || j.data || j.items || [], when0 = Date.parse(e.at);
+  const ms = (x: Any) => { const v = x.created_at ?? x.time_sent ?? x.sent_at ?? x.received_at ?? x.timestamp; return typeof v === "number" ? (v < 1e12 ? v * 1000 : v) : Date.parse(v); };
+  const hit = list.filter((x) => photosIn(x).length && Math.abs(ms(x) - when0) < 3 * 6e4).sort((a, b) => Math.abs(ms(a) - when0) - Math.abs(ms(b) - when0))[0];
+  if (hit) return await keepPhotos("ob_events", e.id, photosIn(hit));
+  if (r?.ok) await db.from("ob_events").update({ data: { ...e.data, looked: list.length } }).eq("id", e.id);
+  else console.log("photo lookup", r?.status);
+}
+const showPhotos = async (att: Any[]) => (await Promise.all((att || []).map(async (a) => a.p ? { t: a.t, u: (await db.storage.from(VAULT).createSignedUrl(a.p, 3600)).data?.signedUrl || "" } : a))).filter((a) => a.u);
 async function putDoc(who: string, b: Any): Promise<Any> {
   let bytes: Uint8Array;
   try { bytes = Uint8Array.from(atob(String(b.b64 || "").replace(/^data:[^,]*,/, "")), (c) => c.charCodeAt(0)); } catch { return { error: "That file didn't come through. Nothing was saved." }; }
@@ -857,6 +890,9 @@ export async function dash(b: Any, meRow: Any) {
   const { data: sms } = await db.from("ob_events").select("id,at,type,invite_id,data").eq("sid", "sms").in("type", ["sms_in", "sms_out"]).gte("at", since).order("at", { ascending: false }).limit(600);
   const { data: invs } = await db.from("ob_invites").select("id,name,phone,email,signed_at,first_open_at,archived,sent_at,invited_by_name,profile").order("sent_at", { ascending: false }).limit(300);
   const { data: mems } = await db.from("ob_marcus").select("invite_id,mem").limit(500);
+  const blank = (sms || []).filter((e: Any) => e.type === "sms_in" && !String(e.data?.text || "").trim() && !e.data?.att && e.data?.looked == null).slice(0, 3);
+  for (const e of blank) { const i = (invs || []).find((x: Any) => x.id === e.invite_id); if (i?.phone && !isTest(i.name)) await findPhotos(e, i.phone).catch((x) => console.log("photo", x)); }
+  if (blank.length) { const { data: again } = await db.from("ob_events").select("id,data").in("id", blank.map((e: Any) => e.id)); for (const a of again || []) { const e = (sms || []).find((x: Any) => x.id === a.id); if (e) e.data = a.data; } }
   const M: Any = {}; for (const m of mems || []) M[m.invite_id] = m.mem || {};
   const P: Any[] = (people || []).map((p: Any) => ({ ...p, profile: { ...p.profile, sources: undefined } })), byInv: Any = {}; for (const p of P) if (p.invite_id) byInv[p.invite_id] = p;
   for (const i of invs || []) {
@@ -865,7 +901,8 @@ export async function dash(b: Any, meRow: Any) {
     byInv[i.id] = p; p.invite_id ||= i.id; p.held = !!i.profile?.held; p.by = i.invited_by_name || ""; p.since = i.sent_at; p.ext = !!i.profile?.ext; p.stage = p.held ? "Not contacted yet" : i.signed_at ? "Signed" : i.first_open_at ? "Reading the package" : "Invited";
     const mm = M[i.id] || {}; if (mm.mood?.word) p.mood = mm.mood; p.about = mm.summary || ""; if (mm.style) p.mem = { ...p.mem, style: mm.style }; if (mm.facts?.length) p.mem = { ...p.mem, facts: mm.facts };
   }
-  const feed = [...(ev || []), ...(sms || []).filter((e: Any) => byInv[e.invite_id]).map((e: Any) => { const p = byInv[e.invite_id], o = e.type === "sms_out"; return { id: "s" + e.id, at: e.at, kind: o ? "text_out" : "text_in", title: o ? `Texted ${p.name}` : `${p.name} texted`, body: String(e.data?.text || ""), person_id: p.id, data: { card: !!e.data?.card, group: !!e.data?.group, from: e.data?.from || "", app: e.data?.ch === "app", team: !!(e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by)) } }; })].sort((a, z) => a.at < z.at ? 1 : -1).slice(0, 700);
+  const feed = [...(ev || []), ...(sms || []).filter((e: Any) => byInv[e.invite_id]).map((e: Any) => { const p = byInv[e.invite_id], o = e.type === "sms_out"; return { id: "s" + e.id, at: e.at, kind: o ? "text_out" : "text_in", title: o ? `Texted ${p.name}` : `${p.name} texted`, body: String(e.data?.text || ""), person_id: p.id, data: { card: !!e.data?.card, att: e.data?.att, group: !!e.data?.group, from: e.data?.from || "", app: e.data?.ch === "app", team: !!(e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by)) } }; })].sort((a, z) => a.at < z.at ? 1 : -1).slice(0, 700);
+  await Promise.all(feed.filter((e: Any) => e.data?.att?.length).slice(0, 60).map(async (e: Any) => { e.data = { ...e.data, att: await showPhotos(e.data.att) }; }));
   const { data: line } = await db.from("zara_events").select("person_id,data").eq("kind", "wait").eq("data->>state", "open").limit(100);
   for (const w of line || []) { const p = P.find((x) => x.id === w.person_id || w.data?.args?.inv && x.invite_id === w.data.args.inv); if (p) p.waits = true; }
   // One plain sentence on how she knows each person.
