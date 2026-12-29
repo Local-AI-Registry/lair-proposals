@@ -872,7 +872,7 @@ async function compose(what: string, how: string, ctx: string, old = ""): Promis
   const bad = odd(human2(o.doc)); let doc = human2(o.doc); if (bad.length) doc = doc.split("\n").filter((l) => !digits(l).some((x: string) => bad.includes(x))).join("\n");
   // Last, a second reader who only has the facts goes line by line. Wrong lines get fixed or cut before a boss ever sees them.
   const t = await ask("z-true", `You check a document against the facts, line by line. Return JSON only: {"lines":[{"line":"the exact line, copied whole","fix":"the line made true, same style and same start, or empty to cut it"}]}\nList a line only if it: says something about our company, prices, pay, people or process that the facts don't say or that mixes 2 facts up (a client's price is not a partner's pay); promises something we can't back up; talks about the writer or says someone is an AI; or doesn't fit the brief. Sample answers after "5:", "3:", "1:" and "They say:" are made up on purpose, so leave those unless they're wrong about us or name a kind of client our boss didn't. Up to 15 lines.`, `The brief: ${what} ${how}\n\nThe facts:\n${ctx}\n${await facts()}\n\nThe document:\n${doc}`, 3000, 0);
-  const pl = patchLines(doc, t?.lines, (x) => !odd(x).length), cut = pl.n; doc = await fitKind(pl.doc, `${what}\n${how}\n${ctx}`);
+  const pl = patchLines(doc, t?.lines, (x) => !odd(x).length), cut = pl.n; doc = payTrue(await fitKind(pl.doc, `${what}\n${how}\n${ctx}`));
   if (cut) console.log("zara fact check", cut);
   return { title: String(o.title || ""), doc, why: String(o.why || ""), text: String(o.text || "") };
 }
@@ -890,8 +890,11 @@ export async function fitKind(text: string, own = ""): Promise<string> {
   const one = best[0] ? best[0].toLowerCase().replace(/ies$/, "y").replace(/s$/, "") : "owner", cap = (m: string, x: string) => /^[A-Z]/.test(m) ? x[0].toUpperCase() + x.slice(1) : x;
   return text.split("\n").map((line) => /\b(steve|aneesh)\b/i.test(line) ? line : line.replace(TRADE, (m, art, k) => said.includes(k.toLowerCase().replace(/s$/, "")) ? m : cap(m, `${art ? (/^[aeiou]/.test(one) ? "an " : "a ") : ""}${one}${/s$/i.test(k) ? "s" : ""}`))).join("\n");
 }
+// A pay promise keeps its condition. The bonus is only owed when the client is still paying on day 91, so any line that
+// names a bonus amount says so.
+export const payTrue = (doc: string) => doc.split("\n").map((l) => /bonus/i.test(l) && /\$\s?\d/.test(l) && !/\b91\b/.test(l) ? `${l.replace(/[.\s]+$/, "")}, once that client is still paying on day 91${/[.]\s*$/.test(l) ? "." : ""}` : l).join("\n");
 // The last time a boss told us something about the business. Work from before that gets another look.
-const saidV = async () => { const k = Object.values(await get("know", {})).map((x: Any) => String(x?.at || "")).sort().at(-1) || "", f = ((await get("facts", { list: [] })).list || []).map((x: Any) => String(x?.at || "")).sort().at(-1) || ""; return k > f ? k : f; };
+const saidV = async () => { const k = Object.values(await get("know", {})).map((x: Any) => String(x?.at || "")).sort().at(-1) || "", f = ((await get("facts", { list: [] })).list || []).map((x: Any) => String(x?.at || "")).sort().at(-1) || "", v = k > f ? k : f; return v ? `${v}~2` : ""; };   // raise the number after ~ when the checks change, and she looks at every draft again
 // Swap or cut single lines a checker listed. A fix can't bring in a number nobody gave us.
 function patchLines(doc: string, lines: Any, okNum: (t: string) => boolean, max = 15): { doc: string; n: number } {
   let n = 0; for (const x of (Array.isArray(lines) ? lines : []).slice(0, max)) { const L = doc.split("\n"), norm = (y: string) => human2(String(y || "")).replace(/^\s*\u2022\s*/, "").trim(), i = L.findIndex((l) => norm(l) && norm(l) === norm(x?.line)); if (i < 0) continue; const fx = human2(x.fix || ""); if (norm(fx) === norm(L[i])) continue; n++; if (fx && okNum(fx)) L[i] = /^\s*\u2022/.test(L[i]) && !/^\s*\u2022/.test(fx) ? `\u2022 ${fx}` : fx; else L.splice(i, 1); doc = L.join("\n"); }
@@ -903,8 +906,8 @@ async function refit(): Promise<boolean> {
   const v = await saidV(); if (!v) return false;
   const f = (await fileRows()).find((x) => x.data.state === "draft" && !x.data.ed && (x.data.last || "Zara") === "Zara" && x.data.q && !["Plan", "App"].includes(x.data.type) && (x.data.sv || "") < v); if (!f || (await budget()).left < 0.04) return false;
   const src = await facts(), had = new Set(digits(`${src}\n${f.body}`));
-  const t = await ask("z-true", `You check a finished piece against what the bosses said about the business. They may have said it after the piece was written. Return JSON only: {"lines":[{"line":"the exact line, copied whole","fix":"the same line, same start and style, changed so it fits, or empty to cut it"}]}\nList a line only if it clashes with what they said, or uses an example, a kind of client or a person that doesn't fit it. Up to 12 lines. Usually only a few.`, `${src}\n\nThe piece, a ${f.data.type}:\n${f.body}`, 2000, 0);
-  const p = patchLines(String(f.body), t?.lines, (x) => digits(x).every((d: string) => had.has(d)) && !outsideLink(x), 12), body = await fitKind(p.doc, f.data.type === "Draft" ? String(f.body) : "");
+  const t = await ask("z-true", `You check a finished piece against what the bosses said about the business. They may have said it after the piece was written. Return JSON only: {"lines":[{"line":"the exact line, copied whole","fix":"the same line, same start and style, changed so it fits, or empty to cut it"}]}\nList a line only if it clashes with what they said, promises pay but leaves out the condition for it, or uses an example, a kind of client or a person that doesn't fit it. Up to 12 lines. Usually only a few.`, `${src}\n\nThe piece, a ${f.data.type}:\n${f.body}`, 2000, 0);
+  const p = patchLines(String(f.body), t?.lines, (x) => digits(x).every((d: string) => had.has(d)) && !outsideLink(x), 12), body = payTrue(await fitKind(p.doc, f.data.type === "Draft" ? String(f.body) : ""));
   if (body === f.body || body.length < String(f.body).length * 0.6) { await db.from("zara_events").update({ data: { ...f.data, sv: v } }).eq("id", f.id); return !!t; }
   await keepVer(f, "Zara"); await db.from("zara_events").update({ body, data: { ...f.data, sv: v, ver: (f.data.ver || 1) + 1 } }).eq("id", f.id);
   await log({ kind: "learn", title: `Updated the ${String(f.data.type).toLowerCase()}`, body: "You told me more about the business after I wrote it, so I went back and fixed what didn't fit." }); return true;
