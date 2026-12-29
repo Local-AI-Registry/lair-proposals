@@ -140,3 +140,10 @@ If a drawing changes, give the file a new name. Browsers keep old pictures.
 
 ### Her card (Dec 28, 2026)
 - 2 things: the contact file (`ob-vcard`) and her iMessage Name & Photo on the Blooio number (`syncName()`), which is what shows at the top of a thread. Change either one, then raise `CARD_V`. She updates the number herself within 6 hours, or a boss action `card` on `ob-zara` does it now and texts them the card.
+
+### Group texts and shared pieces (Dec 28, 2026)
+- **Every group text goes to `textIn()` in zara.ts.** The old `groupAI` in onboard.ts only knew how to book a time, and it answered for Steve and Aneesh's group. Don't send groups back to it.
+- She reads the last 16 messages and up to 2 photos in the group (`groupTalk`). `CANDO` lists what she can do, so she doesn't turn down real work.
+- **1 link per piece for a group:** `/zara/review/?d=` (kind `shr`). It asks "Who's viewing?" and trusts the answer. People there can edit, comment (kind `cmt`) and save a PDF. They can never approve, whatever name they type. Reading time is kept per name and shows in her Cabinet.
+- **New people:** if a boss types a number, `reachOut()` starts a group with that person and the bosses in the chat, with the newest piece. The number has to be in the boss's own message.
+- `ob-zara` action `again` has her redo the last group ask.

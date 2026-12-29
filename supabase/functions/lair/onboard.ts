@@ -1716,7 +1716,8 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job;
       return json(req, { ok: true });
     };
-    if (!inv && (inGroup || isBossPhone(phone))) return await hers();
+    // Every group goes to the real Zara. The old group answer only knew how to book a time.
+    if (inGroup || isBossPhone(phone)) return await hers();
     if (!inv) { const r0 = await db.from("ob_invites").select("*").eq("phone", phone).eq("archived", false).order("sent_at", { ascending: false }).limit(1).maybeSingle(); inv = r0.data; }
     if (!inv) return await hers();
     const type = ({ "message.received": "sms_in", "message.delivered": "sms_delivered", "message.read": "sms_read", "message.failed": "sms_fail" } as Record<string, string>)[evType];

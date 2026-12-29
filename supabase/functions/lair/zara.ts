@@ -307,7 +307,7 @@ You're talking to ${p.name}, your boss. Be easy to work with, upbeat and quick. 
 Do what they ask by filling in the JSON. Never say you did something that isn't in the JSON, and never say you can do something the JSON can't do. You can't make phone calls yet. ${env("RECALL_KEY") ? "You can join a Google Meet, Zoom or Teams call to take notes if they send the link." : "You can't join meetings yet: your meeting account isn't set up. Say that if they ask."}
 You can only message people you've met (listed below) or someone ${firstName(p.name)} gives you a phone number for right now.
 You can send anyone you know our links with a "message" task. Name the item in "what": company info, Lumis info, Lumis Agents page, culture book, or the calendar for Steve and Aneesh. You can also introduce 2 people if ${firstName(p.name)} puts you in a group text with the new person.
-Return JSON only: {${SEE},"reply":"your answer, 1 to 3 short sentences","card":true only if they want your contact card (it goes out with this reply),"tasks":[{"what":"clear standalone instruction","type":"research|write|build|message|remind (write = words, like a job post, score sheet or plan. build = a small working tool for a phone, like a calculator or checklist, or a change to one you built)","to":"person's full name for message, file:NUMBER to change a piece you already wrote or a tool you built, else empty","due":"ISO time with offset, or empty for now"}],"done":[ids of open tasks they cancelled],"goals":null or [the full new list of your goals, max 5, only if they changed them],"start":null or {"name":"","phone":"","email":"","as":"rep|customer"},"hobby":"new hobby if they gave you one, else empty","yes":[ids of waiting asks they clearly said yes to in this message],"no":[ids of waiting asks they clearly said no to],${ANS},"lesson":"if they corrected how you work or talk, the rule to remember in one short sentence, else empty","meet":null or {"url":"meeting link from their message","at":"ISO start time with offset, or empty for right now","title":""}}`;
+Return JSON only: {${SEE},"reply":"your answer, 1 to 3 short sentences","card":true only if they want your contact card (it goes out with this reply),${SHELFLINE},"tasks":[{"what":"clear standalone instruction","type":"research|write|build|message|remind (write = words, like a job post, score sheet or plan. build = a small working tool for a phone, like a calculator or checklist, or a change to one you built)","to":"person's full name for message, file:NUMBER to change a piece you already wrote or a tool you built, else empty","due":"ISO time with offset, or empty for now"}],"done":[ids of open tasks they cancelled],"goals":null or [the full new list of your goals, max 5, only if they changed them],"start":null or {"name":"","phone":"","email":"","as":"rep|customer"},"hobby":"new hobby if they gave you one, else empty","yes":[ids of waiting asks they clearly said yes to in this message],"no":[ids of waiting asks they clearly said no to],${ANS},"lesson":"if they corrected how you work or talk, the rule to remember in one short sentence, else empty","meet":null or {"url":"meeting link from their message","at":"ISO start time with offset, or empty for right now","title":""}}`;
   const o = await ask("z-boss", sys, `Your goals: ${goals.join("; ") || "none set yet"}\nWaiting for a yes or no: ${waits.map((w) => `${w.id}: ${w.title}`).join("; ") || "nothing"}\n${qLines(qs)}Pieces you wrote: ${mine.map((f) => `file:${f.id} ${f.title}${f.data.type === "App" ? " (tool)" : ""}`).join("; ") || "none"}\nOpen tasks: ${JSON.stringify(tasks || [])}\nMoney left right now: $${b.left.toFixed(2)}\nPeople you know: ${(ppl || []).map((x: Any) => `${nm(x)} (${x.role}, ${x.status}${x.mood?.word ? ", feeling " + x.mood.word : ""})`).join("; ") || "nobody yet"}\nWhat you did in the last day: ${(day || []).map((e: Any) => when(e.at) + " " + e.title).join("; ") || "nothing yet"}\n\nAbout ${firstName(p.name)}:\n${await brief(p)}\n\nYour messages:\n${await history(p)}\n\n${firstName(p.name)} just said:\n"""${text.slice(0, 4000)}"""${eye.note}${x.extra || ""}`, 1100, 0.6, eye.parts);
   if (!o) return "Sorry, my head's full for a sec... give me a minute and send that again?";
   await eye.seen(o.photo);
@@ -325,7 +325,7 @@ Return JSON only: {${SEE},"reply":"your answer, 1 to 3 short sentences","card":t
   const said = human(o.reply, 900), card = cardToo(o, text, said);
   if (card && ch === "text") x.card = true;
   else if (card && ch === "app" && p.phone) await textPerson(p, "Here's my card so you can save me.", "auto", true);
-  return ch === "text" ? human(await freshen(p, said, eye.parts.length ? " It's about a photo they sent you." : ""), 900) : said;
+  return withLinks(ch === "text" ? human(await freshen(p, said, eye.parts.length ? " It's about a photo they sent you." : ""), 900) : said, shelf(o, text));
 }
 
 // A boss just introduced someone. Say hi one on one, the way a coworker would.
@@ -375,7 +375,7 @@ export async function textIn(m: { from: string; text: string; id: string; gid: s
   await saveAtt(m);
   const others = all.filter((x) => x !== m.from), ps: Any[] = []; for (const x of others) ps.push({ phone: x, p: await person({ phone: x }) });
   const strangers = ps.filter((x) => !x.p);
-  const named = /\bzara\b/i.test(m.text), boss = p.role === "boss";
+  const named = /\b(zara|marcus)\b/i.test(m.text), boss = p.role === "boss";
   // In a thread where she built something, the people who asked for it don't have to say her name.
   const app = m.gid ? (await appsFor("", m.gid)).find((f) => boss || (f.data.editors || []).includes(m.from)) : null;
   if (!named && !app) return; m.named = named; m.app = app;
@@ -400,12 +400,28 @@ const ABOUT = () => `What you know about the company, if they ask:\n${COMPANY}\n
 const ASKED: Any = { company: /\b(info|information|company|about us|who we are|what we do|website)\b/i, lumis: /lumis/i, agents: /agent/i, culture: /culture/i, calendar: /calend|schedul|book|time (for|to|with)|find (a|us a) time|meet(ing)? with|availab/i, steve: /steve|my (calend|link)/i, bridgette: /bridgette/i, resume: /resume|\bcv\b|résumé/i };
 const shelf = (o: Any, text: string) => [...new Set((Array.isArray(o?.send) ? o.send : []).filter((k: string) => SHELF[k] && ASKED[k].test(text) && (!["steve", "bridgette"].includes(k) || ASKED.calendar.test(text))))].slice(0, 2) as string[];
 const withLinks = (t: string, ks: string[]) => [t, ...ks.map((k) => SHELF[k][1])].join("\n");
+// The last things said in this group, old records too, and up to 2 photos from the last 3 hours.
+async function groupTalk(gid: string): Promise<Any> {
+  if (!gid) return { talk: "", parts: [], names: [] };
+  const [{ data: a }, { data: b }] = await Promise.all([db.from("zara_events").select("at,kind,body,data").eq("thread", gid).in("kind", ["text_in", "text_out"]).order("at", { ascending: false }).limit(14), db.from("ob_events").select("at,type,data,invite_id").eq("sid", "sms").eq("data->>gid", gid).in("type", ["sms_in"]).order("at", { ascending: false }).limit(14)]);
+  const inv = b?.[0]?.invite_id, { data: c } = inv ? await db.from("ob_events").select("at,type,data").eq("invite_id", inv).eq("type", "sms_out").not("data->>group", "is", null).order("at", { ascending: false }).limit(8) : { data: [] }, who = inv ? (await db.from("ob_invites").select("name").eq("id", inv).maybeSingle()).data?.name : "";
+  const all = [...(a || []).map((e: Any) => ({ at: e.at, me: e.kind === "text_out", by: e.data?.from, t: e.body, att: e.data?.att })), ...[...(b || []), ...(c || [])].map((e: Any) => ({ at: e.at, me: e.type === "sms_out", by: e.data?.from || who, t: String(e.data?.text || ""), att: e.data?.att }))].sort((x, y) => x.at < y.at ? -1 : 1).slice(-16);
+  const parts: Any[] = []; for (const e of [...all].reverse()) { if (parts.length >= 2 || Date.now() - Date.parse(e.at) > 3 * 36e5) break; if (!e.me && e.att?.length) parts.push(...await grab(e.att, 2 - parts.length)); }
+  return { talk: all.map((e) => `[${when(e.at)}] ${e.me ? "YOU" : e.by || "Someone"}: ${e.t.slice(0, 600)}${e.att?.length ? " (sent a photo)" : ""}`).join("\n"), parts, last: [...all].reverse().find((e) => !e.me && e.t) };
+}
+async function grab(att: Any[], max: number) {
+  const out: Any[] = []; for (const a of att.filter((x: Any) => !OURS(x))) { if (out.length >= max) break;
+    const kept = a.p ? (await db.storage.from(VAULT).download(a.p)).data : null, r = !kept && a.u ? await fetch(a.u, { signal: AbortSignal.timeout(15000) }).catch(() => null) : null, t = String(a.p ? a.t : r?.headers.get("content-type") || a.t).split(";")[0].toLowerCase(); if (!PIC[t] || t === "image/gif" || !(kept || r?.ok)) continue;
+    const b = new Uint8Array(await (kept || r!).arrayBuffer()); if (!b.length || b.length > 7e6) continue; let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); out.push({ inlineData: { mimeType: t, data: btoa(s) } }); }
+  return out;
+}
+const CANDO = `What you can do for your bosses right here, so never say you can't: write any piece they want (a one pager, speaker page, pitch, report or plan. It comes as 1 link everyone here can edit, comment on or save as a PDF), build small phone tools, share our links, and text someone new if a boss gives you the number, in a group with your bosses. What you can't do: make phone calls, post on LinkedIn, spend money, or promise a result like a speaking slot. When they want a big result, don't joke it away: say the first real piece you're making toward it, and do it.`;
 async function answerGroup(m: Any, p: Any, ps: Any[], strangers: Any[], boss: boolean, others: string[]) {
-  await setNow("text", "In a group text");
+  await setNow("text", "In a group text"); const G = await groupTalk(m.gid);
   const o = await ask("z-group", `${await me()}
 ${clock()}
 You're in a group text. ${boss ? `${p.name} is your boss.` : `${nm(p)} is ${p.role === "team" ? "a teammate" : "not your boss, so they can't give you new priorities"}.`} ${QUOTED}
-Return JSON only: {"reply":"what you say to the whole group, 1 or 2 short sentences","intro":true only if your boss wants this person onboarded or started with us as a partner, or introduces them and asks for nothing else. False if they just want something shared, booked, explained or a connection made,"name":"the new person's full name exactly as written, or empty","as":"rep|customer (customer only if clearly said, like client or practice owner)",${SHELFLINE},"build":"only if they ask for a small tool like a calculator or checklist: everything it should do, who it's for by name, and every number they gave. Else empty",${m.app ? `"change":"if they want the ${m.app.title} changed, the full change in plain words, else empty",${m.named ? "" : `"mine":true only if this message is meant for you,`}` : ""}"write":"only if they ask you to write or plan something to read, like a calendar of what you'll do, a report or a list: the full ask. Else empty","connect":"bridgette, steve or aneesh if they want you to introduce that person to someone, else empty"}`, `People here: ${[p, ...ps.map((x) => x.p).filter(Boolean)].map((x: Any) => `${nm(x)} (${x.role})`).join(", ")}${strangers.length ? ` and ${strangers.length} you haven't met` : ""}.\n\n${nm(p)} wrote:\n"""${m.text.slice(0, 1500)}"""\n\n${ABOUT()}\n\nIf it's a new person, say hi to them by name first. If "intro" is true, say you'll text them on the side to get them set up. If they want something shared, say it's right below and who it's for. If they want to understand something, explain it in 2 short true sentences. If they want something written or planned, say you're on it and you'll text the bosses here their own link to read it. If they want a tool built or changed, say you're on it and you'll drop the link right here in a few minutes, and that they can text changes in this thread. If they want a connection made, say you're starting a group text for the 2 of them.${strangers.length > 1 ? " There's more than one new person and you can't tell who has which number, so ask them each to text you their name." : ""}`);
+Return JSON only: {"reply":"what you say to the whole group, 1 or 2 short sentences","intro":true only if your boss wants this person onboarded or started with us as a partner, or introduces them and asks for nothing else. False if they just want something shared, booked, explained or a connection made,"name":"the new person's full name exactly as written, or empty","as":"rep|customer (customer only if clearly said, like client or practice owner)",${SHELFLINE},"build":"only if they ask for a small tool like a calculator or checklist: everything it should do, who it's for by name, and every number they gave. Else empty",${m.app ? `"change":"if they want the ${m.app.title} changed, the full change in plain words, else empty",${m.named ? "" : `"mine":true only if this message is meant for you,`}` : ""}"write":"if your boss wants something made to read or send (a PDF, one pager, speaker page, deck, calendar, report, list), now or a moment ago in the chat and you haven't made it yet: the full ask in 2 to 5 sentences. Say what it is, who will read it, what it should win for us, and every real detail from the chat and photos, like the event, date, place, topic and names. Else empty","reach":null or {"name":"","phone":"","goal":"what your boss wants from them"} only if your boss gave a phone number in this message and wants you to text that person,"connect":"bridgette, steve or aneesh if they want you to introduce that person to someone, else empty"}`, `People here: ${[p, ...ps.map((x) => x.p).filter(Boolean)].map((x: Any) => `${nm(x)} (${x.role})`).join(", ")}${strangers.length ? ` and ${strangers.length} you haven't met` : ""}.\n\n${nm(p)} wrote:\n"""${m.text.slice(0, 1500)}"""\n\n${G.talk ? `The chat so far:\n${G.talk}\n\n` : ""}${boss ? CANDO + "\n\n" : ""}${m.extra || ""}${ABOUT()}\n\nIf it's a new person, say hi to them by name first. If "intro" is true, say you'll text them on the side to get them set up. If they want something shared, say it's right below and who it's for. If they want to understand something, explain it in 2 short true sentences. If they want something written or planned, say you're on it and you'll drop the link right here in a few minutes. If they want a tool built or changed, say you're on it and you'll drop the link right here in a few minutes, and that they can text changes in this thread. If they want a connection made, say you're starting a group text for the 2 of them.${strangers.length > 1 ? " There's more than one new person and you can't tell who has which number, so ask them each to text you their name." : ""}`, 1500, 0.6, G.parts);
   if (!o) return; if (!m.named && !o.mine && !o.change) return;
   const ks = shelf(o, m.text), to = m.gid || [m.from, ...others].join(","), who = String(o.connect || "").toLowerCase().trim(), tm = (boss || p.role === "team") && TEAM_PHONES[who] && new RegExp(who, "i").test(m.text) ? TEAM_PHONES[who] : null, what = String(o.change || "").trim(), make = !what && (boss || p.role === "team") ? String(o.build || "").trim() : "", pen = !what && !make && boss && !ks.length ? String(o.write || "").trim() : "", on = boss && o.intro && !ks.length && !tm && !make && !what && !pen;
   const g = human(o.reply || (on ? "Hey! Nice to meet you... I'll text you on the side!" : "Hey! On it."), 400);
@@ -413,6 +429,8 @@ Return JSON only: {"reply":"what you say to the whole group, 1 or 2 short senten
   if (!await textGroup(to, withLinks(g, ks), p) && ks.length) { await textGroup(to, g, p); await textPerson(p, withLinks("My phone wouldn't let me drop the link in the group... can you paste it for me?", ks)); }
   if (what || make) await db.from("zara_tasks").insert({ from_id: p.id, what: `${what || make}${make ? `\nThey said: "${m.text.slice(0, 700)}"` : ""}`.slice(0, 1500), type: "build", to_name: `app:${what ? m.app.id : ""}:${m.gid || to}`, due_at: nowIso() });
   if (pen) await db.from("zara_tasks").insert({ from_id: p.id, what: `${pen}\nThey said: "${m.text.slice(0, 600)}"`.slice(0, 1500), type: "write", to_name: `gid:${to}`, due_at: nowIso() });
+  const rp = boss && o.reach?.phone ? normPhone(String(o.reach.phone)) : "";
+  if (/^\+1\d{10}$/.test(rp) && m.text.replace(/\D/g, "").includes(rp.slice(2)) && !bossKey(rp)) await reachOut(p, rp, String(o.reach.name || ""), String(o.reach.goal || ""), m, others);
   // Someone new who isn't being onboarded still goes in her Rolodex.
   let x: Any = ps.find((y) => y.p && !["boss", "team"].includes(y.p.role))?.p || null;
   if (!on && strangers.length === 1 && (boss || p.role === "team")) { x = await person({ phone: strangers[0].phone, name: String(o.name || "") }, { introduced_by: p.id, how_met: `${p.name} introduced you in a group text.`, status: "met", role: o.as === "customer" ? "customer" : "contact" }); if (x) await log({ kind: "met", title: `Met ${nm(x)}`, body: `${p.name} introduced us.`, person_id: x.id }); }
@@ -424,6 +442,24 @@ Return JSON only: {"reply":"what you say to the whole group, 1 or 2 short senten
   }
   if (on && strangers.length === 1) await meet(p, strangers[0].phone, String(o.name || ""), o.as, m.text);
   else if (on && !strangers.length) { const y = ps.find((z) => z.p && !["boss", "team"].includes(z.p.role) && !z.p.invite_id); if (y) await meet(p, y.phone, y.p.name || o.name, o.as, m.text); }
+}
+
+// A boss gives her a number: she starts a group with that person and the bosses who are here, with the newest piece from this chat.
+async function reachOut(boss: Any, phone: string, name: string, goal: string, m: Any, others: string[]) {
+  const x = await person({ phone, name }, { introduced_by: boss.id, how_met: `${boss.name} gave you their number: "${m.text.slice(0, 200)}"`, status: "met", role: "contact" }); if (!x || x.opted_out) return;
+  const crew = [...new Set([m.from, ...others])].filter((q) => bossKey(q)), names = crew.map((q) => TEAM_PHONES[bossKey(q)].name).join(" and "), f = m.gid ? (await fileRows()).find((q) => q.data.gid === m.gid && q.data.type !== "App") : null;
+  const o = await ask("z-group", `${await me()}\nReturn JSON only: {"text":""}`, `${boss.name} wants you to text ${x.name || "someone new"} in a new group with ${names}. What they want: ${goal || m.text.slice(0, 400)}\n${f ? `You're sending this along, and the link is added for you: ${f.title}` : "You have nothing to send yet."}\nWrite the first text. Say who you are and who's here, why you're writing to this person, and 1 easy question. Warm, honest, no hype, no pressure. No links. 2 or 3 short sentences.\nWhat you know: ${COMPANY}\n${PEOPLE}`);
+  const t = human(o?.text || `Hey ${x.name ? firstName(x.name) : "there"}! It's Zara, I work with ${names}. They're both here and wanted to say hi.`, 450), to = [phone, ...crew].join(","), link = f ? await shareLink(f.id, "new:" + phone, [x.name, ...crew.map((q) => TEAM_PHONES[bossKey(q)].name)]) : "";
+  const ok = await textGroup(to, link ? `${t}\n${link}` : t, x) || (!!link && await textGroup(to, t, x)); await log({ kind: "met", title: `Texted ${nm(x)} for ${firstName(boss.name)}`, body: ok ? t : "It didn't go through.", person_id: x.id });
+  if (!ok) await textPerson(boss, `I couldn't start the group text with ${x.name || "them"}... can you start one and add me?`, "auto");
+}
+// She got a group ask wrong. A boss can have her try the last one again.
+async function againGroup(boss: Any): Promise<Any> {
+  const [{ data: a }, { data: b }] = await Promise.all([db.from("zara_events").select("at,thread").eq("kind", "text_in").eq("data->>group", "true").like("thread", "grp%").order("at", { ascending: false }).limit(1), db.from("ob_events").select("at,data").eq("sid", "sms").eq("type", "sms_in").like("data->>gid", "grp%").order("at", { ascending: false }).limit(1)]);
+  const x = [a?.[0] && { at: a[0].at, gid: a[0].thread }, b?.[0] && { at: b[0].at, gid: b[0].data.gid }].filter(Boolean).sort((q: Any, w: Any) => q.at < w.at ? 1 : -1)[0] as Any; if (!x || Date.now() - Date.parse(x.at) > 864e5) return { error: "There's no group text from today." };
+  const all = await members(x.gid, []); if (!all.includes(boss.phone)) return { error: "You're not in that group." };
+  const others = all.filter((q) => q !== boss.phone), ps: Any[] = []; for (const q of others) ps.push({ phone: q, p: await person({ phone: q }) }); const T = await groupTalk(x.gid);
+  await answerGroup({ gid: x.gid, from: boss.phone, parts: all, group: true, named: true, id: "", text: T.last?.t || "", extra: "You told them you couldn't do what they asked. That was wrong, you can. Own it in a few words, then do every part of it you can do now.\n\n" }, boss, ps, ps.filter((q) => !q.p), true, others); return { ok: true, said: "She's on it, in the group." };
 }
 
 // 9 o'clock: answer everything they wrote since her last text, once.
@@ -655,9 +691,14 @@ Why now: search Google for a local business and 3 in 4 times an AI answer sits a
 What a partner really does: they talk to owners who already trust them, spot the moment, and make the intro by 3-way text, email or calendar link. Our team runs the sales call and does all the work. Partners who learn to close on their own earn a bigger bonus.
 What a partner gets: training, live practice with the team, a free AI check to show an owner, and Zara on text for help. They're independent 1099 partners, set their own hours and keep their day job if they want.
 Who does well: people local owners already pick up the phone for, like pharma, device, payroll, merchant services, print or insurance reps, and past owners.`;
+const PEOPLE = `Steve Lee: co-founder and CEO of Local AI Registry, in Irvine, California. Also co-founder and Chief Growth Officer of Lumis Cognition. 20+ years in digital. Former Google executive in Search. Former Microsoft executive, on HoloLens. Head of Digital at Evolus through its 2018 Nasdaq IPO, then an executive at Revance. Led digital at Chase and Spotify. Founded UX Laboratory, which was acquired. Sold his first company at 14. Owns a local med spa, so he has been the customer too.
+Aneesh Patel, PharmD: co-founder and CEO of Lumis Cognition, the strategy company for drug and device makers. 18+ years in pharma. Built and launched brands at Galderma, Allergan, Evolus and Johnson & Johnson. Was an executive at Evolus and Galderma. One of the best-known commercial leaders in aesthetics.
+Together: they took Jeuveau from research to launch at Evolus.
+What they do with AI now: Local AI Registry gets local businesses named when people ask AI where to go. Lumis Cognition makes Lumis Agents, AI workers with 1 job each. Zara Fontaine, who runs sales ops for their team, is one of them.
+Their own research: search Google for a local business and 3 in 4 times an AI answer sits at the top.`;
 async function facts() {
   const t: Any = TERMS_REG(), l = (await get("facts", { list: [] })).list || [], usd = (n: Any) => "$" + Number(n || 0).toLocaleString("en-US");
-  return `${COMPANY}\nWhat we already know:\nHow people apply or reach us: text Zara at ${telUS(env("OB_SMS_NUMBER"))}.\nStandard partner pay: ${t.pct_lead}% of every payment from each client they bring in, every month the client pays. Plus a one time bonus when a client is still paying on day 91: ${usd(t.bonus_team)}, or ${usd(t.bonus_solo)} if they closed it on their own.\n${l.map((x: Any) => `${x.q} ${x.v} (${x.by} said so)`).join("\n")}`;
+  return `${COMPANY}\nOur founders:\n${PEOPLE}\nWhat we already know:\nHow people apply or reach us: text Zara at ${telUS(env("OB_SMS_NUMBER"))}.\nStandard partner pay: ${t.pct_lead}% of every payment from each client they bring in, every month the client pays. Plus a one time bonus when a client is still paying on day 91: ${usd(t.bonus_team)}, or ${usd(t.bonus_solo)} if they closed it on their own.\n${l.map((x: Any) => `${x.q} ${x.v} (${x.by} said so)`).join("\n")}`;
 }
 async function fillFile(f: Any, map: Any) {
   let body = String(f.body); for (const [k, v] of Object.entries(map)) body = v ? body.split(k).join(String(v)) : body.split("\n").filter((l) => !l.includes(k)).join("\n");
@@ -740,14 +781,30 @@ async function reviewRow(file: Any, who: string) {
   if (data?.[0]) return data[0]; const k = token().slice(0, 28), id = await evId({ kind: "rev", title: who, body: "", data: { k, file, who, opens: 0, secs: 0, depth: 0, ver: 0 } }); return { id, data: { k, file, who, opens: 0, secs: 0, depth: 0, ver: 0 } };
 }
 const reviewLink = async (file: Any, who: string) => `${PAGE}review/?r=${(await reviewRow(file, who)).data.k}`;
+// 1 link per piece for a whole group. It asks who's there first and trusts the answer, so it can edit and comment but never approve.
+async function shareLink(file: Any, gid: string, names: string[]) {
+  const { data: old } = await db.from("zara_events").select("*").eq("kind", "shr").eq("data->>file", String(file)).eq("data->>gid", gid).maybeSingle(); if (old) return `${PAGE}review/?d=${old.data.k}`;
+  const k = token().slice(0, 28); await db.from("zara_events").insert({ kind: "shr", title: "Shared", body: "", data: { k, file, gid, names: [...new Set(names.filter(Boolean))].slice(0, 12) } }); return `${PAGE}review/?d=${k}`;
+}
+const comment = (file: Any, by: string, n: Any) => db.from("zara_events").insert({ kind: "cmt", title: `${by} on a piece`, body: human(n.t, 500), data: { file, by, on: String(n.p || "").slice(0, 160) } });
+async function shared(b: Any): Promise<Any> {
+  const k = String(b.doc || ""); if (!/^[\w-]{20,}$/.test(k)) return null;
+  const { data: sh } = await db.from("zara_events").select("*").eq("kind", "shr").eq("data->>k", k).maybeSingle(); if (!sh || Date.now() - Date.parse(sh.at) > 180 * 864e5) return null;
+  const f = await fileOf(sh.data.file); if (!f) return null; const who = human(b.who || "", 40).replace(/[^\p{L}\p{N} .'-]/gu, "").trim();
+  if (!who) return { pick: sh.data.names, title: f.title, type: f.data.type };
+  const { data: all } = await db.from("zara_events").select("*").eq("kind", "rev").eq("data->>sh", String(sh.id)).limit(100); let rv = (all || []).find((x: Any) => x.data.who.toLowerCase() === who.toLowerCase());
+  if (!rv) { if ((all || []).length >= 60) return { error: "Too many people on this link. Ask Zara for a new one." }; rv = (await db.from("zara_events").insert({ kind: "rev", title: f.title, body: "", data: { k: token().slice(0, 28), file: f.id, who, sh: String(sh.id) } }).select("*").single()).data; if (!sh.data.names.some((x: string) => x.toLowerCase() === who.toLowerCase())) await db.from("zara_events").update({ data: { ...sh.data, names: [...sh.data.names, who].slice(-14) } }).eq("id", sh.id); }
+  return { rv, f, who };
+}
 export async function review(b: Any): Promise<Any> {
-  const k = String(b.r || ""); if (!/^[\w-]{20,}$/.test(k)) return null;
-  const { data: rv } = await db.from("zara_events").select("*").eq("kind", "rev").eq("data->>k", k).maybeSingle(); if (!rv || Date.now() - Date.parse(rv.at) > 60 * 864e5) return null;
-  const f = await fileOf(rv.data.file), w = TEAM_PHONES[rv.data.who]; if (!f || !w) return null;
-  const R = rv.data, p = await person({ phone: w.phone }), boss = p?.role === "boss", kind = kindOf(f.data.type), a = (await askRows()).find((x) => x.data.file === f.id), upd = (v: Any) => db.from("zara_events").update({ data: { ...R, ...v } }).eq("id", rv.id);
+  const S0 = b.doc ? await shared(b) : null; if (b.doc && !S0?.rv) return S0;
+  const k = String(b.r || ""); if (!S0 && !/^[\w-]{20,}$/.test(k)) return null;
+  const rv = S0 ? S0.rv : (await db.from("zara_events").select("*").eq("kind", "rev").eq("data->>k", k).maybeSingle()).data; if (!rv || !S0 && rv.data.sh || Date.now() - Date.parse(rv.at) > 60 * 864e5) return null;
+  const f = await fileOf(rv.data.file), w: Any = S0 ? { name: S0.who } : TEAM_PHONES[rv.data.who]; if (!f || !w) return null;
+  const R = rv.data, p: Any = S0 ? { name: S0.who } : await person({ phone: w.phone }), can = !!S0 && !f.data.live && f.data.type !== "Plan", boss = p?.role === "boss", kind = kindOf(f.data.type), a = (await askRows()).find((x) => x.data.file === f.id), upd = (v: Any) => db.from("zara_events").update({ data: { ...R, ...v } }).eq("id", rv.id);
   if (b.action === "seen") { const s = Math.max(0, Math.min(20, Math.round(Number(b.s) || 0))); await upd({ secs: (R.secs || 0) + s, depth: Math.max(R.depth || 0, Math.min(100, Math.round(Number(b.d) || 0))), last: nowIso() }); return { ok: true }; }
   if (b.action === "save") {
-    if (!boss) return { error: "Only Steve and Aneesh can change the words. Leave a note instead." };
+    if (!boss && !can) return { error: "This one is locked. Leave a comment instead." };
     if (Number(b.ver) !== (f.data.ver || 1)) return { error: "Someone changed this while you were here. Refresh to see it. Your change wasn't saved." };
     const body = human2(b.body); if (!body) return { error: "That's empty. Nothing was saved." }; const title = human(b.title || f.title, 90) || f.title; if (body === f.body && title === f.title) return { ok: true, ver: f.data.ver || 1 };
     // Typing saves as they go, so 1 sitting is 1 version.
@@ -755,8 +812,8 @@ export async function review(b: Any): Promise<Any> {
     f.body = body; f.title = title; f.data = { ...f.data, last: nm(p), ed: nowIso(), ver: (f.data.ver || 1) + (same ? 0 : 1) }; await db.from("zara_events").update({ title, body, data: f.data }).eq("id", f.id); await upd({ ver: f.data.ver, edits: (R.edits || 0) + 1 });
     if (!same) await log({ kind: "todo", title: `${firstName(p.name)} edited ${f.title}`, body: `Version ${f.data.ver}`, person_id: p.id });
   } else if (b.action === "notes") {
-    const n = (Array.isArray(b.notes) ? b.notes : []).slice(0, 20).map((x: Any) => `${x.p ? `About "${String(x.p).slice(0, 160)}": ` : ""}${String(x.t || "").trim().slice(0, 500)}`).filter((x: string) => x.replace(/^About ".*": $/, "").trim()); if (!n.length) return { error: "Write a note first." };
-    if (!boss) { await log({ kind: "todo", title: `${firstName(p.name)} left notes on ${f.title}`, body: n.join("\n"), person_id: p.id }); await upd({ notes: [...(R.notes || []), ...n].slice(-20) }); return { ok: true, said: "Sent. Zara has your notes." }; }
+    const n = (Array.isArray(b.notes) ? b.notes : []).slice(0, 20).map((x: Any) => `${x.p ? `About "${String(x.p).slice(0, 160)}": ` : ""}${String(x.t || "").trim().slice(0, 500)}`).filter((x: string) => x.replace(/^About ".*": $/, "").trim()); if (!n.length) return { error: "Write a note first." }; for (const x of b.notes.slice(0, 20)) if (String(x.t || "").trim()) await comment(f.id, nm(p), x);
+    if (!boss) { await log({ kind: "todo", title: `${firstName(p.name)} left notes on ${f.title}`, body: n.join("\n"), person_id: p.id }); await upd({ notes: [...(R.notes || []), ...n].slice(-20) }); if (!S0) return { ok: true, said: "Sent. Zara has your notes." }; return await reviewView(f, R, false, w, 0, S0); }
     if (a) { const r = await decide(p, a.id, false, "", n.join("\n")); if (r.error) return r; } else { await db.from("zara_events").update({ data: { ...f.data, state: "changes", live: false, want: f.data.want || R.who } }).eq("id", f.id); await db.from("zara_tasks").insert({ from_id: p.id, what: `Fix the ${f.data.type}: ${n.join("\n").slice(0, 1500)}`, type: "write", to_name: `file:${f.id}`, due_at: nowIso() }); }
     return { ok: true, said: "Sent. Zara will fix it and text you a new link." };
   } else if (b.action === "yes") {
@@ -768,16 +825,17 @@ export async function review(b: Any): Promise<Any> {
     await resolveQ(a.id, A, nm(p), b.pick === true && boss);
   } else if (b.action === "open") {
     const from = R.ver || 0; await upd({ opens: (R.opens || 0) + 1, first: R.first || nowIso(), last: nowIso(), ver: f.data.ver || 1 }); if (!R.opens) await log({ kind: "todo", title: `${firstName(w.name)} opened ${f.title}`, body: "", person_id: p?.id });
-    return await reviewView(f, R, boss, w, from);
+    return await reviewView(f, R, boss, w, from, S0);
   }
-  return await reviewView((await fileOf(f.id)) || f, R, boss, w, 0);
+  return await reviewView((await fileOf(f.id)) || f, R, boss, w, 0, S0);
 }
-async function reviewView(f: Any, R: Any, boss: boolean, w: Any, from: number) {
-  const a = (await askRows()).find((x) => x.data.file === f.id), kind = kindOf(f.data.type), done = a ? null : (await askRows(false)).find((x) => x.data.file === f.id && x.data.state === "yes");
+async function reviewView(f: Any, R: Any, boss: boolean, w: Any, from: number, S0: Any = null) {
+  const { data: cm } = await db.from("zara_events").select("at,body,data").eq("kind", "cmt").eq("data->>file", String(f.id)).order("id", { ascending: false }).limit(40);
+  const a = S0 ? null : (await askRows()).find((x) => x.data.file === f.id), kind = kindOf(f.data.type), done = a || S0 ? null : (await askRows(false)).find((x) => x.data.file === f.id && x.data.state === "yes");
   const { data: vs } = await db.from("zara_events").select("at,body,data").eq("kind", "ver").eq("data->>file", String(f.id)).order("id", { ascending: false }).limit(8);
   // What changed since they last looked, or since the last version.
   const cur = f.data.ver || 1, base = (vs || []).find((v: Any) => v.data.ver === (from && from < cur ? from : cur - 1));
-  return { id: f.id, title: f.title, type: f.data.type, body: f.body, ver: cur, last: f.data.last || "Zara", state: f.data.state, live: f.data.live ? `${JOBS}?j=${f.id}` : "", why: f.data.why || "", me: firstName(w.name), boss, kind, auto: !!(await get("auto", {}))[kind], next: NEXT[kind], tel: telUS(env("OB_SMS_NUMBER")),
+  return { shared: !!S0, edit: boss || !!S0 && !f.data.live && f.data.type !== "Plan", who: w.name, cast: f.data.cast || [], cmts: (cm || []).reverse().map((x: Any) => ({ by: x.data.by, on: x.data.on, t: x.body, at: x.at })), id: f.id, title: f.title, type: f.data.type, body: f.body, ver: cur, last: f.data.last || "Zara", state: f.data.state, live: f.data.live ? `${JOBS}?j=${f.id}` : "", why: f.data.why || "", me: firstName(w.name), boss, kind, auto: !!(await get("auto", {}))[kind], next: NEXT[kind], tel: telUS(env("OB_SMS_NUMBER")),
     ask: a ? { type: a.data.type, title: a.title, gaps: a.data.gaps || [], have: a.data.have || {} } : null, done: done ? { by: done.data.by, at: done.data.done_at, result: done.data.result } : null, base: base ? { ver: base.data.ver, body: base.body } : null, notes: R.notes || [],
     vers: [{ ver: cur, by: f.data.last || "Zara", at: f.at }, ...(vs || []).map((v: Any) => ({ ver: v.data.ver, by: v.data.by, at: v.at }))] };
 }
@@ -1114,12 +1172,13 @@ async function doTask(t: Any) {
   } else if (t.type === "write") {
     await setNow("think", "Writing something up");
     const fid = Number(String(t.to_name || "").match(/^file:(\d+)$/)?.[1] || 0), old = fid ? (await db.from("zara_events").select("title,body,data").eq("id", fid).maybeSingle()).data : null;
-    const cal = !old && /calendar|schedule|what you.?ll be doing|\bq[1-4]\b/i.test(t.what), gid = String(t.to_name || "").match(/^gid:(.+)$/)?.[1] || "";
-    const o = cal ? await quarter(t.what) : await compose(`Your boss asked: ${t.what}`, (MAKES.find((m) => m.t === old?.data?.type)?.how) || `If it's a topical map, use one heading per topic and a list of the pages under it, each with what the reader wants to know.`, `The team right now:\n${await teamFacts()}`, old?.body || "");
+    const cal = !old && /\b(your|her|my) (calendar|schedule)|calendar of|what you.?ll be doing|\bq[1-4]\b/i.test(t.what), gid = String(t.to_name || "").match(/^gid:(.+)$/)?.[1] || "";
+    const o = cal ? await quarter(t.what) : await compose(`Your boss asked: ${t.what}`, (MAKES.find((m) => m.t === old?.data?.type)?.how) || /speak|panel|podium|expert|awesome/i.test(t.what) ? `A speaker page that gets our people on a stage. The reader is a busy event organizer or moderator. Title: what their audience gets, with both names if it's about both. First lines: why these 2, for this crowd, right now. Then headings: "Why they fit your stage" (what they did in the reader's own industry), "What they can talk about" (4 talk ideas, each a clear title and 1 line on what people leave with), "What they've done" (1 short list for each person), "Next step" (how to reach us). If the chat names an event, say why they fit that one, never that they're already on it. No hype words. Real facts do the work.` : `If it's a topical map, use one heading per topic and a list of the pages under it, each with what the reader wants to know.`, `The team right now:\n${await teamFacts()}`, old?.body || "");
     if (o?.doc) {
-      const name = human(old ? old.title : o.title || "a draft", 80), id = await saveFile(old?.data?.type || (/topical map/i.test(t.what) ? "Topical map" : cal ? "Calendar" : "Draft"), name, o.doc, `${firstName(boss?.name || "Steve")} asked for this.`, old ? fid : null, { q: 2, want: bossKey(boss?.phone, boss?.email) || "steve" });
+      const name = human(old ? old.title : o.title || "a draft", 80), id = await saveFile(old?.data?.type || (/topical map/i.test(t.what) ? "Topical map" : cal ? "Calendar" : "Draft"), name, o.doc, `${firstName(boss?.name || "Steve")} asked for this.`, old ? fid : null, { q: 2, ...(gid ? { gid } : {}), ...(!old ? { cast: ["steve", "aneesh"].filter((k) => !cal && new RegExp(`\\b${k}\\b`, "i").test(`${o.title} ${o.doc}`) && /speak|panel|podium|awesome|expert|founder|bio|about (us|steve|aneesh)/i.test(t.what)) } : {}), want: bossKey(boss?.phone, boss?.email) || "steve" });
       await log({ kind: "team", title: `${old ? "Fixed" : "Wrote"}: ${name}`, body: "", data: { step: "Draft", file: id, sent: "none" } });
-      await finishFile(id); const mine = (await askRows()).find((a) => a.data.file === id); if (mine) await db.from("zara_events").update({ data: { ...mine.data, asked: [{ who: bossKey(boss?.phone, boss?.email) || "steve", ch: "text", at: nowIso(), ok: true }] } }).eq("id", mine.id);
+      if (gid && !gapsIn(o.doc).length) await db.from("zara_events").update({ data: { ...(await fileOf(id)).data, state: "ready" } }).eq("id", id); else await finishFile(id);
+      const mine = (await askRows()).find((a) => a.data.file === id); if (mine) await db.from("zara_events").update({ data: { ...mine.data, asked: [{ who: bossKey(boss?.phone, boss?.email) || "steve", ch: "text", at: nowIso(), ok: true }] } }).eq("id", mine.id);
       if (mine?.data.type === "q") o.text = mine.body;
       t.fid = id; t.link = await reviewLink(id, bossKey(boss?.phone, boss?.email) || "steve");
     }
@@ -1135,8 +1194,10 @@ async function doTask(t: Any) {
   }
   await db.from("zara_tasks").update({ status: "done", result: human(result), done_at: nowIso() }).eq("id", t.id);
   const gid = String(t.to_name || "").match(/^gid:(.+)$/)?.[1] || "";
-  if (gid && t.type === "write" && t.fid) {   // asked in a group: each boss gets their own link, so she knows who read it
-    await textGroup(gid, "Done! I just texted you each a link.", boss); const o2 = TEAM_PHONES[bossKey(boss?.phone) === "steve" ? "aneesh" : "steve"], there = (await members(gid, [])).includes(o2.phone); if (there) { const p2 = await person({ phone: o2.phone }); if (p2) await textPerson(p2, `Here's what ${firstName(boss.name)} asked for in our group: ${await reviewLink(t.fid, bossKey(o2.phone))}`); }
+  if (gid && t.type === "write" && t.fid) {   // asked in a group: 1 link for everyone there
+    const who: string[] = []; for (const x of await members(gid, [])) { const q = await person({ phone: x }); who.push(TEAM_PHONES[bossKey(x)]?.name || q?.name || ""); } if (!who.some(Boolean)) who.push(nm(boss));
+    const l = await shareLink(t.fid, gid, who), say = "Here it is... tap your name, then change anything, leave a comment or save it as a PDF."; if (await textGroup(gid, `${say}\n${l}`, boss)) return;
+    await textPerson(boss, `My phone wouldn't let me put the link in the group, so here it is... can you drop it in? ${l}`, "auto"); return;
   }
   if (boss) await textPerson(boss, result, "auto");
 }
@@ -1286,6 +1347,8 @@ export async function dash(b: Any, meRow: Any) {
     if (b.pick !== true && !Object.values(A).some(Boolean)) return { error: "Type your answer first." };
     const c = await resolveQ(Number(b.id), A, meRow.name || "A boss", b.pick === true); return c === "" && !(await db.from("zara_events").select("id").eq("id", Number(b.id)).neq("data->>state", "open").maybeSingle()).data ? { error: "That didn't save. Try again." } : { ok: true, said: b.pick ? "Got it. She'll pick." : "Got it. She added your answer." };
   }
+  if (b.action === "again") { if (!boss) return { error: "Only Steve and Aneesh can do this." }; return await againGroup(await person({ email: String(meRow.email).toLowerCase() })); }
+  if (b.action === "share") if (b.link) { const f = await fileOf(b.id); if (!f || !boss) return { error: "That file isn't here." }; return { ok: true, url: await shareLink(f.id, "link", [TEAM_PHONES.steve.name, TEAM_PHONES.aneesh.name]) }; }
   if (b.action === "card") {
     if (!boss) return { error: "Only Steve and Aneesh can do this." };   // fix the name and face on her texts, then send this boss her new card
     const r = await syncName(); await set("card", { v: r.ok ? CARD_V : "", ...r, at: nowIso() }); const bp = await person({ email: String(meRow.email).toLowerCase() }), sent = !!bp && await textPerson(bp, r.ok ? "New card, same number... save me as Zara and you're all set." : "Here's my new card... save me as Zara and you're all set.", "auto", true);
@@ -1337,8 +1400,9 @@ export async function dash(b: Any, meRow: Any) {
     p.knows = p.role === "boss" ? `${f} is one of Zara's 2 bosses.` : intro ? `${intro.name} introduced ${f} to Zara${on(p.created_at)}.` : p.invite_id ? `${p.by && !/zara/i.test(p.by) ? p.by : "The team"} ${p.held ? "added" : p.ext ? "brought in" : "invited"} ${f}${on(p.since)}. ${p.held ? "Zara hasn't said hello yet." : "Zara helps every new partner get started."}` : p.role === "team" ? `${f} works with us at Local AI Registry.` : `${f} wrote to Zara first${on(p.created_at)}.`;
     delete p.introduced_by;
   }
-  const { data: rvs } = await db.from("zara_events").select("data").eq("kind", "rev").order("id", { ascending: false }).limit(200), seen: Any = {}; for (const x of rvs || []) if (x.data.opens) (seen[x.data.file] ||= []).push({ who: firstName(TEAM_PHONES[x.data.who]?.name || x.data.who), opens: x.data.opens, secs: x.data.secs || 0, depth: x.data.depth || 0, last: x.data.last });
-  const files = (await fileRows()).map((f) => ({ id: f.id, at: f.at, title: f.title, body: f.data?.type === "App" ? f.data.why : f.body, type: f.data?.type || "Draft", state: f.data?.state || "draft", ver: f.data?.ver || 1, why: f.data?.why || "", live: f.data?.live ? `${JOBS}?j=${f.id}` : f.data?.type === "App" ? appUrl(f) : "", seen: seen[f.id] || [] }));
+  const { data: rvs } = await db.from("zara_events").select("data").eq("kind", "rev").order("id", { ascending: false }).limit(200), seen: Any = {}; for (const x of rvs || []) if (x.data.opens) (seen[x.data.file] ||= []).push({ who: TEAM_PHONES[x.data.who]?.name || x.data.who, opens: x.data.opens, secs: x.data.secs || 0, depth: x.data.depth || 0, last: x.data.last });
+  const { data: cms } = await db.from("zara_events").select("at,body,data").eq("kind", "cmt").order("id", { ascending: false }).limit(200), { data: shs } = await db.from("zara_events").select("data").eq("kind", "shr").order("id", { ascending: false }).limit(100);
+  const files = (await fileRows()).map((f) => ({ cast: f.data?.cast || [], share: (shs || []).find((x: Any) => String(x.data.file) === String(f.id))?.data.k || "", cmts: (cms || []).filter((x: Any) => String(x.data.file) === String(f.id)).slice(0, 20).map((x: Any) => ({ by: x.data.by, on: x.data.on, t: x.body, at: x.at })), id: f.id, at: f.at, title: f.title, body: f.data?.type === "App" ? f.data.why : f.body, type: f.data?.type || "Draft", state: f.data?.state || "draft", ver: f.data?.ver || 1, why: f.data?.why || "", live: f.data?.live ? `${JOBS}?j=${f.id}` : f.data?.type === "App" ? appUrl(f) : "", seen: seen[f.id] || [] }));
   const asks = (await askRows()).map((a) => ({ id: a.id, at: a.at, title: a.title, body: a.body, person_id: a.person_id, type: a.data.type, file: a.data.file || null, why: a.data.why || "", gaps: a.data.gaps || null, asked: (a.data.asked || []).filter((x: Any) => x.ok).map((x: Any) => ({ who: firstName(TEAM_PHONES[x.who]?.name || ""), ch: x.ch, at: x.at })) })), past = (await askRows(false)).map((a) => ({ id: a.id, at: a.data.done_at || a.at, title: a.title, state: a.data.state, by: a.data.by || "", result: a.data.result || "" }));
   const { data: tasks } = await db.from("zara_tasks").select("id,what,due_at,status,result").neq("type", "followup").in("status", ["open", "doing"]).order("due_at").limit(20);
   const g = await get("google", null), bud = await budget();

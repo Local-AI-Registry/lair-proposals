@@ -29,7 +29,10 @@ function html(body, o = {}) {
 function map(body, o) { const h = html(body, o); return h.includes('<h2') ? h.replace(/<h2/g, (m, i) => (h.indexOf('<h2') === i ? '' : '</section>') + '<section class="tcard"><h2') + '</section>' : h; }
 /* a job post reads as the real job page */
 const job = (j, o = {}) => `<article class="job"><p class="co"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 21h-6.2L12 13.6 8.2 21H2z" fill="#1F4FE0"/><path d="M12 2l2.7 5.1H9.3z" fill="#FF5A3C"/></svg>Local AI Registry</p><h1${o.edit ? ' data-title contenteditable="true"' : ''}>${esc(j.title)}</h1><p class="tags"><span>Work from anywhere in the U.S.</span><span>1099 partner</span><span>Your own hours</span></p><div class="zd">${html(j.body, o)}</div></article>`;
-const any = (f, o = {}) => f.type === 'Job post' ? job(f, o) : `<article class="pc"><h1${o.edit ? ' data-title contenteditable="true"' : ''}>${esc(f.title)}</h1><div class="zd${f.type === 'Topical map' ? ' tm' : ''}">${f.type === 'Topical map' ? map(f.body, o) : html(f.body, o)}</div></article>`;
+/* founders on the piece? their faces go on top */
+const CAST = { steve: ['Steve Lee', 'Co-founder and CEO, Local AI Registry'], aneesh: ['Aneesh Patel, PharmD', 'Co-founder and CEO, Lumis Cognition'] }, art = new URL('art/', document.currentScript?.src || location.href).href;
+const faces = c => (c || []).some(k => CAST[k]) ? `<div class="cast" contenteditable="false">${c.filter(k => CAST[k]).map(k => `<figure><img src="${art}${k}.webp" alt="${CAST[k][0]}"><figcaption><b>${CAST[k][0]}</b><span>${CAST[k][1]}</span></figcaption></figure>`).join('')}</div>` : '';
+const any = (f, o = {}) => f.type === 'Job post' ? job(f, o) : `<article class="pc"><h1${o.edit ? ' data-title contenteditable="true"' : ''}>${esc(f.title)}</h1>${faces(f.cast)}<div class="zd${f.type === 'Topical map' ? ' tm' : ''}">${f.type === 'Topical map' ? map(f.body, o) : html(f.body, o)}</div></article>`;
 /* word by word: what's new and what's gone */
 function diff(a, b) {
   const A = a.match(/\s+|[^\s]+/g) || [], B = b.match(/\s+|[^\s]+/g) || [], n = A.length, m = B.length; if (n * m > 4e6) return esc(b);
