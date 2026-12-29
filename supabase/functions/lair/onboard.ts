@@ -780,6 +780,11 @@ export async function wake(inv: any, phone: string, email: string) {
   const ok = got.signed_at ? await obSendDash(got) : await obSendInvite(got);
   await db.from("ob_invites").update({ email_sent: ok }).eq("id", got.id); return { ...got, email_sent: ok };
 }
+// A teammate her phone can't reach gets a short, plain email instead, with her number to text back.
+export async function mailMate(to: string, subj: string, text: string) {
+  if (!to || isTest(to)) return false; const num = env("OB_SMS_NUMBER"), d = num.replace(/^\+1/, ""), tel = `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+  return !!await mailHtml([to], subj, `<div style="font:400 17px/1.55 Arial,Helvetica,sans-serif;color:#0B1A2E"><p style="margin:0 0 14px">${esc(text)}</p><p style="margin:0 0 14px">Can you text me back at <a href="sms:${num}">${tel}</a>? My phone won't let me text you until you've texted me once.</p><p style="margin:0">Zara</p></div>`, `${text}\n\nCan you text me back at ${tel}? My phone won't let me text you until you've texted me once.\n\nZara`);
+}
 // Did a text slip by? A restart or a dropped webhook can lose one, and a person would just check their phone. Every few minutes
 // she asks the texting service what came in, and anything that isn't in her log goes through the same door as a live text.
 export async function missed(dry = false, back = 3 * 36e5) {
@@ -845,7 +850,8 @@ export async function smsSend(to: string, body: string, card = false, tries = 1)
     // A card also shares her iMessage name and photo. If the plan says no to that part, the text still goes.
     let r = await go(card ? { share_contact: true } : {}, "ob-"); if (card && r && !r.ok && [400, 403, 422].includes(r.status)) r = await go({}, "ob2-");
     // Too many too fast: wait like a person would, then send it once more. The key above keeps it from going twice.
-    if (r?.status === 429) { await new Promise((ok) => setTimeout(ok, env("Z_FAST") ? 5 : 12000)); r = await go({}, "ob-"); }
+    // A 429 can also mean "they haven't written back yet". Waiting doesn't help with that one, so it isn't tried again.
+    if (r?.status === 429 && !/before the recipient|consecutive|streak/i.test(await r.clone().text().catch(() => ""))) { await new Promise((ok) => setTimeout(ok, env("Z_FAST") ? 5 : 12000)); r = await go({}, "ob-"); }
     if (r && r.ok) return true;
     const err =r ? (await r.text().catch(() => "")).slice(0, 300) : "no response";
     console.log("blooio send failed", r?.status, err);
@@ -908,6 +914,7 @@ onRelease({
 function smsWhy(err: string) {
   const e = String(err || "");
   if (/streak_limit|Consecutive message limit/i.test(e)) return "Paused: Zara has sent 4 texts in a row with no reply. The texting service won't allow more until they text Zara back. Reach them in the group text or by phone.";
+  if (/before the recipient/i.test(e)) return "Paused: they've never texted Zara back. The texting service won't allow more until they do. Ask them to text her once.";
   if (/content_restricted/i.test(e)) return "Didn't send. This chat only allows links after they reply once. Remove the link or wait for their reply.";
   if (/\b(402|payment|credit|balance|quota|plan)\b/i.test(e)) return "Didn't send. The texting account (Blooio) is out of credit or over its plan. Top it up and try again.";
   if (/\b429\b|rate.?limit/i.test(e)) return "Didn't send. Too many texts too fast. Wait a minute and try once.";

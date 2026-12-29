@@ -187,3 +187,4 @@ When Zara is missing something, she acts like a person: checks what's on file, t
 - **If nobody answers** in 3 working hours, `needs()` asks the next person, then tells the one waiting.
 - **Groups other people start never reach her.** Blooio's shared number can't take a first message from outside. The way in is a text to her with a name (`byName`), and she starts it. Set `BLOOIO_OWN_LINE` once she has her own line.
 - **Open pages ask `beat` first** and download her day only when it changed. The free Supabase plan ran out of data transfer from this.
+- **3 texts, then they have to write back.** The texting service blocks the next one (a 429 that says "before the recipient replies"). For teammates she emails instead (`mailMate`). Don't retry it.

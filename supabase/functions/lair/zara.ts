@@ -8,7 +8,7 @@
 // Money: every AI call is logged in ob_ai_usage. She earns $0.25 each hour, day and night, and unused money carries
 // forward, up to $2. Work she starts herself stops when it is spent. On top of that sits a hard monthly cap ($25 unless a
 // boss changes it). At the cap every AI call of hers stops, and she tells people she's off until the 1st (see duty()).
-import { aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem, cleanTerms, wake, missed } from "./onboard.ts";
+import { aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem, cleanTerms, wake, missed, mailMate } from "./onboard.ts";
 
 type Any = any;
 const J = (t: string) => { try { return JSON.parse(String(t || "").replace(/^[\s\S]*?```(?:json)?\s*([\s\S]*?)```[\s\S]*$/, "$1").replace(/^[^{[]*/, "").replace(/[^}\]]*$/, "")); } catch { return null; } };
@@ -508,7 +508,11 @@ const needLines = (ns: Any[]) => ns.length ? `Things you asked around about. If 
 async function askMate(n: Any, k: string, text: string): Promise<boolean> {
   if (askedOf(n, k)) return true; const p = await mate(k); if (!p) return false;
   const old = (n.data.asked || []).find((x: Any) => x.who === k), n1 = (old?.n || 0) + 1; await pause(text);
-  const ok = await textPerson(p, text, "auto"); await putNeed(n, { asked: [...(n.data.asked || []).filter((x: Any) => x.who !== k), { who: k, at: nowIso(), ok, n: n1, ...(ok ? {} : { t: text }) }] });
+  text = text.replace(/(\.\.\. )(?:hey|hi)\b[^.?!]{0,20}?[,!]\s*/i, "$1");   // never says hey twice
+  let ok = await textPerson(p, text, "auto"), ch = "text";
+  // Her phone can't reach them until they write back once. So she does what anyone would, and emails.
+  if (!ok && /^Paused/.test(smsWhyLast())) { const em = p.email || (p.phone ? (await db.from("ob_invites").select("email").eq("phone", p.phone).eq("archived", false).limit(1)).data?.[0]?.email : ""); if (em && await mailMate(em, `Quick question about ${n.data.name}`, text)) { ok = true; ch = "email"; await log({ kind: "email_out", title: `Emailed ${nm(p)}`, body: text, person_id: p.id, data: { subject: `Quick question about ${n.data.name}`, to: [em] } }); } }
+  await putNeed(n, { asked: [...(n.data.asked || []).filter((x: Any) => x.who !== k), { who: k, ch, at: nowIso(), ok, n: n1, ...(ok ? {} : { t: text }) }] });
   if (!ok && n1 === 1) await slack(`${firstName(p.name)}, Zara has a question about ${n.data.name} and her text didn't go through. Can you text her?`);
   return ok;
 }
@@ -517,7 +521,7 @@ export async function wonder(about: Any, a: Any): Promise<boolean> {
   const k = String(a?.who || "").toLowerCase().trim(), q = human(a?.q || "", 320); if (!about?.id || !MATE.includes(k) || q.length < 8 || outsideLink(q) || await mateKey(about) === k) return false;
   const open = (await needRows()).filter((n) => n.data.key === "info" && n.person_id === about.id); if (open.some((n) => n.data.who === k)) return true; if (open.length >= 3) return false;
   const { data: n } = await db.from("zara_events").insert({ kind: "need", title: `Asking ${k} about ${nm(about)}`, body: q, person_id: about.id, data: { key: "info", state: "open", who: k, q, name: nm(about), asked: [] } }).select("*").single(); if (!n) return false;
-  if (working()) await askMate(n, k, `Hey ${(await mate(k))?.name ? firstName((await mate(k)).name) : ""}, quick one about ${firstName(nm(about))}... ${q}`);
+  if (working()) await askMate(n, k, `Hey ${(await mate(k))?.name ? firstName((await mate(k)).name) : ""}, quick one ${about.role === "boss" ? "for" : "about"} ${firstName(nm(about))}... ${q}`);
   return true;
 }
 export async function wonderFor(inv: Any, a: Any) { if (a?.who && a?.q) await wonder(await person({ phone: inv.phone, email: inv.email, name: inv.name }, { role: "rep", status: "started", invite_id: inv.id, how_met: "A sales partner you coach." }), a); }
