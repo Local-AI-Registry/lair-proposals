@@ -183,5 +183,7 @@ When Zara is missing something, she acts like a person: checks what's on file, t
 - **Pay plans** (`openPay`, `payHeard`, `agree`, `sendPlan`). Nobody gets an agreement until a boss says yes to the exact numbers. Teammates inform, bosses decide. A change is read back first. Numbers must be in the person's own message.
 - **On file first** (`onFile`). Same phone or email is sure. Same first name is a maybe, so she asks. Never make a second record.
 - **First text has no links and no pay.** The texting service blocks links until they write back.
-- **Nothing gets lost.** `missed()` runs every 5 minutes and compares the texting service with her log. A deploy can drop a live text (it happened Dec 29). New inbound channels need the same check.
+- **Nothing gets lost.** `missed()` runs every 5 minutes and compares the texting service with her log. A deploy can drop a live text. New inbound channels need the same check.
 - **If nobody answers** in 3 working hours, `needs()` asks the next person, then tells the one waiting.
+- **Groups other people start never reach her.** Blooio's shared number can't take a first message from outside. The way in is a text to her with a name (`byName`), and she starts it. Set `BLOOIO_OWN_LINE` once she has her own line.
+- **Open pages ask `beat` first** and download her day only when it changed. The free Supabase plan ran out of data transfer from this.
