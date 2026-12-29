@@ -789,9 +789,13 @@ const obHookKey = async () => Array.from(new Uint8Array(await crypto.subtle.dige
 export const STREAK_MAX = 4;
 export async function obStreak(inviteId: string) {
   const rows = await allRows(() => db.from("ob_events").select("type,data,at").eq("invite_id", inviteId).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: true }), 5000);
-  let n = 0;
-  for (const e of rows) { if (e.data?.group || e.data?.ch === "app") continue; if (e.type === "sms_in") n = 0; else n++; }
-  return n;
+  let n = 0; const outs: string[] = [];
+  for (const e of rows) { if (e.data?.group || e.data?.ch === "app") continue; if (e.type === "sms_in") { n = 0; outs.length = 0; } else { n++; outs.push(e.at); } }
+  if (n < STREAK_MAX - 1) return n;
+  // Bosses and teammates write to Zara directly, and those replies live on her own list. A reply there counts too.
+  const { data: iv } = await db.from("ob_invites").select("phone").eq("id", inviteId).maybeSingle(), { data: p } = iv?.phone ? await db.from("zara_people").select("id").eq("phone", normPhone(iv.phone)).maybeSingle() : { data: null };
+  const { data: last } = p ? await db.from("zara_events").select("at").eq("person_id", p.id).eq("kind", "text_in").is("data->>group", null).order("at", { ascending: false }).limit(1) : { data: [] };
+  return last?.[0] ? outs.filter((x) => Date.parse(x) > Date.parse(last[0].at)).length : n;
 }
 export async function obText(inv: any, body: string, card = false, tries = 1, by = "") {
   // Never hit the limit with automated texts: they stop one short so a person can still send the last one.
