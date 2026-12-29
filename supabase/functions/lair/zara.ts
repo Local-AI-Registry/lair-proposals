@@ -2106,6 +2106,11 @@ export async function tick() {
 /* ---------- the dashboard ---------- */
 export async function dash(b: Any, meRow: Any) {
   const boss = !!bossKey("", String(meRow.email).toLowerCase());
+  // An open page asks this first. It's a few bytes, and the whole day is only sent again when something really changed.
+  if (b.action === "beat") {
+    const [e, o, t, n] = await Promise.all([db.from("zara_events").select("id").order("id", { ascending: false }).limit(1), db.from("ob_events").select("id").not("type", "in", "(tick,depth,click)").order("id", { ascending: false }).limit(1), db.from("zara_tasks").select("id", { count: "exact", head: true }).eq("status", "open"), get("now", {})]);
+    return { v: [e.data?.[0]?.id, o.data?.[0]?.id, t.count, n.line, n.doing].join("|") };
+  }
   if (b.action === "tell") {
     if (!boss) return { error: "Only Steve and Aneesh can give Zara instructions." };
     const p = await person({ email: String(meRow.email).toLowerCase() }), text = String(b.text || "").trim().slice(0, 2000); if (!text || !p) return { error: "Type a message." };
