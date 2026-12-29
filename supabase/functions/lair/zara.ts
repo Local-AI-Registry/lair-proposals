@@ -1287,7 +1287,7 @@ export async function dash(b: Any, meRow: Any) {
     const c = await resolveQ(Number(b.id), A, meRow.name || "A boss", b.pick === true); return c === "" && !(await db.from("zara_events").select("id").eq("id", Number(b.id)).neq("data->>state", "open").maybeSingle()).data ? { error: "That didn't save. Try again." } : { ok: true, said: b.pick ? "Got it. She'll pick." : "Got it. She added your answer." };
   }
   if (b.action === "card") {   // fix the name and face on her texts, then send this boss her new card
-    const r = await syncName(); await set("card", { v: r.ok ? CARD_V : "", ...r, at: nowIso() }); const sent = await textPerson(meRow, r.ok ? "New card, same number... save me as Zara and you're all set." : "Here's my new card... save me as Zara and you're all set.", "auto", true);
+    const r = await syncName(); await set("card", { v: r.ok ? CARD_V : "", ...r, at: nowIso() }); const bp = await person({ email: String(meRow.email).toLowerCase() }), sent = !!bp && await textPerson(bp, r.ok ? "New card, same number... save me as Zara and you're all set." : "Here's my new card... save me as Zara and you're all set.", "auto", true);
     return { ok: true, said: r.ok ? "Her name and photo are updated." : `Her name didn't update: ${r.why}`, before: r.before, after: r.after, why: r.why, sent };
   }
   if (b.action === "auto") { if (!NEXT[b.kind]) return { error: "That one can't be switched. Nothing changed." }; await setAuto(b.kind, b.on === true, meRow.name || "A boss"); return { ok: true, said: b.on ? "On. She won't ask for these." : "Off. She'll ask you first." }; }
