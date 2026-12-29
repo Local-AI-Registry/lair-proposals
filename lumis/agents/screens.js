@@ -10,10 +10,10 @@ const THREAD=[
  [3.95,'me','Here’s my card. Save it so you know it’s me.'],
  [4.25,'th','Nice. What do you do?'],
  [4.45,'me','I answer calls and remember every caller.'],
- [4.68,'me','What’s the best email for you?'],
- [4.86,'th mail','rick@example.com'],
- [4.98,'me','Got it. Sending you a note now.'],
- [5.04,'dl','Delivered']];
+ [4.55,'me','What’s the best email for you?'],
+ [4.66,'th mail','rick@example.com'],
+ [4.76,'me','Got it. Sending you a note now.'],
+ [4.84,'dl','Delivered']];
 const chat=$('#chat');
 const bubble=(cls,html,at)=>{const e=document.createElement('div');e.className='msg '+cls;e.innerHTML=html;e.at=at;return e};
 THREAD.forEach(([at,c,t])=>chat.append(bubble(c,c==='vc'?'<img src="art/layla.webp?v=3" alt=""><div><b>Layla Nassar</b><small>'+L0.tel+'</small></div><em>›</em>':esc(t),at)));
@@ -21,20 +21,17 @@ THREAD.forEach(([at,c,t])=>chat.append(bubble(c,c==='vc'?'<img src="art/layla.we
 /* visitor texts Layla: lands on her phone, she answers, and she carries it forward */
 const MEM={mail:'',topic:''};
 const answer=q=>{const s=q.toLowerCase(),m=q.match(/[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}/i);
- if(m){MEM.mail=m[0].slice(0,60);return'Got it. Keep scrolling and watch your email.'}
- const ask=' What’s the best email for you?';
- if(/how much|price|cost|\$|pay/.test(s)){MEM.topic='price';return'I’m taken, but my team starts at $1 an hour.'+ask}
- if(/real|human|robot|\bbot\b|\bai\b|person/.test(s)){MEM.topic='who I am';return'I’m an AI agent. The drawing is me. The work is real.'+ask}
- if(/what.*do|help|job|work|can you/.test(s)){MEM.topic='what I do';return'I answer calls, take messages and remember every caller.'+ask}
- if(/book|appoint|schedul|meet|call/.test(s)){MEM.topic='setting up a call';return'Happy to set up a call.'+ask}
- if(/^(hi|hey|hello|yo)\b/.test(s))return'Hi there. Good to meet you.'+ask;
- MEM.topic='';return'Good question. I’ll write that down and get you an answer.'+ask};
+ if(m){MEM.mail=m[0].slice(0,60);return'Got it. Tap Next to see the email I’d write. This is a demo, so nothing gets sent.'}
+ return''};
+/* everything else goes to the real Layla. She answers from facts, and says so when she isn't sure */
+const ASK='https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-layla',SAID=[];
+const real=q=>{const c=window.AbortController?new AbortController():null,w=setTimeout(()=>c&&c.abort(),14000);return fetch(ASK,{method:'POST',signal:c?c.signal:undefined,body:JSON.stringify({q,h:SAID.slice(-8)})}).then(r=>r.json()).then(j=>{if(!j.reply)throw 0;return j.reply}).catch(()=>'I can’t get to that answer right now. Book a call and Steve will tell you himself.').finally(()=>clearTimeout(w))};
 let busy=0;
 const text=q=>{q=q.trim();if(!q||busy)return;busy=1;
  const next=[...chat.children].find(e=>e.at>STORY.t)||null,prev=next?next.previousElementSibling:chat.lastElementChild,at=prev?prev.at:0;
  const put=(c,h)=>{const e=bubble(c,h,at);chat.insertBefore(e,next);e.classList.add('on');return e};
- put('th',esc(q));const r=answer(q);
- setTimeout(()=>{const d=put('me typ','<i></i><i></i><i></i>');setTimeout(()=>{d.remove();put('me',esc(r));busy=0;fill();if(MEM.mail)[...chat.children].forEach(e=>{if(e.at>STORY.t&&e.at<4.95&&!e.classList.contains('on'))e.remove()})},900)},450)};
+ put('th',esc(q));const r=answer(q),say=r?Promise.resolve(r):real(q);if(!r)MEM.topic='';
+ setTimeout(()=>{const d=put('me typ','<i></i><i></i><i></i>');Promise.all([say,new Promise(f=>setTimeout(f,900))]).then(([r])=>{d.remove();put('me',esc(r));SAID.push({me:0,t:q},{me:1,t:r});busy=0;fill();if(MEM.mail)[...chat.children].forEach(e=>{if(e.at>STORY.t&&e.at<4.95&&!e.classList.contains('on'))e.remove()})})},450)};
 $('#textpop').addEventListener('submit',e=>{e.preventDefault();text($('#say').value);$('#say').value=''});
 $$('.chips button').forEach(b=>b.addEventListener('click',()=>text(b.textContent)));
 

@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
+import { photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -99,13 +99,15 @@ const AI_ALERT_TO = () => env("OB_AI_ALERT") ? env("OB_AI_ALERT").split(",").map
 export const aiCost = (model: string, inT: number, outT: number) => { const lite = /lite/.test(model), a = env("OB_AI_IN_RATE") ? AI_IN() : lite ? 0.3 : 0.75, b = env("OB_AI_OUT_RATE") ? AI_OUT() : lite ? 2.5 : 3.75; return (inT * a + outT * b) / 1e6; };
 // Busy or rate-limited models are retried, then the next model is tried, so a busy signal never leaves a rep without an answer.
 export async function gemini(kind: string, body: any, model = env("OB_AI_MODEL") || "gemini-flash-latest"): Promise<{ ok: boolean; text: string; j: any }> {
-  const chain = [env("OB_AI_MODEL") || "gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-flash-latest"].filter((m, i, a) => a.indexOf(m) === i);
+  // Anything longer than a text (posts, plans, guides) gets the bigger Gemini and more time. It costs a cent or two a piece.
+  const big = /^z-(write|edit|fill|build)$/.test(kind);
+  const chain = [...(big ? [env("OB_AI_BIG") || "gemini-flash-latest"] : []), env("OB_AI_MODEL") || "gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-flash-latest"].filter((m, i, a) => a.indexOf(m) === i);
   void model;
   let last: any = { ok: false, text: "", j: {} };
-  const deadline = Date.now() + 45000;
+  const deadline = Date.now() + (kind === "z-build" ? 125000 : big ? 80000 : 45000);
   for (const m of chain) {
     for (let k = 0; k < 2 && Date.now() < deadline; k++) {
-      last = await geminiOnce(kind, body, m);
+      last = await geminiOnce(kind, body, m, kind === "z-build" ? 115000 : big ? 50000 : 0);
       if (last.ok) return last;
       if ((body.tools || []).some((t: any) => t.google_search) && /exceeded your current quota/i.test(String(last.j?.error?.message || ""))) return last;
       const msg = String(last.j?.error?.message || "") + " " + String(last.j?.error?.status || "") + " " + String(last.j?.error?.code || "");
@@ -118,11 +120,11 @@ export async function gemini(kind: string, body: any, model = env("OB_AI_MODEL")
   }
   return last;
 }
-async function geminiOnce(kind: string, body: any, model: string): Promise<{ ok: boolean; text: string; j: any }> {
+async function geminiOnce(kind: string, body: any, model: string, wait = 0): Promise<{ ok: boolean; text: string; j: any }> {
   const grounded = !!(body.tools || []).some((t: any) => t.google_search);
   let timedOut = false;
   // A busy model can hang for minutes, so give each try 15 seconds (searches 25) and move on.
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY") }, body: JSON.stringify(body), signal: AbortSignal.timeout(grounded || (body.contents?.[0]?.parts || []).some((x: any) => x.inlineData) ? 25000 : 15000) }).catch(() => { timedOut = true; return null; });
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY") }, body: JSON.stringify(body), signal: AbortSignal.timeout(wait || grounded || (body.contents?.[0]?.parts || []).some((x: any) => x.inlineData) ? wait || 25000 : 15000) }).catch(() => { timedOut = true; return null; });
   const j: any = r ? await r.json().catch(() => ({})) : (timedOut ? { error: { message: "timed out" } } : {});
   const ok = !!(r && r.ok && !j.error);
   const u = j.usageMetadata || {}, inT = u.promptTokenCount || 0, outT = (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0);
@@ -1958,6 +1960,10 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     if (error) return json(req, { error: "It didn't save. Try again." }, 500);
     return json(req, { ok: true, clips: await setClip(n, db.storage.from("kit").getPublicUrl(name).data.publicUrl) });
   }
+  if (route === "ob-zara-review") { const r = await review(JSON.parse((await req.text()) || "{}")); return json(req, r || { error: "This link doesn't work anymore. Text Zara for a new one." }, !r ? 404 : r.error ? 400 : 200); }
+  if (route === "ob-zara-app") { const a = await appPage(String(url.searchParams.get("k") || ""), String(url.searchParams.get("v") || "")); return json(req, a || { error: "This page isn't here anymore." }, a ? 200 : 404); }
+  if (route === "ob-jobs") return json(req, { jobs: await jobPosts(String(url.searchParams.get("j") || "")) });
+  if (route === "ob-layla") { const r = await layla(JSON.parse((await req.text()) || "{}"), clientIp(req)); return json(req, r, r.error ? 400 : 200); }
   if (route === "ob-zara-file") { const f = await sharedFile(String(url.searchParams.get("k") || "")); return json(req, f || { error: "This page isn't here anymore." }, f ? 200 : 404); }
   if (route === "ob-zara-meet") {
     if (url.searchParams.get("k") !== await meetKey()) return json(req, { ok: false }, 403);

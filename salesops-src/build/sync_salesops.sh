@@ -10,6 +10,7 @@ cp -r $U/corporate $S/
 cp $U/sw.js $S/sw.js
 cp $U/zara.jpg $S/zara.jpg; cp $U/zara.jpg $S/join/zara.jpg
 rm -rf $S/zara; cp -r $U/zara $S/zara
+rm -rf $S/jobs; cp -r $U/jobs $S/jobs
 cp $U/team/team.js $S/team.js; cp $U/team/index.html $S/index.html
 cd $S && python3 - <<'PY'
 import glob
@@ -49,6 +50,6 @@ for dp, _, fs in os.walk(root):
             h = hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]
             return 'src="%s?v=%s"' % (src, h)
         n = re.sub(r'src="([^"?:]+\.js)\?v=[^"]*"', stamp, s)
-        n = re.sub(r'href="(zara\.css)\?v=[^"]*"', lambda m: 'href="%s?v=%s"' % (m.group(1), hashlib.sha1(open(os.path.join(dp, m.group(1)), 'rb').read()).hexdigest()[:8]) if os.path.exists(os.path.join(dp, m.group(1))) else m.group(0), n)
+        n = re.sub(r'href="((?:\.\./)*(?:zara/)?(?:zara|doc)\.css)\?v=[^"]*"', lambda m: 'href="%s?v=%s"' % (m.group(1), hashlib.sha1(open(os.path.normpath(os.path.join(dp, m.group(1))), 'rb').read()).hexdigest()[:8]) if os.path.exists(os.path.normpath(os.path.join(dp, m.group(1)))) else m.group(0), n)
         if n != s: open(p, 'w').write(n)
 PY

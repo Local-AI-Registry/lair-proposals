@@ -117,9 +117,21 @@ Never edit the built files in the `salesops` repo by hand, or the redirect stubs
 ### Zara's office (names for her pages)
 Every page on /zara/ is a real office thing: Desk (day), In tray (needs), Cabinet (files), Rolodex (people), and inside Office: Keys (abilities), Payroll (AI budget and time card), Report card (lessons, notes, counted marks), Resume (about her). `upside-salary/zara/office.js` draws them from the same data. Numbers are always counted, never made up. Under each name goes 1 plain line that says what it is. Buttons stay plain verbs.
 
-- **The office picture** is a pencil drawing that moves (`zara/room.js`, WebGL). Steve wants it hand drawn, black and white, with a beautiful view, like her portrait. Never swap in color or flat vector art. Layers in `zara/art/`: `office.webp` (room), `office-mask.webp` (red glass, green sailboat, blue keys), `view.webp` (coast), `view-mask.webp` (red sea, green palms, blue sky). Sun, clock and night are real for Irvine. If the graphics can't run, the still drawing shows.
+- **The office picture** is the same modern room as the film on lumiscognition.com/agents (frames in `salesops-src/ref/`). Steve wants the two to match, hand drawn, black and white, moving. `zara/room.js` paints it (WebGL). `art/office.webp` is the room, `office-mask.webp` is red window glass, green buildings, blue keys and palm. Sun, clock and city lights are real for Irvine. If graphics can't run, the still drawing shows.
+- **The door** (`#gate` in `zara/index.html`) is the loader and the sign-in. Full walk-in once per visit, quick fade after that.
+- **Stamp** is the page for auto-approve switches (`zara_state.auto`: plan, job, draft, pay, text).
 - **Payroll is a payslip in customer format**: $8.00 an hour, $0.00 for everything a person costs, a 100% off card, $0.00 due. The yellow `aside.int` is our own note (real AI cost from `cost` in `dash`). Leave it out of anything a customer can open.
 
 ### Zara asks, she doesn't park
 - A missing fact is a question, not an approval. `finishFile` fills blanks from `facts()` first (standard pay, past answers), then files a question. `chase()` texts whoever would know, waits 3 work hours, emails if her inbox is on, then texts the other boss. Still nothing: she picks wording with no invented numbers and says so.
-- Only 3 things need a yes: a job post, a pay idea, and a text to a partner. Silence makes a job post ready, but never sends a text or changes pay.
+- A plan, a job post, a pay idea and a text to a partner need a yes, unless a boss turned that kind on in Stamp. Silence never posts a job, sends a text or changes pay.
+
+### Plan first, then 1 page to edit or approve (Dec 28, 2026)
+- **She never starts with a draft.** `pitch()` writes a Plan: what she'll make, what she'll handle, the rules she checked (`RULES`, plus her own search when it's on) and 3 to 5 questions. A boss answers by text or on the page and taps Go ahead. `startWork()` saves the answers as facts and queues a `make` task. No answer all day: she drafts with what she knows. The draft still needs its own yes.
+- **Review links** `/zara/review/?r=` are 1 per person per piece (event kind `rev`), so we see who opened it, how long and how far. Bosses type right in the page and it saves as they go. 1 sitting is 1 version (kind `ver`). Teammates leave notes.
+- **What a yes does** is `NEXT` in zara.ts, shown before and after. A job post really goes live at `/jobs/`, with JobPosting tags so Google can list it. Don't add noindex there.
+- **Writing** goes through `compose()`: real facts in, then up to 2 tough edits, and any number that isn't in the facts gets cut.
+- **Group asks** use `SHELF`: company, Lumis, agents, culture book, joint calendar, resume PDF, bios, plus intros (`connect`) and written pieces (`write`, like a quarter calendar). She only onboards someone when a boss asks for that.
+- **Tools** (`buildTask`) are 1 page web tools at `/zara/app/?k=`, in a locked frame that can't call out. People in the thread can ask for changes, same link.
+- **Resume PDF** is `upside-salary/zara/Zara-Fontaine-Resume.pdf`, printed from her resume on the agents page. Print it again if that resume changes.
+- **The agents page** (`lumis/agents/film.js`) plays 1 scene per tap of Next (`STOPS`). The chat calls `ob-layla`, which answers only from `LAYLA`. Files load by fingerprint: change `film.js`, save a copy as `film-<hash>.js`, and update `index.html` and `BUILD`.

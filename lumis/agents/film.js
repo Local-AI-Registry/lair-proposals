@@ -1,4 +1,4 @@
-/* The film: every frame is a drawing. Scroll turns the pages. */
+/* The film: every frame is a drawing. The Next button plays it, 1 scene at a time. */
 (async()=>{
 const cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,ss=(t,a,b)=>{const x=cl((t-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,stage=$('#stage'),story=$('#story'),END=32.8,TOT=END,R=REEL,M=R.m,FW=720,FH=1280;
@@ -14,7 +14,7 @@ const nap=ms=>new Promise(f=>setTimeout(f,ms)),blob=(b,o,n)=>new Blob([b.subarra
 let asJs=0;
 const viaJs=n=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=`${n}.js`;e.onload=()=>{try{const x=atob(PK[n]),b=new Uint8Array(x.length);for(let i=0;i<x.length;i++)b[i]=x.charCodeAt(i);delete PK[n];e.remove();ok(b)}catch(q){no(q)}};e.onerror=no;document.head.append(e)});
 /* read a pack as it arrives, so each drawing is usable the moment it lands */
-const viaBin=async(n,part)=>{const ac=window.AbortController?new AbortController():{abort(){}};let w=setTimeout(()=>ac.abort(),25000);const beat=()=>{clearTimeout(w);w=setTimeout(()=>ac.abort(),20000)};const r=await fetch(`art/${n}.bin?v=${R.v}`,{signal:ac.signal});beat();if(!r.ok)throw Error(r.status);if(!r.body||!r.body.getReader){const b=new Uint8Array(await r.arrayBuffer());clearTimeout(w);return b}
+const viaBin=async(n,part)=>{const ac=window.AbortController?new AbortController():{abort(){}};let w=setTimeout(()=>ac.abort(),25000);const beat=()=>{clearTimeout(w);w=setTimeout(()=>ac.abort(),20000)};const r=await fetch(`art/${n}-${R.v}.bin`,{signal:ac.signal});beat();if(!r.ok)throw Error(r.status);if(!r.body||!r.body.getReader){const b=new Uint8Array(await r.arrayBuffer());clearTimeout(w);return b}
  const rd=r.body.getReader();let buf=new Uint8Array(1<<20),n2=0;for(;;){const{done,value}=await rd.read();if(done)break;beat();if(n2+value.length>buf.length){const b=new Uint8Array(Math.max(buf.length*2,n2+value.length));b.set(buf.subarray(0,n2));buf=b}buf.set(value,n2);n2+=value.length;part(buf,n2)}clearTimeout(w);return buf.subarray(0,n2)};
 const pull=async(n,part)=>{for(let k=0;;k++){try{const b=await(asJs?viaJs(n):viaBin(n,part));part(b,b.length);return 1}catch(e){if(k===0&&navigator.onLine!==false&&!asJs)asJs=2;else{if(asJs===2)asJs=0;if(k>7)return 0;await(navigator.onLine===false?new Promise(f=>addEventListener('online',f,{once:true})):nap(Math.min(8000,500*2**k)))}}}};
 const G=Array.from({length:R.g},()=>[]);R.i.forEach((e,i)=>G[e[0]].push(i));const state=new Array(R.g).fill(0);
@@ -42,7 +42,7 @@ const KEY=[[0,0],[.22,0],[.85,M.m0],[1.7,M.a0],[2.0,M.up],[2.9,M.phone],[5.1,M.w
 const look=t=>{let i=0;while(KEY[i+1][0]<=t)i++;const a=KEY[i],b=KEY[i+1];return mix(a[1],b[1],cl((t-a[0])/(b[0]-a[0])))};
 /* where to look on each drawing: zoom, x, y. zoom 1 = the drawing fills the stage */
 const CAM=[[0,'P'],[.22,'P'],[.8,1,.5,.40],[1.2,1,.5,.40],[1.8,1,.46,.46,.50],[2.35,1,.5,.44],[2.95,1.95,.668,.468,.520],[4.95,1.95,.668,.468,.520],[5.35,1,.5,.42],[6.3,1,.5,.46,.56],[7.3,1,.5,.42],[7.7,1.12,.60,.45],[9.5,1.12,.60,.45],[9.95,1.05,.5,.42],[10.3,1,.5,.40,.30],[11.2,1,.5,.44,.30],[11.55,1,.5,.44],[12.1,1.95,.572,.284,0,1.72],[13.9,1.95,.572,.284,0,1.72],[14.3,1,.5,.44],[15.0,1,.5,.40],[16.6,1,.5,.40],[17.6,1,.5,.50],[18.2,1.16,.52,.60,.66],[19.9,1.16,.52,.60,.66],[20.4,1,.5,.52],[21.4,1,.5,.42],[22.05,'P'],[99,'P']];
-let low=false,TB=0,vw=0,vh=0,mob=0,unit=0,cur=0,PR=1;
+let low=false,TB=0,vw=0,vh=0,mob=0,cur=0,PR=1;
 const eb=()=>mob?[-70,176,vw+140,vh-176+80]:box();
 const box=()=>{if(mob){const y=184;return[-vw*.035,y,vw*1.07,vh-y+vh*.03]}const h=vh*1.03,w=Math.min(vw*.62,h*.84);return[vw*.68-w/2,-vh*.015,w,h]};
 /* the opening and closing portrait sits exactly where the real iPad picks it up */
@@ -72,14 +72,14 @@ const words=$$('.w'),WT=[[1.6,2.4],[5.2,6.6],[11.6,12.4],[14.0,14.8],[16.9,17.8]
 const CAPS=[[0,2.0,''],[2.0,5.2,'Text her. She texts back.'],[5.2,11.6,'Text, email or call. 1 memory.'],[11.6,14.05,'Only 1 Layla. No copies.'],[14.05,16.6,'She speaks up before you ask.'],[16.6,20.4,'After 5, she learns and builds.'],[20.4,99,'Meet her at the front desk.']];
 let capNow='';const pop=(id,on)=>$(id).classList.toggle('on',!!on);
 let ink=1,inkAt=0,ready=0,lastP=-1,lastKey='';
-let slow=0;function size(force){const w=innerWidth,h=stage.clientHeight;TB=w<760?parseFloat(getComputedStyle($('#tbp')).height)||0:0;if(force!==1&&w===vw&&Math.abs(h-vh)<120&&vh)return;const at=unit&&scrollY<TOT*unit?cur:-1;vw=w;vh=h;mob=vw<760;low=!mob&&vh<560;document.body.classList.toggle('low',low);unit=Math.max(vh,460)*.66;story.style.height=(TOT*unit+vh)+'px';/* turning the phone keeps your place */if(at>=0&&force!==1)scrollTo(0,at*unit);PR=Math.min(devicePixelRatio||1,[2,1.5,1.25,1.25][slow]);if(vw*vh*PR*PR>4.2e6)PR=Math.sqrt(4.2e6/(vw*vh));cv.width=Math.round(vw*PR);cv.height=Math.round(vh*PR);const b=eb().map(x=>x*PR);edge=tear(Math.round(b[2]),Math.round(b[3]),Math.min(b[2],b[3])*(mob?.075:.085));INKS=null;lastKey='';dirty=1}
+let slow=0;function size(force){const w=innerWidth,h=stage.clientHeight;TB=w<760?parseFloat(getComputedStyle($('#tbp')).height)||0:0;/* TB is what the buttons cover on a phone */if(force!==1&&w===vw&&Math.abs(h-vh)<120&&vh)return;vw=w;vh=h;mob=vw<760;low=!mob&&vh<560;document.body.classList.toggle('low',low);PR=Math.min(devicePixelRatio||1,[2,1.5,1.25,1.25][slow]);if(vw*vh*PR*PR>4.2e6)PR=Math.sqrt(4.2e6/(vw*vh));cv.width=Math.round(vw*PR);cv.height=Math.round(vh*PR);const b=eb().map(x=>x*PR);edge=tear(Math.round(b[2]),Math.round(b[3]),Math.min(b[2],b[3])*(mob?.075:.085));INKS=null;lastKey='';dirty=1}
 /* the glass of the iPad in the photo, and what the camera looks at on it */
 const DW=1200,DH=764,GLASS=[[464,345],[1334,345],[1355,914],[443,914]];
 const HM=(()=>{const[a,b,d,e]=GLASS,X=a[0]-b[0]+d[0]-e[0],Y=a[1]-b[1]+d[1]-e[1],x1=b[0]-d[0],x2=e[0]-d[0],y1=b[1]-d[1],y2=e[1]-d[1],D=x1*y2-x2*y1,g=(X*y2-x2*Y)/D,k=(x1*Y-X*y1)/D;return[(b[0]-a[0]+g*b[0])/DW,(b[1]-a[1]+g*b[1])/DW,g/DW,(e[0]-a[0]+k*e[0])/DH,(e[1]-a[1]+k*e[1])/DH,k/DH,a[0],a[1]]})();
 $('#dash').style.transform=`matrix3d(${HM[0]},${HM[1]},0,${HM[2]},${HM[3]},${HM[4]},0,${HM[5]},0,0,1,0,${HM[6]},${HM[7]},0,1)`;
 const onGlass=(x,y)=>{const w=HM[2]*x+HM[5]*y+1;return[(HM[0]*x+HM[3]*y+HM[6])/w,(HM[1]*x+HM[4]*y+HM[7])/w]};
 const boxIn=s=>{let e=$(s),x=0,y=0;const w=e.offsetWidth,h=e.offsetHeight;while(e&&e.id!=='dash'){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return[x,y,w,h]};
-const LOB={c:[896.5,213],w:215};let TIL={c:[0,0],w:100},SPOT={};
+const LOB={c:[896.5,216.5],w:175};let TIL={c:[0,0],w:100},SPOT={};
 function measure(){const t=boxIn('#tile img'),a=onGlass(t[0],t[1]+t[3]/2),b=onGlass(t[0]+t[2],t[1]+t[3]/2);TIL={c:[(a[0]+b[0])/2,(a[1]+b[1])/2],w:b[0]-a[0]};for(const i of[1,2,3])SPOT[i]=boxIn(`[data-p="${i}"]`)}
 function glass(t){
  const side=!mob,B=side?[vw*.68,vh*.52,vw*.58,vh*.86]:[vw/2,(190+vh)/2,vw*.92,vh-190-16],spot=i=>{const b=SPOT[i];return{c:onGlass(b[0]+b[2]/2,b[1]+b[3]/2),s:Math.min(B[2]/(b[2]*.745),B[3]/(b[3]*.745)),x:B[0],y:B[1]}},top=i=>{const p=spot(i);if(!side)p.y=Math.min(p.y,212+SPOT[i][3]*.745*p.s/2);return p};
@@ -113,12 +113,12 @@ function draw(t,now){
    if(t>22.06){cx.globalCompositeOperation='destination-out';cx.globalAlpha=ss(t,22.1,22.28);cx.fillRect(0,0,cv.width,cv.height);cx.globalAlpha=1}}}
  /* real screens on the drawn ones */
  {const q=quad(Math.min(M.walk1-1,Math.max(M.phone,i)),C),e=$('#uiPhone');pin(e,330,790,q,i>=M.phone&&i<M.walk1&&t>2.96?1:0)}
- {const k=ss(t,7.75,8.3)*(1-ss(t,9.15,9.6)),mw=mob?390:620,mh=$('#uiMail').offsetHeight||600,z=mob?Math.min((vw-24)/mw,(vh-TB-226)/mh):Math.min(1.1,vh*.82/mh,vw*.52/mw),x=mob?vw/2:vw*.67,y0=mob?208:(vh-mh*z)/2+20;
+ {const k=ss(t,7.75,8.3)*(1-ss(t,9.15,9.6)),mw=mob?390:620,mh=$('#uiMail').offsetHeight||600,z=mob?Math.min((vw-24)/mw,(vh-TB-226)/mh):Math.min(1.1,vh*.76/mh,vw*.52/mw),x=mob?vw/2:vw*.67,y0=mob?208:(vh-mh*z)/2-24;
   pin($('#uiMail'),mw,mh,rectQ(x-mw*z/2,mix(vh+40,y0,k),mw*z,mh*z),k>0?1:0);$('#uiMail').classList.toggle('in',t>8.0&&t<9.6)}
  {const e=$('#uiDock'),o=ss(t,10.0,10.25)*(1-ss(t,11.3,11.5)),w=mob?Math.min(vw-32,360):330,h=e.offsetHeight;const on=o>.01;if(e.on!==on){e.on=on;e.style.visibility=on?'visible':'hidden'}if(on){e.style.width=w+'px';e.style.opacity=mob?1:o;e.style.transform=mob?`translate(${(vw-w)/2}px,${mix(vh+20,vh-TB-88-h,o)}px)`:`translate(${clampX(vw*.02)}px,${cardTop($('#uiDock').offsetHeight+66)+(1-o)*20}px)`}}
  {const j=Math.min(M.write-1,Math.max(M.wall,i));pin($('#uiDoc'),420,602,quad(j,C),i>=M.wall&&i<M.write?ss(t,11.75,11.95)*(1-ss(t,13.8,13.94)):0);const k=ss(t,12.85,13.05);$('#cert').style.opacity=1-k;$('#uiDoc .rv').style.opacity=k}
  if(t>2.5&&t<6)for(const e of chat.children)e.classList.toggle('on',t>=e.at);chat.style.paddingBottom='8px';
- pop('#textpop',t>3.4&&t<5.0);
+ pop('#textpop',t>4.8&&t<4.96);
  if(t>6.8&&t<11.9){[...$('#trans').children].forEach((e,i)=>e.classList.toggle('on',t>10.2+i*.16))}
  pop('#callpop',t>10.15&&t<11.35);
  NOTES.forEach((n,i)=>nts[i].classList.toggle('on',t>n[0]&&t<n[1]));
@@ -130,7 +130,7 @@ function draw(t,now){
  if(end)dirty=0;
  const c=(CAPS.find(c=>t>=c[0]&&t<c[1])||[0,0,''])[2];if(c!==capNow){capNow=c;const e=$('#cap');e.style.opacity=0;setTimeout(()=>{e.textContent=capNow;e.style.opacity=1},calm?0:200)}
  const m=$('#meet');m.style.opacity=ready&&ink>.75?1-ss(t,.3,.7):0;
- $('#hint').style.opacity=ready&&ink>.95?1-ss(t,.1,.45):0;
+ bar.classList.toggle('in',!!ready&&ink>.9);
  const st=t<26.15?-1:t<27.1?0:t<28.45?1:t<29.7?2:t<30.9?3:t<31.4?-1:4;document.body.classList.toggle('dash-on',t>25.7&&(mob||t<31.5));document.body.classList.toggle('real',!mob&&(t>31.1||t>25.05&&t<26.0));$$('.tl').forEach((e,i)=>e.classList.toggle('on',i===st));$('#dash').dataset.f=st>0&&st<4?st:'';
  if(t>24){autoJump(t>27.75&&t<31.1);const D=$('#dash').style;D.setProperty('--m',t<29.7||t>31?0:1-ss(t,29.8,30.6));D.setProperty('--g',t<28.3||t>29.7?1:ss(t,28.3,28.8))}
  pop('#cta',t>31.85);
@@ -139,17 +139,27 @@ function draw(t,now){
 /* cards sit under the words, and never off the bottom */
 const cardTop=h=>{const b=low?186:84+$('#book').offsetHeight*.56+22;return Math.max(b,Math.min(Math.max(vh*.50,390),vh-h-16))};
 const clampX=x=>Math.max(16,Math.min(28,x));
-const goal=()=>cl(scrollY/unit,0,TOT);let prev=0,idle=0;
-function tick(ms){requestAnimationFrame(tick);if(document.hidden)return;const past=scrollY>TOT*unit+vh;document.body.classList.toggle('past',scrollY>TOT*unit+vh*.6);if(scrollY>TOT*unit*.4)later();if(past)return;
+/* the scenes. t = where each one rests, s = how many seconds it takes to get there */
+const STOPS=[[0,0],[4.88,8],[9.1,5],[11.15,4],[12.7,2.6],[13.6,1.6],[15.4,3.4],[16.2,1.4],[18.65,4],[19.6,1.4],[24.2,6],[26.7,3.6],[28,2],[29.3,2],[30.6,2],[TOT,2.6]];
+let at=0,want=0,run=null;const goal=()=>want;
+const bar=$('#go'),nx=$('#next'),bk=$('#back'),dots=$('#dots');dots.innerHTML=STOPS.slice(1).map(()=>'<i></i>').join('');
+const face=()=>{const e=at===STOPS.length-1;nx.firstChild.textContent=at?e?'See every agent':'Next':'Start her day';bk.hidden=!at;[...dots.children].forEach((d,i)=>d.classList.toggle('on',i<at));dots.setAttribute('aria-label',at?`Scene ${at} of ${STOPS.length-1}`:'');document.body.classList.toggle('last',e)};
+const to=(i,quick)=>{if(!ready)show(0);if(i>=STOPS.length)return scrollTo({top:$('#candidates').getBoundingClientRect().top+scrollY-10,behavior:calm?'auto':'smooth'});i=Math.max(0,i);if(run&&i>at){/* a second tap skips ahead */cur=want=STOPS[at][0];dirty=1}
+ const back=i<at,from=want,end=STOPS[i][0];at=i;face();if(calm||quick){run=null;want=end;if(quick)cur=end;dirty=1;return}run={from,end,ms:back?700:STOPS[i][1]*1000,t0:performance.now()}};
+nx.addEventListener('click',()=>to(at+1));bk.addEventListener('click',()=>to(at-1));$('#film').addEventListener('click',()=>to(at+1));
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|BUTTON|A/.test(e.target.tagName)||scrollY>vh*.5||$('#reader').classList.contains('open'))return;if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'){e.preventDefault();to(at+1)}if(e.key==='ArrowLeft'){e.preventDefault();to(at-1)}});
+let prev=0,idle=0;
+function tick(ms){requestAnimationFrame(tick);if(document.hidden)return;const past=scrollY>vh;document.body.classList.toggle('past',scrollY>vh*.6);if(scrollY>40)later();if(past)return;
+ if(run){const k=cl((performance.now()-run.t0)/run.ms),e=k<.08?k*k/.16:k>.92?1-(1-k)*(1-k)/.16:k;want=mix(run.from,run.end,cl((e-.04*(k>=.08&&k<=.92))*1));if(k>=1){want=run.end;run=null}}
  if(inkAt){ink=cl((performance.now()-inkAt)/3200);if(goal()>.12)ink=Math.max(ink,cl(goal()/.6));if(ink>=1)inkAt=0;idle=0}
  const raw=ms-prev;const g=goal(),dt=Math.min(.05,(ms-prev)/1000||.016);const go=Math.abs(g-cur)>.0008;if(!go&&!dirty&&ink>=1)return;prev=idle=ms;
  if(go)dir=g>cur?1:-1;cur=calm?g:go?cur+(g-cur)*(1-Math.exp(-dt*(Math.abs(g-cur)>3?9:6.5))):g;draw(cur,ms/1000);
  /* if the device struggles, draw a little softer, never choppier */
  if(go&&raw>4&&raw<200){tick.s=(tick.s||16)*.94+raw*.06;tick.n=(tick.n||0)+1;if(tick.n>50&&tick.s>27&&slow<3){slow++;tick.n=0;tick.s=16;if(slow<3)size(1);dirty=1}}}
-window.FILM={g:t=>t,at:(t,now=1)=>{cur=t;draw(t,now)},show:()=>show(1),ready:t=>{const f=Math.round(look(t));near(f);const b=best(f);return!!b&&b[0]===f&&(b[1].width||b[1].naturalWidth)>500},look};
-size();measure();document.fonts.ready.then(measure);addEventListener('resize',()=>{size();measure()});cur=goal();
+window.FILM={to,stops:STOPS,g:t=>t,at:(t,now=1)=>{cur=t;draw(t,now)},show:()=>show(1),ready:t=>{const f=Math.round(look(t));near(f);const b=best(f);return!!b&&b[0]===f&&(b[1].width||b[1].naturalWidth)>500},look};
+size();measure();document.fonts.ready.then(measure);addEventListener('resize',()=>{size();measure()});cur=0;face();
 function show(fast){if(ready)return;ready=1;pop('#i1',0);pop('#i2',0);if(fast)$('#intro').style.display='none';if(!fast&&!calm){ink=0;inkAt=performance.now()}$('#film').style.opacity=1;$('#book').classList.add('in')}
 $('#load').remove();$('#film').style.opacity=0;draw(cur,0);
-if(calm||cur>.1||location.hash)show(1);else{[[250,()=>pop('#i1',1)],[2050,()=>pop('#i1',0)],[2450,()=>pop('#i2',1)],[3950,()=>pop('#i2',0)],[4300,()=>$('#book').classList.add('in')],[6000,()=>show(0)]].forEach(([ms,f])=>setTimeout(()=>ready||f(),ms));addEventListener('scroll',()=>{if(!ready&&scrollY>8){pop('#i1',0);pop('#i2',0);show(0)}},{passive:true})}
+if(calm||cur>.1||location.hash)show(1);else{[[250,()=>pop('#i1',1)],[2050,()=>pop('#i1',0)],[2450,()=>pop('#i2',1)],[3950,()=>pop('#i2',0)],[4300,()=>$('#book').classList.add('in')],[6000,()=>show(0)]].forEach(([ms,f])=>setTimeout(()=>ready||f(),ms));}
 if(!window.HOLD)requestAnimationFrame(tick);window.OK=1;
 })().catch(e=>{window.ERR=String(e.stack);const l=$('#load');if(l)l.textContent='The story didn’t load. Refresh to try again.';console.error(e)});
