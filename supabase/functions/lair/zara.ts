@@ -1138,7 +1138,7 @@ async function doTask(t: Any) {
   if (gid && t.type === "write" && t.fid) {   // asked in a group: each boss gets their own link, so she knows who read it
     await textGroup(gid, "Done! I just texted you each a link.", boss); const o2 = TEAM_PHONES[bossKey(boss?.phone) === "steve" ? "aneesh" : "steve"], there = (await members(gid, [])).includes(o2.phone); if (there) { const p2 = await person({ phone: o2.phone }); if (p2) await textPerson(p2, `Here's what ${firstName(boss.name)} asked for in our group: ${await reviewLink(t.fid, bossKey(o2.phone))}`); }
   }
-  if (boss) await textPerson(boss, result);
+  if (boss) await textPerson(boss, result, "auto");
 }
 // One small, useful thing. Tried in order; the first that applies is done.
 async function oneThing(): Promise<string> {
@@ -1286,7 +1286,8 @@ export async function dash(b: Any, meRow: Any) {
     if (b.pick !== true && !Object.values(A).some(Boolean)) return { error: "Type your answer first." };
     const c = await resolveQ(Number(b.id), A, meRow.name || "A boss", b.pick === true); return c === "" && !(await db.from("zara_events").select("id").eq("id", Number(b.id)).neq("data->>state", "open").maybeSingle()).data ? { error: "That didn't save. Try again." } : { ok: true, said: b.pick ? "Got it. She'll pick." : "Got it. She added your answer." };
   }
-  if (b.action === "card") {   // fix the name and face on her texts, then send this boss her new card
+  if (b.action === "card") {
+    if (!boss) return { error: "Only Steve and Aneesh can do this." };   // fix the name and face on her texts, then send this boss her new card
     const r = await syncName(); await set("card", { v: r.ok ? CARD_V : "", ...r, at: nowIso() }); const bp = await person({ email: String(meRow.email).toLowerCase() }), sent = !!bp && await textPerson(bp, r.ok ? "New card, same number... save me as Zara and you're all set." : "Here's my new card... save me as Zara and you're all set.", "auto", true);
     return { ok: true, said: r.ok ? "Her name and photo are updated." : `Her name didn't update: ${r.why}`, before: r.before, after: r.after, why: r.why, sent };
   }
