@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
+import { mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -96,7 +96,8 @@ async function aiAsk(engine: string, niche: string, city: string, st: string) {
 const AI_IN = () => Number(env("OB_AI_IN_RATE") || 1.5), AI_OUT = () => Number(env("OB_AI_OUT_RATE") || 7.5), AI_GROUND = () => Number(env("OB_AI_GROUND_RATE") || 14) / 1000;
 const AI_ALERT_TO = () => env("OB_AI_ALERT") ? env("OB_AI_ALERT").split(",").map((x) => x.trim()).filter(Boolean) : OB_TEAM();
 // Google's paid prices, checked Dec 28, 2026 (USD per 1M tokens). The OB_AI_*_RATE secrets win when set.
-export const aiCost = (model: string, inT: number, outT: number) => { const lite = /lite/.test(model), a = env("OB_AI_IN_RATE") ? AI_IN() : lite ? 0.3 : 0.75, b = env("OB_AI_OUT_RATE") ? AI_OUT() : lite ? 2.5 : 3.75; return (inT * a + outT * b) / 1e6; };
+// Google doubles the bigger Flash model on Jan 1, 2027.
+export const aiCost = (model: string, inT: number, outT: number, at = new Date().toISOString()) => { const lite = /lite/.test(model), x2 = Date.parse(at) >= Date.parse("2027-01-01T08:00:00Z") ? 2 : 1, a = env("OB_AI_IN_RATE") ? AI_IN() : lite ? 0.3 : 0.75 * x2, b = env("OB_AI_OUT_RATE") ? AI_OUT() : lite ? 2.5 : 3.75 * x2; return (inT * a + outT * b) / 1e6; };
 // Busy or rate-limited models are retried, then the next model is tried, so a busy signal never leaves a rep without an answer.
 export async function gemini(kind: string, body: any, model = env("OB_AI_MODEL") || "gemini-flash-latest"): Promise<{ ok: boolean; text: string; j: any }> {
   // Anything longer than a text (posts, plans, guides) gets the bigger Gemini and more time. It costs a cent or two a piece.
@@ -105,6 +106,7 @@ export async function gemini(kind: string, body: any, model = env("OB_AI_MODEL")
   const chain = [...(big ? [env("OB_AI_BIG") || "gemini-flash-latest"] : []), env("OB_AI_MODEL") || "gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-flash-latest"].filter((m, i, a) => a.indexOf(m) === i);
   void model;
   let last: any = { ok: false, text: "", j: {} };
+  if (!await mayThink(kind)) return { ok: false, text: "", j: { error: { message: "Zara is off" } } };
   const deadline = Date.now() + (kind === "z-build" ? 125000 : big ? 80000 : 45000);
   for (const m of chain) {
     for (let k = 0; k < 2 && Date.now() < deadline; k++) {
@@ -1749,6 +1751,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const said = String(d.text || "").trim(), justYes = said.length < 40 && !said.includes("?") && /^\W*(y|yes|yeah|yea|yep|yup|sure|ok|okay|please|absolutely|definitely|sounds good|go ahead|hi|hey|hello|thanks|thank you|got it|great|perfect)\b/i.test(said) || !/[a-z0-9]/i.test(said);
       // After hours only teammates get an answer. Partners are first in line at 9.
       const mate = Object.values(TEAM_PHONES).some((t) => t.phone === inv.phone) || await isTeamEmail(inv.email);
+      if (!STOPS.test(said)) { const off = await offNote("r:" + inv.id, inv.name, said); if (off !== null) { if (off) await obText(inv, off, false, 3, "ai"); if ((await duty()).mode !== "gone") await hold("r:" + inv.id, "rep", { inv: inv.id }); return json(req, { ok: true }); } }
       if (!working() && !mate && !STOPS.test(said)) { await hold("r:" + inv.id, "rep", { inv: inv.id }); return json(req, { ok: true }); }
       const job = (async () => {
         if (!sent) { await new Promise((ok) => setTimeout(ok, env("Z_FAST") ? 0 : 3000)); await obText(inv, inv.signed_at ? obHubSms(inv) + "\n\nAnd here's my card so you can save me." : obLinkSms(inv), true, 6); }

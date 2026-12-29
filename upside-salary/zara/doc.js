@@ -17,11 +17,25 @@ const text = b => b.raw.replace(/^## /, '').replace(/^\s*\u2022\s*/, '').trim();
 const put = (b, t) => (b.k === 'h' && /^## /.test(b.raw) ? '## ' : b.k === 'li' ? (b.in ? '  ' : '') + '\u2022 ' : '') + t.trim();
 const link = t => t.replace(/\b((?:https:\/\/)?(?:[a-z0-9-]+\.)*(?:localairegistry|lumiscognition)\.com(?:\/[^\s<]*)?)/gi, u => `<a href="${/^https/.test(u) ? u : 'https://' + u}" target="_blank" rel="noopener">${u}</a>`);
 const tel = t => t.replace(/\((\d{3})\) (\d{3})-(\d{4})/g, (m, a, b, c) => `<a href="sms:+1${a}${b}${c}">${m}</a>`);
+/* a question with tap choices. Her pick is already on, and "Something else" opens a box to type in. */
+function picks(g, have = '') {
+  const got = have ? have.split('; ') : null, on = got ? g.opts.flatMap((x, i) => got.includes(x.t) ? [i] : []) : g.pick || [], own = got ? got.filter(v => !g.opts.some(x => x.t === v)).join('; ') : '', hers = g.pick || [];
+  const b = (x, i) => `<button type="button" role="${g.many ? 'checkbox' : 'radio'}" aria-checked="${on.includes(i) && !(own && !g.many)}" data-o="${i}"><i></i><span>${!g.many && hers.includes(i) ? '<em>Zara’s pick</em>' : ''}<b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}</span></button>`;
+  return `<div class="pk" data-slot="${esc(g.slot)}"${g.many ? ' data-many' : ''}${on.length || own ? '' : ' data-none'}><p class="pkq" id="k${esc(g.slot).replace(/\W/g, '')}">${esc(g.q)}${g.many ? '<small>Tap all that fit</small>' : ''}</p><div role="${g.many ? 'group' : 'radiogroup'}" aria-label="${esc(g.q)}">${g.opts.map(b).join('')}<button type="button" role="${g.many ? 'checkbox' : 'radio'}" aria-checked="${!!own}" data-o="x"><i></i><span><b>Something else</b></span></button></div><textarea rows="2" aria-label="Your own answer" placeholder="Type it here"${own ? '' : ' hidden'}>${esc(own)}</textarea></div>`;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest?.('.pk [data-o]'); if (!t) return; const k = t.closest('.pk'), on = t.getAttribute('aria-checked') === 'true', ta = k.querySelector('textarea'), many = 'many' in k.dataset; k.dataset.hit = 1;
+  if (!many) k.querySelectorAll('[data-o]').forEach(b => b.setAttribute('aria-checked', b === t)); else t.setAttribute('aria-checked', !on);
+  const x = k.querySelector('[data-o=x]').getAttribute('aria-checked') === 'true'; ta.hidden = !x; if (x && t.dataset.o === 'x') ta.focus();
+});
+/* every answer on the page: tapped, typed or both */
+const vals = root => Object.fromEntries([...root.querySelectorAll('.pk,textarea[data-slot]')].map(k => [k.dataset.slot, k.matches('textarea') ? k.value.trim() : [...k.querySelectorAll('[aria-checked=true]')].map(b => b.dataset.o === 'x' ? k.querySelector('textarea').value.trim() : b.querySelector('b').textContent).filter(Boolean).join('; ')]).filter(x => x[1]));
 function html(body, o = {}) {
   let s = '', ul = 0; const B = blocks(body), cl = () => { if (ul) { s += '</ul>'; ul = 0; } };
-  B.forEach((b, i) => { let t = esc(text(b)); t = t.replace(/\[([^\]]{2,})\]/g, (m, w) => o.slots?.some(g => esc(g.slot) === m) ? `<textarea class="fillin" rows="2" data-slot="${m}" placeholder="${w[0].toUpperCase() + w.slice(1)}" aria-label="${w}"></textarea>` : o.edit ? `<mark>${m}</mark>` : `<mark>${w}</mark>`); if (!o.edit) t = tel(link(t));
+  B.forEach((b, i) => { let t = esc(text(b)); t = t.replace(/\[([^\]]{2,})\]/g, (m, w) => o.slots?.some(g => esc(g.slot) === m && g.opts) ? picks(o.slots.find(g => esc(g.slot) === m)) : o.slots?.some(g => esc(g.slot) === m) ? `<textarea class="fillin" rows="2" data-slot="${m}" placeholder="${w[0].toUpperCase() + w.slice(1)}" aria-label="${w}"></textarea>` : o.edit ? `<mark>${m}</mark>` : `<mark>${w}</mark>`); if (!o.edit) t = tel(link(t));
     const at = o.edit ? ` data-b="${i}" contenteditable="true" spellcheck="true"` : o.tap ? ` data-b="${i}" tabindex="0" role="button"` : '';
     if (b.k === 'li') { if (!ul) { s += '<ul>'; ul = 1; } s += `<li${at}${b.in ? ' class="in"' : ''}>${t}</li>`; return; }
+    if (t.includes('class="pk"')) { cl(); s += t; return; } if (o.slots?.some(g => g.q === text(b))) { cl(); return; }
     cl(); s += b.k === 'h' ? `<h2${at}>${t}</h2>` : `<p${at}${i === 0 ? ' class="lead"' : ''}>${t}</p>`; });
   cl(); return s;
 }
@@ -41,5 +55,5 @@ function diff(a, b) {
   while (i < n || j < m) { if (i < n && j < m && A[i] === B[j]) { add(A[i], ''); i++; j++; } else if (i < n && (j >= m || T[i + 1][j] >= T[i][j + 1])) add(A[i++], 'del'); else add(B[j++], 'ins'); }
   fl(); return s.replace(/## /g, '');
 }
-return { esc, use, blocks, join, text, put, html, any, job, diff };
+return { picks, vals, esc, use, blocks, join, text, put, html, any, job, diff };
 })();

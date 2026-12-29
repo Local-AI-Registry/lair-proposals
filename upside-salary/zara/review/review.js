@@ -9,13 +9,13 @@ const set = v => { V = v; B = ZDoc.blocks(V.body); }, isQ = () => V.ask?.type ==
 function draw() {
   const a = V.ask, q = isQ(), can = V.boss && a && !q, G = q || (a && plan()) ? a.gaps : null; document.title = V.title + ' | From Zara';
   const top = `<div class="tp"><img src="../../zara.jpg" alt=""><div><b>${q ? `Zara has ${a.gaps.length === 1 ? 'a question' : a.gaps.length + ' questions'}` : a && plan() ? 'Zara has a plan' : a ? 'Needs your yes' : V.shared ? E(V.who) : 'From Zara'}</b><span>${V.shared ? '<button type="button" id="nw">Not you?</button>' : E(V.type === 'Draft' ? 'Piece' : V.type) + ', version ' + V.ver}</span></div>${V.base && !plan() ? `<button type="button" id="ch" aria-pressed="${show}">What changed</button>` : ''}</div>`;
-  const doc = show && V.base ? `<article class="pc"><h1>Since version ${V.base.ver}</h1><div class="df">${ZDoc.diff(V.base.body, V.body)}</div></article>` : ZDoc.any(V, { edit: edits(), tap: !edits() && !q && !show, slots: G });
+  const doc = show && V.base ? `<article class="pc"><h1>Since version ${V.base.ver}</h1><div class="df">${ZDoc.diff(V.base.body, V.body)}</div></article>` : ZDoc.any(V, { edit: edits(), tap: !edits() && !q && !show && !plan(), slots: G });
   const steps = l => `<ol>${l.map(x => `<li>${E(x)}</li>`).join('')}</ol>`;
   const after = said || V.done ? `<section class="nx ok"><h3>${V.done && !said ? `${E(one(V.done.by))} said yes` : 'Done'}</h3>${said ? `<p>${E(said)}</p>` : steps(V.next)}${V.live ? `<a class="go b" href="${E(V.live)}" target="_blank" rel="noopener">See the live page</a><button type="button" class="go" id="cp">Copy the link</button><a class="go" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(V.live)}" target="_blank" rel="noopener">Share on my LinkedIn</a>` : ''}</section>`
     : can ? `<section class="nx"><h3>${plan() ? 'When you say go' : 'When you approve'}</h3>${steps(V.next)}<button type="button" class="sw" role="switch" aria-checked="${auto}" id="sw"><span>Skip the ask next time<small>She’ll do ${KIND[V.kind]} without asking. Turn it off in her office.</small></span><i></i></button></section>` : '';
   const vs = V.vers.length > 1 ? `<section class="nx"><h3>Versions</h3><ul class="vs">${V.vers.map(v => `<li><b>Version ${v.ver}</b><span>${E(one(v.by || 'Zara'))}, ${day(v.at)}</span></li>`).join('')}</ul></section>` : '';
   $('#m').innerHTML = top + (edits() ? '<p class="tip" id="sv" role="status" style="padding:0 10px 14px">Tap any words and type. It saves as you go.</p>' : '') + doc + (!edits() && !q && !show && !plan() ? '<p class="tip">Tap any line to comment.</p>' : '') + after + (V.cmts?.length ? `<section class="nx cm"><h3>Comments</h3><ul>${V.cmts.map(c => `<li><b>${E(c.by)}</b><time>${day(c.at)}</time>${c.on ? `<q>${E(c.on)}</q>` : ''}<p>${E(c.t)}</p></li>`).join('')}</ul></section>` : '') + (plan() || isQ() ? '' : '<section class="nx"><button type="button" class="go s" id="pdf">Save as a PDF</button></section>') + vs + '<p class="priv">' + (V.shared ? 'The team can see who opens this and how much they read.' : 'Zara can see when you open this and how much you read.') + '</p>';
-  for (const [k, v] of Object.entries(a?.have || {})) { const i = [...document.querySelectorAll('.fillin')].find(x => x.dataset.slot === k); if (i) i.value = v; }
+  for (const [k, v] of Object.entries(a?.have || {})) { const g = G?.find(x => x.slot === k && x.opts), e = g && [...document.querySelectorAll('.pk')].find(x => x.dataset.slot === k); if (e) { e.outerHTML = ZDoc.picks(g, v); continue; } const i = [...document.querySelectorAll('.fillin')].find(x => x.dataset.slot === k); if (i) i.value = v; }
   mark(); bar();
 }
 const mark = () => notes.forEach(n => n.b != null && $(`[data-b="${n.b}"]`)?.classList.add('nt'));
@@ -24,7 +24,7 @@ function bar() {
   if (on != null) h = `<button type="button" id="ln">${V.shared ? 'Comment' : 'Leave a note'}</button><button type="button" class="b" id="dn">Done</button>`;
   else if (notes.length) h = `<button type="button" id="cl"${D}>Clear</button><button type="button" class="b" id="sn"${D}>${V.shared ? 'Post' : 'Send'} ${notes.length} ${V.shared ? 'comment' : 'note'}${notes.length > 1 ? 's' : ''}</button>`;
   else if (isQ()) h = (V.boss ? `<button type="button" id="pk"${D}>You pick, Zara</button>` : '') + `<button type="button" class="b" id="an"${D}>Send answer${a.gaps.length > 1 ? 's' : ''}</button>`;
-  else if (a && V.boss && plan()) { h = `<button type="button" id="nt"${D}>Change the plan</button><button type="button" class="b" id="ys"${D}>${busy ? 'Working' : 'Go ahead'}</button>`; tip = 'Skip any question. She’ll pick.'; }
+  else if (a && V.boss && plan()) { h = `<button type="button" id="nt"${D}>Change the plan</button><button type="button" class="b" id="ys"${D}>${busy ? 'Working' : 'Looks good, go'}</button>`; }
   else if (a && V.boss) h = `<button type="button" id="nt"${D}>Ask Zara to fix it</button><button type="button" class="b" id="ys"${D}>${busy ? 'Working' : 'Approve'}</button>`;
   else if (!said && !plan()) h = `<button type="button" id="nt"${D}>${V.shared ? 'Leave a comment' : V.live ? 'Ask Zara to change it' : 'Leave a note'}</button>`;
   b.hidden = !h && !err; b.firstElementChild.innerHTML = (err ? `<p role="alert">${E(err)}</p>` : tip ? `<p class="pic">${tip}</p>` : '') + h;
@@ -56,14 +56,14 @@ const run = (p, then) => { busy = true; err = ''; bar(); p.then(j => { busy = fa
 async function post() { if (!await save()) return; run(api('notes', { notes }), () => { notes = []; setTimeout(() => $('.cm')?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 80); }); }
 function sheet(i) {
   const b = i != null && B[i], old = i != null && notes.find(n => n.b === i);
-  d.innerHTML = `<form method="dialog"><h3>${V.shared ? 'Your comment' : b ? 'Note on this line' : plan() ? 'What should change?' : 'Tell Zara what to fix'}</h3>${b ? `<p style="color:#5d6372">${E(ZDoc.text(b).slice(0, 140))}</p>` : ''}<textarea id="no" rows="4" aria-label="Your note" placeholder="${b ? 'Like: too long, sounds stiff' : plan() ? 'Like: make it for people in Texas first' : 'Like: make it shorter and add the bonus'}">${E(old?.t || '')}</textarea><div class="r"><button type="button" id="dx">Cancel</button><button type="submit" class="b">${V.shared ? 'Post' : 'Add note'}</button></div></form>`;
+  d.innerHTML = `<form method="dialog"><h3>${V.shared ? 'Your comment' : b ? 'Note on this line' : plan() ? 'What should change?' : 'Tell Zara what to fix'}</h3>${b ? `<p style="color:#5d6372">${E(ZDoc.text(b).slice(0, 140))}</p>` : ''}<textarea id="no" rows="4" aria-label="Your note" placeholder="${b ? 'Like: too long, sounds stiff' : plan() ? 'Like: make it for Texas first' : 'Like: make it shorter and add the bonus'}">${E(old?.t || '')}</textarea><div class="r"><button type="button" id="dx">Cancel</button><button type="submit" class="b">${V.shared ? 'Post' : 'Add note'}</button></div></form>`;
   d.showModal(); $('#no').focus(); $('#dx').onclick = () => d.close();
   d.querySelector('form').onsubmit = e => { e.preventDefault(); const t = $('#no').value.trim(); notes = notes.filter(n => i == null || n.b !== i); if (t) notes.push({ b: i, p: b ? ZDoc.text(b) : '', t }); d.close(); if (t && V.shared) post(); };
 }
 d.addEventListener('close', () => { on = null; document.querySelectorAll('.nt').forEach(e => e.classList.remove('nt')); mark(); bar(); });
 document.addEventListener('mousedown', e => { if (e.target.closest('#ln,#dn')) e.preventDefault(); });
 document.addEventListener('click', async e => {
-  if (!V) return; const t = e.target.closest('button,a,[data-b],.fillin'); if (t?.closest('.who')) return; if (!t || t.matches('a,.fillin') || d.contains(t) || t.isContentEditable) return;
+  if (!V) return; const t = e.target.closest('button,a,[data-b],.fillin'); if (t?.closest('.who')) return; if (!t || t.matches('a,.fillin,[data-o]') || d.contains(t) || t.isContentEditable) return;
   if (t.dataset.b) return sheet(+t.dataset.b);
   if (t.id === 'pdf') { if (await save()) print(); }
   if (t.id === 'nw') { if (!await save()) return; who = ''; start(); }
@@ -74,11 +74,11 @@ document.addEventListener('click', async e => {
   if (t.id === 'nt') sheet(null);
   if (t.id === 'cl') { notes = []; draw(); }
   if (t.id === 'cp') navigator.clipboard.writeText(V.live).then(() => { t.textContent = 'Copied'; });
-  const vals = {}; document.querySelectorAll('.fillin').forEach(i => { if (i.value.trim()) vals[i.dataset.slot] = i.value.trim(); });
+  const vals = ZDoc.vals(document);
   if (t.id === 'ys') { if (!await save()) return; run(api('yes', { auto, vals }).then(async j => ({ ...(await api('view')), said: j.said })), done); }
   if (t.id === 'sn' && V.shared) return post();
   if (t.id === 'sn') { if (!await save()) return; run(api('notes', { notes }).then(async j => ({ ...(await api('view')), said: j.said })), () => { notes = []; done(); }); }
-  if (t.id === 'an') { if (!Object.keys(vals).length) return $('.fillin')?.focus(); run(api('answer', { vals })); }
+  if (t.id === 'an') { if (!Object.keys(vals).length) { const n = $('.fillin,.pk'); n?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return n?.focus?.(); } run(api('answer', { vals })); }
   if (t.id === 'pk') run(api('answer', { pick: true, vals: {} }));
 });
 addEventListener('beforeunload', e => { if (dirty) { save(); e.preventDefault(); } });
