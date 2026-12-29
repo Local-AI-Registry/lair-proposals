@@ -609,9 +609,11 @@ async function agreements() {
   const { data: docs } = await db.from("zara_events").select("id,at,data").eq("kind", "doc").order("at", { ascending: false }).limit(500);
   return (iv || []).filter((i: Any) => !isTest(i.name)).map((i: Any) => { const x = (docs || []).find((d: Any) => d.data?.inv === i.id); return { inv: i.id, name: i.name, signed: i.signed_at, where: i.profile?.ext ? i.profile.ext.where || "PandaDoc" : "", doc: x?.id || null, file: x?.data?.name || "" }; });
 }
+// Did her last real web search work? The 3 hour pause above only says when to try again.
+const searchWorks = async () => { const { data } = await db.from("ob_ai_usage").select("ok").eq("grounded", true).order("at", { ascending: false }).limit(1); return !!data?.[0]?.ok; };
 // What she can and can't do today, and what turns the rest on.
 async function abilities() {
-  const g = await get("google", null), off = await noSearch(), { data: u } = await db.from("ob_ai_usage").select("ok,err").order("at", { ascending: false }).limit(12), first = (u || []).find((x: Any) => x.ok || /prepay|credit|billing/i.test(x.err || "")), broke = !!first && !first.ok;
+  const g = await get("google", null), off = !await searchWorks(), { data: u } = await db.from("ob_ai_usage").select("ok,err").order("at", { ascending: false }).limit(12), first = (u || []).find((x: Any) => x.ok || /prepay|credit|billing/i.test(x.err || "")), broke = !!first && !first.ok;
   return [
     { id: "ai", on: !broke, name: "Think and write", why: broke ? "Her AI credit ran out. She can't write or reply until you add more." : "She can plan, write and answer.", btn: "Add credit", link: "https://aistudio.google.com/projects", urgent: broke },
     { id: "text", on: !!env("BLOOIO_KEY"), name: "Text people", why: "She texts people she's met. Texts to grow the team wait for your yes." },
@@ -836,7 +838,7 @@ export async function dash(b: Any, meRow: Any) {
   const { data: tasks } = await db.from("zara_tasks").select("id,what,due_at,status,result").neq("type", "followup").in("status", ["open", "doing"]).order("due_at").limit(20);
   const g = await get("google", null), bud = await budget();
   const { data: tdy } = await db.from("ob_ai_usage").select("cost_usd,kind").gte("at", new Date(Date.now() - 864e5).toISOString()).limit(5000);
-  return { boss, place: PLACE, files, asks, past, can: await abilities(), agreements: boss ? await agreements() : null, searchOff: await noSearch(), meets: !!env("RECALL_KEY"), lessons: await get("lessons", {}), me: { name: meRow.name }, now: await get("now", {}), working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: await get("hobby", { name: "birding" }), goals: ((await get("goals", { list: [] })).list || []).length ? (await get("goals", {})).list : [TEAM_JOB], tasks: tasks || [], budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
+  return { boss, place: PLACE, files, asks, past, can: await abilities(), agreements: boss ? await agreements() : null, searchOff: !await searchWorks(), meets: !!env("RECALL_KEY"), lessons: await get("lessons", {}), me: { name: meRow.name }, now: await get("now", {}), working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: await get("hobby", { name: "birding" }), goals: ((await get("goals", { list: [] })).list || []).length ? (await get("goals", {})).list : [TEAM_JOB], tasks: tasks || [], budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
 }
 export async function cronKey() { return String((await get("cron", {})).k || ""); }
 
