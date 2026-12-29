@@ -726,7 +726,7 @@ const PLAYBOOK = `How you build a sales team, in 6 steps:
 6 Coach it: practice every week, 1 fix at a time. Ask first, tell second. Coach the middle of the team, it moves the most.
 Also: same clear steps for every deal, write back to a lead within the hour, always have a reason to write.`;
 const STEPS = ["Size it", "Hire it", "Start it", "Map it", "Coach it", "Pay it"];
-const jobs = async () => { const g = (await get("goals", { list: [] })).list || []; return g.length ? g.join("; ") : TEAM_JOB; };
+const jobs = async () => { const g = (await get("goals", { list: [] })).list || [], t = await get("kpi", {}), k = KPI.filter(([x]) => t[x]).map(([x, n]) => `${n}: ${t[x]} this quarter`); return [g.length ? g.join("; ") : TEAM_JOB, ...k].join("; "); };
 async function teamFacts() {
   const { data } = await db.from("ob_invites").select("id,name,email,phone,sent_at,first_open_at,signed_at,profile").eq("archived", false).limit(300);
   const { data: mm } = await db.from("ob_marcus").select("invite_id,mem").limit(300); const M: Any = {}; for (const m of mm || []) M[m.invite_id] = m.mem || {};
@@ -1089,6 +1089,7 @@ async function finishFile(id: Any) {
   }
   const kind = kindOf(f.data.type); if (!needsYes(f)) { await db.from("zara_events").update({ data: { ...f.data, state: "ready", by: "Zara", ok_at: nowIso() } }).eq("id", f.id); return; }
   if ((await get("auto", {}))[kind]) { await approveFile(f, "Auto-approve"); return; }
+  for (const a of await askRows()) if (a.data.file === f.id) await db.from("zara_events").delete().eq("id", a.id);   // 1 ask per piece, always the newest
   await askBoss(kind === "job" ? "job" : "file", kind === "job" ? "Our job post is ready for you." : kind === "pay" ? `I have a pay idea: ${f.title}.` : `${f.title} is ready for you.`, f.data.why || "", { file: f.id, ...(f.data.want ? { who: f.data.want } : {}) });
 }
 // Someone answered, or it's time to pick. Claimed first, so two answers can't both land.
@@ -1178,7 +1179,18 @@ async function runJobs() {
   await set("jobs", { list: L.filter((j) => !(j.every === "once" && j.last)) });
 }
 async function recap() { const k = await desk1(await fileRows()), w = k.wins.map((x) => `${x.n} ${{ signed: "signed", back: "came back", opened: "opened the package", wrote: "wrote back" }[x.res as string]}`), y = k.people.filter((x) => x.st === "ask").map((x) => x.n); return `${w.length ? `This week ${w.join(", ")}.` : "No big moves yet this week."} ${k.hire.you || ""} ${y.length ? `I have a text ready for ${y.join(" and ")}, just tap send.` : ""}`.replace(/\s+/g, " ").trim() + ` ${PAGE}`; }
+/* ---------- goals and the numbers that matter ---------- */
+const KPI: [string, string, string][] = [["leads", "Leads from partners", "Owners our partners brought in"], ["signed", "New partners signed", "Signed since the quarter started"], ["active", "Partners at work", "Used the hub in the last 14 days"], ["apply", "People who applied", "From our job post"]];
+const qStart = (d = PT()) => fromPT(d.getFullYear(), Math.floor(d.getMonth() / 3) * 3, 1, 0).toISOString();
+async function kpis() {
+  const q = qStart(), t = await get("kpi", {}), P = await partners(), ids = P.map((x: Any) => x.i.id), { data: L } = ids.length ? await db.from("ob_leads").select("id").in("invite_id", ids).gte("at", q).limit(1000) : { data: [] }, { data: ap } = await db.from("zara_events").select("person_id").eq("kind", "text_in").ilike("body", "%i'd like to apply%").gte("at", q).limit(300);
+  const now: Any = { leads: (L || []).length, signed: P.filter((x: Any) => x.i.signed_at >= q).length, active: P.filter((x: Any) => x.stage === "start" && x.i.last_seen_at && Date.parse(x.i.last_seen_at) > Math.max(Date.now() - 14 * DAY1, Date.parse(x.i.signed_at) + 36e5)).length, apply: new Set((ap || []).map((a: Any) => a.person_id)).size }, d = PT();
+  return { q: `Q${Math.floor(d.getMonth() / 3) + 1} ${d.getFullYear()}`, list: KPI.map(([k, n, s]) => ({ k, n, s, now: now[k], to: Number(t[k]) || 0 })) };
+}
 /* ---------- performance review ---------- */
+// Once a quarter she asks for it herself, on the first workday. The quiz sits on her desk for 2 weeks.
+const reviewDue = async () => { const q = qStart(); return Date.now() - Date.parse(q) < 14 * 864e5 && !((await get("perf", {})).list || []).some((x: Any) => x.at >= q); };
+async function askReview(): Promise<boolean> { const q = qStart(); if ((await get("perfask", {})).q === q || !await reviewDue()) return false; const p = await person({ phone: TEAM_PHONES.steve.phone }); if (!p || await streak(p) >= 1) return false; await set("perfask", { q }); return !!await textPerson(p, `It's review time! 5 taps and tell me 1 thing to do better... I take it seriously: ${PAGE}?v=review`); }
 const PERF: [string, string, string][] = [["move", "Gets people moving", "work"], ["write", "Writes things I'd send", "writing"], ["follow", "Finishes what she starts", "work"], ["true", "Tells it straight", "work"], ["easy", "Easy to work with", "texts"]];
 async function perfReview(by: Any, b: Any): Promise<Any> {
   const sc = Object.fromEntries(PERF.map(([k]) => [k, Math.max(0, Math.min(5, Math.round(Number(b.scores?.[k]) || 0)))])), keep = human(b.keep || "", 600), fix = human(b.fix || "", 900); if (!Object.values(sc).some(Boolean)) return { error: "Tap at least 1 score first." };
@@ -1212,7 +1224,8 @@ const knowLine = async (p: Any) => { const a = await get("knowask", {}), q = a.w
 async function askKnow(): Promise<boolean> {
   const got = await get("know", {}), a = await get("knowask", {}), next = KNOW.find((x) => !got[x.k]); if (!next) return false;
   const miss = a.k && !got[a.k] ? (a.miss || 0) + 1 : 0; if (Date.now() - Date.parse(a.at || 0) < (miss >= 3 ? 7 * 864e5 : 20 * 36e5)) return false;   // 3 with no answer: she lets it rest a week
-  const p = await person({ phone: TEAM_PHONES.steve.phone }); if (!p) return false; const n = KNOW.filter((x) => got[x.k]).length;
+  // Only 3 or so texts in a row get through with no answer, so small questions never use up a spot the real work needs.
+  const p = await person({ phone: TEAM_PHONES.steve.phone }); if (!p || await streak(p) >= 1) return false; const n = KNOW.filter((x) => got[x.k]).length;
   await set("knowask", { k: next.k, who: p.id, at: nowIso(), miss });
   return !!await textPerson(p, `${n ? "Quick one so I get the business better..." : "Can I ask you 1 easy question a day? It helps me help you..."} ${next.q} ${next.o.slice(0, 3).map((x) => x[0].replace(/^[A-Z](?![A-Z])/, (c) => c.toLowerCase())).join(", ")}, or something else?`);
 }
@@ -1587,6 +1600,7 @@ async function oneThing(): Promise<string> {
     const o = await ask("z-plan", `${await me()}\n${clock()}\nReturn JSON only: {"plan":"your plan for today, first person, 2 or 3 short sentences"}`, `Goals: ${await jobs()}\nOpen tasks: ${JSON.stringify(tasks || [])}\n${TRUTH}\nNewest partners: ${(reps || []).map((r: Any) => `${r.name}: ${r.profile?.held ? "on the list, not contacted yet" : r.signed_at ? "signed" : r.first_open_at ? "reading their package" : "hasn't opened it"}`).join("; ")}\nOnly use these facts.`);
     if (o?.plan) { await log({ kind: "think", title: "Planned my day", body: human(o.plan) }); return "plan"; }
   }
+  if (!late && await askReview()) return "review";
   if (!late && h >= 10 && did.know !== today) { await mark("know", today); if (await askKnow()) return "know"; }
   // People first: whoever is stuck gets a text written, 3 a day. At night she writes them so they're ready in the morning.
   const nn = did.nudge?.d === today ? did.nudge.n : 0;
@@ -1747,11 +1761,13 @@ export async function dash(b: Any, meRow: Any) {
   if (b.action === "cap") { const n = Math.round(Number(b.usd)); if (!CAPS.includes(n)) return { error: "Pick one of the amounts. Nothing changed." }; await setCap(n, meRow.name || "A boss"); return { ok: true, said: `Saved. She stops at $${n} a month.` }; }
   if (b.action === "know") { if (!boss) return { error: "Only Steve and Aneesh can answer these." }; const w = await person({ email: String(meRow.email).toLowerCase() }) || await person({ phone: TEAM_PHONES.steve.phone }); return await knowPut(w, String(b.k || ""), String(b.v || "")) ? { ok: true } : { error: "Pick an answer first." }; }
   if (b.action === "better") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; const f = await fileOf(Number(b.id)), w = await person({ phone: TEAM_PHONES.steve.phone }); if (!f || !w || !MAKES.some((m) => m.t === f.data.type)) return { error: "I can't redo that one." }; await better(f, w); return { ok: true, said: "She's redoing it now." }; }
-  const lead = ["book", "job", "jobx", "taskx", "perf", "rule", "want"].includes(b.action) ? await person({ email: String(meRow.email).toLowerCase() }) || await person({ phone: TEAM_PHONES.steve.phone }) : null;
+  const lead = ["goals", "kpi", "book", "job", "jobx", "taskx", "perf", "rule", "want"].includes(b.action) ? await person({ email: String(meRow.email).toLowerCase() }) || await person({ phone: TEAM_PHONES.steve.phone }) : null;
   if (lead && !boss) return { error: "Only Steve and Aneesh can do that." };
   if (b.action === "book") { const pg = BOOK.find((x) => x.k === b.k), v = human(b.v || "", 300); if (!pg || !v) return { error: "Pick 1 first." }; await set("book", { ...(await get("book", {})), [pg.k]: v }); await log({ kind: "learn", title: `${firstName(lead.name)} wrote in my culture book`, body: `${pg.h}: ${v}`, person_id: lead.id }); return { ok: true }; }
   if (b.action === "rule") { const x = human(b.r || "", 180); if (x.length < 8) return { error: "Write a little more so she gets it." }; await learn(lead, x, "a rule her boss wrote in her diary", x); return { ok: true }; }
   if (b.action === "perf") return await perfReview(lead, b);
+  if (b.action === "goals") { const l = (Array.isArray(b.list) ? b.list : []).map((x: Any) => human(x || "", 160)).filter((x: string) => x.length > 3).slice(0, 5); await set("goals", { list: l, by: lead.name }); await log({ kind: "todo", title: `${firstName(lead.name)} set my goals`, body: l.join(". ") || "None right now.", person_id: lead.id }); return { ok: true }; }
+  if (b.action === "kpi") { const t: Any = {}; for (const [k] of KPI) { const n = Math.round(Number(b.to?.[k])); if (n > 0 && n < 1e5) t[k] = n; } await set("kpi", t); return { ok: true }; }
   if (b.action === "want") { const w = await get("want", {}); await set("want", { ...w, [String(b.k).slice(0, 24)]: nowIso() }); return { ok: true }; }
   if (b.action === "job") {
     const what = human(b.what || "", 300), kind = ["write", "research", "remind", "recap"].includes(b.kind) ? b.kind : "write", every = EVERY[b.every] ? b.every : "once", L = await jobsOf(); if (what.length < 4) return { error: "Say what she should do first." }; if (L.length >= 25) return { error: "That's a full plate. Take 1 job off first." };
@@ -1844,7 +1860,7 @@ export async function dash(b: Any, meRow: Any) {
   // The hours she really worked in the last 7 days, from what she did and every time she had to think.
   const wk7 = new Date(Date.now() - 7 * 864e5).toISOString(), hrs = new Set<number>(), grab = async (t: string, f: (q: Any) => Any) => { for (let i = 0; i < 8; i++) { const { data } = await f(db.from(t).select("at").gte("at", wk7)).order("at").range(i * 1000, i * 1000 + 999); for (const x of data || []) hrs.add(Math.floor(Date.parse(x.at) / 36e5)); if ((data || []).length < 1000) break; } };
   await grab("zara_events", (q) => q.not("kind", "in", "(text_in,email_in,rev,shr,cmt,ver,meet_line,held)")); await grab("ob_ai_usage", (q) => q.like("kind", "z-%"));
-  return { boss, board, desk, hours: [...hrs].sort((a, b) => a - b), duty: { ...dutyView, at: dt.back }, auto: await get("auto", {}), next: NEXT, clips: await get("clips", {}), place: PLACE, files, asks, past, can: boss ? await abilities() : [], agreements: boss ? await agreements() : null, searchOff: !await searchWorks(), meets: !!env("RECALL_KEY"), lessons: { ...(await get("lessons", {})), boss: (await rules()).map((x) => x.r) }, rules: boss ? (await rules()).slice().reverse() : [], know: boss ? await knowView() : null, book: { got: await bookSet(), pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: await jobsOf(), perf: boss ? (await get("perf", {})).list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: await get("want", {}), me: { name: meRow.name }, now: await get("now", {}), working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: await get("hobby", { name: "chess" }), goals: ((await get("goals", { list: [] })).list || []).length ? (await get("goals", {})).list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
+  return { boss, board, desk, hours: [...hrs].sort((a, b) => a - b), duty: { ...dutyView, at: dt.back }, auto: await get("auto", {}), next: NEXT, clips: await get("clips", {}), place: PLACE, files, asks, past, can: boss ? await abilities() : [], agreements: boss ? await agreements() : null, searchOff: !await searchWorks(), meets: !!env("RECALL_KEY"), lessons: { ...(await get("lessons", {})), boss: (await rules()).map((x) => x.r) }, rules: boss ? (await rules()).slice().reverse() : [], know: boss ? await knowView() : null, book: { got: await bookSet(), pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: await jobsOf(), kpi: await kpis(), reviewDue: boss && await reviewDue(), perf: boss ? (await get("perf", {})).list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: await get("want", {}), me: { name: meRow.name }, now: await get("now", {}), working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: await get("hobby", { name: "chess" }), goals: ((await get("goals", { list: [] })).list || []).length ? (await get("goals", {})).list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
 }
 export async function setClip(n: string, u: string) { const c = { ...(await get("clips", {})), [n]: u }; await set("clips", c); return c; }
 export async function cronKey() { return String((await get("cron", {})).k || ""); }

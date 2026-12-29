@@ -138,7 +138,8 @@ async function geminiOnce(kind: string, body: any, model: string, wait = 0): Pro
   // The free Gemini plan has no web search at all and answers "quota". That isn't the credit running out, so no alert.
   const noSearch = !ok && grounded && /exceeded your current quota/i.test(err || "");
   if (noSearch) await searchIsOff();
-  if (!ok && !noSearch && /prepay|credit|billing|quota|exhaust/i.test(err || "")) await aiAlert("depleted", `Gemini stopped working: ${err}`);
+  // "Exceeded your current quota" is the free plan saying slow down. It clears by itself, so it's never an alarm to the team.
+  if (!ok && !noSearch && /prepay|prepaid|credit|depleted|payment/i.test(err || "") && !/exceeded your current quota/i.test(err || "")) await aiAlert("depleted", `Gemini stopped working: ${err}`);
   const text = ok ? (j.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join("") : "";
   return { ok, text, j };
 }
