@@ -34,8 +34,9 @@
       var v = t[f[0]]; if (v == null || v === '') return;
       if (f[2] === 'text') { o[f[0]] = String(v).trim().slice(0, 300) || f[3]; return; }
       v = Number(v); if (!isFinite(v)) return;
-      o[f[0]] = Math.min(f[5], Math.max(f[4], Math.round(v * 100) / 100));
+      o[f[0]] = Math.min(f[0] === 'pct_lead' && +t.kept === 1 ? 15 : f[5], Math.max(f[4], Math.round(v * 100) / 100));   // kept: pay agreed before this platform
     });
+    if (+t.kept === 1) o.kept = 1;
     return o;
   }
   function money(n) { return '$' + Math.round(n).toLocaleString('en-US'); }

@@ -73,6 +73,11 @@ Never edit the built files in the `salesops` repo by hand, or the redirect stubs
 - Only use stats we have a source for (see the Stats course in `training.js`).
 - Make the company look big: real team, real logos.
 
+## Booking links and people who already signed (Dec 28, 2026)
+- **Who takes the calls:** `bookFor()` in onboard.ts. A rep's link opens the calendar of whoever they report to. Aneesh's reps get the joint Aneesh and Steve calendar, Bridgette's get hers. Override with `OB_BOOK_URL`, `OB_BOOK_BRIDGETTE`, `OB_BOOK_STEVE`, `OB_BOOK_ERIC`. Links never change, so moving a rep moves their link.
+- **Already signed elsewhere:** `ob-invite` with `ext: { signed: "YYYY-MM-DD" }` keeps their old pay (`terms.kept`, up to a flat 15%), records an `external:` signature, and skips the pitch, the welcome series and new-rep deadlines. Their agreement page points to the copy they signed.
+- **Quiet add:** `load: true` contacts nobody. Their number sits in `profile.held` until someone taps **Say hello** (`ob-hello`).
+
 ## Zara Fontaine (the AI coach)
 - Zara replaced Marcus Hale in Dec 2026: same texting number, same history (internal names keep "marcus": `ob_marcus`, `ob-marcus`, `marcusAI()`).
 - Her portrait is the pencil "Job Fair" style from the Lumis campus (`lumis/campus/t/s106.webp`, the Job Fair's "Vera"), saved as `upside-salary/zara.jpg` and published at

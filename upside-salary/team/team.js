@@ -251,14 +251,16 @@
     var rows = [['Name', $('iname').value], ['Email', $('iemail').value], ['Mobile', $('iphone').value || 'None, email only'], ['Role', kind + ' · ' + $('itype').value], ['Title', $('ititle').value || $('ititlesel').value], ['Reports to', $('ireports').selectedOptions[0].textContent], ['Pay', payPlain(t)]];
     var go = { Name: 1, Email: 1, Mobile: 1, Role: 2, Title: 3, 'Reports to': 3, Pay: 3 };
     $('review').innerHTML = rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b>' + (go[r[0]] ? '<button type="button" class="redit" data-goto="' + go[r[0]] + '"' + (r[0] === 'Pay' ? ' data-open="pct"' : '') + '>Edit</button>' : '') + '</div>'; }).join('') +
-      '<p class="cs">They get a branded welcome email' + ($('iphone').value ? ' and two texts, a welcome and an intro from Zara,' : '') + ' with their own onboarding&nbsp;package.</p>';
+      (isExt() ? '<p class="cs">Zara says hello' + ($('iphone').value ? ' by text and email' : ' by email') + ' and sends their dashboard. Nothing to&nbsp;sign.</p>' : '<p class="cs">They get a branded welcome email' + ($('iphone').value ? ' and two texts, a welcome and an intro from Zara,' : '') + ' with their own onboarding&nbsp;package.</p>');
   }
   $('invopen').onclick = function () { openInv(true); };
   $('fab').onclick = function () { openInv(true); };
   $('invclose').onclick = function () { openInv(false); };
   $('idone').onclick = function () { openInv(false); };
   $('ianother').onclick = function () { resetInv(); capNote(); goStep(1); };
-  $('inext').onclick = function () { if (STEP === 1 && !step1ok()) return; goStep(STEP + 1); };
+  $('inext').onclick = function () {     if (STEP === 1 && !step1ok()) return;
+    if (STEP === 2) { $('ierr').textContent = isExt() && !$('iext').value ? 'Pick the date they signed.' : ''; if ($('ierr').textContent) return; }
+    goStep(STEP + 1); };
   $('iback').onclick = function () { goStep(Math.max(1, STEP - 1)); };
   $('review').addEventListener('click', function (e) { var b = e.target.closest('[data-goto]'); if (!b) return; var n = +b.getAttribute('data-goto'); goStep(n); if (b.getAttribute('data-open') === 'pct') { var d = document.querySelector('#iterms details.tadv'); if (d) { d.open = true; setTimeout(function () { d.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); } } });
   $('invform').addEventListener('click', function (e) { if (e.target === $('invform')) openInv(false); });
@@ -311,6 +313,8 @@
     T.fields.forEach(function (f) { var el = $(pre + 't_' + f[0]); if (el) o[f[0]] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : el.value; });
     if (pre === 'i') { o.title = $('ititle').value.trim(); o.reports_to = $('ireports').value; }
     if (pre === 'e') { o.title = $('etitle').value.trim(); o.reports_to = $('ereports').value.trim(); }
+    if (pre === 'i' && isExt()) Object.assign(o, PRESETS[LASTP], { title: o.title, reports_to: o.reports_to });
+    if (pre === 'e' && DET && DET.invite && (DET.invite.terms || {}).kept) o.kept = 1;
     return T.clean(o);
   }
   function setTitle(v) {
@@ -323,9 +327,18 @@
     reg: { pct_lead: 5, bonus_team: 500, bonus_solo: 1500, pct_meet: 0, pct_close: 0, pct_intro: 0, intro_months: 0, intro_solo: 0, pct_lumis: 10, lumis_months: 12, title: 'Practice Growth Partner' },
     sen: { pct_lead: 5, bonus_team: 750, bonus_solo: 2000, pct_meet: 0, pct_close: 0, pct_intro: 0, intro_months: 0, intro_solo: 0, pct_lumis: 10, lumis_months: 12, title: 'Senior Practice Growth Partner' }
   };
+  // Deals signed before this platform. Same pay, no new agreement: Zara just says hello and sends the dashboard.
+  var K0 = { kept: 1, bonus_team: 0, bonus_solo: 0, pct_meet: 0, pct_close: 0, pct_intro: 0, intro_months: 0, intro_solo: 0, pct_lumis: 0, title: 'Referral Partner' };
+  PRESETS.k555 = Object.assign({}, K0, { pct_lead: 5, pct_meet: 5, pct_close: 5 });
+  PRESETS.k15 = Object.assign({}, K0, { pct_lead: 15 });
+  PRESETS.k5 = Object.assign({}, K0, { pct_lead: 5 });
+  function isExt() { return /^k/.test(LASTP); }
   var LASTP = 'reg';
   function setPreset(which) {
     LASTP = PRESETS[which] ? which : 'reg';
+    if ($('iextw')) { $('iextw').hidden = !isExt(); $('iext').max = new Date().toLocaleDateString('en-CA'); if (!isExt()) $('iext').value = ''; }
+    $('ibtn').textContent = isExt() ? 'Add them and say hello' : 'Send their onboarding package';
+    document.querySelectorAll('#iterms details.tadv').forEach(function (d) { d.hidden = isExt(); });
     var v = T.clean(PRESETS[LASTP]);
     termInputs('i', v, { main: $('tmain'), adv: $('tadv') });
     setTitle(v.title);
@@ -359,6 +372,7 @@
   $('invform').addEventListener('submit', function (e) {
     e.preventDefault(); $('ierr').textContent = '';
     var b = { name: $('iname').value.trim(), email: $('iemail').value.replace(/\s/g, '').toLowerCase(), phone: $('iphone').value.trim(), emp_type: $('itype').value, role: $('irole').value, notes: $('inote').value.trim(), terms: readTerms('i') };
+    if (isExt()) b.ext = { signed: $('iext').value, where: 'PandaDoc' };
     b.name = titleCase(b.name); var ok = true;
     ok = fieldErr($('iname'), b.name.split(' ').length < 2 ? 'Add their first and last name.' : '') && ok;
     ok = fieldErr($('iemail'), !EMAIL_RE.test(b.email) ? "That email doesn't look right." : '') && ok;
@@ -375,7 +389,7 @@
       $('sentmsg').textContent = f.replace(/&amp;/g, '&') + ' is on the list. Nothing else to do.';
       $('sentlist').innerHTML = li.map(function (x) { return '<li class="' + x[0] + '"><i>' + (x[0] === 'ok' ? '&#10003;' : x[0] === 'no' ? '!' : '&ndash;') + '</i><span>' + x[1] + '</span></li>'; }).join('');
       DATA.invites.unshift(Object.assign({ pages: {}, texts: [], link: j.link }, j.invite)); FILTER = 'all'; render(); select(j.invite.id); capNote(); resetInv();
-    }).catch(function (x) { $('ierr').textContent = x.message; }).finally(function () { $('ibtn').disabled = false; $('ibtn').textContent = 'Send their onboarding package'; });
+    }).catch(function (x) { $('ierr').textContent = x.message; }).finally(function () { $('ibtn').disabled = false; $('ibtn').textContent = isExt() ? 'Add them and say hello' : 'Send their onboarding package'; });
   });
 
   /* detail */
@@ -392,6 +406,8 @@
     var out = [];
     if ((i.shots || 0) >= 3 || (i.copies || 0) >= 6 || ((i.shots || 0) >= 2 && (i.copies || 0) >= 3))
       out.push({ c: 'red', h: 'Watch out', t: (i.shots || 0) + ' screenshots and ' + (i.copies || 0) + ' copies. They may be collecting our material. Hold back client lists and playbook details until they sign and prove out.' });
+    if (i.profile && i.profile.held) return [{ c: 'gray', h: 'Not contacted yet', t: i.signed_at ? 'Already signed. Tap Say hello and Zara sends one text and one email with their dashboard.' : 'Hasn\u2019t signed yet. Tap Say hello and Zara sends their package to sign.' }];
+    if (i.signed_at && i.profile && i.profile.ext) return [{ c: i.first_open_at ? 'green' : 'blue', h: i.first_open_at ? 'On the dashboard' : 'Zara said hello', t: 'Signed ' + new Date(i.signed_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' in ' + i.profile.ext.where + '. Their pay stays the same.' }];
     if (i.signed_at) {
       if (min < 5) out.push({ c: 'amber', h: 'Signed without reading', t: 'Only ' + dur(ms) + ' on the package before signing. Have Bridgette walk them through Sales 101 before their first call.' });
       else out.push({ c: 'green', h: 'Signed and did the reading', t: 'Read ' + seen + ' of ' + PAGES.length + ' pages. Ready for training with Bridgette and setup with Eric.' });
@@ -554,9 +570,9 @@
     var steps = PAGES.map(function (p) { var v = pg[p[0]]; var on = v && (v.opens || v.ms) || order.indexOf(p[0]) > -1; return '<li class="' + (on ? 'on' : '') + (lastEv && lastEv.page === p[0] ? ' stop' : '') + '"><i></i><b>' + p[1] + '</b><span>' + (perPage[p[0]] ? dur(perPage[p[0]]) : on ? 'Opened' : '') + (depth[p[0]] ? ' · ' + depth[p[0]] + '%' : '') + (lastEv && lastEv.page === p[0] ? ' · stopped here' : '') + '</span></li>'; }).join('') +
       '<li class="' + (i.signed_at ? 'on' : '') + '"><i></i><b>Signed</b><span>' + (i.signed_at ? new Date(i.signed_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '') + '</span></li>';
     $('pinfo').innerHTML = '<div class="pih"><button type="button" class="ibback2" id="ibclose" aria-label="Back to messages">&#8249; Messages</button>' + av(i.name) + '<h2>' + esc(i.name) + '</h2><p>' + esc(t.title) + '</p>' +
-      '<div class="pact"><button class="b sm" type="button" id="dpv">See what they see</button>' + (i.signed_at || i.archived ? '' : '<button class="b sm" type="button" id="dres">Resend</button>') + '</div></div>' +
+      '<div class="pact"><button class="b sm" type="button" id="dpv">See what they see</button>' + (i.archived ? '' : i.profile && i.profile.held ? '<button class="cta sm" type="button" id="dhello">Say hello</button>' : i.signed_at ? '' : '<button class="b sm" type="button" id="dres">Resend</button>') + '</div></div>' +
       ins.map(function (x) { return '<div class="ins ' + x.c + '"><b>' + x.h + '</b><p>' + esc(x.t) + '</p></div>'; }).join('') +
-      '<dl class="pdl"><dt>Email</dt><dd>' + esc(i.email) + '</dd>' + (i.phone ? '<dt>Phone</dt><dd>' + esc(fmtPhone(i.phone)) + '</dd>' : '') + '<dt>Invited</dt><dd>' + esc(byName(i)) + ', ' + new Date(i.sent_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</dd><dt>Role</dt><dd>' + esc(i.role) + ' · ' + esc(i.emp_type) + '</dd>' + (i.signed_at ? '<dt>Their link</dt><dd>' + ((i.refs && i.refs.clicks) || 0) + ' opens, ' + ((i.refs && i.refs.booked) || 0) + ' booked' + (i.code ? '<br><span style="color:#8C94A3">salesops.localairegistry.com/r/' + esc(i.code) + '</span>' : '') + '</dd>' : '') + (i.profile && i.profile.address ? '<dt>Address</dt><dd>' + esc(i.profile.address.formatted) + '</dd>' : '') + '<dt>Pay</dt><dd>' + esc(T.short(i.terms)) + '</dd><dt>Reports to</dt><dd>' + esc(String(t.reports_to || '').split(',')[0]) + '</dd>' + (i.city ? '<dt>Location</dt><dd>' + esc(i.city) + '</dd>' : '') + '</dl>' +
+      '<dl class="pdl"><dt>Email</dt><dd>' + esc(i.email) + '</dd>' + (i.phone || (i.profile && i.profile.held && i.profile.held.phone) ? '<dt>Phone</dt><dd>' + esc(fmtPhone(i.phone || i.profile.held.phone)) + '</dd>' : '') + '<dt>Invited</dt><dd>' + esc(byName(i)) + ', ' + new Date(i.sent_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</dd><dt>Role</dt><dd>' + esc(i.role) + ' · ' + esc(i.emp_type) + '</dd>' + (i.signed_at ? '<dt>Their link</dt><dd>' + ((i.refs && i.refs.clicks) || 0) + ' opens, ' + ((i.refs && i.refs.booked) || 0) + ' booked' + (i.code ? '<br><span style="color:#8C94A3">salesops.localairegistry.com/r/' + esc(i.code) + '</span>' : '') + '</dd>' : '') + (i.profile && i.profile.address ? '<dt>Address</dt><dd>' + esc(i.profile.address.formatted) + '</dd>' : '') + '<dt>Pay</dt><dd>' + esc(T.short(i.terms)) + '</dd><dt>Reports to</dt><dd>' + esc(String(t.reports_to || '').split(',')[0]) + '</dd>' + (i.city ? '<dt>Location</dt><dd>' + esc(i.city) + '</dd>' : '') + '</dl>' +
       '<h3 class="ph">Progress</h3><ol class="psteps">' + steps + '</ol>' +
       (lastEv ? '<h3 class="ph">Where they stopped</h3><div class="peek' + (phone ? ' ph' : '') + '"><div class="pbar"><i></i><i></i><i></i><span>' + (PN[lastEv.page] || lastEv.page) + (lastSec ? ' · ' + esc(lastSec) : '') + '</span></div><div class="pwin"><iframe id="peekf" tabindex="-1" loading="lazy" title="Where they stopped"></iframe></div></div><p class="cs">' + ago(lastEv.at, new Date().toISOString()) + ' on ' + (phone ? 'their phone' : 'a computer') + '</p>' : '') +
       (j.signature ? '<div class="dsig"><b>Signed</b> by ' + esc(j.signature.legal_name) + ' on ' + new Date(j.signature.signed_at).toLocaleString() + '<br><span>IP ' + esc(j.signature.ip || '') + ' · document ' + esc((j.signature.agreement_sha256 || '').slice(0, 12)) + '</span></div>' : '') +
@@ -588,6 +604,7 @@
       };
     }
     $('dpv').onclick = function () { preview(Object.assign({ link: j.link, pv: j.pv }, i)); };
+    if ($('dhello')) $('dhello').onclick = function () { var b = $('dhello'); b.disabled = true; b.textContent = 'Sending...'; api('ob-hello', { method: 'POST', body: JSON.stringify({ id: i.id }) }).then(function (r) { var k = DATA.invites.findIndex(function (v) { return v.id === i.id; }); if (k > -1) DATA.invites[k] = Object.assign({}, DATA.invites[k], r.invite); render(); capNote(); select(i.id); }).catch(function (e) { b.textContent = e.message; }); };
     if ($('dres')) $('dres').onclick = function () { var b = $('dres'); b.textContent = 'Sending...'; api('ob-resend', { method: 'POST', body: JSON.stringify({ id: i.id }) }).then(function (r) { b.textContent = r.ok ? (r.texted ? 'Email and text sent' : 'Email sent') : 'Email failed'; select(i.id); }).catch(function () { b.textContent = 'Email failed'; }); };
     if ($('dteam')) $('dteam').onclick = function () {
       var on = !i.team, btn = $('dteam'); btn.disabled = true;

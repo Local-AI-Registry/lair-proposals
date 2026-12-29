@@ -41,6 +41,13 @@
       if (r1) r1.textContent = 'Internally designated "' + T.internal_role + '." External title: '; }
     // Per-rep agreed disclosure: Section 11 is filled in with the wording already agreed, and the question is locked.
     if (T.disc_name && T.disc_what) { DISC.owns = true; DISC.name = T.disc_name; DISC.what = T.disc_what; DISC.agreed = true; discPaint(); var dq = document.querySelector('.discq'); if (dq) dq.hidden = true; var s11 = document.querySelector('[data-s11]'); if (s11) s11.textContent = 'including section 11 as we agreed,'; }
+    var ext = me.signed && /^external:/.test(me.signed.agreement_version || '') ? me.signed.agreement_version.slice(9) : '';
+    if (ext) {
+      // They signed before this platform. That copy is their agreement, so this page points to it instead of showing our template.
+      document.body.classList.add('ob-signed');
+      setTimeout(function () { var mn = document.querySelector('main'); if (mn) mn.innerHTML = '<section class="sec" style="text-align:center;padding:clamp(56px,10vw,120px) 20px"><span class="eye">Your agreement</span><h2><span class="g">You\u2019re already</span> signed.</h2><p style="max-width:34em;margin:18px auto 0">You signed on ' + fmt(me.signed.signed_at) + ' in ' + ext.replace(/[<>&"]/g, '') + '. That copy is your agreement, and nothing in it has changed. Need a copy? Text Zara.</p><p style="margin-top:26px"><a class="cta" href="../">Open your dashboard</a></p></section>'; }, 0);
+      return;
+    }
     if (me.signed) signedView(me.signed, me);
     if (location.hash === '#sign') setTimeout(function () { var s = document.getElementById('sign'); if (s) s.scrollIntoView({ block: 'start' }); }, 300);
   }
@@ -49,7 +56,7 @@
   /* Address with Google lookup (rep.js provides OBAddr). Typed addresses are accepted if lookup is unavailable. */
   var ADDR = null, sgaddr = document.getElementById('sgaddr');
   if (sgaddr) {
-    var hook = function () { if (window.OBAddr) window.OBAddr(sgaddr, document.getElementById('sgaddrs'), function (a) { ADDR = a; }); else setTimeout(hook, 300); };
+    var hook = function () { if (!document.getElementById('sgaddrs')) return; if (window.OBAddr) window.OBAddr(sgaddr, document.getElementById('sgaddrs'), function (a) { ADDR = a; }); else setTimeout(hook, 300); };
     hook(); sgaddr.addEventListener('input', function () { if (ADDR && sgaddr.value !== ADDR.formatted) ADDR = null; });
   }
   /* Section 11: disclosed business. They answer No or Yes, and the agreement text fills itself in. */

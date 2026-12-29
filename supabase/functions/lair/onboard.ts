@@ -54,8 +54,11 @@ function cleanTerms(t: any): Record<string, string | number> {
     const v = t[k];
     if (u === "text") { o[k] = (typeof v === "string" && v.trim()) ? v.trim().slice(0, 300) : d; continue; }
     const n = Number(v);
-    o[k] = v === undefined || v === null || v === "" || !isFinite(n) ? d : Math.min(mx as number, Math.max(mn as number, Math.round(n * 100) / 100));
+    // "kept": pay agreed before this platform (e.g. a flat 15%). Only the already-signed path can set it.
+    const top = k === "pct_lead" && Number(t.kept) === 1 ? 15 : mx as number;
+    o[k] = v === undefined || v === null || v === "" || !isFinite(n) ? d : Math.min(top, Math.max(mn as number, Math.round(n * 100) / 100));
   }
+  if (Number(t.kept) === 1) o.kept = 1;
   return o;
 }
 
@@ -212,7 +215,7 @@ async function groupAI(inv: any, who: string, target: string) {
   const g = msgs.filter((e: any) => e.data?.group).slice(-12);
   const tm = TEAM_PHONES[who];
   const convo = g.map((e: any) => `${e.type === "sms_out" ? "Zara" : (e.data?.from || inv.name)}: ${String(e.data?.text || "").replace(/^\[Group text with [^\]]+\] /, "")}`).join("\n");
-  const sys = `You are Zara Fontaine, sales support at Local AI Registry and Lumis Cognition, texting inside an iMessage group with ${inv.name}${tm ? " and " + tm.name : ""}. ${ZARA_VOICE} Someone just asked you something by name. Answer them directly in 1 to 2 short sentences, warm and natural, no emojis, no em dashes. If they want to meet or set up a time, offer to find a time and include this booking link exactly: ${OB_BOOK()}. Never invent facts, prices or terms. If it is a joke, keep it light and still be useful. Return JSON {"text": string}.`;
+  const sys = `You are Zara Fontaine, sales support at Local AI Registry and Lumis Cognition, texting inside an iMessage group with ${inv.name}${tm ? " and " + tm.name : ""}. ${ZARA_VOICE} Someone just asked you something by name. Answer them directly in 1 to 2 short sentences, warm and natural, no emojis, no em dashes. If they want to meet or set up a time, offer to find a time and include this booking link exactly: ${inv.code ? repLink(inv.code) : bookFor(inv).url}. Never invent facts, prices or terms. If it is a joke, keep it light and still be useful. Return JSON {"text": string}.`;
   const r = await gemini("group", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: `Group conversation so far:\n${convo}\n\nWrite Zara's reply to the group.` }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 300, temperature: 0.6 } });
   let text = ""; try { text = String(JSON.parse(r.text).text || "").replace(/\u2014/g, ", ").trim(); } catch (_e) { text = ""; }
   if (!text) { await slack(`Zara couldn't answer in the group with ${inv.name}. Someone should reply there.`); return; }
@@ -329,6 +332,7 @@ async function marcusCoach(limit = 10) {
   const today = ptDate().toDateString(); let n = 0;
   for (const inv of reps || []) {
     if (n >= limit) break;
+    if (inv.profile?.held) continue;   // added, but nobody has said hello yet
     if (Date.now() - Date.parse(inv.signed_at) < 2 * 864e5) continue;   // the welcome series covers the first days
     if (await isTeamEmail(inv.email)) continue;
     const msgs = await marcusMsgs(inv.id, 60);
@@ -390,7 +394,7 @@ async function marcusAI(inv: any, inbound: string, ch: "sms" | "app" = "sms", ju
     `Their pay (from their agreement): ${lead}% of every payment from each client they bring in${meet > lead ? `, ${meet}% when they close with Aneesh or Steve` : ""}${close > meet ? `, ${close}% when they close on their own` : ""}, every month the client pays.${Number(terms.pct_intro) > 0 && Number(terms.intro_months) > 0 ? ` Closing bonus: ${terms.pct_intro}% of the first ${terms.intro_months} months on deals they close${Number(terms.intro_solo) ? " on their own, without Aneesh or Steve" : ""}, then the normal rate.` : ""}${Number(terms.bonus_team) > 0 || Number(terms.bonus_solo) > 0 ? ` 3-month bonus: $${Number(terms.bonus_team || 0).toLocaleString("en-US")} once for each client still paying on day 91 with no refund requested, or $${Number(terms.bonus_solo || 0).toLocaleString("en-US")} if they closed it on their own (friends-and-family clients pay 70%).` : ""}${Number(terms.pct_lumis) > 0 ? ` Lumis brand intros: ${terms.pct_lumis}% of first-year cash.` : ""}`,
     ({ "Associate Practice Growth Partner": "Next level: Practice Growth Partner, at 10 Stayers plus Sales Training 101.", "Practice Growth Partner": "Next level: Senior Practice Growth Partner, at 20 Stayers with at least 5 closed on their own." } as Record<string, string>)[String(terms.title || "")] || "",
     inv.signed_at ? `Their dashboard (training, pay calculators, marketing kit, Near me, leads): ${invLink(inv)}` : "They have no dashboard until they sign. Don't mention hub tabs.",
-    inv.signed_at ? `Their personal booking link (bookings are credited to them): ${repLink(code)}` : "",
+    inv.signed_at ? `Their personal booking link (bookings are credited to them, and the call is with ${bookFor(inv).who}): ${repLink(code)}` : "",
     `Steve's number for three-way texts: (347) 292-9294.`,
   ].join("\n");
   const convo = msgs.slice(-30).map(msgLine).join("\n");
@@ -460,7 +464,16 @@ const OB_SITE = "https://salesops.localairegistry.com/join/";
 const OB_CONSOLE = "https://salesops.localairegistry.com/";
 const OB_BOOK = () => env("OB_BOOK_URL") || "https://calendly.com/d/dwc3-qxv-5gg/steve-aneesh";
 const repLink = (code: string) => `https://salesops.localairegistry.com/r/${code}`;
-const bookLink = (code: string) => `${OB_BOOK()}?utm_source=lair_rep&utm_medium=rep_link&utm_campaign=rep&utm_content=${encodeURIComponent(code)}`;
+// Whoever the rep reports to (picked on the invite) takes the calls from that rep's link.
+// Aneesh's reps get the joint Aneesh and Steve calendar. Anyone else's reps go to that person's own calendar.
+function bookFor(inv: any): { url: string; who: string; founders: boolean } {
+  const m = String(inv?.terms?.reports_to || "").toLowerCase();
+  if (m.startsWith("bridgette")) return { url: env("OB_BOOK_BRIDGETTE") || "https://calendly.com/bridgette-localairegistry/30min", who: "Bridgette", founders: false };
+  if (m.startsWith("steve")) return { url: env("OB_BOOK_STEVE") || "https://calendly.com/steve-localairegistry/ai-audit", who: "Steve", founders: true };
+  if (m.startsWith("eric")) return { url: env("OB_BOOK_ERIC") || "https://calendly.com/eric-localairegistry/30min", who: "Eric", founders: false };
+  return { url: OB_BOOK(), who: "Aneesh and Steve", founders: true };
+}
+const bookLink = (inv: any, code: string) => `${bookFor(inv).url}?utm_source=lair_rep&utm_medium=rep_link&utm_campaign=rep&utm_content=${encodeURIComponent(code)}`;
 const consoleLink = (id: string) => `${OB_CONSOLE}?p=${id}`;
 // Each signed rep gets a short code for their personal link, e.g. steve7k2.
 async function ensureCode(inv: any) {
@@ -495,7 +508,7 @@ const reachedSince = (leads: any[], ms: number) => (leads || []).filter((l) => l
 // First-45-days milestones, counted from signing.
 const MILESTONES = [{ k: "lead", days: 7, label: "First lead" }, { k: "booked", days: 14, label: "First booked call" }, { k: "close", days: 45, label: "First close" }];
 function milestones(inv: any, leads: any[], calBooked = 0) {
-  if (!inv.signed_at) return [];
+  if (!inv.signed_at || inv.profile?.ext) return [];   // people who signed before the platform don't get new-rep deadlines
   const t0 = new Date(inv.signed_at).getTime(), real = (leads || []).filter((l) => l.stage !== "list");
   const firstAt = (arr: any[]) => arr.map((l) => l.updated_at || l.at).sort()[0] || "";
   const done: Record<string, string> = {
@@ -634,7 +647,8 @@ const OB_CONTACT = () => env("OB_SMS_NAME") || "Zara Fontaine, Local AI Registry
 const obSms = (inv: any) => `Hey ${firstName(inv.name)}! It's Zara from Local AI Registry and Lumis... ${inv.invited_by_name && !/zara/i.test(inv.invited_by_name) ? firstName(inv.invited_by_name) + " asked me to get you all set up" : "I'm here to get you all set up"}. I just emailed your onboarding package to ${inv.email}. Want me to text it to you here too, with my contact card so you can save me?`;
 // Sent automatically once, the first time they reply: the link and the contact card.
 const obLinkSms = (inv: any) => `Here you go!${repLocked(inv) ? "" : " This link is just yours, so keep it to yourself"}\n\n${invLink(inv)}\n\nAnd here's my card so you can save me.`;
-const obHubSms = (inv: any) => `${firstName(inv.name)}!! You're officially in, congrats 🎉 Here's your hub\n\n${invLink(inv)}\n\nFirst thing... jot down 10 owners you already know on the home screen, and I'll write the first text to each one for you. Who's the first one that comes to mind?`;
+const obHelloSms = (inv: any) => `Hey ${firstName(inv.name)}! It's Zara from Local AI Registry and Lumis... ${inv.invited_by_name && !/zara/i.test(inv.invited_by_name) ? firstName(inv.invited_by_name) + " asked me to say hi and get you your dashboard" : "just saying hi and getting you your dashboard"}. You already signed with us, so there's nothing to fill out. Want me to text you the link?`;
+const obHubSms = (inv: any) => inv.profile?.ext ? `Here's your dashboard, ${firstName(inv.name)}\n\n${invLink(inv)}\n\nYour booking link, leads and training are all in there. Your pay stays just like you signed it. Text me anytime!` : `${firstName(inv.name)}!! You're officially in, congrats 🎉 Here's your hub\n\n${invLink(inv)}\n\nFirst thing... jot down 10 owners you already know on the home screen, and I'll write the first text to each one for you. Who's the first one that comes to mind?`;
 // Follow-ups after signing: a hub tour, one tab at a time. Sent by ob-drip during Zara's hours, once each.
 // A step the rep already did is skipped. Links only go out once they've replied (Blooio blocks links before that).
 const hubTab = (inv: any, tab: string) => `${invLink(inv)}#${tab}`;
@@ -659,6 +673,27 @@ export async function obSendInvite(inv: any) {
     { href: invLink(inv), label: "Open your package" }, { eyebrow: "Your onboarding package", lead: `Welcome, ${f}.`, after: inside });
   const text = `Welcome, ${firstName(inv.name)}. This is the beginning of the rest of your life.\n\n${inv.invited_by_name || "The team"} put together a custom onboarding package just for you: who we are, how you get paid, how to talk about what we do, and your agreement.\n\n${obLink(inv.token).replace("https://", "")}\n\nLocal AI Registry and Lumis Cognition`;
   return await mailHtml(inv.email, `${firstName(inv.name)}, your onboarding package is ready`, html, text, inv.invited_by_email || "");
+}
+
+// People who signed with us before this platform: no pitch and nothing to sign. Just hello and their dashboard.
+async function obSendDash(inv: any) {
+  const f = firstName(inv.name);
+  return await mailHtml(inv.email, `${f}, your dashboard is ready`, obMail("Your dashboard is ready.",
+    `Your booking link, leads and training are all in one place. You already signed with us, so there's nothing to fill out. Your pay stays the same.`,
+    { href: invLink(inv), label: "Open your dashboard" }, { eyebrow: "Your dashboard", lead: `Hi, ${esc(f)}.`, after: `<p style="margin:0;font:400 14px/1.6 'Hanken Grotesk',Arial,Helvetica,sans-serif;color:#46526A;text-align:center">Need a hand? Zara Fontaine is your sales support. Text her any time.</p>` }),
+    `Hi, ${f}. Your dashboard is ready.\n\nYour booking link, leads and training are all in one place. You already signed with us, so there's nothing to fill out. Your pay stays the same.\n\n${invLink(inv).replace("https://", "")}\n\nLocal AI Registry and Lumis Cognition`, inv.invited_by_email || "");
+}
+// Says hello to someone who was added quietly: their number goes live, then one text and one email.
+async function obHello(inv: any) {
+  const held = inv.profile?.held || {}, profile = { ...(inv.profile || {}) }; delete profile.held;
+  const phone = inv.phone || held.phone || "";
+  // Claim it first, so two taps can't send two hellos.
+  const { data: got } = await db.from("ob_invites").update({ phone, profile, sent_at: new Date().toISOString() }).eq("id", inv.id).not("profile->held", "is", null).select().maybeSingle();
+  if (!got) return null;
+  const ok = got.signed_at ? await obSendDash(got) : await obSendInvite(got);
+  const texted = got.phone ? await obText(got, got.signed_at ? obHelloSms(got) : obSms(got)) : false;
+  await db.from("ob_invites").update({ email_sent: ok, sms_sent: texted }).eq("id", got.id);
+  return { ...got, email_sent: ok, sms_sent: texted };
 }
 
 /* Texts: TextBee (your own Android phone as the gateway, 300 free a month) or Textbelt (pay per text). Whichever key is set. */
@@ -761,7 +796,7 @@ async function obRepData(inv: any) {
   const pr = { ...(inv.profile || {}) }; delete pr.near; delete pr.near_here; delete pr.kols_near; delete pr.market;
   const { data: lds } = await db.from("ob_leads").select("stage,at,updated_at,confirmed_at").eq("invite_id", inv.id).eq("archived", false).limit(1000);
   const wk = weekKey(), score = repScore(lds || [], bookings.length);
-  return { code, rep_link: code ? repLink(code) : "", book_link: code ? bookLink(code) : OB_BOOK(), phone: inv.phone || "", profile: pr,
+  return { code, rep_link: code ? repLink(code) : "", book_link: code ? bookLink(inv, code) : bookFor(inv).url, call_with: bookFor(inv).who, call_founders: bookFor(inv).founders, phone: inv.phone || "", profile: pr,
     week: wk, goal: Number(pr.goals?.[wk]) || 0, reached_week: reachedSince(lds || [], weekStartMs()), score, pts: PTS,
     milestones: milestones(inv, lds || [], bookings.length),
     stats: { clicks: clicks.length, clicks_week: clicks.filter((e) => Date.now() - new Date(e.at).getTime() < 7 * 864e5).length, last_click: clicks[0]?.at || "", bookings } };
@@ -1273,7 +1308,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
   }
   if (route === "ob-terms") return json(req, { fields: OB_TERMS });
 
-  if (["ob-invite", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply", "ob-calendly-setup", "ob-suggest", "ob-ai-status", "ob-ai-topup", "ob-team", "ob-confirm", "ob-audit-clear"].includes(route)) {
+  if (["ob-invite", "ob-hello", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply", "ob-calendly-setup", "ob-suggest", "ob-ai-status", "ob-ai-topup", "ob-team", "ob-confirm", "ob-audit-clear"].includes(route)) {
     const me = await obSession(req);
     if (!me) return json(req, { error: "Please sign in again." }, 401);
     if (route === "ob-invite") {
@@ -1285,7 +1320,27 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       if (phone && !/^\+1\d{10}$/.test(normPhone(phone))) return json(req, { error: "Enter a 10-digit US mobile number." }, 400);
       const emp_type = b.emp_type === "W-2" ? "W-2" : "1099";
       const role = ["Sales rep", "Referral partner"].includes(b.role) ? b.role : "Sales rep";
-      const row = { token: token().slice(0, 32), name, first_name: firstName(name), email: em, phone: phone ? normPhone(phone) : "", emp_type, role, invited_by_email: me.email, invited_by_name: me.name, notes: s("notes", 2000), terms: cleanTerms(b.terms) };
+      const row = { token: token().slice(0, 32), name, first_name: firstName(name), email: em, phone: phone ? normPhone(phone) : "", emp_type, role, invited_by_email: me.email, invited_by_name: me.name, notes: s("notes", 2000), terms: cleanTerms({ ...(b.terms || {}), kept: 0 }) };
+      if (b.ext) {
+        // Someone who already has a deal with us. Signed elsewhere (ext.signed is the date) or still to sign. "load" adds them quietly.
+        const { data: dup } = await db.from("ob_invites").select("id,name").ilike("email", em.replace(/([%_\\])/g, "\\$1")).eq("archived", false).limit(1);
+        if (dup && dup.length) return json(req, { error: `${dup[0].name} is already in here.` }, 409);
+        const on = String(b.ext.signed || ""), where = String(b.ext.where || "PandaDoc").trim().slice(0, 60);
+        if (on && (!/^\d{4}-\d\d-\d\d$/.test(on) || Date.parse(on) > Date.now())) return json(req, { error: "Check the date they signed." }, 400);
+        const signed_at = on ? new Date(on + "T20:00:00Z").toISOString() : null;
+        const r2: any = { ...row, phone: "", terms: cleanTerms({ ...(b.terms || {}), kept: 1 }), email_sent: false, sms_sent: false, profile: { held: { phone: row.phone, by: me.name }, ...(on ? { ext: { where, on } } : {}) }, ...(on ? { signed_at: Date.parse(signed_at!) > Date.now() ? new Date().toISOString() : signed_at, stage: "signed" } : {}) };
+        const { data: x, error: e2 } = await db.from("ob_invites").insert(r2).select().single();
+        if (e2 || !x) return json(req, { error: "Could not save them." }, 500);
+        if (on) {
+          const { error: e3 } = await db.from("ob_signatures").insert({ invite_id: x.id, legal_name: name, email: em, agreement_version: "external:" + where, consent_text: `Signed outside this platform (${where}). Recorded by ${me.name}.`, signed_at: x.signed_at, terms: x.terms });
+          if (e3) { await db.from("ob_invites").delete().eq("id", x.id); return json(req, { error: "Could not save their signed record." }, 500); }
+          await ensureCode(x);
+        }
+        if (b.load) return json(req, { invite: x, link: invLink(x), held: true });
+        const h = await obHello(x);
+        await slack(`${me.name} added ${name} to Sales Ops.${on ? " Already signed, so Zara just said hello and sent their dashboard." : " They still need to sign."}`);
+        return json(req, { invite: h || x, link: invLink(h || x) });
+      }
       const { data: inv, error } = await db.from("ob_invites").insert(row).select().single();
       if (error || !inv) return json(req, { error: "Could not save the invite." }, 500);
       const ok = await obSendInvite(inv);
@@ -1294,10 +1349,20 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       await slack(`${me.name} invited ${name} (${role}, ${emp_type}) to onboarding.${ok ? " Welcome email sent." : " The email did not send."}${texted ? " Welcome text sent." : ""}`);
       return json(req, { invite: { ...inv, email_sent: ok, sms_sent: texted }, link: obLink(inv.token), sms: obSms(inv), sms_ready: smsReady() });
     }
+    if (route === "ob-hello") {
+      const b = JSON.parse((await req.text()) || "{}");
+      const { data: inv } = await db.from("ob_invites").select("*").eq("id", String(b.id || "")).eq("archived", false).maybeSingle();
+      if (!inv) return json(req, { error: "Not found." }, 404);
+      const h = await obHello(inv);
+      if (!h) return json(req, { error: "Zara already said hello." }, 409);
+      await slack(`${me.name} had Zara say hello to ${inv.name}.${h.sms_sent ? " Text sent." : ""}${h.email_sent ? " Email sent." : ""}`);
+      return json(req, { ok: true, invite: h, link: invLink(h) });
+    }
     if (route === "ob-resend") {
       const b = JSON.parse((await req.text()) || "{}");
       const { data: inv } = await db.from("ob_invites").select("*").eq("id", b.id).single();
       if (!inv) return json(req, { error: "Not found." }, 404);
+      if (inv.profile?.held) return json(req, { error: "Use Say hello first." }, 409);
       const ok = await obSendInvite(inv);
       const { count: replied } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_in");
       const texted = b.text !== false && inv.phone ? await obText(inv, replied ? obLinkSms(inv) : obSms(inv), !!replied) : false;
@@ -1375,7 +1440,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
         `Person: ${inv.name}. Role: ${inv.role}, ${inv.emp_type}. Title: ${t.title}. Invited by ${inv.invited_by_name || "the team"}.`,
         `Status: ${inv.signed_at ? "signed their agreement on " + String(inv.signed_at).slice(0, 10) : inv.first_open_at ? "opened their package but hasn't signed" : "hasn't opened their package yet"}. Pages they've opened: ${pagesRead}.`,
         `Their onboarding package / hub link: ${OB_SITE}?t=${inv.token}`,
-        inv.signed_at ? `Their personal booking link (credited to them): ${repLink(code)}. Sales Training 101: ${OB_SITE}playbook/?t=${inv.token}` : "",
+        inv.signed_at ? `Their personal booking link (credited to them, and the call is with ${bookFor(inv).who}): ${repLink(code)}. Sales Training 101: ${OB_SITE}playbook/?t=${inv.token}` : "",
         `Company website: localairegistry.com (Local AI Registry). Sister company: Lumis Cognition (lumiscognition.com), consumer behavior data and strategy for brands.`,
         `What Local AI Registry does: gets local businesses named when people ask AI assistants (ChatGPT, Google AI, Perplexity, Gemini, Claude) for a recommendation. Guaranteed. One team instead of many agencies.`,
         `People: Aneesh Patel (co-founder, CEO of Lumis Cognition), Steve Lee (co-founder, CEO of Local AI Registry), Bridgette DeBrino (VP Marketing and Sales, runs sales training), Eric Sim (COO, payments, Gusto, email and access). Front desk (213) 928-2348.`,
@@ -1439,7 +1504,8 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       if (b.terms && typeof b.terms === "object") {
         const { data: cur } = await db.from("ob_invites").select("signed_at").eq("id", b.id).single();
         if (cur?.signed_at) return json(req, { error: "They already signed. Terms are locked." }, 409);
-        up.terms = cleanTerms(b.terms);
+        const { data: k0 } = await db.from("ob_invites").select("terms").eq("id", b.id).single();
+        up.terms = cleanTerms({ ...b.terms, kept: k0?.terms?.kept ? 1 : 0 });
       }
       await db.from("ob_invites").update(up).eq("id", b.id);
       return json(req, { ok: true });
@@ -1624,11 +1690,11 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
   if (route === "ob-r") {
     // A rep's personal link was opened: log the click, send them on to the booking page tagged with the rep's code.
     const c = String(url.searchParams.get("c") || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 20);
-    const { data: inv } = c ? await db.from("ob_invites").select("id,name,code").eq("code", c).eq("archived", false).maybeSingle() : { data: null };
+    const { data: inv } = c ? await db.from("ob_invites").select("id,name,code,terms").eq("code", c).eq("archived", false).maybeSingle() : { data: null };
     if (!inv) return json(req, { url: OB_BOOK() });
     const ip = clientIp(req), g = await geo(ip, req);
     await db.from("ob_events").insert({ invite_id: inv.id, sid: "ref", page: "", type: "ref_click", ms: 0, ip, ua: (req.headers.get("user-agent") || "").slice(0, 300), city: g.city, region: g.region, country: g.country, data: { ref: String(url.searchParams.get("ref") || "").slice(0, 200) } });
-    return json(req, { url: bookLink(inv.code) });
+    return json(req, { url: bookLink(inv, inv.code) });
   }
 
   if (route === "ob-google-callback") {
@@ -1776,6 +1842,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     if (!code) return json(req, { ok: true });
     const { data: inv } = await db.from("ob_invites").select("*").eq("code", code).maybeSingle();
     if (!inv) return json(req, { ok: true });
+    const callWith = bookFor(inv).who;
     const type = ev.event === "invitee.canceled" ? "ref_cancel" : "ref_booked";
     const start = p.scheduled_event?.start_time || "";
     await db.from("ob_events").insert({ invite_id: inv.id, sid: "ref", page: "", type, ms: 0, data: { name: String(p.name || "").slice(0, 120), email: String(p.email || "").slice(0, 160), start, uri: String(p.uri || "").slice(0, 300) } });
@@ -1788,15 +1855,15 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const whenT = start ? new Date(start).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " PT" : "";
       if (type === "ref_booked") {
         if (!lead) {
-          const { data: nl } = await db.from("ob_leads").insert({ invite_id: inv.id, business: String((qa && qa.answer) || p.name || "New booking").slice(0, 120), contact: String(p.name || "").slice(0, 80), email: em, how: "My booking link", stage: "booked", next_at: start || null, next_text: "Call with Aneesh and Steve" }).select("id,email,stage").single();
+          const { data: nl } = await db.from("ob_leads").insert({ invite_id: inv.id, business: String((qa && qa.answer) || p.name || "New booking").slice(0, 120), contact: String(p.name || "").slice(0, 80), email: em, how: "My booking link", stage: "booked", next_at: start || null, next_text: "Call with " + callWith }).select("id,email,stage").single();
           lead = nl;
         } else {
-          const up: any = { next_at: start || null, next_text: "Call with Aneesh and Steve", updated_at: new Date().toISOString() };
+          const up: any = { next_at: start || null, next_text: "Call with " + callWith, updated_at: new Date().toISOString() };
           if (["list", "talked", "intro", "lost"].includes(lead.stage)) up.stage = "booked";
           if (!lead.email && em) up.email = em;
           await db.from("ob_leads").update(up).eq("id", lead.id);
         }
-        if (lead) await leadTouch(lead.id, inv.id, "calendly", `${p.name || "They"} booked a call with Aneesh and Steve${whenT ? " for " + whenT : ""}`, String(p.uri || ""));
+        if (lead) await leadTouch(lead.id, inv.id, "calendly", `${p.name || "They"} booked a call with ${callWith}${whenT ? " for " + whenT : ""}`, String(p.uri || ""));
       } else if (lead) {
         await db.from("ob_leads").update({ next_at: null, next_text: "Rebook the call", updated_at: new Date().toISOString() }).eq("id", lead.id);
         await leadTouch(lead.id, inv.id, "calendly", `${p.name || "They"} canceled the call${whenT ? " for " + whenT : ""}`, String(p.uri || "") + "#cancel");
@@ -1804,11 +1871,11 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     }
     if (type === "ref_booked") {
       const when = start ? new Date(start).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " PT" : "soon";
-      await slack(`:calendar: ${p.name || "Someone"} booked a call with Aneesh and Steve (${when}) from ${inv.name}'s link.`);
+      await slack(`:calendar: ${p.name || "Someone"} booked a call with ${callWith} (${when}) from ${inv.name}'s link.`);
       await mailHtml(OB_TEAM(), `${p.name || "Someone"} booked from ${inv.name}'s link`, obMail(`New booking from ${esc(firstName(inv.name))}.`,
-        `<p style="margin:0 0 10px">${esc(p.name || "Someone")} (${esc(p.email || "")}) booked a call with Aneesh and Steve for ${esc(when)}.</p><p style="margin:0">It came through ${esc(inv.name)}'s personal link, so the booking is credited to them.</p>`,
+        `<p style="margin:0 0 10px">${esc(p.name || "Someone")} (${esc(p.email || "")}) booked a call with ${callWith} for ${esc(when)}.</p><p style="margin:0">It came through ${esc(inv.name)}'s personal link, so the booking is credited to them.</p>`,
         { href: consoleLink(inv.id), label: `See ${esc(firstName(inv.name))} in the console` }, { eyebrow: "Rep booking" }), `${p.name} booked (${when}) from ${inv.name}'s link.`);
-      if (inv.phone) await obText(inv, `Nice work ${firstName(inv.name)}! ${String(p.name || "Someone").split(" ")[0]} just booked a call with Aneesh and Steve from your link (${when}). It's credited to you. 🙌`);
+      if (inv.phone) await obText(inv, `Nice work ${firstName(inv.name)}! ${String(p.name || "Someone").split(" ")[0]} just booked a call with ${callWith} from your link (${when}). It's credited to you. 🙌`);
     }
     return json(req, { ok: true });
   }
@@ -1849,6 +1916,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const { data: invs } = await db.from("ob_invites").select("*").gte("signed_at", since).eq("archived", false).neq("phone", "");
     let sent = 0;
     for (const inv of invs || []) {
+      if (inv.profile?.ext) continue;   // signed before the platform: no new-rep welcome series
       const evs = await allRows(() => db.from("ob_events").select("type,data,at").eq("invite_id", inv.id).eq("sid", "sms").order("at", { ascending: true }), 5000);
       const done = new Set((evs || []).filter((e) => (e.type === "sms_out" || e.type === "drip_skip") && e.data?.drip).map((e) => e.data.drip));
       const lastIn = (evs || []).filter((e) => e.type === "sms_in").map((e) => e.at).sort().pop();
@@ -1946,7 +2014,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       // Zara writes the first text to someone on the rep's warm list. The rep sends it from their own phone.
       const { data: l } = await db.from("ob_leads").select("*").eq("id", str(b.id, 60)).eq("invite_id", inv.id).single();
       if (!l) return json(req, { error: "Couldn't find that person." }, 404);
-      const code = await ensureCode(inv), link = code ? repLink(code) : OB_BOOK();
+      const code = await ensureCode(inv), link = code ? repLink(code) : bookFor(inv).url;
       const who = firstName(l.contact || l.business), rep = firstName(inv.profile?.preferred || inv.name);
       const fallback = `Hey ${who}! Random question. Have you checked if ChatGPT recommends ${l.contact ? l.business : "your business"} when someone asks for the best one nearby? I just joined a team that gets local businesses named by AI. Guaranteed. Worth a quick look: ${link}`;
       const sys = "You write one short, warm text message from a sales rep to someone they already know who owns or runs a local business. Plain words, like a friend texting. 2 to 3 short sentences, under 320 characters. No em dashes, no emojis, no hashtags, no exclamation-heavy hype. Mention that they just joined Local AI Registry, a team that gets local businesses named when people ask ChatGPT or Google's AI for a recommendation, and that it's guaranteed. Never mention terms, prices or conditions. Never invent facts about the person. End with the link exactly as given. Return JSON {\"text\": string}.";
@@ -2198,7 +2266,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       return json(req, { error: "This link isn't active.", google: true, locked: !!lk?.profile?.google_login }, 404);
     }
     const opened = await obOpened(inv.id);
-    const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,sig_png,company_signed_at,terms").eq("invite_id", inv.id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
+    const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,sig_png,company_signed_at,terms,agreement_version").eq("invite_id", inv.id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
     return json(req, { google_login: inv.profile?.google_login || "", session: String(t0).startsWith("rs."), team: await isTeamEmail(inv.email), name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, terms: cleanTerms(inv.terms), opened, signed: sig || null, marcus_phone: sig ? env("OB_SMS_NUMBER") : "", ...(sig ? await obRepData(inv) : {}) });
   }
 
