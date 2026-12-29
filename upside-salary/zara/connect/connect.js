@@ -82,5 +82,6 @@ document.addEventListener('click', e => {
   if (d.done) { S.done[d.done] = !S.done[d.done]; open = S.done[d.done] ? '' : d.done; keep(); list(); }
   if (d.cp) navigator.clipboard.writeText(d.cp).then(() => { t.querySelector('u').textContent = 'Copied'; }, () => {});
 });
+if (CARDS.some(c => c[0] === location.hash.slice(1))) open = location.hash.slice(1);
 S.d && S.found ? list() : start();
 })();

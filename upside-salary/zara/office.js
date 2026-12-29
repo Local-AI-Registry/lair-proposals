@@ -17,8 +17,8 @@ function room(D) {
 }
 function office(D, h) {
   const k = keys(D), on = k.filter(c => c.on).length, n = D.asks.length, pp = D.people.filter(p => !p.gone).length, ls = (D.lessons?.boss || []).length + (D.lessons?.own || []).length;
-  const it = [['day', 'Desk', 'What she’s doing now'], ['needs', 'In tray', n ? `${n} ${n === 1 ? 'thing needs' : 'things need'} you` : 'All clear'], ['files', 'Cabinet', plural(D.files.length, 'file') + (D.agreements ? ', ' + plural(D.agreements.length, 'agreement') : '')], ['people', 'Rolodex', `${pp} people she knows`], ['keys', 'Keys', on === k.length ? `All ${on} turned on` : `${on} of ${k.length} turned on`], ['payroll', 'Payroll', '$8 an hour, $0 due'], ['report', 'Report card', ls ? plural(ls, 'lesson') + ' learned' : 'What she’s learning'], ['resume', 'Resume', 'Who she is'], ['stamp', 'Stamp', Object.values(D.auto || {}).some(Boolean) ? plural(Object.values(D.auto).filter(Boolean).length, 'thing') + ' on auto' : 'She asks every time']];
-  return head('Her office', 'Tap anything to open it.') + room(D) + `<div class="drs">${it.map(([g, t, s]) => `<button type="button" data-go="${g}" class="${g === 'needs' && n || g === 'keys' && on < k.length ? 'hot' : ''}"><b>${t}</b><span>${s}</span></button>`).join('')}</div>`;
+  const it = [['day', 'Desk', 'What she’s doing now'], ['needs', 'In tray', n ? `${n} ${n === 1 ? 'thing needs' : 'things need'} you` : 'All clear'], ['files', 'Cabinet', plural(D.files.length, 'file') + (D.agreements ? ', ' + plural(D.agreements.length, 'agreement') : '')], ['people', 'Rolodex', `${pp} people she knows`], ['keys', 'Keys', 'Accounts she can open'], ['payroll', 'Payroll', '$8 an hour, $0 due'], ['report', 'Report card', ls ? plural(ls, 'lesson') + ' learned' : 'What she’s learning'], ['resume', 'Resume', 'Who she is'], ['stamp', 'Stamp', Object.values(D.auto || {}).some(Boolean) ? plural(Object.values(D.auto).filter(Boolean).length, 'thing') + ' on auto' : 'She asks every time']];
+  return head('Her office', 'Tap anything to open it.') + room(D) + `<div class="drs">${it.map(([g, t, s]) => `<button type="button" data-go="${g}" class="${g === 'needs' && n ? 'hot' : ''}"><b>${t}</b><span>${s}</span></button>`).join('')}</div>${D.boss && !D.cust ? `<button type="button" class="owd" data-go="owner"><span><small>Platform owner only</small><b>Back office</b>Costs, AI cap and what powers her${on < k.length ? `<em>${k.length - on} to turn on</em>` : ''}</span>${h.I(h.ic.key)}</button>` : ''}`;
 }
 /* the same resume as lumiscognition.com/agents, built by that page's own code (zara/cv, copied on every build), plus what she did here */
 function resume(D, h) {
@@ -31,10 +31,16 @@ function resume(D, h) {
 }
 /* the website's styles stay inside her resume and never touch the office */
 const paint = el => { const c = el.querySelector('.cvh'), t = c?.querySelector('template'); if (t && !c.shadowRoot) c.attachShadow({ mode: 'open' }).append(t.content.cloneNode(true)); };
+const ACC = [['dom', 'Web address', 'So AI and Google trust the site'], ['site', 'Website', 'So she can fix pages and plugins'], ['gbp', 'Google listing', 'So she can keep hours and photos right'], ['data', 'Visitor numbers', 'So she can show what changed'], ['cal', 'Calendar', 'So she books times you’re free'], ['mail', 'Her email', 'Her own address at your business']];
 function rack(D, h) {
-  const e = h.esc, all = [...keys(D)].sort((a, b) => !!b.urgent - !!a.urgent || !!b.on - !!a.on), miss = all.filter(c => !c.on).length;
-  const one = c => `<li class="${c.on ? '' : c.soon ? 'soon' : 'miss'}">${KEY}<div><b>${e(c.name)}</b><span>${e(c.why)}</span>${!c.on && c.btn && D.boss ? c.act ? `<button type="button" class="b2" data-act="${c.act}">${e(c.btn)}</button>` : `<a class="b2" href="${e(c.link)}" target="_blank" rel="noopener">${e(c.btn)}</a>` : ''}</div></li>`;
-  return back(h) + head('Keys', `What she can open. ${miss ? `${miss === 1 ? '1 key is' : miss + ' keys are'} missing.` : 'She has them all.'}`) + h.note('top') + `<div class="rk"><i></i><ul>${all.map(one).join('')}</ul></div><h3 class="h3">Your customers’ keys</h3><p class="sub">Customers never see this rack. They get their own page to connect their web address, website and Google listing.</p><div class="row" style="margin:12px 0 6px"><a class="b2" href="connect/" target="_blank" rel="noopener">See the customer page</a></div><h3 class="h3">Not made yet</h3><div class="rk soon"><i></i><ul>${[...D.can.filter(c => c.soon), ...SOON].map(one).join('')}</ul></div>`;
+  return back(h) + head('Keys', 'Your accounts she can open for you.') + `<div class="rk"><i></i><ul>${ACC.map(([k, t, s]) => `<li>${KEY}<div><b>${t}</b><span>${s}</span><a class="b2" href="connect/#${k}">Connect</a></div></li>`).join('')}</ul></div><p class="sub" style="margin-top:14px">She never needs your password. Take a key back any time.</p>`;
+}
+/* the platform owner's side. Nothing in here is part of what a customer gets, so it has its own dark room. */
+const can = (c, D, e) => `<li class="${c.on ? 'on' : c.soon ? 'soon' : 'miss'}"><i></i><div><b>${e(c.name)}</b><span>${e(c.why)}</span></div>${!c.on && c.btn ? c.act ? `<button type="button" data-act="${c.act}">${e(c.btn)}</button>` : `<a href="${e(c.link)}" target="_blank" rel="noopener">${e(c.btn)}</a>` : `<em>${c.on ? 'On' : 'Later'}</em>`}</li>`;
+function owner(D, h) {
+  if (!D.boss || D.cust) return office(D, h);
+  const e = h.esc, all = [...keys(D)].sort((a, b) => !!a.on - !!b.on || !!b.urgent - !!a.urgent);
+  return back(h) + `<div class="own"><p class="otg">Platform owner only</p><h2>Back office</h2><p class="osb">You run this for every customer. They never see this room.</p>${h.note('top')}${D.cost?.bills ? costs(D, h) : ''}<h3>What powers her</h3><p>These are your accounts. Every customer’s agent uses them.</p><ul class="opw">${[...all, ...D.can.filter(c => c.soon), ...SOON].map(c => can(c, D, e)).join('')}</ul><h3>See what they see</h3><p>Hides everything in this room until you switch back.</p><div class="obt"><button type="button" data-cust="1">View as a customer</button></div></div>`;
 }
 /* The payslip is what a customer sees. The note under it is ours: aside.int never goes in a customer's copy. */
 const PAY = { rate: 8, week: 40 }, money = n => (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), cents = n => n > 0 && n < .01 ? 'under 1 cent' : n < 1 ? Math.round(n * 100) + (Math.round(n * 100) === 1 ? ' cent' : ' cents') : money(n);
@@ -50,22 +56,22 @@ function payroll(D, h) {
   <div class="cpn"><strong>100% off</strong><div><b>Your discount card</b><span>Covers all of Zara’s pay.</span></div></div>
   <div class="due"><span>You pay this month</span><strong>$0.00</strong></div></article>
   <h3 class="h3">Time card</h3><div class="tc"><div class="tcr hd"><span></span>${H.map(x => `<i>${(x + 11) % 12 + 1}</i>`).join('')}<i class="lt">After 5</i></div>${days.map(([d, wd], n) => `<div class="tcr"><span>${n ? wd : 'Today'}</span>${H.map(x => `<i class="${hit[h.dayOf(d) + x] ? 'on' : !n && x > nowH ? 'nx' : ''}"></i>`).join('')}<i class="lt ${late(d) ? 'on' : ''}"></i></div>`).join('')}</div><p class="sub">A punch means she did something in that hour, ${h.zone()}.</p>
-  ${c?.bills ? costs(D, h) : ''}${D.duty ? timeOff(D, h) : ''}`;
+  ${D.duty ? timeOff(D, h) : ''}`;
 }
 /* ours only: what she costs now, the most she can cost, and the same on plans meant for business */
 function costs(D, h) {
   const c = D.cost, sum = (k, ai) => c.bills.reduce((a, b) => a + b[k], ai), line = (t, s, a, b) => `<tr><th scope="row">${t}<small>${s}</small></th><td>${a}</td><td>${b}</td></tr>`;
   const tab = (id, k, note) => `<table class="ct ${id}"><thead><tr><th scope="col">${id === 'c1' ? c.month : 'A month'}</th><td>${id === 'c1' ? 'So far' : 'At this pace'}</td><td>Most</td></tr></thead><tbody>${c.bills.map(b => line(b.t, k === 'now' ? b.s : b.b, usd(b[k]), usd(b[k]))).join('')}${line('AI', id === 'c1' ? 'Google. Free plan now, so this is what it’s worth.' : 'Google, paid plan.', c.ai < .01 ? 'under 1¢' : usd(c.ai), usd(c.cap))}</tbody><tfoot><tr><th scope="row">Total</th><td>${usd(sum(k, c.ai))}</td><td>${usd(sum(k, c.cap))}</td></tr></tfoot></table><p class="${id}">${note}</p>`;
   const pct = Math.min(100, c.ai / c.cap * 100);
-  return `<aside class="int"><p class="itg">Internal note. Customers never see this.</p><h3>What she really costs us</h3>
+  return `<h3>What she costs us</h3><section class="int">
   <div class="ctw"><input type="radio" name="ct" id="ct1" checked><label for="ct1">Plans today</label><input type="radio" name="ct" id="ct2"><label for="ct2">Business plans</label>${tab('c1', 'now', 'Her phone bill is most of it. The site and database also run the rest of Sales Ops.')}${tab('c2', 'biz', 'What it costs once we move off free and personal plans.')}</div>
-  <h4>Her AI cap</h4><div class="bar"><i style="width:${pct}%"></i></div><p>${c.ai < .01 ? 'Under 1 cent' : usd(c.ai)} used of ${usd(c.cap)} in ${c.month}. At the cap she stops and tells people she’s off until the 1st.</p>
-  <div class="chp" role="group" aria-label="Monthly AI cap">${c.caps.map(n => `<button type="button" data-cap="${n}" aria-pressed="${n === c.cap}"${D.boss ? '' : ' disabled'}>$${n}</button>`).join('')}</div>${h.note('cap')}</aside>`;
+  <h4>Monthly AI cap</h4><div class="bar"><i style="width:${pct}%"></i></div><p>${c.ai < .01 ? 'Under 1 cent' : usd(c.ai)} used of ${usd(c.cap)} in ${c.month}. At the cap she stops and tells people she’s off until the 1st.</p>
+  <div class="chp" role="group" aria-label="Monthly AI cap">${c.caps.map(n => `<button type="button" data-cap="${n}" aria-pressed="${n === c.cap}"${D.boss ? '' : ' disabled'}>$${n}</button>`).join('')}</div>${h.note('cap')}</section>`;
 }
 function timeOff(D, h) {
   const d = D.duty, e = h.esc, bub = t => `<div class="sms"><p>${e(t)}</p></div>`, who = d.covers.find(x => x[0] === d.cover)?.[1] || 'Steve', no = D.boss ? '' : ' disabled';
   const cov = `<label>Who covers<select id="dcv"${no}>${d.covers.map(([k, n]) => `<option value="${k}"${k === d.cover ? ' selected' : ''}>${e(n)}</option>`).join('')}</select></label>`;
-  if (d.mode !== 'on') return `<h3 class="h3">Time off</h3><div class="toff"><b>${d.mode === 'gone' ? 'She’s off the team' : `She’s off until ${e(d.back)}`}</b><p class="sub">${d.mode === 'cap' ? 'She hit her AI cap. Raise it above to bring her back.' : `${e(who)} gets her messages.`}</p><p class="cap">What people hear</p>${bub(d.mode === 'gone' ? d.gone : d.away)}${d.mode === 'cap' ? '' : `<button type="button" class="yes" data-duty="on"${no}>Bring her back</button>`}</div>${h.note('duty')}`;
+  if (d.mode !== 'on') return `<h3 class="h3">Time off</h3><div class="toff"><b>${d.mode === 'gone' ? 'She’s off the team' : `She’s off until ${e(d.back)}`}</b><p class="sub">${d.mode === 'cap' ? D.boss && !D.cust ? 'She hit her AI cap. Raise it in the back office.' : 'She’s back on the 1st.' : `${e(who)} gets her messages.`}</p><p class="cap">What people hear</p>${bub(d.mode === 'gone' ? d.gone : d.away)}${d.mode === 'cap' ? '' : `<button type="button" class="yes" data-duty="on"${no}>Bring her back</button>`}</div>${h.note('duty')}`;
   return `<h3 class="h3">Time off</h3><div class="toff"><p class="sub">She stops her own work. Anyone who texts gets this, once a day. You and Aneesh can still reach her.</p>${bub(d.away)}
   <div class="tof2"><label>Back on<select id="dys"${no}>${d.days.map(([n, t]) => `<option value="${n}"${n === 7 ? ' selected' : ''}>${e(t)}</option>`).join('')}</select></label>${cov}</div><button type="button" class="yes" data-duty="away"${no}>Give her time off</button></div>${h.note('duty')}
   <details class="toff"><summary>Take her off the team</summary><p class="sub">She stops working and answering, even for you. Nothing is deleted. People hear this:</p>${bub(d.gone)}<button type="button" class="b2" data-duty="gone"${no}>Take her off</button></details>`;
@@ -87,5 +93,5 @@ function dial(D, h) {
   const all = solo(D), md = all.filter(p => p.mood?.word), av = md.length ? Math.round(md.reduce((a, p) => a + p.mood.score, 0) / md.length) : null, w = av == null ? 'No reading yet' : av >= 75 ? 'Sunny' : av >= 60 ? 'Fair' : av >= 40 ? 'Cloudy' : 'Stormy';
   return `<div class="ttl"><b>Mood barometer</b></div><svg class="dial" viewBox="0 0 200 116" aria-hidden="true"><path class="d1" d="M22 104A78 78 0 0 1 61 36.500"/><path class="d2" d="M67 33A78 78 0 0 1 133 33"/><path class="d3" d="M139 36.500A78 78 0 0 1 178 104"/>${av == null ? '' : `<path class="nd" d="M100 104V44" transform="rotate(${(av - 50) * 1.8} 100 104)"/>`}<circle cx="100" cy="104" r="8"/></svg><p class="dw"><b>${w}</b>${md.length ? `<span>${md.length} of ${plural(all.length, 'person', 'people')} so far. Zara’s guess.</span>` : '<span>It moves after people talk to her.</span>'}</p>`;
 }
-return { paint, office, stamp, resume, keys: rack, payroll, report, dial, head };
+return { paint, office, stamp, resume, keys: rack, owner, payroll, report, dial, head };
 })();
