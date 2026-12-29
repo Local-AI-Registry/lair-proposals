@@ -737,11 +737,11 @@ async function teamFacts() {
 // What she makes, in order. Each one is saved in her files and needs a boss's yes before it's used.
 const MAKES = [
   { t: "Job post", step: "Hire it", how: `A public job page that makes a well connected local rep want in. The title is the job title only, like "Local Sales Partner". Start with 2 lines on what they'd do and earn, no heading. Then these headings: "What the work is", "What you earn" (the real pay, then 1 worked example with our price, like what 1 client pays them each month), "What you get from us", "You're a fit if", "How to apply" (text Zara, and say what to send: their name, their city and 1 owner they know). Say it's 1099 and commission only.` },
-  { t: "Interview guide", step: "Hire it", how: `900 to 1,300 words. A guide someone can run a 25 minute call from, with no other prep. Sections in this order:
+  { t: "Interview guide", step: "Hire it", how: `900 to 1,300 words. A guide a person on our team runs a 25 minute call from, with no other prep. They're the one talking, so never mention Zara or AI workers. Sections in this order:
 "Who we want": 2 lines on the person, then 3 signs you've found one.
 "How the call goes": 4 or 5 "Time: " lines that add up to about 25 min.
 "Open with this": a "Say: " with the exact first words, then a "Tip: ".
-Then every question they picked. Each question is its own heading, word for word. Under each: "Why: ", then "5: ", "3: " and "1: " with a short example of what the person would really say, then "Ask next: ", then "Watch for: ".
+Then only the questions picked under "Which questions should we ask?". The other picks (who we want, the passing score, the instant no) are settings for the guide, never questions to ask. Each question is its own heading, word for word. Under each: "Why: ", then "5: ", "3: " and "1: " with a short example of what the person would really say, then "Ask next: ", then "Watch for: ".
 "Score it": how to add it up and what average is a yes.
 "An instant no": the ones they picked, each with the reason.
 "If it's a yes": a "Say: " with the exact words, and the next 2 steps.
@@ -847,6 +847,10 @@ async function compose(what: string, how: string, ctx: string, old = ""): Promis
     if (e?.broke) await caught(e.broke); if (!e?.doc) break; const before = Number(e.score) || 0; o = { ...o, title: e.title || o.title, doc: e.doc }; if (before >= 8) break;
   }
   const bad = odd(human2(o.doc)); let doc = human2(o.doc); if (bad.length) doc = doc.split("\n").filter((l) => !digits(l).some((x: string) => bad.includes(x))).join("\n");
+  // Last, a second reader who only has the facts goes line by line. Wrong lines get fixed or cut before a boss ever sees them.
+  const t = await ask("z-true", `You check a document against the facts, line by line. Return JSON only: {"lines":[{"line":"the exact line, copied whole","fix":"the line made true, same style and same start, or empty to cut it"}]}\nList a line only if it: says something about our company, prices, pay, people or process that the facts don't say or that mixes 2 facts up (a client's price is not a partner's pay); promises something we can't back up; talks about the writer or says someone is an AI; or doesn't fit the brief. Sample answers after "5:", "3:", "1:" and "They say:" are made up on purpose, so leave those unless they're wrong about us. Up to 15 lines.`, `The brief: ${what} ${how}\n\nThe facts:\n${ctx}\n${await facts()}\n\nThe document:\n${doc}`, 3000, 0);
+  let cut = 0; for (const x of (Array.isArray(t?.lines) ? t.lines : []).slice(0, 15)) { const L = doc.split("\n"), norm = (y: string) => human2(String(y || "")).replace(/^\s*\u2022\s*/, "").trim(), i = L.findIndex((l) => norm(l) && norm(l) === norm(x?.line)); if (i < 0) continue; const fx = human2(x.fix || ""), ok2 = fx && !odd(fx).length; cut++; if (ok2) L[i] = /^\s*\u2022/.test(L[i]) && !/^\s*\u2022/.test(fx) ? `\u2022 ${fx}` : fx; else L.splice(i, 1); doc = L.join("\n"); }
+  if (cut) console.log("zara fact check", cut);
   return { title: String(o.title || ""), doc, why: String(o.why || ""), text: String(o.text || "") };
 }
 // Something only a boss can say yes to. chase() texts them about it.
