@@ -1282,6 +1282,8 @@ async function search(kind: string, q: string) {
   const gm = g.j?.candidates?.[0]?.groundingMetadata || {};
   return { o: J(g.text), text: g.text, q: (gm.webSearchQueries || []).slice(0, 4), sources: (gm.groundingChunks || []).map((c: Any) => ({ t: String(c.web?.title || "").slice(0, 80), u: String(c.web?.uri || "") })).filter((s: Any) => s.t).slice(0, 5) };
 }
+// "again" means 1 try used, "again 2" means 2. The third miss stops the job.
+const retry = (t: Any) => { const n = /^again/.test(t.result || "") ? Number(String(t.result).split(" ")[1] || 1) + 1 : 1; return n >= 3 ? { status: "failed", result: "Stopped after 3 tries.", done_at: nowIso() } : { status: "open", result: n === 1 ? "again" : `again ${n}` }; };
 async function doTask(t: Any) {
   await db.from("zara_tasks").update({ status: "doing" }).eq("id", t.id); await startClock(t.id);
   const { data: boss } = await db.from("zara_people").select("*").eq("id", t.from_id).maybeSingle();
@@ -1290,7 +1292,7 @@ async function doTask(t: Any) {
   if (t.type === "make") {
     const m = MAKES.find((x) => x.t === t.to_name); if (!m) return; await setNow("think", `Writing the ${m.t.toLowerCase()}`);
     const priv = !["Job post", "Practice script", "Interview guide"].includes(m.t), pl0 = (await fileRows()).find((f) => f.data.type === "Plan" && f.data.make === m.t && f.data.state === "ready"), old4 = pl0 && (pl0.data.q || 0) < 4 && QS[m.t], pl: Any = old4 ? { body: setFor(m.t).map((g) => `${g.q}\n${g.plain}`).join("\n\n") } : pl0, picks = pl ? `Your boss already picked these for this piece. Follow every one, and use their exact questions if they picked questions:\n${String(pl.body).split("## Rules I checked")[0]}\n` : "";
-    const o2 = await compose(`Make this: ${m.t}.`, m.how, picks + (priv ? `The team right now:\n${await teamFacts()}` : "Never name a current partner in this piece.")); if (!o2?.doc) { await db.from("zara_tasks").update({ status: t.result === "again" ? "done" : "open", result: "again" }).eq("id", t.id); return; }
+    const o2 = await compose(`Make this: ${m.t}.`, m.how, picks + (priv ? `The team right now:\n${await teamFacts()}` : "Never name a current partner in this piece.")); if (!o2?.doc) { await db.from("zara_tasks").update(retry(t)).eq("id", t.id); return; }
     const old = (await fileRows()).find((f) => f.data.type === m.t && f.data.state !== "ready"), fid = await saveFile(m.t, o2.title, o2.doc, human(o2.why, 240), old?.id || null, { want: "steve" });
     await log({ kind: "team", title: `Wrote: ${human(o2.title, 80)}`, body: human(o2.why, 240), data: { step: m.step, file: fid, sent: "none" } }); await db.from("zara_tasks").update({ status: "done", result: "Wrote it.", done_at: nowIso() }).eq("id", t.id); await finishFile(fid);
     const a = (await askRows()).find((x) => x.data.file === fid); if (a && boss) { const ok = await textPerson(boss, `${m.t}'s ready! Change anything you want, or just tap approve: ${await reviewLink(fid, bossKey(boss.phone) || "steve")}`); await db.from("zara_events").update({ data: { ...a.data, asked: [{ who: bossKey(boss.phone) || "steve", ch: "text", at: nowIso(), ok }] } }).eq("id", a.id); }
@@ -1464,8 +1466,9 @@ export async function tick() {
   if (!late) out.answered = await release();
   // At night she does what doesn't bother anyone: looking things up, writing, reminding a boss who asked.
   let q = db.from("zara_tasks").select("*").eq("status", "open").lte("due_at", nowIso()); if (late) q = q.in("type", ["research", "write", "remind", "build", "make"]);
-  // A build that got cut off goes back in line once.
-  const { data: hung } = await db.from("zara_tasks").select("id,due_at").eq("status", "doing").in("type", ["build", "make", "write", "research"]).neq("result", "again").lt("due_at", new Date(Date.now() - 15 * 6e4).toISOString()).limit(2); for (const h of hung || []) await db.from("zara_tasks").update({ status: "open", result: "again" }).eq("id", h.id);
+  // Work that froze goes back in line. 3 tries, then it's marked stopped so a boss can see it.
+  const { data: hung } = await db.from("zara_tasks").select("id,due_at,result").eq("status", "doing").in("type", ["build", "make", "write", "research"]).limit(5), clk = await get("clock", {});
+  for (const h of hung || []) if (Date.now() - Date.parse(clk[h.id] || h.due_at) > 10 * 6e4) await db.from("zara_tasks").update(retry(h)).eq("id", h.id).eq("status", "doing");
   const { data: due } = await q.order("due_at").limit(2);
   if (due?.length) { for (const t of due) if (b.left > 0 || !["research", "write", "build", "make"].includes(t.type)) await doTask(t).catch((e) => console.log("zara task", e)); return { ...out, tasks: due.length }; }
   const last = await get("lastSelf", {}), key = `${PT().toDateString()} ${PT().getHours()}`;
@@ -1503,6 +1506,7 @@ export async function dash(b: Any, meRow: Any) {
     return { ok: true, said: r.ok ? "Her name and photo are updated." : `Her name didn't update: ${r.why}`, before: r.before, after: r.after, why: r.why, sent };
   }
   if (b.action === "cap") { const n = Math.round(Number(b.usd)); if (!CAPS.includes(n)) return { error: "Pick one of the amounts. Nothing changed." }; await setCap(n, meRow.name || "A boss"); return { ok: true, said: `Saved. She stops at $${n} a month.` }; }
+  if (b.action === "retry") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; await db.from("zara_tasks").update({ status: "open", result: "", done_at: null, due_at: nowIso() }).eq("id", Number(b.id)).eq("status", "failed"); return { ok: true }; }
   if (b.action === "duty") {
     const cover = TEAM_PHONES[b.cover] ? b.cover : "steve", by = meRow.name || "A boss", days = Math.round(Number(b.days));
     if (b.mode === "on") { await setDuty("on", "", cover, by); return { ok: true, said: "She's back at work." }; }
@@ -1564,15 +1568,17 @@ export async function dash(b: Any, meRow: Any) {
   const g = await get("google", null), bud = await budget();
   // The job board: what's running, what's next, what's done, and how much energy she has. No dollars, so a customer can see it too.
   const clk = await get("clock", {}), rest = await get("rest", {}), selfKey = `${PT().toDateString()} ${PT().getHours()}`, did1 = (await get("lastSelf", {})).key === selfKey;
-  const label = (t: Any) => t.type === "make" ? `Write the ${String(t.to_name).toLowerCase()}` : t.type === "build" ? (/^app:\d/.test(t.to_name) ? "Change a tool" : "Build a tool") : String(t.what).split("\n")[0].replace(/^Fix the (.+?):.*/, "Fix the $1").slice(0, 80);
+  const label = (t: Any) => t.type === "make" ? `Write the ${String(t.to_name).toLowerCase()}` : t.type === "build" ? (/^app:\d/.test(t.to_name) ? "Change a tool" : "Build a tool") : String(t.what).split("\n")[0].replace(/^Fix the (.+?):.*/, "Fix the $1").replace(/^(.{44}\S*)\s.*$/, "$1...");
   const { data: fin } = await db.from("zara_tasks").select("id,what,type,to_name,done_at,result").eq("status", "done").not("done_at", "is", null).gte("done_at", new Date(Date.now() - 864e5).toISOString()).order("done_at", { ascending: false }).limit(3);
   const { data: act } = await db.from("zara_tasks").select("id,what,type,to_name,due_at,status").neq("type", "followup").in("status", ["open", "doing"]).order("due_at").limit(12);
+  const { data: stop } = await db.from("zara_tasks").select("id,what,type,to_name,done_at").eq("status", "failed").gte("done_at", new Date(Date.now() - 3 * 864e5).toISOString()).order("done_at", { ascending: false }).limit(2);
   // Someone waiting for 9 AM: only these kinds run at night.
   const late9 = !working(), wait9 = (t: Any) => late9 && !["research", "write", "remind", "build", "make"].includes(t.type) && Date.parse(t.due_at) < Date.now();
   const board = {
     run: (act || []).filter((t: Any) => t.status === "doing").map((t: Any) => ({ id: t.id, t: label(t), since: clk[t.id] || t.due_at })),
     next: (act || []).filter((t: Any) => t.status === "open").slice(0, 3).map((t: Any) => ({ id: t.id, t: label(t), at: wait9(t) ? backDay(PT().getHours() >= DAY_START ? 1 : 0) : t.due_at })),
     done: (fin || []).map((t: Any) => ({ id: t.id, t: label(t), at: t.done_at, took: clk[t.id] && clk[t.id] < t.done_at ? Math.round((Date.parse(t.done_at) - Date.parse(clk[t.id])) / 1000) : 0 })),
+    stop: (stop || []).map((t: Any) => ({ id: t.id, t: label(t), at: t.done_at })),
     energy: Math.max(0, Math.min(100, Math.round(bud.left / CAP * 100))), refill: nextHour(), breath: Date.parse(rest.until || 0) > Date.now() ? rest.until : "", tired: bud.left < 0.03, idle: did1,
   };
   const { data: tdy } = await db.from("ob_ai_usage").select("cost_usd,kind").gte("at", new Date(Date.now() - 864e5).toISOString()).limit(5000);
