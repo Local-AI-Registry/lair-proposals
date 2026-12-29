@@ -223,6 +223,27 @@ const typing = el => { const a = document.activeElement; return el.contains(a) &
 function bar() {
   const n = D.asks.length, u = off().find(c => c.urgent); $('#bar').innerHTML = n || u ? `<button type="button" class="nb1" data-go="needs"><i class="ic ${u ? 're' : 'or'}">${I(u ? ic.bolt : ic.flag)}</i><span><b>${u ? 'Her AI credit ran out' : n === 1 ? esc(D.asks[0].title) : `${n} things in her tray`}</b>${u ? 'She can’t write until you add more.' : n === 1 && D.asks[0].type === 'q' ? 'No answer? She’ll pick after a while.' : 'Nothing goes out until you answer.'}</span><u>${u ? 'Fix it' : 'Review'}</u></button>` : '';
   const has = new Set(D.feed.map(e => /^text_/.test(e.kind) ? 'texts' : /^email_/.test(e.kind) ? 'email' : KIND[e.kind]?.[2])); $('#chips').querySelectorAll('button').forEach(b => b.hidden = b.dataset.f !== 'all' && b.dataset.f !== filt && !has.has(b.dataset.f)); }
+/* the job board: real start times, real waits. Bars slide while she works because nobody knows the exact percent. */
+const span = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return s >= 86400 ? (d => `${d} day${d === 1 ? '' : 's'}`)(Math.round(s / 86400)) : h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
+const took = s => s < 60 ? `${Math.max(1, s)} sec` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.round(s / 360) / 10} hr`;
+const tickers = () => document.querySelectorAll('[data-up],[data-dn]').forEach(e => { const up = e.dataset.up, v = (Date.now() - Date.parse(up || e.dataset.dn)) / 1e3, t = up ? span(v) : v > 0 ? 'any minute' : (e.closest('.q') ? 'in ' : '') + span(-v); if (e.textContent !== t) e.textContent = t; });
+setInterval(() => { if (!document.hidden) tickers(); }, 1000);
+function jobs() {
+  const el = $('#jobs'), b = D.board; if (!b) return void (el.innerHTML = ''); const off = D.duty && D.duty.mode !== 'on', n = D.now || {}, live = n.at && Date.now() - Date.parse(n.at) < 12 * 6e4 && !/^(desk|off)$/.test(n.doing);
+  const run = off ? [] : b.run.length ? b.run : live ? [{ t: n.line, since: n.since || n.at }] : [], ask = D.asks.slice(0, 1), more = D.asks.length - 1, up = off ? [] : b.next;
+  const row = (c, art, t, sub, time, go) => `<${go ? 'button type="button" data-go="needs"' : 'div'} class="jb ${c}"><span class="jt"><img src="art/${art}.webp" alt=""><i></i></span><span class="jx"><span class="jh"><b>${esc(t)}</b>${time}</span><small>${sub}</small><u><s></s></u></span></${go ? 'button' : 'div'}>`;
+  const cnt = [run.length && [`${run.length} working`, 'w'], ask.length && [`${D.asks.length} ${D.asks.length === 1 ? 'needs' : 'need'} you`, 'y'], up.length && [`${up.length} up next`, 'q'], b.done.length && [`${b.done.length} done`, 'd']].filter(Boolean);
+  const rest = off ? [D.duty.mode === 'gone' ? 'Off the team' : D.duty.mode === 'cap' && D.boss && !D.cust ? 'Resting until the 1st' : 'On vacation', D.duty.mode === 'gone' ? 'She’s not working right now.' : `Back ${esc(D.duty.back)}.`, D.duty.at] : b.breath ? ['Catching her breath', 'She did a lot at once. She still answers you.', b.breath] : b.tired ? ['On a break', 'She’s out of energy. She still answers you.', b.refill] : !run.length && b.idle ? ['Between jobs', 'She picks her next job when the timer ends.', b.refill] : null;
+  const e = off ? 0 : b.energy, w = e >= 75 ? 'Full of energy' : e >= 35 ? 'Doing fine' : e >= 2 ? 'Getting tired' : 'Out of energy';
+  el.innerHTML = `<div class="jtop"><b>Job board</b><span>${cnt.map(x => x[0]).join(', ') || 'All caught up'}</span></div>${cnt.length ? `<div class="jseg">${cnt.map(x => `<i class="${x[1]}"></i>`).join('')}</div>` : ''}` +
+    run.map(x => row('w', b.run.length ? 'think' : { text: 'text', email: 'email', research: 'research', hobby: 'hobby' }[n.doing] || 'think', x.t, 'Working on it', `<time data-up="${x.since}"></time>`)).join('') +
+    (rest ? row('r', off ? 'off' : 'hobby', rest[0], rest[1], rest[2] ? `<time data-dn="${rest[2]}"></time>` : '') : '') +
+    ask.map(a => row('y', 'off', a.type === 'plan' && F(a.file) ? F(a.file).title.replace(/^Plan: /, 'Plan for the ') : a.title.replace(/\.$/, ''), more > 0 ? `Waiting on you, plus ${more} more` : 'Waiting on you', `<time data-up="${a.at}"></time>`, true)).join('') +
+    up.map(x => row('q', 'research', x.t, Date.parse(x.at) > Date.now() ? 'Up next' : 'Next in line', Date.parse(x.at) > Date.now() ? `<time data-dn="${x.at}"></time>` : '')).join('') +
+    b.done.map(x => row('d', 'email', x.t, `Finished${x.took ? `, took ${took(x.took)}` : ''}`, `<time>${short(x.at)}</time>`)).join('') +
+    (off ? '' : `<div class="jen"><span><b>${w}</b>${rest && rest[2] === b.refill ? '<small>Refills a little every hour</small>' : e < 100 ? `<small>More in <time data-dn="${b.refill}"></time></small>` : '<small>Ready for anything</small>'}</span><div role="img" aria-label="Energy ${e} percent">${Array.from({ length: 8 }, (_, i) => `<i class="${e >= (i + 1) * 12.5 - 6 ? 'on' : ''}"></i>`).join('')}</div></div>`);
+  tickers();
+}
 function needs(force) {
   const el = $('#needs'); if (!force && typing(el)) return;
   const card = a => { const f = a.file && F(a.file), p = P(a.person_id), tx = a.type === 'text', told = a.asked?.length ? `<p class="sub">She ${a.asked.map(x => `${x.ch === 'email' ? 'emailed' : 'texted'} ${esc(x.who)} ${short(x.at)}`).join(', then ')}.</p>` : '';
@@ -292,7 +313,7 @@ function hero() {
   $('#reach').innerHTML = `<i class="m9">${esc($('#live').textContent)}</i><i>${esc(tel(D.number))}</i><i>${esc(D.place)}</i><u>See her resume</u>`;
 }
 const note = m => { $('#say').value = ''; $('#say').placeholder = m; };
-function draw(force) { asCust(); hero(); const k = JSON.stringify([D.feed[0]?.id, D.feed.length, D.people.map(p => [p.id, p.mood?.at, p.name]), D.goals, D.tasks, D.budget.left, sel, filt, view, open, msg, D.asks, D.files.map(f => [f.id, f.ver, f.state, f.seen, f.cmts?.length]), D.can, D.agreements, D.past.length, who, listAt]); if (k === lastFeed) return; lastFeed = k; people(); views(); if (!sel) { bar(); feed(); needs(force); files(force); rooms(force); } talk(); insight(); }
+function draw(force) { asCust(); hero(); const k = JSON.stringify([D.feed[0]?.id, D.feed.length, D.people.map(p => [p.id, p.mood?.at, p.name]), D.goals, D.tasks, D.budget.left, D.board, D.duty?.mode, D.now?.line, sel, filt, view, open, msg, D.asks, D.files.map(f => [f.id, f.ver, f.state, f.seen, f.cmts?.length]), D.can, D.agreements, D.past.length, who, listAt]); if (k === lastFeed) return; lastFeed = k; people(); views(); if (!sel) { bar(); jobs(); feed(); needs(force); files(force); rooms(force); } talk(); insight(); }
 function pick(id) { sel = id; tlf = 'all'; talkH = ''; draw(); if (innerWidth < 760) { tab(id ? 'day' : view); scrollTo(0, 0); } }
 const tab = t => { $('#app').dataset.tab = t; if (D) views(); };
 const get = p => fetch(API + p, { headers: { 'x-ob-session': S } }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw Error(j.error || 'That didn’t load. Try again.'); return j; });

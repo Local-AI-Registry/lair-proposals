@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
+import { catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -121,6 +121,7 @@ export async function gemini(kind: string, body: any, model = env("OB_AI_MODEL")
       await new Promise((r) => setTimeout(r, 1200));
     }
   }
+  if (hersKind(kind) && /RESOURCE_EXHAUSTED|429|quota/i.test(`${last.j?.error?.status} ${last.j?.error?.code} ${last.j?.error?.message}`)) await catchBreath();
   return last;
 }
 async function geminiOnce(kind: string, body: any, model: string, wait = 0): Promise<{ ok: boolean; text: string; j: any }> {

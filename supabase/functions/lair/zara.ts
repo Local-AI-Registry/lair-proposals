@@ -67,7 +67,14 @@ function clock(boss = false) {
 /* ---------- state ---------- */
 async function get(k: string, d: Any = {}) { const { data } = await db.from("zara_state").select("v").eq("k", k).maybeSingle(); return data?.v ?? d; }
 const set = (k: string, v: Any) => db.from("zara_state").upsert({ k, v, at: nowIso() });
-export const setNow = (doing: string, line: string) => set("now", { doing, line: line.slice(0, 90), at: nowIso() }).then(() => null, () => null);
+// "since" is when this job really began, so her timer is never made up.
+export const setNow = async (doing: string, line: string) => { try { const o = await get("now", {}), l = line.slice(0, 90), same = o.doing === doing && o.line === l && Date.now() - Date.parse(o.at || 0) < 12 * 6e4; await set("now", { doing, line: l, at: nowIso(), since: same && o.since ? o.since : nowIso() }); } catch { /* the page can wait */ } return null; };
+// When each task really started, for the job board. Only the newest 60 are kept.
+const startClock = async (id: Any) => { const c = await get("clock", {}); c[id] = nowIso(); await set("clock", Object.fromEntries(Object.entries(c).sort((a: Any, b: Any) => a[1] < b[1] ? 1 : -1).slice(0, 60))); };
+// The top of the next hour, when her energy comes back.
+const nextHour = () => new Date(Math.floor(Date.now() / 36e5) * 36e5 + 36e5).toISOString();
+// The AI service said "slow down". She keeps answering people, but starts nothing new for 10 minutes.
+export const catchBreath = () => set("rest", { until: new Date(Date.now() + 6e5).toISOString() }).then(() => null, () => null);
 type Ev = { kind: string; title: string; body?: string; person_id?: string | null; thread?: string; data?: Any; ref?: string };
 // Returns false when this exact message was already filed (webhooks repeat themselves).
 async function log(e: Ev): Promise<boolean> {
@@ -785,13 +792,15 @@ const HANDLE: Any = { "Job post": ["Check the rules for Google and California", 
 const SHAPE = `Format: headings on their own line starting with "## ". Lists with "- ". Short paragraphs. No bold, no tables. Don't repeat the title at the top.
 Write for a busy person on a phone. Grade 6 words. Sentences under 15 words. Say specific, true things. Cut every line that could be on any company's page. No hype words, no "win", no "passionate", no notes to ourselves, no talk about who decides what.`;
 async function compose(what: string, how: string, ctx: string, old = ""): Promise<{ title: string; doc: string; why: string; text: string } | null> {
+  const began = Date.now();
   if (RULES["Job post"] && /job post/i.test(what)) how += `\nRules. Every one must hold:\n${RULES["Job post"].join("\n")}`;
   const sys = `${await me()}\n${PLAYBOOK}\n${TRUTH}\n${SHAPE}`, src = `${what}\n${how}\n${ctx}\n${await facts()}\n${old ? `The version to fix. Keep what already works:\n${old}\n` : ""}`;
   const RULE = `Use only the facts here. If it truly can't work without a missing fact, write that fact in square brackets, like [start date]. Try hard to need none.`;
   let o = await ask("z-write", `${sys}\nReturn JSON only: {"title":"7 words or fewer, never the words 'job post'","doc":"the finished piece, up to 500 words","why":"why we need it now, 1 short sentence","text":"1 short casual sentence saying it's done"}`, `${src}\n${RULE}`, 4000, 0.7);
   if (!o?.doc) return null;
   const ok = new Set(digits(src)), odd = (d: string) => digits(d).filter((x: string) => !ok.has(x) && !(Number(x) <= 12 && !new RegExp(`\\$${x}\\b|\\b${x}%`).test(d)));
-  for (let i = 0; i < 2; i++) {
+  // The server stops her after about 2 and a half minutes, so she only edits again when there's time to finish.
+  for (let i = 0; i < 2 && Date.now() - began < 45000; i++) {
     const bad = odd(human2(o.doc)), e = await ask("z-edit", `You're a tough editor who has hired and sold for 20 years. ${SHAPE}\nReturn JSON only: {"score":1 to 10 for the piece as you got it,"wrong":["up to 5 real problems"],"title":"better title, 7 words or fewer","doc":"your full rewrite that fixes every problem"}`, `Someone wrote this. The brief: ${what} ${how}\n\nThe only true facts:\n${ctx}\n${await facts()}\n${bad.length ? `These numbers aren't in the facts. Take them out: ${bad.join(", ")}\n` : ""}\nThe piece, titled "${o.title}":\n${human2(o.doc)}\n\nWould a busy, skeptical person read it and act? Fix what's vague, false, missing or dull. ${RULE}`, 4000, 0.5);
     if (!e?.doc) break; const before = Number(e.score) || 0; o = { ...o, title: e.title || o.title, doc: e.doc }; if (before >= 8) break;
   }
@@ -1274,13 +1283,13 @@ async function search(kind: string, q: string) {
   return { o: J(g.text), text: g.text, q: (gm.webSearchQueries || []).slice(0, 4), sources: (gm.groundingChunks || []).map((c: Any) => ({ t: String(c.web?.title || "").slice(0, 80), u: String(c.web?.uri || "") })).filter((s: Any) => s.t).slice(0, 5) };
 }
 async function doTask(t: Any) {
-  await db.from("zara_tasks").update({ status: "doing" }).eq("id", t.id);
+  await db.from("zara_tasks").update({ status: "doing" }).eq("id", t.id); await startClock(t.id);
   const { data: boss } = await db.from("zara_people").select("*").eq("id", t.from_id).maybeSingle();
   let result = "";
   if (t.type === "followup") { await setNow("text", `Following up with ${firstName(boss?.name || "someone")}`); return await followUp(t, boss); }
   if (t.type === "make") {
     const m = MAKES.find((x) => x.t === t.to_name); if (!m) return; await setNow("think", `Writing the ${m.t.toLowerCase()}`);
-    const priv = !["Job post", "Practice script", "Interview guide"].includes(m.t), pl = (await fileRows()).find((f) => f.data.type === "Plan" && f.data.make === m.t && f.data.state === "ready"), picks = pl ? `Your boss already picked these for this piece. Follow every one, and use their exact questions if they picked questions:\n${String(pl.body).split("## Rules I checked")[0]}\n` : "";
+    const priv = !["Job post", "Practice script", "Interview guide"].includes(m.t), pl0 = (await fileRows()).find((f) => f.data.type === "Plan" && f.data.make === m.t && f.data.state === "ready"), old4 = pl0 && (pl0.data.q || 0) < 4 && QS[m.t], pl: Any = old4 ? { body: setFor(m.t).map((g) => `${g.q}\n${g.plain}`).join("\n\n") } : pl0, picks = pl ? `Your boss already picked these for this piece. Follow every one, and use their exact questions if they picked questions:\n${String(pl.body).split("## Rules I checked")[0]}\n` : "";
     const o2 = await compose(`Make this: ${m.t}.`, m.how, picks + (priv ? `The team right now:\n${await teamFacts()}` : "Never name a current partner in this piece.")); if (!o2?.doc) { await db.from("zara_tasks").update({ status: t.result === "again" ? "done" : "open", result: "again" }).eq("id", t.id); return; }
     const old = (await fileRows()).find((f) => f.data.type === m.t && f.data.state !== "ready"), fid = await saveFile(m.t, o2.title, o2.doc, human(o2.why, 240), old?.id || null, { want: "steve" });
     await log({ kind: "team", title: `Wrote: ${human(o2.title, 80)}`, body: human(o2.why, 240), data: { step: m.step, file: fid, sent: "none" } }); await db.from("zara_tasks").update({ status: "done", result: "Wrote it.", done_at: nowIso() }).eq("id", t.id); await finishFile(fid);
@@ -1456,12 +1465,13 @@ export async function tick() {
   // At night she does what doesn't bother anyone: looking things up, writing, reminding a boss who asked.
   let q = db.from("zara_tasks").select("*").eq("status", "open").lte("due_at", nowIso()); if (late) q = q.in("type", ["research", "write", "remind", "build", "make"]);
   // A build that got cut off goes back in line once.
-  const { data: hung } = await db.from("zara_tasks").select("id,due_at").eq("status", "doing").eq("type", "build").eq("result", "").lt("due_at", new Date(Date.now() - 15 * 6e4).toISOString()).limit(2); for (const h of hung || []) await db.from("zara_tasks").update({ status: "open", result: "again" }).eq("id", h.id);
+  const { data: hung } = await db.from("zara_tasks").select("id,due_at").eq("status", "doing").in("type", ["build", "make", "write", "research"]).neq("result", "again").lt("due_at", new Date(Date.now() - 15 * 6e4).toISOString()).limit(2); for (const h of hung || []) await db.from("zara_tasks").update({ status: "open", result: "again" }).eq("id", h.id);
   const { data: due } = await q.order("due_at").limit(2);
   if (due?.length) { for (const t of due) if (b.left > 0 || !["research", "write", "build", "make"].includes(t.type)) await doTask(t).catch((e) => console.log("zara task", e)); return { ...out, tasks: due.length }; }
   const last = await get("lastSelf", {}), key = `${PT().toDateString()} ${PT().getHours()}`;
   if (last.key === key) { const n = await get("now", {}); if (Date.now() - Date.parse(n.at || 0) > 12 * 6e4 && (n.doing !== "desk" || n.line !== desk)) await setNow("desk", desk); return out; }
-  if (b.left < 0.03) { await log({ kind: "think", title: "Saving my budget", body: "I've used what I had for now. I'll pick it back up next hour." }); await set("lastSelf", { key }); return { ...out, broke: true }; }
+  if (Date.parse((await get("rest", {})).until || 0) > Date.now()) return { ...out, rest: true };
+  if (b.left < 0.03) { await log({ kind: "think", title: "Taking a break", body: "That was a lot at once. I'll pick it back up next hour." }); await set("lastSelf", { key }); return { ...out, broke: true }; }
   await set("lastSelf", { key });
   out.did = await oneThing().catch((e) => { console.log("zara work", e); return ""; });
   return out;
@@ -1552,11 +1562,24 @@ export async function dash(b: Any, meRow: Any) {
   const asks = (await askRows()).map((a) => ({ id: a.id, at: a.at, title: a.title, body: a.body, person_id: a.person_id, type: a.data.type, file: a.data.file || null, why: a.data.why || "", gaps: a.data.gaps || null, asked: (a.data.asked || []).filter((x: Any) => x.ok).map((x: Any) => ({ who: firstName(TEAM_PHONES[x.who]?.name || ""), ch: x.ch, at: x.at })) })), past = (await askRows(false)).map((a) => ({ id: a.id, at: a.data.done_at || a.at, title: a.title, state: a.data.state, by: a.data.by || "", result: a.data.result || "" }));
   const { data: tasks } = await db.from("zara_tasks").select("id,what,due_at,status,result").neq("type", "followup").in("status", ["open", "doing"]).order("due_at").limit(20);
   const g = await get("google", null), bud = await budget();
+  // The job board: what's running, what's next, what's done, and how much energy she has. No dollars, so a customer can see it too.
+  const clk = await get("clock", {}), rest = await get("rest", {}), selfKey = `${PT().toDateString()} ${PT().getHours()}`, did1 = (await get("lastSelf", {})).key === selfKey;
+  const label = (t: Any) => t.type === "make" ? `Write the ${String(t.to_name).toLowerCase()}` : t.type === "build" ? (/^app:\d/.test(t.to_name) ? "Change a tool" : "Build a tool") : String(t.what).split("\n")[0].replace(/^Fix the (.+?):.*/, "Fix the $1").slice(0, 80);
+  const { data: fin } = await db.from("zara_tasks").select("id,what,type,to_name,done_at,result").eq("status", "done").not("done_at", "is", null).gte("done_at", new Date(Date.now() - 864e5).toISOString()).order("done_at", { ascending: false }).limit(3);
+  const { data: act } = await db.from("zara_tasks").select("id,what,type,to_name,due_at,status").neq("type", "followup").in("status", ["open", "doing"]).order("due_at").limit(12);
+  // Someone waiting for 9 AM: only these kinds run at night.
+  const late9 = !working(), wait9 = (t: Any) => late9 && !["research", "write", "remind", "build", "make"].includes(t.type) && Date.parse(t.due_at) < Date.now();
+  const board = {
+    run: (act || []).filter((t: Any) => t.status === "doing").map((t: Any) => ({ id: t.id, t: label(t), since: clk[t.id] || t.due_at })),
+    next: (act || []).filter((t: Any) => t.status === "open").slice(0, 3).map((t: Any) => ({ id: t.id, t: label(t), at: wait9(t) ? backDay(PT().getHours() >= DAY_START ? 1 : 0) : t.due_at })),
+    done: (fin || []).map((t: Any) => ({ id: t.id, t: label(t), at: t.done_at, took: clk[t.id] && clk[t.id] < t.done_at ? Math.round((Date.parse(t.done_at) - Date.parse(clk[t.id])) / 1000) : 0 })),
+    energy: Math.max(0, Math.min(100, Math.round(bud.left / CAP * 100))), refill: nextHour(), breath: Date.parse(rest.until || 0) > Date.now() ? rest.until : "", tired: bud.left < 0.03, idle: did1,
+  };
   const { data: tdy } = await db.from("ob_ai_usage").select("cost_usd,kind").gte("at", new Date(Date.now() - 864e5).toISOString()).limit(5000);
   // What she costs us this calendar month. AI is counted from the tokens at Google's paid prices, though the key is on the free plan.
   const dt = await duty(), cost = { ai: dt.spent, cap: dt.cap, caps: CAPS, month: monthName(), bills: BILLS }, off = (m: Any) => offLine({ ...dt, mode: m, back: m === "away" && dt.mode !== "away" ? backDay(7) : dt.back }, "Dana");
   const dutyView = { mode: dt.mode, back: dt.back ? dayName(dt.back) : "", cover: dt.cover, covers: Object.entries(TEAM_PHONES).map(([k, v]) => [k, firstName(v.name)]), away: off("away"), gone: off("gone"), days: [1, 3, 7, 14].map((n) => [n, dayName(backDay(n))]) };
-  return { boss, duty: dutyView, auto: await get("auto", {}), next: NEXT, clips: await get("clips", {}), place: PLACE, files, asks, past, can: boss ? await abilities() : [], agreements: boss ? await agreements() : null, searchOff: !await searchWorks(), meets: !!env("RECALL_KEY"), lessons: await get("lessons", {}), me: { name: meRow.name }, now: await get("now", {}), working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: await get("hobby", { name: "chess" }), goals: ((await get("goals", { list: [] })).list || []).length ? (await get("goals", {})).list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
+  return { boss, board, duty: { ...dutyView, at: dt.back }, auto: await get("auto", {}), next: NEXT, clips: await get("clips", {}), place: PLACE, files, asks, past, can: boss ? await abilities() : [], agreements: boss ? await agreements() : null, searchOff: !await searchWorks(), meets: !!env("RECALL_KEY"), lessons: await get("lessons", {}), me: { name: meRow.name }, now: await get("now", {}), working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: await get("hobby", { name: "chess" }), goals: ((await get("goals", { list: [] })).list || []).length ? (await get("goals", {})).list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
 }
 export async function setClip(n: string, u: string) { const c = { ...(await get("clips", {})), [n]: u }; await set("clips", c); return c; }
 export async function cronKey() { return String((await get("cron", {})).k || ""); }
