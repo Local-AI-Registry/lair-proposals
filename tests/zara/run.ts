@@ -13,7 +13,7 @@ globalThis.fetch = (async (u: any, o: any = {}) => {
   if (url.includes("recall.ai")) { if (url.includes("send_chat")) { chat.push(JSON.parse(o.body)); return R({}); } if (o.method === "POST") { rc.push(JSON.parse(o.body)); return R({ id: "bot1" }, 201); } return R({ status_changes: [{ code: status }] }); }
   if (url.startsWith("http://db/storage/v1")) { if (url.includes("/object/sign/")) return R({ signedURL: "/object/sign/x?token=t" }); if (url.includes("/object/")) { files.push(url); return R({ Key: "k" }); } return R({ name: "zara-files" }); }
   if (url.startsWith("https://cdn.pics/")) return new Response(new Uint8Array([1, 2, 3]), { headers: { "content-type": "image/jpeg" } });
-  if (url.includes("blooio.com/v4/chats")) return R({ messages: oldPics });
+  if (url.includes("blooio") && (!o.method || o.method === "GET")) return R({ messages: oldPics });
   if (url.includes("/members")) return R({ members: gm.members || [] });
   if (url.includes("blooio")) { sent.push([decodeURIComponent(url.match(/chats\/([^/]+)/)![1]), JSON.parse(o.body)]); return R({ ok: 1 }); }
   if (url.includes("resend")) { mails.push(JSON.parse(o.body)); return R({ id: 1 }); }
