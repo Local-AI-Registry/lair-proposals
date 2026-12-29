@@ -75,13 +75,13 @@ const drawn = function (box, base = '') {
     if (was) pose = was; } };
 };
 /* Filmed version: she types, stretches, yawns and drinks coffee. Two players take turns, so the loop has no jump.
-   After dark the night film plays. Around sunset the day film warms up. No film, or it can't play? The drawing above. */
+   After dark the night film plays. Around sunset the day film dims. No film, or it can't play? The drawing above. */
 return function (box, base = '', clips = {}) {
   if (!clips.day || !clips.night || matchMedia('(prefers-reduced-motion:reduce)').matches) return drawn(box, base);
   let L = null, last = ['desk', ''], cur = null, V = [], on = 0, dead = false; const FADE = .7, tint = document.createElement('i'); tint.className = 'sun'; box.classList.add('film'); box.prepend(tint);
   const quit = () => { if (dead) return; dead = true; V.forEach(v => v.remove()); tint.remove(); box.classList.remove('film'); L = drawn(box, base); L.pose(...last); };
   const make = src => { const v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, preload: 'auto', src }); v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true'); v.onerror = quit; box.prepend(v); return v; };
-  const start = k => { const old = V; cur = k; on = 0; V = [make(clips[k]), make(clips[k])]; V[0].play().then(() => { V[0].classList.add('on'); setTimeout(() => old.forEach(v => v.remove()), 900); }).catch(e => { if (e.name !== 'AbortError') quit(); }); };
+  const start = k => { const old = V; cur = k; on = 0; V = [make(clips[k]), make(clips[k])]; V.forEach(v => v.classList.toggle('n', k === 'night')); V[0].play().then(() => { V[0].classList.add('on'); setTimeout(() => old.forEach(v => v.remove()), 900); }).catch(e => { if (e.name !== 'AbortError') quit(); }); };
   const e = () => sun(new Date()), step = () => { if (dead) return; const h = e(), k = h < -5 ? 'night' : 'day'; if (k !== cur) start(k); tint.style.opacity = k === 'day' ? sm(-9, 0, h) * (1 - sm(4, 13, h)) * .75 : 0;
     const v = V[on], n = V[1 - on]; if (v.duration && v.currentTime > v.duration - FADE && n.paused) { n.currentTime = 0; n.play().then(() => { n.classList.add('on'); v.classList.remove('on'); on = 1 - on; setTimeout(() => v.pause(), FADE * 1000 + 100); }).catch(() => {}); } };
   step(); setInterval(step, 120); document.addEventListener('visibilitychange', () => { if (!document.hidden && !dead && V[on]?.paused) V[on].play().catch(() => {}); });
