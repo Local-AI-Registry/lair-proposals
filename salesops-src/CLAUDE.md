@@ -166,3 +166,6 @@ Most bugs came from 1 gap: she had the answer and didn't look. Keep these in pla
 - **Buttons say what happens** ("Post it", not "Open it"). Answers like "No one" can't sit next to real picks (`SOLO`).
 - **Layout.** Her live card stays top left. Feelings lead on the right, then 1 next step, then folds. Don't reuse a class name: `.stp` was used twice and broke the side panel.
 - **Films.** Canva `create-video`, h3max, style `pen-and-ink`, with a frame of the current film as both the person and the place. Without the style they come out like photos. Upload through `ob-zara-clip`.
+- **Every place is a stop.** `track()` in `zara.js` tells the browser about each room, file, person and book page, so Back, refresh and links work. New views: add to `NAMES` and to the `view` pattern, and call `mark1()` if they redraw outside `draw()`. Back buttons use class `bk1` and are named after the real last stop.
+- **Open tabs update themselves.** The page looks for a new version every 2 minutes and reloads on the next move, never while someone is typing.
+- **A bonus always states its condition** (`payTrue`). Raise the number after `~` in `saidV` when a check changes, and she looks at every draft again.

@@ -42,14 +42,14 @@ function rack(D, h) {
   return back(h) + head('Keys', 'Accounts she can open for you.') + `<div class="kyt"><div><b>She will</b><p>Use her own login, never your password.</p><p>Show you a before and after photo.</p><p>Ask before anything goes live.</p></div><div><b>She won’t</b><p>Move money or change bank details.</p><p>Delete things for good.</p><p>Change who has access.</p></div></div>` + ACC.map(([t, l]) => `<h3 class="h3">${t}</h3><div class="rk"><i></i><ul>${l.map(row).join('')}</ul></div>`).join('') + `<p class="sub" style="margin-top:14px">Connect now, and she’s ready the day each one opens. Take a key back any time.</p>`;
 }
 /* the culture book: turn the pages, tap how she should act. Saved picks go into everything she says. */
-let pg = 0; const turn = n => { pg = n; };
+let pg = 0; const turn = n => { pg = n; }, page = () => pg, cover = h => `<button type="button" class="bk1" data-pg="0">${h.I(h.ic.back)}Culture book</button>`;
 function book(D, h) {
   const B = D.book, n = B.pages.length + 1, p = B.pages[pg - 1], no = D.boss ? '' : ' disabled';
   const LAST = { k: 'auto', h: 'When I don’t need to ask' }, on = AUTO.filter(([k]) => D.auto?.[k]).map(x => x[1]);
   const dots = `<div class="bkd">${[...B.pages, LAST].map((x, i) => `<button type="button" data-pg="${i + 1}" aria-label="${x.h}"${pg === i + 1 ? ' aria-current="true"' : ''}></button>`).join('')}</div>`;
-  if (pg === n) return back(h) + `<article class="cbk"><small>Page ${n} of ${n}</small><h2>${LAST.h}</h2><p style="margin:10px 0 0;font-size:17px">Turn 1 on, and I just do it. You still see everything on my desk.</p>${autos(D, h)}<div class="row"><button type="button" class="yes" data-pg="0">Close the book</button></div>${dots}</article>`;
+  if (pg === n) return cover(h) + `<article class="cbk"><small>Page ${n} of ${n}</small><h2>${LAST.h}</h2><p style="margin:10px 0 0;font-size:17px">Turn 1 on, and I just do it. You still see everything on my desk.</p>${autos(D, h)}<div class="row"><button type="button" class="yes" data-pg="0">Close the book</button></div>${dots}</article>`;
   if (!p) return back(h) + `<article class="cbk cov"><small>The culture book</small><h2>How we do things here</h2><p>${n} short pages. Tap how you want me to act, and I will.</p><button type="button" class="yes" data-pg="1">Open the book</button></article><ol class="cbl">${B.pages.map((x, i) => `<li><button type="button" data-pg="${i + 1}"><b>${x.h}</b><span>${h.esc(String(B.got[x.k]).split('; ').join(', '))}</span></button></li>`).join('')}<li><button type="button" data-pg="${n}"><b>${LAST.h}</b><span>${on.length ? on.join(', ') : 'I always ask first'}</span></button></li></ol>`;
-  return back(h) + `<article class="cbk" data-page="${p.k}"><small>Page ${pg} of ${n}</small><h2>${p.h}</h2>${ZDoc.picks({ ...p, pick: [] }, B.got[p.k])}${h.note('book')}<div class="row"><button type="button" class="yes" data-bkv${no}>Save and turn the page</button><button type="button" class="b2" data-pg="${pg + 1}">Skip</button></div>${dots}</article>`;
+  return cover(h) + `<article class="cbk" data-page="${p.k}"><small>Page ${pg} of ${n}</small><h2>${p.h}</h2>${ZDoc.picks({ ...p, pick: [] }, B.got[p.k])}${h.note('book')}<div class="row"><button type="button" class="yes" data-bkv${no}>Save and turn the page</button><button type="button" class="b2" data-pg="${pg + 1}">Skip</button></div>${dots}</article>`;
 }
 /* the diary: what you taught her, what she noticed, day by day */
 function diary(D, h) {
@@ -171,5 +171,5 @@ function dial(D, h) {
   const all = solo(D), md = all.filter(p => p.mood?.word), av = md.length ? Math.round(md.reduce((a, p) => a + p.mood.score, 0) / md.length) : null, w = av == null ? 'No reading yet' : av >= 75 ? 'Sunny' : av >= 60 ? 'Fair' : av >= 40 ? 'Cloudy' : 'Stormy';
   return `<div class="ttl"><b>Mood barometer</b></div><svg class="dial" viewBox="0 0 200 116" aria-hidden="true"><path class="d1" d="M22 104A78 78 0 0 1 61 36.500"/><path class="d2" d="M67 33A78 78 0 0 1 133 33"/><path class="d3" d="M139 36.500A78 78 0 0 1 178 104"/>${av == null ? '' : `<path class="nd" d="M100 104V44" transform="rotate(${(av - 50) * 1.8} 100 104)"/>`}<circle cx="100" cy="104" r="8"/></svg><p class="dw"><b>${w}</b>${md.length ? `<span>${md.length} of ${plural(all.length, 'person', 'people')} so far. Zara’s guess.</span>` : '<span>It moves after people talk to her.</span>'}</p>`;
 }
-return { paint, goals, board, picks, myPicks, turn, pickJob, book, diary, review, todo, office, stamp, resume, keys: rack, owner, payroll, report, dial, head };
+return { paint, goals, board, picks, myPicks, turn, page, pickJob, book, diary, review, todo, office, stamp, resume, keys: rack, owner, payroll, report, dial, head };
 })();

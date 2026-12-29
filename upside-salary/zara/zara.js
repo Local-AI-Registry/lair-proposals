@@ -7,7 +7,7 @@ const ic = { chat: 'M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.400-4.600A7.500 7.500
 const POSE = { text: 'text', email: 'email', research: 'research', hobby: 'hobby', think: 'think', read: 'email', desk: 'think', off: 'off', meet: 'think' };
 const KIND = { research: ['search', '', 'research'], hobby: ['cup', 'or', 'research'], think: ['pen', 'pu', 'notes'], read: ['eye', 'pu', 'notes'], crm: ['add', 'gr', 'notes'], met: ['add', 'gr', 'notes'], todo: ['list', 'or', 'notes'], flag: ['flag', 're', 'notes'], idea: ['bulb', 'or', 'notes'], team: ['add', '', 'team'], learn: ['bolt', 'pu', 'notes'], meet: ['cam', 'gr', 'meet'], held: ['chat', 'gy', 'texts'], failed: ['x', 're', 'notes'], text: ['chat', 'gr', 'texts'], email: ['mail', '', 'email'] };
 ic.key = 'M8 16a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM12 11.500h9M17 11.500v4M20.500 11.500v3'; ic.call = 'M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z'; ic.file = 'M7 3h7l5 5v13H7zM14 3v5h5'; ic.ok = 'M5 12.500l4.500 4.500L19 7.500';
-let S = null, D = null, sel = '', filt = 'all', busy = 0, lastFeed = '', timer = 0, view = /^(needs|files|office|resume|keys|payroll|report|stamp|owner|book|diary|review|todo|goals)$/.test(new URLSearchParams(location.search).get('v')) ? new URLSearchParams(location.search).get('v') : 'day', open = 0, live = null, msg = {}, who = 'all', by = '', me0 = new URLSearchParams(location.search), L = {}, DT = {}, listAt = 0;
+let S = null, D = null, sel = '', filt = 'all', busy = 0, lastFeed = '', timer = 0, view = /^(needs|files|office|resume|keys|payroll|report|stamp|owner|book|diary|review|todo|goals)$/.test(new URLSearchParams(location.search).get('v')) ? new URLSearchParams(location.search).get('v') : 'day', open = +new URLSearchParams(location.search).get('o') || 0, live = null, msg = {}, who = 'all', by = '', me0 = new URLSearchParams(location.search), L = {}, DT = {}, listAt = 0;
 try { S = localStorage.getItem('ob_sess'); } catch (e) {}
 const api = (p, b) => fetch(API + p, { method: 'POST', headers: { 'content-type': 'application/json', ...(S ? { 'x-ob-session': S } : {}) }, body: JSON.stringify(b || {}) }).then(async r => { const j = await r.json().catch(() => ({})); if (r.status === 401 && S) { S = null; try { localStorage.removeItem('ob_sess'); } catch (e) {} gate(); } if (!r.ok || j.error) throw Error(j.error || 'That didn’t load. Try again.'); return j; });
 const T = (d, o) => new Date(d).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', ...o }), clock = d => T(d, { hour: 'numeric', minute: '2-digit' }), dayOf = d => T(d, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -82,7 +82,7 @@ function talk() {
     <div class="chips">${chips.map(([k, t, c]) => `<button type="button" data-tl="${k}" class="${k === tlf ? 'on' : ''}">${t} ${c}</button>`).join('')}</div>` +
     (show.map(x => { const d = dayOf(x.at), h = d !== day ? `<p class="dayh">${d === dayOf(Date.now()) ? 'Today, ' + zone() : d}</p>` : ''; day = d; return h + x.h; }).join('') || `<p class="empty">${{ call: `No calls logged yet. Zara can’t call, so log yours here.`, mail: 'No emails yet.', text: p.held ? 'Zara hasn’t said hello yet.' : 'No texts yet.', read: `${esc(n)} hasn’t opened anything yet.` }[tlf] || (p.held ? 'Zara hasn’t said hello yet.' : 'Nothing yet.')}</p>`) + (inv(p) && !DT[inv(p).id] ? '<p class="empty">Loading the rest</p>' : '');
   if (typing($('#talk')) || html === talkH && $('#talk').innerHTML) return; const was = talkP === p.id + tlf, top = $('#talk').scrollTop, end = $('#talk').scrollHeight - top - $('#talk').clientHeight < 80; talkH = html; talkP = p.id + tlf; $('#talk').innerHTML = html; $('#talk').scrollTop = was && !end ? top : innerWidth < 760 ? 0 : 1e6;
-  $('#bk').onclick = () => { view = 'day'; pick(''); };
+  $('#bk').onclick = () => { view = 'day'; pick(''); }; mark1();
 }
 /* Where someone stands, from what they really did. Same rules as the first console. */
 const PG = [['hub', 'Hub'], ['company', 'Company'], ['culture', 'Culture book'], ['compensation', 'Pay'], ['training', 'Sales 101'], ['agreement', 'Agreement']];
@@ -309,9 +309,9 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button,a'); if (!t || !D) return; const d = t.dataset, box = t.closest('[data-ask]'), id = box && +box.dataset.ask, ta = box?.querySelector('label textarea');
   if (d.inv) { const p = D.people.find(p => p.invite_id === d.inv); if (p) pick(p.id); }
   else if (d.go === 'people') { view = 'day'; open = 0; sel = ''; lastFeed = ''; draw(true); if (innerWidth < 760) { tab('people'); scrollTo(0, 0); } else $('#q').focus(); }
-  else if (d.go) { view = d.go; open = 0; msg = {}; sel = ''; lastFeed = ''; draw(true); if (innerWidth < 760) { tab(view); scrollTo(0, 0); } }
+  else if (d.go) { view = d.go; open = 0; if (view === 'book') ZaraOffice.turn(0); msg = {}; sel = ''; lastFeed = ''; draw(true); if (innerWidth < 760) { tab(view); scrollTo(0, 0); } }
   else if (d.file) { view = 'files'; open = +d.file; msg = {}; sel = ''; lastFeed = ''; draw(true); if (innerWidth < 760) { tab(view); scrollTo(0, 0); } }
-  else if ('all' in d) { open = 0; msg = {}; files(true); }
+  else if ('all' in d) { open = 0; msg = {}; files(true); mark1(); }
   else if ('ans' in d || 'pick' in d) { const T = [...box.querySelectorAll('textarea')], vals = ZDoc.vals(box); if ('ans' in d && !Object.values(vals).some(Boolean)) return T[0]?.focus(); box.querySelectorAll('button').forEach(b => b.disabled = true);
     api('ob-zara', { action: 'answer', id, vals: 'ans' in d ? vals : {}, pick: 'pick' in d }).then(j => { msg = { k: 'top', t: j.said }; T.forEach(t => t.value = t.defaultValue); box.querySelectorAll('.pk').forEach(k => delete k.dataset.hit); return load(true); }).catch(x => { box.querySelectorAll('button').forEach(b => b.disabled = false); box.querySelector('.ok')?.remove(); box.querySelector('.row').insertAdjacentHTML('beforebegin', `<p class="ok bad" role="alert">${esc(x.message)}</p>`); }); }
   else if (d.rev) { t.disabled = true; api('ob-zara', { action: 'review', id: +d.rev }).then(j => { location.href = j.url; setTimeout(() => { t.disabled = false; }, 3000); }).catch(x => { t.disabled = false; say(box ? 'a' + id : 'f' + d.rev, x.message, true); }); }
@@ -349,12 +349,12 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => { if (!/^(dys|dcv)$/.test(e.target.id)) return; const p = $('.toff .sms p'), dy = $('#dys').selectedOptions[0].textContent, cv = $('#dcv').selectedOptions[0].textContent; p.textContent = `Hey Dana... I'm off until ${dy}. I passed your note to ${cv} so you're covered. Talk soon!`; });
 $('#files').addEventListener('change', e => { const i = e.target; if (!i.dataset.inv || !i.files[0]) return; const r = new FileReader; i.closest('label').firstChild.textContent = 'Saving'; r.onload = () => act('files', { action: 'put', invite_id: i.dataset.inv, name: i.files[0].name, b64: String(r.result).split(',')[1] }); r.readAsDataURL(i.files[0]); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && sel) { view = 'day'; pick(''); } });
+addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector('dialog[open]') || typing(document.body)) return; const b = backBtn(); if (b) b.click(); });
 $('#home').onclick = $('#zc').onclick = () => { view = 'resume'; open = 0; pick(''); if (innerWidth < 760) tab('resume'); else $('#room').scrollTop = 0; };
 const nowH = () => ({ h: +T(Date.now(), { hour: 'numeric', hourCycle: 'h23' }), m: +T(Date.now(), { minute: 'numeric' }) });
 const cust = () => { try { return !!D.boss && sessionStorage.getItem('zcust') === '1'; } catch (e) { return false; } };
 function asCust() { D.cust = cust(); let b = $('#asc'); if (!D.cust) return b?.remove(); if (!b) { b = document.createElement('div'); b.id = 'asc'; b.innerHTML = '<span>You see what a customer sees</span><button type="button" data-cust="0">Switch back</button>'; document.body.append(b); } }
-function rooms(force) { const el = $('#room'); if (!ROOM.test(view)) { el.dataset.v = ''; return; } const html = ZaraOffice[view](D, { esc, I, ic, T, tel, dayOf, short, zone, now: nowH, note: note1 }); if (!force && el.dataset.v === view && (el.H === html || typing(el) || el.querySelector('[data-pf][aria-checked=true]'))) return; el.H = html; el.dataset.v = view; el.innerHTML = html; ZaraOffice.paint(el); window.ZaraRoom?.mount(el); }
+function rooms(force) { const el = $('#room'); if (!ROOM.test(view)) { el.dataset.v = ''; return; } const html = ZaraOffice[view](D, { esc, I, ic, T, tel, dayOf, short, zone, now: nowH, note: note1 }); if (!force && el.dataset.v === view && (el.H === html || typing(el) || el.querySelector('[data-pf][aria-checked=true]'))) return; el.H = html; el.dataset.v = view; el.innerHTML = html; ZaraOffice.paint(el); window.ZaraRoom?.mount(el); mark1(); }
 function hero() {
   let n = D.now || {}, age = Date.now() - Date.parse(n.at || 0), k = POSE[n.doing] && n.doing !== 'off' ? n.doing : 'desk', line = n.doing === 'off' ? '' : n.line; const z = zone(), late = !D.working, idle = late ? 'Working late' : 'At my desk';
   if (!line || line === 'At my desk' || age > 12 * 6e4) { k = 'desk'; line = idle; }
@@ -371,7 +371,35 @@ function hero() {
   $('#reach').innerHTML = `<i class="m9">${esc($('#live').textContent)}</i><i>${esc(tel(D.number))}</i><i>${esc(D.place)}</i><u>See her resume</u>`;
 }
 const note = m => { $('#say').value = ''; $('#say').placeholder = m; };
-function draw(force) { asCust(); hero(); const k = JSON.stringify([D.feed[0]?.id, D.feed.length, D.people.map(p => [p.id, p.mood?.at, p.name]), D.goals, D.tasks, D.budget.left, D.board, D.desk, D.know?.got, D.rules, D.book?.got, D.jobs, D.perf, D.want, D.kpi, D.reviewDue, D.duty?.mode, D.now?.line, sel, filt, view, open, msg, D.asks, D.files.map(f => [f.id, f.ver, f.state, f.seen, f.cmts?.length]), D.can, D.agreements, D.past.length, who, listAt]); if (k === lastFeed) return; lastFeed = k; people(); views(); if (!sel) { bar(); jobs(); feed(); needs(force); files(force); rooms(force); } talk(); insight(); }
+function draw(force) { asCust(); hero(); const k = JSON.stringify([D.feed[0]?.id, D.feed.length, D.people.map(p => [p.id, p.mood?.at, p.name]), D.goals, D.tasks, D.budget.left, D.board, D.desk, D.know?.got, D.rules, D.book?.got, D.jobs, D.perf, D.want, D.kpi, D.reviewDue, D.duty?.mode, D.now?.line, sel, filt, view, open, msg, D.asks, D.files.map(f => [f.id, f.ver, f.state, f.seen, f.cmts?.length]), D.can, D.agreements, D.past.length, who, listAt]); if (k === lastFeed) return; lastFeed = k; people(); views(); if (!sel) { bar(); jobs(); feed(); needs(force); files(force); rooms(force); } talk(); insight(); mark1(); }
+/* ---------- going back ----------
+   Every place you can be (a room, a file, a person, a page of the book) is 1 stop. The browser hears about each stop, so Back,
+   refresh and a copied link all work, and every back button is named after where you really came from. */
+const NAMES = { day: 'Her desk', needs: 'In tray', files: 'Her cabinet', office: 'Her office', resume: 'Her resume', keys: 'Keys', payroll: 'Payroll', report: 'Report card', stamp: 'Culture book', owner: 'Back office', book: 'Culture book', diary: 'Diary', review: 'Her review', todo: 'To-do list', goals: 'Whiteboard' };
+const small1 = () => innerWidth < 760, spot = () => ({ v: view, o: open, s: sel, r: small1() && !sel && $('#app').dataset.tab === 'people' ? 1 : 0, g: view === 'book' ? ZaraOffice.page() : 0 }), key1 = x => x ? [x.v, x.o, x.s, x.r, x.g].join('|') : '';
+const name1 = x => x.s ? P(x.s)?.name || 'Rolodex' : x.r ? 'Rolodex' : x.o ? F(x.o)?.title || 'Her cabinet' : NAMES[x.v] || 'Her desk';
+const box1 = () => small1() ? document.scrollingElement : $(sel ? '#talk' : view === 'day' ? '#day' : view === 'needs' ? '#needs' : view === 'files' ? '#files' : '#room');
+let here = null, at1 = 0, trail = [], mk = 0, stale = false; const mark1 = () => { clearTimeout(mk); mk = setTimeout(track, 0); };
+const url1 = x => { const q = new URLSearchParams(), i = x.s && inv(P(x.s)); if (i) q.set('p', i.id); else if (x.v !== 'day') { q.set('v', x.v); if (x.o) q.set('o', x.o); if (x.g) q.set('g', x.g); } const s = q.toString(); return location.pathname + (s ? '?' + s : ''); };
+const cover1 = () => { const x = trail[at1 - 1]?.x; return x?.v === 'book' && !x.g && !x.s; };   // the stop before this one is the book's cover
+const backBtn = () => [...document.querySelectorAll('#bk,.bk1')].find(b => b.offsetParent);
+function track() {
+  if (!D) return; const x = spot(); if (key1(x) !== key1(here)) {
+    const same = here && x.v === 'book' && here.v === 'book' && x.g && here.g;   // turning pages isn't a new stop, so Back always lands on the cover
+    if (!here) { at1 = history.state?.n || 0; history.replaceState({ n: at1, x }, '', url1(x)); }
+    else if (same) history.replaceState({ n: at1, x }, '', url1(x));
+    else { trail[at1] = { ...trail[at1], y: last1 }; at1++; trail.length = at1; history.pushState({ n: at1, x }, '', url1(x)); }
+    here = x; trail[at1] = { name: name1(x), y: 0, x }; if (stale && !Object.values(draft).some(Boolean) && !same) return location.reload();
+  }
+  const b = backBtn(), p = trail[at1 - 1]; if (b && p && (!(here.v === 'book' && here.g) || cover1()) && b.dataset.back !== p.name) { b.dataset.back = p.name; b.innerHTML = I(ic.back) + esc(p.name); }
+}
+// Where you'd scrolled to, kept as you go, so coming back puts you on the same spot.
+let last1 = 0; addEventListener('scroll', () => { const b = D && box1(); if (b) last1 = b.scrollTop; }, true);
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-back]') || (here?.v === 'book' && here.g && cover1() && e.target.closest?.('.cbk [data-pg="0"]')); if (b) { e.preventDefault(); e.stopImmediatePropagation(); history.back(); } }, true);
+addEventListener('popstate', e => { const x = e.state?.x; if (!x || !D) return; at1 = e.state.n; here = x; view = x.v; open = x.o; sel = x.s && P(x.s) ? x.s : ''; msg = {}; tlf = 'all'; talkH = ''; lastFeed = ''; ZaraOffice.turn(x.g || 0); $('#app').dataset.tab = x.r ? 'people' : sel ? 'day' : view; draw(true); if (D) views(); const y = trail[at1]?.y || 0; trail[at1] ||= { name: name1(x), y, x }; setTimeout(() => { const b = box1(); if (b) b.scrollTop = y; last1 = y; }, 30); });
+// A tab left open picks up the newest version by itself, the next time you come back to it or move to another page.
+const MINE = document.querySelector('script[src*="zara.js"]')?.src.split('v=')[1], fresh1 = () => fetch(location.pathname, { cache: 'no-store' }).then(r => r.text()).then(h => { const v = h.match(/zara\.js\?v=([\w]+)/)?.[1]; if (v && MINE && v !== MINE) stale = true; }).catch(() => {});
+setInterval(fresh1, 12e4); document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (stale && !Object.values(draft).some(Boolean) && !typing(document.body)) location.reload(); else fresh1(); });
 function pick(id) { sel = id; tlf = 'all'; talkH = ''; draw(); if (innerWidth < 760) { tab(id ? 'day' : view); scrollTo(0, 0); } }
 const tab = t => { $('#app').dataset.tab = t; if (D) views(); };
 const get = p => fetch(API + p, { headers: { 'x-ob-session': S } }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw Error(j.error || 'That didn’t load. Try again.'); return j; });
@@ -379,7 +407,7 @@ const list = () => Date.now() - listAt < 6e4 ? Promise.resolve() : get('ob-list'
 function load(force) { return Promise.all([api('ob-zara', {}), list()]).then(([j]) => { D = j;
   // Canceled invites stay findable, under their own filter.
   for (const i of Object.values(L)) if (i.archived) D.people.push({ id: 'i:' + i.id, name: i.name, role: 'rep', phone: i.phone, email: i.email, invite_id: i.id, profile: {}, mood: {}, mem: {}, gone: true, stage: 'Canceled', knows: `${i.invited_by_name || 'The team'} invited them. The invite was canceled.` });
-  if (me0.get('p')) { const p = D.people.find(p => p.invite_id === me0.get('p')); if (p) { sel = p.id; talkH = ''; if (innerWidth < 760) $('#app').dataset.tab = 'day'; } } if (WHO.some(w => w[0] === me0.get('f'))) { who = me0.get('f'); if (innerWidth < 760) $('#app').dataset.tab = 'people'; } if (me0.get('p') || me0.get('f')) { me0 = new URLSearchParams(); history.replaceState(null, '', location.pathname); }
+  if (me0.get('p')) { const p = D.people.find(p => p.invite_id === me0.get('p')); if (p) { sel = p.id; talkH = ''; if (innerWidth < 760) $('#app').dataset.tab = 'day'; } } if (WHO.some(w => w[0] === me0.get('f'))) { who = me0.get('f'); if (innerWidth < 760) $('#app').dataset.tab = 'people'; } if (me0.get('p') || me0.get('f')) { me0 = new URLSearchParams(); }
   $('#app').hidden = false; draw(force); enter(); }).catch(e => { if (S && !D) { gate(); $('#gerr').textContent = e.message; } }); }
 const loop = () => { clearInterval(timer); timer = setInterval(() => { if (S && !document.hidden && !busy) load(); }, 15000); };
 /* you walk into her office: the door opens once her day has loaded */
@@ -396,5 +424,5 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-p]')
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t; sel = ''; open = 0; msg = {}; if (t !== 'people') view = t; $('#app').dataset.tab = t; lastFeed = ''; draw(true); scrollTo(0, 0); };
 $('#q').oninput = people; $('#who').onchange = e => { const v = e.target.value; by = v.startsWith('by:') ? v.slice(3) : ''; who = by ? 'all' : v; e.target.blur(); people(); }; $('#out').onclick = () => { S = null; D = null; sel = ''; lastFeed = ''; try { localStorage.removeItem('ob_sess'); } catch (e) {} gate(); };
 $('#tell').onsubmit = e => { e.preventDefault(); const t = $('#say').value.trim(); if (!t || busy) return; busy = 1; $('#tell').classList.add('busy'); $('#say').value = ''; $('#say').placeholder = 'Zara is reading it'; api('ob-zara', { action: 'tell', text: t }).then(() => { $('#say').placeholder = 'Tell Zara what to do'; return load(); }).catch(x => { $('#say').value = t; $('#say').placeholder = x.message; }).finally(() => { busy = 0; $('#tell').classList.remove('busy'); }); };
-tab(view); if (S) { load(); loop(); } else gate();
+ZaraOffice.turn(+me0.get('g') || 0); tab(view); if (S) { load(); loop(); } else gate();
 })();
