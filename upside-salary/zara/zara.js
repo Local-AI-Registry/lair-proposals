@@ -27,6 +27,10 @@ const firstMail = i => { const f = first(i.name); return i.profile?.ext ? [`${f}
 const browser = e => `<div class="br"><div class="brt"><i></i><i></i><i></i><span>${I(ic.search)}<em>${esc((e.data?.q || [])[0] || e.title)}</em></span></div><div class="brb"><p class="tx1">${esc(e.body)}</p>${(e.data?.sources || []).length ? `<div class="src">${e.data.sources.filter(s => /^https?:/.test(s.u)).map(s => `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`).join('')}</div>` : ''}</div></div>`;
 const notes = e => { const d = e.data || {}; return `<div class="mt"><p class="sub">${esc([d.mins ? d.mins + ' min' : '', (d.people || []).join(', ')].filter(Boolean).join(', '))}</p><p>${esc(e.body)}</p>${(d.decisions || []).length ? `<h4>What you decided</h4><ul>${d.decisions.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(d.todos || []).length ? `<h4>Who does what</h4><ul>${d.todos.map(x => `<li><b>${esc(x.who || 'Someone')}</b> ${esc(x.what)}</li>`).join('')}</ul>` : ''}${d.mood ? `<h4>How it felt</h4><p>${esc(d.mood)}</p>` : ''}</div>`; };
 const row = (k, title, at, body, pid) => `<div class="it"><i class="ic ${KIND[k][1]}">${I(ic[KIND[k][0]])}</i><div class="ih">${pid && P(pid) ? `<button type="button" data-p="${pid}">${esc(title)}</button>` : `<b>${esc(title)}</b>`}<time>${clockz(at)}</time></div><i></i><div class="wide">${body}</div></div>`;
+// An idea has 1 place to go: a boss taps Do it and she gets it as a real ask. No tap, nothing happens.
+const went = () => { try { return JSON.parse(localStorage.getItem('zidea') || '[]'); } catch (e) { return []; } };
+document.addEventListener('click', ev => { const t = ev.target.closest("[data-doit]"); if (!t) return; const id = +t.dataset.doit, e = D.feed.find(x => x.id === id); if (!e) return; t.disabled = true; t.textContent = 'Telling her';
+  api('ob-zara', { action: 'tell', text: `Do your idea: ${e.title}. ${e.body}` }).then(() => { try { localStorage.setItem('zidea', JSON.stringify([...went(), id].slice(-60))); } catch (x) {} t.outerHTML = '<p class="ido">You said do it. She has it.</p>'; return load(true); }).catch(x => { t.disabled = false; t.textContent = 'Try again'; t.title = x.message; }); });
 function feed() {
   // Texts with the same person close together read as one chat, so show them as one phone.
   const es = [...D.feed].reverse(), out = []; let cur = null;
@@ -41,7 +45,7 @@ function feed() {
     if (e.kind === 'research' || e.kind === 'hobby') return h + row(e.kind, e.kind === 'hobby' ? 'Lunch break: ' + e.title : e.title, x.at, browser(e), x.pid);
     if (e.kind === 'meet') return h + row('meet', e.title, x.at, notes(e), x.pid);
     if (e.kind === 'team') return h + row('team', e.title, x.at, `<div class="mt"><p class="sent ${e.data?.sent === 'wait' ? 'w' : ''}">${e.data?.sent === 'wait' ? 'Not sent. It’s waiting for a yes.' : e.data?.file ? 'Saved in her cabinet. Nothing was sent.' : 'Just a plan. Nothing was sent or posted.'}</p>${e.body ? `<p style="white-space:pre-line">${esc(e.body)}</p>` : ''}${e.data?.ask ? `<h4>Her question for Steve</h4><p>${esc(e.data.ask)}</p>` : ''}${e.data?.file ? `<button type="button" class="b2" data-file="${e.data.file}">Open the file</button>` : e.data?.sent === 'wait' ? '<button type="button" class="b2" data-go="needs">See the text</button>' : ''}</div>`);
-    if (e.kind === 'idea') return h + row('idea', 'Shower thought', x.at, `<div class="idea"><b>${esc(e.title)}</b><p>${esc(e.body)}</p></div>`);
+    if (e.kind === 'idea') return h + row('idea', 'Shower thought', x.at, `<div class="idea"><b>${esc(e.title)}</b><p>${esc(e.body)}</p>${went().includes(e.id) ? '<p class="ido">You said do it. She has it.</p>' : `<button type="button" class="go" data-doit="${e.id}">Do it</button>`}</div>`);
     if (e.kind === 'think' || e.kind === 'learn' || e.kind === 'read') return h + row(e.kind, e.title, x.at, `<p class="nb">${esc(e.body)}</p>${e.kind === 'think' ? '<p class="sub nt">Her notes to herself. Nothing was sent from this.</p>' : ''}`, x.pid);
     return h + row(e.kind, e.title, x.at, `<p class="tx1">${esc(e.body)}${e.data?.why ? '\n' + esc(e.data.why) : ''}</p>`, x.pid); }).join('') || `<p class="empty">${filt === 'email' && !D.email ? 'Her inbox isn’t on yet.' : 'Nothing here yet.'}</p>`;
 }
@@ -505,7 +509,8 @@ function pick(id) { sel = id; tlf = 'all'; talkH = []; draw(); if (innerWidth < 
 const tab = t => { $('#app').dataset.tab = t; if (D) views(); };
 const get = p => fetch(API + p, { headers: { 'x-ob-session': S } }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw Error(j.error || 'That didn’t load. Try again.'); return j; });
 const list = () => Date.now() - listAt < 6e4 ? Promise.resolve() : get('ob-list').then(j => { listAt = Date.now(); me1 = j.me; L = {}; for (const i of j.invites) L[i.id] = i; }).catch(() => {});
-function load(force) { return Promise.all([api('ob-zara', {}), list()]).then(([j]) => { D = j;
+function load(force) { return Promise.all([api('ob-zara', {}), list()]).then(([j]) => { D = j; D.feed = (D.feed || []).filter(e => !(e.kind === 'idea' && /^Wrote an? /.test(e.title)));   // old practice lines nobody got
+ 
   // Canceled invites stay findable, under their own filter.
   for (const i of Object.values(L)) if (i.archived) D.people.push({ id: 'i:' + i.id, name: i.name, role: 'rep', phone: i.phone, email: i.email, invite_id: i.id, profile: {}, mood: {}, mem: {}, gone: true, stage: 'Canceled', knows: `${i.invited_by_name || 'The team'} invited them. The invite was canceled.` });
   if (me0.get('p')) { const p = D.people.find(p => p.invite_id === me0.get('p')); if (p) { sel = p.id; talkH = []; if (innerWidth < 760) $('#app').dataset.tab = 'day'; } } if (WHO.some(w => w[0] === me0.get('f'))) { who = me0.get('f'); if (innerWidth < 760) $('#app').dataset.tab = 'people'; } if (me0.get('p') || me0.get('f')) { me0 = new URLSearchParams(); }

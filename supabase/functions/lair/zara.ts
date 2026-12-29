@@ -2032,7 +2032,7 @@ async function oneThing(): Promise<string> {
   if (did.idea !== today && h >= 14) {
     await mark("idea", today); await setNow("think", "Having a thought");
     const { data: ev } = await db.from("zara_events").select("title,body").in("kind", ["read", "research", "flag", "idea", "meet", "text_in"]).order("at", { ascending: false }).limit(45);
-    const o = (ev || []).length >= 5 ? await ask("z-idea", `${await me()}\nReturn JSON only: {"idea":"the idea in 7 words or fewer","why":"what you saw that made you think of it, and the first small step, 2 or 3 short sentences"}`, `Goals: ${await jobs()}\nWhat you've seen lately:\n${(ev || []).map((e: Any) => `${e.title}: ${String(e.body).slice(0, 220)}`).join("\n")}\n\nHave one fresh idea. Look for a pattern across people, something everyone trips on, or two people who should meet. Only use what's above. Don't repeat an idea you already had.`, 500, 0.9) : null;
+    const o = (ev || []).length >= 5 ? await ask("z-idea", `${await me()}\nReturn JSON only: {"idea":"the idea in 7 words or fewer","why":"what you saw that made you think of it, then who you would text or what you would make first if your boss says do it, 2 or 3 short sentences"}`, `Goals: ${await jobs()}\nWhat you've seen lately:\n${(ev || []).map((e: Any) => `${e.title}: ${String(e.body).slice(0, 220)}`).join("\n")}\n\nHave one fresh idea. Look for a pattern across people, something everyone trips on, or two people who should meet. Only use what's above. Don't repeat an idea you already had.`, 500, 0.9) : null;
     if (o?.idea && o.why) { await log({ kind: "idea", title: human(o.idea, 90), body: human(o.why, 500) }); return "idea"; }
   }
   // Friday afternoon: what worked this week, and one thing to change.
@@ -2052,15 +2052,8 @@ async function oneThing(): Promise<string> {
     const o = await ask("z-rep", `${await me()}\nReturn JSON only: {"note":"what you noticed and what would help them next, first person, 2 short sentences","goal":"what done looks like for them right now, 8 words or fewer","next":"the very next step to get there, 12 words or fewer"}`, `Partner: ${rep.name}. ${rep.signed_at ? "Signed " + when(rep.signed_at) : rep.first_open_at ? "Reading their package, not signed" : "Hasn't opened their package"}.\nWhat you remember: ${memText(await marcusMem(rep.id))}\nActivity:\n${await marcusActivity(rep)}\nOnly use these facts.`);
     if (o?.note) { const p = await person({ phone: rep.phone, email: rep.email, name: rep.name }, { role: "rep", status: "started", invite_id: rep.id, how_met: "A sales partner you coach." }); if (p && o.goal) await patch(p, { mem: { ...(p.mem || {}), own: { goal: human(o.goal, 90), next: human(o.next || "", 120), at: nowIso() } } }); await log({ kind: "read", title: `Checked on ${rep.name}`, body: human(o.note), person_id: p?.id }); return "rep"; }
   }
-  // No web search: write partners something they can use, from what she already knows.
-  if (await noSearch()) {
-    if (late) { const k = did.nw?.d === today ? did.nw.n : 0; if (k >= 2) return ""; await mark("nw", { d: today, n: k + 1 }); }
-    const w = await get("wrote", { n: 0 }), pick = ["a first text to an owner they already know", "an answer to \"I already have an SEO person\"", "a follow up for an owner who went quiet", "an answer to \"send me some info\"", "a text asking a happy friend for 1 intro", "an answer to \"I'm too busy right now\"", "a first line for walking into a shop", "a text that asks for a 15 minute call"], for_ = pick[(w.n || 0) % pick.length];
-    await set("wrote", { n: (w.n || 0) + 1 }); await setNow("think", "Writing a line for the partners");
-    const o = await ask("z-write", `${await me()}\nReturn JSON only: {"line":"the words a partner can send or say, casual, 1 to 3 short sentences","why":"why it works, 1 short sentence"}`, `Write ${for_}. No prices, no numbers, no promises about results, no made up examples.`, 400, 0.9);
-    if (o?.line) { await log({ kind: "idea", title: `Wrote ${for_}`, body: human(`${o.line}\n\n${o.why || ""}`, 500) }); return "write"; }
-    return "";
-  }
+  // Nothing left that helps someone. She stops here instead of writing lines nobody gets.
+  if (await noSearch()) return "";
   // 8. Learn something that helps the goals.
   await mark("lastKind", "learn"); const goals = (await get("goals", { list: [] })).list || [], old = (await get("learned", { t: [] })).t || [];
   await setNow("research", "Reading up on local AI search");

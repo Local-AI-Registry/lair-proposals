@@ -306,3 +306,4 @@ button.hero{display:block;width:100%;border:0;text-align:left;cursor:pointer}.he
 @media(max-width:759px){#desk.fl{width:156px;right:12px;bottom:14px}}
 #desk .dk-b{height:22px;padding:0 6px 3px;box-sizing:border-box}#desk .dk-s{display:inline-flex;color:#e9ebf1;font:500 13px/1 var(--ui);margin:0;padding:0}#desk .dk-e b,#desk .dk-e p{display:inline;font-size:inherit}#desk .dk-e p{display:block}#desk{align-content:start;min-height:0;height:auto}
 @media(min-width:760px) and (max-height:1050px){#zc #reach i:not(.m9){display:none}#zc .zt{padding-bottom:10px}.left .fnd{padding-bottom:6px}}
+.idea .go{margin-top:14px;min-height:44px;padding:0 20px;border:0;border-radius:99px;background:var(--b,#1f4fe0);color:#fff;font:600 16px/1 var(--ui);cursor:pointer}.idea .go:disabled{opacity:.6}.idea .ido{font-weight:600;color:#1d6b43}
