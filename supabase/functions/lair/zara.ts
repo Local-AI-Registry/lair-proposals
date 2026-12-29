@@ -1803,12 +1803,44 @@ export async function dash(b: Any, meRow: Any) {
     await log({ kind: "todo", title: `Sent ${f.title} to ${nm(p)}`, body: `${meRow.name || "A boss"} asked for it.`, person_id: p.id }); return { ok: true, said: `Texted it to ${firstName(p.name)}.` };
   }
   const since = new Date(Date.now() - 14 * 864e5).toISOString();
-  const { data: people } = await db.from("zara_people").select("id,name,role,status,company,phone,email,profile,mood,mem,invite_id,last_in_at,last_out_at,how_met,introduced_by,created_at").order("updated_at", { ascending: false }).limit(300);
-  const { data: ev } = await db.from("zara_events").select("id,at,kind,title,body,person_id,thread,data").not("kind", "in", "(meet_line,doc,ask,file,wait,rev,ver,layla)").gte("at", since).order("at", { ascending: false }).limit(400);
+  const wk7 = new Date(Date.now() - 7 * 864e5).toISOString(), hrs = new Set<number>(), grab = async (t: string, f: (q: Any) => Any) => { for (let i = 0; i < 8; i++) { const { data } = await f(db.from(t).select("at").gte("at", wk7)).order("at").range(i * 1000, i * 1000 + 999); for (const x of data || []) hrs.add(Math.floor(Date.parse(x.at) / 36e5)); if ((data || []).length < 1000) break; } };
+  // Everything this page needs is asked for at once. One by one it took over 9 seconds.
+  const files0 = fileRows();
+  const [people, ev, sms, invs, mems, line, tasks, fin, act, stop, tdy, rvs, cms, shs, fRows, dsk, aRows, oldAsks, bud, dt, abil, agr, sw, rl, kv, bk, jl, kp, rd, st] = await Promise.all([
+    db.from("zara_people").select("id,name,role,status,company,phone,email,profile,mood,mem,invite_id,last_in_at,last_out_at,how_met,introduced_by,created_at").order("updated_at", { ascending: false }).limit(300).then((r: Any) => r.data),
+    db.from("zara_events").select("id,at,kind,title,body,person_id,thread,data").not("kind", "in", "(meet_line,doc,ask,file,wait,rev,ver,layla)").gte("at", since).order("at", { ascending: false }).limit(400).then((r: Any) => r.data),
+    db.from("ob_events").select("id,at,type,invite_id,data").eq("sid", "sms").in("type", ["sms_in", "sms_out"]).gte("at", since).order("at", { ascending: false }).limit(600).then((r: Any) => r.data),
+    db.from("ob_invites").select("id,name,phone,email,signed_at,first_open_at,archived,sent_at,invited_by_name,profile").order("sent_at", { ascending: false }).limit(300).then((r: Any) => r.data),
+    db.from("ob_marcus").select("invite_id,mem").limit(500).then((r: Any) => r.data),
+    db.from("zara_events").select("person_id,data").eq("kind", "wait").eq("data->>state", "open").limit(100).then((r: Any) => r.data),
+    db.from("zara_tasks").select("id,what,due_at,status,result").neq("type", "followup").in("status", ["open", "doing"]).order("due_at").limit(20).then((r: Any) => r.data),
+    db.from("zara_tasks").select("id,what,type,to_name,done_at,result").eq("status", "done").not("done_at", "is", null).gte("done_at", new Date(Date.now() - 864e5).toISOString()).order("done_at", { ascending: false }).limit(3).then((r: Any) => r.data),
+    db.from("zara_tasks").select("id,what,type,to_name,due_at,status").neq("type", "followup").in("status", ["open", "doing"]).order("due_at").limit(12).then((r: Any) => r.data),
+    db.from("zara_tasks").select("id,what,type,to_name,done_at").eq("status", "failed").gte("done_at", new Date(Date.now() - 3 * 864e5).toISOString()).order("done_at", { ascending: false }).limit(2).then((r: Any) => r.data),
+    db.from("ob_ai_usage").select("cost_usd,kind").gte("at", new Date(Date.now() - 864e5).toISOString()).limit(5000).then((r: Any) => r.data),
+    db.from("zara_events").select("data").eq("kind", "rev").order("id", { ascending: false }).limit(200).then((r: Any) => r.data),
+    db.from("zara_events").select("at,body,data").eq("kind", "cmt").order("id", { ascending: false }).limit(200).then((r: Any) => r.data),
+    db.from("zara_events").select("data").eq("kind", "shr").order("id", { ascending: false }).limit(100).then((r: Any) => r.data),
+    files0,
+    files0.then((f) => desk1(f)),
+    askRows(),
+    askRows(false),
+    budget(),
+    duty(),
+    boss ? abilities() : [],
+    boss ? agreements() : null,
+    searchWorks(),
+    rules(),
+    boss ? knowView() : null,
+    bookSet(),
+    jobsOf(),
+    kpis(),
+    boss ? reviewDue() : false,
+    db.from("zara_state").select("k,v").in("k", ["google", "clock", "rest", "lastSelf", "auto", "clips", "lessons", "perf", "want", "now", "hobby", "goals"]).then((r: Any) => Object.fromEntries((r.data || []).map((x: Any) => [x.k, x.v])) as Any),
+    grab("zara_events", (q) => q.not("kind", "in", "(text_in,email_in,rev,shr,cmt,ver,meet_line,held)")),
+    grab("ob_ai_usage", (q) => q.like("kind", "z-%")),
+  ]) as Any[];
   // Reps she coaches keep their texts in ob_events. Read them in, so it's one timeline.
-  const { data: sms } = await db.from("ob_events").select("id,at,type,invite_id,data").eq("sid", "sms").in("type", ["sms_in", "sms_out"]).gte("at", since).order("at", { ascending: false }).limit(600);
-  const { data: invs } = await db.from("ob_invites").select("id,name,phone,email,signed_at,first_open_at,archived,sent_at,invited_by_name,profile").order("sent_at", { ascending: false }).limit(300);
-  const { data: mems } = await db.from("ob_marcus").select("invite_id,mem").limit(500);
   const blank = (sms || []).filter((e: Any) => e.type === "sms_in" && !String(e.data?.text || "").trim() && (!e.data?.att || e.data.att.every(OURS)) && e.data?.looked == null).slice(0, 3);
   for (const e of blank) { const i = (invs || []).find((x: Any) => x.id === e.invite_id); if (i?.phone && !isTest(i.name)) await findPhotos(e, i.phone).catch((x) => console.log("photo", x)); }
   if (blank.length) { const { data: again } = await db.from("ob_events").select("id,data").in("id", blank.map((e: Any) => e.id)); for (const a of again || []) { const e = (sms || []).find((x: Any) => x.id === a.id); if (e) e.data = a.data; } }
@@ -1822,7 +1854,6 @@ export async function dash(b: Any, meRow: Any) {
   }
   const feed = [...(ev || []), ...(sms || []).filter((e: Any) => byInv[e.invite_id]).map((e: Any) => { const p = byInv[e.invite_id], o = e.type === "sms_out"; return { id: "s" + e.id, at: e.at, kind: o ? "text_out" : "text_in", title: o ? `Texted ${p.name}` : `${p.name} texted`, body: String(e.data?.text || ""), person_id: p.id, data: { card: !!e.data?.card, att: e.data?.att, group: !!e.data?.group, from: e.data?.from || "", app: e.data?.ch === "app", team: !!(e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by)) } }; })].sort((a, z) => a.at < z.at ? 1 : -1).slice(0, 700);
   await Promise.all(feed.filter((e: Any) => e.data?.att?.length).slice(0, 60).map(async (e: Any) => { e.data = { ...e.data, att: await showPhotos(e.data.att) }; }));
-  const { data: line } = await db.from("zara_events").select("person_id,data").eq("kind", "wait").eq("data->>state", "open").limit(100);
   for (const w of line || []) { const p = P.find((x) => x.id === w.person_id || w.data?.args?.inv && x.invite_id === w.data.args.inv); if (p) p.waits = true; }
   // One plain sentence on how she knows each person.
   const on = (x: string) => x ? " on " + new Date(x).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric" }) : "";
@@ -1831,18 +1862,12 @@ export async function dash(b: Any, meRow: Any) {
     p.knows = p.role === "boss" ? `${f} is one of Zara's 2 bosses.` : intro ? `${intro.name} introduced ${f} to Zara${on(p.created_at)}.` : p.invite_id ? `${p.by && !/zara/i.test(p.by) ? p.by : "The team"} ${p.held ? "added" : p.ext ? "brought in" : "invited"} ${f}${on(p.since)}. ${p.held ? "Zara hasn't said hello yet." : "Zara helps every new partner get started."}` : p.role === "team" ? `${f} works with us at Local AI Registry.` : `${f} wrote to Zara first${on(p.created_at)}.`;
     delete p.introduced_by;
   }
-  const { data: rvs } = await db.from("zara_events").select("data").eq("kind", "rev").order("id", { ascending: false }).limit(200), seen: Any = {}; for (const x of rvs || []) if (x.data.opens) (seen[x.data.file] ||= []).push({ who: TEAM_PHONES[x.data.who]?.name || x.data.who, opens: x.data.opens, secs: x.data.secs || 0, depth: x.data.depth || 0, last: x.data.last });
-  const { data: cms } = await db.from("zara_events").select("at,body,data").eq("kind", "cmt").order("id", { ascending: false }).limit(200), { data: shs } = await db.from("zara_events").select("data").eq("kind", "shr").order("id", { ascending: false }).limit(100);
-  const files = (await fileRows()).map((f) => ({ cast: f.data?.cast || [], share: (shs || []).find((x: Any) => String(x.data.file) === String(f.id))?.data.k || "", cmts: (cms || []).filter((x: Any) => String(x.data.file) === String(f.id)).slice(0, 20).map((x: Any) => ({ by: x.data.by, on: x.data.on, t: x.body, at: x.at })), id: f.id, at: f.at, title: f.title, body: f.data?.type === "App" ? f.data.why : f.body, type: f.data?.type || "Draft", state: f.data?.state || "draft", ver: f.data?.ver || 1, why: f.data?.why || "", live: f.data?.live ? `${JOBS}?j=${f.id}` : f.data?.type === "App" ? appUrl(f) : "", seen: seen[f.id] || [] }));
-  const asks = (await askRows()).filter((a) => !unsafe(a)).map((a) => ({ id: a.id, at: a.at, title: a.title, body: a.body, person_id: a.person_id, type: a.data.type, file: a.data.file || null, why: a.data.why || "", gaps: a.data.gaps || null, asked: (a.data.asked || []).filter((x: Any) => x.ok).map((x: Any) => ({ who: firstName(TEAM_PHONES[x.who]?.name || ""), ch: x.ch, at: x.at })) })), past = (await askRows(false)).map((a) => ({ id: a.id, at: a.data.done_at || a.at, title: a.title, state: a.data.state, by: a.data.by || "", result: a.data.result || "" }));
-  const { data: tasks } = await db.from("zara_tasks").select("id,what,due_at,status,result").neq("type", "followup").in("status", ["open", "doing"]).order("due_at").limit(20);
-  const g = await get("google", null), bud = await budget();
+  const seen: Any = {}; for (const x of rvs || []) if (x.data.opens) (seen[x.data.file] ||= []).push({ who: TEAM_PHONES[x.data.who]?.name || x.data.who, opens: x.data.opens, secs: x.data.secs || 0, depth: x.data.depth || 0, last: x.data.last });
+  const files = fRows.map((f) => ({ cast: f.data?.cast || [], share: (shs || []).find((x: Any) => String(x.data.file) === String(f.id))?.data.k || "", cmts: (cms || []).filter((x: Any) => String(x.data.file) === String(f.id)).slice(0, 20).map((x: Any) => ({ by: x.data.by, on: x.data.on, t: x.body, at: x.at })), id: f.id, at: f.at, title: f.title, body: f.data?.type === "App" ? f.data.why : f.body, type: f.data?.type || "Draft", state: f.data?.state || "draft", ver: f.data?.ver || 1, why: f.data?.why || "", live: f.data?.live ? `${JOBS}?j=${f.id}` : f.data?.type === "App" ? appUrl(f) : "", seen: seen[f.id] || [] }));
+  const asks = aRows.filter((a) => !unsafe(a)).map((a) => ({ id: a.id, at: a.at, title: a.title, body: a.body, person_id: a.person_id, type: a.data.type, file: a.data.file || null, why: a.data.why || "", gaps: a.data.gaps || null, asked: (a.data.asked || []).filter((x: Any) => x.ok).map((x: Any) => ({ who: firstName(TEAM_PHONES[x.who]?.name || ""), ch: x.ch, at: x.at })) })), past = oldAsks.map((a) => ({ id: a.id, at: a.data.done_at || a.at, title: a.title, state: a.data.state, by: a.data.by || "", result: a.data.result || "" }));
   // The job board: what's running, what's next, what's done, and how much energy she has. No dollars, so a customer can see it too.
-  const clk = await get("clock", {}), rest = await get("rest", {}), selfKey = `${PT().toDateString()} ${PT().getHours()}`, did1 = (await get("lastSelf", {})).key === selfKey;
+  const clk = st.clock || {}, rest = st.rest || {}, g = st.google, selfKey = `${PT().toDateString()} ${PT().getHours()}`, did1 = (st.lastSelf || {}).key === selfKey;
   const label = (t: Any) => t.type === "make" ? `Write the ${String(t.to_name).toLowerCase()}` : t.type === "build" ? (/^app:\d/.test(t.to_name) ? "Change a tool" : "Build a tool") : String(t.what).split("\n")[0].replace(/^Fix the (.+?):.*/, "Fix the $1").replace(/^(.{44}\S*)\s.*$/, "$1...");
-  const { data: fin } = await db.from("zara_tasks").select("id,what,type,to_name,done_at,result").eq("status", "done").not("done_at", "is", null).gte("done_at", new Date(Date.now() - 864e5).toISOString()).order("done_at", { ascending: false }).limit(3);
-  const { data: act } = await db.from("zara_tasks").select("id,what,type,to_name,due_at,status").neq("type", "followup").in("status", ["open", "doing"]).order("due_at").limit(12);
-  const { data: stop } = await db.from("zara_tasks").select("id,what,type,to_name,done_at").eq("status", "failed").gte("done_at", new Date(Date.now() - 3 * 864e5).toISOString()).order("done_at", { ascending: false }).limit(2);
   // Someone waiting for 9 AM: only these kinds run at night.
   const late9 = !working(), wait9 = (t: Any) => late9 && !["research", "write", "remind", "build", "make", "recap"].includes(t.type) && Date.parse(t.due_at) < Date.now();
   const board = {
@@ -1852,15 +1877,12 @@ export async function dash(b: Any, meRow: Any) {
     stop: (stop || []).map((t: Any) => ({ id: t.id, t: label(t), at: t.done_at })),
     energy: Math.max(0, Math.min(100, Math.round(bud.left / CAP * 100))), refill: nextHour(), breath: Date.parse(rest.until || 0) > Date.now() ? rest.until : "", tired: bud.left < 0.03, idle: did1,
   };
-  const { data: tdy } = await db.from("ob_ai_usage").select("cost_usd,kind").gte("at", new Date(Date.now() - 864e5).toISOString()).limit(5000);
   // What she costs us this calendar month. AI is counted from the tokens at Google's paid prices, though the key is on the free plan.
-  const dt = await duty(), cost = { ai: dt.spent, cap: dt.cap, caps: CAPS, month: monthName(), bills: BILLS }, off = (m: Any) => offLine({ ...dt, mode: m, back: m === "away" && dt.mode !== "away" ? backDay(7) : dt.back }, "Dana");
+  const cost = { ai: dt.spent, cap: dt.cap, caps: CAPS, month: monthName(), bills: BILLS }, off = (m: Any) => offLine({ ...dt, mode: m, back: m === "away" && dt.mode !== "away" ? backDay(7) : dt.back }, "Dana");
   const dutyView = { mode: dt.mode, back: dt.back ? dayName(dt.back) : "", cover: dt.cover, covers: Object.entries(TEAM_PHONES).map(([k, v]) => [k, firstName(v.name)]), away: off("away"), gone: off("gone"), days: [1, 3, 7, 14].map((n) => [n, dayName(backDay(n))]) };
-  const desk = await desk1(await fileRows());
+  const desk = dsk;
   // The hours she really worked in the last 7 days, from what she did and every time she had to think.
-  const wk7 = new Date(Date.now() - 7 * 864e5).toISOString(), hrs = new Set<number>(), grab = async (t: string, f: (q: Any) => Any) => { for (let i = 0; i < 8; i++) { const { data } = await f(db.from(t).select("at").gte("at", wk7)).order("at").range(i * 1000, i * 1000 + 999); for (const x of data || []) hrs.add(Math.floor(Date.parse(x.at) / 36e5)); if ((data || []).length < 1000) break; } };
-  await grab("zara_events", (q) => q.not("kind", "in", "(text_in,email_in,rev,shr,cmt,ver,meet_line,held)")); await grab("ob_ai_usage", (q) => q.like("kind", "z-%"));
-  return { boss, board, desk, hours: [...hrs].sort((a, b) => a - b), duty: { ...dutyView, at: dt.back }, auto: await get("auto", {}), next: NEXT, clips: await get("clips", {}), place: PLACE, files, asks, past, can: boss ? await abilities() : [], agreements: boss ? await agreements() : null, searchOff: !await searchWorks(), meets: !!env("RECALL_KEY"), lessons: { ...(await get("lessons", {})), boss: (await rules()).map((x) => x.r) }, rules: boss ? (await rules()).slice().reverse() : [], know: boss ? await knowView() : null, book: { got: await bookSet(), pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: await jobsOf(), kpi: await kpis(), reviewDue: boss && await reviewDue(), perf: boss ? (await get("perf", {})).list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: await get("want", {}), me: { name: meRow.name }, now: await get("now", {}), working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: await get("hobby", { name: "chess" }), goals: ((await get("goals", { list: [] })).list || []).length ? (await get("goals", {})).list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
+  return { boss, board, desk, hours: [...hrs].sort((a, b) => a - b), duty: { ...dutyView, at: dt.back }, auto: st.auto || {}, next: NEXT, clips: st.clips || {}, place: PLACE, files, asks, past, can: abil, agreements: agr, searchOff: !sw, meets: !!env("RECALL_KEY"), lessons: { ...(st.lessons || {}), boss: rl.map((x) => x.r) }, rules: boss ? rl.slice().reverse() : [], know: kv, book: { got: bk, pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: jl, kpi: kp, reviewDue: boss && rd, perf: boss ? st.perf?.list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: st.want || {}, me: { name: meRow.name }, now: st.now || {}, working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: st.hobby || { name: "chess" }, goals: st.goals?.list?.length ? st.goals.list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
 }
 export async function setClip(n: string, u: string) { const c = { ...(await get("clips", {})), [n]: u }; await set("clips", c); return c; }
 export async function cronKey() { return String((await get("cron", {})).k || ""); }

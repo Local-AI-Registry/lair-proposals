@@ -149,3 +149,10 @@ If a drawing changes, give the file a new name. Browsers keep old pictures.
 - `ob-zara` action `again` has her redo the last group ask.
 
 **Her resume has 1 source:** `lumis/agents/people.js`. The build copies it with its logos, type and styles into `/zara/cv/`, and `office.js` adds what she did here. Never write a second resume by hand.
+
+**Dec 29, 2026**
+- **The door** (`#gate` in `zara/index.html`, `enter()` in `zara.js`): closed door with a loading bar, then it swings in on her film. Steve likes the door. Never blur it or zoom.
+- **Her page data** (`dash()` in zara.ts) asks for everything in 1 `Promise.all`. Add new reads to that batch, never as a new `await` line. One by one it took 9 seconds.
+- **The price graph** (`plot()` in `lumis/agents/people.js`) is shared by the Lumis page and the payslip.
+- **Whiteboard** is the goals page. Nothing on it starts blank.
+
