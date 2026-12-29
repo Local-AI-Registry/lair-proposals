@@ -572,3 +572,4 @@ body:has(#vagents:not([hidden])) .ib .fab{display:none!important}
 .invhd .capnote.inl{font-size:14px;color:#4B5563;margin-left:10px}
 #vpipe .card{margin-top:0;margin-bottom:18px}#vpipe .auto{max-width:none;text-align:left}#vpipe .auto summary{align-items:flex-start;text-align:left}#vpipe .auto summary b{color:var(--ink);font-size:18px}#vpipe .auto summary span{font-size:15px}.ctaw{gap:12px}.ctaw .capnote{margin-right:12px}
 .ibr .ctaw .capnote{padding-right:8px!important;width:auto!important;white-space:nowrap}
+.agp video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s linear}.agp video.on{opacity:1}.agp.film{aspect-ratio:16/9}.agp .sun{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:multiply;background:linear-gradient(#ffb79a,#ffe2b8)}

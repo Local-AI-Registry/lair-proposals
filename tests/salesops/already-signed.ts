@@ -1,4 +1,9 @@
 // deno-lint-ignore-file
+// Runs as if it's Tuesday at 11 AM Pacific, since partners only get answers in work hours.
+{ const RD = Date, off = RD.parse("2027-01-05T19:00:00Z") - RD.now();
+// @ts-ignore clock
+globalThis.Date = class extends RD { constructor(...a: any[]) { if (a.length) super(...(a as [any])); else super(RD.now() + off); } static now() { return RD.now() + off; } }; }
+// deno-lint-ignore-file
 // Booking routes and people who already signed. Same setup as tests/zara (run from there). Nothing real is sent.
 const real = globalThis.fetch;
 for (const [k, v] of Object.entries({ SUPABASE_URL: "http://db", SUPABASE_SERVICE_ROLE_KEY: "x", GEMINI_API_KEY: "g", BLOOIO_KEY: "b", OB_SMS_NUMBER: "+12135550199", RESEND_KEY: "r", OB_FROM: "z@x.co", OB_NOTIFY: "n@x.co", SLACK_WEBHOOK: "http://slack", Z_FAST: "1", TEAM_DOMAINS: "team.example" })) Deno.env.set(k, v);

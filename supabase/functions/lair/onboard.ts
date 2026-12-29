@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { sharedFile, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
+import { setClip, hold, onRelease, STOPS, working, sharedFile, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -780,6 +780,19 @@ export async function obText(inv: any, body: string, card = false, tries = 1, by
   await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text: body.slice(0, 1500), card, by: by || "auto", ...(ok ? {} : { err: LAST_SMS_ERR.slice(0, 300) }) } });
   return ok;
 }
+// Partners who wrote after hours, answered at 9. If a teammate already stepped in, there's nothing left to say.
+onRelease({
+  rep: async (a: any) => {
+    const { data: inv } = await db.from("ob_invites").select("*").eq("id", a.inv).eq("archived", false).maybeSingle(); if (!inv) return;
+    const { data: ev } = await db.from("ob_events").select("type,data").eq("invite_id", inv.id).in("type", ["sms_in", "sms_out"]).order("at", { ascending: false }).limit(20);
+    const said: string[] = []; for (const e of ev || []) { if (e.data?.group || e.data?.ch === "app") continue; if (e.type === "sms_out") break; said.unshift(String(e.data?.text || "")); } if (!said.length) return;
+    const { count: card } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_out").eq("data->>card", "true");
+    const all = said.join("\n").trim(), yes = all.length < 40 && !all.includes("?");
+    if (!card) await obText(inv, inv.signed_at ? obHubSms(inv) + "\n\nAnd here's my card so you can save me." : obLinkSms(inv), true, 6);
+    if (card || !yes) await marcusAI(inv, all, "sms", !card); else await marcusRemember(inv);
+  },
+  repgroup: async (a: any) => { const { data: inv } = await db.from("ob_invites").select("*").eq("id", a.inv).maybeSingle(); if (inv) await groupAI(inv, a.gkey, a.target); },
+});
 // Plain-English reason a text didn't go out, for the console.
 function smsWhy(err: string) {
   const e = String(err || "");
@@ -1694,6 +1707,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       await slack(`In the group text with ${inv.name}, ${from || inv.name} wrote: "${String(d.text || "").slice(0, 300)}" ${consoleLink(inv.id)}`);
       if (/\b(zara|marcus)\b/i.test(String(d.text || ""))) {
         const target = gid || [inv.phone, TEAM_PHONES[gkey]?.phone].filter(Boolean).join(",");
+        if (!working() && !Object.values(TEAM_PHONES).some((t) => t.phone === sender)) { await hold("rg:" + inv.id, "repgroup", { inv: inv.id, gkey, target }); return json(req, { ok: true }); }
         const job = groupAI(inv, gkey, target).catch((e) => console.log("group ai", e));
         const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job;
       }
@@ -1709,6 +1723,9 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       // Answer Blooio right away (it wants a 2xx within 15s) and do the rest in the background, one step after the other.
       // On a first "yes" the link and card are the whole answer. She only adds a second text if they asked something.
       const said = String(d.text || "").trim(), justYes = said.length < 40 && !said.includes("?") && /^\W*(y|yes|yeah|yea|yep|yup|sure|ok|okay|please|absolutely|definitely|sounds good|go ahead|hi|hey|hello|thanks|thank you|got it|great|perfect)\b/i.test(said) || !/[a-z0-9]/i.test(said);
+      // After hours only teammates get an answer. Partners are first in line at 9.
+      const mate = Object.values(TEAM_PHONES).some((t) => t.phone === inv.phone) || await isTeamEmail(inv.email);
+      if (!working() && !mate && !STOPS.test(said)) { await hold("r:" + inv.id, "rep", { inv: inv.id }); return json(req, { ok: true }); }
       const job = (async () => {
         if (!sent) { await new Promise((ok) => setTimeout(ok, env("Z_FAST") ? 0 : 3000)); await obText(inv, inv.signed_at ? obHubSms(inv) + "\n\nAnd here's my card so you can save me." : obLinkSms(inv), true, 6); }
         if (sent || !justYes) await marcusAI(inv, said, "sms", !sent); else await marcusRemember(inv);
@@ -1923,6 +1940,17 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     if (!await leaderOf(m.email)) return json(req, { error: NOT_OPEN }, 403);
     const r: any = await dash(JSON.parse((await req.text()) || "{}"), m);
     return json(req, r, r.error ? 400 : 200);
+  }
+  if (route === "ob-zara-clip") {
+    // Her moving portrait. Steve or Aneesh swaps the day or night film (mp4, under 12 MB); the page picks it up on its own.
+    const m = await obSession(req); if (!m) return json(req, { error: "Please sign in again." }, 401);
+    if (!["steve", "aneesh"].includes(await leaderOf(m.email))) return json(req, { error: "Only Steve and Aneesh can do that." }, 403);
+    const n = url.searchParams.get("n") || "", bytes = new Uint8Array(await req.arrayBuffer());
+    if (!["day", "night"].includes(n) || bytes.length > 12e6 || new TextDecoder().decode(bytes.slice(4, 8)) !== "ftyp") return json(req, { error: "That isn't an mp4 under 12 MB. Nothing changed." }, 400);
+    await db.storage.createBucket("kit", { public: true }).catch(() => null);
+    const name = `zara-${n}-${token().slice(0, 8)}.mp4`, { error } = await db.storage.from("kit").upload(name, bytes, { contentType: "video/mp4", cacheControl: "31536000" });
+    if (error) return json(req, { error: "It didn't save. Try again." }, 500);
+    return json(req, { ok: true, clips: await setClip(n, db.storage.from("kit").getPublicUrl(name).data.publicUrl) });
   }
   if (route === "ob-zara-file") { const f = await sharedFile(String(url.searchParams.get("k") || "")); return json(req, f || { error: "This page isn't here anymore." }, f ? 200 : 404); }
   if (route === "ob-zara-meet") {

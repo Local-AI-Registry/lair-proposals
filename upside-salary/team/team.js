@@ -127,9 +127,9 @@
         '<div class="agrid">' + k.map(function (a) { return '<div class="agx"><div class="pic"><img src="zara/art/' + esc(a.id) + '.webp" alt="">' + LOCK + '</div><b>' + esc(a.name) + '</b><p class="job">' + esc(a.job) + '</p><p>' + esc(a.does) + '</p><p class="see">' + esc(names(a.who)) + ' can open this.</p></div>'; }).join('') +
         '<div class="agx add"><div class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' + LOCK + '</div><b>Add new</b><p>Your next agent goes here.</p></div></div>';
     })).then(function () { return api('ob-zara', post); }).then(function (d) {
-      var n = d.now || {}, msg = /^(text|email|meet)$/.test(n.doing) && Date.now() - Date.parse(n.at || 0) < 3e5, off = !d.working && !msg, line = off ? (d.holiday ? 'Off for ' + d.holiday + '. Still answers texts.' : 'Off until 9 AM. Still answers texts.') : (n.line || 'At my desk'), w = (d.asks || []).length + (d.can || []).filter(function (c) { return !c.on && c.urgent; }).length;
+      var n = d.now || {}, old = Date.now() - Date.parse(n.at || 0) > 72e4, line = !n.line || old || n.doing === 'off' || n.line === 'At my desk' ? (d.working ? 'At my desk' : 'Working late') : n.line, w = (d.asks || []).length + (d.can || []).filter(function (c) { return !c.on && c.urgent; }).length;
       $('agline').textContent = line; $('agneed').hidden = !w; $('agneed').textContent = w + (w === 1 ? ' thing needs you' : ' things need you');
-      if (window.ZaraLive) { ZL = ZL || window.ZaraLive($('agpic'), 'zara/'); ZL.pose(off ? 'off' : POSES[n.doing] || 'think', line); }
+      if (window.ZaraLive) { ZL = ZL || window.ZaraLive($('agpic'), 'zara/', d.clips); ZL.pose(POSES[n.doing] && n.doing !== 'off' ? POSES[n.doing] : 'think', line); }
     }).catch(function (e) { if ($('agline')) $('agline').textContent = e.message; else $('aglist').innerHTML = '<p class="cs">' + esc(e.message) + '</p>'; });
   }
   document.querySelectorAll('.kpi').forEach(function (b) { b.onclick = function () { location.href = 'zara/?f=' + ({ unopened: 'un', opened: 'read', signed: 'sign' }[b.getAttribute('data-f')] || 'all'); }; });

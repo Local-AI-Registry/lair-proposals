@@ -69,7 +69,7 @@ let r = await cron(); r = await cron(); ok((await rows("zara_tasks") as any[]).e
 ok((await rows("zara_tasks") as any[]).find((t) => t.to_name === "Nobody Real")?.result.includes("haven't met"), "Says when she hasn't met someone");
 const did: any[] = []; for (let h = 11; h < 17; h++) { setClock(new RD(RD.UTC(2026, 11, 28, h + 8, 5)).toISOString()); const a = await cron(); const b = await cron(); did.push(a.did); if (b.did) did.push("TWICE"); } console.log("   ", did.join(", "));
 ok(did.every((x) => x && x !== "TWICE"), "One thing of her own every hour", did); ok(did.filter((x) => x === "hobby").length === 1, "Hobby once a day"); ok(did.includes("team"), "Builds the team on day 1", did);
-setClock("2026-12-29T02:00:00Z"); r = await cron(); ok(r.off, "Off after 5"); setClock("2027-01-01T19:00:00Z"); ok((await cron()).off, "Off on New Year's Day");
+setClock("2026-12-29T02:00:00Z"); r = await cron(); ok(r.late && !r.off, "Works late, quietly"); setClock("2027-01-01T19:00:00Z"); ok((await cron()).late, "Quiet on New Year's Day");
 console.log("Money"); setClock("2026-12-29T18:00:00Z"); await cron(); await db.from("ob_ai_usage").insert({ kind: "z-task", cost_usd: 5, at: new Date().toISOString() }); setClock("2026-12-29T19:00:00Z"); r = await cron(); ok(r.broke, "Stops her own work when the money is gone", r);
 sent.length = 0; ai = () => ({ reply: "Hey boss!" }); await hook(STEVE, "you there?"); ok(sent.length === 1, "Still answers people when broke", sent);
 
@@ -97,6 +97,12 @@ await db.from("ob_ai_usage").delete().neq("kind", ""); await db.from("zara_state
 await db.from("zara_events").delete().in("kind", ["file", "ask"]); await db.from("zara_state").delete().eq("k", "team");
 for (let h = 17; h < 25; h++) { setClock(new RD(RD.UTC(2027, 0, 8, h, 5)).toISOString()); wk.push((await cron()).did); } console.log("   ", wk.join(", "));
 ok(sent.some((x) => x[0] === STEVE && /job post/.test(x[1].text) && /v=needs/.test(x[1].text)), "Asks Steve when she needs a yes", sent); ok(wk.filter((x) => x === "team").length === 2, "Then twice a day", wk); ok(wk.includes("idea") && wk.includes("week") && wk.includes("hobby"), "Friday has an idea and a look back", wk); ok((await rows("zara_state") as any[]).find((x) => x.k === "lessons").v.own[0] === "Ask one question", "Lesson kept");
+console.log("After hours"); setClock("2027-01-06T03:00:00Z"); sent.length = 0; ai = (p) => p.includes('"tasks"') ? { reply: "Hey boss, still up!" } : { reply: "Morning! Yes to that", mood: { score: 70, word: "Warm", why: [] } };   // Tuesday 7 PM
+const LATE = "+13105550142"; await hook(LATE, "hey are you there?"); await hook(LATE, "do you work with dentists?"); ok(!sent.some((x) => x[0] === LATE), "A stranger waits after 5", sent);
+await hook(STEVE, "you up?"); ok(sent.some((x) => x[0] === STEVE), "Steve gets an answer any time"); await hook("+15614360607", "quick one"); ok(sent.some((x) => x[0] === "+15614360607"), "So does Bridgette");
+const nl = await cron(); ok(nl.late && !sent.some((x) => x[0] === LATE), "Still working at night, still quiet", nl);
+await hook("+13105550143", "stop"); ok(sent.some((x) => x[0] === "+13105550143" && /won't text you again/.test(x[1].text)), "Stop works at night");
+setClock("2027-01-06T17:01:00Z"); prompts.length = 0; await cron(); await cron(); ok(sent.filter((x) => x[0] === LATE).length === 1 && prompts.some((p) => p.includes("are you there?") && p.includes("dentists")), "One answer to both texts at 9", sent.filter((x) => x[0] === LATE));
 console.log("Files and approvals");
 const { dash, sharedFile } = await import("../../supabase/functions/lair/zara.ts"), dom = "@lumiscognition.com", S1 = { email: "steve" + dom, name: "Steve Lee" }, OTHER = { email: "zz.staff" + dom, name: "ZZ Staff" }; let d: any = await dash({}, S1);
 ok(d.files.length === 2 && d.files.some((f: any) => f.type === "Job post" && f.state === "draft" && f.body.includes("\u2022 Pay")), "Two real files made, saved as drafts", d.files); ok(d.asks.length === 2 && !d.feed.some((e: any) => ["ask", "file", "doc"].includes(e.kind)), "Both wait for a yes", d.asks);

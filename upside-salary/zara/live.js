@@ -49,7 +49,7 @@ void main(){vec2 p=v*vec2(600.,450.);float f=floor(t*6.);
  vec2 sp=p-mg;float sy=-sp.y;if(sy>0.&&sy<85.){float x=sp.x+sin(sy*.07-t*1.1)*7.*sy/60.+(N(vec2(sy*.05-t*.7,2.))-.5)*16.*sy/70.;
   float sa=exp(-x*x/(18.+sy*1.6))*smoothstep(0.,14.,sy)*(1.-smoothstep(35.,85.,sy))*(.35+.65*N(vec2(x*.12,sy*.06-t*.9)));col=mix(col,mix(vec3(.93,.88,.80),vec3(.60),D),sa*.55*(1.-me));}
  gl_FragColor=vec4(col+(H(p+f)-.5)*.018,1.);}`;
-return function (box, base = '') {
+const drawn = function (box, base = '') {
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches, cv = document.createElement('canvas'); cv.width = 840; cv.height = 630; cv.setAttribute('role', 'img');
   const gl = cv.getContext('webgl', { alpha: false, antialias: false }); let pose = '', ok = !!gl, tex = {}, U = {}, blinkAt = 2, blinkN = 1, t0 = performance.now(), last = 0, at = null;
   const day = () => { const e = sun(at || new Date()); return { e, D: sm(-10, -2, e), W: sm(-10, -2, e) * (1 - sm(4, 13, e)) }; };
@@ -73,5 +73,18 @@ return function (box, base = '') {
     if (!ok) { pose = k; img.src = `${base}art/${k}.webp`; img.style.filter = day().D < .5 && k !== 'off' ? 'brightness(.55) sepia(.2)' : ''; return; }
     (tex[k] ? Promise.resolve() : Promise.all([load(`${base}art/${k}.webp`), load(`${base}art/${k}-mask.webp`)]).then(([a, m]) => { tex[k] = [up(a, 0), up(m, 1)]; })).then(() => { if (!was) { pose = k; cv.classList.add('on'); return; } cv.classList.remove('on'); setTimeout(() => { pose = k; cv.classList.add('on'); }, 380); }).catch(() => {});
     if (was) pose = was; } };
+};
+/* Filmed version: she types, stretches, yawns and drinks coffee. Two players take turns, so the loop has no jump.
+   After dark the night film plays. Around sunset the day film warms up. No film, or it can't play? The drawing above. */
+return function (box, base = '', clips = {}) {
+  if (!clips.day || !clips.night || matchMedia('(prefers-reduced-motion:reduce)').matches) return drawn(box, base);
+  let L = null, last = ['desk', ''], cur = null, V = [], on = 0, dead = false; const FADE = .7, tint = document.createElement('i'); tint.className = 'sun'; box.classList.add('film'); box.prepend(tint);
+  const quit = () => { if (dead) return; dead = true; V.forEach(v => v.remove()); tint.remove(); box.classList.remove('film'); L = drawn(box, base); L.pose(...last); };
+  const make = src => { const v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, preload: 'auto', src }); v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true'); v.onerror = quit; box.prepend(v); return v; };
+  const start = k => { const old = V; cur = k; on = 0; V = [make(clips[k]), make(clips[k])]; V[0].play().then(() => { V[0].classList.add('on'); setTimeout(() => old.forEach(v => v.remove()), 900); }).catch(e => { if (e.name !== 'AbortError') quit(); }); };
+  const e = () => sun(new Date()), step = () => { if (dead) return; const h = e(), k = h < -5 ? 'night' : 'day'; if (k !== cur) start(k); tint.style.opacity = k === 'day' ? sm(-9, 0, h) * (1 - sm(4, 13, h)) * .75 : 0;
+    const v = V[on], n = V[1 - on]; if (v.duration && v.currentTime > v.duration - FADE && n.paused) { n.currentTime = 0; n.play().then(() => { n.classList.add('on'); v.classList.remove('on'); on = 1 - on; setTimeout(() => v.pause(), FADE * 1000 + 100); }).catch(() => {}); } };
+  step(); setInterval(step, 120); document.addEventListener('visibilitychange', () => { if (!document.hidden && !dead && V[on]?.paused) V[on].play().catch(() => {}); });
+  return { pose: (k, say) => { last = [k, say]; L ? L.pose(k, say) : box.setAttribute('aria-label', 'Moving drawing of Zara. ' + say); } };
 };
 })();
