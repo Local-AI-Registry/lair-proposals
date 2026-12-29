@@ -7,8 +7,8 @@
 <div id="app" hidden>
   <header class="top"><a href="../" class="hm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All agents</a><button type="button" class="crumb" id="home"><img src="../zara.jpg" alt=""><b>Zara Fontaine</b></button><span class="on9" id="live"></span><i></i><a href="../?view=pipe">Pipeline</a><button type="button" id="out">Sign out</button></header>
   <section class="pn left" data-v="people">
-    <div class="ttl"><b>People <small id="pn"></small></b><button type="button" class="yes" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button></div>
-    <div class="fnd"><input id="q" type="search" placeholder="Search" aria-label="Search people"><select id="who" aria-label="Show"></select></div>
+    <div class="ttl"><b>Rolodex <small id="pn"></small></b><button type="button" class="yes" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button></div>
+    <div class="fnd"><input id="q" type="search" placeholder="Search" aria-label="Search the Rolodex"><select id="who" aria-label="Show"></select></div>
     <ul id="people"></ul>
   </section>
   <section class="pn mid" data-v="day">
@@ -17,6 +17,7 @@
     <div id="talk" hidden></div>
     <div id="needs" class="vp" hidden></div>
     <div id="files" class="vp" hidden></div>
+    <div id="room" class="vp" hidden></div>
     <div id="step" hidden></div>
     <form id="tell" hidden><input id="say" autocomplete="off" placeholder="Tell Zara what to do" aria-label="Tell Zara what to do"><button aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
   </section>
@@ -24,4 +25,4 @@
   <nav id="tabs"></nav>
 </div>
 <dialog id="addd" aria-label="Add a person"><button type="button" id="addx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><iframe id="addf" title="Add a person"></iframe></dialog>
-<script src="../join/terms.js?v=1"></script><script src="live.js?v=1"></script><script src="zara.js?v=1"></script></body></html>
+<script src="../join/terms.js?v=1"></script><script src="live.js?v=1"></script><script src="office.js?v=1"></script><script src="zara.js?v=1"></script></body></html>
