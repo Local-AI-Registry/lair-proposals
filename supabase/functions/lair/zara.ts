@@ -650,18 +650,21 @@ export async function keepPhotos(table: "ob_events" | "zara_events", id: Any, at
   await db.from(table).update({ data: { ...(e?.data || {}), att: out } }).eq("id", id);
 }
 // Photos texted before copies were kept: ask the texting service for them once.
+const OURS = (a: Any) => /blooio\.com\/api-att|\/ob-vcard/.test(String(a?.u || ""));   // files Zara sent, not them
 async function findPhotos(e: Any, phone: string) {
   const ask2 = async (path: string) => { const r = await fetch("https://api.blooio.com" + path, { headers: { authorization: `Bearer ${env("BLOOIO_KEY")}` }, signal: AbortSignal.timeout(12000) }).catch(() => null), j: Any = r ? await r.json().catch(() => ({})) : {}; if (!r?.ok) console.log("photo lookup", path.split("/")[1], r?.status); return { ok: !!r?.ok, list: (Array.isArray(j) ? j : j.messages || j.data || j.chats || []) as Any[] }; };
   const at0 = Date.parse(e.at), ms = (x: Any) => { const v = x.created_at ?? x.time_sent ?? x.sent_at ?? x.received_at ?? x.timestamp; return typeof v === "number" ? (v < 1e12 ? v * 1000 : v) : Date.parse(v); };
-  const pick = (l: Any[]) => l.filter((x) => photosIn(x).length && x.direction !== "outbound" && Math.abs(ms(x) - at0) < 3 * 6e4).sort((a, b) => Math.abs(ms(a) - at0) - Math.abs(ms(b) - at0))[0];
+  const pick = (l: Any[]) => l.filter((x) => photosIn(x).some((y) => !OURS(y)) && x.direction !== "outbound" && Math.abs(ms(x) - at0) < 3 * 6e4).sort((a, b) => Math.abs(ms(a) - at0) - Math.abs(ms(b) - at0))[0];
   // The older address takes a phone number. The newer one needs their chat's own id, so that's looked up first.
-  const a = await ask2(`/v2/api/chats/${encodeURIComponent(phone)}/messages?limit=100`); let hit = pick(a.list), ok = a.ok, n = a.list.length;
+  const a = await ask2(`/v2/api/chats/${encodeURIComponent(phone)}/messages?limit=100`); let hit = pick(a.list), ok = a.ok; const all = [...a.list];
   if (!hit) {
     const c = (await ask2("/v4/chats?limit=200")).list.find((x) => JSON.stringify([x.contact, x.identifier, x.address, x.participants]).includes(phone) && !x.is_group);
-    if (c?.id) { const b = await ask2(`/v4/chats/${c.id}/messages?limit=200&order=desc`); hit = pick(b.list); ok = b.ok; n += b.list.length; }
+    if (c?.id) { const b = await ask2(`/v4/chats/${c.id}/messages?limit=200&order=desc`); hit = pick(b.list); ok = b.ok; all.push(...b.list); }
   }
-  if (hit) return await keepPhotos("ob_events", e.id, photosIn(hit));
-  if (ok) await db.from("ob_events").update({ data: { ...e.data, looked: n } }).eq("id", e.id);
+  if (hit) return await keepPhotos("ob_events", e.id, photosIn(hit).filter((y) => !OURS(y)));
+  // Nothing to show. Note what kind of message it was (never the words), so we know if it was a reaction.
+  const near = all.filter((x) => x.direction !== "outbound" && !photosIn(x).some(OURS) && Math.abs(ms(x) - at0) < 9e4).slice(0, 4).map((x) => ({ s: Math.round((ms(x) - at0) / 1000), dir: x.direction ?? null, type: x.message_type ?? x.type ?? null, len: String(x.text || "").length, keys: Object.keys(x).filter((k) => x[k] != null && x[k] !== "" && !(Array.isArray(x[k]) && !x[k].length)).join(",").slice(0, 240) }));
+  if (ok) await db.from("ob_events").update({ data: { ...e.data, att: undefined, looked: all.length, near } }).eq("id", e.id);
 }
 const showPhotos = async (att: Any[]) => (await Promise.all((att || []).map(async (a) => a.p ? { t: a.t, u: (await db.storage.from(VAULT).createSignedUrl(a.p, 3600)).data?.signedUrl || "" } : a))).filter((a) => a.u);
 async function putDoc(who: string, b: Any): Promise<Any> {
@@ -894,7 +897,7 @@ export async function dash(b: Any, meRow: Any) {
   const { data: sms } = await db.from("ob_events").select("id,at,type,invite_id,data").eq("sid", "sms").in("type", ["sms_in", "sms_out"]).gte("at", since).order("at", { ascending: false }).limit(600);
   const { data: invs } = await db.from("ob_invites").select("id,name,phone,email,signed_at,first_open_at,archived,sent_at,invited_by_name,profile").order("sent_at", { ascending: false }).limit(300);
   const { data: mems } = await db.from("ob_marcus").select("invite_id,mem").limit(500);
-  const blank = (sms || []).filter((e: Any) => e.type === "sms_in" && !String(e.data?.text || "").trim() && !e.data?.att && e.data?.looked == null).slice(0, 3);
+  const blank = (sms || []).filter((e: Any) => e.type === "sms_in" && !String(e.data?.text || "").trim() && (!e.data?.att || e.data.att.every(OURS)) && e.data?.looked == null).slice(0, 3);
   for (const e of blank) { const i = (invs || []).find((x: Any) => x.id === e.invite_id); if (i?.phone && !isTest(i.name)) await findPhotos(e, i.phone).catch((x) => console.log("photo", x)); }
   if (blank.length) { const { data: again } = await db.from("ob_events").select("id,data").in("id", blank.map((e: Any) => e.id)); for (const a of again || []) { const e = (sms || []).find((x: Any) => x.id === a.id); if (e) e.data = a.data; } }
   const M: Any = {}; for (const m of mems || []) M[m.invite_id] = m.mem || {};
