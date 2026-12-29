@@ -1529,3 +1529,7 @@ span.tag:not(.s){background:none!important;padding:0!important;border-radius:0!i
 .set-sf .sf-blk{margin-top:clamp(28px,4vw,48px)}
 .set-sf .sf-blk h3{text-align:center;margin:0 0 14px;font-size:clamp(18px,2vw,22px);letter-spacing:.04em}
 .set-sf .sf-blk+.sf-blk{padding-top:clamp(28px,4vw,48px);border-top:1px solid rgba(0,0,0,.08)}
+/* p21: no dark overlay on homepage hero video (Kayla Dec 23) */
+.h-hero.h3 .hbg::after{display:none!important;background:none!important}
+.h-hero.h3 .kick,.h-hero.h3 .sig{text-shadow:0 1px 14px rgba(20,12,8,.45)}
+.h-hero.h3 .cta .btn.o,.h-hero.h3 .cta a:last-child{background:rgba(30,20,14,.22);backdrop-filter:blur(2px)}
