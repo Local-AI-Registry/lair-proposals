@@ -269,6 +269,23 @@ export async function textPerson(p: Any, text: string, by = "ai", card = false):
   if (ok) await patch(p, { last_out_at: nowIso() });
   return ok;
 }
+// Every group text this person is in: who's in it and the last thing said. The texting service knows who's in a group, and
+// its answer is kept for 6 hours. Nobody sends to a group without seeing the names first.
+export async function groupsOf(inv: Any): Promise<{ id: string; names: string[]; at: string; last: string }[]> {
+  const phone = normPhone(inv?.phone || ""); if (!phone) return [];
+  const since = new Date(Date.now() - 90 * 864e5).toISOString();
+  const [{ data: a }, { data: b }] = await Promise.all([db.from("zara_events").select("at,thread,body").eq("data->>group", "true").in("kind", ["text_in", "text_out"]).gte("at", since).order("at", { ascending: false }).limit(500), db.from("ob_events").select("at,data").eq("invite_id", inv.id).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).not("data->>group", "is", null).gte("at", since).order("at", { ascending: false }).limit(80)]);
+  const G = new Map<string, { at: string; last: string }>(), add = (id: string, at: string, last: string) => { if (id && (G.get(id)?.at || "") < at) G.set(id, { at, last }); };
+  for (const e of a || []) add(String(e.thread || ""), e.at, e.body);
+  for (const e of b || []) add(String(e.data?.gid || (TEAM_PHONES[e.data?.group] ? [phone, TEAM_PHONES[e.data.group].phone].join(",") : "")), e.at, String(e.data?.text || ""));
+  const kept = await get("grps", {}), fresh: Any = {};
+  const all = await Promise.all([...G].slice(0, 25).map(async ([id, g]) => { let ph: string[] = id.includes(",") ? id.split(",") : Date.now() - Date.parse(kept[id]?.at || 0) < 216e5 ? kept[id].ph : []; if (!ph.length) { ph = await members(id, []); if (ph.length) fresh[id] = { ph, at: nowIso() }; } return { id, ph, ...g }; }));
+  if (Object.keys(fresh).length) await set("grps", Object.fromEntries(Object.entries({ ...kept, ...fresh }).slice(-60)));
+  const key = (ph: string[]) => [...new Set(ph)].sort().join(), mine = all.filter((g) => g.ph.includes(phone) && g.ph.length > 1).sort((x, y) => x.at < y.at ? 1 : -1), out = mine.filter((g) => !g.id.includes(",") || !mine.some((o) => !o.id.includes(",") && key(o.ph) === key(g.ph)));
+  if (!out.length) return []; const { data: ps } = await db.from("zara_people").select("phone,name").in("phone", [...new Set(out.flatMap((g) => g.ph))]);
+  const name = (n: string) => Object.values(TEAM_PHONES).find((t: Any) => t.phone === n)?.name || (n === phone ? inv.name : "") || (ps || []).find((p: Any) => p.phone === n)?.name || telUS(n);
+  return out.map((g) => ({ id: g.id, names: g.ph.map(name), at: g.at, last: String(g.last || "").slice(0, 90) }));
+}
 async function textGroup(gid: string, text: string, p: Any) {
   text = human(text); if (!text || outsideLink(text)) return false;
   const ok = await smsSend(gid, text);
@@ -805,6 +822,8 @@ const QS: Record<string, { q: string; many?: 1; o: Opt[] }[]> = {
   ],
 };
 const setFor = (t: string) => (QS[t] || []).map((x, i) => ({ slot: `[pick ${i + 1}]`, q: x.q, many: !!x.many, opts: x.o.map(([t2, s2]) => ({ t: t2, s: s2 })), pick: x.o.flatMap((o, j) => o[2] ? [j] : []), plain: x.o.filter((o) => o[2]).map((o) => o[0]).join("; ") }));
+// A question about kinds of clients starts from what a boss already told her, not from her guess.
+async function told(G: Any[]) { const best = await bestKinds(); return !best.length ? G : G.map((g) => { if (g.opts.filter((o: Any) => new RegExp(TRADE.source, "i").test(o.t)).length < 3) return g; const mine = best.map((t) => ({ t, s: "You told me this one" })), opts = [...mine, ...g.opts.filter((o: Any) => !best.some((b) => o.t.toLowerCase().includes(b.toLowerCase().replace(/s$/, ""))))].slice(0, 6), pick = g.many ? mine.map((_, i) => i) : [0]; return { ...g, opts, pick, plain: pick.map((i) => opts[i].t).join("; ") }; }); }
 const TRUTH = `Tell the truth about what you did. You wrote something down: that's all. Never say you started, kicked off, reached out, contacted, posted or lined up anything. If a step needs a text, an email or a post, name which one and who it goes to, and say it hasn't been sent.`;
 const fileRows = async () => ((await db.from("zara_events").select("id,at,title,body,person_id,data").eq("kind", "file").order("at", { ascending: false }).limit(200)).data || []) as Any[];
 const askRows = async (open = true) => { const q = db.from("zara_events").select("id,at,title,body,person_id,data").eq("kind", "ask"); return ((await (open ? q.eq("data->>state", "open") : q.neq("data->>state", "open")).order("at", { ascending: false }).limit(open ? 40 : 15)).data || []) as Any[]; };
@@ -815,8 +834,8 @@ const human2 = (t: string) => String(t || "").replace(/\\n/g, "\n").replace(/\s*
 const keepVer = (f: Any, by: string) => db.from("zara_events").insert({ kind: "ver", title: f.title, body: f.body, data: { file: f.id, ver: f.data?.ver || 1, by } }).then(() => null, () => null);
 async function saveFile(type: string, title: string, doc: string, why = "", id: Any = null, more: Any = {}) {
   title = human(title || type, 90); const body = human2(doc);
-  if (id) { const old = await fileOf(id); if (old) { await keepVer(old, old.data?.last || "Zara"); await db.from("zara_events").update({ title, body, at: nowIso(), data: { ...old.data, ...more, state: "draft", rv: await ruleV(), last: "Zara", ver: (old.data?.ver || 1) + 1 } }).eq("id", id); return id; } }
-  return await evId({ kind: "file", title, body, data: { type, why, state: "draft", ver: 1, q: 2, rv: await ruleV(), last: "Zara", k: token().slice(0, 28), ...more } });
+  if (id) { const old = await fileOf(id); if (old) { await keepVer(old, old.data?.last || "Zara"); await db.from("zara_events").update({ title, body, at: nowIso(), data: { ...old.data, ...more, state: "draft", rv: await ruleV(), sv: await saidV(), last: "Zara", ver: (old.data?.ver || 1) + 1 } }).eq("id", id); return id; } }
+  return await evId({ kind: "file", title, body, data: { type, why, state: "draft", ver: 1, q: 2, rv: await ruleV(), sv: await saidV(), last: "Zara", k: token().slice(0, 28), ...more } });
 }
 // Rules for public pieces, checked Dec 28, 2026 at the source: Google's job posting policies, California Labor Code 432.3 and 2775, and the FTC on earnings claims.
 const RULES: Any = {
@@ -852,13 +871,55 @@ async function compose(what: string, how: string, ctx: string, old = ""): Promis
   }
   const bad = odd(human2(o.doc)); let doc = human2(o.doc); if (bad.length) doc = doc.split("\n").filter((l) => !digits(l).some((x: string) => bad.includes(x))).join("\n");
   // Last, a second reader who only has the facts goes line by line. Wrong lines get fixed or cut before a boss ever sees them.
-  const t = await ask("z-true", `You check a document against the facts, line by line. Return JSON only: {"lines":[{"line":"the exact line, copied whole","fix":"the line made true, same style and same start, or empty to cut it"}]}\nList a line only if it: says something about our company, prices, pay, people or process that the facts don't say or that mixes 2 facts up (a client's price is not a partner's pay); promises something we can't back up; talks about the writer or says someone is an AI; or doesn't fit the brief. Sample answers after "5:", "3:", "1:" and "They say:" are made up on purpose, so leave those unless they're wrong about us. Up to 15 lines.`, `The brief: ${what} ${how}\n\nThe facts:\n${ctx}\n${await facts()}\n\nThe document:\n${doc}`, 3000, 0);
-  let cut = 0; for (const x of (Array.isArray(t?.lines) ? t.lines : []).slice(0, 15)) { const L = doc.split("\n"), norm = (y: string) => human2(String(y || "")).replace(/^\s*\u2022\s*/, "").trim(), i = L.findIndex((l) => norm(l) && norm(l) === norm(x?.line)); if (i < 0) continue; const fx = human2(x.fix || ""), ok2 = fx && !odd(fx).length; cut++; if (ok2) L[i] = /^\s*\u2022/.test(L[i]) && !/^\s*\u2022/.test(fx) ? `\u2022 ${fx}` : fx; else L.splice(i, 1); doc = L.join("\n"); }
+  const t = await ask("z-true", `You check a document against the facts, line by line. Return JSON only: {"lines":[{"line":"the exact line, copied whole","fix":"the line made true, same style and same start, or empty to cut it"}]}\nList a line only if it: says something about our company, prices, pay, people or process that the facts don't say or that mixes 2 facts up (a client's price is not a partner's pay); promises something we can't back up; talks about the writer or says someone is an AI; or doesn't fit the brief. Sample answers after "5:", "3:", "1:" and "They say:" are made up on purpose, so leave those unless they're wrong about us or name a kind of client our boss didn't. Up to 15 lines.`, `The brief: ${what} ${how}\n\nThe facts:\n${ctx}\n${await facts()}\n\nThe document:\n${doc}`, 3000, 0);
+  const pl = patchLines(doc, t?.lines, (x) => !odd(x).length), cut = pl.n; doc = await fitKind(pl.doc, `${what}\n${how}\n${ctx}`);
   if (cut) console.log("zara fact check", cut);
   return { title: String(o.title || ""), doc, why: String(o.why || ""), text: String(o.text || "") };
 }
 // Something only a boss can say yes to. chase() texts them about it.
-const askBoss = (type: string, title: string, body: string, d: Any = {}, person_id: Any = null) => evId({ kind: "ask", at: nowIso(), title: title.slice(0, 160), body: String(body || "").slice(0, 9000), person_id, data: { type, state: "open", ...d } });
+const askBoss = async (type: string, title: string, body: string, d: Any = {}, person_id: Any = null) => { const id = await askNew(type, title, body, d, person_id); await sweep().catch((e) => console.log("zara sweep", e)); return id; };
+const askNew = (type: string, title: string, body: string, d: Any = {}, person_id: Any = null) => evId({ kind: "ask", at: nowIso(), title: title.slice(0, 160), body: String(body || "").slice(0, 9000), person_id, data: { type, state: "open", ...d } });
+
+/* ---------- does it fit what we already know? ---------- */
+// Being true isn't enough. An example about dentists isn't a lie, but it's wrong when the boss said plastic surgeons.
+// Nothing she writes picks a kind of client on its own: it uses the one a boss named, or just says "owner".
+const TRADE = /\b(?:(an?)\s+)?(dentists?|dental (?:office|practice)s?|orthodontists?|eye doctors?|optometrists?|med ?spas?(?: owners?)?|lawyers?|law firms?|attorneys?|chiropractors?|plumbers?|roofers?|electricians?|restaurants?|salons?|gyms?|realtors?|veterinarians?|jewelers?|plastic surgeons?|dermatologists?|home services?(?: owners?)?)\b/gi;
+const bestKinds = async (): Promise<string[]> => String((await get("know", {})).best?.v || "").split(/;\s*/).map((x) => x.trim()).filter(Boolean);
+export async function fitKind(text: string, own = ""): Promise<string> {
+  const best = await bestKinds(), l = (await get("facts", { list: [] })).list || [], said = `${own}\n${best.join("\n")}\n${l.map((x: Any) => x.v).join("\n")}${/steve|aneesh/i.test(own) ? "\n" + PEOPLE : ""}`.toLowerCase();
+  const one = best[0] ? best[0].toLowerCase().replace(/ies$/, "y").replace(/s$/, "") : "owner", cap = (m: string, x: string) => /^[A-Z]/.test(m) ? x[0].toUpperCase() + x.slice(1) : x;
+  return text.split("\n").map((line) => /\b(steve|aneesh)\b/i.test(line) ? line : line.replace(TRADE, (m, art, k) => said.includes(k.toLowerCase().replace(/s$/, "")) ? m : cap(m, `${art ? (/^[aeiou]/.test(one) ? "an " : "a ") : ""}${one}${/s$/i.test(k) ? "s" : ""}`))).join("\n");
+}
+// The last time a boss told us something about the business. Work from before that gets another look.
+const saidV = async () => { const k = Object.values(await get("know", {})).map((x: Any) => String(x?.at || "")).sort().at(-1) || "", f = ((await get("facts", { list: [] })).list || []).map((x: Any) => String(x?.at || "")).sort().at(-1) || ""; return k > f ? k : f; };
+// Swap or cut single lines a checker listed. A fix can't bring in a number nobody gave us.
+function patchLines(doc: string, lines: Any, okNum: (t: string) => boolean, max = 15): { doc: string; n: number } {
+  let n = 0; for (const x of (Array.isArray(lines) ? lines : []).slice(0, max)) { const L = doc.split("\n"), norm = (y: string) => human2(String(y || "")).replace(/^\s*\u2022\s*/, "").trim(), i = L.findIndex((l) => norm(l) && norm(l) === norm(x?.line)); if (i < 0) continue; const fx = human2(x.fix || ""); if (norm(fx) === norm(L[i])) continue; n++; if (fx && okNum(fx)) L[i] = /^\s*\u2022/.test(L[i]) && !/^\s*\u2022/.test(fx) ? `\u2022 ${fx}` : fx; else L.splice(i, 1); doc = L.join("\n"); }
+  return { doc, n };
+}
+// A boss answered a question after she wrote something? She goes back over her own drafts, 1 a pass, and fixes what doesn't fit.
+// Never a piece a boss has edited or approved.
+async function refit(): Promise<boolean> {
+  const v = await saidV(); if (!v) return false;
+  const f = (await fileRows()).find((x) => x.data.state === "draft" && !x.data.ed && (x.data.last || "Zara") === "Zara" && x.data.q && !["Plan", "App"].includes(x.data.type) && (x.data.sv || "") < v); if (!f || (await budget()).left < 0.04) return false;
+  const src = await facts(), had = new Set(digits(`${src}\n${f.body}`));
+  const t = await ask("z-true", `You check a finished piece against what the bosses said about the business. They may have said it after the piece was written. Return JSON only: {"lines":[{"line":"the exact line, copied whole","fix":"the same line, same start and style, changed so it fits, or empty to cut it"}]}\nList a line only if it clashes with what they said, or uses an example, a kind of client or a person that doesn't fit it. Up to 12 lines. Usually only a few.`, `${src}\n\nThe piece, a ${f.data.type}:\n${f.body}`, 2000, 0);
+  const p = patchLines(String(f.body), t?.lines, (x) => digits(x).every((d: string) => had.has(d)) && !outsideLink(x), 12), body = await fitKind(p.doc, f.data.type === "Draft" ? String(f.body) : "");
+  if (body === f.body || body.length < String(f.body).length * 0.6) { await db.from("zara_events").update({ data: { ...f.data, sv: v } }).eq("id", f.id); return !!t; }
+  await keepVer(f, "Zara"); await db.from("zara_events").update({ body, data: { ...f.data, sv: v, ver: (f.data.ver || 1) + 1 } }).eq("id", f.id);
+  await log({ kind: "learn", title: `Updated the ${String(f.data.type).toLowerCase()}`, body: "You told me more about the business after I wrote it, so I went back and fixed what didn't fit." }); return true;
+}
+// Her tray, checked every few minutes and before anything new goes in: no copies, nothing already settled, nobody on our own
+// team treated like an outside partner.
+async function sweep() {
+  const open = await askRows(), seen = new Set<string>();
+  for (const a of open) {
+    const d = a.data, f = d.file ? await fileOf(d.file) : null, p = !d.file && d.type === "text" && a.person_id ? (await db.from("zara_people").select("role,phone").eq("id", a.person_id).maybeSingle()).data : null, key = d.file ? `f${d.file}` : p ? `p${a.person_id}` : "";
+    const why = d.file && !f ? "The piece it was about is gone." : f?.data.state === "ready" ? "It was already approved." : key && seen.has(key) ? "It was in there twice." : p && (["boss", "team"].includes(p.role) || Object.values(TEAM_PHONES).some((t: Any) => t.phone === p.phone)) ? "They're on our own team, not a partner." : "";
+    if (key) seen.add(key); if (!why) continue;
+    await db.from("zara_events").delete().eq("id", a.id); await log({ kind: "think", title: "Cleaned up my tray", body: `Took out "${a.title}" ${why}` });
+  }
+}
 
 /* ---------- missing a fact? she asks someone ---------- */
 // A blank in a piece is a question, not an approval. She fills what we already know, then texts whoever would know.
@@ -885,8 +946,8 @@ What they do with AI now: Local AI Registry gets local businesses named when peo
 Their own research: search Google for a local business and 3 in 4 times an AI answer sits at the top.`;
 async function facts() {
   const t: Any = TERMS_REG(), l = (await get("facts", { list: [] })).list || [], usd = (n: Any) => "$" + Number(n || 0).toLocaleString("en-US");
-  const kn = await get("know", {}), ks = KNOW.filter((x) => kn[x.k]).map((x) => `${x.q} ${kn[x.k].v}`).join("\n");
-  return `${COMPANY}\n${ks ? `What our boss told us about the business:\n${ks}\n` : ""}Our founders:\n${PEOPLE}\nWhat we already know:\nHow people apply or reach us: text Zara at ${telUS(env("OB_SMS_NUMBER"))}.\nStandard partner pay: ${t.pct_lead}% of every payment from each client they bring in, every month the client pays. Plus a one time bonus when a client is still paying on day 91: ${usd(t.bonus_team)}, or ${usd(t.bonus_solo)} if they closed it on their own.\n${l.map((x: Any) => `${x.q} ${x.v} (${x.by} said so)`).join("\n")}`;
+  const kn = await get("know", {}), ks = KNOW.filter((x) => kn[x.k]).map((x) => `${x.q} ${kn[x.k].v}`).join("\n"), bk = await bestKinds();
+  return `${COMPANY}\n${bk.length ? `The clients we want most: ${bk.join(", ")}. Every example, sample answer and story is about them. Never pick another kind of business yourself.` : `Nobody told us which kind of client we want most. In examples just say "owner". Never pick a kind of business yourself.`}\n${ks ? `What our boss told us about the business:\n${ks}\n` : ""}Our founders:\n${PEOPLE}\nWhat we already know:\nHow people apply or reach us: text Zara at ${telUS(env("OB_SMS_NUMBER"))}.\nStandard partner pay: ${t.pct_lead}% of every payment from each client they bring in, every month the client pays. Plus a one time bonus when a client is still paying on day 91: ${usd(t.bonus_team)}, or ${usd(t.bonus_solo)} if they closed it on their own.\n${l.map((x: Any) => `${x.q} ${x.v} (${x.by} said so)`).join("\n")}`;
 }
 async function fillFile(f: Any, map: Any) {
   let body = String(f.body); for (const [k, v] of Object.entries(map)) body = v ? body.split(k).join(String(v)) : body.split("\n").filter((l) => !l.includes(k)).join("\n");
@@ -1049,6 +1110,7 @@ async function redo(): Promise<boolean> {
   // A new writing rule? Go back over her own drafts, 1 at a time. Never a piece a boss has edited or approved.
   const rv = await ruleV(), stale = all.find((x) => x.data.state === "draft" && (x.data.last || "Zara") === "Zara" && !x.data.ed && (x.data.rv || 0) < rv && MAKES.some((m) => m.t === x.data.type) && x.data.type !== "Job post");
   if (stale && (await budget()).left >= 0.1) { await db.from("zara_events").update({ data: { ...stale.data, rv } }).eq("id", stale.id); const st = await person({ phone: TEAM_PHONES.steve.phone }); await db.from("zara_tasks").insert({ from_id: st?.id, what: `Make this: ${stale.data.type}.`, type: "make", to_name: stale.data.type, due_at: nowIso() }); await log({ kind: "learn", title: `Going back over the ${String(stale.data.type).toLowerCase()}`, body: "I learned something new since I wrote it, so I'm making it better." }); return true; }
+  if (await refit()) return true;
   const f = all.find((x) => !x.data.q && ["draft", "changes"].includes(x.data.state) && MAKES.some((m) => m.t === x.data.type)); if (!f || (await budget()).left < 0.06) return false;
   if (!await pitch(MAKES.find((x) => x.t === f.data.type)!)) return false;
   await db.from("zara_events").update({ data: { ...f.data, q: 1, state: "changes" } }).eq("id", f.id); for (const a of await askRows()) if (a.data.file === f.id) await db.from("zara_events").delete().eq("id", a.id); return true;
@@ -1059,7 +1121,7 @@ async function redo(): Promise<boolean> {
 async function pitch(m: Any): Promise<Any> {
   const rules = RULES[m.t] || []; let found = "";
   if (!rules.length || !await noSearch()) { const f = await search("z-plan", `Rules, laws and best practice someone must know before making a "${m.t}" for a U.S. sales team of 1099 partners. Current and practical. Reply with JSON only: {"short":"up to 5 short sentences"}`).catch(() => null); if (f?.sources?.length) found = String(f.o?.short || ""); }
-  const mine = setFor(m.t), o = await ask("z-write", `${await me()}\n${PLAYBOOK}\n${TRUTH}\nReturn JSON only: {"why":"1 plain sentence to your boss: what this piece will get us, like 'It brings us people who already know the owners we want.' No rules, no worries, no numbers"${mine.length ? "" : `,"ask":[{"q":"1 real decision only a boss can make, 4 to 9 words, clear with nothing else around it","many":true if more than 1 choice can be right,"opts":[{"t":"a full, ready to use answer, 2 to 8 words","s":"why, under 7 words"}]}]`}}`, `You want to make: ${m.t}. ${m.how}\n${await facts()}\n${found ? "What you found on the rules: " + found + "\n" : ""}${mine.length ? "" : `Ask 3 or 4 questions. Never ask your boss to write any part of the piece. That's your job. Give 3 or 4 real choices for each, your own pick first. No numbers that aren't in the facts.`}`, 1400, 0.6);
+  const mine = await told(setFor(m.t)), o = await ask("z-write", `${await me()}\n${PLAYBOOK}\n${TRUTH}\nReturn JSON only: {"why":"1 plain sentence to your boss: what this piece will get us, like 'It brings us people who already know the owners we want.' No rules, no worries, no numbers"${mine.length ? "" : `,"ask":[{"q":"1 real decision only a boss can make, 4 to 9 words, clear with nothing else around it","many":true if more than 1 choice can be right,"opts":[{"t":"a full, ready to use answer, 2 to 8 words","s":"why, under 7 words"}]}]`}}`, `You want to make: ${m.t}. ${m.how}\n${await facts()}\n${found ? "What you found on the rules: " + found + "\n" : ""}${mine.length ? "" : `Ask 3 or 4 questions. Never ask your boss to write any part of the piece. That's your job. Give 3 or 4 real choices for each, your own pick first. No numbers that aren't in the facts.`}`, 1400, 0.6);
   if (!o?.why) return 0;   // no thinking came back, so no half-made plan goes out
   const kn = new Set(digits(await facts())), own = (o.ask || []).map((x: Any) => ({ q: human(x?.q, 120), many: x?.many === true, opts: (x?.opts || []).filter((y: Any) => y?.t && digits(`${y.t} ${y.s}`).every((d: string) => kn.has(d))).slice(0, 5).map((y: Any) => ({ t: human(y.t, 80), s: human(y.s || "", 60) })) })).filter((x: Any) => x.q.split(" ").length > 3 && x.opts.length > 1).slice(0, 4).map((x: Any, i: number) => ({ ...x, slot: `[pick ${i + 1}]`, pick: [0], plain: x.opts[0].t }));
   const G: Any[] = mine.length ? mine : own, low = m.t.toLowerCase(), an = /^[aeiou]/.test(low) ? "an" : "a";
@@ -1305,7 +1367,7 @@ async function perfReview(by: Any, b: Any): Promise<Any> {
 const KNOW: { k: string; q: string; many?: 1; o: [string, string][] }[] = [
   { k: "win", q: "What would make me worth every penny?", many: 1, o: [["More people signed", "I'll chase every open one"], ["No one slips through the cracks", "I'll follow up on everybody"], ["Fewer things on your plate", "I'll bring you yes or no, not work"], ["Better things to send people", "I'll write and design more"]] },
   { k: "goal", q: "What does a great quarter look like?", o: [["More partners sending us people", "Grow the team first"], ["More paying clients", "Push what we have to a yes"], ["Bigger clients", "Fewer, but worth more"], ["Keep the clients we have", "Look after them first"]] },
-  { k: "best", q: "Who's your favorite kind of client?", many: 1, o: [["Med spas", ""], ["Eye doctors", ""], ["Dentists", ""], ["Lawyers", ""], ["Home services", ""]] },
+  { k: "best", q: "Who's your favorite kind of client?", many: 1, o: [["Plastic surgeons", ""], ["Med spas", ""], ["Eye doctors", ""], ["Dentists", ""], ["Lawyers", ""], ["Home services", ""]] },
   { k: "never", q: "Who should I stay away from?", many: 1, o: [["Tiny shops with no budget", ""], ["People who want it for free", ""], ["Anyone in a long contract", ""], ["No one, talk to everybody", ""]] },
   { k: "after", q: "Someone's interested. What happens next?", o: [["A call with you", ""], ["A call with someone on the team", ""], ["A free audit first", ""], ["A proposal by email", ""]] },
   { k: "long", q: "How long from hello to a yes?", o: [["Under 2 weeks", ""], ["About a month", ""], ["2 to 3 months", ""], ["It's all over the place", ""]] },
@@ -1410,9 +1472,9 @@ async function canText(P: Any[], all: Any[], open: Any[], most: number, waits: A
     return true;
   }).sort((a: Any, b: Any) => kinds.indexOf(a.move) - kinds.indexOf(b.move) || a.quiet - b.quiet);
 }
-async function nudge(kinds = RANK, k = ""): Promise<boolean> {
-  const all = await winAsks(), open = (await askRows()).filter((a) => a.data.type === "text"); if (open.length >= 3) return false;
-  const most = await tries(), waits = await get("waits", {}), P = await partners(), can = await canText(P, all, open, most, waits, kinds);
+async function nudge(kinds = RANK, k = "", only = ""): Promise<boolean> {
+  const all = await winAsks(), open = (await askRows()).filter((a) => a.data.type === "text"); if (open.length >= 3 && !only) return false;
+  const most = await tries(), waits = await get("waits", {}), P = (await partners()).filter((x: Any) => !only || x.i.id === only).map((x: Any) => only ? { ...x, run: Math.max(x.run || 0, TEXTS) } : x), can = await canText(P, all, open, most, waits, kinds);
   const x = can[0]; if (!x) return false; const i = x.i, n = firstName(i.name), again = all.some((a) => a.data.inv === i.id && a.data.state === "yes" && a.data.win === x.move);
   const mail = x.via === "email", cc = mail ? ccFor(i) : []; await setNow(mail ? "email" : "text", mail ? `Writing an email to ${n}` : `Writing a text to ${n}`);
   const { data: h } = await db.from("ob_events").select("type,at,data").eq("invite_id", i.id).in("type", ["sms_in", "sms_out"]).order("at", { ascending: false }).limit(12);
@@ -1470,7 +1532,7 @@ async function buildTeam(share = false): Promise<boolean> {
   // Time to put it to work: one text to one partner, only if a boss says yes.
   await setNow("think", "Picking who can help us grow");
   await set("team", { ...st, n: (st.n || 0) + 1 });
-  const jl = (await jobPosts())[0], { data: iv } = await db.from("ob_invites").select("*").eq("archived", false).limit(300), asked = new Set([...await askRows(false), ...open].map((a) => a.data?.inv).filter(Boolean));
+  const jl = (await jobPosts())[0], iv = (await partners()).filter((x: Any) => (x.run || 0) < TEXTS).map((x: Any) => x.i), asked = new Set([...await askRows(false), ...open].map((a) => a.data?.inv).filter(Boolean));
   const can = (iv || []).filter((i: Any) => i.phone && i.signed_at && !i.profile?.held && !isTest(i.name) && !bossKey(i.phone, String(i.email).toLowerCase()) && !asked.has(i.id));
   if (!can.length) return next ? await buildTeam() : false;   // no one to text, so write the next piece
   const o = await ask("z-team", `${await me()}\n${TRUTH}\nReturn JSON only: {"to":"full name from the list","text":"the exact text, 1 to 3 short sentences, no links","why":"why them and why now, 1 short sentence"}`, `Partners you could text: ${can.slice(0, 30).map((i: Any) => i.name).join("; ")}\nThe team:\n${await teamFacts()}\nPick 1 partner. Write a text asking if they know 1 person who would be great at selling with us. Use only facts here.`, 500, 0.7);
@@ -1522,6 +1584,10 @@ async function decide(boss: Any, id: number, yes: boolean, edit = "", say = "", 
   if (d.type === "text") {
     const { data: p } = await db.from("zara_people").select("*").eq("id", e.person_id).maybeSingle(), mail = d.ch === "email", inv = mail && d.inv ? (await db.from("ob_invites").select("*").eq("id", d.inv).maybeSingle()).data : null;
     const bad = !p ? "I can't find that person." : !mail ? await sendTo(p, body) : outsideLink(body) ? "That email has an outside link, so it can't go." : !inv?.email ? "I don't have an email for them. Nothing was sent." : await emailRep(inv, d.subj, body, d.cc || []) ? "" : "The email didn't go. Try once more in a minute.";
+    if (bad && d.inv && !mail && /in a row/.test(bad)) {   // the text can't go, so don't hand the problem back: change course
+      await db.from("zara_events").delete().eq("id", id); const n = firstName(p.name), w = await nudge([d.win || "start"], d.g || "", d.inv).catch(() => false);
+      return { ok: true, said: w ? `${n} hasn't answered my texts, and the phone line won't send more until they do. I wrote an email instead, with Steve copied. Read it and tap send.` : `${n} hasn't answered my texts, and the phone line won't send more until they do. A call from you may work better.` };
+    }
     if (bad) { await db.from("zara_events").update({ data: d }).eq("id", id); return { error: bad }; }
     result = mail ? `Emailed ${firstName(p.name)}. ${ccNames(d.cc || [])} ${(d.cc || []).length > 1 ? "are" : "is"} copied.` : `Texted ${firstName(p.name)}.`;
   } else if (f) {
@@ -1837,7 +1903,7 @@ export async function tick() {
   }
   if (D.spent >= D.cap * 0.8 && (await get("capnote", {})).warn !== monthStart()) { await set("capnote", { ...(await get("capnote", {})), warn: monthStart() }); const s = await person({ phone: TEAM_PHONES.steve.phone, name: TEAM_PHONES.steve.name }, { role: "boss" }); if (s) await textPerson(s, `Heads up... I've used $${D.spent.toFixed(2)} of my $${D.cap} for ${monthName()}. I stop at $${D.cap}. Text RAISE ${CAPS.find((c) => c > D.cap) || D.cap + 50} if you want more from me.`); }
   // Drafts from before the truth check get thrown out and written again.
-  await recheck().catch((e) => console.log("zara recheck", e));
+  await sweep().catch((e) => console.log("zara sweep", e)); await recheck().catch((e) => console.log("zara recheck", e));
   if (await catchUp().catch((e) => { console.log("zara catch up", e); return false; })) out.caught = true;
   out.mail = await mailCheck().catch((e) => { console.log("zara mail", e); return 0; });
   await meetCheck().catch((e) => console.log("zara meet", e));

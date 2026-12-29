@@ -156,3 +156,13 @@ If a drawing changes, give the file a new name. Browsers keep old pictures.
 - **The price graph** (`plot()` in `lumis/agents/people.js`) is shared by the Lumis page and the payslip.
 - **Whiteboard** is the goals page. Nothing on it starts blank.
 - **Goals run her day** (`aim()`, `goalWork()`, `planGoals()`, `weekScore()` in zara.ts). 4 numbers (`KPI`), each with moves she can make (`FEED`). Each hour she works on the number furthest behind its pace. A goal note maps to a move, a weekly job, or an honest "can't move this yet". Monday at 10 she texts Steve the score. New work must say which number it moves.
+
+## Before she acts, she checks (Dec 29, 2026)
+Most bugs came from 1 gap: she had the answer and didn't look. Keep these in place when adding anything.
+- **Fit, not only truth.** `fitKind`, `facts()` and `refit()` in `zara.ts`. Examples use the client kind a boss named, or just "owner". A new answer makes her go back over her own drafts.
+- **1 gate for the tray.** `askBoss` always runs `sweep()`: no copies, nothing already settled, no teammates treated as partners.
+- **A tap that can't work changes course.** `how()` picks text, email or call. 3 unanswered texts means an email with the bosses copied. A blocked send turns into an email, never an error handed back.
+- **Never guess who gets it.** `groupsOf()` lists each group by name. `ob-reply` refuses if the exact group wasn't picked.
+- **Buttons say what happens** ("Post it", not "Open it"). Answers like "No one" can't sit next to real picks (`SOLO`).
+- **Layout.** Her live card stays top left. Feelings lead on the right, then 1 next step, then folds. Don't reuse a class name: `.stp` was used twice and broke the side panel.
+- **Films.** Canva `create-video`, h3max, style `pen-and-ink`, with a frame of the current film as both the person and the place. Without the style they come out like photos. Upload through `ob-zara-clip`.

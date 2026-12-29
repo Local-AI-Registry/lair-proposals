@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
+import { groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -790,7 +790,7 @@ export const STREAK_MAX = 4;
 export async function obStreak(inviteId: string) {
   const rows = await allRows(() => db.from("ob_events").select("type,data,at").eq("invite_id", inviteId).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: true }), 5000);
   let n = 0;
-  for (const e of rows) { if (e.data?.group) continue; if (e.type === "sms_in") n = 0; else n++; }
+  for (const e of rows) { if (e.data?.group || e.data?.ch === "app") continue; if (e.type === "sms_in") n = 0; else n++; }
   return n;
 }
 export async function obText(inv: any, body: string, card = false, tries = 1, by = "") {
@@ -1469,13 +1469,12 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const { data: recent } = await db.from("ob_events").select("at,data").eq("invite_id", inv.id).eq("type", "sms_fail").gt("at", new Date(Date.now() - 90e3).toISOString()).limit(5);
       if ((recent || []).some((e: any) => e.data?.text === text)) return json(req, { error: smsWhy(recent![0].data?.err || "") }, 502);
       if (b.group) {
-        // Reply inside the group text: the group's own id if Blooio gave us one, otherwise the same two numbers (iMessage keeps them in one thread).
-        const { data: gev } = await db.from("ob_events").select("data").eq("invite_id", inv.id).eq("sid", "sms").not("data->>group", "is", null).order("at", { ascending: false }).limit(20);
-        const last = (gev || []).find((e: any) => e.data?.gid) || (gev || [])[0];
-        const who = String(last?.data?.group || ""), target = last?.data?.gid || [inv.phone, TEAM_PHONES[who]?.phone].filter(Boolean).join(",");
-        if (!target.includes(",") && !/^grp_/.test(target)) return json(req, { error: "Couldn't find that group text." }, 400);
+        // The page names the exact group. It has to be one this person is really in. Never the last one used, never a guess.
+        const gs = await groupsOf(inv), g = gs.find((x) => x.id === String(b.group)) || (b.group === true && gs.length === 1 ? gs[0] : null);
+        if (!g) return json(req, { error: gs.length ? "Pick which group first. Nothing was sent." : "I couldn't find that group. Nothing was sent." }, 400);
+        const who = "group", target = g.id;
         const ok = await smsSend(target, text);
-        await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text, by: me?.email || "", group: who || "group", ...(ok ? {} : { err: LAST_SMS_ERR }) } });
+        await db.from("ob_events").insert({ invite_id: inv.id, sid: "sms", page: "", type: ok ? "sms_out" : "sms_fail", ms: 0, data: { text, by: me?.email || "", group: who, gid: target, ...(ok ? {} : { err: LAST_SMS_ERR }) } });
         return json(req, ok ? { ok: true } : { error: smsWhy(LAST_SMS_ERR) }, ok ? 200 : 502);
       }
       const ok = await obText(inv, text, false, 2, me?.email || "");
@@ -1656,7 +1655,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const streak = inv ? await obStreak(inv.id) : 0;
       const marcus = inv ? await marcusMem(inv.id) : null;
       const usage = inv && inv.signed_at ? (await repUsage(inv).catch(() => null))?.sum || null : null;
-      return json(req, { audit: inv && inv.signed_at ? await auditStatus(inv) : null, marcus: marcus || {}, usage, streak, streak_max: STREAK_MAX, leads: leads || [], invite: inv ? { ...inv, token: repLocked(inv) ? "" : inv.token } : inv, events: evs || [], signature: sig || null, pv: inv ? await pvKey(inv.id) : "", link: inv ? invLink(inv) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
+      return json(req, { audit: inv && inv.signed_at ? await auditStatus(inv) : null, marcus: marcus || {}, groups: inv ? await groupsOf(inv).catch(() => []) : [], usage, streak, streak_max: STREAK_MAX, leads: leads || [], invite: inv ? { ...inv, token: repLocked(inv) ? "" : inv.token } : inv, events: evs || [], signature: sig || null, pv: inv ? await pvKey(inv.id) : "", link: inv ? invLink(inv) : "", sms: inv ? obSms(inv) : "", congrats_sms: inv ? obCongratsSms(inv) : "" });
     }
   }
 
