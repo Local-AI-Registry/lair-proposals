@@ -999,6 +999,8 @@ export async function review(b: Any): Promise<Any> {
   } else if (b.action === "yes") {
     if (!boss) return { error: "Only Steve and Aneesh can approve this." }; if (!a || a.data.type === "q") return { error: a ? "Fill in the blanks first." : "This one was already answered." };
     if (b.auto === true) await setAuto(kind, true, nm(p)); return await decide(p, a.id, true, "", "", b.vals && typeof b.vals === "object" ? Object.fromEntries(Object.entries(b.vals).slice(0, 8).map(([x, v]) => [x, String(v || "").slice(0, 900)])) : null);
+  } else if (b.action === "better") {
+    if (!boss) return { error: "Only Steve and Aneesh can do that." }; await better(f, p); return { ok: true, said: "I'm redoing it with everything you've taught me. Your old version is saved." };
   } else if (b.action === "answer") {
     if (!a || a.data.type !== "q") return { error: "This one was already answered." }; if (!boss && a.data.gaps.some((g: Any) => MONEY.test(g.slot))) return { error: "Steve or Aneesh has to answer this one." };
     const A: Any = {}; for (const [x, v] of Object.entries(b.vals || {}).slice(0, 8)) A[x] = String(v || "").trim().slice(0, 300); if (b.pick !== true && !Object.values(A).some(Boolean)) return { error: "Type your answer first." };
@@ -1009,13 +1011,20 @@ export async function review(b: Any): Promise<Any> {
   }
   return await reviewView((await fileOf(f.id)) || f, R, boss, w, 0, S0);
 }
+// An approved piece, redone with what she's learned since. The old version stays, and the new one needs a yes.
+async function better(f: Any, p: Any) {
+  await db.from("zara_events").update({ data: { ...f.data, state: "changes", want: f.data.want || bossKey(p.phone, p.email) || "steve" } }).eq("id", f.id);
+  await db.from("zara_tasks").insert({ from_id: p.id, what: `Make this: ${f.data.type}.`, type: "make", to_name: f.data.type, due_at: nowIso() });
+}
 async function reviewView(f: Any, R: Any, boss: boolean, w: Any, from: number, S0: Any = null) {
   const { data: cm } = await db.from("zara_events").select("at,body,data").eq("kind", "cmt").eq("data->>file", String(f.id)).order("id", { ascending: false }).limit(40);
   const a = S0 ? null : (await askRows()).find((x) => x.data.file === f.id), kind = kindOf(f.data.type), done = a || S0 ? null : (await askRows(false)).find((x) => x.data.file === f.id && x.data.state === "yes");
   const { data: vs } = await db.from("zara_events").select("at,body,data").eq("kind", "ver").eq("data->>file", String(f.id)).order("id", { ascending: false }).limit(8);
   // What changed since they last looked, or since the last version.
   const cur = f.data.ver || 1, base = (vs || []).find((v: Any) => v.data.ver === (from && from < cur ? from : cur - 1));
-  return { shared: !!S0, edit: boss || !!S0 && !f.data.live && f.data.type !== "Plan", who: w.name, cast: f.data.cast || [], cmts: (cm || []).reverse().map((x: Any) => ({ by: x.data.by, on: x.data.on, t: x.body, at: x.at })), id: f.id, title: f.title, type: f.data.type, body: f.body, ver: cur, last: f.data.last || "Zara", state: f.data.state, live: f.data.live ? `${JOBS}?j=${f.id}` : "", why: f.data.why || "", me: firstName(w.name), boss, kind, auto: !!(await get("auto", {}))[kind], next: NEXT[kind], tel: telUS(env("OB_SMS_NUMBER")),
+  // Never a dead end: the next thing waiting, with its own link.
+  const rest = S0 ? [] : (await askRows()).filter((x) => x.data.file && x.data.file !== f.id && x.data.type !== "text"), nxt = rest.at(-1), nf = nxt ? await fileOf(nxt.data.file) : null;
+  return { more: nxt && nf ? { n: rest.length, title: nf.data.type === "Plan" ? `Quick questions for the ${String(nf.data.make).toLowerCase()}` : nf.title, url: await reviewLink(nf.id, R.who) } : null, better: boss && f.data.state === "ready" && !f.data.live && MAKES.some((m) => m.t === f.data.type) && (f.data.rv || 0) < await ruleV(), shared: !!S0, edit: boss || !!S0 && !f.data.live && f.data.type !== "Plan", who: w.name, cast: f.data.cast || [], cmts: (cm || []).reverse().map((x: Any) => ({ by: x.data.by, on: x.data.on, t: x.body, at: x.at })), id: f.id, title: f.title, type: f.data.type, body: f.body, ver: cur, last: f.data.last || "Zara", state: f.data.state, live: f.data.live ? `${JOBS}?j=${f.id}` : "", why: f.data.why || "", me: firstName(w.name), boss, kind, auto: !!(await get("auto", {}))[kind], next: NEXT[kind], tel: telUS(env("OB_SMS_NUMBER")),
     ask: a ? { type: a.data.type, title: a.title, gaps: a.data.gaps || [], have: a.data.have || {} } : null, done: done ? { by: done.data.by, at: done.data.done_at, result: done.data.result } : null, base: base ? { ver: base.data.ver, body: base.body } : null, notes: R.notes || [],
     vers: [{ ver: cur, by: f.data.last || "Zara", at: f.at }, ...(vs || []).map((v: Any) => ({ ver: v.data.ver, by: v.data.by, at: v.at }))] };
 }
@@ -1049,7 +1058,7 @@ async function pitch(m: Any): Promise<Any> {
   const body = [`I want to make ${an} ${low}. ${human(o.why, 200)}`, "", ...(G.length ? ["## My picks", "I filled these in for you. Tap to change any.", "", ...G.flatMap((g: Any) => [g.q, g.slot, ""])] : []), ...(rules.length || found ? ["## Rules I checked", ...(rules.length ? rules.map((x: string) => `\u2022 ${x}`) : [found]), ""] : []), ...(RULE_NOTE[m.t] ? [RULE_NOTE[m.t]] : [])].join("\n").trim();
   const id = await saveFile("Plan", `Plan: ${low}`, body, human(o.why, 240), null, { make: m.t, q: 4 }); await log({ kind: "team", title: `Planned the ${low}`, body: human(o.why, 240), data: { step: m.step, file: id, sent: "none" } });
   if ((await get("auto", {})).plan) { await startWork(await fileOf(id), {}, "Auto-approve"); return id; }
-  await askBoss("plan", `Can I make our ${low}? My picks are in, so just check them and tap go.`, G.map((g: Any) => g.q).join(" "), { file: id, gaps: G }); return id;
+  await askBoss("plan", `I can write our ${low} now. ${G.length || "A few"} quick taps first? My picks are already in.`, G.map((g: Any) => g.q).join(" "), { file: id, gaps: G }); return id;
 }
 async function startWork(f: Any, answers: Any, by: string): Promise<string> {
   const e = (await askRows()).find((a) => a.data.file === f.id), G: Any[] = e?.data.gaps || [], got = G.filter((g) => String(answers[g.slot] || "").trim());
@@ -1658,6 +1667,7 @@ export async function dash(b: Any, meRow: Any) {
   }
   if (b.action === "cap") { const n = Math.round(Number(b.usd)); if (!CAPS.includes(n)) return { error: "Pick one of the amounts. Nothing changed." }; await setCap(n, meRow.name || "A boss"); return { ok: true, said: `Saved. She stops at $${n} a month.` }; }
   if (b.action === "know") { if (!boss) return { error: "Only Steve and Aneesh can answer these." }; const w = await person({ email: String(meRow.email).toLowerCase() }) || await person({ phone: TEAM_PHONES.steve.phone }); return await knowPut(w, String(b.k || ""), String(b.v || "")) ? { ok: true } : { error: "Pick an answer first." }; }
+  if (b.action === "better") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; const f = await fileOf(Number(b.id)), w = await person({ phone: TEAM_PHONES.steve.phone }); if (!f || !w || !MAKES.some((m) => m.t === f.data.type)) return { error: "I can't redo that one." }; await better(f, w); return { ok: true, said: "She's redoing it now." }; }
   if (b.action === "unlearn") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; const L = await rules(); await saveRules(L.filter((x) => x.id !== Number(b.id))); return { ok: true }; }
   if (b.action === "retry") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; await db.from("zara_tasks").update({ status: "open", result: "", done_at: null, due_at: nowIso() }).eq("id", Number(b.id)).eq("status", "failed"); return { ok: true }; }
   if (b.action === "duty") {
