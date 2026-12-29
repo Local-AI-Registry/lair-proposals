@@ -155,4 +155,4 @@ If a drawing changes, give the file a new name. Browsers keep old pictures.
 - **Her page data** (`dash()` in zara.ts) asks for everything in 1 `Promise.all`. Add new reads to that batch, never as a new `await` line. One by one it took 9 seconds.
 - **The price graph** (`plot()` in `lumis/agents/people.js`) is shared by the Lumis page and the payslip.
 - **Whiteboard** is the goals page. Nothing on it starts blank.
-
+- **Goals run her day** (`aim()`, `goalWork()`, `planGoals()`, `weekScore()` in zara.ts). 4 numbers (`KPI`), each with moves she can make (`FEED`). Each hour she works on the number furthest behind its pace. A goal note maps to a move, a weekly job, or an honest "can't move this yet". Monday at 10 she texts Steve the score. New work must say which number it moves.

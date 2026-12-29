@@ -417,7 +417,7 @@ Do what they ask by filling in the JSON. Never say you did something that isn't 
 You can only message people you've met (listed below) or someone ${firstName(p.name)} gives you a phone number for right now.
 You can send anyone you know our links with a "message" task. Name the item in "what": company info, Lumis info, Lumis Agents page, culture book, or the calendar for Steve and Aneesh. You can also introduce 2 people if ${firstName(p.name)} puts you in a group text with the new person.
 Return JSON only: {${SEE},"reply":"your answer, 1 to 3 short sentences","card":true only if they want your contact card (it goes out with this reply),${SHELFLINE},"tasks":[{"what":"clear standalone instruction","type":"research|write|build|message|remind (write = words, like a job post, score sheet or plan. build = a small working tool for a phone, like a calculator or checklist, or a change to one you built)","to":"person's full name for message, file:NUMBER to change a piece you already wrote or a tool you built, else empty","due":"ISO time with offset, or empty for now"}],"done":[ids of open tasks they cancelled],"goals":null or [the full new list of your goals, max 5, only if they changed them],"start":null or {"name":"","phone":"","email":"","as":"rep|customer"},"hobby":"new hobby if they gave you one, else empty","yes":[ids of waiting asks they clearly said yes to in this message],"no":[ids of waiting asks they clearly said no to],${ANS},"know":"if they answered your get to know question, their answer in a few words, else empty","lesson":"if they corrected how you work or talk, the rule to remember in one short sentence, else empty","meet":null or {"url":"meeting link from their message","at":"ISO start time with offset, or empty for right now","title":""}}`;
-  const o = await ask("z-boss", sys, `Your goals: ${goals.join("; ") || "none set yet"}\nWaiting for a yes or no: ${waits.map((w) => `${w.id}: ${w.title}`).join("; ") || "nothing"}\n${qLines(qs)}${await knowLine(p)}Pieces you wrote: ${mine.map((f) => `file:${f.id} ${f.title}${f.data.type === "App" ? " (tool)" : ""}`).join("; ") || "none"}\nOpen tasks: ${JSON.stringify(tasks || [])}\nMoney left right now: $${b.left.toFixed(2)}\nPeople you know: ${(ppl || []).map((x: Any) => `${nm(x)} (${x.role}, ${x.status}${x.mood?.word ? ", feeling " + x.mood.word : ""})`).join("; ") || "nobody yet"}\nWhat you did in the last day: ${(day || []).map((e: Any) => when(e.at) + " " + e.title).join("; ") || "nothing yet"}\n\nAbout ${firstName(p.name)}:\n${await brief(p)}\n\nYour messages:\n${await history(p)}\n\n${firstName(p.name)} just said:\n"""${text.slice(0, 4000)}"""${eye.note}${x.extra || ""}`, 1100, 0.6, eye.parts);
+  const o = await ask("z-boss", sys, `Your goals: ${goals.join("; ") || "none set yet"}\nYour score this quarter: ${await aim().then(scoreLine, () => "not counted yet")}\nWaiting for a yes or no: ${waits.map((w) => `${w.id}: ${w.title}`).join("; ") || "nothing"}\n${qLines(qs)}${await knowLine(p)}Pieces you wrote: ${mine.map((f) => `file:${f.id} ${f.title}${f.data.type === "App" ? " (tool)" : ""}`).join("; ") || "none"}\nOpen tasks: ${JSON.stringify(tasks || [])}\nMoney left right now: $${b.left.toFixed(2)}\nPeople you know: ${(ppl || []).map((x: Any) => `${nm(x)} (${x.role}, ${x.status}${x.mood?.word ? ", feeling " + x.mood.word : ""})`).join("; ") || "nobody yet"}\nWhat you did in the last day: ${(day || []).map((e: Any) => when(e.at) + " " + e.title).join("; ") || "nothing yet"}\n\nAbout ${firstName(p.name)}:\n${await brief(p)}\n\nYour messages:\n${await history(p)}\n\n${firstName(p.name)} just said:\n"""${text.slice(0, 4000)}"""${eye.note}${x.extra || ""}`, 1100, 0.6, eye.parts);
   if (!o) return "Sorry, my head's full for a sec... give me a minute and send that again?";
   await eye.seen(o.photo);
   for (const t of (o.tasks || []).slice(0, 5)) if (t?.what) { const due = Date.parse(t.due || ""); await db.from("zara_tasks").insert({ from_id: p.id, what: String(t.what).slice(0, 500), type: ["research", "write", "build", "message", "remind"].includes(t.type) ? t.type : "research", to_name: t.type === "build" ? `app:${mine.find((f) => f.data.type === "App" && `file:${f.id}` === t.to)?.id || ""}:` : String(t.to || "").slice(0, 80), due_at: new Date(isFinite(due) ? due : Date.now()).toISOString() }); await log({ kind: "todo", title: `${firstName(p.name)} gave me something to do`, body: String(t.what), person_id: p.id }); }
@@ -426,7 +426,7 @@ Return JSON only: {${SEE},"reply":"your answer, 1 to 3 short sentences","card":t
   for (const [k, re] of [["yes", /\b(yes|yep|yeah|yup|ok|okay|sure|approved?|go ahead|do it|send it|post it|looks good|love it)\b/i], ["no", /\b(no|nope|don'?t|skip|not yet|hold off|stop)\b/i]] as [string, RegExp][]) if (re.test(text)) for (const id of (o[k] || []).map(Number).filter((x: number) => waits.some((w) => w.id === x)).slice(0, 3)) { const r = await decide(p, id, k === "yes"); if (r.error) return r.error + (r.fix ? ` You can do that here: ${PAGE}?v=needs` : ""); }
   const open = new Set((tasks || []).map((t: Any) => t.id)), done = (o.done || []).map(Number).filter((x: number) => open.has(x));
   if (done.length) await db.from("zara_tasks").update({ status: "cancelled" }).in("id", done);
-  if (Array.isArray(o.goals) && o.goals.length) { await set("goals", { list: o.goals.slice(0, 5).map((x: Any) => String(x).slice(0, 160)), by: p.name }); await log({ kind: "todo", title: `${firstName(p.name)} set my goals`, body: o.goals.slice(0, 5).join(". "), person_id: p.id }); }
+  if (Array.isArray(o.goals) && o.goals.length) { await set("goals", { list: o.goals.slice(0, 5).map((x: Any) => String(x).slice(0, 160)), by: p.name }); await log({ kind: "todo", title: `${firstName(p.name)} set my goals`, body: o.goals.slice(0, 5).join(". "), person_id: p.id }); await planGoals().catch(() => null); }
   if (o.hobby) await set("hobby", { name: String(o.hobby).slice(0, 60) });
   if (o.lesson) await learn(p, `${text.slice(0, 900)}\n(The rule might be: ${String(o.lesson).slice(0, 180)})`, "", String(o.lesson));
   if (o.know) await knowIt(p, String(o.know));
@@ -726,7 +726,7 @@ const PLAYBOOK = `How you build a sales team, in 6 steps:
 6 Coach it: practice every week, 1 fix at a time. Ask first, tell second. Coach the middle of the team, it moves the most.
 Also: same clear steps for every deal, write back to a lead within the hour, always have a reason to write.`;
 const STEPS = ["Size it", "Hire it", "Start it", "Map it", "Coach it", "Pay it"];
-const jobs = async () => { const g = (await get("goals", { list: [] })).list || [], t = await get("kpi", {}), k = KPI.filter(([x]) => t[x]).map(([x, n]) => `${n}: ${t[x]} this quarter`); return [g.length ? g.join("; ") : TEAM_JOB, ...k].join("; "); };
+const jobs = async () => { const g = (await get("goals", { list: [] })).list || [], t = await get("kpi", {}), k = KPI.filter(([x]) => t[x]).map(([x, n]) => `${n}: ${t[x]} this quarter`); return `${[g.length ? g.join("; ") : TEAM_JOB, ...k].join("; ")}. The score: ${await aim().then(scoreLine, () => "not counted yet")}`; };
 async function teamFacts() {
   const { data } = await db.from("ob_invites").select("id,name,email,phone,sent_at,first_open_at,signed_at,profile").eq("archived", false).limit(300);
   const { data: mm } = await db.from("ob_marcus").select("invite_id,mem").limit(300); const M: Any = {}; for (const m of mm || []) M[m.invite_id] = m.mem || {};
@@ -1178,15 +1178,109 @@ async function runJobs() {
   for (const j of due) { j.last = d.toDateString(); await db.from("zara_tasks").insert({ from_id: p.id, what: j.what, type: j.kind, to_name: "", due_at: new Date(Date.now() - 6e4).toISOString() }); }
   await set("jobs", { list: L.filter((j) => !(j.every === "once" && j.last)) });
 }
-async function recap() { const k = await desk1(await fileRows()), w = k.wins.map((x) => `${x.n} ${{ signed: "signed", back: "came back", opened: "opened the package", wrote: "wrote back" }[x.res as string]}`), y = k.people.filter((x) => x.st === "ask").map((x) => x.n); return `${w.length ? `This week ${w.join(", ")}.` : "No big moves yet this week."} ${k.hire.you || ""} ${y.length ? `I have a text ready for ${y.join(" and ")}, just tap send.` : ""}`.replace(/\s+/g, " ").trim() + ` ${PAGE}`; }
+async function recap() { const k = await desk1(await fileRows()), w = k.wins.map((x) => `${x.n} ${{ signed: "signed", back: "came back", opened: "opened the package", wrote: "wrote back", lead: "brought in an owner" }[x.res as string]}`), y = k.people.filter((x) => x.st === "ask").map((x) => x.n); return `${w.length ? `This week ${w.join(", ")}.` : "No big moves yet this week."} ${k.hire.you || ""} ${y.length ? `I have a text ready for ${y.join(" and ")}, just tap send.` : ""}`.replace(/\s+/g, " ").trim() + ` ${PAGE}`; }
 /* ---------- goals and the numbers that matter ---------- */
 const KPI: [string, string, string][] = [["leads", "Leads from partners", "Owners our partners brought in"], ["signed", "New partners signed", "Signed since the quarter started"], ["active", "Partners at work", "Used the hub in the last 14 days"], ["apply", "People who applied", "From our job post"]];
 const qStart = (d = PT()) => fromPT(d.getFullYear(), Math.floor(d.getMonth() / 3) * 3, 1, 0).toISOString();
-async function kpis() {
-  const q = qStart(), t = await get("kpi", {}), P = await partners(), ids = P.map((x: Any) => x.i.id), { data: L } = ids.length ? await db.from("ob_leads").select("id").in("invite_id", ids).gte("at", q).limit(1000) : { data: [] }, { data: ap } = await db.from("zara_events").select("person_id").eq("kind", "text_in").ilike("body", "%i'd like to apply%").gte("at", q).limit(300);
-  const now: Any = { leads: (L || []).length, signed: P.filter((x: Any) => x.i.signed_at >= q).length, active: P.filter((x: Any) => x.stage === "start" && x.i.last_seen_at && Date.parse(x.i.last_seen_at) > Math.max(Date.now() - 14 * DAY1, Date.parse(x.i.signed_at) + 36e5)).length, apply: new Set((ap || []).map((a: Any) => a.person_id)).size }, d = PT();
+async function kpis(P0: Any = null) {
+  const q = qStart(), t = await get("kpi", {}), P = await (P0 || partners()), ids = P.map((x: Any) => x.i.id), { data: L } = ids.length ? await db.from("ob_leads").select("id").in("invite_id", ids).gte("at", q).limit(1000) : { data: [] }, { data: ap } = await db.from("zara_events").select("person_id").eq("kind", "text_in").ilike("body", "%i'd like to apply%").gte("at", q).limit(300);
+  const now: Any = { leads: (L || []).length, signed: P.filter((x: Any) => x.i.signed_at >= q).length, active: P.filter((x: Any) => x.i.signed_at && x.i.last_seen_at && Date.parse(x.i.last_seen_at) > Math.max(Date.now() - 14 * DAY1, Date.parse(x.i.signed_at) + 36e5)).length, apply: new Set((ap || []).map((a: Any) => a.person_id)).size }, d = PT();
   return { q: `Q${Math.floor(d.getMonth() / 3) + 1} ${d.getFullYear()}`, list: KPI.map(([k, n, s]) => ({ k, n, s, now: now[k], to: Number(t[k]) || 0 })) };
 }
+/* ---------- her goals run her day ---------- */
+// Each number has moves she can really make. She works on the number furthest behind its pace, and says what she needs when she can't move it.
+const FEED: Record<string, string[]> = { leads: ["lead", "start"], active: ["start"], signed: ["sign", "open"], apply: ["share"] };
+const PICK: Record<string, number> = { apply: 10, signed: 5, active: 4, leads: 10 };   // her pick until a boss sets one, same as the whiteboard
+type Play = { play: string; k: string; days?: number; how: string; need?: string; step?: string };
+const HOW: Record<string, [string, (d: number) => string]> = {
+  all: ["", () => "This one is all 4 numbers below."], start: ["active", (d) => `I text a partner after ${dys(d)} with no start.`], sign: ["signed", () => "I text people who haven't signed yet."],
+  open: ["signed", () => "I text people who haven't opened their package."], lead: ["leads", () => "I ask active partners for 1 owner they know."],
+  coach: ["active", () => "I check in with each partner once a week."], share: ["apply", () => "I ask partners to pass the job post along."],
+};
+const mkPlay = (play: string, d = 3): Play => ({ play, k: HOW[play][0], ...(play === "start" ? { days: d } : {}), how: HOW[play][1](d) });
+const KNOWN: [RegExp, (m: RegExpMatchArray) => Play][] = [[/^build the sales team/i, () => mkPlay("all")], [/^get each new partner started in (\d+) days?$/i, (m) => mkPlay("start", Math.max(1, Math.min(3, +m[1])))], [/^get 1 good intro from each partner/i, () => mkPlay("lead")], [/^wake up partners/i, () => mkPlay("start")], [/^coach every partner once a week/i, () => mkPlay("coach")], [/^find \d+ good people from the job post/i, () => mkPlay("share")]];
+async function planGoal(g: string): Promise<Play | null> {
+  for (const [re, f] of KNOWN) { const m = g.match(re); if (m) return f(m); }
+  const o = await ask("z-goal", `Zara runs the sales partners at Local AI Registry. Match her boss's goal to 1 move she can really make. Return JSON only: {"play":"start|sign|open|lead|coach|share|all|task|none","days":for start only, how many days to wait before the first text, 1 to 3,"step":"for task: what she writes or looks up once a week, an instruction, 14 words or fewer","kind":"write|research","need":"for none: the 1 thing a boss would have to give or decide, 12 words or fewer, starting with a verb"}
+start = text signed partners who haven't started or went quiet. sign = text people who opened the package but didn't sign. open = text people who haven't opened it. lead = ask active partners to introduce a business owner. coach = check in with every signed partner once a week. share = ask partners to pass on the job post so people apply. all = the whole sales team in general.
+task = not one of those, but writing or research done once a week would clearly help. none = she can't do it: it needs a phone call, money, a login, travel, a price change or someone else's work.`, `The goal: """${g}"""`, 300, 0.1);
+  if (!o) return null; const play = String(o.play || ""), step = human(o.step || "", 140), need = human(o.need || "", 110);
+  if (HOW[play]) return mkPlay(play, Math.max(1, Math.min(3, Number(o.days) || 3)));
+  if (play === "task" && step) return { play, k: "", step, how: `Once a week: ${step.replace(/\.$/, "")}.` };
+  return { play: "none", k: "", how: "I can't move this one yet.", need: need || "Tell me 1 thing I could do for it." };
+}
+// A goal turns into steps the moment it goes up. A weekly step shows on her to-do list, and leaves when the goal comes down.
+export async function planGoals(): Promise<Record<string, Play>> {
+  const list = (await get("goals", { list: [] })).list || [], old = await get("goalmap", {}), m: Record<string, Play> = {};
+  for (const g of list.length ? list : [TEAM_JOB]) { const x = old[g] || await planGoal(g).catch(() => null); if (x) m[g] = x; }
+  if (JSON.stringify(m) !== JSON.stringify(old)) await set("goalmap", m);
+  const J = await jobsOf() as Any[], keep = J.filter((x) => !x.goal || m[x.goal]?.play === "task"), add = Object.entries(m).filter(([g, x]) => x.play === "task" && !keep.some((y) => y.goal === g));
+  if (add.length || keep.length !== J.length) { let id = Math.max(0, ...J.map((x) => x.id)); await set("jobs", { list: [...keep, ...add.map(([g, x]) => ({ id: ++id, what: `${x.step} (For the goal: ${g})`, kind: /look up|find|research|compare/i.test(x.step || "") ? "research" : "write", every: "week", day: Math.max(1, Math.min(5, PT().getDay() || 1)), h: 10, goal: g }))] }); }
+  return m;
+}
+const dayKey = (d = PT()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// Where each number stands against its pace, what she's doing about it, and what she needs. All counted, no AI.
+export async function aim(P0: Any = null, files0: Any = null) {
+  const PP = Promise.resolve(P0 || partners());
+  const [P, K, all, asksO, most, waits, gm, files, snaps, act] = await Promise.all([PP, kpis(PP), winAsks(), askRows(), tries(), get("waits", {}), get("goalmap", {}), files0 || fileRows(), get("score", {}), db.from("zara_events").select("id,at,title,data").eq("kind", "ask").eq("data->>share", "1").order("at", { ascending: false }).limit(20).then((r: Any) => r.data || [])]) as Any[];
+  const d = PT(), qm = Math.floor(d.getMonth() / 3) * 3, qs = Date.parse(qStart()), qe = fromPT(d.getFullYear() + (qm === 9 ? 1 : 0), (qm + 3) % 12, 1, 0).getTime(), part = Math.max(0.08, Math.min(1, (Date.now() - qs) / (qe - qs)));
+  const texts = asksO.filter((a: Any) => a.data.type === "text" && !unsafe(a)), wantK = new Set(Object.values(gm as Record<string, Play>).map((x) => x.k).filter(Boolean)), job = files.find((f: Any) => f.data?.type === "Job post"), days7 = dayKey(PT(new Date(Date.now() - 7 * DAY1))), past = Object.keys(snaps).filter((k) => k <= days7 && k >= dayKey(PT(new Date(qs)))).sort().at(-1);
+  const nm1 = (inv: string) => firstName(P.find((x: Any) => x.i.id === inv)?.i.name || "");
+  const list = [];
+  for (const x of K.list) {
+    let to = x.to || PICK[x.k]; if (!x.to) while (to <= x.now) to *= 2;
+    const pace = to * part, st = x.now >= to ? "done" : x.now >= pace ? "on" : "behind", plays = FEED[x.k], kinds = plays.filter((y) => y !== "share");
+    const free = kinds.length ? (await canText(P, all, texts, most, waits, kinds)).length : 0, mine = all.filter((a: Any) => kinds.includes(a.data.win) && !unsafe(a) && !(x.k === "leads" && a.data.win === "start")), wait = mine.filter((a: Any) => a.data.state === "open"), sent = mine.filter((a: Any) => a.data.state === "yes" && Date.parse(a.data.done_at) > Date.now() - 7 * DAY1);
+    const stuck = P.filter((y: Any) => kinds.includes(y.stage) && y.quiet >= y.days && all.filter((a: Any) => a.data.inv === y.i.id && a.data.win === y.stage && a.data.state === "yes" && !won(a, y)).length >= most);
+    let doing = "", need = "", go = "";
+    if (x.k === "apply") {
+      const sh = act.filter((a: Any) => a.data.state === "yes")[0], so = act.find((a: Any) => a.data.state === "open");
+      if (!job) { const pl = files.find((f: Any) => f.data?.type === "Plan" && f.data.make === "Job post"); doing = pl ? "I planned the job post." : "I'm planning the job post."; if (pl) { need = "Answer my job post questions"; go = `rev:${pl.id}`; } }
+      else if (!job.data.live) { doing = "The job post is written. Nobody can apply until it's live."; need = "Read the job post"; go = `rev:${job.id}`; }
+      else if (so) { doing = "I wrote a text to share the job post."; need = "Send that text"; go = "needs"; }
+      else doing = sh ? "A partner has the job post to share." : "The job post is live. Next, I ask a partner to share it.";
+    } else {
+      if (wait.length) { doing = `I wrote ${wait.length === 1 ? `${nm1(wait[0].data.inv)} a text` : `${wait.length} texts`}.`; need = wait.length === 1 ? `Send ${nm1(wait[0].data.inv)}'s text` : `Send ${wait.length} texts`; go = "desk"; }
+      else if (sent.length) doing = `I texted ${sent.length === 1 ? nm1(sent[0].data.inv) : `${sent.length} people`} this week.`;
+      else if (free) doing = `I'm writing to ${free === 1 ? "1 person" : `${free} people`} next.`;
+      else if (stuck.length) { doing = `I tried ${nm1(stuck[0].i.id)} and heard nothing.`; need = `Call ${nm1(stuck[0].i.id)}`; go = "desk"; }
+      else if (x.k === "leads") doing = P.some((y: Any) => y.i.signed_at) ? "I get partners going first. Leads come from them." : "No partners signed yet, so signing comes first.";
+      else if (x.k === "active") doing = P.some((y: Any) => y.i.signed_at) ? "Everyone who signed was in touch lately." : "No partners signed yet, so signing comes first.";
+      else { doing = "Everyone I know about has an answer or a text."; need = "Give me new names to invite"; go = "add"; }
+    }
+    list.push({ k: x.k, n: x.n, now: x.now, to, set: !!x.to, st, need: st === "done" ? "" : need, go, doing: st === "done" ? "Target hit." : doing, up: past ? x.now - (snaps[past][x.k] || 0) : null, gap: st === "done" ? -1 : Math.max(0, 1 - x.now / Math.max(pace, 0.01)) + (wantK.has(x.k) ? 0.15 : 0) });
+  }
+  const O = ["leads", "active", "signed", "apply"], by = [...list].sort((a, b) => b.gap - a.gap || O.indexOf(a.k) - O.indexOf(b.k));
+  return { q: K.q, left: Math.max(0, Math.ceil((qe - Date.now()) / DAY1)), list, order: by.map((x) => x.k), goals: Object.entries(gm as Record<string, Play>).map(([g, x]) => ({ g, k: x.k, how: x.how, need: x.need || "" })) };
+}
+const scoreLine = (A: Any) => A.list.map((x: Any) => `${x.n}: ${x.now} of ${x.to}${x.set ? "" : " (your own pick, no target set yet)"}, ${x.st === "behind" ? "behind" : x.st === "on" ? "on pace" : "done"}. ${x.doing}${x.need ? ` You need a boss to: ${x.need}.` : ""}`).join(" ");
+// 1 try each hour at the number furthest behind that she can move right now.
+async function goalWork(did: Any, mark: (k: string, v: Any) => Promise<void>, late: boolean, h: number, today: string): Promise<string> {
+  const A = await aim(), gm = await get("goalmap", {}), nn = did.nudge?.d === today ? did.nudge.n : 0, tm = did.team?.d === today ? did.team.n : 0;
+  for (const k of A.order) {
+    const x = A.list.find((y: Any) => y.k === k); if (x.st === "done") continue;
+    if (k === "apply") {
+      if (late ? did.nteam === today : h < 10 || tm >= 2) continue;
+      await mark(late ? "nteam" : "team", late ? today : { d: today, n: tm + 1 }); if (await buildTeam(true)) return "team"; continue;
+    }
+    const kinds = [...FEED[k], ...(k === "active" && Object.values(gm).some((y: Any) => y.play === "coach") ? ["coach"] : [])];
+    if (nn < 3 && await nudge(kinds, k)) { await mark("nudge", { d: today, n: nn + 1 }); return "nudge"; }
+  }
+  return "";
+}
+// Monday at 10 (or the first workday after a holiday): the score, what moved, and the 1 thing she needs. Plain facts, no AI.
+async function weekScore(): Promise<boolean> {
+  const d = PT(), wk = dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)), s = await get("scored", {});
+  if (!working() || d.getHours() < 10 || s.wk === wk || s.try === `${wk} ${d.getHours()}`) return false; await set("scored", { ...s, try: `${wk} ${d.getHours()}` });
+  const p = await person({ phone: TEAM_PHONES.steve.phone }); if (!p) return false;
+  const A = await aim(), top = A.list.find((x: Any) => x.k === A.order[0]), word: Any = { leads: "leads", signed: "signed", active: "partners at work", apply: "applied" }, ups = A.list.filter((x: Any) => x.up > 0), need = A.order.map((k: string) => A.list.find((x: Any) => x.k === k)).find((x: Any) => x.need);
+  const t = [`Hey ${firstName(p.name)}, here's my score... ${["signed", "active", "leads", "apply"].map((k) => { const x = A.list.find((y: Any) => y.k === k); return `${x.now} of ${x.to} ${word[k]}`; }).join(", ")}.`,
+    ups.length ? `Up this week: ${ups.map((x: Any) => `${word[x.k]} by ${x.up}`).join(", ")}.` : top.up === null ? "" : "Nothing moved this week, and I don't like that.",
+    top.st === "behind" ? `Furthest behind is ${word[top.k]}, so that's what I'm on.` : "I'm on pace.", need ? `The 1 thing I need from you: ${need.need.charAt(0).toLowerCase() + need.need.slice(1)}.` : "", A.list.some((x: Any) => !x.set) ? "I picked those targets, so change them if they're off." : "", `${PAGE}?v=${need && need.go !== "desk" ? "needs" : "goals"}`].filter(Boolean).join(" ");
+  if (!await textPerson(p, t)) return false; await set("scored", { wk }); return true;
+}
+// 1 count a day, so she can say what moved.
+async function snapScore() { const s = await get("score", {}), k = dayKey(); if (s[k]) return; const K = await kpis(); await set("score", Object.fromEntries([...Object.entries(s), [k, Object.fromEntries(K.list.map((x: Any) => [x.k, x.now]))]].sort((a, b) => a[0] < b[0] ? -1 : 1).slice(-110))); }
 /* ---------- performance review ---------- */
 // Once a quarter she asks for it herself, on the first workday. The quiz sits on her desk for 2 weeks.
 const reviewDue = async () => { const q = qStart(); return Date.now() - Date.parse(q) < 14 * 864e5 && !((await get("perf", {})).list || []).some((x: Any) => x.at >= q); };
@@ -1232,22 +1326,26 @@ async function askKnow(): Promise<boolean> {
 /* ---------- moving people forward: the real job ---------- */
 // Every partner is stuck somewhere: hasn't opened the package, hasn't signed, or signed and went quiet. She finds the one
 // closest to the money, writes the exact text, gets a yes, sends it, then checks if it worked. All counted from real dates.
-const DAY1 = 864e5, STUCK: Record<string, { days: number; goal: string }> = { sign: { days: 1, goal: "sign the agreement" }, start: { days: 3, goal: "come back and start training" }, open: { days: 2, goal: "open their package" } };
-const RANK = ["sign", "start", "open"], ago1 = (t: string) => Math.max(0, Math.floor((Date.now() - Date.parse(t)) / DAY1)), dys = (n: number) => n === 1 ? "1 day" : `${n} days`;
+// "lead" is a partner who's active but hasn't brought in an owner lately. "coach" is a weekly check in, only when a boss's goal asks for it.
+const DAY1 = 864e5, STUCK: Record<string, { days: number; goal: string }> = { sign: { days: 1, goal: "sign the agreement" }, start: { days: 3, goal: "come back and start training" }, open: { days: 2, goal: "open their package" }, lead: { days: 0, goal: "name 1 business owner they already know and could introduce" }, coach: { days: 0, goal: "tell you how it's going and what they need" } };
+const RANK = ["sign", "start", "open", "lead"], ago1 = (t: string) => Math.max(0, Math.floor((Date.now() - Date.parse(t)) / DAY1)), dys = (n: number) => n === 1 ? "1 day" : `${n} days`;
 const unsafe = (a: Any) => !!a.data?.win && !a.data.true1 && a.data.state === "open";   // never shown, never sent
 const winAsks = async () => ((await db.from("zara_events").select("id,at,title,body,person_id,data").eq("kind", "ask").not("data->>win", "is", null).gte("at", new Date(Date.now() - 45 * DAY1).toISOString()).order("at", { ascending: false }).limit(200)).data || []) as Any[];
 async function partners() {
   const { data: iv } = await db.from("ob_invites").select("*").eq("archived", false).limit(300), { data: ev } = await db.from("ob_events").select("invite_id,type,at,data").in("type", ["sms_in", "sms_out"]).gte("at", new Date(Date.now() - 45 * DAY1).toISOString()).order("at", { ascending: false }).limit(1000);
+  const [{ data: ld }, gm] = await Promise.all([db.from("ob_leads").select("invite_id,at").gte("at", new Date(Date.now() - 100 * DAY1).toISOString()).order("at", { ascending: false }).limit(2000), get("goalmap", {})]);
+  const soon = Math.min(STUCK.start.days, ...Object.values(gm as Record<string, Play>).filter((x) => x.play === "start" && x.days).map((x) => Number(x.days)));
   const staff = new Set<string>(); await Promise.all((iv || []).map(async (i: Any) => { if (i.email && await isTeamEmail(String(i.email).toLowerCase())) staff.add(i.id); }));
   return (iv || []).filter((i: Any) => !i.profile?.held && !isTest(i.name) && !staff.has(i.id) && !Object.values(TEAM_PHONES).some((t) => t.phone === normPhone(i.phone || ""))).map((i: Any) => {
-    const mine = (ev || []).filter((e: Any) => e.invite_id === i.id && !e.data?.group && e.data?.ch !== "app"), stage = i.signed_at ? "start" : i.first_open_at ? "sign" : "open";
+    const mine = (ev || []).filter((e: Any) => e.invite_id === i.id && !e.data?.group && e.data?.ch !== "app"), lead = (ld || []).find((l: Any) => l.invite_id === i.id)?.at || "", began = i.signed_at && i.last_seen_at && Date.parse(i.last_seen_at) > Date.parse(i.signed_at) + 36e5;
+    const stage = !i.signed_at ? i.first_open_at ? "sign" : "open" : began && ago1(i.last_seen_at) < STUCK.start.days && ago1(i.signed_at) >= 5 && (!lead || ago1(lead) >= 30) ? "lead" : "start";
     const quiet = [i.last_seen_at, i.signed_at, i.first_open_at, i.sent_at].filter(Boolean).sort().at(-1);
-    return { i, stage, quiet: ago1(quiet), quietAt: quiet, out: mine.find((e: Any) => e.type === "sms_out")?.at || "", in: mine.find((e: Any) => e.type === "sms_in")?.at || "" };
+    return { i, stage, lead, days: stage === "start" ? soon : STUCK[stage].days, quiet: ago1(quiet), quietAt: quiet, out: mine.find((e: Any) => e.type === "sms_out")?.at || "", in: mine.find((e: Any) => e.type === "sms_in")?.at || "" };
   });
 }
-const fact = (x: Any) => x.stage === "sign" ? `opened the package but hasn't signed` : x.stage === "start" ? `signed ${dys(ago1(x.i.signed_at))} ago and ${x.quiet >= ago1(x.i.signed_at) ? "hasn't started" : `hasn't been back in ${dys(x.quiet)}`}` : `got the package ${dys(ago1(x.i.sent_at))} ago and hasn't opened it`;
+const fact = (x: Any) => x.stage === "lead" ? `is active in the hub and ${x.lead ? `last brought in an owner ${dys(ago1(x.lead))} ago` : "hasn't brought in an owner yet"}` : x.stage === "sign" ? `opened the package but hasn't signed` : x.stage === "start" ? `signed ${dys(ago1(x.i.signed_at))} ago and ${x.quiet >= ago1(x.i.signed_at) ? "hasn't started" : `hasn't been back in ${dys(x.quiet)}`}` : `got the package ${dys(ago1(x.i.sent_at))} ago and hasn't opened it`;
 // Did a text work? Signed, came back, opened it, or wrote back after it went out.
-const won = (a: Any, x: Any) => { const t = a.data.done_at; return a.data.win === "sign" && x.i.signed_at > t ? "signed" : a.data.win === "start" && x.i.last_seen_at > t ? "back" : a.data.win === "open" && x.i.first_open_at > t ? "opened" : x.in > t ? "wrote" : ""; };
+const won = (a: Any, x: Any) => { const t = Date.parse(a.data.done_at), w = a.data.win, since = (v: string) => !!v && Date.parse(v) > t; return w === "lead" && since(x.lead) ? "lead" : w === "sign" && since(x.i.signed_at) ? "signed" : w === "start" && since(x.i.last_seen_at) ? "back" : w === "open" && since(x.i.first_open_at) ? "opened" : since(x.in) ? "wrote" : ""; };
 // Nothing made up goes to a partner. Numbers are checked in code, claims by a second reader who only sees the facts.
 // Caught twice? She uses a plain line that's always true.
 const NUMW: Record<string, string> = { one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10", dozen: "12", twenty: "20", fifty: "50", hundred: "100" };
@@ -1263,6 +1361,8 @@ async function madeUp(text: string, src: string): Promise<string[]> {
 const PLAIN: Record<string, (n: string) => string> = {
   sign: (n) => `Hey ${n}, your agreement is here whenever you're ready... any questions before you sign? Just ask me.`,
   start: (n) => `Hey ${n}, so glad you're on the team! Want to start your training this week? I can help you by text... here's your link.`,
+  lead: (n) => `Hey ${n}, quick one... who's 1 business owner you already know? Tell me a little about them and I'll help you with the intro.`,
+  coach: (n) => `Hey ${n}, just checking in... how's it going so far? Anything I can help you with?`,
   open: (n) => `Hey ${n}, here's your partner package again so it's easy to find... want me to give you the short version by text?`,
 };
 // Every 5 minutes she looks again at what's waiting for a yes. Never checked, or not true anymore (they signed, came back
@@ -1270,47 +1370,49 @@ const PLAIN: Record<string, (n: string) => string> = {
 async function recheck() {
   const open = (await winAsks()).filter((a) => a.data.state === "open"); if (!open.length) return; const P = await partners();
   for (const a of open) {
-    const x = P.find((y: Any) => y.i.id === a.data.inv), gone = !x || x.stage !== a.data.win || x.quiet < STUCK[x.stage].days || [x.in, x.out].some((t: string) => t > a.at);
+    const x = P.find((y: Any) => y.i.id === a.data.inv), gone = !x || (a.data.win === "coach" ? !x.i.signed_at : x.stage !== a.data.win || x.quiet < x.days) || [x.in, x.out].some((t: string) => t > a.at);
     if (a.data.true1 && !gone) continue; await db.from("zara_events").delete().eq("id", a.id);
     await log({ kind: "think", title: "Took back a text", body: a.data.true1 ? `The one for ${firstName(x?.i.name || "someone")} doesn't fit anymore. Things moved since I wrote it.` : "It had something in it I couldn't back up. I'm writing a new one.", person_id: a.person_id });
   }
 }
-async function nudge(): Promise<boolean> {
-
-  const all = await winAsks(), open = (await askRows()).filter((a) => a.data.type === "text"); if (open.length >= 3) return false;
-  const most = await tries(), waits = await get("waits", {}), P = await partners(), last = (id: string) => all.find((a) => a.data.inv === id);
-  const can = P.filter((x: Any) => {
-    const l = last(x.i.id), sent = all.filter((a) => a.data.inv === x.i.id && a.data.state === "yes");
-    if (!x.i.phone || x.quiet < STUCK[x.stage].days || open.some((a) => a.data.inv === x.i.id) || Date.parse(waits[x.i.id] || 0) > Date.now()) return false;
+// Who can get a text right now, and for what. Same rules for everyone: nobody she's talking to, nobody asked too often.
+async function canText(P: Any[], all: Any[], open: Any[], most: number, waits: Any, kinds: string[]) {
+  return P.flatMap((x: Any) => kinds.filter((k) => k === x.stage || k === "coach" && x.i.signed_at && Date.now() - Date.parse([x.out, x.in, x.i.signed_at].filter(Boolean).sort().at(-1)) >= 7 * DAY1).slice(0, 1).map((k) => ({ ...x, move: k }))).filter((x: Any) => {
+    const l = all.find((a) => a.data.inv === x.i.id), sent = all.filter((a) => a.data.inv === x.i.id && a.data.state === "yes");
+    if (!x.i.phone || x.move !== "coach" && x.quiet < x.days || open.some((a) => a.data.inv === x.i.id) || Date.parse(waits[x.i.id] || 0) > Date.now()) return false;
     if ([x.out, x.in].some((t) => t && Date.now() - Date.parse(t) < 2 * DAY1)) return false;   // they're talking, leave it alone
     if (l && Date.now() - Date.parse(l.data.done_at || l.at) < (l.data.state === "yes" ? 3 : 7) * DAY1) return false;
-    return sent.filter((a) => a.data.win === x.stage && !won(a, x)).length < most;   // after that it's a call for a boss
-  }).sort((a: Any, b: Any) => RANK.indexOf(a.stage) - RANK.indexOf(b.stage) || a.quiet - b.quiet);
-  const x = can[0]; if (!x) return false; const i = x.i, n = firstName(i.name), again = all.some((a) => a.data.inv === i.id && a.data.state === "yes" && a.data.win === x.stage);
+    return x.move === "coach" || sent.filter((a) => a.data.win === x.move && !won(a, x)).length < most;   // after that it's a call for a boss
+  }).sort((a: Any, b: Any) => kinds.indexOf(a.move) - kinds.indexOf(b.move) || a.quiet - b.quiet);
+}
+async function nudge(kinds = RANK, k = ""): Promise<boolean> {
+  const all = await winAsks(), open = (await askRows()).filter((a) => a.data.type === "text"); if (open.length >= 3) return false;
+  const most = await tries(), waits = await get("waits", {}), P = await partners(), can = await canText(P, all, open, most, waits, kinds);
+  const x = can[0]; if (!x) return false; const i = x.i, n = firstName(i.name), again = all.some((a) => a.data.inv === i.id && a.data.state === "yes" && a.data.win === x.move);
   await setNow("text", `Writing a text to ${n}`);
   const { data: h } = await db.from("ob_events").select("type,at,data").eq("invite_id", i.id).in("type", ["sms_in", "sms_out"]).order("at", { ascending: false }).limit(12);
-  const act = await marcusActivity(i).catch(() => ""), src = `${i.name} ${fact(x)}.\nWhat we remember: ${memText(await marcusMem(i.id))}\nWhat they've done: ${act}\nTexts with them:\n${(h || []).map((e: Any) => String(e.data?.text || "").slice(0, 300)).join("\n")}\nTheir link opens ${x.stage === "start" ? "their hub, with training inside" : "their partner package, with the agreement inside"}. Zara can answer questions and help by text.\n${COMPANY}`;
+  const act = await marcusActivity(i).catch(() => ""), src = `${i.name} ${fact(x)}.\nWhat we remember: ${memText(await marcusMem(i.id))}\nWhat they've done: ${act}\nTexts with them:\n${(h || []).map((e: Any) => String(e.data?.text || "").slice(0, 300)).join("\n")}\nTheir link opens ${x.i.signed_at ? "their hub, with training inside" : "their partner package, with the agreement inside"}. Zara can answer questions and help by text.\n${COMPANY}`;
   const o = await ask("z-nudge", `${await me()}\n${clock()}\n${TRUTH}\nReturn JSON only: {"text":"the exact text, 1 or 2 short casual sentences, no link (one gets added)","wait":"YYYY-MM-DD if what you know says they're away, sick, busy or asked for time, the day it makes sense to write. Otherwise empty"}`,
-    `Who: ${i.name}. They ${fact(x)}.\nWhat you remember: ${memText(await marcusMem(i.id)) || "nothing yet"}\nYour texts with them:\n${(h || []).reverse().map((e: Any) => `[${when(e.at)}] ${e.type === "sms_out" ? "YOU" : n}: ${String(e.data?.text || "").slice(0, 300)}`).join("\n") || "none"}\n\nGoal: get them to ${STUCK[x.stage].goal}. ${again ? "You already tried once and they didn't answer. New angle, even lighter." : ""} Give 1 real reason to do it that's true for them, zero guilt, never "just checking in". Use only facts here. Never say something is ready, waiting or takes a certain time unless it says so above.\nWhat they've done: ${act}`, 500, 0.7);
+    `Who: ${i.name}. They ${fact(x)}.\nWhat you remember: ${memText(await marcusMem(i.id)) || "nothing yet"}\nYour texts with them:\n${(h || []).reverse().map((e: Any) => `[${when(e.at)}] ${e.type === "sms_out" ? "YOU" : n}: ${String(e.data?.text || "").slice(0, 300)}`).join("\n") || "none"}\n\nGoal: get them to ${STUCK[x.move].goal}. ${again ? "You already tried once and they didn't answer. New angle, even lighter." : ""} Give 1 real reason to do it that's true for them, zero guilt, never "just checking in". Use only facts here. Never say something is ready, waiting or takes a certain time unless it says so above.\nWhat they've done: ${act}`, 500, 0.7);
   if (!o) return false;
   const w = Date.parse(`${o.wait || ""}T17:00:00Z`); if (isFinite(w) && w > Date.now() + 36e5 && w < Date.now() + 45 * DAY1) { await set("waits", { ...waits, [i.id]: new Date(w).toISOString() }); return true; }
   if (!o.text) return false;
   let bad = await madeUp(o.text, src);
-  if (bad.length) { const o2 = await ask("z-nudge", `${await me()}\n${TRUTH}\nReturn JSON only: {"text":""}`, `Rewrite this text to ${n}: "${o.text}"\nThese parts are made up, take them out: ${bad.join("; ")}.\nThe only true facts:\n${src}\n1 or 2 short casual sentences. End with an easy question. No link.`, 400, 0.4); bad = o2?.text ? await madeUp(o2.text, src) : ["nothing came back"]; o.text = bad.length ? PLAIN[x.stage](n) : o2.text; }
+  if (bad.length) { const o2 = await ask("z-nudge", `${await me()}\n${TRUTH}\nReturn JSON only: {"text":""}`, `Rewrite this text to ${n}: "${o.text}"\nThese parts are made up, take them out: ${bad.join("; ")}.\nThe only true facts:\n${src}\n1 or 2 short casual sentences. End with an easy question. No link.`, 400, 0.4); bad = o2?.text ? await madeUp(o2.text, src) : ["nothing came back"]; o.text = bad.length ? PLAIN[x.move](n) : o2.text; }
   const p = await person({ phone: i.phone, email: i.email, name: i.name }, { role: "rep", status: "started", invite_id: i.id, how_met: "A sales partner you coach." }); if (!p) return false;
-  const text = `${human(o.text)}\n\n${invLink(i)}`, d = { inv: i.id, win: x.stage, true1: 1, why: `${n} ${fact(x)}.` };
+  const text = `${human(o.text)}\n\n${invLink(i)}`, d = { inv: i.id, ...(k ? { g: k } : {}), win: x.move, true1: 1, why: `${n} ${fact(x)}.` };
   if ((await get("auto", {})).text && working()) { const bad = await sendTo(p, text); if (!bad) { await db.from("zara_events").insert({ kind: "ask", at: nowIso(), title: `Texted ${n}`, body: text, person_id: p.id, data: { ...d, type: "text", state: "yes", by: "Auto-approve", done_at: nowIso(), result: `Texted ${n}.` } }); return true; } }
   await askBoss("text", `Can I text ${n}?`, text, d, p.id); return true;
 }
 // What the desk shows: who's stuck, what she's doing about it, and what came of it. No AI, just dates.
-async function desk1(files: Any[]) {
+async function desk1(files: Any[], P0: Any = null) {
   const most = await tries();
-  const P = await partners(), all = await winAsks(), waits = await get("waits", {}), wk = new Date(Date.now() - 7 * DAY1).toISOString(), people: Any[] = [], wins: Any[] = [];
+  const P = await (P0 || partners()), all = await winAsks(), waits = await get("waits", {}), wk = new Date(Date.now() - 7 * DAY1).toISOString(), people: Any[] = [], wins: Any[] = [];
   for (const x of P) {
     const mine = all.filter((a) => a.data.inv === x.i.id), op = mine.find((a) => a.data.state === "open" && !unsafe(a)), sent = mine.filter((a) => a.data.state === "yes"), l = sent[0], n = firstName(x.i.name), res = l ? won(l, x) : "", base = { inv: x.i.id, name: x.i.name, n, why: `${n} ${fact(x)}.` };
     if (res && l.data.done_at > wk) wins.push({ ...base, res, at: x.in > l.data.done_at ? x.in : l.data.done_at });
     if (op) { people.push({ ...base, st: "ask", ask: op.id, text: op.body, rank: 0 }); continue; }
-    if (x.quiet < STUCK[x.stage].days || res) continue;
+    if (x.stage === "lead" && !l || x.quiet < x.days || res) continue;
     if (l && Date.now() - Date.parse(l.data.done_at) < 3 * DAY1) people.push({ ...base, st: "sent", at: l.data.done_at, next: new Date(Date.parse(l.data.done_at) + 3 * DAY1).toISOString(), rank: 2 });
     else if (Date.parse(waits[x.i.id] || 0) > Date.now()) people.push({ ...base, st: "wait", next: waits[x.i.id], rank: 3 });
     else if (sent.filter((a) => a.data.win === x.stage).length >= most) people.push({ ...base, st: "call", tried: most, phone: x.i.phone, rank: 1 });
@@ -1320,16 +1422,16 @@ async function desk1(files: Any[]) {
   const { data: ap } = await db.from("zara_events").select("person_id").eq("kind", "text_in").ilike("body", "%i'd like to apply%").limit(200), job = files.find((f) => f.data?.type === "Job post"), pl = files.find((f) => f.data?.type === "Plan" && f.data.make === "Job post" && f.data.state === "draft"), apps = new Set((ap || []).map((a: Any) => a.person_id)).size;
   const { data: shr } = await db.from("zara_events").select("id").eq("kind", "ask").eq("data->>share", "1").eq("data->>state", "yes").limit(20);
   const hire = { steps: [["Your picks", !pl && !!job], ["Job post", !!job && job.data.state === "ready"], ["Live", !!job?.data.live], ["Shared", !!shr?.length], ["Someone applied", apps > 0]], you: pl ? "Your picks finish the job post." : job && !job.data.live && job.data.state === "draft" ? "The job post is ready for your yes." : "", file: pl?.id || job?.id || null, apps };
-  return { people: people.sort((a, b) => a.rank - b.rank).slice(0, 6), wins: wins.slice(0, 4), hire, week: { sent: (sx || []).length, moved: wins.filter((w) => w.res !== "wrote").length, wrote: wins.filter((w) => w.res === "wrote").length, made: files.filter((f) => f.at > wk && f.data?.type !== "Plan").length, team: P.filter((x: Any) => x.stage === "start").length, heard: (tx || []).length } };
+  return { people: people.sort((a, b) => a.rank - b.rank).slice(0, 6), wins: wins.slice(0, 4), hire, week: { sent: (sx || []).length, moved: wins.filter((w) => w.res !== "wrote").length, wrote: wins.filter((w) => w.res === "wrote").length, made: files.filter((f) => f.at > wk && f.data?.type !== "Plan").length, team: P.filter((x: Any) => x.i.signed_at).length, heard: (tx || []).length } };
 }
-async function buildTeam(): Promise<boolean> {
+async function buildTeam(share = false): Promise<boolean> {
   const st = await get("team", { i: 0, past: [] }), files = await fileRows(), open = await askRows();
   if (open.length >= 5) return false;   // she waits for answers instead of piling up more
-  const live = !!files.find((f) => f.data?.type === "Job post" && f.data.live), signed = (await partners()).filter((x: Any) => x.stage === "start").length;
+  const live = !!files.find((f) => f.data?.type === "Job post" && f.data.live), signed = (await partners()).filter((x: Any) => x.i.signed_at).length;
   // A piece only gets made when there's a use for it. The rest she makes when a boss asks.
   const useful = (t: string) => t === "Job post" || t === "Interview guide" && live || t === "Practice script" && signed > 0 || t === "First 90 days plan" && signed > 2;
   const next = MAKES.find((m) => useful(m.t) && !files.some((f) => f.data?.type === m.t || f.data?.type === "Plan" && f.data.make === m.t));
-  if (next && (st.n || 0) % 3 !== 2) {
+  if (next && !(share && live) && (st.n || 0) % 3 !== 2) {
     await setNow("think", `Planning the ${next.t.toLowerCase()}`); if (!await pitch(next)) return false;
     await set("team", { n: (st.n || 0) + 1, past: [...(st.past || []), `Planned the ${next.t}`].slice(-20) });
     return true;
@@ -1602,10 +1704,10 @@ async function oneThing(): Promise<string> {
   }
   if (!late && await askReview()) return "review";
   if (!late && h >= 10 && did.know !== today) { await mark("know", today); if (await askKnow()) return "know"; }
-  // People first: whoever is stuck gets a text written, 3 a day. At night she writes them so they're ready in the morning.
+  // Her goals pick the work: the number furthest behind goes first. Then anyone else who's stuck, then hiring pieces.
+  const gw = await goalWork(did, mark, late, h, today); if (gw) return gw;
   const nn = did.nudge?.d === today ? did.nudge.n : 0;
   if (nn < 3 && await nudge()) { await mark("nudge", { d: today, n: nn + 1 }); return "nudge"; }
-  // Building the team, twice a day.
   const off0 = await noSearch(), tm = did.team?.d === today ? did.team.n : 0;
   if (late && did.nteam !== today) { await mark("nteam", today); if (await buildTeam()) return "team"; }
   if (!late && (tm === 0 && h >= 10) || !late && (tm === 1 && h >= 13 && h < DAY_END - 1 && (did.hobby === today || off0))) { await mark("team", { d: today, n: tm + 1 }); if (await buildTeam()) return "team"; }
@@ -1675,7 +1777,7 @@ async function lookBack() {
   if (outs.length >= 8 && Array.isArray(o.lessons)) await set("lessons", { ...les, own: o.lessons.slice(0, 6).map((x: Any) => human(x, 140)) });
   await log({ kind: "learn", title: "Looked back at my week", body: human(o.look, 700), data: { texts: outs.length, answered: yes.length } });
   // The boss hears what they got this week, in real numbers. Quiet week, no text.
-  const k = await desk1(await fileRows()), say = k.wins.map((w) => `${w.n} ${{ signed: "signed", back: "came back", opened: "opened the package", wrote: "wrote back" }[w.res as string]}`), st = await person({ phone: TEAM_PHONES.steve.phone });
+  const k = await desk1(await fileRows()), say = k.wins.map((w) => `${w.n} ${{ signed: "signed", back: "came back", opened: "opened the package", wrote: "wrote back", lead: "brought in an owner" }[w.res as string]}`), st = await person({ phone: TEAM_PHONES.steve.phone });
   if (st && say.length) await textPerson(st, `Quick week recap... ${say.join(", ")}. ${k.people.length ? `Next up is ${k.people[0].n}.` : ""} Have a good weekend!`);
   return true;
 }
@@ -1716,6 +1818,8 @@ export async function tick() {
   if (!late) out.answered = await release();
   // At night she does what doesn't bother anyone: looking things up, writing, reminding a boss who asked.
   let q = db.from("zara_tasks").select("*").eq("status", "open").lte("due_at", nowIso()); if (late) q = q.in("type", ["research", "write", "remind", "build", "make", "recap"]);
+  await planGoals().catch((e) => console.log("zara goals", e)); await snapScore().catch((e) => console.log("zara score", e));
+  if (!late && await weekScore().catch((e) => { console.log("zara week", e); return false; })) out.score = true;
   await runJobs().catch((e) => console.log("zara jobs", e));
   // A card that already went out isn't a job anymore.
   { const { data: cd } = await db.from("zara_tasks").select("id,from_id,created_at").eq("status", "open").ilike("what", "%contact card%").limit(5); for (const c of cd || []) { const { data: g } = await db.from("zara_events").select("id").eq("person_id", c.from_id).eq("kind", "text_out").eq("data->>card", "true").gt("at", c.created_at).limit(1); if (g?.length) await db.from("zara_tasks").update({ status: "done", result: "Already sent.", done_at: null }).eq("id", c.id); } }
@@ -1766,7 +1870,7 @@ export async function dash(b: Any, meRow: Any) {
   if (b.action === "book") { const pg = BOOK.find((x) => x.k === b.k), v = human(b.v || "", 300); if (!pg || !v) return { error: "Pick 1 first." }; await set("book", { ...(await get("book", {})), [pg.k]: v }); await log({ kind: "learn", title: `${firstName(lead.name)} wrote in my culture book`, body: `${pg.h}: ${v}`, person_id: lead.id }); return { ok: true }; }
   if (b.action === "rule") { const x = human(b.r || "", 180); if (x.length < 8) return { error: "Write a little more so she gets it." }; await learn(lead, x, "a rule her boss wrote in her diary", x); return { ok: true }; }
   if (b.action === "perf") return await perfReview(lead, b);
-  if (b.action === "goals") { const l = (Array.isArray(b.list) ? b.list : []).map((x: Any) => human(x || "", 160)).filter((x: string) => x.length > 3).slice(0, 5); await set("goals", { list: l, by: lead.name }); await log({ kind: "todo", title: `${firstName(lead.name)} set my goals`, body: l.join(". ") || "None right now.", person_id: lead.id }); return { ok: true }; }
+  if (b.action === "goals") { const l = (Array.isArray(b.list) ? b.list : []).map((x: Any) => human(x || "", 160)).filter((x: string) => x.length > 3).slice(0, 5); await set("goals", { list: l, by: lead.name }); await log({ kind: "todo", title: `${firstName(lead.name)} set my goals`, body: l.join(". ") || "None right now.", person_id: lead.id }); const was = await get("goalmap", {}), m = await planGoals().catch(() => ({} as Any)), g = l.find((x: string) => !was[x]), x = g && m[g]; return { ok: true, said: !g ? "Okay, it's down." : !x ? "It's up. I'll work out my steps in a few minutes." : x.play === "none" ? `It's up, but I can't move it yet. ${x.need}` : `It's up. ${x.how}` }; }
   if (b.action === "kpi") { const t: Any = {}; for (const [k] of KPI) { const n = Math.round(Number(b.to?.[k])); if (n > 0 && n < 1e5) t[k] = n; } await set("kpi", t); return { ok: true }; }
   if (b.action === "want") { const w = await get("want", {}); await set("want", { ...w, [String(b.k).slice(0, 24)]: nowIso() }); return { ok: true }; }
   if (b.action === "job") {
@@ -1805,8 +1909,8 @@ export async function dash(b: Any, meRow: Any) {
   const since = new Date(Date.now() - 14 * 864e5).toISOString();
   const wk7 = new Date(Date.now() - 7 * 864e5).toISOString(), hrs = new Set<number>(), grab = async (t: string, f: (q: Any) => Any) => { for (let i = 0; i < 8; i++) { const { data } = await f(db.from(t).select("at").gte("at", wk7)).order("at").range(i * 1000, i * 1000 + 999); for (const x of data || []) hrs.add(Math.floor(Date.parse(x.at) / 36e5)); if ((data || []).length < 1000) break; } };
   // Everything this page needs is asked for at once. One by one it took over 9 seconds.
-  const files0 = fileRows();
-  const [people, ev, sms, invs, mems, line, tasks, fin, act, stop, tdy, rvs, cms, shs, fRows, dsk, aRows, oldAsks, bud, dt, abil, agr, sw, rl, kv, bk, jl, kp, rd, st] = await Promise.all([
+  const files0 = fileRows(), P0 = partners(); P0.catch(() => null); files0.catch(() => null);
+  const [people, ev, sms, invs, mems, line, tasks, fin, act, stop, tdy, rvs, cms, shs, fRows, dsk, aRows, oldAsks, bud, dt, abil, agr, sw, rl, kv, bk, jl, kp, am, rd, st] = await Promise.all([
     db.from("zara_people").select("id,name,role,status,company,phone,email,profile,mood,mem,invite_id,last_in_at,last_out_at,how_met,introduced_by,created_at").order("updated_at", { ascending: false }).limit(300).then((r: Any) => r.data),
     db.from("zara_events").select("id,at,kind,title,body,person_id,thread,data").not("kind", "in", "(meet_line,doc,ask,file,wait,rev,ver,layla)").gte("at", since).order("at", { ascending: false }).limit(400).then((r: Any) => r.data),
     db.from("ob_events").select("id,at,type,invite_id,data").eq("sid", "sms").in("type", ["sms_in", "sms_out"]).gte("at", since).order("at", { ascending: false }).limit(600).then((r: Any) => r.data),
@@ -1822,7 +1926,7 @@ export async function dash(b: Any, meRow: Any) {
     db.from("zara_events").select("at,body,data").eq("kind", "cmt").order("id", { ascending: false }).limit(200).then((r: Any) => r.data),
     db.from("zara_events").select("data").eq("kind", "shr").order("id", { ascending: false }).limit(100).then((r: Any) => r.data),
     files0,
-    files0.then((f) => desk1(f)),
+    files0.then((f) => desk1(f, P0)),
     askRows(),
     askRows(false),
     budget(),
@@ -1834,7 +1938,8 @@ export async function dash(b: Any, meRow: Any) {
     boss ? knowView() : null,
     bookSet(),
     jobsOf(),
-    kpis(),
+    kpis(P0),
+    files0.then((f) => aim(P0, f)),
     boss ? reviewDue() : false,
     db.from("zara_state").select("k,v").in("k", ["google", "clock", "rest", "lastSelf", "auto", "clips", "lessons", "perf", "want", "now", "hobby", "goals"]).then((r: Any) => Object.fromEntries((r.data || []).map((x: Any) => [x.k, x.v])) as Any),
     grab("zara_events", (q) => q.not("kind", "in", "(text_in,email_in,rev,shr,cmt,ver,meet_line,held)")),
@@ -1882,7 +1987,7 @@ export async function dash(b: Any, meRow: Any) {
   const dutyView = { mode: dt.mode, back: dt.back ? dayName(dt.back) : "", cover: dt.cover, covers: Object.entries(TEAM_PHONES).map(([k, v]) => [k, firstName(v.name)]), away: off("away"), gone: off("gone"), days: [1, 3, 7, 14].map((n) => [n, dayName(backDay(n))]) };
   const desk = dsk;
   // The hours she really worked in the last 7 days, from what she did and every time she had to think.
-  return { boss, board, desk, hours: [...hrs].sort((a, b) => a - b), duty: { ...dutyView, at: dt.back }, auto: st.auto || {}, next: NEXT, clips: st.clips || {}, place: PLACE, files, asks, past, can: abil, agreements: agr, searchOff: !sw, meets: !!env("RECALL_KEY"), lessons: { ...(st.lessons || {}), boss: rl.map((x) => x.r) }, rules: boss ? rl.slice().reverse() : [], know: kv, book: { got: bk, pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: jl, kpi: kp, reviewDue: boss && rd, perf: boss ? st.perf?.list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: st.want || {}, me: { name: meRow.name }, now: st.now || {}, working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: st.hobby || { name: "chess" }, goals: st.goals?.list?.length ? st.goals.list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
+  return { boss, board, desk, hours: [...hrs].sort((a, b) => a - b), duty: { ...dutyView, at: dt.back }, auto: st.auto || {}, next: NEXT, clips: st.clips || {}, place: PLACE, files, asks, past, can: abil, agreements: agr, searchOff: !sw, meets: !!env("RECALL_KEY"), lessons: { ...(st.lessons || {}), boss: rl.map((x) => x.r) }, rules: boss ? rl.slice().reverse() : [], know: kv, book: { got: bk, pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: jl, kpi: kp, aim: boss ? am : null, reviewDue: boss && rd, perf: boss ? st.perf?.list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: st.want || {}, me: { name: meRow.name }, now: st.now || {}, working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: st.hobby || { name: "chess" }, goals: st.goals?.list?.length ? st.goals.list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
 }
 export async function setClip(n: string, u: string) { const c = { ...(await get("clips", {})), [n]: u }; await set("clips", c); return c; }
 export async function cronKey() { return String((await get("cron", {})).k || ""); }
