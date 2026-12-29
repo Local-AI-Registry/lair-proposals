@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
+import { groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, owes, setNow, textIn, tick, wonderFor } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -48,7 +48,7 @@ const OB_TERMS: [string, string, string, string | number, number | null, number 
   ["cure_days", "Cure days", "days", 10, 0, 10],
   ["liab_months", "Liability months", "mo", 12, 0, 12],
 ];
-function cleanTerms(t: any): Record<string, string | number> {
+export function cleanTerms(t: any): Record<string, string | number> {
   const o: Record<string, string | number> = {}; t = t && typeof t === "object" ? t : {};
   for (const [k, , u, d, mn, mx] of OB_TERMS) {
     const v = t[k];
@@ -429,10 +429,11 @@ Team and handoffs:
 - Bridgette DeBrino (VP of Marketing and Sales) runs training. Offer a 1:1 with Bridgette when they want help with training, practice, or confidence. Don't send a calendar link for her.
 - Steve Lee (CEO, Local AI Registry) and Aneesh Patel (CEO, Lumis Cognition) are great to meet. Offer to connect them when they have a hot lead, a brand/enterprise lead (that's Aneesh, Lumis), or want to meet leadership.
 - To connect someone, FIRST ask "Want me to start a group text with Bridgette (or Steve, or Aneesh)?" Only set action to group_bridgette, group_steve or group_aneesh when the rep clearly said yes to that exact offer in their latest message. When you set it, your reply should say you're starting the group text now.
-- Eric Sim (COO) handles payments, payouts, Gusto, access and contracts. For anything about a specific payout amount, a payment problem, contract changes, complaints, legal, or anything you're unsure of: set action to handoff, and reply that you're looping in the team and someone will get back to them shortly.
+- Eric Sim (COO) handles payments, payouts, Gusto, access and contracts. For anything about a specific payout amount, a payment problem, contract changes, complaints, legal, or anything you're unsure of: set action to handoff, and fill "ask" so you check with the right person yourself. Say who you're checking with by first name and that you'll text back when you know.
+- Anything else you don't know: fill "ask" too. Never guess, and never say "someone will get back to you".
 - If their message doesn't need a reply (like "ok", "thanks!", a thumbs up, or a reaction), you may set reply to an empty string.
 
-Return JSON only: {"reply": string, "card": true only if they asked for your contact card (it goes out with this reply), ${SEE}, "action": "none" | "group_bridgette" | "group_steve" | "group_aneesh" | "handoff", "handoff_reason": string}
+Return JSON only: {"reply": string, "card": true only if they asked for your contact card (it goes out with this reply), ${SEE}, "action": "none" | "group_bridgette" | "group_steve" | "group_aneesh" | "handoff", "handoff_reason": string, "ask": null or {"who": "eric" (payments, payouts, access, contracts) | "bridgette" (training, marketing) | "steve" (clients, prices) | "aneesh" (Lumis, brands, partner levels), "q": "the 1 question to text them, casual, with every detail they need to answer it"}}
 
 What you know (Sales Training 101, the official training):
 ${MARCUS_KB}\n\n${CALLS_KB}`;
@@ -458,6 +459,7 @@ ${MARCUS_KB}\n\n${CALLS_KB}`;
   await say(reply, "ai", !justSentLink && cardToo(out, inbound, reply));
   const act = String(out.action || "none");
   if (/^group_(bridgette|steve|aneesh)$/.test(act)) await startGroup(inv, act.slice(6));
+  if (out.ask) await wonderFor(inv, out.ask).catch((e) => console.log("wonder", e));
   if (act === "handoff") {
     await slack(`Zara needs a human for ${inv.name}: ${out.handoff_reason || inbound}`);
     await mailHtml(OB_TEAM(), `Zara handed off ${inv.name}`, obMail(`${esc(firstName(inv.name))} needs a person.`, `<p style="margin:0 0 12px">${esc(String(out.handoff_reason || ""))}</p><p style="margin:0 0 12px;color:#46526A">They wrote: &ldquo;${esc(inbound.slice(0, 600))}&rdquo;</p>`, { href: consoleLink(inv.id), label: "Open the conversation" }, { eyebrow: "Handoff from Zara" }), `${inv.name} needs a person: ${out.handoff_reason}\n\nThey wrote: "${inbound}"\n\n${consoleLink(inv.id)}`);
@@ -768,6 +770,42 @@ async function obHello(inv: any) {
   const texted = got.phone ? await obText(got, got.signed_at ? obHelloSms(got) : obSms(got)) : false;
   await db.from("ob_invites").update({ email_sent: ok, sms_sent: texted }).eq("id", got.id);
   return { ...got, email_sent: ok, sms_sent: texted };
+}
+
+// Someone on file gets started by a real conversation with Zara: their number goes live and the email goes out. She writes the text herself.
+export async function wake(inv: any, phone: string, email: string) {
+  const profile = { ...(inv.profile || {}) }; delete profile.held;
+  const { data: got } = await db.from("ob_invites").update({ phone: phone || inv.phone || inv.profile?.held?.phone || "", profile, sent_at: new Date().toISOString(), ...(email && !inv.signed_at ? { email } : {}) }).eq("id", inv.id).eq("phone", inv.phone || "").select().maybeSingle();
+  if (!got) return null;
+  const ok = got.signed_at ? await obSendDash(got) : await obSendInvite(got);
+  await db.from("ob_invites").update({ email_sent: ok }).eq("id", got.id); return { ...got, email_sent: ok };
+}
+// Did a text slip by? A restart or a dropped webhook can lose one, and a person would just check their phone. Every few minutes
+// she asks the texting service what came in, and anything that isn't in her log goes through the same door as a live text.
+export async function missed(dry = false, back = 3 * 36e5) {
+  if (!env("BLOOIO_KEY")) return { found: 0 };
+  const H = { authorization: `Bearer ${env("BLOOIO_KEY")}` }, get = async (p: string) => { const r = await fetch("https://api.blooio.com/v2/api" + p, { headers: H, signal: AbortSignal.timeout(12000) }).catch(() => null); return r?.ok ? await r.json().catch(() => null) : null; };
+  const { data: kv } = await db.from("ob_kv").select("v").eq("k", "missed").maybeSingle(), v: any = (kv as any)?.v || {}, done: string[] = v.ids || [], since = Math.max(Date.now() - back, 0);
+  const c = await get("/chats?limit=40&sort=recent"); if (!Array.isArray(c?.chats)) return { found: 0, why: "no chat list" };
+  const ms = (x: any) => { const n = Number(x) || 0; return n > 0 && n < 1e12 ? n * 1000 : n; }, flat = (s: any) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 300), out: any[] = [];
+  for (const ch of c.chats) {
+    if (ms(ch.last_inbound_time) < since) continue; const gid = ch.is_group ? String(ch.group_id || ch.id) : "", id = gid || String(ch.contact?.identifier || ch.id);
+    const m = await get(`/chats/${encodeURIComponent(id)}/messages?direction=inbound&limit=20&sort=desc&since=${since}`);
+    for (const x of [...(m?.messages || [])].reverse()) {
+      const at = ms(x.time_sent), from = normPhone(String(x.sender || (gid ? "" : id))), mid = String(x.message_id || ""), pics = (x.attachments || []).length;
+      if (!mid || done.includes(mid) || !/^\+1\d{10}$/.test(from) || (!flat(x.text) && !pics) || at < since || Date.now() - at < 2 * 6e4) continue;
+      const a = new Date(at - 15 * 6e4).toISOString(), z = new Date(at + 15 * 6e4).toISOString();
+      const [{ data: p }, { data: iv }] = await Promise.all([db.from("zara_people").select("id").eq("phone", from).maybeSingle(), db.from("ob_invites").select("id").eq("phone", from).limit(5)]);
+      const [{ data: e1 }, { data: e2 }] = await Promise.all([p ? db.from("zara_events").select("body,ref").eq("person_id", p.id).eq("kind", "text_in").gte("at", a).lte("at", z) : { data: [] }, iv?.length ? db.from("ob_events").select("data").in("invite_id", iv.map((i: any) => i.id)).eq("type", "sms_in").gte("at", a).lte("at", z) : { data: [] }] as any[]);
+      if ((e1 || []).some((e: any) => e.ref === mid || flat(e.body) === flat(x.text)) || (e2 || []).some((e: any) => e.data?.hook === mid || flat(e.data?.text) === flat(x.text))) continue;
+      out.push({ at: new Date(at).toISOString(), group: !!gid, text: String(x.text || "").slice(0, 60) }); if (dry) continue;
+      done.push(mid); await db.from("ob_kv").upsert({ k: "missed", v: { ids: done.slice(-200) }, at: new Date().toISOString() });   // marked first, so it can never be answered twice
+      const u = new URL(`http://x/ob-hook?k=${await obHookKey()}`);
+      await obHandle("ob-hook", new Request(u, { method: "POST", body: JSON.stringify({ event: "message.received", message_id: mid, sender: from, text: x.text || "", is_group: !!gid, group_id: gid || null, attachments: x.attachments || [] }) }), u);
+      if (out.length >= 5) return { found: out.length, out };
+    }
+  }
+  return { found: out.length, out };
 }
 
 /* Texts: TextBee (your own Android phone as the gateway, 300 free a month) or Textbelt (pay per text). Whichever key is set. */
@@ -1766,8 +1804,8 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     // Every group goes to the real Zara. The old group answer only knew how to book a time.
     if (inGroup || isBossPhone(phone)) return await hers();
     if (!inv) { const r0 = await db.from("ob_invites").select("*").eq("phone", phone).eq("archived", false).order("sent_at", { ascending: false }).limit(1).maybeSingle(); inv = r0.data; }
-    if (!inv) return await hers();
-    const type = ({ "message.received": "sms_in", "message.delivered": "sms_delivered", "message.read": "sms_read", "message.failed": "sms_fail" } as Record<string, string>)[evType];
+    if (!inv || evType === "message.received" && await owes(phone).catch(() => false)) return await hers();
+    const type =({ "message.received": "sms_in", "message.delivered": "sms_delivered", "message.read": "sms_read", "message.failed": "sms_fail" } as Record<string, string>)[evType];
     if (!type) return json(req, { ok: true });
     if (evId) { const { count } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("sid", "sms").contains("data", { hook: evId }); if (count) return json(req, { ok: true }); }
     const pics = type === "sms_in" ? photosIn(d) : [];
@@ -2044,7 +2082,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
   if (route === "ob-zara-tick") {
     // Every 5 minutes from pg_cron, with a key that lives only in the database.
     const k = await cronKey(); if (!k || req.headers.get("x-zara-key") !== k) return json(req, { ok: false }, 403);
-    const job = tick().catch((e) => { console.log("zara tick", e); return {}; }), rt = (globalThis as any).EdgeRuntime;
+    const job = missed().catch((e) => console.log("missed", e)).then(() => tick()).catch((e) => { console.log("zara tick", e); return {}; }), rt = (globalThis as any).EdgeRuntime;
     if (rt?.waitUntil) { rt.waitUntil(job); return json(req, { ok: true }); }
     return json(req, { ok: true, ...(await job) });
   }

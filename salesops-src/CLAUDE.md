@@ -176,3 +176,12 @@ Most bugs came from 1 gap: she had the answer and didn't look. Keep these in pla
 - **Every place is a stop.** `track()` in `zara.js` tells the browser about each room, file, person and book page, so Back, refresh and links work. New views: add to `NAMES` and to the `view` pattern, and call `mark1()` if they redraw outside `draw()`. Back buttons use class `bk1` and are named after the real last stop.
 - **Open tabs update themselves.** The page looks for a new version every 2 minutes and reloads on the next move, never while someone is typing.
 - **A bonus always states its condition** (`payTrue`). Raise the number after `~` in `saidV` when a check changes, and she looks at every draft again.
+
+## Asking around (Dec 29, 2026)
+When Zara is missing something, she acts like a person: checks what's on file, texts whoever would know one on one, acts on the answer, then goes back to whoever was waiting. This is 1 habit for everything (kind `need` in `zara_events`), not a flow per feature.
+- **Never guess and never use a default quietly.** Any new thing she might not know goes through `wonder()` or a new `key` on a `need` row. Every brain (`personAI`, `bossAI`, the rep coach) can fill `ask`.
+- **Pay plans** (`openPay`, `payHeard`, `agree`, `sendPlan`). Nobody gets an agreement until a boss says yes to the exact numbers. Teammates inform, bosses decide. A change is read back first. Numbers must be in the person's own message.
+- **On file first** (`onFile`). Same phone or email is sure. Same first name is a maybe, so she asks. Never make a second record.
+- **First text has no links and no pay.** The texting service blocks links until they write back.
+- **Nothing gets lost.** `missed()` runs every 5 minutes and compares the texting service with her log. A deploy can drop a live text (it happened Dec 29). New inbound channels need the same check.
+- **If nobody answers** in 3 working hours, `needs()` asks the next person, then tells the one waiting.

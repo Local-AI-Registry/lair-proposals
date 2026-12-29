@@ -281,3 +281,6 @@ button.hero{display:block;width:100%;border:0;text-align:left;cursor:pointer}.he
 @media(max-width:759px){.gph{display:block;background:#fff;border-radius:22px;box-shadow:var(--s1);padding:18px;margin-bottom:14px}#app.open #mood{display:none!important}.gls{grid-template-columns:1fr;padding:12px;gap:14px}.gsd{padding:0 6px 4px}.gj .row{width:100%}.big .mow{padding:14px 10px;min-height:220px;max-height:none}.pip{width:92px;right:6px;bottom:6px}.pip .mow{height:54px}.pip .moi{transform:scale(.195)}.lvb{display:none}}
 .cck{margin-top:12px;background:#eef2fd;border-radius:12px;padding:9px 13px;font-size:15px}.cck.no{background:#fff3dc}
 @media(max-width:759px){#app:not([data-tab=people]) .left,#app:not([data-tab=people]):not(.open) .right{display:none!important}.pip{width:66px}.pip .mow{height:38px}.pip .moi{transform:scale(.136)}}
+
+/* a new partner's pay, 1 line per rate */
+.ask .pyl,.pyl{display:block;margin:10px 0 14px;padding:0;list-style:none;font-size:17px;line-height:1.35}.pyl li{display:block;padding:10px 0;border-top:1px solid #eceef3;text-wrap:pretty}.pyc{margin-top:10px}.pyc summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:16px;font-weight:500;color:#1f4fe0}.pyc .b2{margin-top:10px}
