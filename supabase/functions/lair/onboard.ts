@@ -304,16 +304,17 @@ async function repUsage(inv: any) {
   ].filter(Boolean);
   return { sum, text: lines.join("\n") };
 }
-async function marcusMsgs(invId: string, n = 40) {
-  const { data } = await db.from("ob_events").select("type,data,at").eq("invite_id", invId).eq("sid", "sms").in("type", ["sms_in", "sms_out"]).order("at", { ascending: false }).limit(n);
+// "mail" adds the emails she sent, so what she remembers covers every way she wrote to them, not only texts.
+async function marcusMsgs(invId: string, n = 40, mail = false) {
+  const { data } = await db.from("ob_events").select("type,data,at").eq("invite_id", invId).in("sid", mail ? ["sms", "mail"] : ["sms"]).in("type", ["sms_in", "sms_out", ...(mail ? ["mail_out"] : [])]).order("at", { ascending: false }).limit(n);
   return (data || []).reverse();
 }
-const msgLine = (e: any) => `[${PTD(e.at)} PT, ${e.data?.ch === "app" ? "in the app" : e.data?.group ? "group text" : "text"}] ${e.type === "sms_in" ? "REP" : e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by) ? "TEAM (as Zara)" : "MARCUS"}: ${String(e.data?.text || "").slice(0, 600)}${photoTag(e.data)}`;
+const msgLine = (e: any) => e.type === "mail_out" ? `[${PTD(e.at)} PT, email] MARCUS: ${String(e.data?.subject || "")}. ${String(e.data?.text || "").slice(0, 600)}` : `[${PTD(e.at)} PT, ${e.data?.ch === "app" ? "in the app" : e.data?.group ? "group text" : "text"}] ${e.type === "sms_in" ? "REP" : e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by) ? "TEAM (as Zara)" : "MARCUS"}: ${String(e.data?.text || "").slice(0, 600)}${photoTag(e.data)}`;
 // After a conversation or a coaching message: fold what happened into the rep's memory.
 async function marcusRemember(inv: any) {
   if (!env("GEMINI_API_KEY")) return;
   const old = await marcusMem(inv.id); if (old === null) return;   // table not there yet
-  const msgs = await marcusMsgs(inv.id, 16), act = await marcusActivity(inv);
+  const msgs = await marcusMsgs(inv.id, 16, true), act = await marcusActivity(inv);
   const sys = `You keep the long-term memory of Zara Fontaine, the sales coach and trainer for a commission sales rep. Update the memory from the newest messages and activity. Keep everything still true from the old memory; drop what is done or no longer true. Be specific and short. Plain words. Return JSON only:
 {"summary": "2 to 3 sentences: who they are, background, where they are in their journey",
  "goals": [up to 5 short strings], "strengths": [up to 5], "struggles": [up to 5, what they're working on or stuck on],
@@ -344,8 +345,8 @@ async function marcusCoach(limit = 10) {
     if (inv.profile?.held) continue;   // added, but nobody has said hello yet
     if (Date.now() - Date.parse(inv.signed_at) < 2 * 864e5) continue;   // the welcome series covers the first days
     if (await isTeamEmail(inv.email)) continue;
-    const msgs = await marcusMsgs(inv.id, 60);
-    if (msgs.some((e: any) => e.type === "sms_out" && ptDate(new Date(e.at)).toDateString() === today)) continue;   // already heard from Zara today
+    const msgs = await marcusMsgs(inv.id, 60, true);
+    if (msgs.some((e: any) => /_out$/.test(e.type) && ptDate(new Date(e.at)).toDateString() === today)) continue;   // already heard from Zara today
     if (msgs.some((e: any) => e.data?.coach_day === today)) continue;
     const lastIn = msgs.filter((e: any) => e.type === "sms_in").pop();
     if (lastIn && Date.now() - Date.parse(lastIn.at) < 3 * 36e5) continue;
@@ -406,7 +407,7 @@ async function marcusAI(inv: any, inbound: string, ch: "sms" | "app" = "sms", ju
     inv.signed_at ? `Their personal booking link (bookings are credited to them, and the call is with ${bookFor(inv).who}): ${repLink(code)}` : "",
     `Steve's number for three-way texts: (347) 292-9294.`,
   ].join("\n");
-  const convo = msgs.slice(-30).map(msgLine).join("\n");
+  const mails = (await marcusMsgs(inv.id, 40, true)).filter((e: any) => e.type === "mail_out"), convo = [...msgs, ...mails].sort((a: any, b: any) => Date.parse(a.at) - Date.parse(b.at)).slice(-30).map(msgLine).join("\n");
   await setNow("text", `${app ? "Chatting with" : "Texting"} ${firstName(inv.name)}`);
   const known = await briefFor(inv.phone).catch(() => "");
   const mem = await marcusMem(inv.id), actv = inv.signed_at ? await marcusActivity(inv) : "";
