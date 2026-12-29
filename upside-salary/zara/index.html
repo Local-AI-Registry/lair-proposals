@@ -1,24 +1,30 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Zara's Day | Lumis Cognition</title><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light"><meta name="theme-color" content="#eef0f5">
-<link rel="icon" href="../zara.jpg"><link rel="apple-touch-icon" href="../zara.jpg"><link rel="stylesheet" href="zara.css"></head>
+<title>Zara Fontaine | Lumis Cognition</title><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light"><meta name="theme-color" content="#eef0f5">
+<link rel="icon" href="../zara.jpg"><link rel="apple-touch-icon" href="../zara.jpg"><link rel="stylesheet" href="zara.css?v=3"></head>
 <body>
 <section id="gate"><img src="../zara.jpg" alt="Drawing of Zara"><h1>See Zara's day</h1><p>Sign in with your work Google account.</p><div id="gbtn"></div><p class="err" id="gerr" role="alert"></p></section>
 <div id="app" hidden>
-  <header class="top"><b>Zara Fontaine</b><span id="clock"></span><i></i><a href="../">People console</a><button type="button" id="out">Sign out</button></header>
+  <header class="top"><a href="../" class="hm">All agents</a><span id="clock"></span><i></i><a href="../?view=pipe">Pipeline and settings</a><button type="button" id="out">Sign out</button></header>
   <section class="pn left" data-v="people">
-    <div class="hero"><div class="tile" id="tile"></div><div class="who"><div><b>Zara Fontaine</b><span id="line"></span></div><em id="live"></em></div></div>
+    <button type="button" class="hero" id="home" title="Back to Zara's day"><span class="tile" id="tile"></span><span class="who"><span><b>Zara Fontaine</b><span id="line"></span></span><em id="live"></em></span></button>
     <div class="reach" id="reach"></div>
-    <div class="ttl ppl"><b>People she knows</b><small id="pn"></small></div>
+    <div class="ttl ppl"><b>People <small id="pn"></small></b><button type="button" class="b2" id="add">Add a person</button></div>
     <label class="find ppl"><input id="q" type="search" placeholder="Find someone" aria-label="Find someone"></label>
+    <div class="ppl who2" id="who"></div>
     <ul id="people" class="ppl"></ul>
   </section>
   <section class="pn mid" data-v="day">
+    <div class="vw" id="views"></div>
     <div id="day"><div class="ttl"><b>Her day</b><small id="today"></small></div><div class="chips" id="chips"></div><div id="feed"></div></div>
     <div id="talk" hidden></div>
+    <div id="needs" class="vp" hidden></div>
+    <div id="files" class="vp" hidden></div>
+    <div id="step" hidden></div>
     <form id="tell" hidden><input id="say" autocomplete="off" placeholder="Tell Zara what to do" aria-label="Tell Zara what to do"><button aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
   </section>
-  <aside class="right" data-v="mood"><div class="pn" id="mood"></div><div class="pn" id="love"></div><div class="pn" id="plan"></div></aside>
-  <nav id="tabs"><button type="button" data-t="day" class="on">Her day</button><button type="button" data-t="people">People</button><button type="button" data-t="mood">Feelings</button></nav>
+  <aside class="right" data-v="mood"><div class="pn" id="stand" hidden></div><div class="pn" id="mood"></div><div class="pn" id="love"></div><div class="pn" id="plan"></div></aside>
+  <nav id="tabs"></nav>
 </div>
-<script src="zara.js"></script></body></html>
+<dialog id="addd" aria-label="Add a person"><button type="button" id="addx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><iframe id="addf" title="Add a person"></iframe></dialog>
+<script src="../join/terms.js"></script><script src="live.js"></script><script src="zara.js"></script></body></html>

@@ -72,7 +72,8 @@
       $('mename').textContent = first(j.me.name) || j.me.email;
       if (j.me.picture) { $('meimg').src = j.me.picture; $('meimg').hidden = false; } else $('meimg').hidden = true;
       render(); capNote();
-      var dp = new URLSearchParams(location.search).get('p'); if (dp && DATA.invites.some(function (v) { return v.id === dp; })) { FILTER = 'all'; render(); select(dp); }
+      if (ONLY) { document.body.classList.add('inv-only'); openInv(true); return; }
+      var q0 = new URLSearchParams(location.search), dp = q0.get('p'); show(dp || q0.get('demo') ? 'inbox' : q0.get('view') === 'pipe' ? 'pipe' : 'agents'); if (dp && DATA.invites.some(function (v) { return v.id === dp; })) { FILTER = 'all'; render(); select(dp); }
     }).catch(function (e) { if (!sess) showGate(); else { $('gerr').textContent = e.message; showGate(); } });
   }
   function status(i, now) {
@@ -81,7 +82,7 @@
     var h = (new Date(now) - new Date(i.sent_at)) / 36e5;
     return { k: 'unopened', t: 'Not opened · ' + span(i.sent_at, now), c: h > 48 ? 'bad' : 'warn' };
   }
-  var SEL = null, VIEW = 'inbox', DET = null;
+  var SEL = null, VIEW = 'agents', DET = null;
   function lastAct(i) { var t = (i.texts || []).filter(function (e) { return /sms_(in|out)/.test(e.type); }).map(function (e) { return e.at; }); return [i.last_seen_at, i.signed_at, i.sent_at].concat(t).filter(Boolean).sort().pop(); }
   function unread(i) { var t = (i.texts || []).filter(function (e) { return /sms_(in|out)/.test(e.type); }); return t.length && t[t.length - 1].type === 'sms_in'; }
   function bucket(i, now) { if (i.archived) return 'canceled'; var c = insight(i, now)[0].c; return c === 'amber' || c === 'red' ? 'nudge' : ''; }
@@ -155,8 +156,8 @@
     return '<details class="mmem' + (a.trained && !a.cleared ? ' cold' : '') + '"><summary>' + head + '</summary><dl>' + a.reqs.map(function (r) { return '<dt>' + (r.done ? '\u2713 Done' : 'Not yet') + '</dt><dd>' + esc(r.t) + '</dd>'; }).join('') + '</dl>' +
       '<p class="maud">' + (a.cleared ? '<button type="button" class="dsave" data-audclear="' + esc(i.id) + '" data-on="0">Turn off live audits</button>' : '<button type="button" class="cta" data-audclear="' + esc(i.id) + '" data-on="1"' + (a.trained ? '' : ' title="They haven\u2019t finished the training yet"') + '>Cleared for audits</button>' + (a.trained ? '' : '<span>You can still clear them early. The training isn\u2019t done yet.</span>')) + '</p></details>';
   }
-  function useBox(u) {
-    if (!u) return '';
+  function useBox(u, i) {
+    if (!u || (i && i.profile && i.profile.held)) return '';
     var rows = [['Last on Sales Ops', u.last_seen_ago], ['Active days', u.days_active_14 + ' of the last 14 \u00b7 ' + u.visits_30 + ' visits in 30 days'], ['Last 7 days', u.minutes_7 + ' min' + (u.by_area && u.by_area.length ? ': ' + u.by_area.map(function (a) { return a[0] + ' ' + a[1]; }).join(', ') : '')],
       ['Training', (u.courses && u.courses.length ? u.courses.map(function (c) { return c[0] + ' ' + c[1] + '/' + c[2]; }).join(' \u00b7 ') : 'No courses opened') + (u.passed && u.passed.length ? ' \u00b7 ' + u.passed.length + ' passed' : '')],
       ['Quizzes', (u.quizzes || []).slice(-4).join(' \u00b7 ')], ['Pages read', (u.pages || []).map(function (p) { return p[0] + ' ' + p[1] + '%'; }).join(', ')]].filter(function (r) { return r[1]; });
@@ -197,7 +198,19 @@
     var b = this.querySelector('.cta'); b.textContent = 'Saving...';
     api('ob-ai-topup', { method: 'POST', body: JSON.stringify({ usd: v }) }).then(function () { b.textContent = 'Logged'; $('ai-usd').value = ''; aiCard(); setTimeout(function () { b.textContent = 'Log top-up'; }, 1600); }).catch(function () { b.textContent = 'Log top-up'; });
   };
-  document.querySelectorAll('.ibtabs [data-view]').forEach(function (b) { b.onclick = function () { VIEW = b.getAttribute('data-view'); if (VIEW === 'pipe') aiCard(); document.querySelectorAll('.ibtabs [data-view]').forEach(function (x) { x.classList.toggle('on', x === b); }); $('vinbox').hidden = VIEW !== 'inbox'; $('vpipe').hidden = VIEW !== 'pipe'; }; });
+  var ONLY = /[?&]invite=1/.test(location.search);
+  function show(v) { VIEW = v; if (v === 'pipe') aiCard(); document.querySelectorAll('.ibtabs [data-view]').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-view') === v); }); $('vagents').hidden = v !== 'agents'; $('vinbox').hidden = v !== 'inbox'; $('vpipe').hidden = v !== 'pipe'; $('invopen').parentNode.hidden = v !== 'inbox'; if (v === 'agents') agents(); }
+  document.querySelectorAll('.ibtabs [data-view]').forEach(function (b) { b.onclick = function () { show(b.getAttribute('data-view')); }; });
+  // Zara's card on the front page: the same living picture as her own page.
+  var ZL = null, POSES = { text: 'text', email: 'email', research: 'research', hobby: 'hobby', read: 'email', off: 'off' };
+  function agents() {
+    if (DEMO || !$('agpic')) return;
+    api('ob-zara', { method: 'POST', body: '{}' }).then(function (d) {
+      var n = d.now || {}, off = !d.working, line = off ? (d.holiday ? 'Off for ' + d.holiday : 'Off the clock. Back at 9 Pacific') : (n.line || 'At my desk'), w = (d.asks || []).length + (d.can || []).filter(function (c) { return !c.on && !c.soon; }).length;
+      $('agline').textContent = line; $('agneed').hidden = !w; $('agneed').textContent = w + (w === 1 ? ' thing needs you' : ' things need you');
+      if (window.ZaraLive) { ZL = ZL || window.ZaraLive($('agpic'), 'zara/'); ZL.pose(off ? 'off' : POSES[n.doing] || 'think', line); }
+    }).catch(function (e) { $('agline').textContent = e.message; });
+  }
   document.querySelectorAll('.kpi').forEach(function (b) { b.onclick = function () { FILTER = { all: 'all', unopened: 'unopened', opened: 'opened', signed: 'signed' }[b.getAttribute('data-f')] || 'all'; document.querySelector('.ibtabs [data-view="inbox"]').click(); render(); }; });
 
   /* ---------- invite flow: a short step-by-step dialog ---------- */
@@ -256,7 +269,7 @@
   $('invopen').onclick = function () { openInv(true); };
   $('fab').onclick = function () { openInv(true); };
   $('invclose').onclick = function () { openInv(false); };
-  $('idone').onclick = function () { openInv(false); };
+  $('idone').onclick = function () { if (ONLY) { parent.postMessage('invite-done', location.origin); return; } openInv(false); };
   $('ianother').onclick = function () { resetInv(); capNote(); goStep(1); };
   $('inext').onclick = function () {     if (STEP === 1 && !step1ok()) return;
     if (STEP === 2) { $('ierr').textContent = isExt() && !$('iext').value ? 'Pick the date they signed.' : ''; if ($('ierr').textContent) return; }
@@ -425,9 +438,11 @@
   }
   /* ---------- selected person: middle (texts + activity) and right (profile + insights) ---------- */
   function tlItems(i, evs) {
-    var out = [{ at: i.sent_at, k: 'sys', h: 'Invited by ' + esc(byName(i)), sub: esc(T.clean(i.terms).title) + ' · ' + esc(i.role) + ' · ' + esc(i.emp_type) }];
+    var out = [{ at: i.sent_at, k: 'sys', h: (i.profile && i.profile.held ? 'Added by ' : 'Invited by ') + esc(byName(i)) + (i.profile && i.profile.held ? '. Nothing was sent.' : ''), sub: esc(T.clean(i.terms).title) + ' · ' + esc(i.role) + ' · ' + esc(i.emp_type) }];
     var sess = {};
     evs.forEach(function (e) {
+      if (/^mail_/.test(e.type)) { out.push({ at: e.at, k: 'sys', h: (e.type === 'mail_out' ? 'Emailed: ' : 'Email didn\u2019t send: ') + esc((e.data || {}).subject || ''), sub: esc((e.data || {}).to || '') }); return; }
+      if (e.type === 'call_log') { out.push({ at: e.at, k: 'sys', h: 'Call: ' + esc((e.data || {}).how || ''), sub: esc([(e.data || {}).by, (e.data || {}).note].filter(Boolean).join('. ')) }); return; }
       if (/^sms_/.test(e.type)) { if (/sms_(out|in|fail)/.test(e.type)) out.push({ at: e.at, k: e.type, e: e }); return; }
       (sess[e.sid] = sess[e.sid] || []).push(e);
     });
@@ -496,7 +511,7 @@
       return sep + '<div class="tact' + (it.good ? ' good' : '') + '"><i></i><div><b>' + it.h + '</b><span>' + it.sub + '</span>' + (it.bits && it.bits.length ? '<ul>' + it.bits.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '') + '</div><time>' + tm + '</time></div>';
     }).join('');
     var canText = i.phone && !i.archived;
-    $('pconv').innerHTML = convHead(i) + audBox(j.audit, i) + useBox(j.usage) + memBox(j.marcus) + '<div class="tl" id="tl">' + tl + '</div>' +
+    $('pconv').innerHTML = convHead(i) + audBox(j.audit, i) + useBox(j.usage, i) + memBox(j.marcus) + '<div class="tl" id="tl">' + tl + '</div>' +
       (canText ? '<div class="sugg" id="sugg"><button type="button" class="sgbtn" id="sgo">&#10024; Suggest replies</button></div><div class="comp"><textarea id="mtxt" rows="1" placeholder="Text ' + esc(first(i.name)) + ' as Zara"></textarea><button type="button" class="cta" id="msend">Send</button></div><p class="compn' + (j.streak >= (j.streak_max || 4) ? ' stop' : '') + '" id="compn">' + streakNote(j, i, replied) + '</p>' : '<p class="compn">' + (i.archived ? 'Canceled. Restore them to text again.' : 'No phone number, so email only.') + '</p>');
     bindHead(i);
     var tlEl = $('tl'); tlEl.scrollTop = tlEl.scrollHeight;
@@ -572,7 +587,7 @@
     $('pinfo').innerHTML = '<div class="pih"><button type="button" class="ibback2" id="ibclose" aria-label="Back to messages">&#8249; Messages</button>' + av(i.name) + '<h2>' + esc(i.name) + '</h2><p>' + esc(t.title) + '</p>' +
       '<div class="pact"><button class="b sm" type="button" id="dpv">See what they see</button>' + (i.archived ? '' : i.profile && i.profile.held ? '<button class="b sm" type="button" id="dhello" style="background:#1F4FE0;border-color:#1F4FE0;color:#fff">Say hello</button>' : i.signed_at ? '' : '<button class="b sm" type="button" id="dres">Resend</button>') + '</div></div>' +
       ins.map(function (x) { return '<div class="ins ' + x.c + '"><b>' + x.h + '</b><p>' + esc(x.t) + '</p></div>'; }).join('') +
-      '<dl class="pdl"><dt>Email</dt><dd>' + esc(i.email) + '</dd>' + (i.phone || (i.profile && i.profile.held && i.profile.held.phone) ? '<dt>Phone</dt><dd>' + esc(fmtPhone(i.phone || i.profile.held.phone)) + '</dd>' : '') + '<dt>Invited</dt><dd>' + esc(byName(i)) + ', ' + new Date(i.sent_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</dd><dt>Role</dt><dd>' + esc(i.role) + ' · ' + esc(i.emp_type) + '</dd>' + (i.signed_at ? '<dt>Their link</dt><dd>' + ((i.refs && i.refs.clicks) || 0) + ' opens, ' + ((i.refs && i.refs.booked) || 0) + ' booked' + (i.code ? '<br><span style="color:#8C94A3">salesops.localairegistry.com/r/' + esc(i.code) + '</span>' : '') + '</dd>' : '') + (i.profile && i.profile.address ? '<dt>Address</dt><dd>' + esc(i.profile.address.formatted) + '</dd>' : '') + '<dt>Pay</dt><dd>' + esc(T.short(i.terms)) + '</dd><dt>Reports to</dt><dd>' + esc(String(t.reports_to || '').split(',')[0]) + '</dd>' + (i.city ? '<dt>Location</dt><dd>' + esc(i.city) + '</dd>' : '') + '</dl>' +
+      '<dl class="pdl"><dt>Email</dt><dd>' + esc(i.email) + '</dd>' + (i.phone || (i.profile && i.profile.held && i.profile.held.phone) ? '<dt>Phone</dt><dd>' + esc(fmtPhone(i.phone || i.profile.held.phone)) + '</dd>' : '') + '<dt>' + (i.profile && i.profile.held ? 'Added' : 'Invited') + '</dt><dd>' + esc(byName(i)) + ', ' + new Date(i.sent_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</dd><dt>Role</dt><dd>' + esc(i.role) + ' · ' + esc(i.emp_type) + '</dd>' + (i.signed_at ? '<dt>Their link</dt><dd>' + ((i.refs && i.refs.clicks) || 0) + ' opens, ' + ((i.refs && i.refs.booked) || 0) + ' booked' + (i.code ? '<br><span style="color:#8C94A3">salesops.localairegistry.com/r/' + esc(i.code) + '</span>' : '') + '</dd>' : '') + (i.profile && i.profile.address ? '<dt>Address</dt><dd>' + esc(i.profile.address.formatted) + '</dd>' : '') + '<dt>Pay</dt><dd>' + esc(T.short(i.terms)) + '</dd><dt>Reports to</dt><dd>' + esc(String(t.reports_to || '').split(',')[0]) + '</dd>' + (i.city ? '<dt>Location</dt><dd>' + esc(i.city) + '</dd>' : '') + '</dl>' +
       '<h3 class="ph">Progress</h3><ol class="psteps">' + steps + '</ol>' +
       (lastEv ? '<h3 class="ph">Where they stopped</h3><div class="peek' + (phone ? ' ph' : '') + '"><div class="pbar"><i></i><i></i><i></i><span>' + (PN[lastEv.page] || lastEv.page) + (lastSec ? ' · ' + esc(lastSec) : '') + '</span></div><div class="pwin"><iframe id="peekf" tabindex="-1" loading="lazy" title="Where they stopped"></iframe></div></div><p class="cs">' + ago(lastEv.at, new Date().toISOString()) + ' on ' + (phone ? 'their phone' : 'a computer') + '</p>' : '') +
       (j.signature ? '<div class="dsig"><b>Signed</b> by ' + esc(j.signature.legal_name) + ' on ' + new Date(j.signature.signed_at).toLocaleString() + '<br><span>IP ' + esc(j.signature.ip || '') + ' · document ' + esc((j.signature.agreement_sha256 || '').slice(0, 12)) + '</span></div>' : '') +

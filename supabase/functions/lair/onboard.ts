@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
+import { sharedFile, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, setNow, textIn, tick } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -263,7 +263,7 @@ export async function marcusActivity(inv: any) {
 const TAB_NAMES: Record<string, string> = { home: "Home", training: "Training", near: "Near me", links: "Leads", wins: "Wins", pay: "Pay", kit: "Marketing", account: "Account" };
 async function repUsage(inv: any) {
   const since = new Date(Date.now() - 30 * 864e5).toISOString();
-  const evs = await allRows(() => db.from("ob_events").select("type,page,data,at").eq("invite_id", inv.id).not("sid", "in", "(sms,coach)").gte("at", since).order("at", { ascending: true }), 40000);
+  const evs = await allRows(() => db.from("ob_events").select("type,page,data,at").eq("invite_id", inv.id).not("sid", "in", "(sms,coach,mail,call)").gte("at", since).order("at", { ascending: true }), 40000);
   const day = (x: string) => ptDate(new Date(x)).toDateString();
   const opens = evs.filter((e: any) => e.type === "open");
   const lastSeen = evs.length ? evs[evs.length - 1].at : "";
@@ -623,6 +623,12 @@ async function mailHtml(to: string | string[], subject: string, html: string, te
     body: JSON.stringify({ from: OB_FROM(), to, subject, html, text, ...(replyTo ? { reply_to: replyTo } : {}) }) }).catch(() => null);
   return !!r && r.ok;
 }
+// Every email to a partner goes on their timeline, sent or not.
+async function mailPerson(inv: any, subject: string, html: string, text: string, replyTo = "") {
+  const ok = await mailHtml(inv.email, subject, html, text, replyTo);
+  if (inv.id) await db.from("ob_events").insert({ invite_id: inv.id, sid: "mail", page: "", type: ok ? "mail_out" : "mail_fail", ms: 0, data: { subject, text: text.replace(/([?&]t=)[\w.-]+/g, "$1...").slice(0, 1500), to: inv.email } }).then(() => null, () => null);
+  return ok;
+}
 function obMail(title: string, bodyHtml: string, cta?: { href: string; label: string }, opts: { eyebrow?: string; lead?: string; after?: string } = {}) {
   // Matches the onboarding site: white card, real logo lockups, coral-dot eyebrow, two-tone Hanken headline, pill button.
   const F = "'Hanken Grotesk',Arial,Helvetica,sans-serif", E = "'Bricolage Grotesque',Arial,Helvetica,sans-serif";
@@ -672,13 +678,13 @@ export async function obSendInvite(inv: any) {
     `${by} put together a custom onboarding package just for you. Take it at your own pace. Everything is in one place.`,
     { href: invLink(inv), label: "Open your package" }, { eyebrow: "Your onboarding package", lead: `Welcome, ${f}.`, after: inside });
   const text = `Welcome, ${firstName(inv.name)}. This is the beginning of the rest of your life.\n\n${inv.invited_by_name || "The team"} put together a custom onboarding package just for you: who we are, how you get paid, how to talk about what we do, and your agreement.\n\n${obLink(inv.token).replace("https://", "")}\n\nLocal AI Registry and Lumis Cognition`;
-  return await mailHtml(inv.email, `${firstName(inv.name)}, your onboarding package is ready`, html, text, inv.invited_by_email || "");
+  return await mailPerson(inv, `${firstName(inv.name)}, your onboarding package is ready`, html, text, inv.invited_by_email || "");
 }
 
 // People who signed with us before this platform: no pitch and nothing to sign. Just hello and their dashboard.
 async function obSendDash(inv: any) {
   const f = firstName(inv.name);
-  return await mailHtml(inv.email, `${f}, your dashboard is ready`, obMail("Your dashboard is ready.",
+  return await mailPerson(inv, `${f}, your dashboard is ready`, obMail("Your dashboard is ready.",
     `Your booking link, leads and training are all in one place. You already signed with us, so there's nothing to fill out. Your pay stays the same.`,
     { href: invLink(inv), label: "Open your dashboard" }, { eyebrow: "Your dashboard", lead: `Hi, ${esc(f)}.`, after: `<p style="margin:0;font:400 14px/1.6 'Hanken Grotesk',Arial,Helvetica,sans-serif;color:#46526A;text-align:center">Need a hand? Zara Fontaine is your sales support. Text her any time.</p>` }),
     `Hi, ${f}. Your dashboard is ready.\n\nYour booking link, leads and training are all in one place. You already signed with us, so there's nothing to fill out. Your pay stays the same.\n\n${invLink(inv).replace("https://", "")}\n\nLocal AI Registry and Lumis Cognition`, inv.invited_by_email || "");
@@ -1308,7 +1314,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
   }
   if (route === "ob-terms") return json(req, { fields: OB_TERMS });
 
-  if (["ob-invite", "ob-hello", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply", "ob-calendly-setup", "ob-suggest", "ob-ai-status", "ob-ai-topup", "ob-team", "ob-confirm", "ob-audit-clear"].includes(route)) {
+  if (["ob-invite", "ob-hello", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply", "ob-calendly-setup", "ob-suggest", "ob-ai-status", "ob-ai-topup", "ob-team", "ob-confirm", "ob-audit-clear", "ob-log"].includes(route)) {
     const me = await obSession(req);
     if (!me) return json(req, { error: "Please sign in again." }, 401);
     if (route === "ob-invite") {
@@ -1348,6 +1354,14 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       await db.from("ob_invites").update({ email_sent: ok, sms_sent: texted }).eq("id", inv.id);
       await slack(`${me.name} invited ${name} (${role}, ${emp_type}) to onboarding.${ok ? " Welcome email sent." : " The email did not send."}${texted ? " Welcome text sent." : ""}`);
       return json(req, { invite: { ...inv, email_sent: ok, sms_sent: texted }, link: obLink(inv.token), sms: obSms(inv), sms_ready: smsReady() });
+    }
+    if (route === "ob-log") {
+      // A teammate called someone. Write it down so the next person knows.
+      const b = JSON.parse((await req.text()) || "{}"), how = String(b.how || "");
+      if (!["Talked", "Left a voicemail", "No answer"].includes(how)) return json(req, { error: "Pick how the call went. Nothing was saved." }, 400);
+      const { data: inv } = await db.from("ob_invites").select("id").eq("id", String(b.id || "")).maybeSingle(); if (!inv) return json(req, { error: "Not found." }, 404);
+      const { error } = await db.from("ob_events").insert({ invite_id: inv.id, sid: "call", page: "", type: "call_log", ms: 0, data: { how, note: String(b.note || "").trim().slice(0, 1500), by: me.name || me.email } });
+      return error ? json(req, { error: "The call wasn't saved. Try again." }, 500) : json(req, { ok: true });
     }
     if (route === "ob-hello") {
       const b = JSON.parse((await req.text()) || "{}");
@@ -1885,6 +1899,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const r: any = await dash(JSON.parse((await req.text()) || "{}"), m);
     return json(req, r, r.error ? 400 : 200);
   }
+  if (route === "ob-zara-file") { const f = await sharedFile(String(url.searchParams.get("k") || "")); return json(req, f || { error: "This page isn't here anymore." }, f ? 200 : 404); }
   if (route === "ob-zara-meet") {
     if (url.searchParams.get("k") !== await meetKey()) return json(req, { ok: false }, 403);
     const job = meetLine(await req.json().catch(() => ({}))).catch((e) => console.log("zara meet", e)), rt = (globalThis as any).EdgeRuntime;
@@ -2315,7 +2330,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     await ensureCode(inv);
     const f = firstName(inv.name), view = OB_SITE + "agreement/?t=" + inv.token, cosign = !!cleanTerms(inv.terms).sign_coo;
     const roles = `<p style="margin:0 0 12px"><b style="color:#0B1A2E">Bridgette DeBrino, VP of Marketing and Sales.</b> She runs your sales training: how we talk about what we do, the tools, and your first intros.</p><p style="margin:0 0 16px"><b style="color:#0B1A2E">Eric Sim, Chief Operating Officer.</b> He handles your payments, operations and access: your Gusto setup for commissions, your email and the systems you'll use.</p>`;
-    await mailHtml(inv.email, `Congrats, ${f}. You're officially in.`, obMail(`Congrats, ${esc(f)}. You're officially in.`,
+    await mailPerson(inv, `Congrats, ${f}. You're officially in.`, obMail(`Congrats, ${esc(f)}. You're officially in.`,
       `<p style="margin:0 0 14px">Your agreement is signed, and the whole team just got the news. Here's who you'll hear from next:</p>${roles}<p style="margin:0">Your signed agreement is saved in your package any time you want it.</p>`,
       { href: view, label: "View your signed agreement" }),
       `Congrats, ${f}. You're officially in.\n\nYour agreement is signed and the team just got the news. Look out for:\n\nBridgette DeBrino, VP of Marketing and Sales: your sales training.\nEric Sim, COO: your payments, operations and access (Gusto, email, systems).\n\n${view.replace("https://", "")}`, inv.invited_by_email || "");

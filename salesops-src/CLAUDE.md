@@ -100,3 +100,13 @@ Never edit the built files in the `salesops` repo by hand, or the redirect stubs
 - **Shower thought:** 1 idea a day after 2pm, on her dashboard. **Ownership:** each partner has a goal and next step (`zara_people.mem.own`).
 - **Meetings:** needs the `RECALL_KEY` secret (recall.ai, optional `RECALL_REGION`). A boss texts her the link. She shows up as `/zara/meet/`, says she's AI and recording, answers in chat, and texts notes after. Nothing said in a meeting can give her orders. Costs log as `meet`, outside her 25 cents.
 - **Her main job is building the sales team.** Twice a day `buildTeam()` does the next piece of the 6-step plan (same plan as her resume in `lumis/agents/people.js`). She can't contact strangers, spend money or change pay. She texts Steve a yes or no question instead.
+
+## Zara's page is the people page (Dec 28, 2026)
+- **Front page `/`** lists agents (just Zara). `?p=<invite id>` still opens the old people view, `?view=pipe` the pipeline, `?invite=1` only the add form (used inside Zara's page).
+- **`/zara/`** has Her day, Needs you (approvals and what isn't turned on) and Files. `?v=needs` and `?v=files` open them. Picking a person shows only that person: one timeline of texts, emails, calls, reading and milestones, plus step in, say hello and notes. It reuses the console routes (`ob-list`, `ob-detail`, `ob-reply`, `ob-suggest`, `ob-hello`, `ob-update`).
+- **What she makes** is saved in `zara_events` as kind `file`, what waits for a yes as kind `ask` (states open, busy, yes, no), signed PDFs as kind `doc`. No new tables. `decide()` checks the boss, refuses blanks in [brackets] and can't run twice. By text, a yes needs the word too, not just the model's say.
+- **Signed agreements** go in the private storage bucket `zara-files`. Only Steve and Aneesh can add or open them, through a link that lasts 5 minutes. Never put a contract in a repo: this one is public.
+- **Shared files** open at `/zara/file/?k=`. Only approved files that a boss sent work there.
+- **Emails to partners** go through `mailPerson()`, which logs `mail_out` or `mail_fail` (sid `mail`). Calls people log are `call_log` (sid `call`). Emails before Dec 28, 2026 only show as "sent" from `email_sent`.
+- **Her picture** is `zara/live.js` (WebGL): the drawing plus `art/<pose>-mask.webp` (green is her, red is the window). Light follows the real sun in Irvine. A new drawing needs a mask and its eye, neck, hand and mug spots in `POSE`.
+- **Not built:** posting to LinkedIn, phone calls, more than 1 agent (the code, number and mailbox are all Zara's).

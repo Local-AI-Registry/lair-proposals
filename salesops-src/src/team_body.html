@@ -22,8 +22,8 @@
   <!-- APP -->
   <section class="ib" id="app" hidden>
     <header class="ibtop">
-      <div class="ibl"><span class="ibmark">{{EMBLEM}}</span><b class="ibname">Onboarding</b>
-        <nav class="ibtabs" role="tablist"><button type="button" class="on" data-view="inbox">People</button><button type="button" data-view="pipe">Pipeline</button><a href="zara/">Zara&rsquo;s day</a></nav></div>
+      <div class="ibl"><span class="ibmark">{{EMBLEM}}</span><b class="ibname">Sales Ops</b>
+        <nav class="ibtabs" role="tablist"><button type="button" class="on" data-view="agents">Agents</button><button type="button" data-view="pipe"><span class="lgx">Pipeline and settings</span><span class="sm1">Pipeline</span></button><button type="button" data-view="inbox"><span class="lgx">Old people view</span><span class="sm1">Old view</span></button></nav></div>
       <div class="ibr"><div class="ctaw"><button class="cta inv-cta" id="invopen" type="button">+ Invite someone</button><span class="capnote" data-cap></span></div>
         <img id="meimg" alt="" class="meimg"><span id="mename" hidden></span><button class="lnk" id="signout" type="button">Sign out</button></div>
     </header>
@@ -94,7 +94,12 @@
           </div>
         </form>
 
-    <div class="ibview ibin" id="vinbox">
+    <div class="ibview ag" id="vagents">
+      <h1>Your agents</h1>
+      <a class="agc" href="zara/"><span class="agp" id="agpic"></span><span class="agt"><b>Zara Fontaine</b><span>Sales team lead, Irvine, California</span><span id="agline"></span><em id="agneed" hidden></em></span><span class="cta agb">Go to Zara</span></a>
+      <div class="agn"><b>More agents come next</b><span>Each new agent needs a phone number, a mailbox and a job. We can&rsquo;t set those up from here&nbsp;yet.</span></div>
+    </div>
+    <div class="ibview ibin" id="vinbox" hidden>
       <aside class="ibp" aria-label="People">
         <div class="ibph"><input id="q" type="search" placeholder="Search people">
           <div class="chips" id="fchips"><button type="button" class="on" data-f="all">All <em id="c-all"></em></button><button type="button" data-f="nudge">Needs a nudge <em id="c-nudge"></em></button><button type="button" data-f="unopened">Not opened <em id="c-unopened"></em></button><button type="button" data-f="opened">Reading <em id="c-opened"></em></button><button type="button" data-f="signed">Signed <em id="c-signed"></em></button><button type="button" data-f="canceled">Canceled <em id="c-canceled"></em></button></div>
