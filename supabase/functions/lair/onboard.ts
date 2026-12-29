@@ -2018,6 +2018,12 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const m = await obSession(req); if (!m) return json(req, { error: "Please sign in again." }, 401);
     if (!["steve", "aneesh"].includes(await leaderOf(m.email))) return json(req, { error: "Only Steve and Aneesh can do that." }, 403);
     const n = url.searchParams.get("n") || "", bytes = new Uint8Array(await req.arrayBuffer());
+    // Drawings for her pages (webp, under 3 MB) go in the same place. The page names the one it wants, so nothing changes until the page does.
+    if (/^art-[a-z0-9-]{2,30}$/.test(n)) {
+      const t = (x: number) => new TextDecoder().decode(bytes.slice(x, x + 4)); if (bytes.length > 3e6 || t(0) !== "RIFF" || t(8) !== "WEBP") return json(req, { error: "That isn't a webp picture under 3 MB. Nothing changed." }, 400);
+      const name = `${n}-${token().slice(0, 8)}.webp`, { error } = await db.storage.from("kit").upload(name, bytes, { contentType: "image/webp", cacheControl: "31536000" });
+      return error ? json(req, { error: "It didn't save. Try again." }, 500) : json(req, { ok: true, url: db.storage.from("kit").getPublicUrl(name).data.publicUrl });
+    }
     if (!/^(day|night)(-(text|read|door))?$/.test(n) || bytes.length > 12e6 || new TextDecoder().decode(bytes.slice(4, 8)) !== "ftyp") return json(req, { error: "That isn't an mp4 under 12 MB. Nothing changed." }, 400);
     await db.storage.createBucket("kit", { public: true }).catch(() => null);
     const name = `zara-${n}-${token().slice(0, 8)}.mp4`, { error } = await db.storage.from("kit").upload(name, bytes, { contentType: "video/mp4", cacheControl: "31536000" });
