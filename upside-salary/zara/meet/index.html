@@ -3,7 +3,7 @@
 <style>/* Her camera in a meeting. Shown at 1280 by 720. Her real films: she listens, looks up and talks when she talks, and says what she is. */
 @font-face{font-family:Geist;src:url(../geist.woff2) format("woff2");font-weight:100 900}
 body{margin:0;height:100vh;background:#fdfdfd;overflow:hidden;font:500 30px Geist,Arial,sans-serif;color:#14161b}
-#t{position:absolute;inset:0;transform:scale(1.55);transform-origin:50% 22%}#t.n{transform-origin:51% 28%}#t video,#t canvas,#t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s linear;filter:grayscale(1) contrast(1.05) brightness(1.06)}#t .on,#t img{opacity:1}.sun{position:absolute;inset:0;mix-blend-mode:multiply;background:#8c8c8c;opacity:0}
+#t{position:absolute;inset:0;transform:scale(1.55);transform-origin:50% 22%}#t.n{transform-origin:51% 28%}#t video,#t canvas,#t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s linear;filter:grayscale(1) contrast(1.06) brightness(1.08)!important}#t .on,#t img{opacity:1}.sun{position:absolute;inset:0;mix-blend-mode:multiply;background:#8c8c8c;opacity:0}
 p{position:fixed;left:32px;bottom:30px;margin:0;background:#fff;border-radius:99px;padding:14px 26px 14px 22px;box-shadow:0 8px 30px -8px rgba(22,30,54,.3);display:flex;gap:14px;align-items:center}p::before{content:"";width:16px;height:16px;border-radius:50%;background:#e2553d;animation:b 1.8s infinite}p.go::before{background:#1fae6a;animation-duration:.6s}@keyframes b{50%{opacity:.35}}
 </style></head><body><div id="t"></div><p>AI taking notes</p>
 <script src="../live.js"></script>
