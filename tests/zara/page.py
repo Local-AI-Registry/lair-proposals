@@ -50,6 +50,11 @@ with sync_playwright() as p:
     for sel in ('#tile', '.zt h2', '#zwh'):
         g = page(dash(), 'zara/'); g.click(sel, position=dict(x=20, y=8)); g.wait_for_timeout(300); ok(g.inner_text('#room h2 >> nth=0') == 'Work habits' and g.locator('#ovs .mo').count() == 1 and g.locator('#hrS').count() == 1 and not g.errs, f'{sel} opens Work habits', g.errs); g.close()
     g = page(dash(), 'zara/?v=resume'); ok(g.locator('#hrS').count() == 0 and g.locator('[data-skadd]').count() == 2, 'The resume takes new skills and has no hours'); g.click('[data-skadd=skill]'); ok(g.is_visible('#skn'), 'Add expertise opens a form'); g.close()
+    # her wave: the film has to be what you see in the doorway, not something playing under the still
+    for w, h in ((1440, 900), (390, 844)):
+        g = page(dash(), 'zara/', w); g.set_viewport_size(dict(width=w, height=h))
+        r = g.evaluate("(()=>{const G=document.querySelector('#gate'),o=G.querySelector('.opn'),v=G.querySelector('.ins video'),i=G.querySelector('.ins img');document.querySelector('#app').hidden=true;G.hidden=false;G.classList.remove('go');G.classList.add('opd','hl');v.classList.add('on');G.querySelector('.lef').style.display='none';const a=o.getBoundingClientRect(),b=v.getBoundingClientRect(),x=document.elementsFromPoint(a.x+a.width*.6,a.y+a.height*.4),top=x.indexOf(v);return{fit:Math.abs(a.y-b.y)<2&&Math.abs(a.height-b.height)<2&&a.height>200,top:top>-1&&top<x.indexOf(i)}})()")
+        ok(r['fit'] and r['top'], f'{w} her wave film fills the doorway, on top', r)
     # the live screen's styles stay inside the glass. Its short class names once broke the phone in her feed.
     import re as _r; css = open('/home/claude/lair-proposals/upside-salary/zara/zara.css').read(); js = open('/home/claude/lair-proposals/upside-salary/zara/monitor.js').read(); own = {c for m in _r.findall(r'class="([^"$]+)', js) for c in m.split()} - {'mo', 'cur'}
     loose = [x for x in _r.findall(r'(?:^|[}\n,])\.([a-z][\w-]*)', css[css.index('/* Over her shoulder */'):css.index('.mx1{')]) if x in own and not x.startswith(('ov', 'mo'))]; ok(not loose, 'Live screen styles never leak', loose)
