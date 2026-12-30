@@ -23,7 +23,7 @@ Meet the team from Google, Microsoft, Allergan, Galderma, Evolus and Revance.
 - **Precious Ogar**, Product and Marketing Design. Lead Product Designer at Acumen Digital. [LinkedIn](https://www.linkedin.com/in/ogarpre/)
 - **Om Arya**, Product and Marketing Design. Previously Product Designer at Revance. [LinkedIn](https://www.linkedin.com/in/omaryaa/)
 - **Yevhen Saienko**, Developer. Founder and CEO of WebMagic. [LinkedIn](https://www.linkedin.com/in/yevheniysaienko/)
-- **Johnny Moon**, AI Video and Content Creator. Previously at Dynasty Jewelers.
+- **Johnny Moon**, AI Video and Content Creator. Previously at Dynasty Jewelers. [LinkedIn](https://www.linkedin.com/in/johnny-moon-5b4123340/)
 
 ## Where our team has worked
 
