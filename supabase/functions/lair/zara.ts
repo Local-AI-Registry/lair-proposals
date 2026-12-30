@@ -2196,7 +2196,7 @@ export async function dash(b: Any, meRow: Any) {
   if (b.action === "share") if (b.link) { const f = await fileOf(b.id); if (!f || !boss) return { error: "That file isn't here." }; return { ok: true, url: await shareLink(f.id, "link", [TEAM_PHONES.steve.name, TEAM_PHONES.aneesh.name]) }; }
   if (b.action === "card") {
     if (!boss) return { error: "Only Steve and Aneesh can do this." };   // fix the name and face on her texts, then send this boss her new card
-    const r = await syncName(); await set("card", { v: r.ok ? CARD_V : "", ...r, at: nowIso() }); const bp = await person({ email: String(meRow.email).toLowerCase() }), sent = !!bp && await textPerson(bp, r.ok ? "New card, same number... save me as Zara and you're all set." : "Here's my new card... save me as Zara and you're all set.", "auto", true);
+    const r = await syncName(); await set("card", { v: r.ok ? CARD_V : "", ...r, at: nowIso() }); const bp = await person({ email: String(meRow.email).toLowerCase() }), sent = !!bp && await textPerson(bp, "Here's my card... save it and you're all set.", "auto", true);
     return { ok: true, said: r.ok ? "Her name and photo are updated." : `Her name didn't update: ${r.why}`, before: r.before, after: r.after, why: r.why, sent };
   }
   if (b.action === "cap") { const n = Math.round(Number(b.usd)); if (!CAPS.includes(n)) return { error: "Pick one of the amounts. Nothing changed." }; await setCap(n, meRow.name || "A boss"); return { ok: true, said: `Saved. She stops at $${n} a month.` }; }
