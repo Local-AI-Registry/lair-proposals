@@ -318,7 +318,7 @@ export async function lookUp(p: Any) {
   const g = await search("z-lookup", `Search the public web for the professional profile of ${p.name}${hint ? ` (${hint})` : ""}${p.role === "boss" ? " of Lumis Cognition and Local AI Registry, Irvine CA" : ""}. Look for their LinkedIn headline, company page, talks and articles.
 Only professional, public things. Never include a home address, family, health, religion, politics, money, legal trouble or anything a person would find creepy to hear back.
 If several people share this name and nothing ties one of them to the hint, match is "low" and everything else stays empty.
-Reply with JSON only: {"match":"high|low","headline":"","company":"","school":"","city":"","interests":[up to 3 professional or public interests],"recent":[up to 2 recent public things],"presents":"one line: how they present themselves and the tone they use"}`);
+Reply with JSON only: {"match":"high|low","headline":"","company":"","school":"","city":"","interests":[up to 3 professional or public interests],"recent":[up to 2 recent public things],"presents":"one line: how they present themselves and the tone they use"}`, whoIs(p));
   const f = g?.o; if (!g || !f) return null;
   const sources = g.sources;
   if (!sources.length) f.match = "low";   // nothing real behind it
@@ -405,8 +405,8 @@ export async function readUp(p: Any, given: Any = null, quiet = false): Promise<
     const dom = String(p.email || "").split("@")[1] || "", hint = [p.company, dom && !/gmail|yahoo|icloud|outlook|hotmail|aol|live|me\.com|msn/.test(dom) ? dom : "", p.hint, p.email ? `email ${p.email}` : ""].filter(Boolean).join(", ");
     const g = await search("z-lookup", `Search the public web for the work profile of ${p.name}${hint ? ` (${hint})` : ""}. Look for their LinkedIn headline, company page, talks and articles.
 Only professional, public things. Never include a home address, age, family, health, religion, politics, money or legal trouble.
-If several people share this name and nothing ties one of them to the hint, sure is false and everything else stays empty. Never blend 2 people. Never guess.
-Reply with JSON only: {"sure":true or false,"role":"current job title","company":"","city":"City, ST where they work","years":number of years in this line of work or 0,"sells":"what they sell or do and to whom, under 15 words","school":"","jobs":[up to 4 past and present {"t":"title","o":"company","s":"start year","e":"end year or empty if now"}],"likes":[up to 3 professional or public interests],"presents":"1 line on the tone they use in public"}`);
+sure is true only if the notes point to 1 person who fits the hint, by email, company or line of work. If the notes say they can't tell, or it could be someone else with the same name, sure is false and everything else stays empty. Never blend 2 people. Never guess.
+Reply with JSON only: {"sure":true or false,"role":"current job title","company":"","city":"City, ST where they work","years":number of years in this line of work or 0,"sells":"what they sell or do and to whom, under 15 words","school":"","jobs":[up to 4 past and present {"t":"title","o":"company","s":"start year","e":"end year or empty if now"}],"likes":[up to 3 professional or public interests],"presents":"1 line on the tone they use in public"}`, whoIs(p));
     const f = g?.o; if (!g || !f) return null;
     if (!g.sources.length) f.sure = false;   // nothing real behind it
     asked = g.q[0] || `${p.name} ${p.company || ""}`.trim(); src = g.sources;
@@ -2103,9 +2103,11 @@ export async function sharedFile(k: string) {
 /* ---------- her work day ---------- */
 // 2 steps, always. Asked for JSON and a search at once, Gemini answers from memory and sends back no sources, and then nothing it says can be
 // trusted. So first it searches and writes plain notes, which come with the pages it read. Then the notes become the JSON.
-async function search(kind: string, q: string) {
+// The question for step 1 stays short. Long rules make it skip the search and answer from memory (checked Dec 30, 2026).
+const whoIs = (p: Any) => `Use Google Search now. Who is ${p.name}, who works in sales or runs a practice${p.company ? ` (${p.company})` : ""}?${p.email ? ` Their email is ${p.email}.` : ""} Find their current job title, company, city, past jobs and what they sell. Write plain notes. If several people share the name, say which one fits and why, or say you can't tell.`;
+async function search(kind: string, q: string, find = "") {
   if (await noSearch()) return null;
-  const g = await gemini(kind, { contents: [{ role: "user", parts: [{ text: `Use Google Search now. Don't answer from memory.\n\n${q}\n\nFor this step only: no JSON. Write plain notes with every fact you found that helps, and which page each came from. If the pages don't answer it, say so.` }] }], tools: [{ google_search: {} }] }); if (!g.ok) return null;
+  const g = await gemini(kind, { contents: [{ role: "user", parts: [{ text: find || `Use Google Search now. ${q.split(/\n?[^.\n]*(?:Reply|Return)[^.\n]*JSON/)[0].trim().slice(0, 900)}\nWrite plain notes with the facts you found.` }] }], tools: [{ google_search: {} }] }); if (!g.ok) return null;
   const gm = g.j?.candidates?.[0]?.groundingMetadata || {}, sources = (gm.groundingChunks || []).map((c: Any) => ({ t: String(c.web?.title || "").slice(0, 80), u: String(c.web?.uri || "") })).filter((s: Any) => s.t).slice(0, 5);
   const o = await ask(kind, "Turn notes from a web search into the JSON that was asked for. Use only facts in the notes. If the notes don't say it, leave it empty. Return JSON only.", `What was asked:\n${q}\n\nNotes from the search:\n${g.text.slice(0, 9000)}`, 1500, 0.2);
   return { o, text: g.text, q: (gm.webSearchQueries || []).slice(0, 4), sources };
