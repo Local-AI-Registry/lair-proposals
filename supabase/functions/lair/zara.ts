@@ -18,11 +18,13 @@ const when = (s: string) => new Date(s).toLocaleString("en-US", { timeZone: "Ame
 export const PLACE = "Irvine, California";
 // Her fixed bills, read from each account on the day below. Change both together.
 const BILLS_ON = "Dec 29", BILLS = [
-  { t: "Phone and texting", now: 328, s: "Blooio. New number $289, old number $39." },
-  { t: "Database", now: 25, s: "Supabase Pro. Backed up every day." },
-  { t: "Web pages", now: 1.87, s: "GitHub, this month so far." },
-  { t: "Email", now: 0, s: "Resend free plan, 3,000 a month." },
+  { t: "Phone and texting", now: 328, s: "Blooio. New number $289, old number $39.", u: "https://app.blooio.com/dashboard/org_5ClPkJWckhm_4md8wYVv1/billing" },
+  { t: "Database", now: 25, s: "Supabase Pro. Backed up every day.", u: "https://supabase.com/dashboard/org/hsicbmzkswcngjqsmuaq/billing" },
+  { t: "Web pages", now: 1.87, s: "GitHub, this month so far.", u: "https://github.com/organizations/Local-AI-Registry/settings/billing" },
+  { t: "Email", now: 0, s: "Resend free plan, 3,000 a month.", u: "https://resend.com/settings/billing" },
 ];
+// Pay as she goes: no fixed price, so they share the AI line on the bill.
+const BILLS_MORE = [["Google AI", "https://console.cloud.google.com/billing"], ["Recall, for meetings", "https://us-west-2.recall.ai/dashboard/billing"], ["Browserbase, her browser", "https://www.browserbase.com/settings"]];
 const RATE = 0.25, CAP = 2;
 // When she answers people. A boss can change it on her resume page (zara_state "hours"). Read again at most once a minute.
 let DAY_START = 9, DAY_END = 17, hrsAt = 0;
@@ -2494,7 +2496,7 @@ export async function dash(b: Any, meRow: Any) {
     energy: Math.max(0, Math.min(100, Math.round(bud.left / CAP * 100))), refill: nextHour(), breath: Date.parse(rest.until || 0) > Date.now() ? rest.until : "", tired: bud.left < 0.03, idle: did1,
   };
   // What she costs us this calendar month. AI is counted from the tokens at Google's paid prices, though the key is on the free plan.
-  const cost = { ai: dt.spent, cap: dt.cap, caps: CAPS, month: monthName(), bills: BILLS, on: BILLS_ON }, off = (m: Any) => offLine({ ...dt, mode: m, back: m === "away" && dt.mode !== "away" ? backDay(7) : dt.back }, "Dana");
+  const cost = { ai: dt.spent, cap: dt.cap, caps: CAPS, month: monthName(), more: BILLS_MORE, bills: BILLS, on: BILLS_ON }, off = (m: Any) => offLine({ ...dt, mode: m, back: m === "away" && dt.mode !== "away" ? backDay(7) : dt.back }, "Dana");
   const dutyView = { mode: dt.mode, back: dt.back ? dayName(dt.back) : "", cover: dt.cover, covers: Object.entries(TEAM_PHONES).map(([k, v]) => [k, firstName(v.name)]), away: off("away"), gone: off("gone"), days: [1, 3, 7, 14].map((n) => [n, dayName(backDay(n))]) };
   const desk = dsk;
   // The hours she really worked in the last 7 days, from what she did and every time she had to think.

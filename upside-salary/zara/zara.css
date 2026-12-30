@@ -404,3 +404,4 @@ button.hero{display:block;width:100%;border:0;text-align:left;cursor:pointer}.he
 /* her screen, full size: the same live screen as the small one */
 #dkbig{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:default;color:#14161b}#dkbig .dk-b{display:none}#dkbig .dk-v{border-radius:12px}
 @media(max-width:759px){.sts .row{grid-template-columns:1fr 1fr 1fr}.sts .row .b2{padding:0 4px;font-size:14px}}
+.byl{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:2px}.byl a{display:inline-flex;align-items:center;min-height:34px;font-size:15px;font-weight:500;color:#9db8ff;text-decoration:underline;text-underline-offset:3px}

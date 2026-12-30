@@ -128,9 +128,9 @@ function timecard(D, h) {
 }
 /* ours only: what she costs now, the most she can cost, and the same on plans meant for business */
 function costs(D, h) {
-  const c = D.cost, sum = c.bills.reduce((a, b) => a + b.now, 0), line = (t, s, a, b) => `<tr><th scope="row">${t}<small>${s}</small></th><td>${a}</td><td>${b}</td></tr>`, pct = Math.min(100, c.ai / c.cap * 100);
+  const c = D.cost, sum = c.bills.reduce((a, b) => a + b.now, 0), pay = l => `<span class="byl">${l.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</span>`, line = (t, s, a, b, l = []) => `<tr><th scope="row">${t}<small>${s}</small>${l.length ? pay(l) : ''}</th><td>${a}</td><td>${b}</td></tr>`, pct = Math.min(100, c.ai / c.cap * 100);
   return `<h3>What she costs us</h3><section class="int">
-  <table class="ct"><thead><tr><th scope="col">${c.month}</th><td>So far</td><td>Most</td></tr></thead><tbody>${c.bills.map(b => line(b.t, b.s, usd(b.now), usd(b.now))).join('')}${line('AI and meetings', 'Google and Recall. We pay for what she uses.', c.ai < .01 ? 'under 1¢' : usd(c.ai), usd(c.cap))}</tbody><tfoot><tr><th scope="row">Total</th><td>${usd(sum + c.ai)}</td><td>${usd(sum + c.cap)}</td></tr></tfoot></table>
+  <table class="ct"><thead><tr><th scope="col">${c.month}</th><td>So far</td><td>Most</td></tr></thead><tbody>${c.bills.map(b => line(b.t, b.s, usd(b.now), usd(b.now), b.u ? [['Open billing', b.u]] : [])).join('')}${line('AI and meetings', 'We pay for what she uses. Open the billing for:', c.ai < .01 ? 'under 1¢' : usd(c.ai), usd(c.cap), c.more || [])}</tbody><tfoot><tr><th scope="row">Total</th><td>${usd(sum + c.ai)}</td><td>${usd(sum + c.cap)}</td></tr></tfoot></table>
   <p>Her phone is most of it. The old number can go once everyone has moved.</p>${c.on ? `<p class="osn">Bills last checked ${c.on}.</p>` : ''}
   <h4>Monthly AI cap</h4><div class="bar"><i style="width:${pct}%"></i></div><p>${c.ai < .01 ? 'Under 1 cent' : usd(c.ai)} used of ${usd(c.cap)} in ${c.month}. At the cap she stops and tells people she’s off until the 1st.</p>
   <div class="chp" role="group" aria-label="Monthly AI cap">${c.caps.map(n => `<button type="button" data-cap="${n}" aria-pressed="${n === c.cap}"${D.boss ? '' : ' disabled'}>$${n}</button>`).join('')}</div>${h.note('cap')}</section>`;
