@@ -3,7 +3,7 @@
 (() => {
 /* The address customers invite. Steve picks it. Until then Zara texts it to them. */
 const HELP = '';
-const ZARA = '+19496597004', $ = q => document.querySelector(q), E = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const ZARA = '+18584150652', $ = q => document.querySelector(q), E = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const I = { web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', page: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.500h.01"/>', pin: '<path d="M12 21s7-6.200 7-11a7 7 0 1 0-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/>', graph: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', phone: '<path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>' };
 /* who runs their domain, email and site, from public records */
 const NS = [[/domaincontrol\.com/, 'GoDaddy'], [/registrar-servers\.com|namecheaphosting/, 'Namecheap'], [/cloudflare\.com/, 'Cloudflare'], [/squarespacedns|nsone\.net/, 'Squarespace'], [/wixdns\.net/, 'Wix'], [/dns-parking\.com|hostinger/, 'Hostinger']];
