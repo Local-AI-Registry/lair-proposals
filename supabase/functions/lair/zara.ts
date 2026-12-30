@@ -414,6 +414,8 @@ Reply with JSON only: {"sure":true or false,"role":"current job title","company"
     asked = g.q[0] || `${p.name} ${p.company || ""}`.trim(); src = g.sources;
     bio = cleanBio(f.sure ? { ...f, src: "Public web" } : { sure: false, src: "Public web" });
   }
+  // A search that comes up empty never wipes out what we already knew.
+  if (!bio.sure) { const old = await get(bioKey(p.id), null); if (old?.sure) { if (!quiet) await setNow("desk", working() ? "At my desk" : "Working late"); return old; } }
   if (!given && !quiet) await setNow("desk", working() ? "At my desk" : "Working late");
   const v = { ...bio, seen: src.length, talk: await talkNote(p, bio) }; await set(bioKey(p.id), v);
   if (bio.sure && !quiet) await log({ kind: "research", title: `Read up on ${p.name}`, body: [bio.role && `${bio.role}${bio.company ? " at " + bio.company : ""}`, bio.sells].filter(Boolean).join(". "), person_id: p.z?.id || null, data: { q: [asked || p.name], sources: src, inv: p.inv || null, ...(src.length ? await proof(`"${p.name}" ${bio.company || p.company || ""}`.trim(), src, p.name.trim()).then((att) => att.length ? { att } : {}) : {}) } });
