@@ -20,12 +20,9 @@ for f in ['zara.webp', 'logos.webp']: shutil.copy(f'{A}/art/{f}', f'{C}/art/{f}'
 for f in ['garamond.woff2', 'garamondb.woff2']: shutil.copy(f'{A}/fonts/{f}', f'{C}/fonts/{f}')
 PY
 rm -rf $S/jobs; cp -r $U/jobs $S/jobs
-cp $U/team/team.js $S/team.js; cp $U/team/index.html $S/index.html
+rm -f $S/team.js; cp $HERE/../src/moved.html $S/index.html   # the old console is retired. Everything lives in /zara/
 cd $S && python3 - <<'PY'
 import glob
-s=open('index.html').read().replace('href="../?team=1"','href="join/?team=1"').replace("'upside-salary-team'","'salesops-team'"); open('index.html','w').write(s)
-x=open('index.html').read().replace('../terms.js','join/terms.js'); open('index.html','w').write(x)
-s=open('team.js').read().replace('https://proposals.localairegistry.com/upside-salary/','https://salesops.localairegistry.com/join/'); open('team.js','w').write(s)
 for f in glob.glob('join/**/*.html',recursive=True)+glob.glob('corporate/*.html'):
     s=open(f).read().replace("'upside-salary","'salesops-join").replace('<meta name="robots" content="noindex">','<meta name="robots" content="noindex,nofollow">'); open(f,'w').write(s)
 PY

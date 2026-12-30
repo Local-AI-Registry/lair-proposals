@@ -197,3 +197,6 @@ When Zara is missing something, she acts like a person: checks what's on file, t
 - **Nothing she writes is a dead end.** It has a person who gets it or a button that starts it. No filler to look busy: with nothing useful left, `oneThing` stops. Ideas have a Do it button that sends her the idea as a boss ask.
 - **Keep it simple (Steve, Dec 29).** Home is 2 things: what needs you, then her newsfeed. The grid button is your agents (the apps). Her face holds her 6 settings: Resume, Culture book (goals, rules and reviews live inside), Cabinet, Keys, Payroll, Back office. Before adding a page or card, put it in one of these.
 - **Her card has 1 job: make her feel real.** Full picture with her name on it, a tiny moving screen, live local time, phone, email, home, hobby, hours. Never a status, a to-do or a setup warning. Keep it under a third of the column so Contacts wins.
+
+- **The old console is retired (Dec 29).** `/` sends people to `/zara/`. Adding a person is `zara/add.js`, built into the page. Never put 1 of our pages inside another in a frame, and never link back to an old page.
+- **`said(p)` is the only way to read what was said to someone.** It joins her record and the partner site's record. Never read just 1. Lists sort by newest message only.
