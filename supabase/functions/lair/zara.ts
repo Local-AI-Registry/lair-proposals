@@ -1931,7 +1931,7 @@ export async function tryLinks() {
 // What she can and can't do today, and what turns the rest on.
 async function abilities() {
   const L = await get("links", {}), badMeet = !!env("RECALL_KEY") && L.meet?.on === false && [401, 403].includes(L.meet.status);
-  const g = await get("google", null), off = !await searchWorks(), { data: u } = await db.from("ob_ai_usage").select("ok,err").order("at", { ascending: false }).limit(12), first = (u || []).find((x: Any) => x.ok || /prepay|credit|billing/i.test(x.err || "")), broke = !!first && !first.ok;
+  const g = await get("google", null), off = !await searchWorks(), { data: u } = await db.from("ob_ai_usage").select("ok,err").eq("grounded", false).order("at", { ascending: false }).limit(12), first = (u || []).find((x: Any) => x.ok || /prepay|credit|billing/i.test(x.err || "")), broke = !!first && !first.ok;
   return [
     { id: "ai", on: !broke, name: "Think and write", why: broke ? /exceeded your current quota/i.test(first.err || "") ? "She hit the limit on Google's free AI plan. Turn on billing and she can write again." : "Her AI credit ran out. She can't write or reply until you add more." : "She can plan, write and answer.", btn: "Add credit", link: "https://aistudio.google.com/projects", urgent: broke },
     { id: "text", on: !!env("BLOOIO_KEY"), name: "Text people", why: "She texts people she's met. Texts to grow the team wait for your yes." },

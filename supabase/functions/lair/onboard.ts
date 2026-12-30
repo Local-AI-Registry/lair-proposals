@@ -13,17 +13,26 @@ export const herLine = () => { const n = env("OB_SMS_NUMBER") || ""; return env(
 export const lineKey = () => env("BLOOIO_KEY2") || env("BLOOIO_KEY"), lineKeys = () => [...new Set([env("BLOOIO_KEY2"), env("BLOOIO_KEY")].filter(Boolean))] as string[];
 export const ownLine = () => !!(env("BLOOIO_KEY2") || env("BLOOIO_OWN_LINE"));
 export const isHers = (x: string) => !!x && (x === OLD_LINE || x === normPhone(herLine() || ""));
-// People who only know the old number hear about the new one once, inside the next real text. Never a blast.
-async function newNumber(to: string): Promise<boolean> {
-  if (normPhone(herLine() || "") !== NEW_LINE || !/^\+1\d{10}$/.test(to)) return false;
-  let { data: l } = await db.from("zara_state").select("v").eq("k", "line").maybeSingle();
-  if (!l?.v?.old) {
+// A new number starts from zero with everyone: until they write to it, Blooio won't let it send links or cards. So people she
+// already talks to stay on the old number, where that all works. They hear about the new one once, with her card, inside the next
+// real text. The first time they write to the new one, they move over for good. Anyone new starts on the new one.
+type Way = { keys: string[]; note: boolean; told: () => Promise<void> };
+async function wayTo(to: string): Promise<Way> {
+  const all = lineKeys(), done = async () => {};
+  if (/^grp_/.test(to)) return { keys: all, note: false, told: done };
+  if (all.length < 2 || normPhone(herLine() || "") !== NEW_LINE || !/^\+1\d{10}$/.test(to)) return { keys: [lineKey()], note: false, told: done };
+  const save = (v: any) => db.from("zara_state").upsert({ k: "line", v, at: new Date().toISOString() });
+  const { data: l } = await db.from("zara_state").select("v").eq("k", "line").maybeSingle(); let v: any = l?.v;
+  if (!v?.stay) {
     const { data: a } = await db.from("ob_invites").select("phone").eq("sms_sent", true).limit(1000), { data: b } = await db.from("zara_people").select("phone").not("last_out_at", "is", null).limit(1000);
-    l = { v: { old: [...new Set([...(a || []), ...(b || [])].map((x: any) => normPhone(x.phone || "")).filter((x: string) => /^\+1\d{10}$/.test(x)))] } };
+    v = { stay: [...new Set([...(a || []), ...(b || [])].map((x: any) => normPhone(x.phone || "")).filter((x: string) => /^\+1\d{10}$/.test(x)))], told: [] }; await save(v);
   }
-  const know = l!.v.old.includes(to); if (know || !l!.v.saved) await db.from("zara_state").upsert({ k: "line", v: { old: l!.v.old.filter((x: string) => x !== to), saved: 1 }, at: new Date().toISOString() });
-  return know;
+  if (!v.stay.includes(to)) return { keys: [all[0]], note: false, told: done };
+  const r = await fetch(`https://api.blooio.com/v2/api/chats/${encodeURIComponent(to)}/messages?direction=inbound&limit=1`, { headers: { authorization: `Bearer ${all[0]}` }, signal: AbortSignal.timeout(8000) }).then((x) => x.ok ? x.json() : null).catch(() => null);
+  if (r?.messages?.length) { await save({ ...v, stay: v.stay.filter((x: string) => x !== to) }); return { keys: [all[0]], note: false, told: done }; }
+  return { keys: [all[1]], note: !(v.told || []).includes(to), told: async () => { await save({ ...v, told: [...(v.told || []), to] }); } };
 }
+const shown = (n: string) => { const d = n.replace(/^\+1/, ""); return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`; };
 export const token = () => crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
 const clientIp = (req: Request) => (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "").split(",")[0].trim();
 // Test invites ("ZZ Test" name, 555 phone numbers) never reach Slack, email or real phones.
@@ -862,9 +871,9 @@ export async function smsSend(to: string, body: string, card = false, tries = 1)
   if (!to) { LAST_SMS_ERR = "no phone"; return false; }
   if (/\+1555\d{7}/.test(to)) { console.log("dry-run text", to, body.slice(0, 80)); return !/FAILTEST/.test(body); }
   if (env("BLOOIO_KEY")) {
-    // Every text goes out from her own line. A group started on the old line only has the old line in it, so that one is tried second.
-    const keys = /^grp_/.test(to) ? lineKeys() : [lineKey()]; let key = keys[0];
-    if (tries >= 0 && await newNumber(to).catch(() => false)) { body = `Hey, it's Zara... this is my new number, so save this one!\n\n${body}`; card = true; }
+    // A group started on the old line only has the old line in it, so for groups that one is tried second.
+    const way = await wayTo(to).catch(() => ({ keys: [lineKey()], note: false, told: async () => {} } as Way)), keys = way.keys, said = body; let key = keys[0];
+    if (way.note) { body = `${body}\n\nOh and I got my own number... ${shown(NEW_LINE)}. Save my card and text me there from now on!`; card = true; }
     // iMessage (blue bubble) via Blooio; one idempotency key per recipient + text so retries don't double-send.
     const idem = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(to + "|" + body)))).slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
     const vc = card && herLine() ? { attachments: [{ url: "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard?v=" + CARD_V, name: "Zara Fontaine.vcf" }] } : {};
@@ -876,12 +885,12 @@ export async function smsSend(to: string, body: string, card = false, tries = 1)
     // A 429 can also mean "they haven't written back yet". Waiting doesn't help with that one, so it isn't tried again.
     if (r?.status === 429 && !/before the recipient|consecutive|streak/i.test(await r.clone().text().catch(() => ""))) { await new Promise((ok) => setTimeout(ok, env("Z_FAST") ? 5 : 12000)); r = await go({}, "ob-"); }
     if (r && !r.ok && keys[1] && r.status !== 429) { key = keys[1]; r = await go({}, "ob3-"); }
-    if (r && r.ok) return true;
-    const err =r ? (await r.text().catch(() => "")).slice(0, 300) : "no response";
+    if (r && r.ok) { if (way.note) await way.told().catch(() => null); return true; }
+    const err = r ? (await r.text().catch(() => "")).slice(0, 300) : "no response";
     console.log("blooio send failed", r?.status, err);
     LAST_SMS_ERR = `${r?.status || ""} ${err}`.trim();
     // Right after their first reply Blooio can still treat the chat as new for a few seconds. Wait and try again.
-    if (tries > 1 && /conversation_content_restricted/.test(err)) { await new Promise((ok) => setTimeout(ok, 4000)); return await smsSend(to, body, card, tries - 1); }
+    if (tries > 1 && /conversation_content_restricted/.test(err)) { await new Promise((ok) => setTimeout(ok, 4000)); return await smsSend(to, said, card, tries - 1); }
   }
   if (env("TEXTBEE_KEY") && env("TEXTBEE_DEVICE")) {
     const r = await fetch(`https://api.textbee.dev/api/v1/gateway/devices/${env("TEXTBEE_DEVICE")}/send-sms`, { method: "POST",
