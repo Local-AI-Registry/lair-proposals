@@ -7,10 +7,10 @@
 const hl=new Image(),wall=new Promise(y=>{setTimeout(y,4000);hl.onload=hl.onerror=()=>{g.classList.add('hl');y()}});hl.src=getComputedStyle(g).getPropertyValue('--hall').replace(/^\s*url\(["']?|["']?\)\s*$/g,'');let p=.06;const bar=x=>{p=Math.max(p,x);g.style.setProperty('--p',p)};window.Door={bar,film:Promise.all([wall,new Promise(y=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return y();setTimeout(y,2600);v.onerror=y;v.src='https://wuizvwjkxszawqvutceu.supabase.co/storage/v1/object/public/kit/zara-'+(n?'night-door-3c1eecfd':'day-door-b981f48e')+'.mp4';v.play().then(()=>{v.classList.add('on');bar(.55);y()}).catch(y)})])};bar(.12);setInterval(()=>{if(p<.92)bar(p+(.92-p)*.035)},90)})()</script><div class="gt"><div class="kn"><p role="status">Walking you in</p><i class="lbr"><u></u></i></div><div class="gs"><h1>Zara’s office</h1><p>Sign in with your work Google account.</p><div id="gbtn"></div><p class="err" id="gerr" role="alert"></p></div></div></section>
 <div id="app" hidden>
   <div id="top"></div><span id="live" hidden></span>
-  <div class="pn" id="zc"><div class="tile" id="tile"></div><div class="zt"><small>Zara Fontaine</small><b id="line"></b><span id="reach"></span></div></div>
+  <div class="pn" id="zc"><div class="tile" id="tile"></div><div class="zt"><h2>Zara Fontaine</h2><small>Sales Ops Director</small><b id="line"></b><dl id="reach"></dl></div></div>
   <section class="pn left" data-v="people">
-    <div class="ttl"><b>Rolodex <small id="pn"></small></b><button type="button" class="yes" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button></div>
-    <div class="fnd"><input id="q" type="search" placeholder="Search" aria-label="Search the Rolodex"><select id="who" aria-label="Show"></select></div>
+    <div class="ttl"><b>Contacts <small id="pn"></small></b><button type="button" class="yes" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button></div>
+    <div class="fnd"><input id="q" type="search" placeholder="Search" aria-label="Search contacts"><select id="who" aria-label="Show"></select></div>
     <ul id="people"></ul>
   </section>
   <section class="pn mid" data-v="day">
@@ -23,7 +23,7 @@ const hl=new Image(),wall=new Promise(y=>{setTimeout(y,4000);hl.onload=hl.onerro
     <div id="step" hidden></div>
     <form id="tell" hidden><input id="say" autocomplete="off" placeholder="Tell Zara what to do" aria-label="Tell Zara what to do"><button aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
   </section>
-  <aside class="right" data-v="mood"><div class="pn" id="mood"></div><div class="pn" id="stand" hidden></div><div class="pn" id="love"></div><div class="pn" id="plan"></div></aside>
+  <aside class="right" data-v="mood"><div class="pn" id="flow"></div><div class="pn" id="mood"></div><div class="pn" id="stand" hidden></div><div class="pn" id="love"></div></aside>
 </div>
 <dialog id="addd" aria-label="Add a person"><button type="button" id="addx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><iframe id="addf" title="Add a person"></iframe></dialog>
 <script src="../join/terms.js?v=1"></script><script src="live.js?v=3"></script><script src="desk.js?v=3"></script><script src="cv/people.js?v=4"></script><script>window.LumisCV={PEOPLE,resume,plot,wage,off}</script><script src="doc.js?v=4"></script><script src="office.js?v=29"></script><script src="top.js?v=1"></script><script src="zara.js?v=29"></script></body></html>

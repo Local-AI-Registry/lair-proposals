@@ -14,7 +14,7 @@ function resume(D, h) {
   const top = head('Resume', 'Who she is, and what she’s done.') + '<div class="row" style="margin:0 0 14px"><a class="b2" href="Zara-Fontaine-Resume.pdf" target="_blank" rel="noopener">Open the PDF</a></div>', z = window.LumisCV?.PEOPLE.find(p => p.id === 'zara'); if (!z) return top + '<p class="empty">Her resume didn’t load. Refresh to try again.</p>';
   const now = `<h4>Working now</h4><p><strong>Lumis Cognition and Local AI Registry</strong></p><p>December 2026 to now. Reports to Steve and Aneesh.</p>${did.length ? `<p class="nte">In the last 2 weeks</p><ul>${did.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`;
   const cv = LumisCV.resume({ ...z, tel: e(h.tel(D.number)), mail: e(D.email || 'lumiscognition.com/agents') }, 1).replace('src="art/', 'src="cv/art/').replace('<h4>Learned from', now + '<h4>Learned from');
-  return top + `<div class="cvh"><template><link rel="stylesheet" href="cv/style.css?v=1"><style>:host{display:block}.pg.rv{max-width:none;margin:0;box-shadow:none;background:#fff}h4,li,p{text-wrap:balance}</style><article class="pg rv">${cv}<p class="nte">Zara is AI. Steve and Aneesh can see everything she does.</p></article></template></div>`;
+  return top + `<div class="cvh"><template><link rel="stylesheet" href="cv/style.css?v=1"><style>:host{display:block}.pg.rv{max-width:none;margin:0;box-shadow:none;background:#fff}h4,li,p{text-wrap:balance}</style><article class="pg rv">${cv}<p class="nte">Zara is AI. Steve and Aneesh can see everything she does.</p></article></template></div>` + hours(D, h);
 }
 /* the website's styles stay inside her resume and never touch the office */
 const paint = el => { const c = el.querySelector('.cvh'), t = c?.querySelector('template'); if (t && !c.shadowRoot) c.attachShadow({ mode: 'open' }).append(t.content.cloneNode(true)); };
@@ -115,7 +115,7 @@ function payroll(D, h) {
   <div class="cpn"><strong>100% off</strong><div><b>Your discount card</b><span>Covers all of Zara’s pay.</span></div></div>
   <div class="due"><span>You pay this month</span><strong>$0.00</strong></div></article>
   ${timecard(D, h)}
-  ${D.duty ? timeOff(D, h) : ''}`;
+  `;
 }
 /* 7 days, 24 hours each, weekends too. A dark square is an hour she really worked. */
 function timecard(D, h) {
@@ -133,6 +133,11 @@ function costs(D, h) {
   <div class="ctw"><input type="radio" name="ct" id="ct1" checked><label for="ct1">Plans today</label><input type="radio" name="ct" id="ct2"><label for="ct2">Business plans</label>${tab('c1', 'now', 'Her phone bill is most of it. The site and database also run the rest of Sales Ops.')}${tab('c2', 'biz', 'What it costs once we move off free and personal plans.')}</div>
   <h4>Monthly AI cap</h4><div class="bar"><i style="width:${pct}%"></i></div><p>${c.ai < .01 ? 'Under 1 cent' : usd(c.ai)} used of ${usd(c.cap)} in ${c.month}. At the cap she stops and tells people she’s off until the 1st.</p>
   <div class="chp" role="group" aria-label="Monthly AI cap">${c.caps.map(n => `<button type="button" data-cap="${n}" aria-pressed="${n === c.cap}"${D.boss ? '' : ' disabled'}>$${n}</button>`).join('')}</div>${h.note('cap')}</section>`;
+}
+// When she answers people. She keeps working at night either way.
+function hours(D, h) {
+  const H = D.hrs || { s: 9, e: 17 }, t = x => `${(x + 11) % 12 + 1} ${x < 12 ? 'AM' : 'PM'}`, op = (a, b, v) => Array.from({ length: b - a + 1 }, (_, i) => a + i).map(x => `<option value="${x}"${x === v ? ' selected' : ''}>${t(x)}</option>`).join('');
+  return `<section id="hrs"><h3 class="h3">Her hours</h3><div class="toff"><p class="sub">She answers partners ${t(H.s)} to ${t(H.e)} Pacific, Monday to Friday. She works on her own list at night too. You and Aneesh can text her anytime.</p>${D.hrs && D.boss ? `<div class="hrs"><label>Starts<select id="hrS">${op(6, 11, H.s)}</select></label><label>Ends<select id="hrE">${op(15, 21, H.e)}</select></label></div><button type="button" class="yes" data-hrsv>Save her hours</button>${h.note('hrs')}` : ''}</div>${D.duty ? timeOff(D, h) : ''}</section>`;
 }
 function timeOff(D, h) {
   const d = D.duty, e = h.esc, bub = t => `<div class="sms"><p>${e(t)}</p></div>`, who = d.covers.find(x => x[0] === d.cover)?.[1] || 'Steve', no = D.boss ? '' : ' disabled';

@@ -165,19 +165,37 @@ function stand(i) {
   return ['', 'Warming up', `Read ${seen} of ${PG.length} pages so far. Let them keep going.`];
 }
 const inv = p => p?.invite_id ? L[p.invite_id] : null, nudge = i => i && !i.archived && !i.profile?.held && /^[yr]$/.test(stand(i)[0]);
-const WHO = [['all', 'All', () => true], ['nudge', 'Need a nudge', p => nudge(inv(p))], ['read', 'Reading', p => p.stage === 'Reading the package'], ['un', 'Not opened', p => p.stage === 'Invited'], ['new', 'Not contacted', p => p.held], ['sign', 'Signed', p => !!inv(p)?.signed_at], ['team', 'Team', p => /boss|team/.test(p.role)], ['gone', 'Canceled', p => p.gone]];
-const tags = (i, e, w) => { if (w) return '<span class="tgs"><em class="tg y">Answer at 9 AM</em></span>'; if (!i || i.archived) return ''; const m = (i.milestones || []).filter(m => m.missed).pop(), t = [e && /_in$/.test(e.kind) ? '<em class="tg b">New reply</em>' : '', i.signed_at && i.score?.pending ? '<em class="tg g">Sale to confirm</em>' : '', i.signed_at && m ? `<em class="tg y">Missed ${esc(String(m.label).replace(/^First /, 'first '))}</em>` : ''].filter(Boolean)[0]; return t ? `<span class="tgs">${t}</span>` : ''; };
+// Where each partner is: 0 candidate, 1 signed, 2 sending leads. Teammates and tests don't count.
+const mine1 = i => i && !i.archived && !i.team && !/^ZZ /.test(i.name), stage1 = i => !mine1(i) ? -1 : i.score?.leads > 0 ? 2 : i.signed_at ? 1 : 0;
+// Where they're stuck, if they are. 1 reason each, the first that's true.
+const began = i => i.last_seen_at && Date.parse(i.last_seen_at) > Date.parse(i.signed_at) + 36e5, stuck1 = i => { const s = stage1(i); return s < 0 || s === 2 ? '' : i.profile?.held ? 'new' : s === 1 ? began(i) ? '' : 'start' : !i.first_open_at ? 'un' : 'read'; };
+const WHO = [['all', 'All', () => true], ['nudge', 'Need a nudge', p => nudge(inv(p))], ['read', 'Reading', p => p.stage === 'Reading the package'], ['un', 'Not opened', p => p.stage === 'Invited'], ['new', 'No hello yet', p => p.held], ['cand', 'Candidates', p => stage1(inv(p)) === 0], ['start', 'Signed, not started', p => stuck1(inv(p)) === 'start'], ['lead', 'Sending leads', p => stage1(inv(p)) === 2], ['sign', 'Signed', p => !!inv(p)?.signed_at], ['sign2', 'Signed, no leads yet', p => stage1(inv(p)) === 1], ['team', 'Team', p => /boss|team/.test(p.role)], ['gone', 'Canceled', p => p.gone]];
+const tags = (i, e, w) => { if (w) return '<span class="tgs"><em class="tg y">Answer in the morning</em></span>'; if (!i || i.archived) return ''; const m = (i.milestones || []).filter(m => m.missed).pop(), t = [e && /_in$/.test(e.kind) ? '<em class="tg b">New reply</em>' : '', i.signed_at && i.score?.pending ? '<em class="tg g">Sale to confirm</em>' : '', i.signed_at && m ? `<em class="tg y">Missed ${esc(String(m.label).replace(/^First /, 'first '))}</em>` : ''].filter(Boolean)[0]; return t ? `<span class="tgs">${t}</span>` : ''; };
 function people() {
   const q = $('#q').value.toLowerCase(), last = {}; for (const e of D.feed) if (e.person_id && /^(text|email)_/.test(e.kind)) last[e.person_id] ||= e; const fresh = p => last[p.id] && /_in$/.test(last[p.id].kind) ? 1 : 0;
   const f0 = WHO.find(w => w[0] === who)[2], ok = p => !!p.gone === (who === 'gone') && f0(p), inviters = [...new Set(Object.values(L).filter(i => !i.archived).map(i => i.invited_by_name).filter(Boolean))].sort(), f = p => ok(p) && (!by || inv(p)?.invited_by_name === by), X = D.people.filter(p => f(p) && (!q || (p.name + ' ' + (p.company || '') + ' ' + (p.email || '') + ' ' + (p.phone || '') + ' ' + tel(p.phone)).toLowerCase().includes(q))).sort((a, b) => fresh(b) - fresh(a) || (last[b.id]?.at || '').localeCompare(last[a.id]?.at || '') || !!a.held - !!b.held || String(a.name).localeCompare(String(b.name)));
   $('#pn').textContent = X.length;
   if (document.activeElement !== $('#who')) $('#who').innerHTML = '<optgroup label="Where they are">' + WHO.map(([k, t, f]) => [k, t, D.people.filter(p => !!p.gone === (k === 'gone') && f(p)).length]).filter(x => x[2] || x[0] === 'all').map(([k, t, n]) => `<option value="${k}"${k === who && !by ? ' selected' : ''}>${k === 'all' ? 'Everyone' : t} (${n})</option>`).join('') + '</optgroup>' + (inviters.length > 1 ? '<optgroup label="Invited by">' + inviters.map(n => `<option value="by:${esc(n)}"${n === by ? ' selected' : ''}>${esc(n)}</option>`).join('') + '</optgroup>' : '');
-  $('#people').innerHTML = X.map(p => { const i = inv(p), st = i && stand(i); return `<li><button type="button" data-p="${p.id}" class="${p.id === sel ? 'on' : ''}">${av(p)}<div><b><span>${esc(p.name || tel(p.phone) || p.email)}</span><time>${short(last[p.id]?.at)}</time></b>${tags(i && /boss|team/.test(p.role) ? { ...i, milestones: [] } : i, last[p.id], p.waits)}<small>${esc((who === 'nudge' && st ? st[1] : '') || (/^email_/.test(last[p.id]?.kind || '') ? 'Email: ' + (last[p.id].data?.subject || last[p.id].body) : last[p.id]?.body) || p.stage || 'No messages yet')}</small></div><i class="dot ${tone(p.mood)}" title="${esc(p.mood?.word || 'Too soon to tell')}"></i></button></li>`; }).join('') || '<li class="empty">No one here.</li>';
+  const row = p => { const i = inv(p), st = i && stand(i), e = last[p.id], nw = e && /_in$/.test(e.kind), tg = tags(i && /boss|team/.test(p.role) ? { ...i, milestones: [] } : i, null, p.waits), md = p.mood?.word;
+    return `<li><button type="button" data-p="${p.id}" class="${p.id === sel ? 'on' : ''}${nw ? ' nw' : ''}">${av(p)}<div><b><span>${esc(p.name || tel(p.phone) || p.email)}</span><time>${e ? short(e.at) : ''}</time></b><small>${esc((who === 'nudge' && st ? st[1] : '') || (e ? (/_out$/.test(e.kind) ? 'Zara: ' : '') + (/^email_/.test(e.kind) ? e.data?.subject || e.body : e.body) : p.held ? '' : p.stage || 'No messages yet'))}</small>${tg}${md && p.mood.score < 55 ? `<em class="low">Feeling ${esc(md.toLowerCase())}</em>` : ''}</div></button></li>`; };
+  const az = l => l.sort((a, b) => String(a.name).localeCompare(String(b.name))), part = (t, l) => l.length ? `<li class="grp">${t} <span>${l.length}</span></li>` + l.map(row).join('') : '';
+  $('#people').innerHTML = part('Talking', X.filter(p => last[p.id])) + part('Quiet so far', az(X.filter(p => !last[p.id] && !p.held))) + part('No hello yet', az(X.filter(p => !last[p.id] && p.held))) || '<li class="empty">No one here.</li>';
 }
 const spark = l => { if (!l || l.length < 2) return ''; const n = l.length, X = i => 4 + i * 132 / (n - 1), Y = v => 64 - v * .58; return `<svg viewBox="0 0 140 70" aria-hidden="true"><path d="M${l.map((v, i) => X(i).toFixed(1) + ' ' + Y(v[1]).toFixed(1)).join('L')}"/><circle cx="${X(n - 1)}" cy="${Y(l[n - 1][1])}" r="5" fill="currentColor" stroke="#fff" stroke-width="3"/></svg>`; };
+// The whole partner flow in 1 look: candidates, signed, sending leads. Who's stuck, where, and what they read. All counted, no guesses.
+function flow1() {
+  const I0 = Object.values(L).filter(mine1); if (!I0.length) return '<div class="ttl"><b>Partner flow</b></div><p class="sub">Add your first person to start it.</p>';
+  const n = [0, 1, 2].map(s => I0.filter(i => stage1(i) === s)), top = Math.max(1, ...n.map(x => x.length)), st = (k, l) => l.filter(i => stuck1(i) === k).length, lead = I0.reduce((a, i) => a + (i.score?.leads || 0), 0), one = (c, a, b) => `${c} ${c === 1 ? a : b}`;
+  const J = [['new', 'waiting for a hello', 'waiting for a hello'], ['un', 'hasn’t opened it', 'haven’t opened it'], ['read', 'reading, not signed', 'reading, not signed'], ['start', 'hasn’t started', 'haven’t started']], jam = J.map(x => [x, st(x[0], I0)]).sort((a, b) => b[1] - a[1])[0];
+  const step = (t, l, k, more = '') => `<button type="button" class="fs" data-who="${k}"><span>${t}</span><b>${l.length}</b><i><u style="width:${l.length ? Math.max(4, l.length / top * 100) : 0}%"></u></i></button>${J.map(x => [x, st(x[0], l)]).filter(x => x[1]).map(([x, c]) => `<p class="fk">${one(c, x[1], x[2])}</p>`).join('')}${more}`;
+  const met = I0.filter(i => !i.profile?.held), op = met.filter(i => i.first_open_at), m = op.length ? Math.max(1, Math.round(op.reduce((a, i) => a + (i.active_ms || 0), 0) / op.length / 6e4)) : 0, pg = PG.map(([k, t]) => [t, op.filter(i => i.pages?.[k] && (i.pages[k].opens || i.pages[k].ms)).length]).sort((a, b) => b[1] - a[1]);
+  return `<div class="ttl"><b>Partner flow</b></div>${jam[1] ? `<button type="button" class="fj" data-who="${jam[0][0]}"><small>Biggest jam</small><b>${one(jam[1], 'person', 'people')} ${jam[0][jam[1] === 1 ? 1 : 2]}</b><span>See who</span></button>` : ''}<div class="fw">${step('Candidates', n[0], 'cand')}${step('Signed', n[1], 'sign2')}${step('Sending leads', n[2], 'lead', `<p class="fk fq">${lead ? one(lead, 'lead', 'leads') + ' so far' : 'No leads yet'}</p>`)}</div>` +
+    `<h4 class="fh">What they read</h4>${op.length ? `<p class="fr"><b>${op.length} of ${met.length}</b> opened their package<br><b>${m} min</b> of reading each, on average</p><ul class="fp">${pg.map(([t, c]) => `<li><span>${t}</span><i><u style="width:${c / op.length * 100}%"></u></i><b>${c}</b></li>`).join('')}</ul>` : '<p class="sub">No one has opened anything yet.</p>'}`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (!b) return; who = b.dataset.who; by = ''; $('#q').value = ''; if (innerWidth < 760) { tab('people'); scrollTo(0, 0); } people(); $('#people').scrollTop = 0; });
 function insight() {
   const p = P(sel), kv = (k, v, n = '') => v ? `<div class="kv"><small>${k}</small>${v}${n ? `<p class="sub nt">${n}</p>` : ''}</div>` : '';
-  $('#love').hidden = $('#plan').hidden = !!p; $('#stand').hidden = !p || !inv(p);
+  $('#love').hidden = $('#flow').hidden = !!p; $('#stand').hidden = !p || !inv(p);
   if (p) {
     where(p); const h = card1(p), M = $('#mood'); if (M.H !== h) M.innerHTML = M.H = h;
     return;
@@ -186,7 +204,7 @@ function insight() {
   $('#mood').H = ''; $('#mood').innerHTML = ZaraOffice.dial(D);
   const low = all.filter(p => p.mood?.word && p.mood.score < 55).sort((a, b) => a.mood.score - b.mood.score).slice(0, 4);
   $('#love').innerHTML = `<div class="ttl"><b>Needs some love</b></div>` + (low.map(p => `<button type="button" class="lv" data-p="${p.id}">${av(p)}<div><b>${esc(p.name)}</b><span>${esc(p.mood.word + (p.mood.why?.[0] ? ': ' + p.mood.why[0] : ''))}</span></div><i class="dot ${tone(p.mood)}"></i></button>`).join('')); $('#love').hidden = !low.length;
-  const b = D.budget; $('#plan').innerHTML = `<div class="ttl"><b>Her notepad</b><small>Goals and to-dos</small></div>${D.goals.length || D.tasks.length ? `<ol>${D.goals.map(g => `<li>${esc(g)}</li>`).join('')}${D.tasks.map(t => `<li>${esc(t.what)} <span class="sub">${short(t.due_at)}</span></li>`).join('')}</ol>` : `<p class="sub" style="margin-top:10px">No goals yet.${D.boss ? ' Text her your top 3.' : ''}</p>`}<button type="button" class="pyl" data-go="payroll"><span>Payroll</span><b>$0 due this month</b></button>`;
+  $('#flow').innerHTML = flow1();
 }
 /* one person: what they see, where they are, their deal */
 const ago = d => !d ? '' : T(d, { month: 'short', day: 'numeric' }), row2 = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
@@ -317,7 +335,7 @@ function jobs() {
   const R = (D.rules || []).filter(x => x.id), aw = [...R].sort((a, z) => String(z.at).localeCompare(String(a.at)));
   el.innerHTML = `<section class="dhi"><h2>${hi}</h2><p>${sub}</p>${live}</section>` + (D.reviewDue ? `<section class="dsec"><h3>It’s review time</h3><p class="dst">5 taps, once a quarter. Tell me how to do better.</p><div class="row"><button type="button" class="yes" data-go="review">Give my review</button></div></section>` : '') +
     (P.length || W.length ? `<section class="dsec"><h3>People I’m moving forward</h3>${W.map(x => `<article class="dp d-win"><div class="dh">${i(x)}<div><b>${esc(x.name)}</b><span>${esc(x.n)} ${RES[x.res]}</span></div><em>${short(x.at)}</em></div></article>`).join('')}${P.map(card).join('')}</section>` : '') +
-    goalCard() + `<section class="dsec"><h3>Hiring new partners</h3><ol class="dst5">${H.steps.map((x, j) => `<li class="${x[1] ? 'on' : j === cur ? 'cur' : ''}"><i>${x[1] ? I(ic.ok) : j + 1}</i><span>${x[0]}</span></li>`).join('')}</ol>${H.you && D.boss && goalCard().includes('data-rev=') ? `<p class="dst">${esc(H.you)}</p>` : H.you && D.boss ? `<button type="button" class="yes" ${H.file ? `data-rev="${H.file}"` : 'data-go="needs"'}>${H.steps[0][1] ? 'Read the job post' : 'Make my picks'}</button>` : H.apps ? `<p class="dst">${H.apps} ${H.apps === 1 ? 'person' : 'people'} applied so far.</p>` : on === 5 ? '' : `<p class="dst">${cur === 3 ? 'Next, I ask a partner to share it.' : cur === 4 ? 'It’s out there. I’ll tell you when someone applies.' : ''}</p>`}</section>` +
+    `<section class="dsec gph flw">${flow1()}</section>` + goalCard() + (D.goals.length || D.tasks.length ? `<section class="dsec ntp"><h3>My notepad</h3><ul>${D.goals.map(g => `<li><b>${esc(g)}</b><span>Goal</span></li>`).join('')}${D.tasks.map(t => `<li><b>${esc(t.what)}</b><span>${short(t.due_at)}</span></li>`).join('')}</ul></section>` : '') + `<section class="dsec"><h3>Hiring new partners</h3><ol class="dst5">${H.steps.map((x, j) => `<li class="${x[1] ? 'on' : j === cur ? 'cur' : ''}"><i>${x[1] ? I(ic.ok) : j + 1}</i><span>${x[0]}</span></li>`).join('')}</ol>${H.you && D.boss && goalCard().includes('data-rev=') ? `<p class="dst">${esc(H.you)}</p>` : H.you && D.boss ? `<button type="button" class="yes" ${H.file ? `data-rev="${H.file}"` : 'data-go="needs"'}>${H.steps[0][1] ? 'Read the job post' : 'Make my picks'}</button>` : H.apps ? `<p class="dst">${H.apps} ${H.apps === 1 ? 'person' : 'people'} applied so far.</p>` : on === 5 ? '' : `<p class="dst">${cur === 3 ? 'Next, I ask a partner to share it.' : cur === 4 ? 'It’s out there. I’ll tell you when someone applies.' : ''}</p>`}</section>` +
     (q ? `<section class="dsec dkn" data-know="${q.k}"><h3>Help me know your business</h3><p class="dst">${Q.list.length - left.length} of ${Q.list.length} answered. ${Date.now() - ksv < 6e4 ? 'Saved, thank you! Here’s the next one.' : 'I use these in everything I write.'}</p><div class="dbar"><i style="width:${(Q.list.length - left.length) / Q.list.length * 100}%"></i></div>${ZDoc.picks(q)}<div class="row"><button type="button" class="yes" data-knv>Save my answer</button>${left.length > 1 ? '<button type="button" class="b2" data-knx>Skip for now</button>' : ''}</div></section>` : '') +
     `<section class="dsec"><h3>This week</h3><div class="dwk">${wk.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div></section>` +
     (R.length ? `<details class="dsec drl"><summary><h3>What you’ve taught me</h3><em>${R.length}</em></summary><p class="dst">I check my work against every one.</p>${aw.map(x => `<div><p>${esc(x.r)}</p><small>${esc([`From ${first(x.from)}`, x.n > 1 ? `told me ${x.n} times` : '', x.caught ? `caught ${x.caught} time${x.caught === 1 ? '' : 's'}` : ''].filter(Boolean).join(', '))}</small><button type="button" class="ln" data-unl="${x.id}">Forget it</button></div>`).join('')}</details>` : '') +
@@ -393,6 +411,7 @@ document.addEventListener('click', e => {
   else if (d.unl) { t.disabled = true; act('unl', { action: 'unlearn', id: +d.unl }); }
   else if ('shared' in d) { t.disabled = true; act('top', { action: 'shared' }); }
   else if (d.retry) { t.disabled = true; act('retry', { action: 'retry', id: +d.retry }).then(() => { t.disabled = false; }); }
+  else if ('hrsv' in d) { t.disabled = true; act('hrs', { action: 'hours', s: +$('#hrS').value, e: +$('#hrE').value }).then(() => { t.disabled = false; }); }
   else if (d.duty) { t.disabled = true; act('duty', { action: 'duty', mode: d.duty, days: +($('#dys')?.value || 7), cover: $('#dcv')?.value || D.duty.cover }).then(() => { t.disabled = false; }); }
   else if (d.auto) { t.disabled = true; act('stamp', { action: 'auto', kind: d.auto, on: t.getAttribute('aria-checked') !== 'true' }); }
   else if ('yes' in d || 'no' in d) { const yes = 'yes' in d, note = ''; const edit = ta && ta.value !== ta.defaultValue ? ta.value : ''; box.querySelectorAll('button').forEach(b => b.disabled = true);
@@ -406,8 +425,8 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => { if (!/^(dys|dcv)$/.test(e.target.id)) return; const p = $('.toff .sms p'), dy = $('#dys').selectedOptions[0].textContent, cv = $('#dcv').selectedOptions[0].textContent; p.textContent = `Hey Dana... I'm off until ${dy}. I passed your note to ${cv} so you're covered. Talk soon!`; });
 $('#files').addEventListener('change', e => { const i = e.target; if (!i.dataset.inv || !i.files[0]) return; const r = new FileReader; i.closest('label').firstChild.textContent = 'Saving'; r.onload = () => act('files', { action: 'put', invite_id: i.dataset.inv, name: i.files[0].name, b64: String(r.result).split(',')[1] }); r.readAsDataURL(i.files[0]); });
 addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector('dialog[open]') || typing(document.body)) return; const b = backBtn(); if (b) b.click(); });
-document.addEventListener('click', e => { if (e.target.closest('#desk.fl')) $('#zc').click(); });
-$('#zc').onclick = e => { view = e.target.closest('u') ? 'resume' : 'screen'; scr = 0; open = 0; pick(''); if (innerWidth < 760) tab(view); else $('#room').scrollTop = 0; };
+document.addEventListener('click', e => { if (e.target.closest('#desk.fl')) $('#tile').click(); });
+$('#zc').onclick = e => { const h = !!e.target.closest('#hrb'); view = h || !e.target.closest('#tile') ? 'resume' : 'screen'; scr = 0; open = 0; pick(''); if (innerWidth < 760) tab(view); else $('#room').scrollTop = 0; if (h) setTimeout(() => $('#hrs')?.scrollIntoView({ block: 'start' }), 60); };
 /* ---------- her screen ----------
    Like she's sharing it on a call: the real text, email, search or page she has open, never a drawing of one. */
 let scr = 0; const APP1 = { text: 'Messages', email: 'Gmail', research: 'Search', hobby: 'Search', team: 'Writing', file: 'Writing', read: 'Notes', think: 'Notes', learn: 'Notes', idea: 'Notes', crm: 'Sales Ops', todo: 'To-do' };
@@ -419,45 +438,54 @@ function shots1() {
   return out;
 }
 function onIt(x, big) {
+  if (x.list) return `<div class="sc-n"><p class="sc-t">My list</p>${list1().map(y => `<p class="sc-l"><b>${esc(y.t)}</b><span>${esc(y.s)}</span></p>`).join('') || '<p class="sc-b">All caught up.</p>'}</div>`;
   const e = x.e, chat = (w, g) => { const l = D.feed.filter(y => /^text_/.test(y.kind) && y.person_id === w?.id && !!y.data?.group === !!g && y.at <= (e?.at || '9')).slice(0, big ? 8 : 3).reverse(); return l.length ? bubbles(l) : ''; };
   const line = (t, w) => `<p class="sc-t">${esc(t)}</p>${w ? `<p class="sc-b">${esc(w)}</p>` : ''}`, dots = '<div class="sc-d"><u></u><u></u><u></u></div>';
   if (x.live) return x.k === 'text' ? `<div class="sc-m"><b>${esc(x.who?.name || x.t)}</b><div class="phb">${chat(x.who)}${dots}</div></div>` : x.k === 'email' ? `<div class="sc-e"><b>New message</b><p>To ${esc(x.who?.name || 'someone')}</p>${dots}</div>` : /research|hobby/.test(x.k) ? `<div class="sc-s"><span>${I(ic.search)}${esc(x.t)}</span>${dots}</div>` : `<div class="sc-n">${line(x.t)}${dots}</div>`;
   if (x.k === 'text') return `<div class="sc-m"><b>${esc(e.data?.group ? 'Group text' : x.who?.name || 'New number')}</b><div class="phb">${chat(x.who, e.data?.group)}</div></div>`;
   if (x.k === 'email') return email(e); if (/research|hobby/.test(x.k)) return browser(e); const f = e.data?.file && F(e.data.file); return `<div class="sc-n">${line(e.title, f && big ? String(f.body).replace(/[#*]/g, '').slice(0, 1200) : e.body)}</div>`;
 }
-// The last few things she really did, for the little desktop. The newest first, or what she's on right now.
 let desk = null;
 new ResizeObserver(() => dock()).observe($('#step'));
-// Under her film when her card shows. Anywhere else it floats in the corner, and the x puts it away until the next visit.
+// In the corner of her film when her card shows. Anywhere else it floats, and the x puts it away until the next visit.
 function dock() {
   const b = $('#desk'), z = $('#zc'), t = $('#tile'); if (!b) return; let x = $('#dkx'), off = false; try { off = sessionStorage.getItem('dkx') === '1'; } catch (e) {}
-  const here = getComputedStyle(z).display !== 'none' && !$('#app').hidden; if (here) { if (b.parentNode !== z) { t.after(b); b.classList.remove('fl'); } x?.remove(); return; }
-  const go = !$('#app').hidden && view !== 'screen' && !off && !b.hidden; if (b.parentNode === z) { document.body.append(b); b.classList.add('fl'); } b.classList.toggle('gone', !go);
+  const here = getComputedStyle(z).display !== 'none' && !$('#app').hidden; if (here) { if (b.parentNode !== t) { t.append(b); b.classList.remove('fl'); b.style.bottom = ''; } x?.remove(); return; }
+  const go = !$('#app').hidden && view !== 'screen' && !off && !b.hidden; if (b.parentNode === t) { document.body.append(b); b.classList.add('fl'); } b.classList.toggle('gone', !go);
   if (go && !x) { document.body.insertAdjacentHTML('beforeend', '<button type="button" id="dkx" aria-label="Hide her screen">' + I(ic.x) + '</button>'); $('#dkx').onclick = () => { try { sessionStorage.setItem('dkx', '1'); } catch (e) {} dock(); }; } if (!go) x?.remove();
   // Never on top of the reply box.
   const st = $('#step'), up = small1() && st && st.offsetHeight ? st.offsetHeight + 10 : small1() ? 14 : 18; b.style.bottom = up + 'px'; if ($('#dkx')) $('#dkx').style.bottom = up + b.offsetHeight - 30 + 'px';
 }
-const deskL = () => shots1().slice(0, 5).map(x => {
-  const e = x.e, g = !!e?.data?.group, k = x.k === 'text' ? 'text' : x.k === 'email' ? 'email' : /research|hobby/.test(x.k) ? 'search' : 'note', to = g ? 'Group text' : x.who?.name || (x.live ? x.t : 'New number');
-  const was = k === 'text' ? D.feed.filter(y => /^text_/.test(y.kind) && y.person_id === x.who?.id && !!y.data?.group === g && y.at < (e?.at || '9')).slice(0, 2).reverse().map(y => ({ me: y.kind === 'text_out', t: y.body })) : [];
-  return { id: x.live ? 'n' + x.t : e.id || e.at, live: x.live, k, when: short(x.at), to, was, t: e?.body || '', sub: e?.data?.subject || '', q: e?.data?.q?.[0] || x.t, src: (e?.data?.sources || []).map(y => y.t).filter(Boolean).slice(0, 2), app: APP1[x.k] || 'Notes', h: x.t || '' };
-});
+// Her real list: who she's waiting on and what's next. This is what's open when she isn't in the middle of something.
+const list1 = () => [...D.asks.slice(0, 3).map(a => ({ t: a.title, s: 'Waiting on your yes' })), ...(D.desk?.people || []).filter(p => p.st === 'sent').slice(0, 3).map(p => ({ t: p.name, s: `${p.ch === 'email' ? 'Emailed' : 'Texted'} ${T(p.at, { weekday: 'long' })}. Check back ${T(p.next, { weekday: 'long' })}` })), ...(D.board?.next || []).slice(0, 3).map(y => ({ t: y.t, s: `Next, ${short(y.at)}` }))].slice(0, 3);
+const played = new Set; let seen0 = 0;
+// What's on her screen this minute. Something that just went out types itself once. Then it's the app she's in, or her list.
+function scene() {
+  const KD = k => k === 'text' ? 'text' : k === 'email' ? 'email' : /research|hobby/.test(k) ? 'search' : 'note', chat = (w, g, at = '9') => D.feed.filter(y => /^text_/.test(y.kind) && y.person_id === w && !!y.data?.group === g && y.at < at).slice(0, 3).reverse().map(y => ({ me: y.kind === 'text_out', t: y.body })), nmOf = (w, g) => g ? 'Group text' : P(w)?.name || 'New number';
+  const lt = D.feed.find(e => /^text_/.test(e.kind)), last = lt ? { to: nmOf(lt.person_id, !!lt.data?.group), was: chat(lt.person_id, !!lt.data?.group) } : null;
+  if (!seen0) { seen0 = 1; D.feed.forEach(e => Date.now() - Date.parse(e.at) > 6e4 && played.add(e.id)); }
+  const e = D.feed.find(y => /^(text|email)_out$/.test(y.kind) && y.body && !played.has(y.id) && Date.now() - Date.parse(y.at) < 4 * 6e4), n = fresh2(), done = id => () => { played.add(id); desk.set(scene()); };
+  if (e) { const k = KD(e.kind.replace('_out', '')), g = !!e.data?.group, to = nmOf(e.person_id, g); return { id: e.id, just: 1, k, to, was: chat(e.person_id, g, e.at), t: e.body, sub: e.data?.subject || '', chat: last, cap: 'Just now', say: `${k === 'text' ? 'texting' : 'emailing'} ${to}`, done: done(e.id) }; }
+  if (n) { const k = KD(n.doing), w = D.people.find(p => p.name && (n.line.includes(p.name) || p.role !== 'boss' && n.line.includes(first(p.name)))); return { id: 'n' + n.line, live: 1, k, to: w?.name || n.line, was: k === 'text' && w ? chat(w.id, false) : [], q: n.line, sub: '', app: APP1[n.doing] || 'Notes', h: n.line, chat: last, cap: 'Live', say: n.line }; }
+  return { id: 'list', k: 'list', h: 'My list', rows: list1(), chat: last, cap: 'Right now', say: 'her list' };
+}
 const mon1 = (x, big) => `<div class="mon${big ? ' big' : ''}"><div class="mob"><b>${APP1[x.k] || 'Notes'}</b><span>${clock(x.live ? Date.now() : x.at)}</span></div><div class="mow"><div class="moi">${onIt(x, big)}</div></div></div>`;
 // What she's waiting on when nothing is open. Never "at my desk", which says nothing.
 function idle1() {
   const w = D.desk?.people || [], s = w.find(x => x.st === 'sent'), nx = D.board?.next?.[0]; return D.duty && D.duty.mode !== 'on' ? '' : D.asks.length ? `Waiting on your yes` : nx ? `Next: ${nx.t}` : s ? `Waiting to hear from ${s.n}` : 'All caught up';
 }
 ZaraOffice.screen = () => {
-  const L = shots1(), x = L[Math.min(scr, L.length - 1)], nx = (D.board?.next || []); if (!x) return ZaraOffice.head('Her screen', 'Nothing yet today.');
-  const cur = L[0], ago2 = a => { const m = Math.round((Date.now() - Date.parse(a)) / 6e4); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : short(a); };
-  return ZaraOffice.head(x.live ? esc(x.t) : scr ? esc(x.t) : `${esc(idle1())}`, x.live ? 'This is open on her screen right now.' : scr ? `This was on her screen ${ago2(x.at)}.` : `Nothing is open right now. Last on her screen, ${ago2(cur.at)}: ${esc(cur.t)}.`) + mon1(x, 1) +
-    `<h3 class="h3">What was on it</h3><ol class="scl">${L.map((y, j) => `<li><button type="button" data-scr="${j}"${j === scr ? ' aria-current="true"' : ''}><time>${y.live ? 'Now' : short(y.at)}</time><span><b>${esc(y.t || (y.who ? `Texted ${y.who.name}` : 'Texted someone'))}</b><small>${APP1[y.k] || 'Notes'}</small></span></button></li>`).join('')}</ol>${nx.length ? `<h3 class="h3">Up next</h3><ol class="scl nx3">${nx.map(y => `<li><div><time>${short(y.at)}</time><span><b>${esc(y.t)}</b></span></div></li>`).join('')}</ol>` : ''}`;
+  const S0 = shots1(), L = S0[0]?.live ? S0 : [{ list: 1, now: 1, at: Date.now(), k: 'todo', t: idle1() || 'My list' }, ...S0], x = L[Math.min(scr, L.length - 1)], nx = (D.board?.next || []);
+  const ago2 = a => { const m = Math.round((Date.now() - Date.parse(a)) / 6e4); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : short(a); };
+  return ZaraOffice.head(esc(x.t || (x.who ? `Texted ${x.who.name}` : 'Texted someone')), x.live || x.now ? 'This is open on her screen right now.' : `This was on her screen ${ago2(x.at)}.`) + mon1(x, 1) +
+    `<h3 class="h3">Earlier on her screen</h3><ol class="scl">${L.map((y, j) => `<li><button type="button" data-scr="${j}"${j === scr ? ' aria-current="true"' : ''}><time>${y.live || y.now ? 'Now' : short(y.at)}</time><span><b>${esc(y.t || (y.who ? `Texted ${y.who.name}` : 'Texted someone'))}</b><small>${APP1[y.k] || 'Notes'}</small></span></button></li>`).join('')}</ol>${nx.length ? `<h3 class="h3">Up next</h3><ol class="scl nx3">${nx.map(y => `<li><div><time>${short(y.at)}</time><span><b>${esc(y.t)}</b></span></div></li>`).join('')}</ol>` : ''}`;
 };
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-scr]'); if (b) { scr = +b.dataset.scr; rooms(true); (small1() ? document.scrollingElement : $('#room')).scrollTop = 0; } });
 const nowH = () => ({ h: +T(Date.now(), { hour: 'numeric', hourCycle: 'h23' }), m: +T(Date.now(), { minute: 'numeric' }) });
 const cust = () => { try { return !!D.boss && sessionStorage.getItem('zcust') === '1'; } catch (e) { return false; } };
 function asCust() { D.cust = cust(); let b = $('#asc'); if (!D.cust) return b?.remove(); if (!b) { b = document.createElement('div'); b.id = 'asc'; b.innerHTML = '<span>You see what a customer sees</span><button type="button" data-cust="0">Switch back</button>'; document.body.append(b); } }
 function rooms(force) { const el = $('#room'); if (!ROOM.test(view)) { el.dataset.v = ''; return; } const html = ZaraOffice[view](D, { esc, I, ic, T, tel, dayOf, short, zone, now: nowH, note: note1 }); if (!force && el.dataset.v === view && (el.H === html || typing(el) || el.querySelector('[data-pf][aria-checked=true]'))) return; el.H = html; el.dataset.v = view; el.innerHTML = html; ZaraOffice.paint(el); mark1(); }
+const hrsOf = () => D.hrs || { s: 9, e: 17 }, hr1 = h => `${(h + 11) % 12 + 1} ${h < 12 ? 'AM' : 'PM'}`;
 function hero() {
   let n = D.now || {}, age = Date.now() - Date.parse(n.at || 0), k = POSE[n.doing] && n.doing !== 'off' ? n.doing : 'desk', line = n.doing === 'off' ? '' : n.line; const z = zone(), late = !D.working, idle = idle1();
   if (!line || /^(At my desk|Working late)$/.test(line) || age > 12 * 6e4) { k = 'desk'; line = idle; }
@@ -466,14 +494,14 @@ function hero() {
   t.querySelector('.fx')?.remove(); if (k === 'meet') t.insertAdjacentHTML('beforeend', '<div class="fx rc">In a meeting</div>'); if (k === 'text') t.insertAdjacentHTML('beforeend', '<div class="fx tx"><u></u><u></u><u></u></div>'); if (k === 'research' || k === 'hobby') { const q = D.feed.find(e => e.kind === k)?.data?.q?.[0]; t.insertAdjacentHTML('beforeend', `<div class="fx se">${I(ic.search)}<span>${esc(q || line)}</span></div>`); }
   if (!t.querySelector('.hr')) t.insertAdjacentHTML('beforeend', '<span class="hr"></span>'); t.querySelector('.hr').textContent = clock(Date.now()) + ' ' + zone();
   const wd = T(Date.now(), { weekday: 'short' }), hr = +T(Date.now(), { hour: 'numeric', hourCycle: 'h23' }), mon = /Sat|Sun/.test(wd) || wd === 'Fri' && hr >= 17;
-  $('#live').textContent = late ? `Answers partners ${mon ? 'Monday' : 'at'} 9 AM ${z}` : `Answers 9 to 5 ${z}`; $('#live').className = 'on9' + (late || offd ? ' late' : ''); if (offd) $('#live').textContent = D.duty.mode === 'gone' ? 'Not working' : 'Time off'; $('#line').textContent = line;
+  $('#live').textContent = late ? `Answers partners ${mon ? 'Monday' : 'at'} ${hr1(hrsOf().s)} ${z}` : `Answers ${hr1(hrsOf().s)} to ${hr1(hrsOf().e)} ${z}`; $('#live').className = 'on9' + (late || offd ? ' late' : ''); if (offd) $('#live').textContent = D.duty.mode === 'gone' ? 'Not working' : 'Time off'; $('#line').textContent = line;
   // On the card: is she on right now, and what was the last thing she finished.
-  const last = D.feed.find(e => /^(team|read|research|learn|idea|think|crm|text_out|email_out|hobby)$/.test(e.kind) && e.title), mins = last ? Math.round((Date.now() - Date.parse(last.at)) / 6e4) : 0, busy = k !== 'desk', when = mins < 1 ? 'just now' : mins < 60 ? `${mins} min ago` : mins < 1440 ? `${Math.round(mins / 60)} hr ago` : short(last?.at);
+  const busy = k !== 'desk';
   let lb = t.querySelector('.lvb'); if (!lb) { t.insertAdjacentHTML('beforeend', '<span class="lvb"></span>'); lb = t.querySelector('.lvb'); } lb.className = 'lvb' + (offd ? ' z' : ''); lb.textContent = offd ? 'Off' : busy ? 'Working now' : 'Live';
-  $('#line').insertAdjacentHTML('beforeend', !offd && last && !busy ? `<em>Last: ${esc(last.title)}, ${when}</em>` : '');
-  // Her desktop, always playing under the film. Tap it to see it full size.
-  let sb = $('#desk'); if (!sb) { t.insertAdjacentHTML('afterend', '<button type="button" id="desk" aria-label="See her screen full size"></button>'); sb = $('#desk'); desk = ZaraDesk(sb, { esc, I, ic: { text: ic.chat, email: ic.mail, search: ic.search, note: ic.pen } }); } sb.hidden = !!offd; if (!offd) desk.set(deskL()); dock();
-  $('#reach').innerHTML = `<i class="m9">${esc($('#live').textContent)}</i><i>${esc(tel(D.number))}</i><i>${esc(D.place)}</i><u>Zara’s settings</u>`;
+  // Her screen, in the corner of the film. It follows her hands. Tap it to see it full size.
+  let sb = $('#desk'); if (!sb) { t.insertAdjacentHTML('beforeend', '<button type="button" id="desk"></button>'); sb = $('#desk'); desk = ZaraDesk(sb, { esc, hands: () => live.hands() }); } sb.hidden = !!offd; if (!offd) desk.set(scene()); dock();
+  const hb = D.hobby?.name || 'chess', H = hrsOf();
+  $('#reach').innerHTML = `<div><dt>Home base</dt><dd>${esc(D.place)}</dd></div><div><dt>Phone</dt><dd>${esc(tel(D.number))}</dd></div><div><dt>Loves</dt><dd>${esc(hb[0].toUpperCase() + hb.slice(1))}${/^chess$/i.test(hb) ? '. Wins politely.' : ''}</dd></div><div><dt>Hours</dt><dd>${hr1(H.s)} to ${hr1(H.e)} ${z}<button type="button" id="hrb" aria-label="Change her hours">${I(ic.pen)}</button></dd></div>`;
 }
 const note = m => { $('#say').value = ''; $('#say').placeholder = m; };
 function draw(force) { asCust(); hero(); const k = JSON.stringify([D.feed[0]?.id, D.feed.length, D.people.map(p => [p.id, p.mood?.at, p.name]), D.goals, D.tasks, D.budget.left, D.board, D.desk, D.know?.got, D.rules, D.book?.got, D.jobs, D.perf, D.want, D.kpi, D.reviewDue, D.duty?.mode, D.now?.line, sel, filt, view, open, msg, D.asks, D.files.map(f => [f.id, f.ver, f.state, f.seen, f.cmts?.length]), D.can, D.agreements, D.past.length, who, listAt]); if (k === lastFeed) return; lastFeed = k; people(); views(); if (!sel) { bar(); jobs(); feed(); needs(force); files(force); rooms(force); } talk(); insight(); mark1(); dock(); }
@@ -482,7 +510,7 @@ function draw(force) { asCust(); hero(); const k = JSON.stringify([D.feed[0]?.id
    refresh and a copied link all work, and every back button is named after where you really came from. */
 const NAMES = { day: 'Home', screen: 'Her screen', needs: 'In tray', files: 'Cabinet', resume: 'Resume', keys: 'Keys', payroll: 'Payroll', owner: 'Back office', book: 'Culture book', diary: 'Diary', review: 'Reviews', todo: 'To-do', goals: 'Goals' };
 const small1 = () => innerWidth < 760, spot = () => ({ v: view, o: open, s: sel, r: small1() && !sel && $('#app').dataset.tab === 'people' ? 1 : 0, g: view === 'book' ? ZaraOffice.page() : 0 }), key1 = x => x ? [x.v, x.o, x.s, x.r, x.g].join('|') : '';
-const name1 = x => x.s ? P(x.s)?.name || 'Rolodex' : x.r ? 'Rolodex' : x.o ? F(x.o)?.title || 'Cabinet' : NAMES[x.v] || 'Home';
+const name1 = x => x.s ? P(x.s)?.name || 'Contacts' : x.r ? 'Contacts' : x.o ? F(x.o)?.title || 'Cabinet' : NAMES[x.v] || 'Home';
 const box1 = () => small1() ? document.scrollingElement : $(sel ? '#talk' : view === 'day' ? '#day' : view === 'needs' ? '#needs' : view === 'files' ? '#files' : '#room');
 let here = null, at1 = 0, trail = [], mk = 0, stale = false; const mark1 = () => { clearTimeout(mk); mk = setTimeout(track, 0); };
 const url1 = x => { const q = new URLSearchParams(), i = x.s && inv(P(x.s)); if (i) q.set('p', i.id); else if (x.v !== 'day') { q.set('v', x.v); if (x.o) q.set('o', x.o); if (x.g) q.set('g', x.g); } const s = q.toString(); return location.pathname + (s ? '?' + s : ''); };
