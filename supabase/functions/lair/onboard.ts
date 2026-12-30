@@ -1556,7 +1556,11 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
         await slack(`${me.name} added ${name} to Sales Ops.${on ? " Already signed, so Zara just said hello and sent their dashboard." : " They still need to sign."}`);
         return json(req, { invite: h || x, link: invLink(h || x) });
       }
-      const { data: inv, error } = await db.from("ob_invites").insert(row).select().single();
+      // 1 record per person. Someone waiting for a hello gets this invite on the record they already have, and a deal they already had stays as it is. Anyone further along is already in.
+      const { data: had } = await db.from("ob_invites").select("id,name,profile,signed_at,terms").ilike("email", em.replace(/([%_\\])/g, "\\$1")).eq("archived", false).limit(1), h0 = had?.[0];
+      if (h0 && (!h0.profile?.held || h0.signed_at)) return json(req, { error: `${h0.name} is already in here.${h0.profile?.held ? " Open them and tap Say hello." : ""} Nothing was sent.` }, 409);
+      let prof: any = null; if (h0) { prof = { ...h0.profile }; row.phone ||= normPhone(prof.held.phone || "") || ""; delete prof.held; }
+      const { data: inv, error } = h0 ? await db.from("ob_invites").update({ ...row, ...(h0.terms?.kept ? { terms: h0.terms } : {}), profile: prof, sent_at: new Date().toISOString() }).eq("id", h0.id).select().single() : await db.from("ob_invites").insert(row).select().single();
       if (error || !inv) return json(req, { error: "Could not save the invite." }, 500);
       const ok = await obSendInvite(inv);
       const texted = inv.phone ? await obText(inv, obSms(inv)) : false;

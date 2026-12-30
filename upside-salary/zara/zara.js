@@ -556,10 +556,12 @@ const mon1 = (x, big) => `<div class="mon${big ? ' big' : ''}"><div class="mob">
 function idle1() {
   const w = D.desk?.people || [], s = w.find(x => x.st === 'sent'), nx = D.board?.next?.[0]; return D.duty && D.duty.mode !== 'on' ? '' : nx ? `Next: ${nx.t}` : s ? `Waiting to hear from ${s.n}` : 'All caught up';
 }
+// A first hello goes out because someone added that person. Say who.
+const why0 = x => { const i = x.e && inv(x.who); return i?.invited_by_name && i.sent_at && !i.profile?.held && Math.abs(Date.parse(x.at) - Date.parse(i.sent_at)) < 9e4 ? ` It went out because ${esc(i.invited_by_name)} added ${esc(first(x.who.name))}.` : ''; };
 ZaraOffice.screen = () => {
   const S0 = shots1(), L = S0[0]?.live ? S0 : [{ list: 1, now: 1, at: Date.now(), k: 'todo', t: idle1() || 'My list' }, ...S0], x = L[Math.min(scr, L.length - 1)], nx = (D.board?.next || []);
   const ago2 = a => { const m = Math.round((Date.now() - Date.parse(a)) / 6e4); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : short(a); };
-  return ZaraOffice.head(x.list ? 'What she’s on now' : esc(x.t || (x.who ? `Texted ${x.who.name}` : 'Texted someone')), x.live || x.now ? 'This is open on her screen right now.' : `This was on her screen ${ago2(x.at)}.`) + (x.e && webs(x.e).length ? `<div class="webx">${browser(x.e)}</div>` : x.list || x.live ? '<div class="mon big"><button type="button" id="dkbig" tabindex="-1"></button></div>' : mon1(x, 1)) +
+  return ZaraOffice.head(x.list ? 'What she’s on now' : esc(x.t || (x.who ? `Texted ${x.who.name}` : 'Texted someone')), x.live || x.now ? 'This is open on her screen right now.' : `This was on her screen ${ago2(x.at)}.${why0(x)}`) + (x.e && webs(x.e).length ? `<div class="webx">${browser(x.e)}</div>` : x.list || x.live ? '<div class="mon big"><button type="button" id="dkbig" tabindex="-1"></button></div>' : mon1(x, 1)) +
     `<h3 class="h3">Earlier on her screen</h3><ol class="scl">${L.map((y, j) => `<li><button type="button" data-scr="${j}"${j === scr ? ' aria-current="true"' : ''}><time>${y.live || y.now ? 'Now' : short(y.at)}</time><span><b>${esc(y.t || (y.who ? `Texted ${y.who.name}` : 'Texted someone'))}</b><small>${APP1[y.k] || 'Notes'}</small></span></button></li>`).join('')}</ol>${nx.length ? `<h3 class="h3">Up next</h3><ol class="scl nx3">${nx.map(y => `<li><div><time>${short(y.at)}</time><span><b>${esc(y.t)}</b></span></div></li>`).join('')}</ol>` : ''}`;
 };
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-scr]'); if (b) { scr = +b.dataset.scr; rooms(true); (small1() ? document.scrollingElement : $('#room')).scrollTop = 0; } });
