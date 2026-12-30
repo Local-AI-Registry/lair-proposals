@@ -41,4 +41,18 @@
     } catch (e) { c = null; t0 = 0; paint('Talk to Zara', /NotAllowed|Permission/i.test(e?.name + e?.message) ? 'Your mic is blocked. Allow it for this page, then try again.' : 'The call didn’t connect. Try again in a minute.'); }
     busy = false;
   });
+
+  /* Her phone and her meetings, run from here. */
+  const m = document.createElement('div'); m.id = 'vmore'; m.hidden = true; p.after(m);
+  m.innerHTML = '<button type="button" data-ring>Call my phone</button><button type="button" data-mt aria-expanded="false">Send to a meeting</button><form hidden><label>Meeting link<input type="url" inputmode="url" autocomplete="off" placeholder="Zoom, Meet, Teams or Webex"></label><label class="ck"><input type="checkbox" checked>She can talk when someone says her name</label><button class="yes">Send her in</button></form><p role="status"></p>';
+  new MutationObserver(() => { m.hidden = b.hidden; }).observe(b, { attributes: true, attributeFilter: ['hidden'] });
+  const f = m.querySelector('form'), say = (t, bad) => { const x = m.querySelector('p'); x.textContent = t; x.className = bad ? 'bad' : ''; };
+  const go = async (t, w, q) => { const was = t.textContent; t.disabled = true; t.textContent = w; try { say((await window.ZaraApi(q)).said || 'Done.'); return true; } catch (e) { say(e.message, true); } finally { t.disabled = false; t.textContent = was; } };
+  m.querySelector('[data-ring]').onclick = e => go(e.target, 'Calling...', { action: 'dial' });
+  m.querySelector('[data-mt]').onclick = e => { f.hidden = !f.hidden; e.target.setAttribute('aria-expanded', String(!f.hidden)); if (!f.hidden) f.querySelector('input').focus(); };
+  f.onsubmit = async e => { e.preventDefault(); const [u, k] = f.querySelectorAll('input'); if (!u.value.trim()) return say('Paste the meeting link first.', true); if (await go(f.querySelector('.yes'), 'Sending her...', { action: 'meet', url: u.value.trim(), talk: k.checked })) { f.hidden = true; u.value = ''; } };
+  // On a person's details: have her call them.
+  const esc = x => String(x || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  window.ZaraCallBox = q => { const us = /boss|team/.test(q.role), n = esc(String(q.name || 'them').split(' ')[0]); return !window.ZaraData().boss || !q.phone || q.opted ? '' : `<form class="zcb" data-dial="${+q.id}"><b>Have Zara call ${n}</b><label>What it’s about<input name="why" maxlength="160" autocomplete="off" placeholder="Checking in on the 5 owners"></label>${us ? '' : `<label class="ck"><input type="checkbox" name="ok">${n} said a call from Zara is OK</label>`}<button class="b2">Call ${n}</button><p role="status"></p></form>`; };
+  document.addEventListener('submit', async e => { const x = e.target.closest('.zcb'); if (!x) return; e.preventDefault(); const t = x.querySelector('button'), o = x.querySelector('p'), was = t.textContent; t.disabled = true; t.textContent = 'Calling...'; try { o.textContent = (await window.ZaraApi({ action: 'dial', id: +x.dataset.dial, why: x.why.value, ok: x.ok ? x.ok.checked : true })).said; } catch (r) { o.textContent = r.message; } t.disabled = false; t.textContent = was; });
 })();

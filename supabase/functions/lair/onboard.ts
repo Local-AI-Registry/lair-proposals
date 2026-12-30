@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { daisyPub, connectUrl, groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, owes, setNow, textIn, tick, wonderFor } from "./zara.ts";
+import { callEvent, called, daisyPub, connectUrl, groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, owes, setNow, textIn, tick, wonderFor } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -12,7 +12,7 @@ const OLD_LINE = "+19496597004", NEW_LINE = "+18584150652";
 export const herLine = () => { const n = env("OB_SMS_NUMBER") || ""; return env("BLOOIO_KEY2") && n && normPhone(n) === OLD_LINE ? NEW_LINE : n; };
 export const lineKey = () => env("BLOOIO_KEY2") || env("BLOOIO_KEY"), lineKeys = () => [...new Set([env("BLOOIO_KEY2"), env("BLOOIO_KEY")].filter(Boolean))] as string[];
 export const ownLine = () => !!(env("BLOOIO_KEY2") || env("BLOOIO_OWN_LINE"));
-export const isHers = (x: string) => !!x && (x === OLD_LINE || x === normPhone(herLine() || ""));
+export const isHers = (x: string) => !!x && (x === "+18582410008" || x === OLD_LINE || x === normPhone(herLine() || ""));
 // A new number starts from zero with everyone: until they write to it, Blooio won't let it send links or cards. So people she
 // already talks to stay on the old number, where that all works. They hear about the new one once, with her card, inside the next
 // real text. The first time they write to the new one, they move over for good. Anyone new starts on the new one.
@@ -1818,6 +1818,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     // Blooio sends either { type, data: {...} } or a flat { event, sender, text, is_group, group_id, participants }.
     const d = ev.data && typeof ev.data === "object" ? ev.data : ev;
     const evType = String(ev.type || ev.event || "");
+    if (/^call\./.test(evType)) { const job = callEvent(evType, d).catch((e) => console.log("call", e)); (globalThis as any).EdgeRuntime?.waitUntil ? (globalThis as any).EdgeRuntime.waitUntil(job) : await job; return json(req, { ok: true }); }
     const evId = String(ev.id || ev.message_id || d.message_id || "");
     const mine = normPhone(herLine() || "");
     const okPh = (x: string) => /^\+1\d{10}$/.test(x) && x !== mine && !isHers(x);
@@ -2103,6 +2104,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     return json(req, r, r.error ? 400 : 200);
   }
   if (route === "ob-zara-key") return json(req, await daisyPub());
+  if (route === "ob-zara-called") { const j = await called(JSON.parse((await req.text()).slice(0, 400000) || "{}")); return json(req, j.bad ? { ok: false } : { ok: true }, j.bad ? 403 : 200); }
   if (route === "ob-zara-clip") {
     // Her moving portrait. Steve or Aneesh swaps the day or night film (mp4, under 12 MB); the page picks it up on its own.
     const m = await obSession(req); if (!m) return json(req, { error: "Please sign in again." }, 401);
