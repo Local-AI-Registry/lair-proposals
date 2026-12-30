@@ -557,7 +557,7 @@ function idle1() {
   const w = D.desk?.people || [], s = w.find(x => x.st === 'sent'), nx = D.board?.next?.[0]; return D.duty && D.duty.mode !== 'on' ? '' : nx ? `Next: ${nx.t}` : s ? `Waiting to hear from ${s.n}` : 'All caught up';
 }
 // A first hello goes out because someone added that person. Say who.
-const why0 = x => { const i = x.e && inv(x.who); return i?.invited_by_name && i.sent_at && !i.profile?.held && Math.abs(Date.parse(x.at) - Date.parse(i.sent_at)) < 9e4 ? ` It went out because ${esc(i.invited_by_name)} added ${esc(first(x.who.name))}.` : ''; };
+const why0 = x => { const i = x.e && inv(x.who); return i?.invited_by_name && i.sent_at && !i.profile?.held && Date.parse(x.at) - Date.parse(i.sent_at) < 864e5 && Date.parse(x.at) - Date.parse(i.sent_at) > -9e4 ? ` ${esc(i.invited_by_name)} added ${esc(first(x.who.name))} ${short(i.sent_at)}, so I said hello.` : ''; };
 ZaraOffice.screen = () => {
   const S0 = shots1(), L = S0[0]?.live ? S0 : [{ list: 1, now: 1, at: Date.now(), k: 'todo', t: idle1() || 'My list' }, ...S0], x = L[Math.min(scr, L.length - 1)], nx = (D.board?.next || []);
   const ago2 = a => { const m = Math.round((Date.now() - Date.parse(a)) / 6e4); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : short(a); };
