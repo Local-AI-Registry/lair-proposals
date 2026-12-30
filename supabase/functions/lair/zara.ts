@@ -1018,7 +1018,7 @@ export function invite(p: Any): Any {
 
 /* ---------- email (her own Google mailbox, once it's connected) ---------- */
 export const Z_SCOPES = "openid https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/gmail.modify";
-export async function connectUrl() { const app = await gApp(); if (!app) return ""; return "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: app.id, redirect_uri: G_REDIRECT(), response_type: "code", scope: Z_SCOPES, access_type: "offline", prompt: "consent", state: await gState("zara") }); }
+export async function connectUrl() { const app = await gApp(); if (!app) return ""; return "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: app.id, redirect_uri: G_REDIRECT(), response_type: "code", scope: Z_SCOPES, access_type: "offline", prompt: "consent", login_hint: "zara@localairegistry.com", hd: "localairegistry.com", state: await gState("zara", 3600) }); }
 export async function connected(refresh: string, email: string) { await set("google", { refresh, email, ok: true, after: Math.floor(Date.now() / 1000) }); await log({ kind: "todo", title: "My inbox is on", body: email }); }
 async function gAccess(g: Any) {
   const app = await gApp(); if (!app) return "";
@@ -2087,7 +2087,8 @@ async function abilities() {
     { id: "meet", on: !!env("RECALL_KEY") && !badMeet, name: "Join meetings", why: badMeet ? "Recall.ai didn't take her key. Make a new one and save it again." : env("RECALL_KEY") ? "Text her the link and she'll take notes." : "She needs a Recall.ai account key first.", btn: "Get a key", link: "https://www.recall.ai" },
     { id: "tools", on: true, name: "Make tools for reps", why: "Pay calculators, scripts and checklists. Text her what you need." },
     { id: "post", on: true, name: "Write job posts", why: "She writes the post and answers people who apply. You put it on the hiring sites you pick." },
-    { id: "browse", on: false, soon: true, name: "Use websites like a person", why: "Open pages, click, fill in forms and make changes. Not built yet. Today she only sees search results." },
+    { id: "see", on: !!env("BROWSERBASE_KEY"), name: "Open web pages", why: "She opens real pages and saves a picture of what she saw." },
+    { id: "browse", on: false, soon: true, name: "Click and change websites", why: "Fill in forms and make edits. Not built yet." },
     { id: "call", on: false, soon: true, name: "Make and take calls", why: "Not built yet." },
     { id: "talk", on: false, soon: true, name: "Talk in meetings", why: "Not built yet. Today she listens and types in the chat." },
   ];

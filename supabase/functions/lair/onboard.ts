@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, owes, setNow, textIn, tick, wonderFor } from "./zara.ts";
+import { connectUrl, groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, owes, setNow, textIn, tick, wonderFor } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -1198,7 +1198,7 @@ export async function gApp(): Promise<{ id: string; secret: string } | null> {
   const v = (data as any)?.v || {};
   return v.client_id && v.client_secret ? { id: String(v.client_id), secret: String(v.client_secret) } : null;
 }
-export async function gState(invId: string) { const exp = (Math.floor(Date.now() / 1000) + 900).toString(36); return `${invId}.${exp}.${await pvSig("g:" + invId, exp)}`; }
+export async function gState(invId: string, secs = 900) { const exp = (Math.floor(Date.now() / 1000) + secs).toString(36); return `${invId}.${exp}.${await pvSig("g:" + invId, exp)}`; }
 async function gStateCheck(s: string) {
   const [id, exp, sig] = String(s || "").split(".");
   if (!id || !exp || !sig || parseInt(exp, 36) * 1000 < Date.now()) return "";
@@ -1904,6 +1904,9 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     return json(req, { url: bookLink(inv, inv.code) });
   }
 
+  // Zara's own sign-in, as a plain link, so it opens in a private window with no other Google account in the way.
+  // Safe to be public: the callback only keeps a mailbox that is hers, and that takes her Google password.
+  if (route === "ob-zara-mail") { const u = await connectUrl(); return new Response(null, { status: 302, headers: { location: u || `${OB_CONSOLE}zara/?mail=off`, "cache-control": "no-store" } }); }
   if (route === "ob-google-callback") {
     // Google sends the rep back here after they allow access. Only @localairegistry.com accounts are kept.
     const back = (inv: any, k: string) => new Response(null, { status: 302, headers: { location: (inv && !repLocked(inv) ? obLink(inv.token) + "&g=" + k : OB_SITE + "?g=" + k) + "#links" } });
