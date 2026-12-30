@@ -659,14 +659,14 @@ let beat = '', full = 0; const loop = () => { clearInterval(timer); timer = setI
 /* you walk into her office: the door opens once her day has loaded */
 const G = $('#gate'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let came = 0, t0 = Date.now(); try { came = Date.now() - (+sessionStorage.getItem('zin') || 0) < 12e5; } catch (e) {}
 // Seconds into her door film: she looks up, then waves with her whole arm. The door stays open for all of it.
-// She sits close and waves over her head on purpose. The old film had her at the back of the room, and on a phone nobody could see her hand.
-const WAVE = [1.2, 6];
+// She sits at a real distance in the room, and her whole arm swings left and right. The picture under the film is her at rest, never a raised hand.
+const WAVE = [.9, 5.6];
 // She waves every time the page opens, even when it refreshed itself for a new version. Steve missed her on the nights with many updates.
 let own = 0; try { own = +sessionStorage.getItem('zself') || 0; sessionStorage.removeItem('zself'); } catch (e) {}
 const seen1 = () => document.hidden ? new Promise(y => document.addEventListener('visibilitychange', function f() { if (!document.hidden) { document.removeEventListener('visibilitychange', f); y(); } })) : Promise.resolve();   // she waits until you're looking
 const reload1 = () => location.reload();
 // Watches the film itself, not a clock, so a slow start can't cut her off. The cap is for a film that never plays.
-const wave = v => new Promise(done => { const rate = came ? 1.5 : 1, end = () => { clearInterval(iv); clearTimeout(cap); v.playbackRate = 1; done(); }; v.currentTime = WAVE[0]; v.playbackRate = rate; v.play().catch(() => {});
+const wave = v => new Promise(done => { const rate = came ? 1.25 : 1, end = () => { clearInterval(iv); clearTimeout(cap); v.playbackRate = 1; done(); }; v.currentTime = WAVE[0]; v.playbackRate = rate; v.play().catch(() => {});
   const iv = setInterval(() => { if (v.currentTime >= WAVE[1]) end(); }, 60), cap = setTimeout(end, (WAVE[1] - WAVE[0]) * 1000 / rate + 2500); G.addEventListener('click', end, { once: true }); });
 function enter() { if (G.hidden || G.dataset.s === 'open') return; G.dataset.s = 'open'; Door.bar(.95);
   // The bar fills, the door swings open, she looks up and waves, then the page. No zoom. A tap skips ahead.
