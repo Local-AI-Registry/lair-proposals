@@ -1903,11 +1903,20 @@ const freshen = async (p: Any, reply: string, say: string): Promise<string> => {
   return o?.text && !await repeats(p, String(o.text)) ? String(o.text) : reply;
 };
 const showPhotos = async (att: Any[]) => (await Promise.all((att || []).map(async (a) => a.p ? { t: a.t, u: (await db.storage.from(VAULT).createSignedUrl(a.p, 3600)).data?.signedUrl || "" } : a))).filter((a) => a.u);
+const PAPER = ["Client contracts", "Our team", "Other deals", "Never signed"];
+async function papers() { const { data } = await db.from("zara_events").select("id,at,data").eq("kind", "doc").not("data->>group", "is", null).order("id").limit(300); return (data || []).map((d: Any) => ({ id: d.id, name: d.data.name, group: d.data.group, from: d.data.from || "" })); }
 async function putDoc(who: string, b: Any): Promise<Any> {
   let bytes: Uint8Array;
   try { bytes = Uint8Array.from(atob(String(b.b64 || "").replace(/^data:[^,]*,/, "")), (c) => c.charCodeAt(0)); } catch { return { error: "That file didn't come through. Nothing was saved." }; }
   if (bytes.length > 12e6) return { error: "That file is over 12 MB. Nothing was saved." };
   if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") return { error: "Only PDF files work here. Nothing was saved." };
+  // Paperwork that isn't 1 partner's agreement (client contracts, offer letters, ones nobody signed) goes in the same private place.
+  if (PAPER.includes(b.group)) {
+    const name = String(b.name || "Paper.pdf").slice(0, 160), { data: had } = await db.from("zara_events").select("id").eq("kind", "doc").eq("data->>group", b.group).eq("data->>name", name).limit(1); if (had?.length) return { ok: true, said: "Already saved.", id: had[0].id };
+    const path = `papers/${token().slice(0, 24)}.pdf`; await db.storage.createBucket(VAULT, { public: false }).catch(() => null);
+    const { error } = await db.storage.from(VAULT).upload(path, bytes, { contentType: "application/pdf" }); if (error) return { error: "The file didn't save. Try again." };
+    await log({ kind: "doc", title: name, body: "", data: { group: b.group, path, name, size: bytes.length, from: String(b.from || "").slice(0, 40), by: who } }); return { ok: true, said: "Saved." };
+  }
   const { data: inv } = await db.from("ob_invites").select("id,name").eq("id", String(b.invite_id || "")).maybeSingle(); if (!inv) return { error: "Pick who signed it. Nothing was saved." };
   const path = `agreements/${inv.id}/${token().slice(0, 16)}.pdf`;
   await db.storage.createBucket(VAULT, { public: false }).catch(() => null);
@@ -2346,7 +2355,7 @@ export async function dash(b: Any, meRow: Any) {
   const dutyView = { mode: dt.mode, back: dt.back ? dayName(dt.back) : "", cover: dt.cover, covers: Object.entries(TEAM_PHONES).map(([k, v]) => [k, firstName(v.name)]), away: off("away"), gone: off("gone"), days: [1, 3, 7, 14].map((n) => [n, dayName(backDay(n))]) };
   const desk = dsk;
   // The hours she really worked in the last 7 days, from what she did and every time she had to think.
-  return { boss, board, desk, hours: [...hrs].sort((a, b) => a - b), hrs: { s: DAY_START, e: DAY_END }, duty: { ...dutyView, at: dt.back }, auto: st.auto || {}, next: NEXT, clips: st.clips || {}, place: PLACE, files, asks, past, can: abil, agreements: agr, searchOff: !sw, meets: !!env("RECALL_KEY"), lessons: { ...(st.lessons || {}), boss: rl.map((x) => x.r) }, rules: boss ? rl.slice().reverse() : [], know: kv, book: { got: bk, pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: jl, kpi: kp, aim: boss ? am : null, reviewDue: boss && rd, perf: boss ? st.perf?.list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: st.want || {}, me: { name: meRow.name }, now: st.now || {}, working: working(), holiday: holiday(), number: herLine(), email: g?.ok ? g.email : "", hobby: st.hobby || { name: "birding" }, goals: st.goals?.list?.length ? st.goals.list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
+  return { boss, board, desk, hours: [...hrs].sort((a, b) => a - b), hrs: { s: DAY_START, e: DAY_END }, duty: { ...dutyView, at: dt.back }, auto: st.auto || {}, next: NEXT, clips: st.clips || {}, place: PLACE, files, asks, past, can: abil, agreements: agr, papers: boss ? await papers() : null, searchOff: !sw, meets: !!env("RECALL_KEY"), lessons: { ...(st.lessons || {}), boss: rl.map((x) => x.r) }, rules: boss ? rl.slice().reverse() : [], know: kv, book: { got: bk, pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: jl, kpi: kp, aim: boss ? am : null, reviewDue: boss && rd, perf: boss ? st.perf?.list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: st.want || {}, me: { name: meRow.name }, now: st.now || {}, working: working(), holiday: holiday(), number: herLine(), email: g?.ok ? g.email : "", hobby: st.hobby || { name: "birding" }, goals: st.goals?.list?.length ? st.goals.list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
 }
 // day and night are her usual desk. -text is her on the phone, -read is her reading and taking notes.
 export async function setClip(n: string, u: string) { const c = { ...(await get("clips", {})), [n]: u }; await set("clips", c); return c; }
