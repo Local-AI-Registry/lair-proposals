@@ -1915,8 +1915,22 @@ async function agreements() {
 }
 // Did her last real web search work? The 3 hour pause above only says when to try again.
 const searchWorks = async () => { const { data } = await db.from("ob_ai_usage").select("ok").eq("grounded", true).order("at", { ascending: false }).limit(1); return !!data?.[0]?.ok; };
+// A saved key can still be the wrong key. This asks each service for real, sends nothing to anyone, and keeps the answer.
+export async function tryLinks() {
+  const hit = async (u: string, headers: Any) => { const r = await fetch(u, { headers, signal: AbortSignal.timeout(15000) }).catch(() => null), t = r ? await r.text().catch(() => "") : ""; return { on: !!r?.ok, status: r?.status || 0, t }; };
+  const [meet, web, line] = await Promise.all([
+    env("RECALL_KEY") ? hit(`https://${env("RECALL_REGION") || "us-west-2"}.recall.ai/api/v1/bot/`, { authorization: env("RECALL_KEY")!, accept: "application/json" }) : null,
+    env("BROWSERBASE_KEY") ? hit("https://api.browserbase.com/v1/projects", { "x-bb-api-key": env("BROWSERBASE_KEY")! }) : null,
+    hit("https://api.blooio.com/v2/api/me/numbers", { authorization: `Bearer ${lineKeys()[0]}` }),
+  ]);
+  const g = await gemini("check", { contents: [{ role: "user", parts: [{ text: "What day is it in Irvine, California? Search and answer in 3 words." }] }], tools: [{ google_search: {} }] }).catch(() => null);
+  if (g?.ok) await set("nosearch", {});
+  const out: Any = { at: nowIso(), meet: meet && { on: meet.on, status: meet.status }, browser: web && { on: web.on, status: web.status }, line: { on: line.on, status: line.status, hers: line.t.replace(/\D/g, "").includes(herLine().replace(/\D/g, "")) }, search: { on: !!g?.ok, why: g?.ok ? "" : String(g?.j?.error?.message || "no answer").slice(0, 160) } };
+  await set("links", out); return out;
+}
 // What she can and can't do today, and what turns the rest on.
 async function abilities() {
+  const L = await get("links", {}), badMeet = !!env("RECALL_KEY") && L.meet?.on === false && [401, 403].includes(L.meet.status);
   const g = await get("google", null), off = !await searchWorks(), { data: u } = await db.from("ob_ai_usage").select("ok,err").order("at", { ascending: false }).limit(12), first = (u || []).find((x: Any) => x.ok || /prepay|credit|billing/i.test(x.err || "")), broke = !!first && !first.ok;
   return [
     { id: "ai", on: !broke, name: "Think and write", why: broke ? /exceeded your current quota/i.test(first.err || "") ? "She hit the limit on Google's free AI plan. Turn on billing and she can write again." : "Her AI credit ran out. She can't write or reply until you add more." : "She can plan, write and answer.", btn: "Add credit", link: "https://aistudio.google.com/projects", urgent: broke },
@@ -1924,7 +1938,7 @@ async function abilities() {
     { id: "email", on: !!g?.ok, name: "Send and read email", why: g?.ok ? `She uses ${g.email}.` : "She needs her own Google mailbox. Make one, then sign in as her.", btn: "Turn on her inbox", act: "connect" },
     { id: "web", on: !off, name: "Search the web", why: off ? "Google needs billing turned on for this." : "She can look things up.", btn: "Turn on billing", link: "https://aistudio.google.com/projects" },
     { id: "groups", on: !!ownLine(), name: "Get group texts you start", why: ownLine() ? "Add her to any group and she'll see it." : "Her number is shared, so she only gets groups she starts. Her own line costs more. For now, text her the name and she'll reach out.", btn: "See the plans", link: "https://blooio.com/pricing" },
-    { id: "meet", on: !!env("RECALL_KEY"), name: "Join meetings", why: env("RECALL_KEY") ? "Text her the link and she'll take notes." : "She needs a Recall.ai account key first.", btn: "Get a key", link: "https://www.recall.ai" },
+    { id: "meet", on: !!env("RECALL_KEY") && !badMeet, name: "Join meetings", why: badMeet ? "Recall.ai didn't take her key. Make a new one and save it again." : env("RECALL_KEY") ? "Text her the link and she'll take notes." : "She needs a Recall.ai account key first.", btn: "Get a key", link: "https://www.recall.ai" },
     { id: "tools", on: true, name: "Build small tools", why: "Calculators, checklists and other 1 page tools. Text her what you need." },
     { id: "post", on: true, name: "Post jobs", why: "Approved posts go live on our jobs page, where Google can find them. Free." },
     { id: "call", on: false, soon: true, name: "Make phone calls", why: "Not built yet." },
@@ -2113,8 +2127,8 @@ async function catchUp() {
 export async function tick() {
   const out: Any = {}, D = await duty().catch(() => null); if (!D) return { error: "can't read her spending" };
   // The day her own line gets its key, she hooks it up by herself.
-  if (env("BLOOIO_KEY2")) { const c = await get("line2", {}); if (!c.ok && Date.now() - Date.parse(c.at || 0) > 6e5) { const h = await hookUp().catch(() => ({ ok: false, detail: "no answer" } as Any)); await set("line2", { ...h, at: nowIso() }); out.line2 = h; } }
-  { const c = await get("carried", {}); if (Date.now() - Date.parse(c.at || 0) > 864e5) { await set("carried", { at: nowIso() }); out.carried = await carryAll().catch(() => 0); } }
+  if (env("BLOOIO_KEY2")) { const c = await get("line2", {}); if (!c.ok && Date.now() - Date.parse(c.at || 0) > 6e5) { const h = await hookUp().catch(() => ({ ok: false, detail: "no answer" } as Any)); await set("line2", { ...h, at: nowIso() }); out.line2 = h; if (h.ok) await syncName().catch(() => null); } }
+  { const c = await get("carried", {}); if (Date.now() - Date.parse(c.at || 0) > 864e5) { await set("carried", { at: nowIso() }); out.carried = await carryAll().catch(() => 0); await tryLinks().catch(() => null); } }
   if (D.mode !== "on") {
     out.off = D.mode; const s = await person({ phone: TEAM_PHONES.steve.phone, name: TEAM_PHONES.steve.name }, { role: "boss" }), k = monthStart();
     if (D.mode === "cap" && (await get("capnote", {})).hit !== k) { await set("capnote", { ...(await get("capnote", {})), hit: k }); if (s) await textPerson(s, bossLine(D)); await log({ kind: "think", title: "I hit my cap for the month", body: `$${D.cap} for ${monthName()}. I'm off until ${dayName(D.back)}.` }); }
@@ -2207,6 +2221,7 @@ export async function dash(b: Any, meRow: Any) {
   if (b.action === "cleanvisits") return boss ? await cleanVisits() : { error: "Only Steve and Aneesh can do that." };
   // Look only: what the texting service has that her log doesn't. Answers nothing.
   if (b.action === "missed") return boss ? await missed(true, Math.min(72, Number(b.hours) || 3) * 36e5) : { error: "Only Steve and Aneesh can do that." };
+  if (b.action === "check") return boss ? await tryLinks() : { error: "Only Steve and Aneesh can do that." };
   if (b.action === "mailback") return boss ? await mailBack() : { error: "Only Steve and Aneesh can do that." };
   // A boss shared the job post. That finishes the step, so the tray stops asking.
   if (b.action === "shared") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; await log({ kind: "ask", title: "Share the job post", body: "", data: { type: "share", share: "1", state: "yes", by: meRow.name || "A boss", done_at: nowIso(), result: "Shared." } }); return { ok: true, said: "Nice. I’ll tell you when someone applies." }; }
