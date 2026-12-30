@@ -344,7 +344,8 @@ export async function openPages(urls: string[], max = 3): Promise<{ shots: Shot[
   try {
     ws = new WebSocket(S.connectUrl); await new Promise((ok, no) => { ws!.onopen = ok; ws!.onerror = () => no(new Error("socket")); setTimeout(() => no(new Error("socket slow")), 15000); });
     let n = 0; const wait = new Map<number, (v: Any) => void>(), heard: ((m: Any) => void)[] = [];
-    ws.onmessage = (e) => { const m = J(String(e.data)); if (!m) return; if (m.id) { wait.get(m.id)?.(m); wait.delete(m.id); } else heard.forEach((f) => f(m)); };
+    ws.onmessage = (e) => { let m: Any = null; try { m = JSON.parse(String(e.data)); } catch { return; }   // plain parse: a picture is 300,000 letters, and the forgiving one is far too slow for that
+     if (m.id) { wait.get(m.id)?.(m); wait.delete(m.id); } else heard.forEach((f) => f(m)); };
     const cmd = (method: string, params: Any = {}, sessionId?: string) => new Promise<Any>((ok) => { const id = ++n; wait.set(id, (m) => ok(m.result || { bad: m.error?.message || "failed" })); setTimeout(() => { if (wait.delete(id)) ok({ bad: "slow" }); }, 12000); ws!.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })); });
     const T = (await cmd("Target.getTargets")).targetInfos?.find((x: Any) => x.type === "page"), tid = T?.targetId || (await cmd("Target.createTarget", { url: "about:blank" })).targetId, sid = (await cmd("Target.attachToTarget", { targetId: tid, flatten: true })).sessionId; if (!sid) throw new Error("no tab");
     await cmd("Page.enable", {}, sid); await db.storage.createBucket(VAULT, { public: false }).catch(() => null);
