@@ -333,8 +333,9 @@ Reply with JSON only: {"match":"high|low","headline":"","company":"","school":""
    so what's on her screen is what she really saw. She never signs in, never fills a form, and never gets around a robot check:
    a page that asks for one is skipped. Pictures go in the private vault. */
 export type Shot = { p: string; t: string; n: string; w: string };
+const plain1 = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const WALL = /captcha|verify (that )?you('re| are)? (a )?human|unusual traffic|access denied|are you a robot|checking your browser|attention required|enable javascript and cookies|just a moment/i;
-export async function openPages(urls: string[], max = 3): Promise<{ shots: Shot[]; err: string }> {
+export async function openPages(urls: string[], max = 3, must = ""): Promise<{ shots: Shot[]; err: string }> {
   const key = env("BROWSERBASE_KEY"), out: Shot[] = []; if (!key || !urls.length) return { shots: out, err: "off" };
   const H = { "x-bb-api-key": key, "content-type": "application/json" };
   const r = await fetch("https://api.browserbase.com/v1/sessions", { method: "POST", headers: H, body: JSON.stringify({ timeout: 90, browserSettings: { viewport: { width: 1280, height: 800 }, solveCaptchas: false, blockAds: true } }) }).catch(() => null), S = r?.ok ? await r.json().catch(() => null) : null;
@@ -352,7 +353,8 @@ export async function openPages(urls: string[], max = 3): Promise<{ shots: Shot[
       if (out.length >= max || !/^https:\/\//.test(u)) continue;
       const loaded = new Promise((ok) => { heard.push((m) => { if (m.method === "Page.loadEventFired" && m.sessionId === sid) ok(1); }); setTimeout(ok, 9000); });
       const g = await cmd("Page.navigate", { url: u }, sid); if (g.bad || g.errorText) { err = g.bad || g.errorText; continue; } await loaded; await new Promise((ok) => setTimeout(ok, 1500));
-      const v = (await cmd("Runtime.evaluate", { expression: "JSON.stringify({t:document.title,u:location.href,x:(document.body?document.body.innerText:'').slice(0,1500)})", returnByValue: true }, sid)).result?.value, pg = J(String(v || "")); if (!pg || pg.x.length < 80 || WALL.test(pg.t + " " + pg.x.slice(0, 600)) || /linkedin\.com|facebook\.com|instagram\.com/.test(new URL(pg.u).hostname)) { err = "wall"; continue; }
+      const v = (await cmd("Runtime.evaluate", { expression: "JSON.stringify({t:document.title,u:location.href,x:(document.body?document.body.innerText:'').slice(0,4000)})", returnByValue: true }, sid)).result?.value, pg = J(String(v || "")); if (!pg || pg.x.length < 80 || WALL.test(pg.t + " " + pg.x.slice(0, 600)) || /linkedin\.com|facebook\.com|instagram\.com/.test(new URL(pg.u).hostname)) { err = "wall"; continue; }
+      if (must && !plain1(pg.t + " " + pg.x).includes(plain1(must))) { err = "someone else"; continue; }   // a page that never says their name isn't about them
       const im = (await cmd("Page.captureScreenshot", { format: "jpeg", quality: 62 }, sid)).data; if (!im) { err = "no picture"; continue; }
       const p = `web/${token().slice(0, 20)}.jpg`, bytes = Uint8Array.from(atob(im), (c) => c.charCodeAt(0)), { error } = await db.storage.from(VAULT).upload(p, bytes, { contentType: "image/jpeg" }); if (error) { err = "not saved"; continue; }
       out.push({ p, t: "image/jpeg", n: human(pg.t, 80) || new URL(pg.u).hostname, w: pg.u.slice(0, 400) });
@@ -364,9 +366,9 @@ export async function openPages(urls: string[], max = 3): Promise<{ shots: Shot[
 }
 // Pictures of what she looked at: the results page, then the pages behind them. A few times a day, so it stays cheap.
 const WEB_DAY = 12;
-async function proof(q: string, sources: Any[]): Promise<Shot[]> {
+async function proof(q: string, sources: Any[], must = ""): Promise<Shot[]> {
   if (!env("BROWSERBASE_KEY") || env("Z_FAST")) return []; const d = PT().toDateString(), w = await get("web", {}), n = w.d === d ? w.n : 0; if (n >= WEB_DAY) return [];
-  await set("web", { d, n: n + 1 }); const { shots, err } = await openPages([...(q ? ["https://www.bing.com/search?q=" + encodeURIComponent(q)] : []), ...sources.map((s) => String(s.u || "")).filter(Boolean)]); if (!shots.length) console.log("browser", err); return shots;
+  await set("web", { d, n: n + 1 }); const { shots, err } = await openPages([...(q ? ["https://www.bing.com/search?q=" + encodeURIComponent(q)] : []), ...sources.map((s) => String(s.u || "")).filter(Boolean)], 3, must); if (!shots.length) console.log("browser", err); return shots;
 }
 
 /* ---------- a short bio for everyone ----------
@@ -395,7 +397,7 @@ async function theirWords(p: Any): Promise<string[]> {
 // How to talk to them. From their own messages when there are any. Without any, it's a guess from their job and says so.
 async function talkNote(p: Any, bio: Any): Promise<Any> {
   const words = await theirWords(p), had = words.length >= 2; if (!had && !bio?.sure) return { n: words.length, how: "", at: nowIso() };
-  const o = await ask("z-talk", `You help a sales team talk to someone the way that person likes. Return JSON only: {"how":"1 plain sentence, under 20 words, on how to talk to them","do":["up to 3 short tips, each under 9 words"],"avoid":["up to 2 short tips, each under 9 words"],"open":"a first line to use with them, casual, under 18 words"}\nOnly tone, length, timing, channel and topics. Never label their personality, health, beliefs or feelings. Never guess at private life. Grade 6 words. No em dashes.`, `${p.name}${bio?.sure ? `, ${[bio.role, bio.company, bio.sells, bio.years ? bio.years + " years in" : ""].filter(Boolean).join(", ")}` : ""}\n${had ? `Their own messages, newest first:\n${words.map((w) => "- " + w).join("\n")}` : "They haven't written to us yet. Go by their job only."}`, 500, 0.4);
+  const o = await ask("z-talk", `You help a sales team talk to someone the way that person likes. Return JSON only: {"how":"1 plain sentence, under 20 words, on how to talk to them","do":["up to 3 short tips, each under 9 words"],"avoid":["up to 2 short tips, each under 9 words and starting with Don't"],"open":"a first line to use with them, casual, under 18 words"}\nOnly tone, length, timing, channel and topics. Never label their personality, health, beliefs or feelings. Never guess at private life. Grade 6 words. No em dashes.`, `${p.name}${bio?.sure ? `, ${[bio.role, bio.company, bio.sells, bio.years ? bio.years + " years in" : ""].filter(Boolean).join(", ")}` : ""}\n${had ? `Their own messages, newest first:\n${words.map((w) => "- " + w).join("\n")}` : "They haven't written to us yet. Go by their job only."}`, 500, 0.4);
   return { n: words.length, how: cut(o?.how, 160), do: (o?.do || []).slice(0, 3).map((x: Any) => cut(x, 70)).filter(Boolean), avoid: (o?.avoid || []).slice(0, 2).map((x: Any) => cut(x, 70)).filter(Boolean), open: cut(o?.open, 140), from: had ? "words" : "job", at: nowIso() };
 }
 export async function readUp(p: Any, given: Any = null, quiet = false): Promise<Any> {
@@ -412,8 +414,9 @@ Reply with JSON only: {"sure":true or false,"role":"current job title","company"
     asked = g.q[0] || `${p.name} ${p.company || ""}`.trim(); src = g.sources;
     bio = cleanBio(f.sure ? { ...f, src: "Public web" } : { sure: false, src: "Public web" });
   }
+  if (!given && !quiet) await setNow("desk", working() ? "At my desk" : "Working late");
   const v = { ...bio, seen: src.length, talk: await talkNote(p, bio) }; await set(bioKey(p.id), v);
-  if (bio.sure && !quiet) await log({ kind: "research", title: `Read up on ${p.name}`, body: [bio.role && `${bio.role}${bio.company ? " at " + bio.company : ""}`, bio.sells].filter(Boolean).join(". "), person_id: p.z?.id || null, data: { q: [asked || p.name], sources: src, inv: p.inv || null, ...(src.length ? await proof(asked, src).then((att) => att.length ? { att } : {}) : {}) } });
+  if (bio.sure && !quiet) await log({ kind: "research", title: `Read up on ${p.name}`, body: [bio.role && `${bio.role}${bio.company ? " at " + bio.company : ""}`, bio.sells].filter(Boolean).join(". "), person_id: p.z?.id || null, data: { q: [asked || p.name], sources: src, inv: p.inv || null, ...(src.length ? await proof(`"${p.name}" ${bio.company || p.company || ""}`.trim(), src, p.name.trim()).then((att) => att.length ? { att } : {}) : {}) } });
   return v;
 }
 // 1 at a time: first anyone with no bio, then anyone who has written 3 or more new messages since the last note.
