@@ -4,7 +4,7 @@ let off = 0; const setClock = (iso: string) => { off = RD.parse(iso) - RD.now();
 // @ts-ignore clock
 globalThis.Date = class extends RD { constructor(...a: any[]) { if (a.length) super(...(a as [any])); else super(RD.now() + off); } static now() { return RD.now() + off; } };
 for (const [k, v] of Object.entries({ SUPABASE_URL: "http://db", SUPABASE_SERVICE_ROLE_KEY: "x", GEMINI_API_KEY: "g", BLOOIO_KEY: "b", OB_SMS_NUMBER: "+12135550199", RESEND_KEY: "r", OB_FROM: "z@x.co", OB_NOTIFY: "n@x.co", SLACK_WEBHOOK: "http://slack", Z_FAST: "1", GOOGLE_OAUTH_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "sec" })) Deno.env.set(k, v);
-let blocked = ""; const inbox: any[] = []; const sent: any[] = [], mails: any[] = [], prompts: any[] = [], gm: any = { msgs: [], sent: [] }; const files: string[] = [], looks: number[] = []; let oldPics: any[] = []; let nosearch = false, tries = 0; const rc: any[] = [], chat: any[] = []; let status = "in_call_recording"; let ai: (p: string, search: boolean) => any = () => ({});
+const auths: string[] = []; let blocked = ""; const inbox: any[] = []; const sent: any[] = [], mails: any[] = [], prompts: any[] = [], gm: any = { msgs: [], sent: [] }; const files: string[] = [], looks: number[] = []; let oldPics: any[] = []; let nosearch = false, tries = 0; const rc: any[] = [], chat: any[] = []; let status = "in_call_recording"; let ai: (p: string, search: boolean) => any = () => ({});
 globalThis.fetch = (async (u: any, o: any = {}) => {
   const url = String(u?.url || u), R = (x: any, s = 200) => new Response(typeof x === "string" ? x : JSON.stringify(x), { status: s, headers: { "content-type": "application/json" } });
   if (url.startsWith("http://db/rest/v1")) return real(url.replace("http://db/rest/v1", "http://localhost:3999"), { ...o, headers: (() => { const h = new Headers(o.headers); h.delete("authorization"); return h; })() });
@@ -18,6 +18,7 @@ globalThis.fetch = (async (u: any, o: any = {}) => {
   if (url.includes("blooio") && /messages\?limit/.test(url)) return R({ messages: oldPics });
   if (url.includes("/members")) return R({ members: gm.members || [] });
   if (blocked && url.includes("blooio") && url.includes(encodeURIComponent(blocked))) return R({ error: "ApiError", message: "This conversation is limited: up to 3 messages may be sent before the recipient replies." }, 429);
+  if (url.includes("blooio") && url.includes("/messages")) auths.push(String((o.headers as any)?.authorization || ""));
   if (url.includes("blooio")) { sent.push([decodeURIComponent(url.match(/chats\/([^/]+)/)![1]), JSON.parse(o.body)]); return R({ ok: 1 }); }
   if (url.includes("resend")) { mails.push(JSON.parse(o.body)); return R({ id: 1 }); }
   if (url.startsWith("http://slack")) { return R({}); }
@@ -359,7 +360,7 @@ console.log("Introductions, the way a person does it"); {
   ok(!(await rows("zara_tasks") as any[]).some((t) => /Nate his agreement/.test(t.what)) && !to(NATE).length, "And Nate isn't told it's coming");
   pay = { about: true, same: true, set: { lead: 7 } }; sent.length = 0; await hook(STEVE, "yes send it"); ai = base; const iv = (await rows("ob_invites") as any[]).find((i) => i.id === rec.id);
   ok(iv.phone === NATE && !iv.profile.held && iv.terms.pct_lead === 5 && iv.terms.pct_close === 5 && iv.terms.kept === 1 && mails.length === 1, "Steve's yes sends the right agreement to the record he already had. A number nobody said is ignored", [iv, mails.length]);
-  const link = (await rows("ob_events") as any[]).filter((e) => e.invite_id === rec.id && e.type === "sms_out"); ok(link.length === 1 && /join/.test(link[0].data.text) && /on its way/.test(to(STEVE).at(-1)!), "Nate gets his link, Steve hears it's done", [link, to(STEVE)]);
+  const link = (await rows("ob_events") as any[]).filter((e) => e.invite_id === rec.id && e.type === "sms_out" && !e.data.z), was = (await rows("ob_events") as any[]).filter((e) => e.invite_id === rec.id && e.data?.z); ok(was.length > 1 && was.some((e) => e.type === "sms_in"), "What was said before he joined comes with him, once each", was.map((e) => e.data)); ok(link.length === 1 && /join/.test(link[0].data.text) && /on its way/.test(to(STEVE).at(-1)!), "Nate gets his link, Steve hears it's done", [link, to(STEVE)]);
   ok((await rows("ob_invites") as any[]).filter((i) => /^nate/i.test(i.name)).length === 1 && (await rows("zara_people") as any[]).filter((p) => /^nate/i.test(p.name)).length === 1 && !(await rows("zara_events") as any[]).some((e) => e.kind === "ask" && e.data.type === "pay" && e.data.state === "open"), "1 Nate, and an empty tray"); await hook(STEVE, "yes"); ok(mails.length === 1, "A second yes sends nothing twice");
   await cron(); ok(to(GP).length === 0, "The lost text isn't answered again", to(GP));
   // Anything she doesn't know: ask who knows, then go back with the answer.
@@ -379,4 +380,15 @@ console.log("Introductions, the way a person does it"); {
   pay = { about: true, other: true, set: {} }; told = { id: (await need()).id, answer: "no" }; ai = base; await hook(STEVE, "no different sam"); ok(/different Sam! So is this one on our standard plan/.test(to(STEVE).at(-1)!) && !(await need()).data.inv, "A different Sam never sees the other one's plan", to(STEVE)); await db.from("zara_events").delete().in("kind", ["need", "ask"]); inbox.length = 0;
 }
 { const [, b1] = await D("s1", { action: "beat" }), [, b2] = await D("s1", { action: "beat" }); await db.from("zara_events").insert({ kind: "think", title: "x" }); const [, b3] = await D("s1", { action: "beat" }); ok(b1.v && b1.v === b2.v && b1.v !== b3.v && JSON.stringify(b1).length < 200, "An open page only downloads her day when it changed", [b1, b3]); }
-Deno.writeTextFileSync("./dash.json", JSON.stringify(dj)); console.log(bad ? `\n${bad} FAILED` : "\nALL PASS"); Deno.exit(bad ? 1 : 0);
+Deno.writeTextFileSync("./dash.json", JSON.stringify(dj)); {
+  console.log("Her own line");
+  const OB: any = await import("../../supabase/functions/lair/onboard.ts"); const N = "+19495550142";
+  Deno.env.set("OB_SMS_NUMBER", "+19496597004"); await db.from("zara_state").delete().eq("k", "line"); await db.from("zara_people").insert({ phone: N, name: "ZZ Test Olga", role: "rep", status: "started", last_out_at: new Date().toISOString() });
+  ok(OB.herLine() === "+19496597004", "No key for the new line yet: nothing changes", OB.herLine());
+  Deno.env.set("BLOOIO_KEY2", "k2"); const n0 = sent.length; await OB.smsSend(N, "How did the first call go?"); await OB.smsSend(N, "Want a hand with it?"); const m = sent.slice(n0).map((x: any) => x[1].text);
+  ok(OB.herLine() === "+18584150652" && auths.at(-1) === "Bearer k2", "With its key, she sends from the new line", [OB.herLine(), auths.slice(-2)]);
+  ok(/new number/.test(m[0]) && !/new number/.test(m[1]), "She says it's a new number once", m); ok(OB.isHers("+19496597004") && OB.isHers("+18584150652"), "She knows both numbers are hers");
+  const n1 = sent.length; await OB.smsSend("+19495550143", "Hey, I'm Zara"); ok(!/new number/.test(sent[n1][1].text), "Someone new never hears about an old one", sent[n1]);
+  Deno.env.delete("BLOOIO_KEY2");
+}
+console.log(bad ? `\n${bad} FAILED` : "\nALL PASS"); Deno.exit(bad ? 1 : 0);

@@ -8,7 +8,7 @@
 // Money: every AI call is logged in ob_ai_usage. She earns $0.25 each hour, day and night, and unused money carries
 // forward, up to $2. Work she starts herself stops when it is spent. On top of that sits a hard monthly cap ($25 unless a
 // boss changes it). At the cap every AI call of hers stops, and she tells people she's off until the 1st (see duty()).
-import { aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem, cleanTerms, wake, missed, mailMate } from "./onboard.ts";
+import { aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem, cleanTerms, wake, missed, mailMate, herLine, isHers, ownLine, lineKeys, hookUp } from "./onboard.ts";
 
 type Any = any;
 const J = (t: string) => { try { return JSON.parse(String(t || "").replace(/^[\s\S]*?```(?:json)?\s*([\s\S]*?)```[\s\S]*$/, "$1").replace(/^[^{[]*/, "").replace(/[^}\]]*$/, "")); } catch { return null; } };
@@ -327,6 +327,17 @@ Reply with JSON only: {"match":"high|low","headline":"","company":"","school":""
 }
 
 /* ---------- getting a new rep started ---------- */
+// Texts live in 2 records: hers, and the partner site's. When someone becomes a partner, what was already said comes with them,
+// so the coach, the 4 in a row limit and the timeline all know about it. Safe to run again: each text is copied once.
+export async function carry(inv: Any): Promise<number> {
+  const { data: p } = await db.from("zara_people").select("id").eq("invite_id", inv.id).limit(1), pid = p?.[0]?.id || (inv.phone ? (await db.from("zara_people").select("id").eq("phone", normPhone(inv.phone)).limit(1)).data?.[0]?.id : ""); if (!pid) return 0;
+  const { data: a } = await db.from("zara_events").select("id,at,kind,body,data").eq("person_id", pid).in("kind", ["text_in", "text_out"]).is("data->>group", null).order("at").limit(300); if (!a?.length) return 0;
+  const { data: b } = await db.from("ob_events").select("at,type,data").eq("invite_id", inv.id).in("type", ["sms_in", "sms_out"]).limit(1000);
+  const flat = (x: Any) => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 60), has = (e: Any) => (b || []).some((x: Any) => x.data?.z === e.id || (x.type === "sms_in") === (e.kind === "text_in") && flat(x.data?.text) === flat(e.body) && Math.abs(Date.parse(x.at) - Date.parse(e.at)) < 9e5);
+  const add = a.filter((e: Any) => !has(e)).map((e: Any) => ({ invite_id: inv.id, sid: "sms", page: "", type: e.kind === "text_in" ? "sms_in" : "sms_out", ms: 0, at: e.at, data: { text: e.body, z: e.id, ...(e.kind === "text_in" ? {} : { by: "ai", card: !!e.data?.card }) } }));
+  if (add.length) await db.from("ob_events").insert(add); return add.length;
+}
+async function carryAll() { const { data } = await db.from("ob_invites").select("id,phone").eq("archived", false).limit(500); let n = 0; for (const i of data || []) n += await carry(i).catch(() => 0); return n; }
 async function startRep(p: Any, terms: Any = null, known: Any = null) {
   const { data: old } = await db.from("ob_invites").select("*").or(`email.eq.${String(p.email).replace(/[,()"\\]/g, "")}${p.phone ? `,phone.eq.${p.phone}` : ""}`).eq("archived", false).limit(1);
   let inv = known || old?.[0], woke = false; const isNew = !inv;
@@ -339,6 +350,7 @@ async function startRep(p: Any, terms: Any = null, known: Any = null) {
     const r = await db.from("ob_invites").insert(row).select().single(); inv = r.data;
     if (!inv) return null;
   }
+  await patch(p, { invite_id: inv.id }); await carry(inv).catch(() => 0);
   const mailed = isNew ? await obSendInvite(inv) : woke ? !!inv.email_sent : false;
   if (isNew) await db.from("ob_invites").update({ email_sent: mailed }).eq("id", inv.id);
   await patch(p, { role: p.role === "contact" ? "rep" : p.role, status: "started", invite_id: inv.id });
@@ -677,11 +689,11 @@ async function needs(): Promise<number> {
 async function members(gid: string, parts: string[]) {
   const seen = new Set(parts);
   if (/^grp_/.test(gid) && env("BLOOIO_KEY")) {
-    const r = await fetch(`https://api.blooio.com/v2/api/groups/${encodeURIComponent(gid)}/members`, { headers: { authorization: `Bearer ${env("BLOOIO_KEY")}` } }).catch(() => null);
+    let r: Response | null = null; for (const k of lineKeys()) { r = await fetch(`https://api.blooio.com/v2/api/groups/${encodeURIComponent(gid)}/members`, { headers: { authorization: `Bearer ${k}` } }).catch(() => null); if (r?.ok) break; }
     const j: Any = r?.ok ? await r.json().catch(() => ({})) : {};
     for (const m of j.members || j.data || (Array.isArray(j) ? j : [])) { const x = normPhone(String(typeof m === "string" ? m : m?.identifier || m?.contact_id || m?.phone || "")); if (/^\+1\d{10}$/.test(x)) seen.add(x); }
   }
-  seen.delete(normPhone(env("OB_SMS_NUMBER") || "")); return [...seen];
+  return [...seen].filter((x) => !isHers(String(x)));
 }
 const saveAtt = async (m: Any) => { if (!m.att?.length || !m.id) return; const { data: e } = await db.from("zara_events").select("id").eq("ref", m.id).maybeSingle(); if (e) await keepPhotos("zara_events", e.id, m.att).catch((x) => console.log("photo", x)); };
 export async function textIn(m: { from: string; text: string; id: string; gid: string; group: boolean; parts: string[]; name?: string; att?: Any[] }) {
@@ -1152,7 +1164,7 @@ Their own research: search Google for a local business and 3 in 4 times an AI an
 async function facts() {
   const t: Any = TERMS_REG(), l = (await get("facts", { list: [] })).list || [], usd = (n: Any) => "$" + Number(n || 0).toLocaleString("en-US");
   const kn = await get("know", {}), ks = KNOW.filter((x) => kn[x.k]).map((x) => `${x.q} ${kn[x.k].v}`).join("\n"), bk = await bestKinds();
-  return `${COMPANY}\n${bk.length ? `The clients we want most: ${bk.join(", ")}. Every example, sample answer and story is about them. Never pick another kind of business yourself.` : `Nobody told us which kind of client we want most. In examples just say "owner". Never pick a kind of business yourself.`}\n${ks ? `What our boss told us about the business:\n${ks}\n` : ""}Our founders:\n${PEOPLE}\nWhat we already know:\nHow people apply or reach us: text Zara at ${telUS(env("OB_SMS_NUMBER"))}.\nStandard partner pay: ${t.pct_lead}% of every payment from each client they bring in, every month the client pays. Plus a one time bonus when a client is still paying on day 91: ${usd(t.bonus_team)}, or ${usd(t.bonus_solo)} if they closed it on their own.\n${l.map((x: Any) => `${x.q} ${x.v} (${x.by} said so)`).join("\n")}`;
+  return `${COMPANY}\n${bk.length ? `The clients we want most: ${bk.join(", ")}. Every example, sample answer and story is about them. Never pick another kind of business yourself.` : `Nobody told us which kind of client we want most. In examples just say "owner". Never pick a kind of business yourself.`}\n${ks ? `What our boss told us about the business:\n${ks}\n` : ""}Our founders:\n${PEOPLE}\nWhat we already know:\nHow people apply or reach us: text Zara at ${telUS(herLine())}.\nStandard partner pay: ${t.pct_lead}% of every payment from each client they bring in, every month the client pays. Plus a one time bonus when a client is still paying on day 91: ${usd(t.bonus_team)}, or ${usd(t.bonus_solo)} if they closed it on their own.\n${l.map((x: Any) => `${x.q} ${x.v} (${x.by} said so)`).join("\n")}`;
 }
 async function fillFile(f: Any, map: Any) {
   let body = String(f.body); for (const [k, v] of Object.entries(map)) body = v ? body.split(k).join(String(v)) : body.split("\n").filter((l) => !l.includes(k)).join("\n");
@@ -1188,7 +1200,7 @@ export async function appPage(k: string, v = ""): Promise<Any> {
   if (!/^[\w-]{20,}$/.test(k)) return null;
   const { data: f } = await db.from("zara_events").select("id,title,body,data").eq("kind", "file").eq("data->>k", k).maybeSingle(); if (!f || f.data.type !== "App") return null;
   const { data: vs } = await db.from("zara_events").select("at,body,data").eq("kind", "ver").eq("data->>file", String(f.id)).order("id", { ascending: false }).limit(10), old = v && (vs || []).find((x: Any) => String(x.data.ver) === v);
-  return { title: f.title, html: old ? old.body : f.body, ver: old ? old.data.ver : f.data.ver, now: f.data.ver, tel: telUS(env("OB_SMS_NUMBER")), vers: [f.data.ver, ...(vs || []).map((x: Any) => x.data.ver)] };
+  return { title: f.title, html: old ? old.body : f.body, ver: old ? old.data.ver : f.data.ver, now: f.data.ver, tel: telUS(herLine()), vers: [f.data.ver, ...(vs || []).map((x: Any) => x.data.ver)] };
 }
 const appsFor = async (phone: string, gid = "") => (await fileRows()).filter((f) => f.data.type === "App" && ((gid && f.data.gid === gid) || (phone && (f.data.editors || []).includes(phone))));
 const badCode = (h: string): string => {
@@ -1298,7 +1310,7 @@ async function reviewView(f: Any, R: Any, boss: boolean, w: Any, from: number, S
   const cur = f.data.ver || 1, base = (vs || []).find((v: Any) => v.data.ver === (from && from < cur ? from : cur - 1));
   // Never a dead end: the next thing waiting, with its own link.
   const rest = S0 ? [] : (await askRows()).filter((x) => x.data.file && x.data.file !== f.id && x.data.type !== "text"), nxt = rest.at(-1), nf = nxt ? await fileOf(nxt.data.file) : null;
-  return { more: nxt && nf ? { n: rest.length, title: nf.data.type === "Plan" ? `Quick questions for the ${String(nf.data.make).toLowerCase()}` : nf.title, url: await reviewLink(nf.id, R.who) } : null, better: boss && f.data.state === "ready" && !f.data.live && MAKES.some((m) => m.t === f.data.type) && (f.data.rv || 0) < await ruleV(), shared: !!S0, edit: boss || !!S0 && !f.data.live && f.data.type !== "Plan", who: w.name, cast: f.data.cast || [], cmts: (cm || []).reverse().map((x: Any) => ({ by: x.data.by, on: x.data.on, t: x.body, at: x.at })), id: f.id, title: f.title, type: f.data.type, body: f.body, ver: cur, last: f.data.last || "Zara", state: f.data.state, live: f.data.live ? `${JOBS}?j=${f.id}` : "", why: f.data.why || "", me: firstName(w.name), boss, kind, auto: !!(await get("auto", {}))[kind], next: NEXT[kind], tel: telUS(env("OB_SMS_NUMBER")),
+  return { more: nxt && nf ? { n: rest.length, title: nf.data.type === "Plan" ? `Quick questions for the ${String(nf.data.make).toLowerCase()}` : nf.title, url: await reviewLink(nf.id, R.who) } : null, better: boss && f.data.state === "ready" && !f.data.live && MAKES.some((m) => m.t === f.data.type) && (f.data.rv || 0) < await ruleV(), shared: !!S0, edit: boss || !!S0 && !f.data.live && f.data.type !== "Plan", who: w.name, cast: f.data.cast || [], cmts: (cm || []).reverse().map((x: Any) => ({ by: x.data.by, on: x.data.on, t: x.body, at: x.at })), id: f.id, title: f.title, type: f.data.type, body: f.body, ver: cur, last: f.data.last || "Zara", state: f.data.state, live: f.data.live ? `${JOBS}?j=${f.id}` : "", why: f.data.why || "", me: firstName(w.name), boss, kind, auto: !!(await get("auto", {}))[kind], next: NEXT[kind], tel: telUS(herLine()),
     ask: a ? { type: a.data.type, title: a.title, gaps: a.data.gaps || [], have: a.data.have || {} } : null, done: done ? { by: done.data.by, at: done.data.done_at, result: done.data.result } : null, base: base ? { ver: base.data.ver, body: base.body } : null, notes: R.notes || [],
     vers: [{ ver: cur, by: f.data.last || "Zara", at: f.at }, ...(vs || []).map((v: Any) => ({ ver: v.data.ver, by: v.data.by, at: v.at }))] };
 }
@@ -1306,7 +1318,7 @@ async function setAuto(kind: string, on: boolean, by: string) { if (!NEXT[kind])
 // The public jobs page. Only approved posts, only their own words.
 export async function jobPosts(id = "") {
   const l = (await fileRows()).filter((f) => f.data?.live && f.data.type === "Job post" && f.data.state === "ready" && (!id || String(f.id) === id));
-  return l.map((f) => ({ id: f.id, title: f.title, body: f.body, at: f.data.live_at, tel: telUS(env("OB_SMS_NUMBER")) }));
+  return l.map((f) => ({ id: f.id, title: f.title, body: f.body, at: f.data.live_at, tel: telUS(herLine()) }));
 }
 // What she wrote before she had facts, rules or an editor goes back to a plan. One a pass, day or night.
 async function redo(): Promise<boolean> {
@@ -1830,7 +1842,7 @@ export async function keepPhotos(table: "ob_events" | "zara_events", id: Any, at
 // Photos texted before copies were kept: ask the texting service for them once.
 const OURS = (a: Any) => /blooio\.com\/api-att|\/ob-vcard/.test(String(a?.u || ""));   // files Zara sent, not them
 async function findPhotos(e: Any, phone: string) {
-  const ask2 = async (path: string) => { const r = await fetch("https://api.blooio.com" + path, { headers: { authorization: `Bearer ${env("BLOOIO_KEY")}` }, signal: AbortSignal.timeout(12000) }).catch(() => null), j: Any = r ? await r.json().catch(() => ({})) : {}; if (!r?.ok) console.log("photo lookup", path.split("/")[1], r?.status); return { ok: !!r?.ok, list: (Array.isArray(j) ? j : j.messages || j.data || j.chats || []) as Any[] }; };
+  const ask2 = async (path: string) => { let r: Response | null = null; for (const k of lineKeys()) { r = await fetch("https://api.blooio.com" + path, { headers: { authorization: `Bearer ${k}` }, signal: AbortSignal.timeout(12000) }).catch(() => null); if (r?.ok) break; } const j: Any = r ? await r.json().catch(() => ({})) : {}; if (!r?.ok) console.log("photo lookup", path.split("/")[1], r?.status); return { ok: !!r?.ok, list: (Array.isArray(j) ? j : j.messages || j.data || j.chats || []) as Any[] }; };
   const at0 = Date.parse(e.at), ms = (x: Any) => { const v = x.created_at ?? x.time_sent ?? x.sent_at ?? x.received_at ?? x.timestamp; return typeof v === "number" ? (v < 1e12 ? v * 1000 : v) : Date.parse(v); };
   const pick = (l: Any[]) => l.filter((x) => photosIn(x).some((y) => !OURS(y)) && x.direction !== "outbound" && Math.abs(ms(x) - at0) < 3 * 6e4).sort((a, b) => Math.abs(ms(a) - at0) - Math.abs(ms(b) - at0))[0];
   // The older address takes a phone number. The newer one needs their chat's own id, so that's looked up first.
@@ -1911,7 +1923,7 @@ async function abilities() {
     { id: "text", on: !!env("BLOOIO_KEY"), name: "Text people", why: "She texts people she's met. Texts to grow the team wait for your yes." },
     { id: "email", on: !!g?.ok, name: "Send and read email", why: g?.ok ? `She uses ${g.email}.` : "She needs her own Google mailbox. Make one, then sign in as her.", btn: "Turn on her inbox", act: "connect" },
     { id: "web", on: !off, name: "Search the web", why: off ? "Google needs billing turned on for this." : "She can look things up.", btn: "Turn on billing", link: "https://aistudio.google.com/projects" },
-    { id: "groups", on: !!env("BLOOIO_OWN_LINE"), name: "Get group texts you start", why: "Her number is shared, so she only gets groups she starts. Her own line costs more. For now, text her the name and she'll reach out.", btn: "See the plans", link: "https://blooio.com/pricing" },
+    { id: "groups", on: !!ownLine(), name: "Get group texts you start", why: ownLine() ? "Add her to any group and she'll see it." : "Her number is shared, so she only gets groups she starts. Her own line costs more. For now, text her the name and she'll reach out.", btn: "See the plans", link: "https://blooio.com/pricing" },
     { id: "meet", on: !!env("RECALL_KEY"), name: "Join meetings", why: env("RECALL_KEY") ? "Text her the link and she'll take notes." : "She needs a Recall.ai account key first.", btn: "Get a key", link: "https://www.recall.ai" },
     { id: "tools", on: true, name: "Build small tools", why: "Calculators, checklists and other 1 page tools. Text her what you need." },
     { id: "post", on: true, name: "Post jobs", why: "Approved posts go live on our jobs page, where Google can find them. Free." },
@@ -2100,6 +2112,9 @@ async function catchUp() {
 }
 export async function tick() {
   const out: Any = {}, D = await duty().catch(() => null); if (!D) return { error: "can't read her spending" };
+  // The day her own line gets its key, she hooks it up by herself.
+  if (env("BLOOIO_KEY2")) { const c = await get("line2", {}); if (!c.ok && Date.now() - Date.parse(c.at || 0) > 6e5) { const h = await hookUp().catch(() => ({ ok: false, detail: "no answer" } as Any)); await set("line2", { ...h, at: nowIso() }); out.line2 = h; } }
+  { const c = await get("carried", {}); if (Date.now() - Date.parse(c.at || 0) > 864e5) { await set("carried", { at: nowIso() }); out.carried = await carryAll().catch(() => 0); } }
   if (D.mode !== "on") {
     out.off = D.mode; const s = await person({ phone: TEAM_PHONES.steve.phone, name: TEAM_PHONES.steve.name }, { role: "boss" }), k = monthStart();
     if (D.mode === "cap" && (await get("capnote", {})).hit !== k) { await set("capnote", { ...(await get("capnote", {})), hit: k }); if (s) await textPerson(s, bossLine(D)); await log({ kind: "think", title: "I hit my cap for the month", body: `$${D.cap} for ${monthName()}. I'm off until ${dayName(D.back)}.` }); }
@@ -2277,7 +2292,7 @@ export async function dash(b: Any, meRow: Any) {
     byInv[i.id] = p; p.invite_id ||= i.id; p.held = !!i.profile?.held && !p.last_out_at; p.by = i.invited_by_name || ""; p.since = i.sent_at; p.ext = !!i.profile?.ext; p.stage = p.held ? "Not contacted yet" : i.profile?.held ? "Getting set up" : i.signed_at ? "Signed" : i.first_open_at ? "Reading the package" : "Invited";
     const mm = M[i.id] || {}; if (mm.mood?.word) p.mood = mm.mood; p.about = mm.summary || ""; if (mm.style) p.mem = { ...p.mem, style: mm.style }; if (mm.facts?.length) p.mem = { ...p.mem, facts: mm.facts };
   }
-  const feed = [...(ev || []), ...(sms || []).filter((e: Any) => byInv[e.invite_id]).map((e: Any) => { const p = byInv[e.invite_id], o = e.type === "sms_out"; if (e.type === "mail_out") return { id: "m" + e.id, at: e.at, kind: "email_out", title: `Emailed ${p.name}`, body: String(e.data?.text || ""), person_id: p.id, data: { subject: e.data?.subject || "", to: [e.data?.to || p.email].filter(Boolean), cc: e.data?.cc || [], from: e.data?.from || "" } }; return { id: "s" + e.id, at: e.at, kind: o ? "text_out" : "text_in", title: o ? `Texted ${p.name}` : `${p.name} texted`, body: String(e.data?.text || ""), person_id: p.id, data: { card: !!e.data?.card, att: e.data?.att, group: !!e.data?.group, from: e.data?.from || "", app: e.data?.ch === "app", team: !!(e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by)) } }; })].sort((a, z) => a.at < z.at ? 1 : -1).slice(0, 700);
+  const feed = [...(ev || []), ...(sms || []).filter((e: Any) => byInv[e.invite_id] && !e.data?.z).map((e: Any) => { const p = byInv[e.invite_id], o = e.type === "sms_out"; if (e.type === "mail_out") return { id: "m" + e.id, at: e.at, kind: "email_out", title: `Emailed ${p.name}`, body: String(e.data?.text || ""), person_id: p.id, data: { subject: e.data?.subject || "", to: [e.data?.to || p.email].filter(Boolean), cc: e.data?.cc || [], from: e.data?.from || "" } }; return { id: "s" + e.id, at: e.at, kind: o ? "text_out" : "text_in", title: o ? `Texted ${p.name}` : `${p.name} texted`, body: String(e.data?.text || ""), person_id: p.id, data: { card: !!e.data?.card, att: e.data?.att, group: !!e.data?.group, from: e.data?.from || "", app: e.data?.ch === "app", team: !!(e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by)) } }; })].sort((a, z) => a.at < z.at ? 1 : -1).slice(0, 700);
   await Promise.all(feed.filter((e: Any) => e.data?.att?.length).slice(0, 60).map(async (e: Any) => { e.data = { ...e.data, att: await showPhotos(e.data.att) }; }));
   for (const w of line || []) { const p = P.find((x) => x.id === w.person_id || w.data?.args?.inv && x.invite_id === w.data.args.inv); if (p) p.waits = true; }
   // One plain sentence on how she knows each person.
@@ -2307,7 +2322,7 @@ export async function dash(b: Any, meRow: Any) {
   const dutyView = { mode: dt.mode, back: dt.back ? dayName(dt.back) : "", cover: dt.cover, covers: Object.entries(TEAM_PHONES).map(([k, v]) => [k, firstName(v.name)]), away: off("away"), gone: off("gone"), days: [1, 3, 7, 14].map((n) => [n, dayName(backDay(n))]) };
   const desk = dsk;
   // The hours she really worked in the last 7 days, from what she did and every time she had to think.
-  return { boss, board, desk, hours: [...hrs].sort((a, b) => a - b), hrs: { s: DAY_START, e: DAY_END }, duty: { ...dutyView, at: dt.back }, auto: st.auto || {}, next: NEXT, clips: st.clips || {}, place: PLACE, files, asks, past, can: abil, agreements: agr, searchOff: !sw, meets: !!env("RECALL_KEY"), lessons: { ...(st.lessons || {}), boss: rl.map((x) => x.r) }, rules: boss ? rl.slice().reverse() : [], know: kv, book: { got: bk, pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: jl, kpi: kp, aim: boss ? am : null, reviewDue: boss && rd, perf: boss ? st.perf?.list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: st.want || {}, me: { name: meRow.name }, now: st.now || {}, working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: st.hobby || { name: "birding" }, goals: st.goals?.list?.length ? st.goals.list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
+  return { boss, board, desk, hours: [...hrs].sort((a, b) => a - b), hrs: { s: DAY_START, e: DAY_END }, duty: { ...dutyView, at: dt.back }, auto: st.auto || {}, next: NEXT, clips: st.clips || {}, place: PLACE, files, asks, past, can: abil, agreements: agr, searchOff: !sw, meets: !!env("RECALL_KEY"), lessons: { ...(st.lessons || {}), boss: rl.map((x) => x.r) }, rules: boss ? rl.slice().reverse() : [], know: kv, book: { got: bk, pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: jl, kpi: kp, aim: boss ? am : null, reviewDue: boss && rd, perf: boss ? st.perf?.list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: st.want || {}, me: { name: meRow.name }, now: st.now || {}, working: working(), holiday: holiday(), number: herLine(), email: g?.ok ? g.email : "", hobby: st.hobby || { name: "birding" }, goals: st.goals?.list?.length ? st.goals.list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
 }
 // day and night are her usual desk. -text is her on the phone, -read is her reading and taking notes.
 export async function setClip(n: string, u: string) { const c = { ...(await get("clips", {})), [n]: u }; await set("clips", c); return c; }

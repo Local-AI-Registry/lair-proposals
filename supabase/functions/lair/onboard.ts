@@ -6,6 +6,24 @@ export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_K
 type JsonFn = (req: Request, b: unknown, s?: number) => Response;
 let json: JsonFn;
 export const normPhone = (p: string) => { const d = p.replace(/\D/g, ""); return d.length === 10 ? "+1" + d : d.length === 11 && d[0] === "1" ? "+" + d : "+" + d; };
+// Her number. She got her own line on Dec 29, 2026. Blooio allows 1 line per key on small plans, so each line has its own key:
+// BLOOIO_KEY is the old shared line, BLOOIO_KEY2 is hers. The day KEY2 is saved she sends from the new one, and still hears both.
+const OLD_LINE = "+19496597004", NEW_LINE = "+18584150652";
+export const herLine = () => { const n = env("OB_SMS_NUMBER") || ""; return env("BLOOIO_KEY2") && n && normPhone(n) === OLD_LINE ? NEW_LINE : n; };
+export const lineKey = () => env("BLOOIO_KEY2") || env("BLOOIO_KEY"), lineKeys = () => [...new Set([env("BLOOIO_KEY2"), env("BLOOIO_KEY")].filter(Boolean))] as string[];
+export const ownLine = () => !!(env("BLOOIO_KEY2") || env("BLOOIO_OWN_LINE"));
+export const isHers = (x: string) => !!x && (x === OLD_LINE || x === normPhone(herLine() || ""));
+// People who only know the old number hear about the new one once, inside the next real text. Never a blast.
+async function newNumber(to: string): Promise<boolean> {
+  if (normPhone(herLine() || "") !== NEW_LINE || !/^\+1\d{10}$/.test(to)) return false;
+  let { data: l } = await db.from("zara_state").select("v").eq("k", "line").maybeSingle();
+  if (!l?.v?.old) {
+    const { data: a } = await db.from("ob_invites").select("phone").eq("sms_sent", true).limit(1000), { data: b } = await db.from("zara_people").select("phone").not("last_out_at", "is", null).limit(1000);
+    l = { v: { old: [...new Set([...(a || []), ...(b || [])].map((x: any) => normPhone(x.phone || "")).filter((x: string) => /^\+1\d{10}$/.test(x)))] } };
+  }
+  const know = l!.v.old.includes(to); if (know || !l!.v.saved) await db.from("zara_state").upsert({ k: "line", v: { old: l!.v.old.filter((x: string) => x !== to), saved: 1 }, at: new Date().toISOString() });
+  return know;
+}
 export const token = () => crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
 const clientIp = (req: Request) => (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "").split(",")[0].trim();
 // Test invites ("ZZ Test" name, 555 phone numbers) never reach Slack, email or real phones.
@@ -782,14 +800,16 @@ export async function wake(inv: any, phone: string, email: string) {
 }
 // A teammate her phone can't reach gets a short, plain email instead, with her number to text back.
 export async function mailMate(to: string, subj: string, text: string) {
-  if (!to || isTest(to)) return false; const num = env("OB_SMS_NUMBER"), d = num.replace(/^\+1/, ""), tel = `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+  if (!to || isTest(to)) return false; const num = herLine(), d = num.replace(/^\+1/, ""), tel = `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
   return !!await mailHtml([to], subj, `<div style="font:400 17px/1.55 Arial,Helvetica,sans-serif;color:#0B1A2E"><p style="margin:0 0 14px">${esc(text)}</p><p style="margin:0 0 14px">Can you text me back at <a href="sms:${num}">${tel}</a>? My phone won't let me text you until you've texted me once.</p><p style="margin:0">Zara</p></div>`, `${text}\n\nCan you text me back at ${tel}? My phone won't let me text you until you've texted me once.\n\nZara`);
 }
 // Did a text slip by? A restart or a dropped webhook can lose one, and a person would just check their phone. Every few minutes
 // she asks the texting service what came in, and anything that isn't in her log goes through the same door as a live text.
-export async function missed(dry = false, back = 3 * 36e5) {
-  if (!env("BLOOIO_KEY")) return { found: 0 };
-  const H = { authorization: `Bearer ${env("BLOOIO_KEY")}` }, get = async (p: string) => { const r = await fetch("https://api.blooio.com/v2/api" + p, { headers: H, signal: AbortSignal.timeout(12000) }).catch(() => null); return r?.ok ? await r.json().catch(() => null) : null; };
+export async function missed(dry = false, back = 3 * 36e5): Promise<any> {
+  const all: any[] = []; for (const k of lineKeys()) { const x = await missedOn(k, dry, back); if (x.found || !all.length) all.unshift(x); } return all[0] || { found: 0 };
+}
+async function missedOn(key: string, dry: boolean, back: number): Promise<any> {
+  const H = { authorization: `Bearer ${key}` }, get = async (p: string) => { const r = await fetch("https://api.blooio.com/v2/api" + p, { headers: H, signal: AbortSignal.timeout(12000) }).catch(() => null); return r?.ok ? await r.json().catch(() => null) : null; };
   const { data: kv } = await db.from("ob_kv").select("v").eq("k", "missed").maybeSingle(), v: any = (kv as any)?.v || {}, done: string[] = v.ids || [], since = Math.max(Date.now() - back, 0);
   const c = await get("/chats?limit=40&sort=recent"); if (!Array.isArray(c?.chats)) return { found: 0, why: "no chat list" };
   const ms = (x: any) => { const n = Number(x) || 0; return n > 0 && n < 1e12 ? n * 1000 : n; }, flat = (s: any) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 300), out: any[] = [];
@@ -825,9 +845,9 @@ function smsLinks(body: string) {
     .replace(/([^\s(])(https?:\/\/)/g, "$1 $2");
 }
 // Her iMessage Name & Photo: what people see at the top of the thread. It lives on the Blooio number, apart from the contact card file.
-export const CARD_V = "3";
+export const CARD_V = "4";
 export async function syncName(): Promise<{ ok: boolean; before: string; after: string; why: string }> {
-  const num = env("OB_SMS_NUMBER"), H = { authorization: `Bearer ${env("BLOOIO_KEY")}`, "content-type": "application/json" }, U = `https://api.blooio.com/v2/api/me/numbers/${encodeURIComponent(num)}/contact-card`;
+  const num = herLine(), H = { authorization: `Bearer ${lineKey()}`, "content-type": "application/json" }, U = `https://api.blooio.com/v2/api/me/numbers/${encodeURIComponent(num)}/contact-card`;
   if (!num || !env("BLOOIO_KEY")) return { ok: false, before: "", after: "", why: "No texting number." };
   const read = async () => { const g = await fetch(U, { headers: H }).then((x) => x.ok ? x.json() : null).catch(() => null); return g ? [g.first_name, g.last_name].filter(Boolean).join(" ") : "unknown"; };
   const before = await read(), pr = await fetch("https://salesops.localairegistry.com/zara/zara-card.jpg").catch(() => null); let avatar = "";
@@ -842,16 +862,20 @@ export async function smsSend(to: string, body: string, card = false, tries = 1)
   if (!to) { LAST_SMS_ERR = "no phone"; return false; }
   if (/\+1555\d{7}/.test(to)) { console.log("dry-run text", to, body.slice(0, 80)); return !/FAILTEST/.test(body); }
   if (env("BLOOIO_KEY")) {
+    // Every text goes out from her own line. A group started on the old line only has the old line in it, so that one is tried second.
+    const keys = /^grp_/.test(to) ? lineKeys() : [lineKey()]; let key = keys[0];
+    if (tries >= 0 && await newNumber(to).catch(() => false)) { body = `Hey, it's Zara... this is my new number, so save this one!\n\n${body}`; card = true; }
     // iMessage (blue bubble) via Blooio; one idempotency key per recipient + text so retries don't double-send.
     const idem = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(to + "|" + body)))).slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
-    const vc = card && env("OB_SMS_NUMBER") ? { attachments: [{ url: "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard?v=" + CARD_V, name: "Zara Fontaine.vcf" }] } : {};
+    const vc = card && herLine() ? { attachments: [{ url: "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard?v=" + CARD_V, name: "Zara Fontaine.vcf" }] } : {};
     const go = (x: Record<string, unknown>, k: string) => fetch(`https://api.blooio.com/v2/api/chats/${encodeURIComponent(to)}/messages`, { method: "POST",
-      headers: { authorization: `Bearer ${env("BLOOIO_KEY")}`, "content-type": "application/json", "idempotency-key": k + idem }, body: JSON.stringify({ text: body, ...vc, ...x }) }).catch(() => null);
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json", "idempotency-key": k + idem }, body: JSON.stringify({ text: body, ...vc, ...x }) }).catch(() => null);
     // A card also shares her iMessage name and photo. If the plan says no to that part, the text still goes.
     let r = await go(card ? { share_contact: true } : {}, "ob-"); if (card && r && !r.ok && [400, 403, 422].includes(r.status)) r = await go({}, "ob2-");
     // Too many too fast: wait like a person would, then send it once more. The key above keeps it from going twice.
     // A 429 can also mean "they haven't written back yet". Waiting doesn't help with that one, so it isn't tried again.
     if (r?.status === 429 && !/before the recipient|consecutive|streak/i.test(await r.clone().text().catch(() => ""))) { await new Promise((ok) => setTimeout(ok, env("Z_FAST") ? 5 : 12000)); r = await go({}, "ob-"); }
+    if (r && !r.ok && keys[1] && r.status !== 429) { key = keys[1]; r = await go({}, "ob3-"); }
     if (r && r.ok) return true;
     const err =r ? (await r.text().catch(() => "")).slice(0, 300) : "no response";
     console.log("blooio send failed", r?.status, err);
@@ -873,6 +897,12 @@ export async function smsSend(to: string, body: string, card = false, tries = 1)
   return false;
 }
 const obHookKey = async () => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ob-hook|" + env("BLOOIO_KEY"))))).slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
+export async function hookUp() {
+  const r = await fetch("https://api.blooio.com/v4/webhooks", { method: "POST", headers: { authorization: `Bearer ${lineKey()}`, "content-type": "application/json" },
+    body: JSON.stringify({ url: `${env("FN_URL") || "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair"}/ob-hook?k=${await obHookKey()}` }) }).catch(() => null);
+  const txt = r ? await r.text().catch(() => "") : "no response", dup = r?.status === 409 || /already|exists|duplicate/i.test(txt);
+  return { ok: !!r && (r.ok || dup), status: r?.status || 0, detail: r?.ok ? "registered" : txt.slice(0, 300) };
+}
 // Texts Zara has sent in a row in the 1:1 chat since their last 1:1 reply. Blooio refuses the 5th.
 export const STREAK_MAX = 4;
 export async function obStreak(inviteId: string) {
@@ -1415,7 +1445,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     const [nm, org] = OB_CONTACT().split(/,\s*/);
     const parts = (nm || "").split(" ");
     const v: string[] = ["BEGIN:VCARD", "VERSION:3.0", `N:${parts.slice(1).join(" ")};${parts[0] || ""};;;`, `FN:${nm}`, `ORG:${org || "Local AI Registry"}`, "TITLE:Director of Sales Ops",
-      `TEL;TYPE=CELL,VOICE:${env("OB_SMS_NUMBER")}`, "URL:https://localairegistry.com"];
+      `TEL;TYPE=CELL,VOICE:${herLine()}`, "URL:https://localairegistry.com"];
     const { data: gm } = await db.from("zara_state").select("v").eq("k", "google").maybeSingle(); if (gm?.v?.ok && gm.v.email) v.push(`EMAIL;TYPE=WORK:${gm.v.email}`);
     // Her portrait goes inside the file, so iPhones show it on the card. Small on purpose: big ones get dropped.
     const photo = "https://salesops.localairegistry.com/zara/zara-vcard.jpg";
@@ -1650,10 +1680,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     }
     if (route === "ob-hook-setup") {
       // Registers the Blooio webhook (replies, delivered, read) using the key that lives only in Supabase.
-      const r = await fetch("https://api.blooio.com/v4/webhooks", { method: "POST", headers: { authorization: `Bearer ${env("BLOOIO_KEY")}`, "content-type": "application/json" },
-        body: JSON.stringify({ url: `${env("FN_URL") || "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair"}/ob-hook?k=${await obHookKey()}` }) }).catch(() => null);
-      const txt = r ? await r.text().catch(() => "") : "no response";
-      return json(req, { ok: !!r && r.ok, status: r?.status || 0, detail: r && r.ok ? "registered" : txt.slice(0, 300) });
+      return json(req, await hookUp());
     }
     if (route === "ob-update") {
       const b = JSON.parse((await req.text()) || "{}");
@@ -1782,8 +1809,8 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const d = ev.data && typeof ev.data === "object" ? ev.data : ev;
     const evType = String(ev.type || ev.event || "");
     const evId = String(ev.id || ev.message_id || d.message_id || "");
-    const mine = normPhone(env("OB_SMS_NUMBER") || "");
-    const okPh = (x: string) => /^\+1\d{10}$/.test(x) && x !== mine;
+    const mine = normPhone(herLine() || "");
+    const okPh = (x: string) => /^\+1\d{10}$/.test(x) && x !== mine && !isHers(x);
     const sender = [d.sender, d.contact?.identifier, d.from, d.recipient, d.external_id].map((x: any) => normPhone(String(x || ""))).find(okPh) || "";
     const parts: string[] = (Array.isArray(d.participants) ? d.participants : []).map((p: any) => normPhone(String(typeof p === "string" ? p : (p?.identifier || p?.phone || "")))).filter(okPh);
     const gid = String(d.group_id || d.group?.group_id || (/^grp_/.test(String(d.external_id || d.chat_id || "")) ? (d.external_id || d.chat_id) : "") || "");
@@ -2466,7 +2493,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     }
     const opened = await obOpened(inv.id);
     const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,sig_png,company_signed_at,terms,agreement_version").eq("invite_id", inv.id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
-    return json(req, { google_login: inv.profile?.google_login || "", session: String(t0).startsWith("rs."), team: await isTeamEmail(inv.email), name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, terms: cleanTerms(inv.terms), opened, signed: sig || null, marcus_phone: sig ? env("OB_SMS_NUMBER") : "", ...(sig ? await obRepData(inv) : {}) });
+    return json(req, { google_login: inv.profile?.google_login || "", session: String(t0).startsWith("rs."), team: await isTeamEmail(inv.email), name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, terms: cleanTerms(inv.terms), opened, signed: sig || null, marcus_phone: sig ? herLine() : "", ...(sig ? await obRepData(inv) : {}) });
   }
 
   // Who is this visit from? Only the partner counts. Someone on our team opening their link, or a robot, never becomes "they read it".

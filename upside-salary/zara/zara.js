@@ -496,13 +496,14 @@ function hero() {
   $('#live').textContent = late ? `Answers partners ${mon ? 'Monday' : 'at'} ${hr1(hrsOf().s)} ${z}` : `Answers ${hr1(hrsOf().s)} to ${hr1(hrsOf().e)} ${z}`; $('#live').className = 'on9' + (late || offd ? ' late' : ''); if (offd) $('#live').textContent = D.duty.mode === 'gone' ? 'Not working' : 'Time off'; $('#line').textContent = line;
   // On the card: is she on right now, and what was the last thing she finished.
   const busy = k !== 'desk';
-  let lb = t.querySelector('.lvb'); if (!lb) { t.insertAdjacentHTML('beforeend', '<span class="lvb"></span>'); lb = t.querySelector('.lvb'); } lb.className = 'lvb' + (offd ? ' z' : ''); lb.innerHTML = `${offd ? 'Off' : 'Live'}<time>${clock(Date.now())} ${zone()}</time>`;
+  let lb = t.querySelector('.lvb'); if (!lb) { t.insertAdjacentHTML('beforeend', '<span class="lvb"></span>'); lb = t.querySelector('.lvb'); } lb.className = 'lvb' + (offd ? ' z' : ''); lb.textContent = `${offd ? 'Based' : 'Live'} in ${D.place}`;
   // Her screen, in the corner of the film. It follows her hands. Tap it to see it full size.
   let sb = $('#desk'); if (!sb) { t.insertAdjacentHTML('beforeend', '<button type="button" id="desk"></button>'); sb = $('#desk'); desk = ZaraDesk(sb, { esc, hands: () => live.hands() }); } sb.hidden = !!offd; if (!offd) desk.set(scene()); dock();
   const hb = D.hobby?.name || 'birding', H = hrsOf();
 const mail = D.email || 'zara@localairegistry.com';
   // Her card has 1 job: she feels like a real person. No status, no to-dos, nothing about setup. Ever.
-  $('#reach').innerHTML = `<p><a href="tel:${esc(D.number)}">${esc(tel(D.number))}</a><a href="mailto:${esc(mail)}">${esc(mail)}</a></p><p><span>${esc(D.place)}</span><span>Loves ${esc(hb.toLowerCase())}</span></p><p><span>In ${hr1(H.s)} to ${hr1(H.e)}</span><button type="button" id="hrb" aria-label="Change her hours">${I(ic.pen)}</button></p>`;
+const hh = x => `${(x + 11) % 12 + 1}`;
+  $('#reach').innerHTML = `<p><a href="tel:${esc(D.number)}">${esc(tel(D.number))}</a><a href="mailto:${esc(mail)}">${esc(mail)}</a></p><p><span>Hours ${H.s < 12 && H.e > 12 ? `${hh(H.s)}-${hh(H.e)}` : `${hr1(H.s)} to ${hr1(H.e)}`} ${z}<button type="button" id="hrb" aria-label="Change her hours">${I(ic.pen)}</button></span><span>Now ${clock(Date.now())}</span></p><p><span>Favorite hobby: ${esc(hb[0].toUpperCase() + hb.slice(1))}</span></p>`;
 }
 const note = m => { $('#say').value = ''; $('#say').placeholder = m; };
 function draw(force) { asCust(); hero(); const k = JSON.stringify([D.feed[0]?.id, D.feed.length, D.people.map(p => [p.id, p.mood?.at, p.name]), D.goals, D.tasks, D.budget.left, D.board, D.desk, D.know?.got, D.rules, D.book?.got, D.jobs, D.perf, D.want, D.kpi, D.reviewDue, D.duty?.mode, D.now?.line, sel, filt, view, open, msg, D.asks, D.files.map(f => [f.id, f.ver, f.state, f.seen, f.cmts?.length]), D.can, D.agreements, D.past.length, who, listAt]); if (k === lastFeed) return; lastFeed = k; people(); views(); if (!sel) { bar(); jobs(); feed(); needs(force); files(force); rooms(force); } talk(); insight(); mark1(); dock(); }
