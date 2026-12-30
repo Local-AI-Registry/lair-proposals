@@ -15,7 +15,7 @@ window.ZaraDesk = (el, P) => {
   const chat = c => c?.was?.length ? c.was.map(m => `<p class="${m.me ? 'me' : ''}">${esc(cut(m.t, 74))}</p>`).join('') : '';
   const bar = t => `<b class="dk-h"><u></u><u></u><u></u><span>${esc(t)}</span></b>`, field = '<div class="dk-f"><span class="in"></span></div>';
   // On a call: who, for how long, and the line moving.
-  const ring = x => `<div class="dk-c"><i>${esc((x.to || 'Z')[0])}</i><b>${esc(cut(x.to, 26))}</b><time data-t0="${+x.t0 || Date.now()}"></time><span>${'<u></u>'.repeat(14)}</span></div>`;
+  const ring = x => `<div class="dk-c"><i>${esc(/^On the phone/.test(x.to || 'On the phone') ? 'Z' : x.to[0])}</i><b>${esc(cut(x.to, 26))}</b><time data-t0="${+x.t0 || Date.now()}"></time><span>${'<u></u>'.repeat(14)}</span></div>`;
   const phone = () => { if (S.k === 'call') { ph.innerHTML = ring(S); return; } const c = S.k === 'text' ? S : S.chat; ph.innerHTML = `<b>${esc(c?.to || 'Messages')}</b><div class="dk-l">${chat(c)}</div>${field}`; };
   const paint = () => { const x = S;
     win.innerHTML = x.k === 'call' ? bar('Phone') + ring(x) : x.k === 'meet' ? bar('Meeting') + `<div class="dk-z"><div><img src="art/think.webp" alt=""><b>Zara</b></div><div><p>${esc(cut(x.h, 40))}</p><time data-t0="${+x.t0 || Date.now()}"></time><span>${'<u></u>'.repeat(14)}</span></div></div>` : x.k === 'text' ? bar(x.to) + `<div class="dk-l">${chat(x)}</div>` + field : x.k === 'email' ? bar('New email') + `<div class="dk-e"><p>To ${esc(x.to)}</p><p class="sj">${esc(cut(x.sub, 34))}</p><div class="in"></div></div>`
