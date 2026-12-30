@@ -855,7 +855,7 @@ function smsLinks(body: string) {
     .replace(/([^\s(])(https?:\/\/)/g, "$1 $2");
 }
 // Her iMessage Name & Photo: what people see at the top of the thread. It lives on the Blooio number, apart from the contact card file.
-export const CARD_V = "4";
+export const CARD_V = "5";
 export async function syncName(): Promise<{ ok: boolean; before: string; after: string; why: string }> {
   const num = herLine(), H = { authorization: `Bearer ${lineKey()}`, "content-type": "application/json" }, U = `https://api.blooio.com/v2/api/me/numbers/${encodeURIComponent(num)}/contact-card`;
   if (!num || !env("BLOOIO_KEY")) return { ok: false, before: "", after: "", why: "No texting number." };
@@ -1456,7 +1456,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     const parts = (nm || "").split(" ");
     const v: string[] = ["BEGIN:VCARD", "VERSION:3.0", `N:${parts.slice(1).join(" ")};${parts[0] || ""};;;`, `FN:${nm}`, `ORG:${org || "Local AI Registry"}`, "TITLE:Director of Sales Ops",
       `TEL;TYPE=CELL,VOICE:${herLine()}`, "URL:https://localairegistry.com"];
-    const { data: gm } = await db.from("zara_state").select("v").eq("k", "google").maybeSingle(); if (gm?.v?.ok && gm.v.email) v.push(`EMAIL;TYPE=WORK:${gm.v.email}`);
+    const { data: gm } = await db.from("zara_state").select("v").eq("k", "google").maybeSingle(); v.push(`EMAIL;TYPE=WORK:${gm?.v?.email || "zara@localairegistry.com"}`);
     // Her portrait goes inside the file, so iPhones show it on the card. Small on purpose: big ones get dropped.
     const photo = "https://salesops.localairegistry.com/zara/zara-vcard.jpg";
     {
