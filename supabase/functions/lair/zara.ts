@@ -549,7 +549,7 @@ export async function dial(boss: Any, meRow: Any, b: Any): Promise<Any> {
   let facts = `Their name is ${p.name}.`;
   if (p.role === "boss") { const D = await dash({}, meRow), L = [...(D.kpi?.list || []).map((x: Any) => `${x.n} this quarter: ${x.now}${x.to ? ` of ${x.to}` : ""}.`), D.asks?.length ? `Waiting for a yes from ${n}: ${D.asks.slice(0, 6).map((a: Any) => a.title).join("; ")}.` : "Nothing is waiting for a yes.", D.feed?.length ? `What you did lately: ${D.feed.slice(0, 8).map((e: Any) => e.title).join("; ")}.` : ""]; facts = L.filter(Boolean).join("\n"); }
   else if (p.notes || p.how_met) facts += ` How you know them: ${human(String(p.how_met || ""), 200)}`;
-  const cid = `out_${crypto.randomUUID()}`, vars = { who: n, why: why || (own ? "You asked me to call." : "Steve asked me to call."), facts: facts.replace(/[{}<>]/g, "").slice(0, 1500) };
+  const cid = `out_${crypto.randomUUID()}`, vars = { who: n, why: why ? why[0].toUpperCase() + why.slice(1).replace(/[.!?\s]*$/, "") + (/\?\s*$/.test(why) ? "?" : ".") : (own ? "You asked me to call." : "Steve asked me to call."), facts: facts.replace(/[{}<>]/g, "").slice(0, 1500) };
   await db.from("zara_state").insert({ k: `call:${cid}`, v: { dir: "out", pid: p.id, to, name: p.name, by: boss.id, at: nowIso() }, at: nowIso() });
   const r = await blooV("calls", { from: VOICE_LINE, to, handler: { type: "stream", url: wsUrl, auth_token: await callNote(cid, A_OUT, vars) } }), sid = r.j?.data?.call_id || r.j?.call_id || "";
   if (!r.ok) { await db.from("zara_state").delete().eq("k", `call:${cid}`); console.log("dial", r.status, JSON.stringify(r.j).slice(0, 300)); return { error: `The call didn't go out. Blooio said: ${String(r.j?.error?.message || r.j?.message || r.status).slice(0, 160)}` }; }
