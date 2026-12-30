@@ -416,6 +416,14 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
 .kolcard figcaption span{display:block;font-size:15px;color:#4E5868;margin-top:2px}
 .kolcopy{-webkit-flex:1 1 320px;flex:1 1 320px;margin:14px}
 .kolcopy h3{margin-bottom:10px}
+.cmp.one{min-width:0}
+.cmp.one thead th.pl{width:30%}
+.lockpin{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.js .lockpin .pin{-webkit-transform:translateY(-40px);transform:translateY(-40px);opacity:0;-webkit-transition:all .6s cubic-bezier(.2,.7,.2,1);transition:all .6s cubic-bezier(.2,.7,.2,1)}
+.js .in .lockpin .pin{-webkit-transform:none;transform:none;opacity:1}
+.js .lockpin .shackle{-webkit-transform:translateY(-8px);transform:translateY(-8px);-webkit-transition:-webkit-transform .4s cubic-bezier(.2,.7,.2,1) .7s;transition:transform .4s cubic-bezier(.2,.7,.2,1) .7s}
+.js .in .lockpin .shackle{-webkit-transform:none;transform:none}
+@media (prefers-reduced-motion:reduce){.js .lockpin .pin,.js .lockpin .shackle{-webkit-transform:none!important;transform:none!important;opacity:1!important;-webkit-transition:none;transition:none}}
 .plan .ccode{font-size:15px;margin-top:12px;color:inherit;opacity:.85}
 .sign{font-family:Cormorant,Georgia,serif;font-style:italic;font-size:26px;margin-top:22px}
 @media (max-width:760px){
@@ -455,14 +463,14 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   <div class="wrap">
     <div class="txt">
       <span class="pill">For Darryl Quinlan &amp; Dr. Bala Ambati &middot; Pacific ClearVision Institute, Eugene</span>
-      <h1>Two plans. Founding pricing. <em>No&nbsp;surprises.</em></h1>
+      <h1>One plan. Founding pricing. <em>Eugene is&nbsp;yours.</em></h1>
       <ul class="tldr">
-        <li><span class="dot g"></span><span><b>Founding Plan: $2,500 a month.</b> Normally $3,000. The same price Dr. Ambati saw in July.</span></li>
-        <li><span class="dot g"></span><span><b>Full Blueprint: $3,500 a month.</b> Normally $5,000. Adds website care, video and best-of&nbsp;guides.</span></li>
+        <li><span class="dot g"></span><span><b>Founding Plan: $2,500 a month.</b> Normally $3,000. The same price Dr. Ambati saw in&nbsp;July.</span></li>
+        <li><span class="dot g"></span><span><b>Pay $2,500 today and Eugene is held for PCVI.</b> Work starts March 1, or sooner. That payment is your first&nbsp;month.</span></li>
         <li><span class="dot r"></span><span>ChatGPT names Dr. Haines first for LASIK in Eugene. Dr. Ambati is the "strong&nbsp;alternative."</span></li>
         <li><span class="dot r"></span><span>ChatGPT shows PCVI at 3 stars. Google shows 4.8 from 509&nbsp;reviews.</span></li>
       </ul>
-      <a class="btn" href="#plans">Compare the two plans</a>
+      <a class="btn" href="#plans">See what's included</a>
       <a class="scrollcue" href="#deal">What "founding" means <span>&darr;</span></a>
     </div>
     <div class="pic">
@@ -519,83 +527,32 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   <div class="wrap">
     <div class="head rv">
       <span class="goldline"></span>
-      <h2>What's in each plan? <em>Line by&nbsp;line.</em></h2>
-      <p class="lead" style="margin-top:16px">Both plans run on the same 11-part system. The Founding Plan covers 8 of the 11. The Full Blueprint covers all 11, plus running your&nbsp;website.</p>
+      <h2>What's included? <em>Line by&nbsp;line.</em></h2>
+      <p class="lead" style="margin-top:16px">The Founding Plan covers 8 of the 11 parts of our system, every month. Here's each one in plain&nbsp;words.</p>
     </div>
     <div class="cmpwrap rv">
-      <table class="cmp">
+      <table class="cmp one">
         <thead>
           <tr>
             <th scope="col">What we do every month</th>
-            <th scope="col" class="pl">Founding Plan<span class="pr">$2,500</span><s>normally $3,000</s></th>
-            <th scope="col" class="pl rec">Full Blueprint<span class="pr">$3,500</span><s style="color:#DCE3F0">normally $5,000</s></th>
+            <th scope="col" class="pl rec">Founding Plan<span class="pr">$2,500</span><s style="color:#DCE3F0">normally $3,000</s></th>
           </tr>
         </thead>
         <tbody>
-          <tr><td><b>1. AI monitoring</b><span class="d">We ask ChatGPT, Gemini and Google about PCVI and fix what they get wrong. Monthly report with screenshots.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
-          <tr><td><b>2. Google profile</b><span class="d">Every doctor and office kept current. Posts 3 times a week. Dr. Ambati's category fixed on day one.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
-          <tr><td><b>3. Reviews</b><span class="d">Steady review asks. Every review answered, HIPAA-safe. Problem reviews flagged to you first.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
-          <tr><td><b>4. Directory sync</b><span class="d">Same name, address and phone on about 100 listings. The old Darlene Ln office cleaned up.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
-          <tr><td><b>5. Photos</b><span class="d">Each photo labeled with the doctor, procedure and place, so AI knows what it shows.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
-          <tr><td><b>6. Press releases</b><span class="d">Regional news that names PCVI and its doctors, on sites AI reads.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
-          <tr><td><b>7. SEO and blog</b><span class="d">One page per procedure. AI-friendly blog posts. Pages your team builds get optimized too.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
-          <tr><td><b>8. Outside articles</b><span class="d">Features on sites AI already trusts. Old Dr. Packer listings chased down.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
-          <tr class="add"><td><b>9. Website care</b><span class="d">We run the site for you: updates, fixes, speed, security, new pages. Changes live in 24 hours. You own the hosting.</span></td><td class="c"><span class="no" aria-label="Not included"></span><span class="sm">Your team runs the site</span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
-          <tr class="add"><td><b>10. Explainer videos</b><span class="d">Short videos scripted for AI, posted to YouTube. You can repost them anywhere.</span></td><td class="c"><span class="no" aria-label="Not included"></span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
-          <tr class="add"><td><b>11. Best-of guides</b><span class="d">Placement on the local "best of" lists that AI quotes when patients ask who's best.</span></td><td class="c"><span class="no" aria-label="Not included"></span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
-          <tr><td><b>One eye practice per area</b><span class="d">We won't take on another Eugene eye practice while you're with us.</span></td><td class="c"><span class="no" aria-label="Not included"></span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
-          <tr><td><b>No contract</b><span class="d">Month to month, two weeks' notice.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
+          <tr><td><b>1. AI monitoring</b><span class="d">We ask ChatGPT, Gemini and Google about PCVI and fix what they get wrong. Monthly report with screenshots.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
+          <tr><td><b>2. Google profile</b><span class="d">Every doctor and office kept current. Posts 3 times a week. Dr. Ambati's category fixed on day one.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
+          <tr><td><b>3. Reviews</b><span class="d">Steady review asks. Every review answered, HIPAA-safe. Problem reviews flagged to you first.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
+          <tr><td><b>4. Directory sync</b><span class="d">Same name, address and phone on about 100 listings. The old Darlene Ln office cleaned up.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
+          <tr><td><b>5. Photos</b><span class="d">Each photo labeled with the doctor, procedure and place, so AI knows what it shows.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
+          <tr><td><b>6. Press releases</b><span class="d">Regional news that names PCVI and its doctors, on sites AI reads.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
+          <tr><td><b>7. SEO and blog</b><span class="d">One page per procedure. AI-friendly blog posts. Pages your team builds get tuned too.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
+          <tr><td><b>8. Outside articles</b><span class="d">Features on sites AI already trusts. Old Dr. Packer listings chased down.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
+          <tr><td><b>Eugene is yours</b><span class="d">We won't take on another Eugene eye practice while PCVI is with us.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
+          <tr><td><b>No contract</b><span class="d">Month to month. Two weeks' notice to change or cancel.</span></td><td class="c"><span class="yes" aria-label="Included"></span></td></tr>
         </tbody>
       </table>
     </div>
-    <p class="cmpnote">Not in either plan: hosting (PCVI pays the host directly, about $10 to $30 a month) and full social media management (optional, $2,000 a month). On a phone, swipe the table sideways.</p>
-  </div>
-</section>
-
-<!-- THE $1,000 DIFFERENCE -->
-<section style="padding-top:24px">
-  <div class="wrap">
-    <div class="head rv">
-      <span class="goldline"></span>
-      <h2>What does $1,000 more buy? <em>Three&nbsp;things.</em></h2>
-      <p class="lead" style="margin-top:16px">Each one fixes a problem we already found on December 15. Website care alone usually runs about $1,000 a month on its&nbsp;own.</p>
-    </div>
-    <div class="up3">
-      <div class="u rv">
-        <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="8" y="12" width="56" height="42" rx="5" fill="none" stroke="#0B1A2E" stroke-width="3.5"/><line x1="8" y1="22" x2="64" y2="22" stroke="#0B1A2E" stroke-width="3.5"/><path d="M24 40l6 6 14-14" fill="none" stroke="#1F4FE0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><line x1="26" y1="62" x2="46" y2="62" stroke="#0B1A2E" stroke-width="3.5" stroke-linecap="round"/></svg>
-        <h3>Website care</h3>
-        <p>We run pcvi.com end to end. This is the work Darryl wants moved over, so it's the line that matters&nbsp;most.</p>
-        <p class="today2">Today, the site's code tells AI that PCVI is an optometry office. The glaucoma page never names a PCVI&nbsp;doctor.</p>
-      </div>
-      <div class="u rv d1">
-        <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="8" y="14" width="56" height="40" rx="8" fill="none" stroke="#0B1A2E" stroke-width="3.5"/><path d="M31 26v16l13-8z" fill="#1F4FE0"/><line x1="22" y1="62" x2="50" y2="62" stroke="#0B1A2E" stroke-width="3.5" stroke-linecap="round"/></svg>
-        <h3>Explainer videos</h3>
-        <p>Short videos where Dr. Ambati's expertise is the subject. AI reads YouTube, and patients&nbsp;watch.</p>
-        <p class="today2">Today, the main PCVI video is a 2024 office tour with 446&nbsp;views.</p>
-      </div>
-      <div class="u rv d2">
-        <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M36 8l8 17 18 2-13 12 4 18-17-9-17 9 4-18-13-12 18-2z" fill="none" stroke="#0B1A2E" stroke-width="3.5" stroke-linejoin="round"/><circle cx="36" cy="36" r="6" fill="#1F4FE0"/></svg>
-        <h3>Best-of guides</h3>
-        <p>When patients ask "who's the best," AI quotes lists. We get PCVI's doctors on the ones it&nbsp;trusts.</p>
-        <p class="today2">Today, the surgery list ChatGPT cites puts Dr. Niespodzany first in&nbsp;Eugene.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- WHICH FITS -->
-<section class="dark">
-  <div class="wrap">
-    <div class="row mid">
-      <div class="col rv">
-        <span class="goldline"></span>
-        <h2>Which one fits PCVI? <em>The&nbsp;Blueprint.</em></h2>
-      </div>
-      <div class="col rv d1">
-        <p class="lead">On our call, the plan was to move the website, the SEO and the AI work over to us. Only the Full Blueprint covers running the&nbsp;website.</p>
-        <p class="muted">The Founding Plan is a fine fit if PCVI keeps a team on the website. Then we optimize the pages they build. Either way, the founding price&nbsp;holds.</p>
-      </div>
-    </div>
+    <p class="cmpnote">Not in this plan: running the website (your team keeps it, we tune the pages), explainer videos and best-of guides. You can add any of them later. Hosting is paid to your host directly, about $10 to $30 a&nbsp;month.</p>
   </div>
 </section>
 
@@ -611,38 +568,12 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
       <p class="then"><b>Darryl, December 16</b></p>
     </div>
     <div class="rv">
-      <div class="ans"><h3>Hosting</h3><p>PCVI owns the hosting account, about $10 to $30 a month, paid to the host directly. We get admin access. If you ever leave, nothing has to&nbsp;move.</p></div>
-      <div class="ans"><h3>Redesign</h3><p>None. Your site stays as it is. We do a like-for-like move, then improve what's&nbsp;there.</p></div>
+      <div class="ans"><h3>Hosting</h3><p>PCVI owns the hosting account, about $10 to $30 a month, paid to the host directly. We get admin access so we can tune pages. If you ever leave, nothing has to&nbsp;move.</p></div>
+      <div class="ans"><h3>Redesign</h3><p>None. Your site stays as it is, and your team keeps running&nbsp;it.</p></div>
       <div class="ans"><h3>New pages</h3><p>Your team can keep building pages. We tune each one so Google and AI read it&nbsp;right.</p></div>
-      <div class="ans"><h3>Social media</h3><p>Keep your current social team as a carve-out. Both plans post to Google 3 times a week. The Blueprint adds YouTube explainers you can&nbsp;repost.</p></div>
-      <div class="ans"><h3>Start date</h3><p>Any time from January through March. Your&nbsp;pick.</p></div>
-      <div class="ans"><h3>Crossover</h3><p>We take over the website, SEO, listings, reviews and AI work. Social stays with your current team, unless you want us to take it&nbsp;later.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- DROPPING DOWN -->
-<section style="padding-top:24px">
-  <div class="wrap">
-    <div class="row mid">
-      <div class="col rv">
-        <span class="goldline"></span>
-        <h2>Can we drop down later? <em>Yes. Here's the&nbsp;cost.</em></h2>
-        <p class="lead" style="margin-top:16px">It's month to month, so you can switch to the Founding Plan any time. Just know what goes&nbsp;away.</p>
-        <p class="muted">It's like stopping post-op drops once the eye feels fine. The healing that's done stays done. The next flare-up has nobody watching for&nbsp;it.</p>
-      </div>
-      <div class="col rv d1">
-        <div class="drop">
-          <h3 style="margin-bottom:12px">If you switch to the Founding Plan</h3>
-          <ul class="ticks">
-            <li>Website care stops. Your team runs the site&nbsp;again.</li>
-            <li>No new explainer&nbsp;videos.</li>
-            <li>No new best-of guide&nbsp;placements.</li>
-            <li>The Eugene exclusivity&nbsp;ends.</li>
-          </ul>
-          <p class="note" style="margin-top:14px">Everything already built stays: the pages, the listings, the reviews, the press and the&nbsp;history.</p>
-        </div>
-      </div>
+      <div class="ans"><h3>Social media</h3><p>Keep your current social team as a carve-out. We post to Google 3 times a week on top of what they&nbsp;do.</p></div>
+      <div class="ans"><h3>Start date</h3><p>March 1, or sooner if you'd like. Your&nbsp;pick.</p></div>
+      <div class="ans"><h3>Crossover</h3><p>We take over SEO, listings, reviews, press and the AI work. The website and social stay with your team, unless you want us to take them&nbsp;later.</p></div>
     </div>
   </div>
 </section>
@@ -670,7 +601,7 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
       <p class="note">Starts at $4,492: the US average for LASIK on both eyes in 2026. You know your numbers better than we do, so slide it to your&nbsp;own.</p>
       <p class="money" id="cM">$5,166<small> a month in new patient value</small></p>
       <p id="cY" style="color:#fff">About $61,994 a year.</p>
-      <div class="covers" id="cC">One LASIK patient covers almost 2 months of the Founding Plan, or about 1&frac12; months of the&nbsp;Blueprint.</div>
+      <div class="covers" id="cC">One LASIK patient covers almost 2 months of the Founding&nbsp;Plan.</div>
       <p class="wait" id="cW">Each month PCVI isn't the first name, about 1 LASIK patient a month goes to whoever AI names first. In ChatGPT today, that's Dr.&nbsp;Haines.</p>
       <details>
         <summary>Where these numbers come from</summary>
@@ -700,7 +631,7 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
         <h2>AI names a short list. <em>The spots fill&nbsp;once.</em></h2>
         <p class="lead" style="margin-top:16px">ChatGPT put three Eugene practices on its LASIK list. Dr. Haines is first. Patients rarely look past the first&nbsp;name.</p>
         <p class="muted">Every month of work builds a record Google and AI lean on: reviews and replies, pages, press, links, matching listings. A practice that starts later has to out-build all of it. That makes it harder to move you out. AI lists still shift month to month, which is why the work&nbsp;continues.</p>
-        <span class="spot">Eugene eye spot: open as of December 21, 2026</span>
+        <span class="spot">Eugene eye spot: open as of December 30, 2026</span>
       </div>
       <div class="col rv d1">
         <div class="cchart">
@@ -737,10 +668,11 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
       <div class="col rv d1">
         <ul class="tl" id="tl">
           <span class="fill"></span>
-          <li><b>Before you start</b><span>Sign and pick a start date between January and March. We plan the website move with your current&nbsp;host.</span></li>
-          <li><b>Week 1</b><span>Discovery call with Steve. We agree on the 3 procedures PCVI wants to be known&nbsp;for.</span></li>
-          <li><b>Days 1 to 30</b><span>Dr. Ambati's Google category fixed. Listings cleaned and synced. Google posts begin. Website work&nbsp;starts.</span></li>
-          <li><b>Days 31 to 60</b><span>Site updates live. First press release. On the Blueprint, the first explainer&nbsp;video.</span></li>
+          <li><b>Today</b><span>Pay $2,500. Eugene is held for PCVI. No other Eugene eye practice can&nbsp;join.</span></li>
+          <li><b>Before March 1</b><span>We get access to your listings and site, and plan the first&nbsp;month.</span></li>
+          <li><b>Day 1: March 1, or sooner</b><span>Work starts. Your $2,500 covers this first month. Discovery call with Steve on the 3 procedures PCVI wants to be known&nbsp;for.</span></li>
+          <li><b>Days 1 to 30</b><span>Dr. Ambati's Google category fixed. Listings cleaned and synced. Google posts&nbsp;begin.</span></li>
+          <li><b>Days 31 to 60</b><span>Procedure pages tuned. First press release&nbsp;out.</span></li>
           <li class="goal"><b style="color:#FF5A3C">Day 90</b><span>An AI report with screenshots: the same questions Darryl asked, asked&nbsp;again.</span></li>
           <li><b>Every month after</b><span>Same questions, new screenshots, and what we fixed&nbsp;next.</span></li>
         </ul>
@@ -754,36 +686,39 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   <div class="wrap">
     <div class="head rv">
       <span class="goldline"></span>
-      <h2>Pick your plan. <em>The price&nbsp;stays.</em></h2>
+      <h2>How do we start? <em>Hold Eugene&nbsp;today.</em></h2>
     </div>
-    <div class="row">
-      <div class="col rv"><div class="plan">
-        <span class="cap">Founding Plan</span>
+    <div class="row mid">
+      <div class="col rv"><div class="plan main">
+        <span class="badge">Founding Plan</span>
         <p class="amt"><s>$3,000</s>$2,500</p>
-        <p class="muted">a month, 8 of 11 parts</p>
+        <p class="muted" style="color:#DCE3F0">a month, 8 of 11 parts, month to month</p>
         <ul>
           <li>AI monitoring, Google profile, reviews, listings, photos, press, SEO and outside&nbsp;articles</li>
-          <li>Your team keeps running the&nbsp;website</li>
-          <li>First 3 months: 3 &times; $2,500 = $7,500</li>
+          <li>Eugene is yours: one eye practice per&nbsp;area</li>
+          <li>This rate stays for as long as PCVI&nbsp;stays</li>
         </ul>
-        <a class="btn" href="https://buy.stripe.com/9B6fZhgrHesi5ia0YrejK01" target="_blank" rel="noopener">Start the Founding Plan</a>
+        <a class="btn gold" href="https://buy.stripe.com/9B6fZhgrHesi5ia0YrejK01" target="_blank" rel="noopener">Pay $2,500 and hold Eugene</a>
         <p class="ccode">At checkout, enter code <b>LAIR500OFF</b>.<br>$3,000 becomes $2,500 a&nbsp;month.</p>
       </div></div>
-      <div class="col rv d1"><div class="plan main">
-        <span class="badge">Best fit for PCVI</span>
-        <span class="cap">Full Blueprint</span>
-        <p class="amt"><s>$5,000</s>$3,500</p>
-        <p class="muted">a month, all 11 parts</p>
-        <ul>
-          <li>Everything in Founding, plus website care, explainer videos and best-of&nbsp;guides</li>
-          <li>One eye practice per area: Eugene is&nbsp;yours</li>
-          <li>First 3 months: 3 &times; $3,500 = $10,500, versus $15,000&nbsp;standard</li>
+      <div class="col rv d1">
+        <svg class="lockpin" viewBox="0 0 240 200" role="img" aria-labelledby="lpT">
+          <title id="lpT">Eugene, held for PCVI</title>
+          <path d="M20 168 C70 150 110 176 160 160 S220 150 228 156" fill="none" stroke="#B9C1CE" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="120" cy="170" rx="34" ry="8" fill="#E6E1D6"/>
+          <g class="pin"><path d="M120 166 C120 166 82 118 82 92 a38 38 0 0 1 76 0 C158 118 120 166 120 166z" fill="#1F4FE0"/>
+          <rect x="104" y="84" width="32" height="26" rx="4" fill="#fff"/>
+          <path class="shackle" d="M110 84 v-8 a10 10 0 0 1 20 0 v8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="120" cy="97" r="3.5" fill="#1F4FE0"/></g>
+          <text x="120" y="196" text-anchor="middle" font-size="16" font-weight="700" fill="#0B1A2E" font-family="Hanken Grotesk,Arial">Eugene: held for PCVI</text>
+        </svg>
+        <ul class="tl steps3" style="margin-top:18px">
+          <li class="on"><b>Today</b><span>Pay $2,500. Eugene is held for&nbsp;PCVI.</span></li>
+          <li class="on"><b>March 1, or sooner</b><span>Work starts. That $2,500 is your first&nbsp;month.</span></li>
+          <li class="on"><b>Each month after</b><span>$2,500. Change or cancel with two weeks'&nbsp;notice.</span></li>
         </ul>
-        <a class="btn gold" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03" target="_blank" rel="noopener">Start the Full Blueprint</a>
-        <p class="ccode">At checkout, enter code <b>LAIR1500OFF</b>.<br>$5,000 becomes $3,500 a&nbsp;month.</p>
-      </div></div>
+      </div>
     </div>
-    <div class="offer rv"><b>Founding pricing is yours for as long as PCVI stays.</b> Start any time from January through March. Month to month, two weeks' notice to change or&nbsp;cancel.</div>
   </div>
 </section>
 
@@ -792,9 +727,9 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
   <div class="wrap">
     <div class="cta rv">
       <h2>Ready when you are. <em>Let's talk&nbsp;it&nbsp;through.</em></h2>
-      <p class="lead">Pick a plan below, or tell Bridgette which plan and start date. She'll handle the&nbsp;rest.</p>
+      <p class="lead">Questions first? Bridgette will walk you or Dr. Ambati through&nbsp;it.</p>
       <p style="margin:26px 0 10px"><a class="btn" href="mailto:bridgette@localairegistry.com?subject=PCVI%20founding%20plan">Email Bridgette</a></p>
-      <p class="muted" style="margin-top:14px">Ready now? <a href="https://buy.stripe.com/9B6fZhgrHesi5ia0YrejK01" target="_blank" rel="noopener">Founding Plan</a> (code LAIR500OFF) &middot; <a href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03" target="_blank" rel="noopener">Full Blueprint</a> (code&nbsp;LAIR1500OFF)</p>
+      <p class="muted" style="margin-top:14px">Ready now? <a href="https://buy.stripe.com/9B6fZhgrHesi5ia0YrejK01" target="_blank" rel="noopener">Hold Eugene for PCVI</a> with code&nbsp;LAIR500OFF.</p>
       <p class="muted">bridgette@localairegistry.com &middot; <a href="tel:+15614360607">(561) 436-0607</a>, call or&nbsp;text</p>
       <p class="sign">Steve &amp; Bridgette</p>
     </div>
@@ -811,8 +746,7 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
         <li>Search volume: Google Ads data via DataForSEO, Oregon, December 2025 to November 2026, pulled December 21, 2026.</li>
         <li>Conversion rate: 2.3%, Ruler Analytics cross-industry average.</li>
         <li>LASIK price: $2,246 per eye, 2026 US average, All About Vision citing the American Refractive Surgery Council.</li>
-        <li>Website care value of about $1,000 a month is our own estimate of what it costs on its own.</li>
-        <li>Hosting cost of $10 to $30 a month is a typical range for WordPress hosting. Your host sets the price.</li>
+                <li>Hosting cost of $10 to $30 a month is a typical range for WordPress hosting. Your host sets the price.</li>
       </ul>
       <p>AI is evolving every day, and Local AI Registry's dedicated local AI research team is always figuring out the best approach.</p>
     </details>
@@ -885,7 +819,7 @@ input[type=range]{width:100%;height:44px;background:transparent;margin:0;accent-
     d.getElementById('cV').innerHTML=money(V);
     d.getElementById('cM').innerHTML=money(M)+'<small> a month in new patient value</small>';
     d.getElementById('cY').innerHTML='About '+money(M*12)+' a year.';
-    d.getElementById('cC').innerHTML='One patient at '+money(V)+' covers '+months(V/2500)+' of the Founding Plan, or '+months(V/3500)+' of the Blueprint.';
+    d.getElementById('cC').innerHTML='One patient at '+money(V)+' covers '+months(V/2500)+' of the Founding Plan.';
     var pp=(P<10?(Math.round(P*10+0.0001)/10).toFixed(1):Math.round(P));
     d.getElementById('cW').innerHTML='Each month PCVI isn\'t the first name, about '+pp+' new patients a month ('+money(M)+') go to whoever AI names first. For LASIK in ChatGPT today, that\'s Dr.&nbsp;Haines.';
   }
