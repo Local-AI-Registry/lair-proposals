@@ -19,7 +19,7 @@ if(!ok && location.search.indexOf('team=1')<0) r.className+=' locked'; r.classNa
 @font-face{font-family:"Hanken Grotesk";font-weight:700;font-display:swap;src:url(fonts/hanken-grotesk-latin-700-normal.woff2) format("woff2")}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;background:#060C1B}
-body{margin:0;background:#060C1B;color:#EAF1FB;color-scheme:dark;font:400 19px/1.6 "Hanken Grotesk",Arial,sans-serif;overflow-x:hidden}
+body{margin:0;color:#EAF1FB;color-scheme:dark;font:400 19px/1.6 "Hanken Grotesk",Arial,sans-serif;overflow-x:hidden}
 .locked,.locked body{overflow:hidden;height:100%}
 img,svg{max-width:100%}
 h1,h2,h3{font-weight:600;letter-spacing:-.032em;line-height:1.04;margin:0;text-wrap:balance}
@@ -31,10 +31,10 @@ p{margin:0 0 16px;text-wrap:pretty}
 .note{font-size:15px;line-height:1.55;color:#A9BBD3}
 .wrap{max-width:1180px;margin:0 auto;padding:0 28px;position:relative}
 section{position:relative;padding:130px 0}
-.g1{background:radial-gradient(60% 70% at 92% 30%,rgba(23,150,160,0.43),transparent 70%),radial-gradient(50% 60% at 0% 85%,rgba(42,66,214,0.38),transparent 70%)}
-.g2{background:radial-gradient(60% 70% at 4% 25%,rgba(52,70,220,0.52),transparent 70%),radial-gradient(55% 60% at 100% 80%,rgba(110,60,200,0.35),transparent 70%)}
-.g3{background:radial-gradient(60% 65% at 85% 20%,rgba(42,86,230,0.46),transparent 70%),radial-gradient(50% 55% at 5% 90%,rgba(214,160,60,0.22),transparent 70%)}
-.g4{background:radial-gradient(60% 65% at 10% 40%,rgba(20,140,150,0.43),transparent 70%),radial-gradient(50% 60% at 100% 70%,rgba(90,60,210,0.35),transparent 70%)}
+.g1{background:radial-gradient(60% 70% at 92% 30%,rgba(23,150,160,0.21),transparent 70%),radial-gradient(50% 60% at 0% 85%,rgba(42,66,214,0.19),transparent 70%)}
+.g2{background:radial-gradient(60% 70% at 4% 25%,rgba(52,70,220,0.26),transparent 70%),radial-gradient(55% 60% at 100% 80%,rgba(110,60,200,0.17),transparent 70%)}
+.g3{background:radial-gradient(60% 65% at 85% 20%,rgba(42,86,230,0.23),transparent 70%),radial-gradient(50% 55% at 5% 90%,rgba(214,160,60,0.11),transparent 70%)}
+.g4{background:radial-gradient(60% 65% at 10% 40%,rgba(20,140,150,0.21),transparent 70%),radial-gradient(50% 60% at 100% 70%,rgba(90,60,210,0.17),transparent 70%)}
 .glass{background:rgba(18,32,64,.58);border:1px solid rgba(150,190,255,.16);border-radius:22px;box-shadow:0 30px 80px rgba(0,4,16,.45)}
 .row{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -22px}
 .mid{-webkit-align-items:center;align-items:center}
@@ -64,6 +64,47 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 <body>
 
 <style>
+#aura{position:fixed;top:0;left:0;right:0;bottom:0;z-index:-1;overflow:hidden;background:#060C1B}
+#aura b{position:absolute;width:80vmax;height:80vmax;border-radius:50%;will-change:transform}
+#aura .a1{left:-30vmax;top:-20vmax;background:radial-gradient(circle,rgba(44,70,235,.42),transparent 62%);animation:au1 26s ease-in-out infinite}
+#aura .a2{right:-34vmax;top:10vmax;background:radial-gradient(circle,rgba(16,160,165,.36),transparent 62%);animation:au2 32s ease-in-out infinite}
+#aura .a3{left:10vmax;bottom:-48vmax;background:radial-gradient(circle,rgba(120,62,214,.34),transparent 62%);animation:au3 38s ease-in-out infinite}
+@keyframes au1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(34vmax,22vmax) scale(1.2)}}
+@keyframes au2{0%,100%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-38vmax,-14vmax) scale(.85)}}
+@keyframes au3{0%,100%{transform:translate(0,0)}33%{transform:translate(26vmax,-24vmax) scale(1.2)}66%{transform:translate(-24vmax,-10vmax)}}
+#motes{position:absolute;top:0;left:0;width:100%;height:100%}
+.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.1em .09em .2em;margin:-.1em -.09em -.2em}
+.w>span{display:inline-block;transform:translateY(125%) rotate(5deg);transform-origin:0 100%;transition:transform .95s cubic-bezier(.16,.84,.28,1)}
+.in .w>span,.go #hero .w>span{transform:none}
+.js #hero .lead,.js #hero .t p{opacity:0;transform:translateY(24px);transition:opacity .9s .55s,transform .9s .55s cubic-bezier(.2,.7,.2,1)}
+.js #hero .t p+p{transition-delay:.75s}.js #hero .t p+p+p{transition-delay:.95s}
+.js.go #hero .t p{opacity:1;transform:none}
+.btn{position:relative;overflow:hidden}
+.btn:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);animation:sheen 5.5s ease-in-out infinite}
+@keyframes sheen{0%,62%{transform:translateX(0)}100%{transform:translateX(420%)}}
+.js .rv.in .glass,.glass.rv{will-change:transform}
+.price:after{content:"";position:absolute;top:-1px;left:-1px;right:-1px;bottom:-1px;border-radius:27px;padding:2px;background:linear-gradient(115deg,transparent 20%,#4C7BFF 38%,#5FE0D6 50%,#F0C368 62%,transparent 80%);background-size:300% 300%;animation:edge 7s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+@keyframes edge{from{background-position:150% 50%}to{background-position:-150% 50%}}
+#mel{stroke-dasharray:1;stroke-dashoffset:0}
+.js .rv:not(.in) #mel{stroke-dashoffset:1}.js .rv.in #mel{transition:stroke-dashoffset 2.2s .3s cubic-bezier(.4,.1,.2,1)}
+#sc .dot circle{transition:opacity .5s}.js .rv:not(.in) #sc .dot circle{opacity:0}
+.js .errc>div{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s cubic-bezier(.2,.7,.2,1)}.js .errc.in>div{opacity:1;transform:none}
+.errc>div:nth-child(2){transition-delay:.14s!important}.errc>div:nth-child(3){transition-delay:.28s!important}.errc>div:nth-child(4){transition-delay:.42s!important}
+#wheel .flow{fill:#8FF3EA}
+#mark i{position:absolute;left:0;top:0;width:3px;height:100%;background:#F0C368;transform-origin:0 0;transform:scaleY(0)}
+#mark.run i{animation:fillm 7s linear forwards}@keyframes fillm{to{transform:scaleY(1)}}
+.nm{animation:hover 6s ease-in-out infinite}.nm:nth-child(odd){animation-duration:7.5s;animation-delay:-3s}.nm:nth-child(3n){animation-delay:-1.6s}
+@keyframes hover{0%,100%{margin-top:-5px}50%{margin-top:7px}}
+@media(max-width:860px){.nm{animation:none}}
+.panel .ph{overflow:hidden;background:none!important}.panel .ph u{position:absolute;top:0;left:0;right:0;bottom:0;background-size:cover;background-position:50% 38%;animation:zoom 12s ease-out forwards}@keyframes zoom{from{transform:scale(1.14)}to{transform:scale(1)}}
+#guests i{transform:scale(.7)}#guests i.on{transform:scale(1);animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{0%,100%{box-shadow:0 0 14px rgba(240,195,104,.55)}50%{box-shadow:0 0 30px rgba(240,195,104,1)}}
+.prom,.tick li{transition:opacity .6s,transform .6s cubic-bezier(.2,.7,.2,1)}.js .rv:not(.in) .prom,.js .rv:not(.in) .tick li{opacity:0;transform:translateX(-22px)}
+.prom:nth-child(2),.tick li:nth-child(2){transition-delay:.12s}.prom:nth-child(3),.tick li:nth-child(3){transition-delay:.24s}.prom:nth-child(4),.tick li:nth-child(4){transition-delay:.36s}.tick li:nth-child(5){transition-delay:.48s}
+@media (prefers-reduced-motion:reduce){.w>span,.js #hero .t p,.js .errc>div,.js .rv .prom,.js .rv .tick li{transform:none!important;opacity:1!important}#motes{display:none}#mel{stroke-dashoffset:0!important}}
+</style>
+<div id="aura" aria-hidden="true"><b class="a1"></b><b class="a2"></b><b class="a3"></b><canvas id="motes"></canvas></div>
+
+<style>
 #gate{display:none}
 .locked #gate{display:-webkit-flex;display:flex;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;background:#060C1B;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:24px}
 #gate:before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:url(img/mermaid.jpg) 60% 40%/cover;opacity:.42}
@@ -79,14 +120,15 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 #hero{min-height:100vh;padding:0;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;overflow:hidden}
 #hero .pic{position:absolute;top:0;right:0;bottom:0;width:62%;background:url(img/mermaid.jpg) 0% 22%/cover}
 #water{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;transition:opacity 1s}
-#hero .pic:after{content:"";position:absolute;top:0;left:0;right:0;bottom:-1px;background:linear-gradient(90deg,#060C1B 0%,rgba(6,12,27,.5) 14%,rgba(6,12,27,0) 34%),linear-gradient(0deg,#060C1B 0%,rgba(6,12,27,0) 26%)}
+#hero .pic:after{content:"";position:absolute;top:0;left:0;right:0;bottom:-1px;background:linear-gradient(90deg,rgba(6,12,27,.75) 0%,rgba(6,12,27,0) 34%)}
+#hero .pic{-webkit-mask-image:linear-gradient(90deg,transparent,#000 32%),linear-gradient(0deg,transparent,#000 26%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 32%),linear-gradient(0deg,transparent,#000 26%);mask-composite:intersect}
 #hero .wrap{width:100%;z-index:3;padding-top:130px;padding-bottom:110px}
 #hero .t{max-width:640px}#hero .lead{max-width:500px}
 #hero .off{font-size:17px;color:#C9D7EA;margin:22px 0 0;max-width:420px}
 @media(max-width:860px){
  #hero{display:block;min-height:0;padding-top:92px}
  #hero .pic{position:relative;width:100%;height:470px;background-size:auto 100%;background-position:0 0;background-color:#0B1B55}
- #hero .pic:after{background:linear-gradient(180deg,#060C1B 0%,rgba(6,12,27,0) 12%,rgba(6,12,27,0) 62%,#060C1B 100%)}
+ #hero .pic:after{background:none}#hero .pic{-webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 62%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 62%,transparent)}
  #hero .wrap{padding-top:0;padding-bottom:60px;margin-top:-26px}header .lg .x{display:none}header.bar{padding:18px 0}
 }
 </style>
@@ -103,10 +145,10 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 <section id="hero" data-depth="0">
  <div class="pic" role="img" aria-label="The mermaid painting from Senara's own website, with light moving across it like water"><canvas id="water" aria-hidden="true"></canvas></div>
  <div class="wrap"><div class="t">
-  <h1>Plenty&nbsp;of&nbsp;sharks.<br><em>One&nbsp;mermaid.</em></h1>
-  <p class="lead">Penny and Deanna, you told us nobody around has what you have. You're right. AI only half knows it. This is the plan to make it&nbsp;obvious.</p>
-  <p style="margin:32px 0 0"><a class="btn" href="#dial">Dive in</a></p>
-  <p class="off">$500 off month one and your new website included, through Friday, January&nbsp;8.</p>
+  <h1>There's nobody around <em>like&nbsp;Senara.</em></h1>
+  <p class="lead">Penny and Deanna, it was so good talking with you. You said there's no one around that has what you have, and after digging in, I agree. Your community already knows it. The internet just hasn't caught up yet, so here's how we'd fix&nbsp;that.</p>
+  <p style="margin:32px 0 0"><a class="btn" href="#dial">Take a look</a></p>
+  <p class="off">You'll get $500 off your first month and a new website included if you start by Friday, January&nbsp;8.</p>
  </div></div>
 </section>
 
@@ -114,7 +156,7 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 #dial{padding:0;overflow:hidden}
 #dial .water{position:absolute;top:0;left:0;right:0;bottom:0}
 #dial .w1{background:radial-gradient(58% 52% at 50% 56%,rgba(214,44,32,.62),rgba(120,16,28,.34) 48%,transparent 76%)}
-#dial .w2{background:#060C1B radial-gradient(64% 56% at 50% 56%,rgba(28,84,232,.62),rgba(14,110,140,.32) 50%,transparent 78%);opacity:0}
+#dial .w2{background:radial-gradient(64% 56% at 50% 56%,rgba(28,84,232,.62),rgba(14,110,140,.32) 50%,transparent 78%);opacity:0}
 #dial .top{padding-top:120px;z-index:3;text-align:center}#dial .lead{margin-left:auto;margin-right:auto}
 #stage{position:relative;height:430px;z-index:2}
 #scene{display:block;width:100%;height:100%}
@@ -127,14 +169,14 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 @media(max-width:860px){#stage{height:360px}#dial .top{padding-top:80px}#dial .ctl{padding-bottom:80px}}
 </style>
 <section id="dial" data-depth="20">
- <div class="water w1"></div><div class="water w2" id="w2"></div>
- <div class="wrap top"><h2>Red water is crowded. <em>Swim&nbsp;somewhere&nbsp;else.</em></h2>
- <p class="lead">Injectables are the red ocean. In your words: &ldquo;Everybody is doing&nbsp;it.&rdquo; Drag to change the&nbsp;water.</p></div>
+ <div class="water w1" id="w1"></div><div class="water w2" id="w2"></div>
+ <div class="wrap top rv"><h2>The blue ocean idea <em>we&nbsp;talked&nbsp;about</em></h2>
+ <p class="lead">Right now everybody is going after the same people for Botox, and that's the red ocean. Drag the slider to see where we'd want to take&nbsp;you.</p></div>
  <div id="stage"><canvas id="scene" role="img" aria-label="A red crowd circles the word Botox. As the slider moves, the crowd thins out, the water turns blue and one gold light labeled Senara moves freely."></canvas><div id="bait" aria-hidden="true">Botox</div></div>
  <div class="ctl"><div class="ends"><span>Red ocean</span><span>Blue ocean</span></div>
   <label for="tide" style="position:absolute;left:-999px">Drag from red ocean to blue ocean</label>
   <input type="range" id="tide" min="0" max="100" value="0">
-  <p id="cap" aria-live="polite">Same treatment, same keywords, same discounts. Every click costs more and the cheapest price&nbsp;wins.</p></div>
+  <p id="cap" aria-live="polite">When everyone goes after the same searches, everyone's ad costs go up and the return goes&nbsp;down.</p></div>
 </section>
 
 <style>
@@ -150,17 +192,17 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 </style>
 <section class="g1" data-depth="60">
  <div class="wrap">
-  <div class="rv"><h2>Your guests know. <em class="teal">AI&nbsp;needs&nbsp;convincing.</em></h2></div>
+  <div class="rv"><h2>You're already doing <em class="teal">a&nbsp;lot&nbsp;right</em></h2></div>
   <div class="row big3 rv">
-   <div><b class="teal">905</b><p class="mut">Google reviews at 4.9 stars. That's the strongest thing you&nbsp;own.</p></div>
-   <div><b>65</b><p class="mut">Your AI score. The top practice nearby has&nbsp;71.</p></div>
-   <div><b class="red">42%</b><p class="mut">How often AI names you: 10 of 24&nbsp;answers.</p></div>
+   <div><b class="teal" data-n="905">905</b><p class="mut">Google reviews at 4.9 stars, which is honestly&nbsp;amazing.</p></div>
+   <div><b data-n="65">65</b><p class="mut">Your AI score. The average around you is 67 and the highest is&nbsp;71.</p></div>
+   <div><b class="red" data-n="42" data-s="%">42%</b><p class="mut">How often AI recommended you. You came up in 10 out of 24&nbsp;answers.</p></div>
   </div>
   <div class="row mid" style="margin-top:60px">
-   <div class="col c5 rv"><h3 style="font-size:36px">Google shows you.<br>AI skips you.</h3>
-    <p class="mut" style="margin-top:20px">Each bar is one AI tool that names you. We checked ChatGPT, Gemini, Perplexity, Google's AI answer and&nbsp;Claude.</p>
-    <p class="mut">&ldquo;Botox Peoria&rdquo; is the one that stings. Google lists you. Not one AI tool we could read&nbsp;did.</p>
-    <p class="mut">You said it yourself: other names come up &ldquo;who are far less&nbsp;capable.&rdquo;</p></div>
+   <div class="col c5 rv"><h3 style="font-size:36px">Where you're showing up and where you're&nbsp;not</h3>
+    <p class="mut" style="margin-top:20px">Each bar is one AI tool that recommended you. We looked at ChatGPT, Gemini, Perplexity, Google's AI answers and&nbsp;Claude.</p>
+    <p class="mut">You're in all five for &ldquo;med spa near me,&rdquo; which is fantastic. But when someone asks for &ldquo;Botox Peoria,&rdquo; you're on Google but none of the AI tools we could read brought you up. For spinal decompression, you're not coming up in any of&nbsp;them.</p>
+    <p class="mut">You told me you've asked AI yourself and seen people come up who are &ldquo;far less capable.&rdquo; We saw the same&nbsp;thing.</p></div>
    <div class="col c7 rv"><ul class="asks glass" id="asks"></ul><p class="note" style="margin-top:16px">From your December 2026 audit. Searches a month from Google. *One AI tool couldn't be read for this&nbsp;search.</p></div>
   </div>
  </div>
@@ -182,16 +224,16 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 </style>
 <section id="names" class="g2" data-depth="110">
  <div class="wrap">
-  <div class="row"><div class="col rv"><h2>One mermaid. <em>Seven&nbsp;names.</em></h2></div>
-  <div class="col rv"><p class="mut" style="margin-top:8px">You caught this before we did: you changed the name on Yelp last week. We found seven versions in one morning, two of them on your own website. AI checks whether they match before it trusts&nbsp;you.</p>
-  <p class="mut">Only 1 of the 9 directories we checked has every detail right. The best nearby has&nbsp;4.</p>
-  <button class="btn" id="sync" type="button" aria-pressed="false" style="margin-top:8px">Give AI one name</button></div></div>
+  <div class="row"><div class="col rv"><h2>Your name is different <em>all&nbsp;over&nbsp;the&nbsp;internet</em></h2></div>
+  <div class="col rv"><p class="mut" style="margin-top:8px">You already knew about this one, because you just fixed it on Yelp last week. We found seven versions of your name, and two of them are on your own website. AI doesn't want to give someone a wrong answer, so when things don't match, it gets less sure about recommending&nbsp;you.</p>
+  <p class="mut">We checked 9 directories and only 1 had everything right. I think fixing this one piece will help you a lot, because everything else you have is so&nbsp;strong.</p>
+  <button class="btn" id="sync" type="button" aria-pressed="false" style="margin-top:8px">Fix the names</button></div></div>
   <div id="namebox" class="rv">
    <svg id="orb" viewBox="0 0 400 400" role="img" aria-label="Tangled rings that settle into calm, even circles once the names match"><defs><radialGradient id="o1"><stop offset="0" stop-color="#FF5A46" stop-opacity=".55"/><stop offset="1" stop-color="#FF5A46" stop-opacity="0"/></radialGradient><radialGradient id="o2"><stop offset="0" stop-color="#3FE0D4" stop-opacity=".6"/><stop offset="1" stop-color="#1F4FE0" stop-opacity="0"/></radialGradient></defs>
     <circle class="c1" cx="200" cy="200" r="170" fill="url(#o1)"/><circle class="c2" cx="200" cy="200" r="190" fill="url(#o2)"/>
     <g class="sp1"><circle class="rg r0" cx="200" cy="200" r="180"/><circle class="rg r1" cx="200" cy="200" r="180"/><circle class="rg r2" cx="200" cy="200" r="180"/><circle class="rg r3" cx="200" cy="200" r="180"/></g><circle cx="200" cy="200" r="7" fill="#fff"/></svg>
   </div>
-  <p id="syncnote" aria-live="polite" style="text-align:center;font-weight:600;min-height:58px;margin:18px 0 0">Tap the button. This is week one of the&nbsp;work.</p>
+  <p id="syncnote" aria-live="polite" style="text-align:center;font-weight:600;min-height:58px;margin:18px 0 0">This is one of the first things we'd take care of for&nbsp;you.</p>
  </div>
 </section>
 
@@ -223,11 +265,11 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 </style>
 <section id="currents" class="g3" data-depth="180">
  <div class="wrap">
-  <div class="rv"><h2>&ldquo;We're not one thing.&rdquo; <em>Good. That's the&nbsp;position.</em></h2>
-  <p class="lead">You called it the problem with marketing Senara. It's the reason you're so hard to copy. Here are six places you could stand alone. We asked ChatGPT about four of them on December&nbsp;30.</p></div>
-  <div class="cur rv"><div class="list" id="clist"><span class="rope"></span><span id="mark" aria-hidden="true"></span></div>
+  <div class="rv"><h2>Doing so many things <em>is actually your&nbsp;advantage</em></h2>
+  <p class="lead">You said the marketing gets confusing because you're not one thing. I get it, but with AI that's exactly what's going to help you stand out. Here are six ideas for how we could build around it, and we asked ChatGPT about four of them so you can see where you are&nbsp;today.</p></div>
+  <div class="cur rv"><div class="list" id="clist"><span class="rope"></span><span id="mark" aria-hidden="true"><i></i></span></div>
   <div class="panel glass" id="cpanel" aria-live="polite"></div></div>
-  <p class="note" style="margin-top:22px">ChatGPT with web search, one run each, December 30, 2026. Answers change from day to day, so treat these as a snapshot. Names are working titles for us to argue&nbsp;about.</p>
+  <p class="note" style="margin-top:22px">ChatGPT with web search, one run each, December 30, 2026. The answers change from day to day, so this is just a snapshot. None of these ideas are set in stone, so tell me what you like and what you&nbsp;don't.</p>
  </div>
 </section>
 
@@ -241,16 +283,16 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 </style>
 <section id="canvas" class="g4" data-depth="300">
  <div class="wrap">
-  <div class="row"><div class="col rv"><h2>Your&nbsp;curve&nbsp;is <em class="teal">already&nbsp;different.</em></h2></div>
-  <div class="col rv"><p class="mut" style="margin-top:8px">This is the strategy canvas from <i>Blue Ocean Strategy</i>. When everybody's line has the same shape, buyers compare price. Yours doesn't look like&nbsp;theirs.</p><p><b>Drag your dots.</b> <span class="mut">You know this better than we&nbsp;do.</span></p></div></div>
+  <div class="row"><div class="col rv"><h2>How you compare <em class="teal">to&nbsp;everyone&nbsp;else</em></h2></div>
+  <div class="col rv"><p class="mut" style="margin-top:8px">This is an exercise from the book <i>Blue Ocean Strategy</i>. You rate each type of business on what they offer and see where the lines go. You can see how different yours&nbsp;looks.</p><p><b>You can drag your dots.</b> <span class="mut">You know your business better than I do, so move anything I got&nbsp;wrong.</span></p></div></div>
   <div class="rivals rv" id="rivals" role="group" aria-label="Compare with"></div>
   <div class="rv"><svg id="sc" role="group" aria-label="Strategy canvas comparing Senara with other kinds of practices on seven factors"></svg></div>
-  <p class="note">Our read from your call and public websites. It's a discussion tool, so nothing here is&nbsp;measured.</p>
+  <p class="note">This is our best guess from the call and from looking at websites. It isn't measured&nbsp;data.</p>
   <div class="row errc rv">
-   <div><h3 class="red">Eliminate</h3><p>Fighting on Botox price. That's where the crowd&nbsp;is.</p></div>
-   <div><h3 class="gold">Reduce</h3><p>Ad dollars you can't trace. You planned to cut those for 2027&nbsp;anyway.</p></div>
-   <div><h3 class="aqua">Raise</h3><p>Proof you're the qualified choice, told the same way&nbsp;everywhere.</p></div>
-   <div><h3 class="teal">Create</h3><p>Named programs only Senara can offer, so there's nothing to&nbsp;price-shop.</p></div>
+   <div><h3 class="red">Eliminate</h3><p>Competing on Botox price. There's always going to be somebody&nbsp;cheaper.</p></div>
+   <div><h3 class="gold">Reduce</h3><p>The ad spend you can't really track. You wanted to change that for 2027&nbsp;anyway.</p></div>
+   <div><h3 class="aqua">Raise</h3><p>How easy it is for people to see how qualified your team&nbsp;is.</p></div>
+   <div><h3 class="teal">Create</h3><p>Programs that only you can offer, so there's nothing to compare on&nbsp;price.</p></div>
   </div>
  </div>
 </section>
@@ -270,8 +312,8 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 </style>
 <section class="g2" data-depth="420">
  <div class="wrap">
-  <div class="row mid"><div class="col rv"><h2>&ldquo;They're all white.&rdquo; <em>Yours&nbsp;won't&nbsp;be.</em></h2></div>
-  <div class="col rv"><p class="mut" style="margin-top:8px">You said every aesthetics website looks the same. You also own real photos of your real people, a building like nobody's and a mermaid. We rebuild the whole site around those. <b style="color:#fff">It's included, a $15,000&nbsp;value.</b></p></div></div>
+  <div class="row mid"><div class="col rv"><h2>A website that <em>actually&nbsp;looks&nbsp;like&nbsp;you</em></h2></div>
+  <div class="col rv"><p class="mut" style="margin-top:8px">You said every aesthetics website looks the same and they're all white, and you're so right. You have your own photos, your own people, that beautiful building and a mermaid. We'd build the new site around all of that. <b style="color:#fff">It's included in your plan, and we normally value it at&nbsp;$15,000.</b></p></div></div>
   <div id="cmp" class="rv" style="margin-top:44px">
    <div class="chrome"><i></i><i></i><i></i></div>
    <div class="view">
@@ -279,24 +321,24 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
     <div class="clip" id="clip"><div class="site new" id="newsite" aria-hidden="true">
      <div style="position:absolute;top:0;right:0;width:48%;height:100%;background:url(img/mermaid.jpg) 0% 20%/cover"></div><div style="position:absolute;top:0;right:0;width:48.2%;height:100%;background:linear-gradient(90deg,#06142E,rgba(6,20,46,0) 40%),linear-gradient(0deg,#06142E 4%,rgba(6,20,46,0) 45%)"></div>
      <img src="img/logo-white.png" alt="" style="position:absolute;left:28em;top:3em;width:12em">
-     <div style="position:absolute;left:28em;top:11.4em;width:40em"><div style="font-weight:600;font-size:5.2em;line-height:1.02;letter-spacing:-.035em">Come in for<br>one thing.</div><div style="font:italic 600 5.8em/1 Cormorant,Georgia,serif;color:#8FD9F0">Leave whole.</div><div style="font-size:1.75em;margin-top:.9em;line-height:1.4">Spine, skin, hormones and spa.<br>One house in Peoria.</div></div>
+     <div style="position:absolute;left:28em;top:11.4em;width:40em"><div style="font-weight:600;font-size:5.2em;line-height:1.02;letter-spacing:-.035em">Look good.<br>Feel good.</div><div style="font:italic 600 5.8em/1 Cormorant,Georgia,serif;color:#8FD9F0">Live life well.</div><div style="font-size:1.75em;margin-top:.9em;line-height:1.4">Chiropractic, med spa, hormones<br>and day spa in Peoria.</div></div>
      <div style="position:absolute;left:28em;right:4em;bottom:2.6em;display:-webkit-flex;display:flex"><div style="-webkit-flex:1;flex:1;height:10em;margin-right:1.2em;border-radius:1em;background:url(img/therapy.jpg) 50% 30%/cover"></div><div style="-webkit-flex:1;flex:1;height:10em;margin-right:1.2em;border-radius:1em;background:url(img/laser.jpg) 50% 30%/cover"></div><div style="-webkit-flex:1;flex:1;height:10em;margin-right:1.2em;border-radius:1em;background:url(img/consult.jpg) 40% 20%/cover"></div><div style="-webkit-flex:1;flex:1;height:10em;border-radius:1em;background:url(img/lounge.jpg) 50%/cover"></div></div>
     </div></div>
     <div class="hd" id="hd"></div>
     <input type="range" id="cmpr" min="4" max="96" value="22" aria-label="Slide between a typical med spa website and a Senara concept">
    </div>
   </div>
-  <p class="note" style="margin-top:22px">Drag the gold line. This is a first concept sketch, using your own photos and painting. You approve everything before it goes&nbsp;live.</p>
+  <p class="note" style="margin-top:22px">Drag the gold line to compare. This is just a first idea using your photos and your painting, and you'd approve everything before it goes&nbsp;live.</p>
  </div>
 </section>
 
 <section class="g1" data-depth="520">
  <div class="wrap"><div class="row mid">
-  <div class="col c5 rv"><h2>You&nbsp;said&nbsp;it: <em class="teal">compounding.</em></h2>
-   <p class="mut" style="margin-top:24px">Ads work while you pay for them. We're not against them. They're good for an event or a&nbsp;special.</p>
-   <p class="mut">Pages, press, reviews and matching listings stay. Each month sits on top of the last, so a practice that starts later has to out-build all of&nbsp;it.</p>
-   <p class="mut">You like to be &ldquo;ahead of the time for everything.&rdquo; This is where early&nbsp;pays.</p>
-   <label for="pause" style="font-weight:600;display:block;margin-top:26px">Stop paying in month <span id="pz">16</span></label>
+  <div class="col c5 rv"><h2>You called it compounding, <em class="teal">and&nbsp;that's&nbsp;exactly&nbsp;it</em></h2>
+   <p class="mut" style="margin-top:24px">Ads work while you're paying for them. We're not against them at all, and they're great for an event or a special. But when you stop paying, they&nbsp;stop.</p>
+   <p class="mut">With this, it's more like owning versus renting. The pages, the press, the reviews and the directories are yours, and they keep building on each&nbsp;other.</p>
+   <p class="mut">You said you like to be ahead of everybody else. If you start now, you're three months, six months, a year ahead, and that's really hard for someone to catch up&nbsp;to.</p>
+   <label for="pause" style="font-weight:600;display:block;margin-top:26px">If you stopped paying in month <span id="pz">16</span></label>
    <input type="range" id="pause" min="3" max="23" value="16"></div>
   <div class="col c7 rv"><svg id="comp" viewBox="0 0 560 400" role="img" aria-label="Ads stop bringing visits the month you stop paying. Owned work keeps most of what it built." style="width:100%;height:auto;display:block;overflow:visible">
     <defs><linearGradient id="ow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2FD3C8" stop-opacity=".55"/><stop offset="1" stop-color="#1F4FE0" stop-opacity=".04"/></linearGradient><radialGradient id="pt"><stop offset="0" stop-color="#FFE9BE"/><stop offset=".2" stop-color="#F0C368" stop-opacity=".9"/><stop offset="1" stop-color="#F0C368" stop-opacity="0"/></radialGradient></defs>
@@ -308,7 +350,7 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
     <text id="cot" x="540" y="60" text-anchor="end" font-size="22" font-weight="600" font-family="Hanken Grotesk,Arial" fill="#5FE0D6">What you own</text>
     <text x="44" y="224" font-size="22" font-weight="600" font-family="Hanken Grotesk,Arial" fill="#FF8A78">Ads</text>
     <g id="cm"><circle r="34" fill="url(#pt)"/></g>
-   </svg><p class="note">An illustration of how each one behaves. It isn't a&nbsp;forecast.</p></div>
+   </svg><p class="note">This is just to show the idea. It isn't a&nbsp;forecast.</p></div>
  </div></div>
 </section>
 
@@ -323,12 +365,12 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 .chips{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px}.chips button{width:calc(50% - 8px);margin:4px;min-height:50px;background:rgba(30,48,92,.5);border:1px solid rgba(150,190,255,.18);border-radius:12px;font:600 16px/1.2 "Hanken Grotesk",Arial,sans-serif;color:#EAF1FB;padding:8px 12px;text-align:left}.chips button.on{border-color:#5FE0D6;background:rgba(14,70,90,.75)}}
 </style>
 <section id="services" class="g3" data-depth="620">
- <div class="wrap"><div class="rv"><h2>Eleven jobs. <em>One&nbsp;team.</em></h2>
-  <p class="lead">You've been the expert for your own agency. You shouldn't have to be. This is everything in your plan, and where Senara stands on&nbsp;each.</p></div>
+ <div class="wrap"><div class="rv"><h2>The 11 things <em>we'd&nbsp;do&nbsp;for&nbsp;you</em></h2>
+  <p class="lead">You told me you end up being the experts with your agency, and it shouldn't be that way. Here's everything we'd take over and where you are with each one&nbsp;today.</p></div>
   <div class="bpg rv"><svg id="wheel" viewBox="0 0 760 620" role="group" aria-label="The 11 services in your plan"></svg><div class="chips" id="chips"></div>
   <div class="card glass" aria-live="polite" id="svc"></div></div>
-  <div class="row" style="margin-top:64px"><div class="col rv"><h3>What your agency keeps</h3><p class="mut" style="margin-top:12px">Your ad placement. They know your business and you said you'd leave it there. Ad dollars stay separate from this&nbsp;plan.</p></div>
-  <div class="col rv"><h3>What moves to us</h3><p class="mut" style="margin-top:12px">The website and its updates, blogs, search, listings, reviews, Google posts, press, video and AI tracking. No more asking what your content credits&nbsp;bought.</p></div></div>
+  <div class="row" style="margin-top:64px"><div class="col rv"><h3>What stays with your agency</h3><p class="mut" style="margin-top:12px">Your ad placement, since you said you'd keep that with them for now. Whatever you spend on ads is separate from our&nbsp;fee.</p></div>
+  <div class="col rv"><h3>What we'd take over</h3><p class="mut" style="margin-top:12px">The website and all the updates, blogs, SEO, directories, reviews, Google posts, press releases, video and tracking what AI says about you. You'll always see exactly what we did that&nbsp;month.</p></div></div>
  </div>
 </section>
 
@@ -346,13 +388,13 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 <section id="path" class="g4" data-depth="760">
  <div class="wrap"><div class="row">
   <div class="col c5 rv"><div class="tall" role="img" aria-label="The gold and teal tail from Senara's mermaid painting"></div></div>
-  <div class="col c7"><div class="rv"><h2 style="margin-bottom:48px">From today to <em class="teal">day&nbsp;90.</em></h2></div>
+  <div class="col c7"><div class="rv"><h2 style="margin-bottom:48px">What the first 90 days <em class="teal">would&nbsp;look&nbsp;like</em></h2></div>
   <div class="steps" id="steps"><div class="rail"><div id="fill"></div></div>
-   <div class="s rv"><b>Wednesday, January 6</b><h3>We go through this together.</h3><p>Bring a red pen. You'll have better ideas than some of&nbsp;these.</p></div>
-   <div class="s rv"><b>By Friday, January 8</b><h3>You claim your water.</h3><p>One practice like yours in your area, and that's it. We won't work with the one three-tenths of a mile&nbsp;away.</p></div>
-   <div class="s rv"><b>Month one</b><h3>We rebuild the site.</h3><p>One name goes out to about 40 directories. We agree on your three searches. Our suggestion: laser hair removal, spinal decompression, and Botox with Dysport and&nbsp;Letybo.</p></div>
-   <div class="s rv"><b>The day your site goes live</b><h3>Your 90 days start.</h3><p>Google posts three times a week, explainer videos and articles every month, and your first press release. You approve the drafts. Expect to hear from us most in this&nbsp;stretch.</p></div>
-   <div class="s rv last"><b>Day 90</b><h3>AI&nbsp;names&nbsp;you. Guaranteed.</h3><p>For all three searches. If it doesn't, we stop billing and keep working until it&nbsp;does.</p></div>
+   <div class="s rv"><b>Wednesday, January 6</b><h3>We go through this together.</h3><p>Tell me what you love and what you don't. We can change any of&nbsp;it.</p></div>
+   <div class="s rv"><b>By Friday, January 8</b><h3>You lock in the offer.</h3><p>You also get area exclusivity, which means we won't work with another practice like yours around you. That includes the one three-tenths of a mile&nbsp;away.</p></div>
+   <div class="s rv"><b>Month one</b><h3>We build your new website.</h3><p>While we do that, we get your name fixed across about 40 directories and agree on the three searches we're going after. I'd go with laser hair removal, spinal decompression and Botox, since those are the ones we talked&nbsp;about.</p></div>
+   <div class="s rv"><b>The day your site goes live</b><h3>Your 90 days start.</h3><p>We post on Google three times a week, make videos and articles every month and write your first press release. You'll hear from us the most here, because you're approving things and we're learning how you like to&nbsp;sound.</p></div>
+   <div class="s rv last"><b>Day 90</b><h3>You're showing up in&nbsp;AI.</h3><p>We guarantee it for the three searches we pick. If you're not there by day 90, we stop billing you and keep working until you&nbsp;are.</p></div>
   </div></div></div>
  </div>
 </section>
@@ -368,8 +410,8 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 </style>
 <section id="worth" class="g2" data-depth="900">
  <div class="wrap"><div class="row mid">
-  <div class="col rv"><h2>34 guests a month <em class="red">swim&nbsp;right&nbsp;past.</em></h2>
-   <p class="mut" style="margin-top:24px">That's how many new guests your audit estimates go elsewhere each month, because AI named somebody else. How many would you like&nbsp;back?</p>
+  <div class="col rv"><h2>What you're leaving <em class="red">on&nbsp;the&nbsp;table</em></h2>
+   <p class="mut" style="margin-top:24px">Based on your audit, about 34 new guests a month could be going somewhere else because AI gave them another name. You don't need all of them for this to make sense, so move the sliders and see what you&nbsp;think.</p>
    <div id="guests" aria-hidden="true"></div></div>
   <div class="col rv"><div class="res glass">
     <p class="mut" style="margin:0">Worth in their first year</p><div class="v" id="rv">$10,850</div>
@@ -377,15 +419,15 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
     <label for="won"><span>Guests you win back a month</span><span id="wv">5</span></label><input type="range" id="won" min="1" max="34" value="5">
     <label for="val"><span>First-year value of a guest</span><span id="vv">$2,170</span></label><input type="range" id="val" min="500" max="5000" step="10" value="2170">
     <label for="mar"><span>Your margin</span><span id="mv">25%</span></label><input type="range" id="mar" min="10" max="60" value="25">
-    <p class="note" style="margin:8px 0 0">The 25% is a placeholder. Slide it to your real&nbsp;one.</p></div></div>
+    <p class="note" style="margin:8px 0 0">I just put 25% in as a placeholder, so change it to your real&nbsp;number.</p></div></div>
  </div>
  <details class="rv"><summary>How we got 34</summary><p class="note" style="max-width:760px">2,510 searches a month in your audit, times 2.3% who become a guest from AI, times the 58% of answers that name someone else. $2,170 is your audit's first-year value: your average visit, five visits a year. These are estimates. We can't promise a number of&nbsp;guests.</p></details>
  </div>
 </section>
 
 <style>
-#plan{background:#060C1B url(img/building.jpg) 50% 45%/cover}
-#plan:before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(180deg,#060C1B 0%,rgba(6,12,27,.66) 22%,rgba(6,12,27,.62) 70%,#060C1B 100%)}
+#pbg{position:absolute;top:0;left:0;right:0;bottom:0;background:url(img/building.jpg) 50% 45%/cover;-webkit-mask-image:linear-gradient(180deg,transparent,#000 24%,#000 74%,transparent);mask-image:linear-gradient(180deg,transparent,#000 24%,#000 74%,transparent)}
+#pbg:before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(6,12,27,.64)}
 .price{position:relative;background:#0D1833;border-radius:26px;padding:42px;box-shadow:0 0 0 1px rgba(150,190,255,.25),0 0 90px rgba(47,98,255,.45)}
 .price:before{content:"";position:absolute;top:0;left:34px;right:34px;height:2px;background:linear-gradient(90deg,#4C7BFF,#5FE0D6,#F0C368)}
 .price .amt{font-weight:600;font-size:92px;line-height:1;letter-spacing:-.05em;margin:10px 0 6px}
@@ -396,17 +438,17 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 .prom{border-top:1px solid rgba(200,220,255,.25);padding:20px 0 6px}.prom p{margin:6px 0 10px;color:#D5E1F1}
 @media(max-width:860px){.price{padding:32px 22px}.price .amt{font-size:70px}.price .amt s{font-size:26px;margin-right:12px}}
 </style>
-<section id="plan" data-depth="1000">
+<section id="plan" data-depth="1000"><div id="pbg" aria-hidden="true"></div>
  <div class="wrap"><div class="row">
-  <div class="col rv"><h2>Everything here. <em>Month&nbsp;to&nbsp;month.</em></h2>
-   <div style="margin-top:36px"><div class="prom"><h3>90 days, or we stop billing</h3><p>And we keep working until AI names you for your three&nbsp;searches.*</p></div>
-   <div class="prom"><h3>Only you</h3><p>One practice like yours in your&nbsp;area.</p></div>
-   <div class="prom"><h3>Your price stays put</h3><p>$5,000 for as long as you stay. It only changes if your services&nbsp;do.</p></div>
-   <div class="prom"><h3>Leave any time</h3><p>No contract. You stay because it's&nbsp;working.</p></div></div>
+  <div class="col rv"><h2>Everything's included, <em>and&nbsp;there's&nbsp;no&nbsp;contract</em></h2>
+   <div style="margin-top:36px"><div class="prom"><h3>We have skin in the game</h3><p>If you're not showing up for your three searches by day 90, we stop billing and keep working until you&nbsp;are.*</p></div>
+   <div class="prom"><h3>You get your area</h3><p>We won't take on another practice like yours near&nbsp;you.</p></div>
+   <div class="prom"><h3>We won't raise your price</h3><p>It stays at $5,000. It would only change if your services&nbsp;change.</p></div>
+   <div class="prom"><h3>It's month to month</h3><p>We want you to stay because you're seeing&nbsp;results.</p></div></div>
   </div>
   <div class="col rv"><div class="price">
    <p style="margin:0;font-weight:600">Month one</p>
-   <div class="amt"><s>$5,000</s>$4,500</div><p class="mut" style="margin:0">Then $5,000 a&nbsp;month.</p>
+   <div class="amt"><s>$5,000</s>$4,500</div><p class="mut" style="margin:0">After that it's $5,000 a&nbsp;month.</p>
    <ul class="tick" id="tick"></ul>
    <a class="btn pay" style="width:100%" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03?prefilled_promo_code=LAIR500OFF" target="_blank" rel="noopener">Start for $4,500</a>
    <div class="code"><b id="cd">LAIR500OFF</b><button type="button" id="copy">Copy code</button></div>
@@ -419,13 +461,13 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 <section class="g1" data-depth="1100" style="padding-bottom:90px">
  <div class="wrap"><div class="row mid">
   <div class="col c5 rv"><div style="border-radius:26px;max-width:440px;height:540px;background:url(img/founders.jpg) 24% 50%/cover;box-shadow:0 40px 110px rgba(20,60,200,.35)" role="img" aria-label="Dr. Keith Kramer and Penny Kramer at the Senara front desk"></div></div>
-  <div class="col c7 rv"><h2>You built the ocean. <em class="teal">Let's&nbsp;get&nbsp;you&nbsp;found.</em></h2>
-   <p class="mut" style="margin-top:26px">We come from your world. Steve, our founder, ran marketing for the launches at Revance and Evolus. Bridgette spent about 15 years in medical aesthetics. You won't have to teach us what a neurotoxin&nbsp;is.</p>
-   <p class="mut">And it works in this business: LUXURGERY, a plastic surgery practice in New York, went from 1,002 to 3,451 visits a month from Google in 11 months with&nbsp;us.</p>
-   <p class="mut">You told us you make decisions quickly. When you're ready, so are&nbsp;we.</p>
+  <div class="col c7 rv"><h2>I'd love to <em class="teal">work&nbsp;with&nbsp;you&nbsp;both</em></h2>
+   <p class="mut" style="margin-top:26px">A lot of us come from aesthetics. Steve ran marketing for the launches at Revance and Evolus, and I've been in this space for about 15 years, so you won't have to explain your world to&nbsp;us.</p>
+   <p class="mut">We've also seen this work. LUXURGERY, a plastic surgery practice in New York, went from 1,002 visits a month from Google to 3,451 in 11&nbsp;months.</p>
+   <p class="mut">You told me you make decisions quickly, and I love that. But take whatever time you need, and if anything comes up, just call or text&nbsp;me.</p>
    <p style="margin:32px 0 18px"><a class="btn pay" href="https://buy.stripe.com/00w14n3EV3NEcKC4aDejK03?prefilled_promo_code=LAIR500OFF" target="_blank" rel="noopener">Start for $4,500</a></p>
    <p class="note">Code <b style="color:#fff">LAIR500OFF</b>. Ends Friday, January 8,&nbsp;2027.</p>
-   <p class="mut">Questions first? Call or text Bridgette at <a href="tel:+15614360607" style="color:#fff;font-weight:600;white-space:nowrap">(561) 436-0607</a> or write <a href="mailto:bridgette@localairegistry.com" style="color:#fff;font-weight:600">bridgette@localairegistry.com</a>.</p></div>
+   <p class="mut">Bridgette DeBrino<br><a href="tel:+15614360607" style="color:#fff;font-weight:600;white-space:nowrap">(561) 436-0607</a><br><a href="mailto:bridgette@localairegistry.com" style="color:#fff;font-weight:600">bridgette@localairegistry.com</a></p></div>
  </div>
  <details style="margin-top:70px;border-top:1px solid rgba(150,190,255,.18);padding-top:14px"><summary>Sources and method</summary><div class="note">
   <p>Quotes are from our call with Penny and Deanna on December 30, 2026, lightly trimmed.</p>
@@ -464,7 +506,7 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
  var PW='mermaid',SLUG='senara',TRACK_URL='https://script.google.com/macros/s/AKfycbxq7jo6LKMG9JS-O1EVCrNLRlaU6fvfrMOKzqLITe-DkDS6SiuR1s4ds4yB9MYYaQgQ/exec';
  function track(ev){try{if(location.hostname.indexOf('localairegistry.com')<0)return;if(location.search.indexOf('team=1')>-1)localStorage.setItem('lair_team','1');if(localStorage.getItem('lair_team')==='1')return;var i=new Image();i.src=TRACK_URL+'?p='+encodeURIComponent(SLUG)+'&e='+ev+'&t='+(new Date().getTime());}catch(e){}}
  $('gform').onsubmit=function(e){if(e&&e.preventDefault)e.preventDefault();var v=($('pw').value||'').replace(/^\s+|\s+$/g,'').toLowerCase();
-  if(v===PW){try{sessionStorage.setItem('sn_ok','1');}catch(x){}root.className=root.className.replace(/\s*locked/g,'');track('unlock');layout();w.dispatchEvent(new Event('resize'));}
+  if(v===PW){try{sessionStorage.setItem('sn_ok','1');}catch(x){}root.className=root.className.replace(/\s*locked/g,'');track('unlock');layout();goHero();w.dispatchEvent(new Event('resize'));}
   else{$('perr').innerHTML='That one didn\'t work. Check Bridgette\'s email.';track('wrong');}return false;};
  track('open');
  var pays=all('.pay');for(var p0=0;p0<pays.length;p0++)pays[p0].addEventListener('click',function(){track('pay');});
@@ -472,8 +514,8 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
  /* the dial */
  var tide=$('tide'),touched=false,TV=0;
  function ease(x){return x<0?0:x>1?1:x*x*(3-2*x);}
- function setTide(v){var t=v/100;TV=t;$('w2').style.opacity=ease(t);$('bait').style.opacity=1-ease((t-.15)/.4);
-  $('cap').innerHTML=t<.34?'Same treatment, same keywords, same discounts. Every click costs more and the cheapest price&nbsp;wins.':t<.72?'Now you stop answering their question. You start answering one only you&nbsp;can.':'Spine, skin, hormones and spa in one building. Nobody else is in the&nbsp;water.';
+ function setTide(v){var t=v/100;TV=t;$('w2').style.opacity=ease(t);$('w1').style.opacity=1-ease(t);$('bait').style.opacity=1-ease((t-.15)/.4);
+  $('cap').innerHTML=t<.34?'When everyone goes after the same searches, everyone\'s ad costs go up and the return goes&nbsp;down.':t<.72?'Once you build around something only you offer, people stop comparing you on&nbsp;price.':'This is where we want you. You get known for something nobody else around you&nbsp;has.';
   tide.setAttribute('aria-valuetext',Math.round(v)+' percent blue');if(reduce&&w.sceneDraw)w.sceneDraw(4000);}
  tide.oninput=function(){touched=true;setTide(+tide.value);};
  setTide(0);
@@ -491,23 +533,23 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
  function names(){for(var i=0;i<nm.length;i++){var a=one?GR[i]:[N[i][2],N[i][3]];nm[i].style.left=a[0]+'%';nm[i].style.top=a[1]+'%';nm[i].style.transform=one?'none':'rotate('+(N[i][4]*.6)+'deg)';nm[i].firstChild.innerHTML=one?'Senara MedSpa and Chiropractic':N[i][0];}
   $('namebox').className=$('namebox').className.replace(/\s*fixed/g,'')+(one?' fixed':'');
 
-  $('sync').innerHTML=one?'Mix them up again':'Give AI one name';$('sync').setAttribute('aria-pressed',one);
-  $('syncnote').innerHTML=one?'We pick the final name together. Then a weekly sync keeps about 40 directories&nbsp;matching.':'Tap the button. This is week one of the&nbsp;work.';}
+  $('sync').innerHTML=one?'Show the old names':'Fix the names';$('sync').setAttribute('aria-pressed',one);
+  $('syncnote').innerHTML=one?'We\'d decide on the final name together, and then our tool checks about 40 directories every week to keep them&nbsp;matching.':'This is one of the first things we\'d take care of for&nbsp;you.';}
  $('sync').onclick=function(){one=!one;names();track('names');};names();
 
  /* currents */
  var C=[
- {n:'The whole-body house',s:'Yours today',c:'teal',ph:'therapy',q:'Is there one place near Peoria for chiropractic, hormones, physical therapy and med spa?',a:'<b>ChatGPT put you first.</b> It said you were the only place it found that clearly combines all four.',t:'Come in for one thing, leave whole. The thing that makes you hard to explain is the thing AI just picked you for. We make it the headline of everything.',b:['A new homepage and story page built on it','A press release that says it in print','A video that follows one guest through the building']},
- {n:'The Sounding',s:'Nobody has it',c:'teal',ph:'adjust',t:'Sailors take a sounding to learn how deep the water goes before they move. Dr. Kramer already does this: spine, muscle balance, heart rate variability, stress, sleep, nutrition. Give that first visit a name and nobody can price-shop&nbsp;it.',b:['A named first visit with its own page and price','An explainer video with Dr. Kramer','Answers for people asking AI what their Whoop or Oura numbers mean']},
- {n:'Life after the weight loss',s:'Open water',c:'red',ph:'consult',q:'I lost weight on a GLP-1. Now I have loose skin and feel weaker. Where near Peoria can I go for skin, strength and hormones?',a:'<b>ChatGPT named 12 other places.</b> It suggested a three-part team across town. You do all three, and it never mentioned you.',t:'This is the clearest blue ocean we found. Skin tightening, physical therapy, hormones and weight care, under one roof, as one program.',b:['One program page that joins the three','Monthly articles and videos on each worry','A press release in your first quarter']},
- {n:'Back pain, one front door',s:'You\'re missing',c:'red',ph:'robot',q:'Best place for spinal decompression near Peoria?',a:'<b>ChatGPT led with surgeons, then named four local clinics.</b> You weren\'t one of them.',t:'It\'s also the most-searched service in your audit, at 180 a month, and no AI tool names you. You have decompression, chiropractic, physical therapy and massage in one hallway.',b:['A decompression page AI can read and quote','A plain guide: who it helps and who needs a surgeon','One of your three guaranteed searches']},
- {n:'The standard for injectables',s:'Up for grabs',c:'teal',ph:'laser',t:'You\'re tired of being lumped in with people who cut corners. So publish the checklist: who injects, who supervises, what happens if something goes wrong. Whoever writes the standard becomes it. That gets you out of the price fight without leaving the category.',b:['&ldquo;Seven questions to ask before anyone injects you&rdquo;','Real pages for Laura, Megan and Tina','Letybo explained by the team that made the switch']},
- {n:'The spa day without Chicago',s:'Yours. Leave it.',c:'teal',ph:'lounge',q:'Best spa day in central Illinois with showers, locker rooms, massage and facials, without driving to Chicago?',a:'<b>ChatGPT said to book Senara first.</b>',t:'You told us the day spa is full without marketing, and AI agrees with you. So we don\'t spend your budget here. We let it introduce guests to everything else.',b:['A light link from every spa page to the rest of the house','We watch it monthly so it stays yours']}],cs=0;
+ {n:'Everything under one roof',s:'You\'re already winning this one',c:'teal',ph:'therapy',q:'Is there one place near Peoria for chiropractic, hormones, physical therapy and med spa?',a:'<b>ChatGPT put you first.</b> It said you were the only place it found that clearly offers all four.',t:'I\'d build everything else around this one. Someone comes in for their back and finds out you can help with their hormones and their skin too. That\'s your story, and it\'s a really good one.',b:['A new homepage that explains it clearly','A press release about it','A video that shows what a visit is like']},
+ {n:'Dr. Kramer\'s first visit',s:'A great one to put a name on',c:'teal',ph:'adjust',t:'You told me about the evaluation he does, where he looks at the spine, the muscles, heart rate variability, stress, sleep and what someone is eating. That\'s so much more than a normal chiropractic visit. If we give it a name, people can ask for it, and it\'s really hard to compare on price. One idea is &ldquo;The Sounding,&rdquo; which is what sailors call measuring how deep the water&nbsp;is.',b:['Its own page with what\'s included and what it costs','A video of Dr. Kramer explaining it','Articles for people asking AI what their Whoop or Oura numbers mean']},
+ {n:'Life after a GLP-1',s:'This is a huge opportunity',c:'red',ph:'consult',q:'I lost weight on a GLP-1. Now I have loose skin and feel weaker. Where near Peoria can I go for skin, strength and hormones?',a:'<b>ChatGPT gave 12 other places and didn\'t mention you.</b> It suggested going to different offices for each thing, and you do all of it.',t:'I\'m really excited about this one. So many people are losing weight right now, and then they need help with their skin, their strength and their hormones. They could get all of that from you in one building, and AI just doesn\'t know it&nbsp;yet.',b:['One page that explains the whole program','Articles and videos that answer what people are asking','A press release in your first quarter']},
+ {n:'Spinal decompression',s:'You\'re not showing up for this yet',c:'red',ph:'robot',q:'Best place for spinal decompression near Peoria?',a:'<b>ChatGPT started with surgeons, then listed four local clinics.</b> You weren\'t one of them.',t:'This had the most searches in your audit, about 180 a month, and none of the AI tools brought you up. It\'s cash pay, it helps the chiro side, and you already have the physical therapy and massage to go with&nbsp;it.',b:['A page AI can actually read and recommend','A simple guide on who it\'s right for and who should see a surgeon','We\'d make it one of your three guaranteed searches']},
+ {n:'How to choose an injector',s:'Just an idea, we didn\'t test this one',c:'teal',ph:'laser',t:'I know how frustrating it is when somebody takes a half-day course and calls themselves a med spa. Most people don\'t know what to look for, so let\'s tell them. Who\'s doing the injecting, who\'s supervising, and what happens if something goes wrong? When someone asks AI how to choose, we want it to use your&nbsp;answer.',b:['&ldquo;Seven questions to ask before anyone injects you&rdquo;','Real pages for Laura, Megan and Tina','Letybo explained by your own team']},
+ {n:'The day spa',s:'You\'re good here',c:'teal',ph:'lounge',q:'Best spa day in central Illinois with showers, locker rooms, massage and facials, without driving to Chicago?',a:'<b>ChatGPT said to book with you first.</b>',t:'You told me it\'s full all the time and you barely market it, so I wouldn\'t spend your budget here. We\'d just make sure those guests know about everything else you&nbsp;do.',b:['Links from the spa pages to your other services','We\'d check on it every month so you stay there']}],cs=0;
  h='';for(i=0;i<C.length;i++)h+='<button type="button" data-i="'+i+'">'+C[i].n+'<small>'+C[i].s+'</small></button>';
  $('clist').insertAdjacentHTML('beforeend',h);var cb=all('#clist button');
- function cur(k,user){cs=k;var c=C[k],x='<div class="come"><div class="ph" style="background-image:url(img/'+c.ph+'.jpg)"></div><div class="in2"><p class="st '+c.c+'">'+c.s+'</p><h3>'+c.n+'</h3>';
+ function cur(k,user){cs=k;var c=C[k],x='<div class="come"><div class="ph"><u style="background-image:url(img/'+c.ph+'.jpg)"></u></div><div class="in2"><p class="st '+c.c+'">'+c.s+'</p><h3>'+c.n+'</h3>';
   if(c.q)x+='<div class="ask"><p>&ldquo;'+c.q+'&rdquo;</p><p>'+c.a+'</p></div>';else x+='<div style="height:14px"></div>';
-  x+='<p>'+c.t+'</p><p style="font-weight:600;margin-bottom:8px">What we\'d build</p><ul>';for(var i=0;i<c.b.length;i++)x+='<li>'+c.b[i]+'</li>';$('cpanel').innerHTML=x+'</ul></div></div>';
+  x+='<p>'+c.t+'</p><p style="font-weight:600;margin-bottom:8px">What we\'d do</p><ul>';for(var i=0;i<c.b.length;i++)x+='<li>'+c.b[i]+'</li>';$('cpanel').innerHTML=x+'</ul></div></div>';
   for(i=0;i<cb.length;i++){cb[i].className=i===k?'on':'';cb[i].setAttribute('aria-pressed',i===k);}
   $('mark').style.transform='translateY('+(cb[k].offsetTop+cb[k].offsetHeight/2-20)+'px)';
   if(user){track('current');if(w.innerWidth<861)$('clist').scrollLeft=cb[k].offsetLeft-20;}}
@@ -529,7 +571,7 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
   if(!v)s+='<text x="0" y="32" font-size="15" fill="#A9BBD3">High</text><text x="0" y="350" font-size="15" fill="#A9BBD3">Low</text>';
   var col=['#FF8A78','#B7A2FF','#F0C368'],dash=['','9 8','2 8'];
   for(k=0;k<3;k++)if(on[k])s+='<path d="'+poly(RV[k][1])+'" fill="none" stroke="'+col[k]+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="'+dash[k]+'"/>';
-  s+='<path id="mel" d="'+poly(ME)+'" fill="none" stroke="url(#mg)" stroke-width="5" filter="url(#glow)" stroke-linecap="round" stroke-linejoin="round"/>';
+  s+='<path id="mel" pathLength="1" d="'+poly(ME)+'" fill="none" stroke="url(#mg)" stroke-width="5" filter="url(#glow)" stroke-linecap="round" stroke-linejoin="round"/>';
   s+=lb;for(k=0;k<7;k++){var q=pt(k,ME[k]);s+='<g class="dot" data-k="'+k+'" tabindex="0" role="slider" aria-label="Senara: '+F[k]+'" aria-valuemin="0" aria-valuemax="10" aria-valuenow="'+ME[k]+'" transform="translate('+q+')"><circle r="24" fill="transparent"/><circle r="11" fill="#060C1B" stroke="#8FF3EA" stroke-width="4"/></g>';}
   sc.innerHTML='<defs><linearGradient id="mg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="'+W+'" y2="'+H+'"><stop offset="0" stop-color="#4C7BFF"/><stop offset=".5" stop-color="#5FE0D6"/><stop offset="1" stop-color="#F0C368"/></linearGradient><filter id="glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="'+(W+40)+'" height="'+(H+40)+'"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+s;for(k=0;k<3;k++){rb[k].setAttribute('aria-pressed',on[k]);}}
  var drag=-1;
@@ -557,21 +599,22 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
  $('pause').oninput=comp;comp();
 
  /* 11 services */
- var B=[['Directories','Directory listings','1 of 9 directories has every detail right.',['About 40 directories, fixed and matched','Synced every week from one record']],
- ['Press','Press releases','None yet. You said so on the call.',['One release every quarter','Built around your blue ocean story']],
- ['Video','Video','1 YouTube video about you surfaced. The best nearby has 2.',['Explainer videos every month, made by us','Posted so AI can read and quote them']],
- ['SEO','Search','You\'re in Google\'s top 10 for 78 searches. Visits are down 25% in 12 months.',['A map of every service, so AI finds its way around','Pages and articles written the way guests ask']],
- ['Website','Website care','Solid and quick today. It just doesn\'t look like you.',['Your full rebuild, included','Speed, security and updates handled']],
- ['Reviews','Reputation','905 reviews at 4.9 stars. Far ahead of the practice AI names more often.',['A simple way for every guest to leave a review','Positive reviews answered for you. Tough ones come to your team']],
- ['Google','Google profile','You post a couple of times a month.',['Three posts a week, from your own photos','Every service and detail kept current']],
- ['Photos','Photo labeling','163 photos on Google, more than anyone nearby.',['Each one labeled so AI knows what it shows','Your real people, never stock']],
- ['Articles','Independent articles','A healthy base of links, with some spam mixed in.',['Quality mentions added a few at a time','The spammy ones cleaned up']],
- ['Guides','Best-of guides','For &ldquo;best med spa Peoria,&rdquo; 2 of 5 AI tools name you.',['Placement in the guides AI quotes','Kept current as they change']],
- ['Tracking','AI monitoring','10 of 24 answers name you. That\'s our starting line.',['A monthly report with screenshots of real AI answers','Wrong facts found and fixed']]],bs=0,cx=380,cy=310,R=205,ws='';
+ var B=[['Directories','Directory listings','Only 1 of the 9 directories we checked has everything right.',['About 40 directories, fixed and matched','Synced every week from one record']],
+ ['Press','Press releases','You told me you haven\'t done any yet.',['One release every quarter','Written around the story we build with you']],
+ ['Video','Video','We found one YouTube video about you. The most anyone nearby had was two.',['Explainer videos every month, made by us','Posted so AI can read and quote them']],
+ ['SEO','Search','You\'re in the top 10 on Google for 78 searches, which is strong. Your visits are down 25% this year, and we\'re seeing that with a lot of practices.',['A map of every service, so AI finds its way around','Pages and articles written the way people actually ask']],
+ ['Website','Website care','It\'s fast and it\'s in good shape. It just doesn\'t feel like you yet.',['Your full rebuild, included','Speed, security and updates handled']],
+ ['Reviews','Reputation','905 reviews at 4.9 stars is incredible. I wouldn\'t change how hard you work at this.',['A simple way for every guest to leave a review','We reply to the good ones for you and send your team the tough ones']],
+ ['Google','Google profile','You\'re posting a couple of times a month right now.',['Three posts a week, from your own photos','Every service and detail kept current']],
+ ['Photos','Photo labeling','You have 163 photos on Google, which is more than anyone nearby.',['Each one labeled so AI knows what it shows','Your real people, like you have now']],
+ ['Articles','Independent articles','You have a good number of links already, and there\'s a little spam we\'d clean up.',['Good links added slowly, a few at a time','The spammy ones cleaned up']],
+ ['Guides','Best-of guides','When people ask for the best med spa in Peoria, 2 of the 5 AI tools bring you up.',['Placement in the guides AI quotes','Kept current as they change']],
+ ['Tracking','AI monitoring','You came up in 10 out of 24 answers, so that\'s where we\'d start.',['A monthly report with screenshots of real AI answers','Wrong facts found and fixed']]],bs=0,cx=380,cy=310,R=205,ws='';
  ws+='<circle cx="380" cy="310" r="205" fill="none" stroke="#2B4470" stroke-width="1.5"/>';
  for(i=0;i<11;i++){var an=-Math.PI/2+i*2*Math.PI/11;B[i].x=cx+R*Math.cos(an);B[i].y=cy+R*Math.sin(an);ws+='<path class="sp" d="M380 310L'+B[i].x.toFixed(1)+' '+B[i].y.toFixed(1)+'" stroke="#1B2A48" stroke-width="1.5"/>';}
  ws+='<circle cx="380" cy="310" r="104" fill="url(#core)" /><image href="img/logo-white.png" xlink:href="img/logo-white.png" x="312" y="276" width="136" height="61"/>';
  for(i=0;i<11;i++){var L=B[i].x<cx-20?'end':B[i].x>cx+20?'start':'middle',tx=B[i].x+(L==='end'?-42:L==='start'?42:0),ty=B[i].y+(L==='middle'?-44:6);ws+='<g class="nd" data-i="'+i+'" tabindex="0" role="button" aria-label="'+B[i][1]+'"><circle class="c" cx="'+B[i].x.toFixed(1)+'" cy="'+B[i].y.toFixed(1)+'" r="30" fill="#0B1530" stroke="#3E63B8" stroke-width="2"/><text class="n" x="'+B[i].x.toFixed(1)+'" y="'+(B[i].y+7).toFixed(1)+'" text-anchor="middle" font-size="19" font-weight="600" fill="#EAF1FB">'+(i+1)+'</text><text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="'+L+'" font-size="22" font-weight="600" fill="#EAF1FB">'+B[i][0]+'</text></g>';}
+ if(!reduce)for(i=0;i<11;i++)ws+='<circle class="flow" r="4"><animateMotion dur="3.3s" begin="'+(i*.3).toFixed(1)+'s" repeatCount="indefinite" path="M'+B[i].x.toFixed(0)+' '+B[i].y.toFixed(0)+'L380 310"/><animate attributeName="opacity" values="0;1;1;0" dur="3.3s" begin="'+(i*.3).toFixed(1)+'s" repeatCount="indefinite"/></circle>';
  $('wheel').innerHTML='<defs><radialGradient id="core"><stop offset="0" stop-color="#1C3FA8"/><stop offset=".62" stop-color="#0F2563"/><stop offset="1" stop-color="#0F2563" stop-opacity="0"/></radialGradient></defs>'+ws;h='';for(i=0;i<11;i++)h+='<button type="button" data-i="'+i+'">'+(i+1)+'. '+B[i][0]+'</button>';$('chips').innerHTML=h;
  var nd=all('#wheel .nd'),sp=all('#wheel .sp'),ch=all('#chips button');
  function svc(k){bs=(k+11)%11;var b=B[bs],x='<div class="come"><h3>'+b[1]+'</h3><p><b>Today:</b> '+b[2]+'</p><p style="font-weight:600;margin-bottom:8px">What we do</p><ul style="margin:0;padding-left:22px">';for(var i=0;i<b[3].length;i++)x+='<li style="margin-bottom:8px">'+b[3][i]+'</li>';x+='</ul></div><div class="nav2"><button type="button" aria-label="Previous service">&larr;</button><span>'+(bs+1)+' of 11</span><button type="button" aria-label="Next service">&rarr;</button></div>';$('svc').innerHTML=x;
@@ -584,19 +627,19 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
  h='';for(i=0;i<34;i++)h+='<i></i>';$('guests').innerHTML=h;var gs=all('#guests i');
  function worth(){var n=+$('won').value,v=+$('val').value,m=+$('mar').value/100,c1=Math.ceil(5000/v),c2=Math.ceil(5000/(v*m));
   $('rv').innerHTML=money(n*v);$('wv').innerHTML=n;$('vv').innerHTML=money(v);$('mv').innerHTML=Math.round(m*100)+'%';
-  $('rx').innerHTML='In revenue, <b>'+c1+' guest'+(c1>1?'s':'')+'</b> a month cover'+(c1>1?'':'s')+' the $5,000. In profit, at your margin, it takes <b>'+c2+'</b>.'+(n>=c2?' You\'re past both.':'');
+  $('rx').innerHTML='You\'d need <b>'+c1+' new guest'+(c1>1?'s':'')+'</b> a month to cover the $5,000. If you go by profit instead, it\'s <b>'+c2+'</b>.'+(n>=c2?' You\'d be ahead either way.':'');
   for(var i=0;i<gs.length;i++)gs[i].setAttribute('class',i<n?'on':'');}
  $('won').oninput=$('val').oninput=$('mar').oninput=worth;worth();
 
  /* plan */
- var T=['A full website rebuild, included ($15,000 value)','All 11 services on the circle above','Your blue ocean story, built with Steve','Three AI searches, guaranteed by day 90','A monthly report with proof'];
+ var T=['A new website, included ($15,000 value)','All 11 services we went through','A blue ocean strategy with Steve','Three searches guaranteed by day 90','A monthly report with screenshots of real AI answers'];
  h='';for(i=0;i<T.length;i++)h+='<li>'+CHK+T[i]+'</li>';$('tick').innerHTML=h;
  $('copy').onclick=function(){var b=this;function ok(){b.innerHTML='Copied';setTimeout(function(){b.innerHTML='Copy code';},2000);}function sel(){var r=d.createRange();r.selectNodeContents($('cd'));var s=w.getSelection();s.removeAllRanges();s.addRange(r);try{if(d.execCommand('copy')){ok();return;}}catch(e){}b.innerHTML='Selected';}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText('LAIR500OFF').then(ok,sel);else sel();};
  /* fixed end date: Friday, Jan 8, 2027, 11:59 pm Central. Never resets. */
  var ms=Date.UTC(2027,0,9,5,59,59)-new Date().getTime(),dl=Math.floor(ms/864e5);
  if(ms<=0)$('left').innerHTML='This offer ended Friday, January 8,&nbsp;2027. Ask Bridgette about today\'s&nbsp;terms.';
- else if(dl>0)$('left').innerHTML='This offer ends Friday, January 8, 2027. That\'s '+dl+' full day'+(dl>1?'s':'')+' from&nbsp;now.';
+ else if(dl>0)$('left').innerHTML='This offer is good through Friday, January 8, 2027, so you have '+dl+' day'+(dl>1?'s':'')+'&nbsp;left.';
  else $('left').innerHTML='This offer ends tonight, Friday, January 8,&nbsp;2027.';
 
  /* shoal: a crowd in red water, one light in blue */
@@ -637,6 +680,35 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
    $('hero').addEventListener('mousemove',function(e){var b=cv.getBoundingClientRect();mx=(e.clientX-b.left)/b.width;my=(e.clientY-b.top)/b.height;hv=1;},false);
    if('IntersectionObserver' in w)new IntersectionObserver(function(en){vis=en[en.length-1].isIntersecting;if(vis){size();go();}}).observe(cv);
   }catch(e){cv.style.display='none';}};im.src='img/mermaid.jpg';})();
+
+ /* words rise into place */
+ var hs=all('h1,h2');for(i=0;i<hs.length;i++){var ct=0;(function walk(el){var ns=[],q;for(q=0;q<el.childNodes.length;q++)ns.push(el.childNodes[q]);for(q=0;q<ns.length;q++){var nd=ns[q];if(nd.nodeType===1&&nd.tagName!=='BR')walk(nd);else if(nd.nodeType===3&&nd.nodeValue.replace(/\s/g,'')){var f=d.createDocumentFragment(),ps=nd.nodeValue.split(/( +)/);for(var z=0;z<ps.length;z++){if(!ps[z].replace(/ /g,'')){if(ps[z])f.appendChild(d.createTextNode(' '));continue;}var o=d.createElement('span'),n2=d.createElement('span');o.className='w';n2.appendChild(d.createTextNode(ps[z]));n2.style.transitionDelay=(ct++*80)+'ms';o.appendChild(n2);f.appendChild(o);}el.replaceChild(f,nd);}}})(hs[i]);}
+ function goHero(){if(root.className.indexOf('locked')<0)setTimeout(function(){root.className+=' go';},120);}goHero();
+ /* run something once when it scrolls into view */
+ function once(el,fn,th){if(reduce||!('IntersectionObserver' in w))return;var o=new IntersectionObserver(function(en){if(en[en.length-1].isIntersecting){o.disconnect();fn();}},{threshold:th||.45});o.observe(el);}
+ function tween(ms,fn,stop){var t0=null;function s(ts){if(stop&&stop())return;if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/ms);fn(1-Math.pow(1-k,3));if(k<1)w.requestAnimationFrame(s);}w.requestAnimationFrame(s);}
+ function hand(id){var e=$(id),st={u:false};function f(ev){if(ev.isTrusted)st.u=true;}e.addEventListener('pointerdown',f);e.addEventListener('keydown',f);e.addEventListener('touchstart',f,{passive:true});return function(){return st.u;};}
+ var ns=all('[data-n]');for(i=0;i<ns.length;i++)(function(e){var to=+e.getAttribute('data-n'),sf=e.getAttribute('data-s')||'';once(e,function(){tween(1700,function(k){e.innerHTML=Math.round(to*k)+sf;});});})(ns[i]);
+ var uP=hand('pause'),uC=hand('cmpr'),uW=hand('won'),uS=hand('sync');
+ once($('comp'),function(){tween(3200,function(k){$('pause').value=3+Math.round(k*13);comp();},uP);});
+ once($('cmp'),function(){tween(2600,function(k){$('cmpr').value=94-72*k;cmp();},uC);},.35);
+ once($('guests'),function(){tween(1800,function(k){$('won').value=1+Math.round(k*4);worth();},uW);});
+ once($('namebox'),function(){setTimeout(function(){if(!uS()&&!one){one=true;names();}},2600);},.5);
+ /* ideas move along until someone picks one */
+ var hold=reduce,seen=false,tm;function adv(){clearTimeout(tm);$('mark').className='';if(hold||!seen)return;void $('mark').offsetWidth;$('mark').className='run';tm=setTimeout(function(){if(!hold&&seen){cur((cs+1)%C.length);adv();}},7000);}
+ $('clist').addEventListener('pointerdown',function(){hold=true;adv();});$('clist').addEventListener('keydown',function(){hold=true;adv();});$('cpanel').addEventListener('pointerdown',function(){hold=true;adv();});
+ if('IntersectionObserver' in w&&!reduce&&w.innerWidth>860)new IntersectionObserver(function(en){seen=en[en.length-1].isIntersecting;adv();},{threshold:.4}).observe($('cpanel'));
+ /* specks of light drifting up behind everything */
+ (function(){if(reduce)return;var cv=$('motes'),x=cv.getContext&&cv.getContext('2d');if(!x)return;var W,H,M=[],n=w.innerWidth<861?26:64,k,lt=0;
+  function sz(){W=cv.width=w.innerWidth;H=cv.height=w.innerHeight;}sz();w.addEventListener('resize',sz,false);
+  for(k=0;k<n;k++)M.push({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.9,v:.008+Math.random()*.02,f:Math.random()*6.283,c:Math.random()<.2?'240,195,104':'150,225,240'});
+  function fr(ms){w.requestAnimationFrame(fr);if(d.hidden||ms-lt<32)return;lt=ms;var T=ms/1000,sy=(w.pageYOffset||0)*.00012;x.clearRect(0,0,W,H);for(var i=0;i<n;i++){var m=M[i],yy=((m.y-T*m.v-sy*m.r)%1+1)%1,xx=m.x+Math.sin(T*.35+m.f)*.018;x.fillStyle='rgba('+m.c+','+(.2+.35*Math.abs(Math.sin(T*.6+m.f))).toFixed(2)+')';x.beginPath();x.arc(xx*W,yy*(H+20)-10,m.r,0,6.283);x.fill();}}
+  w.requestAnimationFrame(fr);})();
+ /* photos travel at their own speed */
+ var px=[[all('.tall')[0],.16],[$('pbg'),.1]];
+ function para(){if(reduce)return;var vh=w.innerHeight;for(var i=0;i<px.length;i++){var r=px[i][0].getBoundingClientRect();if(r.bottom<-50||r.top>vh+50)continue;var k=(r.top+r.height/2-vh/2)/vh;px[i][0].style.backgroundPositionY=(42-k*px[i][1]*160)+'%';}
+  var y=w.pageYOffset||0;if(y<vh){var h=all('#hero .t')[0];h.style.transform='translateY('+(y*.16)+'px)';h.style.opacity=w.innerWidth>860?Math.max(0,1-y/(vh*.8)):1;}}
+ w.addEventListener('scroll',function(){w.requestAnimationFrame(para);},false);para();
 
  /* scroll: reveal, gauge, sticky bar */
  var rv=all('.rv'),ran=false,secs=all('section[data-depth]');
