@@ -2,6 +2,23 @@
    A recruit arrives with ?t=<token>. The token is kept on the device and carried on every internal link.
    Without a token (team preview) nothing is tracked. */
 (function () {
+  // A one-off agreement negotiated with this person: it replaces the standard text on their own agreement page only.
+  function oneOff(a) {
+    var art = document.querySelector('article.agr'); if (!art || !a.body) return;
+    function swap(from, to, html) {
+      if (!from) return; var n = from.nextSibling;
+      while (n && n !== to) { var x = n.nextSibling; n.remove(); n = x; }
+      from.insertAdjacentHTML('afterend', html);
+    }
+    var ags = art.querySelector('.ags'), sign = art.querySelector('#sign'), heads = art.querySelectorAll('h2.agt'), foot = art.querySelector('.lfoot');
+    if (ags) ags.textContent = a.party || ags.textContent;
+    swap(ags, sign, a.body);
+    if (heads[1]) swap(heads[1], foot, (a.schedule || '') + (a.ack ? '<h2 class="agt" style="margin-top:44px">' + (a.ack_title || 'Key Person Acknowledgment') + '</h2>' + a.ack : ''));
+    var me = art.querySelector('.sgme'); if (me && a.party) { var h = me.querySelector('.sgh'); if (h && !me.querySelector('.sgo')) h.insertAdjacentHTML('afterend', '<span class="sgo"></span>'); me.querySelector('.sgo').textContent = a.party + (a.signer_title ? ', by its ' + a.signer_title : ''); }
+    var c = document.getElementById('sgconsenttext'); if (c && a.consent) c.textContent = a.consent;
+    window.OB_AGR_VERSION = a.version || '';
+  }
+
   var API = 'https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/';
   var root = document.documentElement;
   var page = root.getAttribute('data-ob-page') || 'hub';
@@ -69,6 +86,7 @@
       if (fin && window.IntersectionObserver) new IntersectionObserver(function (es) { a.classList.toggle('hide', es[0].isIntersecting); }).observe(fin);
     }
     if (window.OBTerms) OBTerms.apply(me.terms || {});
+    if (me.agreement) oneOff(me.agreement);
     document.querySelectorAll('[data-ob]').forEach(function (el) {
       var k = el.getAttribute('data-ob'); var v = k === 'first' ? me.first_name : k === 'name' ? me.name : k === 'role' ? me.role : k === 'by' ? (me.invited_by || 'The team') : '';
       if (v) el.textContent = v;

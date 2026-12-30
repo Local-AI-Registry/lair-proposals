@@ -96,6 +96,14 @@ export function signedTerms(inv: any, sig: any) {
   const s = sig?.terms;
   return cleanTerms(s && typeof s === "object" && Object.keys(s).some((k) => k !== "disclosed") ? s : inv?.terms);
 }
+// A one-off agreement negotiated with one person (e.g. a company as the contractor). The team saves it on their invite
+// (profile.agreement), and only that person's own page receives it. Everyone else gets the standard template.
+export function oneOff(inv: any) {
+  const a = inv?.profile?.agreement;
+  if (!a || typeof a !== "object" || typeof a.body !== "string" || !a.body.trim()) return null;
+  const s = (k: string, n: number) => typeof a[k] === "string" ? a[k].slice(0, n) : "";
+  return { version: s("version", 40), party: s("party", 160), signer_title: s("signer_title", 80), body: s("body", 200000), schedule: s("schedule", 100000), ack_title: s("ack_title", 120), ack: s("ack", 50000), consent: s("consent", 1000) };
+}
 export async function payTerms(inv: any) {
   if (!inv?.signed_at) return cleanTerms(inv?.terms);
   const { data: sig } = await db.from("ob_signatures").select("terms").eq("invite_id", inv.id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
@@ -2523,7 +2531,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     }
     const opened = await obOpened(inv.id);
     const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,sig_png,company_signed_at,terms,agreement_version").eq("invite_id", inv.id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
-    return json(req, { google_login: inv.profile?.google_login || "", session: String(t0).startsWith("rs."), team: await isTeamEmail(inv.email), name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, terms: signedTerms(inv, sig), opened, signed: sig || null, marcus_phone: sig ? herLine() : "", ...(sig ? await obRepData(inv) : {}) });
+    return json(req, { google_login: inv.profile?.google_login || "", session: String(t0).startsWith("rs."), team: await isTeamEmail(inv.email), name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, terms: signedTerms(inv, sig), agreement: oneOff(inv), opened, signed: sig || null, marcus_phone: sig ? herLine() : "", ...(sig ? await obRepData(inv) : {}) });
   }
 
   // Who is this visit from? Only the partner counts. Someone on our team opening their link, or a robot, never becomes "they read it".
@@ -2566,7 +2574,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const { data: prev } = await db.from("ob_signatures").select("id").eq("invite_id", inv.id).limit(1).maybeSingle();
     if (prev) return json(req, { ok: true, already: true });
     await db.from("ob_signatures").insert({ invite_id: inv.id, legal_name: legal, email: inv.email, sig_png: png,
-      consent_text: String(b.consent_text || "").slice(0, 1000), agreement_version: String(b.version || "").slice(0, 40), agreement_sha256: String(b.sha || "").slice(0, 80),
+      consent_text: String(b.consent_text || "").slice(0, 1000), agreement_version: oneOff(inv)?.version || String(b.version || "").slice(0, 40), agreement_sha256: String(b.sha || "").slice(0, 80),
       company_signed_at: cleanTerms(inv.terms).sign_coo ? null : inv.sent_at, terms: { ...cleanTerms(inv.terms), disclosed: { owns: b.disclosed?.owns === true, name: String(b.disclosed?.name || "").trim().slice(0, 120), what: String(b.disclosed?.what || "").trim().slice(0, 200) } }, ip: clientIp(req), ua: (req.headers.get("user-agent") || "").slice(0, 300) });
     const at = new Date().toISOString();
     const a = b.address || {};

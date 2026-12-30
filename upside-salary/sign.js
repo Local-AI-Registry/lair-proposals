@@ -100,7 +100,7 @@
     if (!document.getElementById('sgconsent').checked) { err.textContent = 'Check the box to agree to sign electronically.'; return; }
     if (!window.OB || !OB.t) { err.textContent = 'Open this page from your personal link to sign.'; return; }
     btn.disabled = true; btn.textContent = 'Signing...';
-    var body = { t: OB.t, legal_name: name, sig_png: pad.toDataURL('image/png'), consent: true, consent_text: document.getElementById('sgconsenttext').textContent, address: ADDR || (sgaddr && sgaddr.value.trim() ? { formatted: sgaddr.value.trim() } : null), disclosed: { owns: DISC.owns, name: DISC.name.trim(), what: DISC.what.trim() }, version: 'ICA-v3', sha: await sha() };
+    var body = { t: OB.t, legal_name: name, sig_png: pad.toDataURL('image/png'), consent: true, consent_text: document.getElementById('sgconsenttext').textContent, address: ADDR || (sgaddr && sgaddr.value.trim() ? { formatted: sgaddr.value.trim() } : null), disclosed: { owns: DISC.owns, name: DISC.name.trim(), what: DISC.what.trim() }, version: window.OB_AGR_VERSION || 'ICA-v3', sha: await sha() };
     try {
       var r = await fetch(OB.api + 'ob-sign', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(body) });
       var j = await r.json();
