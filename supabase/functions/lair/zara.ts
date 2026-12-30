@@ -2504,7 +2504,8 @@ export async function tick() {
   const out: Any = {}, D = await duty().catch(() => null); if (!D) return { error: "can't read her spending" };
   // The day her own line gets its key, she hooks it up by herself.
   if (env("BLOOIO_KEY2")) { const c = await get("line2", {}); if (!c.ok && Date.now() - Date.parse(c.at || 0) > 6e5) { const h = await hookUp().catch(() => ({ ok: false, detail: "no answer" } as Any)); await set("line2", { ...h, at: nowIso() }); out.line2 = h; if (h.ok) await syncName().catch(() => null); } }
-  { const c = await get("carried", {}); if (Date.now() - Date.parse(c.at || 0) > 864e5) { await set("carried", { at: nowIso() }); out.carried = await carryAll().catch(() => 0); await newNumber().catch(() => 0); await tryLinks().catch(() => null); } }
+  if ((await get("telfix", {})).to !== herLine()) { await newNumber().catch(() => 0); await set("telfix", { to: herLine() }); }
+  { const c = await get("carried", {}); if (Date.now() - Date.parse(c.at || 0) > 864e5) { await set("carried", { at: nowIso() }); out.carried = await carryAll().catch(() => 0); await tryLinks().catch(() => null); } }
   if (D.mode !== "on") {
     out.off = D.mode; const s = await person({ phone: TEAM_PHONES.steve.phone, name: TEAM_PHONES.steve.name }, { role: "boss" }), k = monthStart();
     if (D.mode === "cap" && (await get("capnote", {})).hit !== k) { await set("capnote", { ...(await get("capnote", {})), hit: k }); if (s) await textPerson(s, bossLine(D)); await log({ kind: "think", title: "I hit my cap for the month", body: `$${D.cap} for ${monthName()}. I'm off until ${dayName(D.back)}.` }); }
