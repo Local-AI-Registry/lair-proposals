@@ -23,13 +23,14 @@ async function wayTo(to: string): Promise<Way> {
   if (all.length < 2 || normPhone(herLine() || "") !== NEW_LINE || !/^\+1\d{10}$/.test(to)) return { keys: [lineKey()], note: false, told: done };
   const save = (v: any) => db.from("zara_state").upsert({ k: "line", v, at: new Date().toISOString() });
   const { data: l } = await db.from("zara_state").select("v").eq("k", "line").maybeSingle(); let v: any = l?.v;
-  if (!v?.stay) {
+  if (v?.n !== 2) {
     const { data: a } = await db.from("ob_invites").select("phone").eq("sms_sent", true).limit(1000), { data: b } = await db.from("zara_people").select("phone").not("last_out_at", "is", null).limit(1000);
-    v = { stay: [...new Set([...(a || []), ...(b || [])].map((x: any) => normPhone(x.phone || "")).filter((x: string) => /^\+1\d{10}$/.test(x)))], told: [] }; await save(v);
+    v = { stay: [...new Set([...(a || []), ...(b || [])].map((x: any) => normPhone(x.phone || "")).filter((x: string) => /^\+1\d{10}$/.test(x)))], told: [], n: 2 }; await save(v);
   }
   if (!v.stay.includes(to)) return { keys: [all[0]], note: false, told: done };
-  const r = await fetch(`https://api.blooio.com/v2/api/chats/${encodeURIComponent(to)}/messages?direction=inbound&limit=1`, { headers: { authorization: `Bearer ${all[0]}` }, signal: AbortSignal.timeout(8000) }).then((x) => x.ok ? x.json() : null).catch(() => null);
-  if (r?.messages?.length) { await save({ ...v, stay: v.stay.filter((x: string) => x !== to) }); return { keys: [all[0]], note: false, told: done }; }
+  const r = await fetch(`https://api.blooio.com/v2/api/chats/${encodeURIComponent(to)}/messages?direction=inbound&limit=20`, { headers: { authorization: `Bearer ${all[0]}` }, signal: AbortSignal.timeout(8000) }).then((x) => x.ok ? x.json() : null).catch(() => null);
+  // Blooio keeps 1 history for all our numbers. Each message says which of ours it came in on.
+  if ((r?.messages || []).some((m: any) => normPhone(String(m.internal_id || "")) === NEW_LINE)) { await save({ ...v, stay: v.stay.filter((x: string) => x !== to) }); return { keys: [all[0]], note: false, told: done }; }
   return { keys: [all[1]], note: !(v.told || []).includes(to), told: async () => { await save({ ...v, told: [...(v.told || []), to] }); } };
 }
 const shown = (n: string) => { const d = n.replace(/^\+1/, ""); return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`; };
