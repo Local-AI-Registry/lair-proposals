@@ -3,7 +3,7 @@
    A new ability means 1 new line in LIST. Nothing goes out until the button inside is tapped. */
 window.ZaraAct = (box, P) => {
   const { esc, api } = P, svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, one = p => String(p?.name || '').split(' ')[0];
-  const IC = { mic: 'M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zM6 11.500a6 6 0 0 0 12 0M12 17.500V21', ring: 'M7 3h10v18H7zM11 18h2', call: 'M6 3.500l3 .8 1 4-2 1.500a12 12 0 0 0 5.700 5.700l1.500-2 4 1 .8 3c-.3 1.700-1.700 2.700-3.300 2.500C10.400 19 4.500 13.200 3.500 6.800 3.300 5.200 4.300 3.800 6 3.500z', text: 'M20 11.500a7.500 7.500 0 0 1-11 6.600L4 19.500l1.400-4.600A7.500 7.500 0 1 1 20 11.500z', mail: 'M3.500 6h17v12h-17zM4 7l8 6 8-6', add: 'M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 20c.8-4 3.600-6 7-6 1.300 0 2.500.3 3.500.8M18 14v6M15 17h6', meet: 'M3.500 7h11v10h-11zM14.500 11l6-3v8l-6-3', own: 'M4 10l1.500-5h13L20 10M5 10v9.500h14V10M4 10c0 3 4 3 4 0 0 3 4 3 4 0 0 3 4 3 4 0 0 3 4 3 4 0', read: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4.500 4.500', write: 'M5 19l1-4L16.500 4.500l3 3L9 18zM13 20h7', mind: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M4 5l3-2M20 5l-3-2', go: 'M5 12h14M13 6l6 6-6 6', back: 'M15 5l-7 7 7 7', x: 'M6 6l12 12M18 6L6 18' };
+  const IC = { bolt: 'M13 3L5 13.500h6L10 21l8-10.500h-6z', mic: 'M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zM6 11.500a6 6 0 0 0 12 0M12 17.500V21', ring: 'M7 3h10v18H7zM11 18h2', call: 'M6 3.500l3 .8 1 4-2 1.500a12 12 0 0 0 5.700 5.700l1.500-2 4 1 .8 3c-.3 1.700-1.700 2.700-3.300 2.500C10.400 19 4.500 13.200 3.500 6.800 3.300 5.200 4.300 3.800 6 3.500z', text: 'M20 11.500a7.500 7.500 0 0 1-11 6.600L4 19.500l1.400-4.600A7.500 7.500 0 1 1 20 11.500z', mail: 'M3.500 6h17v12h-17zM4 7l8 6 8-6', add: 'M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 20c.8-4 3.600-6 7-6 1.300 0 2.500.3 3.500.8M18 14v6M15 17h6', meet: 'M3.500 7h11v10h-11zM14.500 11l6-3v8l-6-3', own: 'M4 10l1.500-5h13L20 10M5 10v9.500h14V10M4 10c0 3 4 3 4 0 0 3 4 3 4 0 0 3 4 3 4 0 0 3 4 3 4 0', read: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4.500 4.500', write: 'M5 19l1-4L16.500 4.500l3 3L9 18zM13 20h7', mind: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M4 5l3-2M20 5l-3-2', go: 'M5 12h14M13 6l6 6-6 6', back: 'M15 5l-7 7 7 7', x: 'M6 6l12 12M18 6L6 18' };
   const can = id => (P.D()?.can || []).some(c => c.id === id && c.on), told = t => ({ action: 'tell', text: t });
   // k, words on the line, what happens, search words, only for Steve and Aneesh, and the form if there is one.
   const LIST = [
@@ -19,9 +19,13 @@ window.ZaraAct = (box, P) => {
     { k: 'write', t: 'Have Zara write something', d: 'A post, a plan, an email or a one pager', w: 'draft document proposal report make create', b: 1, h: () => 'You get a draft first. Nothing goes out until you say yes.', f: [['why', 'What should she write?', 'A one pager for eye doctors', 1]], go: () => 'Write it', q: v => told(`Write this for me: ${v.why}`) },
     { k: 'mind', t: 'Have Zara remind me', d: 'She texts you when it’s time', w: 'reminder later follow up tomorrow', b: 1, h: () => 'She texts you at that time.', f: [['why', 'Remind you to do what, and when?', 'Call Gary, Friday at 10', 1]], go: () => 'Remind me', q: v => told(`Remind me: ${v.why}`) }
   ];
+  // The buttons on the bar itself, so it reads as things to do and not as a search. The last 2 need a wide screen.
+  const QUICK = ['talk', 'text', 'meet', 'call', 'add'], SAY = ['call me', 'text someone', 'join a meeting', 'onboard someone', 'write something', 'remind me'];
   let q = '', hit = 0, cur = null, v = {}, state = '', out = '', bad = false, voice = null, pq = '';
-  box.className = 'za'; box.innerHTML = `<div class="za-f">${svg(IC.read)}<input id="zaq" type="text" role="combobox" aria-expanded="false" aria-controls="zap" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="What should Zara do?" placeholder="What should Zara do?"><kbd aria-hidden="true">${/Mac|iP/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}</kbd></div><div class="za-l" hidden></div><div class="za-p" id="zap" hidden></div>`;
+  box.className = 'za'; box.innerHTML = `<div class="za-f"><i class="za-z"><img src="../zara.jpg" alt=""><u>${svg(IC.bolt)}</u></i><input id="zaq" type="text" role="combobox" aria-expanded="false" aria-controls="zap" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="What should Zara do?" placeholder="Have Zara..."><span class="za-q"></span></div><div class="za-l" hidden></div><div class="za-p" id="zap" hidden></div>`;
   const inp = box.querySelector('#zaq'), pop = box.querySelector('.za-p'), liv = box.querySelector('.za-l'), fld = box.querySelector('.za-f');
+  const quick = () => { const A = mine(), h = QUICK.map(k => A.find(a => a.k === k)).filter(Boolean).map(a => `<button type="button" data-k="${a.k}" aria-label="${esc(a.t)}" title="${esc(a.t)}">${svg(IC[a.k === 'talk' ? 'mic' : a.k])}</button>`).join(''), b = box.querySelector('.za-q'); if (b.H !== h) b.innerHTML = b.H = h; };
+  let say = 0; const turn = () => { if (!pop.hidden || document.hidden) return; const A = P.D()?.boss ? SAY : ['onboard someone']; inp.placeholder = 'Have Zara ' + A[say++ % A.length]; }; if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(turn, 2800);
   const mine = () => LIST.filter(a => (P.D()?.boss || !a.b) && (!a.on || a.on())), folks = () => (P.D()?.people || []).filter(p => p.name && !p.gone);
   const near = (t, ok) => { const s = t.toLowerCase().trim(), l = folks().filter(ok || (() => 1)); return !s ? l.slice(0, 5) : [...l.filter(p => p.name.toLowerCase().startsWith(s)), ...l.filter(p => !p.name.toLowerCase().startsWith(s) && p.name.toLowerCase().includes(' ' + s))].slice(0, 5); };
   // "call gary" goes straight to calling Gary. A whole sentence goes to her as it is.
@@ -33,12 +37,14 @@ window.ZaraAct = (box, P) => {
     const W = s.split(/\s+/); if (W.length < 5) A.filter(a => W.every(w => (a.t + ' ' + a.w).toLowerCase().split(/\s+/).some(x => x.startsWith(w)))).forEach(a => R.push({ a }));
     if (P.D()?.boss && s.length > 2) R[W.length > 3 && !hits.length ? 'unshift' : 'push']({ free: q.trim(), t: `Have Zara do this: “${q.trim()}”` }); return R;
   }
-  const show = on => { pop.hidden = !on; inp.setAttribute('aria-expanded', String(on)); box.classList.toggle('open', on); };
+  // Most of these work from a phone too, so say so where people look for them. Email shows up here once she has her mailbox.
+  const tip = () => { const D = P.D(), n = String(D?.number || '').replace(/\D/g, '').slice(-10); return !D?.boss || n.length < 10 ? '' : `<p class="za-t"><b>Pro tip:</b> you can <a href="sms:+1${n}">text her</a>${can('email') && D.email ? ` or <a href="mailto:${esc(D.email)}">email her</a>` : ''} most of these too.</p>`; };
+  const show = on => { pop.hidden = !on; if (on) inp.placeholder = 'What should she do?'; else turn(); inp.setAttribute('aria-expanded', String(on)); box.classList.toggle('open', on); };
   const close = () => { show(false); cur = null; v = {}; state = out = ''; q = inp.value = pq = ''; hit = 0; inp.removeAttribute('aria-activedescendant'); };
   function draw() {
     if (!cur) {
       const R = rows(); hit = Math.max(0, Math.min(hit, R.length - 1));
-      pop.innerHTML = R.length ? `<ul role="listbox" aria-label="Things Zara can do">${R.map((r, i) => `<li role="option" id="za${i}" data-i="${i}" aria-selected="${i === hit}"><i>${svg(IC[r.free ? 'go' : r.a.k === 'talk' ? 'mic' : r.a.k])}</i><span><b>${esc(r.t || r.a.t)}</b><small>${esc(r.free ? 'She answers right here' : r.p ? 'Say what it’s about next' : r.a.d)}</small></span></li>`).join('')}</ul>` : `<p class="za-n">Nothing by that name. Try “call” or “meeting”.</p>`;
+      pop.innerHTML = R.length ? `<ul role="listbox" aria-label="Things Zara can do">${R.map((r, i) => `<li role="option" id="za${i}" data-i="${i}" aria-selected="${i === hit}"><i>${svg(IC[r.free ? 'go' : r.a.k === 'talk' ? 'mic' : r.a.k])}</i><span><b>${esc(r.t || r.a.t)}</b><small>${esc(r.free ? 'She answers right here' : r.p ? 'Say what it’s about next' : r.a.d)}</small></span></li>`).join('')}</ul>` : `<p class="za-n">Nothing by that name. Try “call” or “meeting”.</p>`; if (!q.trim()) pop.insertAdjacentHTML('afterbegin', tip());
       inp.setAttribute('aria-activedescendant', R.length ? 'za' + hit : ''); return;
     }
     const a = cur, need = a.who && !v.p, L = need ? near(pq, a.who) : [], ck = !need && a.ck?.(v);
@@ -52,6 +58,8 @@ window.ZaraAct = (box, P) => {
     if (!r) return; state = out = ''; if (r.free) { cur = { k: 'free', t: r.free, q: () => told(r.free) }; v = {}; return send(cur, cur.q()); }
     if (r.a.run) return r.a.run(); cur = r.a; v = { p: r.p || null, ck: !!r.a.on1 }; pq = ''; if (!r.a.f && !r.a.who) return send(cur, cur.q(v)); draw(); focus();
   }
+  box.querySelector('.za-q').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; q = inp.value = ''; const a = mine().find(x => x.k === b.dataset.k); if (!a.run) show(true); choose({ a }); });
+  fld.addEventListener('click', e => { if (!e.target.closest('button,input')) inp.focus(); });
   inp.addEventListener('focus', () => { if (!cur) { draw(); show(true); } else show(true); });
   inp.addEventListener('input', () => { cur = null; q = inp.value; hit = 0; draw(); show(true); });
   inp.addEventListener('keydown', e => { if (e.isComposing) return; if (/^Arrow(Down|Up)$/.test(e.key) && !cur) { e.preventDefault(); if (pop.hidden) show(true); hit += e.key === 'ArrowDown' ? 1 : -1; const n = rows().length; hit = (hit + n) % n; draw(); pop.querySelector('#za' + hit)?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter') { e.preventDefault(); if (!cur) choose(rows()[hit]); } });
@@ -66,5 +74,5 @@ window.ZaraAct = (box, P) => {
   // While you're talking, the bar is the call.
   window.addEventListener('zvoice', e => { voice = e.detail; const on = voice.on || voice.s; liv.hidden = !on; fld.hidden = !!on; liv.classList.toggle('go', !!voice.on); if (on) liv.innerHTML = `<i></i><span role="status"><b>${voice.on ? 'Talking with Zara' : esc(voice.s)}</b>${voice.on ? ` <time>${esc(voice.s)}</time>` : ''}</span><button type="button">${voice.on ? 'Hang up' : 'OK'}</button>`; });
   liv.addEventListener('click', e => { if (!e.target.closest('button')) return; if (voice?.on) window.ZaraVoice.stop(); else { voice = null; liv.hidden = true; fld.hidden = false; } });
-  return { focus: () => inp.focus(), close };
+  return { focus: () => inp.focus(), close, fresh: quick };
 };

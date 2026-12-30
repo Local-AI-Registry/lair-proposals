@@ -242,7 +242,7 @@ button.hero{display:block;width:100%;border:0;text-align:left;cursor:pointer}.he
 /* an email she wrote: who gets it, who's copied, the subject */
 .mh{margin:12px 0 0 54px;font-size:15px;line-height:1.45}.mh div{display:flex;gap:10px}.mh dt{flex:none;width:62px;color:var(--mut)}.mh dd{margin:0;min-width:0;overflow-wrap:anywhere}.ask .mh{margin:12px 0}.dtx.em1{background:#f3f5f9;color:var(--ink);border-radius:16px;white-space:pre-line;overflow-wrap:anywhere;max-width:none}
 /* inside: the whole room, so she sits across it at her real size */
-.ins,.ins.n{background:#f2f2f1}.ins.n{background:#1b1b1b}.ins img,.ins video,.ins.n img{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;transform:none;object-fit:cover;object-position:50% 50%;-webkit-mask:none;mask:none;filter:grayscale(1)}.ins video{filter:grayscale(1) brightness(1.1) contrast(1.05)}.ins.n video{filter:grayscale(1)}
+.ins,.ins.n{background:#f2f2f1}.ins.n{background:#1b1b1b}.ins img,.ins video,.ins.n img{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;transform:none;object-fit:cover;object-position:50% 50%;-webkit-mask:none;mask:none;filter:grayscale(1)}.ins img,.ins video{object-position:22% 0}.ins.n img,.ins.n video{object-position:0 0}.ins video{filter:grayscale(1) brightness(1.1) contrast(1.05)}.ins.n video{filter:grayscale(1)}
 /* this night film was drawn lighter, so it's toned down to match the others */
 
 /* pick who gets a text: each group shows its people */

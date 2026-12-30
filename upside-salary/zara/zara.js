@@ -383,7 +383,7 @@ function views() {
   // Settings pages get 1 row of tabs, like iCloud. Everything else is 1 tap away in the app grid, so it has no tabs at all.
   const set = !sel && SETS.test(view), offd = D.duty && D.duty.mode !== 'on', V = $('#views'), at = small1() && !sel && $('#app').dataset.tab === 'people' ? 'people' : view; $('#app').classList.toggle('set', set); $('#app').classList.toggle('wide', !sel && view === 'pipe'); V.hidden = !set;
   if (set) { const h = LumisTop.sets().map(([k, t]) => `<button type="button" data-go="${k}"${view === k || k === 'book' && IN_BOOK.test(view) ? ' class="on" aria-current="page"' : ''}>${t}</button>`).join(''); if (V.H !== h) { V.innerHTML = V.H = h; const b = V.querySelector('.on'); if (b) V.scrollLeft = b.offsetLeft - 24; } }
-  LumisTop.set({ at, title: sel ? P(sel)?.name : undefined, boss: D.boss, cust: D.cust, badge: wait() + (D.boss && D.reviewDue ? 1 : 0), me: me1 || D.me, status: $('#live').textContent, tone: offd ? 'off' : D.working ? '' : 'late' });
+  actBar?.fresh(); LumisTop.set({ at, title: sel ? P(sel)?.name : undefined, boss: D.boss, cust: D.cust, badge: wait() + (D.boss && D.reviewDue ? 1 : 0), me: me1 || D.me, status: $('#live').textContent, tone: offd ? 'off' : D.working ? '' : 'late' });
 }
 const note1 = k => msg.k === k ? `<p class="ok ${msg.bad ? 'bad' : ''}" role="status">${esc(msg.t)}</p>` : '';
 const typing = el => { const a = document.activeElement; return el.contains(a) && /TEXTAREA|SELECT|INPUT/.test(a.tagName) || [...el.querySelectorAll('textarea,input')].some(t => t.value !== t.defaultValue) || !!el.querySelector('.pk[data-hit]'); };
@@ -641,8 +641,9 @@ function load(force) { return Promise.all([api('ob-zara', {}), list()]).then(([j
 let beat = '', full = 0; const loop = () => { clearInterval(timer); timer = setInterval(() => { if (S && !document.hidden && !busy) api('ob-zara', { action: 'beat' }).then(j => { if (j.v && j.v === beat && Date.now() - full < 6e5) return; beat = j.v || ''; full = Date.now(); return load(); }).catch(() => {}); }, 15000); };
 /* you walk into her office: the door opens once her day has loaded */
 const G = $('#gate'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let came = 0, t0 = Date.now(); try { came = Date.now() - (+sessionStorage.getItem('zin') || 0) < 12e5; } catch (e) {}
-// Seconds into her door film: hand still down, and hand back down. The door stays open for the whole wave.
-const WAVE = [.7, 5];
+// Seconds into her door film: she looks up, then waves with her whole arm. The door stays open for all of it.
+// She sits close and waves over her head on purpose. The old film had her at the back of the room, and on a phone nobody could see her hand.
+const WAVE = [1.2, 6];
 // She waves every time the page opens, even when it refreshed itself for a new version. Steve missed her on the nights with many updates.
 let own = 0; try { own = +sessionStorage.getItem('zself') || 0; sessionStorage.removeItem('zself'); } catch (e) {}
 const seen1 = () => document.hidden ? new Promise(y => document.addEventListener('visibilitychange', function f() { if (!document.hidden) { document.removeEventListener('visibilitychange', f); y(); } })) : Promise.resolve();   // she waits until you're looking
