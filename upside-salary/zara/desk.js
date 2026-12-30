@@ -1,5 +1,5 @@
 /* What's on her screen right now, small, in the corner of her film. It follows her hands: when she types, the mouse moves.
-   When she picks up her phone, you see her phone. When she sips coffee, nothing moves. No replays.
+   When she picks up her phone, you see her phone. The mouse is always moving, because she's always at it. No replays.
    Every word is real: a text or email types out once when it has just gone out. Otherwise it's the app she's in, or her list. */
 window.ZaraDesk = (el, P) => {
   const W = 320, H = 200, esc = P.esc, still = matchMedia('(prefers-reduced-motion:reduce)').matches, hands = () => still ? 'type' : P.hands();
@@ -9,16 +9,16 @@ window.ZaraDesk = (el, P) => {
   const cut = (t, n) => { t = String(t || '').replace(/https?:\/\/\S+/g, 'link').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n).replace(/\s\S*$/, '') + '...' : t; };
   const on = () => el.isConnected && el.offsetWidth && !document.hidden;
   // Time only passes while her hands are doing this.
-  const wait = async (t, r, ok = ['type']) => { for (let left = t, last = Date.now(); left > 0;) { if (r !== run) throw 0; await new Promise(y => setTimeout(y, Math.min(60, left))); const n = Date.now(); if (on() && ok.includes(hands())) left -= n - last; last = n; } };
+  const wait = async (t, r, ok = ['type']) => { for (let left = t, last = Date.now(); left > 0;) { if (r !== run) throw 0; await new Promise(y => setTimeout(y, Math.min(60, left))); const n = Date.now(); if (on() && (!ok || ok.includes(hands()))) left -= n - last; last = n; } };
   const at = (n, x, y) => { const b = n.getBoundingClientRect(), s = st.getBoundingClientRect(), k = s.width / W || 1; return [(b.left - s.left + b.width * x) / k, (b.top - s.top + b.height * y) / k]; };
-  let mx = 200, my = 120; const move = async (p, r) => { const t = 280 + Math.hypot(p[0] - mx, p[1] - my) * 2; await wait(1, r); ms.style.transition = `transform ${t}ms cubic-bezier(.3,.05,.2,1)`; [mx, my] = p; ms.style.transform = `translate(${mx}px,${my}px)`; await wait(t + 60, r); };
+  let mx = 200, my = 120; const move = async (p, r, any) => { const t = 280 + Math.hypot(p[0] - mx, p[1] - my) * 2; await wait(1, r, any ? null : undefined); ms.style.transition = `transform ${t}ms cubic-bezier(.3,.05,.2,1)`; [mx, my] = p; ms.style.transform = `translate(${mx}px,${my}px)`; await wait(t + 60, r, any ? null : undefined); };
   const chat = c => c?.was?.length ? c.was.map(m => `<p class="${m.me ? 'me' : ''}">${esc(cut(m.t, 74))}</p>`).join('') : '';
   const bar = t => `<b class="dk-h"><u></u><u></u><u></u><span>${esc(t)}</span></b>`, field = '<div class="dk-f"><span class="in"></span></div>';
   const phone = () => { const c = S.k === 'text' ? S : S.chat; ph.innerHTML = `<b>${esc(c?.to || 'Messages')}</b><div class="dk-l">${chat(c)}</div>${field}`; };
   const paint = () => { const x = S;
     win.innerHTML = x.k === 'text' ? bar(x.to) + `<div class="dk-l">${chat(x)}</div>` + field : x.k === 'email' ? bar('New email') + `<div class="dk-e"><p>To ${esc(x.to)}</p><p class="sj">${esc(cut(x.sub, 34))}</p><div class="in"></div></div>`
       : x.k === 'search' ? bar('Search') + `<div class="dk-q">${esc(cut(x.q, 40))}</div><div class="dk-r">${x.live ? '<em></em><em></em><em></em>' : `<div>${esc(cut(x.t, 120))}</div>`}</div>`
-        : x.k === 'note' ? bar(x.app) + `<div class="dk-n"><b>${esc(cut(x.h, 60))}</b><div class="in"></div></div>` : bar(x.h) + `<ul class="dk-t">${x.rows.map(y => `<li><i></i><div><b>${esc(cut(y.t, 34))}</b><small>${esc(cut(y.s, 38))}</small></div></li>`).join('') || '<li class="nn">All caught up</li>'}</ul>`;
+        : x.k === 'pic' ? bar(x.h) + `<div class="dk-g"><img src="${esc(x.u)}" alt=""></div>` : x.k === 'note' ? bar(x.app) + `<div class="dk-n"><b>${esc(cut(x.h, 60))}</b><div class="in"></div></div>` : bar(x.h) + `<ul class="dk-t">${x.rows.map(y => `<li><i></i><div><b>${esc(cut(y.t, 34))}</b><small>${esc(cut(y.s, 38))}</small></div></li>`).join('') || '<li class="nn">All caught up</li>'}</ul>`;
     phone(); put(''); };
   const put = t => { typed = t; el.querySelectorAll('.in').forEach(n => { n.textContent = t; n.scrollTop = 1e4; }); };
   const write = async (t, r) => { const ok = S.k === 'text' ? ['type', 'phone'] : ['type']; for (let k = 0; k < t.length;) { k += 1 + (Math.random() * 2.4 | 0); put(t.slice(0, k)); await wait(/[.!?,]/.test(t[k - 1]) ? 190 : 34 + Math.random() * 46, r, ok); } await wait(500, r, ok); };
@@ -26,7 +26,7 @@ window.ZaraDesk = (el, P) => {
     const r = ++run; paint(); cap.textContent = S.cap; cap.classList.toggle('lv', !!S.live || !!S.just); el.setAttribute('aria-label', `Her screen right now: ${S.say}. Tap to see it full size.`); if (still) { if (S.just) put(cut(S.t, 120)); return; }
     try {
       if (S.just) { await write(cut(S.t, 170), r); if (S.k === 'text') { S.was = [...S.was, { me: 1, t: S.t }].slice(-3); paint(); el.querySelectorAll('.dk-l p:last-child').forEach(n => n.classList.add('new')); await wait(2500, r, ['type', 'phone', 'read', 'away']); } else await wait(1500, r); const d = S.done; S.just = 0; d && d(); return; }
-      for (let i = 0; ; i++) { const L = [...win.querySelectorAll('.dk-t li:not(.nn)')], n = L[i % (L.length || 1)]; if (n) { await move(at(n, .35 + Math.random() * .4, .5), r); L.forEach(x => x.classList.toggle('on', x === n)); await wait(2200 + Math.random() * 1500, r); } else { await move([60 + Math.random() * 200, 60 + Math.random() * 100], r); await wait(900 + Math.random() * 1200, r); } }
+      for (let i = 0; ; i++) { const L = [...win.querySelectorAll('.dk-t li:not(.nn)')], n = L[i % (L.length || 1)]; if (n) { await move(at(n, .25 + Math.random() * .5, .5), r, 1); L.forEach(x => x.classList.toggle('on', x === n)); await wait(500 + Math.random() * 900, r, null); } else { if (!i && S.note) { for (let k = 0; k < S.note.length;) { k += 2; put(S.note.slice(0, k)); await wait(38, r, null); } } const g = win.querySelector('.dk-g img'); if (g) g.style.transform = `translateY(${-(i % 4) * 11}%)`; await move([50 + Math.random() * 220, 50 + Math.random() * 120], r, 1); await wait(250 + Math.random() * 700, r, null); } }
     } catch (e) { if (e) console.log('desk', e); }
   }
   setInterval(() => { if (!on()) return; const h = hands(), c = h === 'phone' ? 'ph' : h === 'away' ? 'aw' : ''; if (c !== cls) { st.classList.remove('ph', 'aw'); if (c) st.classList.add(c); cls = c; } }, 120);

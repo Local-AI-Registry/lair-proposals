@@ -2,7 +2,7 @@
    Each function gets D (what ob-zara sends) and h (small helpers from zara.js) and returns HTML. Numbers are counted from D, never made up. */
 window.ZaraOffice = (() => {
 /* Her job, in the order it happens. Website work, listings and checkout belong to other agents, so they never show up here. */
-const JOB = [['Find reps', 'People see the job post and text her to apply.', 1], ['Get them signed', 'She follows up until they sign. You okay each text.', 1], ['Get them selling', 'She nudges reps who stall and coaches the rest.', 1], ['Keep them moving', 'Reps pick a number on Monday. She checks on Friday.', 1], ['Keep score', 'She texts you the numbers every Monday at 10.', 1], ['Bring in leads', 'Not built yet. She only asks reps for intros today.', 0]];
+const JOB = [['Find reps', 'The job goes on hiring sites. People text her to apply.', 1], ['Get them signed', 'She follows up until they sign. You okay each text.', 1], ['Get them selling', 'She nudges reps who stall and coaches the rest.', 1], ['Keep them moving', 'Reps pick a number on Monday. She checks on Friday.', 1], ['Keep score', 'She texts you the numbers every Monday at 10.', 1], ['Bring in leads', 'Not built yet. She only asks reps for intros today.', 0]];
 const head = (t, s) => `<header class="phd"><h2>${t}</h2><p class="sub">${s}</p></header>`, back = () => '';
 const mine = D => D.feed.filter(e => !/_in$/.test(e.kind) && !e.data?.team), plural = (n, a, b) => `${n} ${n === 1 ? a : b || a + 's'}`;
 const usd = n => '$' + Math.max(0, n).toFixed(2), keys = D => D.can.filter(c => !c.soon), solo = D => D.people.filter(p => !/boss|team/.test(p.role) && !p.gone);

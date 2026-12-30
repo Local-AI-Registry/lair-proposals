@@ -199,6 +199,7 @@ async function brief(p: Any): Promise<string> {
     sure ? `From public pages: ${[f.headline, f.company, f.school && "went to " + f.school, f.city, ...(f.interests || []), ...(f.recent || [])].filter(Boolean).join("; ")}` : f.match ? "You looked them up but couldn't be sure you had the right person. Don't mention anything you found. Ask them about themselves." : "You haven't looked them up yet.",
     sure && f.presents ? `How they like to come across: ${f.presents}` : "",
     p.mem?.style ? `How they like being talked to: ${p.mem.style}` : "",
+    ...(await get(bioKey(p.invite_id || p.id), null).then((b: Any) => b ? [!sure && b.sure && b.role ? `Their work, from public pages: ${[b.role, b.company, b.city, b.sells].filter(Boolean).join("; ")}` : "", b.talk?.how ? `How to talk to them: ${[b.talk.how, ...(b.talk.do || []), ...(b.talk.avoid || []).map((x: string) => "Avoid: " + x)].join(". ")}` : ""] : [])),
     (p.mem?.facts || []).length ? `They told you: ${p.mem.facts.join("; ")}` : "",
     p.mood?.word ? `How they felt last time: ${p.mood.word} (${p.mood.why?.[0] || ""})` : "",
   ].filter(Boolean).join("\n");
@@ -324,6 +325,130 @@ Reply with JSON only: {"match":"high|low","headline":"","company":"","school":""
   await patch(p, { profile: prof, looked_up_at: nowIso(), ...(prof.match === "high" && !p.company && prof.company ? { company: prof.company } : {}) });
   await log({ kind: "research", title: `Read up on ${p.name}`, body: prof.match === "high" ? [prof.headline, prof.school && "Went to " + prof.school, prof.presents].filter(Boolean).join(". ") : "Couldn't be sure which one is them, so I'll just ask.", person_id: p.id, data: { q: (gm.webSearchQueries || [p.name]).slice(0, 4), sources } });
   return prof;
+}
+
+/* ---------- her browser ----------
+   A real Chrome in the cloud (Browserbase), driven over its own socket. She opens the pages she read and keeps a picture of each,
+   so what's on her screen is what she really saw. She never signs in, never fills a form, and never gets around a robot check:
+   a page that asks for one is skipped. Pictures go in the private vault. */
+export type Shot = { p: string; t: string; n: string; w: string };
+const WALL = /captcha|verify (that )?you('re| are)? (a )?human|unusual traffic|access denied|are you a robot|checking your browser|attention required|enable javascript and cookies|just a moment/i;
+export async function openPages(urls: string[], max = 3): Promise<{ shots: Shot[]; err: string }> {
+  const key = env("BROWSERBASE_KEY"), out: Shot[] = []; if (!key || !urls.length) return { shots: out, err: "off" };
+  const H = { "x-bb-api-key": key, "content-type": "application/json" };
+  const r = await fetch("https://api.browserbase.com/v1/sessions", { method: "POST", headers: H, body: JSON.stringify({ timeout: 90, browserSettings: { viewport: { width: 1280, height: 800 }, solveCaptchas: false, blockAds: true } }) }).catch(() => null), S = r?.ok ? await r.json().catch(() => null) : null;
+  if (!S?.connectUrl) return { shots: out, err: `no session ${r?.status || ""}` };
+  let ws: WebSocket | null = null, err = "";
+  try {
+    ws = new WebSocket(S.connectUrl); await new Promise((ok, no) => { ws!.onopen = ok; ws!.onerror = () => no(new Error("socket")); setTimeout(() => no(new Error("socket slow")), 15000); });
+    let n = 0; const wait = new Map<number, (v: Any) => void>(), heard: ((m: Any) => void)[] = [];
+    ws.onmessage = (e) => { const m = J(String(e.data)); if (!m) return; if (m.id) { wait.get(m.id)?.(m); wait.delete(m.id); } else heard.forEach((f) => f(m)); };
+    const cmd = (method: string, params: Any = {}, sessionId?: string) => new Promise<Any>((ok) => { const id = ++n; wait.set(id, (m) => ok(m.result || { bad: m.error?.message || "failed" })); setTimeout(() => { if (wait.delete(id)) ok({ bad: "slow" }); }, 12000); ws!.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })); });
+    const T = (await cmd("Target.getTargets")).targetInfos?.find((x: Any) => x.type === "page"), tid = T?.targetId || (await cmd("Target.createTarget", { url: "about:blank" })).targetId, sid = (await cmd("Target.attachToTarget", { targetId: tid, flatten: true })).sessionId; if (!sid) throw new Error("no tab");
+    await cmd("Page.enable", {}, sid); await db.storage.createBucket(VAULT, { public: false }).catch(() => null);
+    for (const u of urls.slice(0, max + 2)) {
+      if (out.length >= max || !/^https:\/\//.test(u)) continue;
+      const loaded = new Promise((ok) => { heard.push((m) => { if (m.method === "Page.loadEventFired" && m.sessionId === sid) ok(1); }); setTimeout(ok, 9000); });
+      const g = await cmd("Page.navigate", { url: u }, sid); if (g.bad || g.errorText) { err = g.bad || g.errorText; continue; } await loaded; await new Promise((ok) => setTimeout(ok, 1500));
+      const v = (await cmd("Runtime.evaluate", { expression: "JSON.stringify({t:document.title,u:location.href,x:(document.body?document.body.innerText:'').slice(0,1500)})", returnByValue: true }, sid)).result?.value, pg = J(String(v || "")); if (!pg || pg.x.length < 80 || WALL.test(pg.t + " " + pg.x.slice(0, 600)) || /linkedin\.com|facebook\.com|instagram\.com/.test(new URL(pg.u).hostname)) { err = "wall"; continue; }
+      const im = (await cmd("Page.captureScreenshot", { format: "jpeg", quality: 62 }, sid)).data; if (!im) { err = "no picture"; continue; }
+      const p = `web/${token().slice(0, 20)}.jpg`, bytes = Uint8Array.from(atob(im), (c) => c.charCodeAt(0)), { error } = await db.storage.from(VAULT).upload(p, bytes, { contentType: "image/jpeg" }); if (error) { err = "not saved"; continue; }
+      out.push({ p, t: "image/jpeg", n: human(pg.t, 80) || new URL(pg.u).hostname, w: pg.u.slice(0, 400) });
+    }
+  } catch (e) { err = String((e as Error).message || e).slice(0, 80); }
+  try { ws?.close(); } catch { /* already gone */ }
+  await fetch(`https://api.browserbase.com/v1/sessions/${S.id}`, { method: "POST", headers: H, body: JSON.stringify({ ...(S.projectId ? { projectId: S.projectId } : {}), status: "REQUEST_RELEASE" }) }).catch(() => null);
+  return { shots: out, err };
+}
+// Pictures of what she looked at: the results page, then the pages behind them. A few times a day, so it stays cheap.
+const WEB_DAY = 12;
+async function proof(q: string, sources: Any[]): Promise<Shot[]> {
+  if (!env("BROWSERBASE_KEY") || env("Z_FAST")) return []; const d = PT().toDateString(), w = await get("web", {}), n = w.d === d ? w.n : 0; if (n >= WEB_DAY) return [];
+  await set("web", { d, n: n + 1 }); const { shots, err } = await openPages([...(q ? ["https://www.bing.com/search?q=" + encodeURIComponent(q)] : []), ...sources.map((s) => String(s.u || "")).filter(Boolean)]); if (!shots.length) console.log("browser", err); return shots;
+}
+
+/* ---------- a short bio for everyone ----------
+   Who they are at work, a pay guess for that kind of job, and how they like being talked to. Kept in zara_state as bio:<id>,
+   where <id> is the invite, or the person when there's no invite. It never goes on the invite: partners can load their own invite.
+   Work facts only. No home address, age, family or money of theirs. */
+const PAY_BANDS: [RegExp, [number, number]][] = [[/\b(vp|vice president|director|head of|chief)\b/i, [200, 340]], [/\b(manager|regional|area|district|lead)\b/i, [180, 280]], [/\b(inside|associate|coordinator|assistant|intern)\b/i, [65, 110]], [/\b(senior|sr\.?|executive|principal|key account|specialty)\b/i, [145, 210]], [/\b(rep|representative|territory|consultant|account|sales|specialist|clinical|educator|trainer|business development)\b/i, [120, 175]]];
+// Same bands as Daisy Chain, from the job title alone. Owners and doctors don't fit a pay band, so they get none.
+export const payFor = (t: string) => /\b(owner|founder|ceo|president|md|m\.d|do|physician|surgeon|doctor|dentist|partner)\b/i.test(t) && !/vice president/i.test(t) || !/sales|account|territory|business dev|rep\b|representative|manager|regional|specialist|consultant/i.test(t) ? null : PAY_BANDS.find(([r]) => r.test(t))?.[1] || null;
+const cut = (x: Any, n: number) => human(String(x || ""), n);
+export function cleanBio(b: Any) {
+  const role = cut(b.role, 90), jobs = (Array.isArray(b.jobs) ? b.jobs : []).slice(0, 5).map((j: Any) => ({ t: cut(j.t, 80), o: cut(j.o, 60), s: String(j.s || "").slice(0, 4), e: String(j.e || "").slice(0, 4) })).filter((j: Any) => j.t || j.o);
+  const y = Number(b.years) || 0; return { sure: !!b.sure, role, company: cut(b.company, 70), city: cut(b.city, 60), years: y > 0 && y < 60 ? Math.round(y) : 0, sells: cut(b.sells, 120), school: cut(b.school, 80), jobs, likes: (b.likes || []).slice(0, 3).map((x: Any) => cut(x, 70)).filter(Boolean), presents: cut(b.presents, 240), pay: b.sure && role ? payFor(role) : null, src: cut(b.src, 40), at: nowIso() };
+}
+const bioKey = (id: string) => "bio:" + id;
+// Everyone we could write to: partners on file, plus people who wrote to her first.
+async function folks(): Promise<Any[]> {
+  const [{ data: I }, { data: Z }] = await Promise.all([db.from("ob_invites").select("id,name,email,phone,terms,role,notes,invited_by_name,profile").eq("archived", false).limit(500), db.from("zara_people").select("id,name,email,phone,company,role,invite_id,how_met,mem").neq("name", "").limit(500)]);
+  const by: Any = {}; for (const z of Z || []) if (z.invite_id) by[z.invite_id] = z;
+  return [...(I || []).map((i: Any) => ({ id: i.id, inv: i.id, name: i.name, email: i.email, phone: i.phone || i.profile?.held?.phone || "", z: by[i.id] || null, company: by[i.id]?.company || "", hint: /SEO Aesthetic|aesthetic/i.test(i.notes || "") ? "works in medical aesthetics sales" : "" })), ...(Z || []).filter((z: Any) => !z.invite_id).map((z: Any) => ({ id: z.id, inv: null, name: z.name, email: z.email, phone: z.phone, z, company: z.company || "", hint: z.how_met || "" }))].filter((p) => p.name && /\s/.test(p.name.trim()) && !isTest(p.name));
+}
+async function theirWords(p: Any): Promise<string[]> {
+  const [a, b] = await Promise.all([p.inv ? db.from("ob_events").select("at,data").eq("invite_id", p.inv).eq("type", "sms_in").order("at", { ascending: false }).limit(25).then((r: Any) => r.data) : [], p.z ? db.from("zara_events").select("at,body,data").eq("person_id", p.z.id).in("kind", ["text_in", "email_in"]).order("at", { ascending: false }).limit(25).then((r: Any) => r.data) : []]);
+  return [...new Set([...(a || []).map((e: Any) => String(e.data?.text || "")), ...(b || []).map((e: Any) => String(e.body || ""))].map((x) => x.trim().slice(0, 400)).filter(Boolean))].slice(0, 25);
+}
+// How to talk to them. From their own messages when there are any. Without any, it's a guess from their job and says so.
+async function talkNote(p: Any, bio: Any): Promise<Any> {
+  const words = await theirWords(p), had = words.length >= 2; if (!had && !bio?.sure) return { n: words.length, how: "", at: nowIso() };
+  const o = await ask("z-talk", `You help a sales team talk to someone the way that person likes. Return JSON only: {"how":"1 plain sentence, under 20 words, on how to talk to them","do":["up to 3 short tips, each under 9 words"],"avoid":["up to 2 short tips, each under 9 words"],"open":"a first line to use with them, casual, under 18 words"}\nOnly tone, length, timing, channel and topics. Never label their personality, health, beliefs or feelings. Never guess at private life. Grade 6 words. No em dashes.`, `${p.name}${bio?.sure ? `, ${[bio.role, bio.company, bio.sells, bio.years ? bio.years + " years in" : ""].filter(Boolean).join(", ")}` : ""}\n${had ? `Their own messages, newest first:\n${words.map((w) => "- " + w).join("\n")}` : "They haven't written to us yet. Go by their job only."}`, 500, 0.4);
+  return { n: words.length, how: cut(o?.how, 160), do: (o?.do || []).slice(0, 3).map((x: Any) => cut(x, 70)).filter(Boolean), avoid: (o?.avoid || []).slice(0, 2).map((x: Any) => cut(x, 70)).filter(Boolean), open: cut(o?.open, 140), from: had ? "words" : "job", at: nowIso() };
+}
+export async function readUp(p: Any, given: Any = null, quiet = false): Promise<Any> {
+  let bio = given ? cleanBio(given) : null, src: Any[] = [], asked = "";
+  if (!bio) {
+    if (await noSearch()) return null; if (!quiet) await setNow("research", `Reading up on ${p.name}`);
+    const dom = String(p.email || "").split("@")[1] || "", hint = [p.company, dom && !/gmail|yahoo|icloud|outlook|hotmail|aol|live|me\.com|msn/.test(dom) ? dom : "", p.hint, p.email ? `email ${p.email}` : ""].filter(Boolean).join(", ");
+    const g = await gemini("z-lookup", { contents: [{ role: "user", parts: [{ text: `Search the public web for the work profile of ${p.name}${hint ? ` (${hint})` : ""}. Look for their LinkedIn headline, company page, talks and articles.
+Only professional, public things. Never include a home address, age, family, health, religion, politics, money or legal trouble.
+If several people share this name and nothing ties one of them to the hint, sure is false and everything else stays empty. Never blend 2 people. Never guess.
+Reply with JSON only: {"sure":true or false,"role":"current job title","company":"","city":"City, ST where they work","years":number of years in this line of work or 0,"sells":"what they sell or do and to whom, under 15 words","school":"","jobs":[up to 4 past and present {"t":"title","o":"company","s":"start year","e":"end year or empty if now"}],"likes":[up to 3 professional or public interests],"presents":"1 line on the tone they use in public"}` }] }], tools: [{ google_search: {} }] });
+    const f = g.ok ? J(g.text) : null; if (!f) return null;
+    if (!(g.j?.candidates?.[0]?.groundingMetadata?.groundingChunks || []).length) f.sure = false;   // nothing real behind it
+    const gm = g.j?.candidates?.[0]?.groundingMetadata || {}; asked = (gm.webSearchQueries || [])[0] || `${p.name} ${p.company || ""}`.trim(); src = (gm.groundingChunks || []).map((c: Any) => ({ t: String(c.web?.title || "").slice(0, 80), u: String(c.web?.uri || "") })).filter((x: Any) => x.t).slice(0, 5);
+    bio = cleanBio(f.sure ? { ...f, src: "Public web" } : { sure: false, src: "Public web" });
+  }
+  const v = { ...bio, talk: await talkNote(p, bio) }; await set(bioKey(p.id), v);
+  if (bio.sure && !quiet) await log({ kind: "research", title: `Read up on ${p.name}`, body: [bio.role && `${bio.role}${bio.company ? " at " + bio.company : ""}`, bio.sells].filter(Boolean).join(". "), person_id: p.z?.id || null, data: { q: [asked || p.name], sources: src, inv: p.inv || null, ...(src.length ? await proof(asked, src).then((att) => att.length ? { att } : {}) : {}) } });
+  return v;
+}
+// 1 at a time: first anyone with no bio, then anyone who has written 3 or more new messages since the last note.
+async function nextBio(): Promise<boolean> {
+  const { data: B } = await db.from("zara_state").select("k,v").like("k", "bio:%").limit(1000), have: Any = Object.fromEntries((B || []).map((x: Any) => [x.k.slice(4), x.v])), all = await folks();
+  const miss = await noSearch() ? null : all.find((p) => !have[p.id] || !have[p.id].sure && have[p.id].src === "Public web" && Date.now() - Date.parse(have[p.id].at) > 30 * DAY1);
+  if (miss) { if (!await readUp(miss)) await set(bioKey(miss.id), { sure: false, src: "Public web", at: nowIso() }); return true; }
+  for (const p of all) { const b = have[p.id]; if (!b || Date.now() - Date.parse(b.talk?.at || 0) < DAY1) continue; const n = (await theirWords(p)).length; if (n >= (b.talk?.n || 0) + 3 || n >= 2 && b.talk?.from === "job") { await set(bioKey(p.id), { ...b, talk: await talkNote(p, b) }); return true; } }
+  return false;
+}
+// Where we found them, in a few words, from what's on file.
+export function foundAt(i: Any, z: Any, intro: string): string {
+  const n = String(i?.notes || ""); if (intro) return `${intro} introduced them`; if (z?.how_met && /^They (emailed|reached|texted)/i.test(z.how_met) && !i) return "They wrote to Zara first";
+  const old = /old seo aesthetic referral partner/i.test(n) ? "SEO Aesthetic partner from 2024" : /seo aesthetic referral agreement/i.test(n) ? "Talked to SEO Aesthetic in 2024" : /EXISTING (REP|PARTNER)/i.test(n) ? "Already a partner" : i?.profile?.ext?.where === "PandaDoc" || /pandadoc/i.test(n) ? "Our PandaDoc agreements" : "";
+  const by = String(i?.invited_by_name || "").trim(); return old || (by && !/zara/i.test(by) ? `${by} brought them in` : "Zara got them started");
+}
+
+/* ---------- group chats ----------
+   A group is its own conversation, like on a phone. It's never mixed into the chat with 1 person. */
+async function groupChats(P: Any[]): Promise<Any[]> {
+  const since = new Date(Date.now() - 90 * DAY1).toISOString();
+  const [{ data: a }, { data: b }] = await Promise.all([db.from("zara_events").select("id,at,kind,thread,body,person_id,data").eq("data->>group", "true").in("kind", ["text_in", "text_out"]).gte("at", since).order("at", { ascending: false }).limit(500), db.from("ob_events").select("id,at,type,invite_id,data").eq("sid", "sms").in("type", ["sms_in", "sms_out"]).not("data->>group", "is", null).gte("at", since).order("at", { ascending: false }).limit(300)]);
+  const byInv: Any = {}; for (const p of P) if (p.invite_id) byInv[p.invite_id] = p; const G = new Map<string, Any[]>(), put = (id: string, m: Any) => { if (id) { if (!G.has(id)) G.set(id, []); G.get(id)!.push(m); } };
+  for (const e of a || []) put(String(e.thread || ""), { id: e.id, at: e.at, kind: e.kind, body: e.body, person_id: e.person_id, data: { group: true, from: e.data?.from || "", att: e.data?.att } });
+  for (const e of b || []) { const p = byInv[e.invite_id], o = e.type === "sms_out"; put(String(e.data?.gid || (p?.phone && TEAM_PHONES[e.data?.group] ? [p.phone, TEAM_PHONES[e.data.group].phone].join(",") : "")), { id: "s" + e.id, at: e.at, kind: o ? "text_out" : "text_in", body: String(e.data?.text || "").replace(/^\[Group text with [^\]]+\] /, ""), person_id: p?.id || "", data: { group: true, from: e.data?.from || (o ? "" : p?.name || ""), att: e.data?.att } }); }
+  const kept = await get("grps", {}), fresh: Any = {}, C = new Map<string, Any>();
+  for (const [id, ms] of [...G].slice(0, 25)) {
+    let ph: string[] = id.includes(",") ? id.split(",") : kept[id]?.ph || []; if (!ph.length || !id.includes(",") && Date.now() - Date.parse(kept[id]?.at || 0) > 216e5) { const m = await members(id, []); if (m.length) { ph = m; fresh[id] = { ph, at: nowIso() }; } }
+    ph = [...new Set(ph)]; if (ph.length < 2) continue; const k = [...ph].sort().join(), c = C.get(k); if (c) { c.msgs.push(...ms); if (!id.includes(",")) c.gid = id; } else C.set(k, { gid: id, ph, msgs: [...ms] });
+  }
+  if (Object.keys(fresh).length) await set("grps", Object.fromEntries(Object.entries({ ...kept, ...fresh }).slice(-60)));
+  const flat = (x: Any) => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 60);
+  return [...C.values()].map((c) => {
+    const who = c.ph.map((x: string) => { const p = P.find((y) => y.phone && normPhone(y.phone) === x), t = Object.values(TEAM_PHONES).find((y: Any) => y.phone === x) as Any; return { id: p?.id || "", inv: p?.invite_id || "", name: t?.name || p?.name || telUS(x) }; });
+    const msgs: Any[] = []; for (const m of c.msgs.sort((x: Any, y: Any) => x.at < y.at ? -1 : 1)) if (!msgs.slice(-8).some((x) => x.kind === m.kind && flat(x.body) === flat(m.body) && Math.abs(Date.parse(x.at) - Date.parse(m.at)) < 9e5)) msgs.push(m);
+    return { gid: c.gid, who, names: who.map((w: Any) => w.name), inv: who.find((w: Any) => w.inv)?.inv || "", msgs: msgs.slice(-80) };
+  });
 }
 
 /* ---------- getting a new rep started ---------- */
@@ -1071,7 +1196,7 @@ const RULES: Any = {
 };
 const RULE_NOTE: Any = { "Job post": "One for a lawyer: in California a 1099 label alone doesn't make someone a contractor. Worth 1 check before we sign California partners." };
 // What she takes off their plate for each piece. Only things she can really do.
-const HANDLE: Any = { "Job post": ["Check the rules for Google and California", "Write it, then edit it hard", "Put it live on our jobs page", "Answer people who text to apply"], "": ["Look up what works", "Write it, then edit it hard", "Keep it ready to send in my cabinet"] };
+const HANDLE: Any = { "Job post": ["Check the rules for Google and California", "Write it, then edit it hard", "Put it on the hiring sites you pick", "Answer people who text to apply"], "": ["Look up what works", "Write it, then edit it hard", "Keep it ready to send in my cabinet"] };
 // How anything longer than a text gets written: a draft, then a hard edit by "someone else". Numbers that aren't in her facts never survive.
 const SHAPE = `Format: headings on their own line starting with "## ". Lists with "- ". Short paragraphs. No bold, no tables. Don't repeat the title at the top.
 These line starters turn into designed blocks on the page. Use them wherever they fit, each on its own line:
@@ -1182,9 +1307,11 @@ async function fillFile(f: Any, map: Any) {
 }
 const kindOf = (type: string) => type === "Job post" ? "job" : type === "Pay idea" ? "pay" : type === "Plan" ? "plan" : "draft", needsYes = (f: Any) => ["Plan", ...NEEDS_YES].includes(f.data.type) || !!f.data.want;
 const JOBS = "https://salesops.localairegistry.com/jobs/";
+// Same list as SITES in zara/zara.js and FROM in jobs/index.html.
+const SITES = [["li", "LinkedIn"], ["fb", "Facebook"], ["rh", "RepHunter"], ["cc", "CommissionCrowd"], ["cl", "Craigslist"], ["zr", "ZipRecruiter"], ["in", "Indeed"]];
 // What a yes sets off. The page shows these words before anyone taps, so keep both in step.
 export const NEXT: Any = {
-  job: ["It goes live on our jobs page", "Google can find it for free", "Zara texts you the link to share"],
+  job: ["The post is ready to go out", "You pick the hiring sites on the Pipeline page", "People text Zara to apply"],
   pay: ["Zara saves it as the plan", "Pay stays the same until you change the agreements"],
   plan: ["Zara writes it with your answers", "She texts you a link to read, change or approve", "Nothing goes out until that second yes"],
   draft: ["Zara marks it final", "It's in her cabinet, ready to send to anyone"],
@@ -1194,8 +1321,8 @@ async function approveFile(f: Any, by: string): Promise<string> {
   const job = f.data.type === "Job post", d = { ...f.data, state: "ready", by, ok_at: nowIso(), ...(job ? { live: true, live_at: f.data.live_at || nowIso() } : {}) };
   await db.from("zara_events").update({ body: f.body, data: d }).eq("id", f.id);
   if (!job) return "Final. It's in her cabinet.";
-  await log({ kind: "team", title: "The job post is live", body: f.title, data: { step: "Hire it", file: f.id, sent: "live" } });
-  const p = await person({ phone: TEAM_PHONES[f.data.want || "steve"].phone }); if (p) await textPerson(p, `The job post is live! ${JOBS}?j=${f.id}\nGoogle can pick it up from there... share the link anywhere and people text me to apply.`);
+  await log({ kind: "team", title: "The job post is ready", body: f.title, data: { step: "Hire it", file: f.id, sent: "live" } });
+  const p = await person({ phone: TEAM_PHONES[f.data.want || "steve"].phone }); if (p) await textPerson(p, `The job post is ready! Next we put it on hiring sites... pick which ones here https://salesops.localairegistry.com/zara/?v=pipe`);
   return `Live now: ${JOBS}?j=${f.id}`;
 }
 
@@ -1322,7 +1449,7 @@ async function reviewView(f: Any, R: Any, boss: boolean, w: Any, from: number, S
     vers: [{ ver: cur, by: f.data.last || "Zara", at: f.at }, ...(vs || []).map((v: Any) => ({ ver: v.data.ver, by: v.data.by, at: v.at }))] };
 }
 async function setAuto(kind: string, on: boolean, by: string) { if (!NEXT[kind]) return; const a = await get("auto", {}); a[kind] = on; await set("auto", a); await log({ kind: "todo", title: `${firstName(by)} turned auto-approve ${on ? "on" : "off"}`, body: ({ plan: "Plans", job: "Job posts", pay: "Pay ideas", draft: "Pieces you ask for", text: "Texts asking partners for an intro" } as Any)[kind] }); }
-// The public jobs page. Only approved posts, only their own words.
+// Where a hiring site's Apply link lands. Only approved posts, only their own words.
 export async function jobPosts(id = "") {
   const l = (await fileRows()).filter((f) => f.data?.live && f.data.type === "Job post" && f.data.state === "ready" && (!id || String(f.id) === id));
   return l.map((f) => ({ id: f.id, title: f.title, body: f.body, at: f.data.live_at, tel: telUS(herLine()) }));
@@ -1736,9 +1863,10 @@ async function desk1(files: Any[], P0: Any = null) {
     else if (x.i.phone && ![x.out, x.in].some((t) => t && Date.now() - Date.parse(t) < 2 * DAY1)) people.push({ ...base, st: "soon", rank: 4 });
   }
   const { data: tx } = await db.from("zara_events").select("person_id,body").eq("kind", "text_in").gte("at", wk).limit(500), { data: sx } = await db.from("ob_events").select("id").eq("type", "sms_out").in("data->>by", ["ai", "auto", "coach"]).gte("at", wk).limit(1000);
-  const { data: ap } = await db.from("zara_events").select("person_id").eq("kind", "text_in").ilike("body", "%i'd like to apply%").limit(200), job = files.find((f) => f.data?.type === "Job post"), pl = files.find((f) => f.data?.type === "Plan" && f.data.make === "Job post" && f.data.state === "draft"), apps = new Set((ap || []).map((a: Any) => a.person_id)).size;
+  const { data: ap } = await db.from("zara_events").select("person_id,body").eq("kind", "text_in").ilike("body", "%i'd like to apply%").limit(200), job = files.find((f) => f.data?.type === "Job post"), pl = files.find((f) => f.data?.type === "Plan" && f.data.make === "Job post" && f.data.state === "draft"), apps = new Set((ap || []).map((a: Any) => a.person_id)).size;
   const { data: shr } = await db.from("zara_events").select("id").eq("kind", "ask").eq("data->>share", "1").eq("data->>state", "yes").limit(20);
-  const hire = { steps: [["Your picks", !pl && !!job], ["Job post", !!job && job.data.state === "ready"], ["Live", !!job?.data.live], ["Shared", !!shr?.length], ["Someone applied", apps > 0]], you: pl ? "Your picks finish the job post." : job && !job.data.live && job.data.state === "draft" ? "The job post is ready for your yes." : "", file: pl?.id || job?.id || null, apps };
+  const sites = await get("sites", {}), from: Any = {}; for (const [k, n] of SITES) from[k] = new Set((ap || []).filter((a: Any) => String(a.body).toLowerCase().includes(`i saw it on ${n.toLowerCase()}`)).map((a: Any) => a.person_id)).size;
+  const hire = { sites, from, steps: [["Your picks", !pl && !!job], ["Job post", !!job && job.data.state === "ready"], ["Live", !!job?.data.live], ["On a hiring site", !!shr?.length || !!Object.keys(sites).length], ["Someone applied", apps > 0]], you: pl ? "Your picks finish the job post." : job && !job.data.live && job.data.state === "draft" ? "The job post is ready for your yes." : "", file: pl?.id || job?.id || null, apps };
   return { people: people.sort((a, b) => a.rank - b.rank).slice(0, 6), wins: wins.slice(0, 4), hire, week: { sent: (sx || []).length, moved: wins.filter((w) => w.res !== "wrote").length, wrote: wins.filter((w) => w.res === "wrote").length, made: files.filter((f) => f.at > wk && f.data?.type !== "Plan").length, team: P.filter((x: Any) => x.i.signed_at).length, heard: (tx || []).length } };
 }
 async function buildTeam(share = false): Promise<boolean> {
@@ -1902,7 +2030,7 @@ const freshen = async (p: Any, reply: string, say: string): Promise<string> => {
   const o = await ask("z-reply", `${await me()}\nReturn JSON only: {"text":""}`, `You were about to send this:\n"""${reply}"""\nYou already said "${dup}" today. Write it again without that phrase or anything like it. Keep every fact and answer, add nothing new.${say}`, 400, 0.7);
   return o?.text && !await repeats(p, String(o.text)) ? String(o.text) : reply;
 };
-const showPhotos = async (att: Any[]) => (await Promise.all((att || []).map(async (a) => a.p ? { t: a.t, u: (await db.storage.from(VAULT).createSignedUrl(a.p, 3600)).data?.signedUrl || "" } : a))).filter((a) => a.u);
+const showPhotos = async (att: Any[]) => (await Promise.all((att || []).map(async (a) => a.p ? { t: a.t, ...(a.n ? { n: a.n, w: a.w } : {}), u: (await db.storage.from(VAULT).createSignedUrl(a.p, 3600)).data?.signedUrl || "" } : a))).filter((a) => a.u);
 const PAPER = ["Client contracts", "Our team", "Other deals", "Never signed"];
 async function papers() { const { data } = await db.from("zara_events").select("id,at,data").eq("kind", "doc").not("data->>group", "is", null).order("id").limit(300); return (data || []).map((d: Any) => ({ id: d.id, name: d.data.name, group: d.data.group, from: d.data.from || "" })); }
 async function putDoc(who: string, b: Any): Promise<Any> {
@@ -1956,7 +2084,7 @@ async function abilities() {
     { id: "groups", on: !!ownLine(), name: "Get group texts you start", why: ownLine() ? "Add her to any group and she'll see it." : "Her number is shared, so she only gets groups she starts. Her own line costs more. For now, text her the name and she'll reach out.", btn: "See the plans", link: "https://blooio.com/pricing" },
     { id: "meet", on: !!env("RECALL_KEY") && !badMeet, name: "Join meetings", why: badMeet ? "Recall.ai didn't take her key. Make a new one and save it again." : env("RECALL_KEY") ? "Text her the link and she'll take notes." : "She needs a Recall.ai account key first.", btn: "Get a key", link: "https://www.recall.ai" },
     { id: "tools", on: true, name: "Make tools for reps", why: "Pay calculators, scripts and checklists. Text her what you need." },
-    { id: "post", on: true, name: "Post jobs", why: "Approved posts go live on our jobs page, where Google can find them. Free." },
+    { id: "post", on: true, name: "Write job posts", why: "She writes the post and answers people who apply. You put it on the hiring sites you pick." },
     { id: "browse", on: false, soon: true, name: "Use websites like a person", why: "Open pages, click, fill in forms and make changes. Not built yet. Today she only sees search results." },
     { id: "call", on: false, soon: true, name: "Make and take calls", why: "Not built yet." },
     { id: "talk", on: false, soon: true, name: "Talk in meetings", why: "Not built yet. Today she listens and types in the chat." },
@@ -2027,7 +2155,7 @@ async function doTask(t: Any) {
     let s = await go(""); if (!s?.o?.short) s = await go("The first try found nothing. Try different words and other kinds of sources. ");   // one more angle before asking
     result = s?.o?.short || "I looked but couldn't find a solid answer on that one, sorry... want me to try a different angle?";
     if (!s && await noSearch()) result = "I can't look that up yet... my web search isn't turned on. It needs billing switched on for our Google AI account. Want me to try again once that's done?";
-    if (s) await log({ kind: "research", title: String(t.what), body: s.o?.full || result, person_id: boss?.id, data: { q: s.q, sources: s.sources, boss: true } });
+    if (s) await log({ kind: "research", title: String(t.what), body: s.o?.full || result, person_id: boss?.id, data: { q: s.q, sources: s.sources, boss: true, ...(await proof(s.q[0] || "", s.sources).then((att) => att.length ? { att } : {})) } });
   }
   await db.from("zara_tasks").update({ status: "done", result: human(result), done_at: nowIso() }).eq("id", t.id);
   const gid = String(t.to_name || "").match(/^gid:(.+)$/)?.[1] || "";
@@ -2067,15 +2195,12 @@ async function oneThing(): Promise<string> {
   if (!late && (tm === 0 && h >= 10) || !late && (tm === 1 && h >= 13 && h < DAY_END - 1 && (did.hobby === today || off0))) { await mark("team", { d: today, n: tm + 1 }); if (await buildTeam()) return "team"; }
   // 3. Know who you're talking to, bosses first.
   await person({ phone: TEAM_PHONES.steve.phone }); await person({ phone: TEAM_PHONES.aneesh.phone });
-  const { data: unread } = await db.from("zara_people").select("*").neq("name", "").limit(300), off = await noSearch();
-  // Never read up on, or the search failed: try again another day.
-  const next = off ? null : (unread || []).filter((p: Any) => p.name.split(" ").length > 1 && !isTest(p.name) && !p.profile?.match && (!p.looked_up_at || Date.now() - Date.parse(p.looked_up_at) > 20 * 36e5)).sort((a: Any, b: Any) => (a.role === "boss" ? 0 : 1) - (b.role === "boss" ? 0 : 1))[0];
-  if (next) { if (await lookUp(next)) return "lookup"; if (!await noSearch()) { await patch(next, { looked_up_at: nowIso() }); await log({ kind: "research", title: `Tried to read up on ${next.name}`, body: "The search didn't come back with anything I could use, so I'll just ask.", person_id: next.id, data: { q: [next.name] } }); return "lookup"; } }
+  if (await nextBio()) return "lookup";
   // 4. Hobby, once a day around lunch.
   if (did.hobby !== today && h >= 12 && !await noSearch()) {
     await mark("hobby", today); const hob = await get("hobby", { name: "birding" }); await setNow("hobby", `Lunch break... reading about ${hob.name || "birding"}`);
     const s = await search("z-hobby", `Find one fun, real news story about ${hob.name || "birding"} from the last few days. Reply with JSON only: {"headline":"6 words or fewer","story":"what happened, 2 short casual sentences"}`);
-    if (s?.o?.story && s.sources.length) { await set("hobby", { name: hob.name || "birding", latest: human(s.o.story, 300), at: nowIso() }); await log({ kind: "hobby", title: human(s.o.headline || "Something I read", 80), body: human(s.o.story, 500), data: { q: s.q, sources: s.sources, hobby: hob.name || "birding" } }); return "hobby"; }
+    if (s?.o?.story && s.sources.length) { await set("hobby", { name: hob.name || "birding", latest: human(s.o.story, 300), at: nowIso() }); await log({ kind: "hobby", title: human(s.o.headline || "Something I read", 80), body: human(s.o.story, 500), data: { q: s.q, sources: s.sources, hobby: hob.name || "birding", ...(await proof("", s.sources).then((att) => att.length ? { att } : {})) } }); return "hobby"; }
   }
   // 5. A shower thought, once a day: one idea from what she's really seen.
   if (did.idea !== today && h >= 14) {
@@ -2107,7 +2232,7 @@ async function oneThing(): Promise<string> {
   await mark("lastKind", "learn"); const goals = (await get("goals", { list: [] })).list || [], old = (await get("learned", { t: [] })).t || [];
   await setNow("research", "Reading up on local AI search");
   const s = await search("z-learn", `You run sales operations for a company that gets local businesses named by AI assistants like ChatGPT and Gemini. ${goals.length ? "Your goals: " + goals.join("; ") + ". " : ""}Find one recent, real, useful thing (last 30 days if you can) that would help your sales partners this week. Not these: ${old.slice(-12).join("; ") || "none"}. Reply with JSON only: {"topic":"6 words or fewer","learned":"what it says, 2 short sentences","use":"how a partner could use it, 1 short sentence"}`);
-  if (s?.o?.learned && s.sources.length) { await set("learned", { t: [...old, String(s.o.topic)].slice(-30) }); await log({ kind: "research", title: human(s.o.topic, 80), body: human(`${s.o.learned} ${s.o.use || ""}`), data: { q: s.q, sources: s.sources } }); return "learn"; }
+  if (s?.o?.learned && s.sources.length) { await set("learned", { t: [...old, String(s.o.topic)].slice(-30) }); await log({ kind: "research", title: human(s.o.topic, 80), body: human(`${s.o.learned} ${s.o.use || ""}`), data: { q: s.q, sources: s.sources, ...(await proof(s.q[0] || "", s.sources).then((att) => att.length ? { att } : {})) } }); return "learn"; }
   return "";
 }
 // Which of her texts get answers? Counted in code, so the lesson comes from real replies.
@@ -2179,6 +2304,8 @@ export async function tick() {
   const { data: due } = await q.order("due_at").limit(2);
   if (due?.length) { for (const t of due) if (b.left > 0 || !["research", "write", "build", "make"].includes(t.type)) await doTask(t).catch((e) => console.log("zara task", e)); return { ...out, tasks: due.length }; }
   const last = await get("lastSelf", {}), key = `${PT().toDateString()} ${PT().getHours()}`;
+  // Done with this hour's big thing? She keeps going: 1 more person to read up on every pass, day or night, while there's budget.
+  if (last.key === key && b.left >= 0.05 && await nextBio().catch((e) => { console.log("zara bio", e); return false; })) { await setNow("desk", desk); return { ...out, self: "bio" }; }
   if (last.key === key) { const n = await get("now", {}); if (Date.now() - Date.parse(n.at || 0) > 12 * 6e4 && (n.doing !== "desk" || n.line !== desk)) await setNow("desk", desk); return out; }
   if (Date.parse((await get("rest", {})).until || 0) > Date.now()) return { ...out, rest: true };
   if (b.left < 0.03) { await log({ kind: "think", title: "Taking a break", body: "That was a lot at once. I'll pick it back up next hour." }); await set("lastSelf", { key }); return { ...out, broke: true }; }
@@ -2243,6 +2370,20 @@ export async function dash(b: Any, meRow: Any) {
   if (b.action === "mailback") return boss ? await mailBack() : { error: "Only Steve and Aneesh can do that." };
   // A boss shared the job post. That finishes the step, so the tray stops asking.
   if (b.action === "shared") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; await log({ kind: "ask", title: "Share the job post", body: "", data: { type: "share", share: "1", state: "yes", by: meRow.name || "A boss", done_at: nowIso(), result: "Shared." } }); return { ok: true, said: "Nice. I’ll tell you when someone applies." }; }
+  // Try her browser on 1 page and say what happened.
+  if (b.action === "browse") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; const u = String(b.url || ""); if (!/^https:\/\//.test(u)) return { error: "Give me a full web address." }; const r = await openPages([u], 1); return { ok: !!r.shots.length, err: r.err, page: r.shots[0]?.n || "", pic: r.shots.length ? (await showPhotos(r.shots as Any[]))[0]?.u : "" }; }
+  // Read up on people now instead of 1 at a time, or keep what Daisy Chain already knows about them.
+  if (b.action === "readup") {
+    if (!boss) return { error: "Only Steve and Aneesh can do that." }; const all = await folks(), p = all.find((x) => x.id === b.id); if (!b.id) { const { data: B } = await db.from("zara_state").select("k").like("k", "bio:%").limit(1000), h = new Set((B || []).map((x: Any) => x.k.slice(4))); return { left: all.filter((x) => !h.has(x.id)).map((x) => ({ id: x.id, name: x.name })) }; }
+    if (!p) return { error: "I can't find that person." }; const v = await readUp(p, b.bio && typeof b.bio === "object" ? b.bio : null, !!b.quiet); return v ? { ok: true, sure: v.sure, role: v.role } : { error: "The search didn't come back. Try again." };
+  }
+  // Which hiring sites the job is on. A boss says so. She never guesses.
+  if (b.action === "site") {
+    const S9 = SITES.find((x) => x[0] === b.k); if (!boss) return { error: "Only Steve and Aneesh can do that." }; if (!S9) return { error: "Pick a site from the list." };
+    const w = await get("sites", {}); if (b.on) w[S9[0]] = { at: nowIso(), by: firstName(meRow.name || "") }; else delete w[S9[0]]; await set("sites", w);
+    await log({ kind: "team", title: b.on ? `The job is up on ${S9[1]}` : `The job came off ${S9[1]}`, body: b.on ? "People who see it there can text me to apply." : "", data: { step: "Hire it", sent: "live" } });
+    return { ok: true, said: b.on ? `Got it. I’ll count who comes from ${S9[1]}.` : `OK, it’s off ${S9[1]}.` };
+  }
   if (b.action === "retry") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; await db.from("zara_tasks").update({ status: "open", result: "", done_at: null, due_at: nowIso() }).eq("id", Number(b.id)).eq("status", "failed"); return { ok: true }; }
   if (b.action === "hours") {
     if (!boss) return { error: "Only Steve and Aneesh can change her hours." };
@@ -2282,7 +2423,7 @@ export async function dash(b: Any, meRow: Any) {
     db.from("zara_people").select("id,name,role,status,company,phone,email,profile,mood,mem,invite_id,last_in_at,last_out_at,how_met,introduced_by,created_at").order("updated_at", { ascending: false }).limit(300).then((r: Any) => r.data),
     db.from("zara_events").select("id,at,kind,title,body,person_id,thread,data").not("kind", "in", "(meet_line,doc,ask,file,wait,rev,ver,layla,need)").gte("at", since).order("at", { ascending: false }).limit(400).then((r: Any) => r.data),
     db.from("ob_events").select("id,at,type,invite_id,data").in("sid", ["sms", "mail"]).in("type", SAID).gte("at", since).order("at", { ascending: false }).limit(600).then((r: Any) => r.data),
-    db.from("ob_invites").select("id,name,phone,email,signed_at,first_open_at,archived,sent_at,invited_by_name,profile").order("sent_at", { ascending: false }).limit(300).then((r: Any) => r.data),
+    db.from("ob_invites").select("id,name,phone,email,signed_at,first_open_at,archived,sent_at,invited_by_name,profile,notes").order("sent_at", { ascending: false }).limit(300).then((r: Any) => r.data),
     db.from("ob_marcus").select("invite_id,mem").limit(500).then((r: Any) => r.data),
     db.from("zara_events").select("person_id,data").eq("kind", "wait").eq("data->>state", "open").limit(100).then((r: Any) => r.data),
     db.from("zara_tasks").select("id,what,due_at,status,result").neq("type", "followup").in("status", ["open", "doing"]).order("due_at").limit(20).then((r: Any) => r.data),
@@ -2328,11 +2469,13 @@ export async function dash(b: Any, meRow: Any) {
   const feed = [...(ev || []), ...(sms || []).filter((e: Any) => byInv[e.invite_id] && !e.data?.z).map((e: Any) => { const p = byInv[e.invite_id], o = e.type === "sms_out"; if (e.type === "mail_out") return { id: "m" + e.id, at: e.at, kind: "email_out", title: `Emailed ${p.name}`, body: String(e.data?.text || ""), person_id: p.id, data: { subject: e.data?.subject || "", to: [e.data?.to || p.email].filter(Boolean), cc: e.data?.cc || [], from: e.data?.from || "" } }; return { id: "s" + e.id, at: e.at, kind: o ? "text_out" : "text_in", title: o ? `Texted ${p.name}` : `${p.name} texted`, body: String(e.data?.text || ""), person_id: p.id, data: { card: !!e.data?.card, att: e.data?.att, group: !!e.data?.group, from: e.data?.from || "", app: e.data?.ch === "app", team: !!(e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by)) } }; })].sort((a, z) => a.at < z.at ? 1 : -1).slice(0, 700);
   await Promise.all(feed.filter((e: Any) => e.data?.att?.length).slice(0, 60).map(async (e: Any) => { e.data = { ...e.data, att: await showPhotos(e.data.att) }; }));
   for (const w of line || []) { const p = P.find((x) => x.id === w.person_id || w.data?.args?.inv && x.invite_id === w.data.args.inv); if (p) p.waits = true; }
+  const bios: Any = Object.fromEntries(((await db.from("zara_state").select("k,v").like("k", "bio:%").limit(1000)).data || []).map((x: Any) => [x.k.slice(4), x.v])), groups = await groupChats(P).catch((e) => { console.log("groups", e); return []; });
   // One plain sentence on how she knows each person.
   const on = (x: string) => x ? " on " + new Date(x).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric" }) : "";
   for (const p of P) {
     const f = p.name ? firstName(p.name) : "They", intro = p.introduced_by && P.find((x) => x.id === p.introduced_by);
     p.knows = p.role === "boss" ? `${f} is one of Zara's 2 bosses.` : intro ? `${intro.name} introduced ${f} to Zara${on(p.created_at)}.` : p.invite_id ? `${p.by && !/zara/i.test(p.by) ? p.by : "The team"} ${p.held ? "added" : p.ext ? "brought in" : "invited"} ${f}${on(p.since)}. ${p.held ? "Zara hasn't said hello yet." : "Zara helps every new partner get started."}` : p.role === "team" ? `${f} works with us at Local AI Registry.` : `${f} wrote to Zara first${on(p.created_at)}.`;
+    const iv = (invs || []).find((x: Any) => x.id === p.invite_id), bo = bios[p.invite_id || p.id]; p.found = /boss|team/.test(p.role) ? "" : foundAt(iv, p, intro ? intro.name : ""); if (bo) { const { talk, ...r } = bo; p.bio = r; p.talk = talk?.how ? talk : null; }
     delete p.introduced_by;
   }
   const seen: Any = {}; for (const x of rvs || []) if (x.data.opens) (seen[x.data.file] ||= []).push({ who: TEAM_PHONES[x.data.who]?.name || x.data.who, opens: x.data.opens, secs: x.data.secs || 0, depth: x.data.depth || 0, last: x.data.last });
@@ -2355,7 +2498,7 @@ export async function dash(b: Any, meRow: Any) {
   const dutyView = { mode: dt.mode, back: dt.back ? dayName(dt.back) : "", cover: dt.cover, covers: Object.entries(TEAM_PHONES).map(([k, v]) => [k, firstName(v.name)]), away: off("away"), gone: off("gone"), days: [1, 3, 7, 14].map((n) => [n, dayName(backDay(n))]) };
   const desk = dsk;
   // The hours she really worked in the last 7 days, from what she did and every time she had to think.
-  return { boss, board, desk, hours: [...hrs].sort((a, b) => a - b), hrs: { s: DAY_START, e: DAY_END }, duty: { ...dutyView, at: dt.back }, auto: st.auto || {}, next: NEXT, clips: st.clips || {}, place: PLACE, files, asks, past, can: abil, agreements: agr, papers: boss ? await papers() : null, searchOff: !sw, meets: !!env("RECALL_KEY"), lessons: { ...(st.lessons || {}), boss: rl.map((x) => x.r) }, rules: boss ? rl.slice().reverse() : [], know: kv, book: { got: bk, pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: jl, kpi: kp, aim: boss ? am : null, reviewDue: boss && rd, perf: boss ? st.perf?.list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: st.want || {}, me: { name: meRow.name }, now: st.now || {}, working: working(), holiday: holiday(), number: herLine(), email: g?.ok ? g.email : "", hobby: st.hobby || { name: "birding" }, goals: st.goals?.list?.length ? st.goals.list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
+  return { boss, board, desk, hours: [...hrs].sort((a, b) => a - b), hrs: { s: DAY_START, e: DAY_END }, duty: { ...dutyView, at: dt.back }, auto: st.auto || {}, next: NEXT, clips: st.clips || {}, place: PLACE, files, asks, past, can: abil, agreements: agr, papers: boss ? await papers() : null, searchOff: !sw, meets: !!env("RECALL_KEY"), lessons: { ...(st.lessons || {}), boss: rl.map((x) => x.r) }, rules: boss ? rl.slice().reverse() : [], know: kv, book: { got: bk, pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: jl, kpi: kp, aim: boss ? am : null, reviewDue: boss && rd, perf: boss ? st.perf?.list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: st.want || {}, me: { name: meRow.name }, now: st.now || {}, working: working(), holiday: holiday(), number: herLine(), email: g?.ok ? g.email : "", hobby: st.hobby || { name: "birding" }, goals: st.goals?.list?.length ? st.goals.list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, groups, feed };
 }
 // day and night are her usual desk. -text is her on the phone, -read is her reading and taking notes.
 export async function setClip(n: string, u: string) { const c = { ...(await get("clips", {})), [n]: u }; await set("clips", c); return c; }

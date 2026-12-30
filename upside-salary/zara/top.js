@@ -9,10 +9,10 @@ const tile = (g, c, n) => `<i class="lt-i" style="--a:${C[c][0]};--b:${C[c][1]}"
 // Agents are the apps: each one runs a whole side of the business. Everything about 1 agent sits behind her face.
 const SET = [['resume', 'Resume', 'cv', 'Who she is, her hours'], ['book', 'Culture book', 'book', 'How she acts, goals, rules'], ['files', 'Cabinet', 'cab', 'Everything she made or signed'], ['keys', 'Keys', 'key', 'What she can open'], ['payroll', 'Payroll', 'pay', 'What she costs']], OWN = ['owner', 'Back office', 'gear', 'Only you and Aneesh'];
 const NEW = [['person', 'Add a person', 'person', 'amber'], ['msg', 'Give Zara a job', 'chat', 'blue', 1]];
-const TITLE = { ...Object.fromEntries([...SET, OWN].map(x => [x[0], x[1]])), day: '', needs: 'Needs you', people: 'Contacts', screen: 'Her screen', todo: 'Her week', goals: 'Goals', diary: 'Rules', review: 'Reviews' };
+const TITLE = { ...Object.fromEntries([...SET, OWN].map(x => [x[0], x[1]])), day: '', needs: 'Needs you', pipe: 'Pipeline', people: 'Contacts', screen: 'Her screen', todo: 'Her week', goals: 'Goals', diary: 'Rules', review: 'Reviews' };
 let el = null, o = {}, s = { at: 'day', badge: 0 }, open = '', team = null;
-const url = k => k === 'jobs' ? o.base + '../jobs/' : k === 'day' ? o.base : k === 'people' ? o.base + '?f=all' : o.base + '?v=' + k;
-const link = (k, h, x = '') => `<a href="${url(k)}" ${k === 'jobs' ? 'target="_blank" rel="noopener"' : `data-go="${k}"`}${s.at === k ? ' aria-current="page"' : ''}${x}>${h}</a>`;
+const url = k => k === 'day' ? o.base : k === 'people' ? o.base + '?f=all' : o.base + '?v=' + k;
+const link = (k, h, x = '') => `<a href="${url(k)}" data-go="${k}"${s.at === k ? ' aria-current="page"' : ''}${x}>${h}</a>`;
 const sets = () => s.boss && !s.cust ? [...SET, OWN] : SET;
 const P = {
   new: () => `<h2>Create new</h2><ul class="lt-r">${NEW.filter(x => !x[4] || s.boss).map(([k, t, g, c]) => `<li>${/^(person|msg)$/.test(k) ? `<a href="${o.base}?new=${k}" data-new="${k}">` : `<a href="${url(k)}" data-go="${k}">`}${tile(g, c)}<span>${t}</span></a></li>`).join('')}</ul>`,
