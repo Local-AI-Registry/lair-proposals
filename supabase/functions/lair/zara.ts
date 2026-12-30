@@ -315,17 +315,16 @@ export async function lookUp(p: Any) {
   await setNow("research", `Reading up on ${p.name}`);
   const dom = String(p.email || "").split("@")[1] || "";
   const hint = [p.company, dom && !/gmail|yahoo|icloud|outlook|hotmail|aol/.test(dom) ? dom : "", p.how_met].filter(Boolean).join(", ");
-  const g = await gemini("z-lookup", { contents: [{ role: "user", parts: [{ text: `Search the public web for the professional profile of ${p.name}${hint ? ` (${hint})` : ""}${p.role === "boss" ? " of Lumis Cognition and Local AI Registry, Irvine CA" : ""}. Look for their LinkedIn headline, company page, talks and articles.
+  const g = await search("z-lookup", `Search the public web for the professional profile of ${p.name}${hint ? ` (${hint})` : ""}${p.role === "boss" ? " of Lumis Cognition and Local AI Registry, Irvine CA" : ""}. Look for their LinkedIn headline, company page, talks and articles.
 Only professional, public things. Never include a home address, family, health, religion, politics, money, legal trouble or anything a person would find creepy to hear back.
 If several people share this name and nothing ties one of them to the hint, match is "low" and everything else stays empty.
-Reply with JSON only: {"match":"high|low","headline":"","company":"","school":"","city":"","interests":[up to 3 professional or public interests],"recent":[up to 2 recent public things],"presents":"one line: how they present themselves and the tone they use"}` }] }], tools: [{ google_search: {} }] });
-  const f = g.ok ? J(g.text) : null; if (!f) return null;
-  const gm = g.j?.candidates?.[0]?.groundingMetadata || {};
-  const sources = (gm.groundingChunks || []).map((c: Any) => ({ t: String(c.web?.title || "").slice(0, 80), u: String(c.web?.uri || "") })).filter((s: Any) => s.t).slice(0, 5);
+Reply with JSON only: {"match":"high|low","headline":"","company":"","school":"","city":"","interests":[up to 3 professional or public interests],"recent":[up to 2 recent public things],"presents":"one line: how they present themselves and the tone they use"}`);
+  const f = g?.o; if (!g || !f) return null;
+  const sources = g.sources;
   if (!sources.length) f.match = "low";   // nothing real behind it
   const prof = f.match === "high" ? { match: "high", headline: String(f.headline || "").slice(0, 160), company: String(f.company || "").slice(0, 80), school: String(f.school || "").slice(0, 80), city: String(f.city || "").slice(0, 60), interests: (f.interests || []).slice(0, 3).map(String), recent: (f.recent || []).slice(0, 2).map(String), presents: String(f.presents || "").slice(0, 240), sources } : { match: "low" };
   await patch(p, { profile: prof, looked_up_at: nowIso(), ...(prof.match === "high" && !p.company && prof.company ? { company: prof.company } : {}) });
-  await log({ kind: "research", title: `Read up on ${p.name}`, body: prof.match === "high" ? [prof.headline, prof.school && "Went to " + prof.school, prof.presents].filter(Boolean).join(". ") : "Couldn't be sure which one is them, so I'll just ask.", person_id: p.id, data: { q: (gm.webSearchQueries || [p.name]).slice(0, 4), sources } });
+  await log({ kind: "research", title: `Read up on ${p.name}`, body: prof.match === "high" ? [prof.headline, prof.school && "Went to " + prof.school, prof.presents].filter(Boolean).join(". ") : "Couldn't be sure which one is them, so I'll just ask.", person_id: p.id, data: { q: g.q.length ? g.q : [p.name], sources } });
   return prof;
 }
 
@@ -404,16 +403,16 @@ export async function readUp(p: Any, given: Any = null, quiet = false): Promise<
   if (!bio) {
     if (await noSearch()) return null; if (!quiet) await setNow("research", `Reading up on ${p.name}`);
     const dom = String(p.email || "").split("@")[1] || "", hint = [p.company, dom && !/gmail|yahoo|icloud|outlook|hotmail|aol|live|me\.com|msn/.test(dom) ? dom : "", p.hint, p.email ? `email ${p.email}` : ""].filter(Boolean).join(", ");
-    const g = await gemini("z-lookup", { contents: [{ role: "user", parts: [{ text: `Search the public web for the work profile of ${p.name}${hint ? ` (${hint})` : ""}. Look for their LinkedIn headline, company page, talks and articles.
+    const g = await search("z-lookup", `Search the public web for the work profile of ${p.name}${hint ? ` (${hint})` : ""}. Look for their LinkedIn headline, company page, talks and articles.
 Only professional, public things. Never include a home address, age, family, health, religion, politics, money or legal trouble.
 If several people share this name and nothing ties one of them to the hint, sure is false and everything else stays empty. Never blend 2 people. Never guess.
-Reply with JSON only: {"sure":true or false,"role":"current job title","company":"","city":"City, ST where they work","years":number of years in this line of work or 0,"sells":"what they sell or do and to whom, under 15 words","school":"","jobs":[up to 4 past and present {"t":"title","o":"company","s":"start year","e":"end year or empty if now"}],"likes":[up to 3 professional or public interests],"presents":"1 line on the tone they use in public"}` }] }], tools: [{ google_search: {} }] });
-    const f = g.ok ? J(g.text) : null; if (!f) return null;
-    if (!(g.j?.candidates?.[0]?.groundingMetadata?.groundingChunks || []).length) f.sure = false;   // nothing real behind it
-    const gm = g.j?.candidates?.[0]?.groundingMetadata || {}; asked = (gm.webSearchQueries || [])[0] || `${p.name} ${p.company || ""}`.trim(); src = (gm.groundingChunks || []).map((c: Any) => ({ t: String(c.web?.title || "").slice(0, 80), u: String(c.web?.uri || "") })).filter((x: Any) => x.t).slice(0, 5);
+Reply with JSON only: {"sure":true or false,"role":"current job title","company":"","city":"City, ST where they work","years":number of years in this line of work or 0,"sells":"what they sell or do and to whom, under 15 words","school":"","jobs":[up to 4 past and present {"t":"title","o":"company","s":"start year","e":"end year or empty if now"}],"likes":[up to 3 professional or public interests],"presents":"1 line on the tone they use in public"}`);
+    const f = g?.o; if (!g || !f) return null;
+    if (!g.sources.length) f.sure = false;   // nothing real behind it
+    asked = g.q[0] || `${p.name} ${p.company || ""}`.trim(); src = g.sources;
     bio = cleanBio(f.sure ? { ...f, src: "Public web" } : { sure: false, src: "Public web" });
   }
-  const v = { ...bio, talk: await talkNote(p, bio) }; await set(bioKey(p.id), v);
+  const v = { ...bio, seen: src.length, talk: await talkNote(p, bio) }; await set(bioKey(p.id), v);
   if (bio.sure && !quiet) await log({ kind: "research", title: `Read up on ${p.name}`, body: [bio.role && `${bio.role}${bio.company ? " at " + bio.company : ""}`, bio.sells].filter(Boolean).join(". "), person_id: p.z?.id || null, data: { q: [asked || p.name], sources: src, inv: p.inv || null, ...(src.length ? await proof(asked, src).then((att) => att.length ? { att } : {}) : {}) } });
   return v;
 }
@@ -2101,11 +2100,14 @@ export async function sharedFile(k: string) {
 }
 
 /* ---------- her work day ---------- */
+// 2 steps, always. Asked for JSON and a search at once, Gemini answers from memory and sends back no sources, and then nothing it says can be
+// trusted. So first it searches and writes plain notes, which come with the pages it read. Then the notes become the JSON.
 async function search(kind: string, q: string) {
   if (await noSearch()) return null;
-  const g = await gemini(kind, { contents: [{ role: "user", parts: [{ text: q }] }], tools: [{ google_search: {} }] }); if (!g.ok) return null;
-  const gm = g.j?.candidates?.[0]?.groundingMetadata || {};
-  return { o: J(g.text), text: g.text, q: (gm.webSearchQueries || []).slice(0, 4), sources: (gm.groundingChunks || []).map((c: Any) => ({ t: String(c.web?.title || "").slice(0, 80), u: String(c.web?.uri || "") })).filter((s: Any) => s.t).slice(0, 5) };
+  const g = await gemini(kind, { contents: [{ role: "user", parts: [{ text: `Use Google Search now. Don't answer from memory.\n\n${q}\n\nFor this step only: no JSON. Write plain notes with every fact you found that helps, and which page each came from. If the pages don't answer it, say so.` }] }], tools: [{ google_search: {} }] }); if (!g.ok) return null;
+  const gm = g.j?.candidates?.[0]?.groundingMetadata || {}, sources = (gm.groundingChunks || []).map((c: Any) => ({ t: String(c.web?.title || "").slice(0, 80), u: String(c.web?.uri || "") })).filter((s: Any) => s.t).slice(0, 5);
+  const o = await ask(kind, "Turn notes from a web search into the JSON that was asked for. Use only facts in the notes. If the notes don't say it, leave it empty. Return JSON only.", `What was asked:\n${q}\n\nNotes from the search:\n${g.text.slice(0, 9000)}`, 1500, 0.2);
+  return { o, text: g.text, q: (gm.webSearchQueries || []).slice(0, 4), sources };
 }
 // "again" means 1 try used, "again 2" means 2. The third miss stops the job.
 const retry = (t: Any) => { const n = /^again/.test(t.result || "") ? Number(String(t.result).split(" ")[1] || 1) + 1 : 1; return n >= 3 ? { status: "failed", result: "Stopped after 3 tries.", done_at: nowIso() } : { status: "open", result: n === 1 ? "again" : `again ${n}` }; };
@@ -2378,7 +2380,7 @@ export async function dash(b: Any, meRow: Any) {
   // Read up on people now instead of 1 at a time, or keep what Daisy Chain already knows about them.
   if (b.action === "readup") {
     if (!boss) return { error: "Only Steve and Aneesh can do that." }; const all = await folks(), p = all.find((x) => x.id === b.id); if (!b.id) { const { data: B } = await db.from("zara_state").select("k").like("k", "bio:%").limit(1000), h = new Set((B || []).map((x: Any) => x.k.slice(4))); return { left: all.filter((x) => !h.has(x.id)).map((x) => ({ id: x.id, name: x.name })) }; }
-    if (!p) return { error: "I can't find that person." }; const v = await readUp(p, b.bio && typeof b.bio === "object" ? b.bio : null, !!b.quiet); return v ? { ok: true, sure: v.sure, role: v.role } : { error: "The search didn't come back. Try again." };
+    if (!p) return { error: "I can't find that person." }; const v = await readUp(p, b.bio && typeof b.bio === "object" ? b.bio : null, !!b.quiet); return v ? { ok: true, sure: v.sure, role: v.role, seen: v.seen } : { error: "The search didn't come back. Try again." };
   }
   // Which hiring sites the job is on. A boss says so. She never guesses.
   if (b.action === "site") {
