@@ -16,12 +16,12 @@ const nowIso = () => new Date().toISOString();
 const PT = (d = new Date()) => new Date(d.toLocaleString("en-US", { timeZone: "America/Los_Angeles" }));
 const when = (s: string) => new Date(s).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 export const PLACE = "Irvine, California";
-// Her fixed bills, read from each account on Dec 29, 2026. "biz" is the price on a plan meant for business use.
-const BILLS = [
-  { t: "Phone and texting", now: 39, biz: 89, s: "Blooio. Her number is included.", b: "Blooio Commercial Shared. The plan now is for personal use." },
-  { t: "Web pages", now: 1.87, biz: 3, s: "GitHub, this month so far.", b: "DigitalOcean, where our main site lives." },
-  { t: "Database", now: 0, biz: 25, s: "Supabase free plan. No backups.", b: "Supabase Pro. Backed up every day." },
-  { t: "Email", now: 0, biz: 0, s: "Resend free plan, 3,000 a month.", b: "Resend free plan, 3,000 a month." },
+// Her fixed bills, read from each account on the day below. Change both together.
+const BILLS_ON = "Dec 29", BILLS = [
+  { t: "Phone and texting", now: 328, s: "Blooio. New number $289, old number $39." },
+  { t: "Database", now: 25, s: "Supabase Pro. Backed up every day." },
+  { t: "Web pages", now: 1.87, s: "GitHub, this month so far." },
+  { t: "Email", now: 0, s: "Resend free plan, 3,000 a month." },
 ];
 const RATE = 0.25, CAP = 2;
 // When she answers people. A boss can change it on her resume page (zara_state "hours"). Read again at most once a minute.
@@ -862,7 +862,7 @@ async function meetWrap(m: Any) {
   const { data: L } = await db.from("zara_events").select("title,body,at").eq("kind", "meet_line").eq("thread", m.id).order("id").limit(4000);
   const { data: boss } = await db.from("zara_people").select("*").eq("id", m.boss).maybeSingle();
   if (!L?.length) { await log({ kind: "failed", title: "No notes from that meeting", body: "I never heard anyone talk. I may not have been let in.", person_id: m.boss }); if (boss) await textPerson(boss, "Hey, I couldn't get notes from that meeting... I don't think anyone let me in. Sorry about that!"); return; }
-  const hrs = Math.max(0.1, (Date.parse(L[L.length - 1].at) - Date.parse(L[0].at)) / 36e5); await db.from("ob_ai_usage").insert({ kind: "meet", cost_usd: Math.round(hrs * 0.75 * 1e4) / 1e4 });
+  const hrs = Math.max(0.1, (Date.parse(L[L.length - 1].at) - Date.parse(L[0].at)) / 36e5); await db.from("ob_ai_usage").insert({ kind: "meet", cost_usd: Math.round(hrs * 0.65 * 1e4) / 1e4 });
   const all = L.map((x: Any) => `${x.title}: ${x.body}`).join("\n"), cut = all.length > 90000 ? all.slice(0, 45000) + "\n[middle left out]\n" + all.slice(-45000) : all;
   const o = await ask("meet-notes", `You write meeting notes for Zara Fontaine. Plain short words. Only what was really said. ${QUOTED}\nReturn JSON only: {"title":"6 words or fewer","summary":"3 to 5 short sentences","decisions":[up to 6 short strings],"todos":[up to 10 {"who":"name","what":"short"}],"mood":"one line on how people seemed","text":"a casual text to ${firstName(boss?.name || "your boss")} from Zara: the 1 or 2 things that matter most, 2 short sentences"}`, cut, 1800, 0.3);
   if (!o) { await log({ kind: "failed", title: "Couldn't write up the meeting", body: "I have every line saved. I'll need another try.", person_id: m.boss }); return; }
@@ -1939,7 +1939,7 @@ async function abilities() {
     { id: "web", on: !off, name: "Search the web", why: off ? "Google needs billing turned on for this." : "She can look things up.", btn: "Turn on billing", link: "https://aistudio.google.com/projects" },
     { id: "groups", on: !!ownLine(), name: "Get group texts you start", why: ownLine() ? "Add her to any group and she'll see it." : "Her number is shared, so she only gets groups she starts. Her own line costs more. For now, text her the name and she'll reach out.", btn: "See the plans", link: "https://blooio.com/pricing" },
     { id: "meet", on: !!env("RECALL_KEY") && !badMeet, name: "Join meetings", why: badMeet ? "Recall.ai didn't take her key. Make a new one and save it again." : env("RECALL_KEY") ? "Text her the link and she'll take notes." : "She needs a Recall.ai account key first.", btn: "Get a key", link: "https://www.recall.ai" },
-    { id: "tools", on: true, name: "Build small tools", why: "Calculators, checklists and other 1 page tools. Text her what you need." },
+    { id: "tools", on: true, name: "Make tools for reps", why: "Pay calculators, scripts and checklists. Text her what you need." },
     { id: "post", on: true, name: "Post jobs", why: "Approved posts go live on our jobs page, where Google can find them. Free." },
     { id: "call", on: false, soon: true, name: "Make phone calls", why: "Not built yet." },
   ];
@@ -2333,7 +2333,7 @@ export async function dash(b: Any, meRow: Any) {
     energy: Math.max(0, Math.min(100, Math.round(bud.left / CAP * 100))), refill: nextHour(), breath: Date.parse(rest.until || 0) > Date.now() ? rest.until : "", tired: bud.left < 0.03, idle: did1,
   };
   // What she costs us this calendar month. AI is counted from the tokens at Google's paid prices, though the key is on the free plan.
-  const cost = { ai: dt.spent, cap: dt.cap, caps: CAPS, month: monthName(), bills: BILLS }, off = (m: Any) => offLine({ ...dt, mode: m, back: m === "away" && dt.mode !== "away" ? backDay(7) : dt.back }, "Dana");
+  const cost = { ai: dt.spent, cap: dt.cap, caps: CAPS, month: monthName(), bills: BILLS, on: BILLS_ON }, off = (m: Any) => offLine({ ...dt, mode: m, back: m === "away" && dt.mode !== "away" ? backDay(7) : dt.back }, "Dana");
   const dutyView = { mode: dt.mode, back: dt.back ? dayName(dt.back) : "", cover: dt.cover, covers: Object.entries(TEAM_PHONES).map(([k, v]) => [k, firstName(v.name)]), away: off("away"), gone: off("gone"), days: [1, 3, 7, 14].map((n) => [n, dayName(backDay(n))]) };
   const desk = dsk;
   // The hours she really worked in the last 7 days, from what she did and every time she had to think.
