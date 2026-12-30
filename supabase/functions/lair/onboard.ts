@@ -808,6 +808,12 @@ async function obSendDash(inv: any) {
     `Hi, ${f}. Your dashboard is ready.\n\nYour booking link, leads and training are all in one place. You already signed with us, so there's nothing to fill out. Your pay stays the same.\n\n${invLink(inv).replace("https://", "")}\n\nLocal AI Registry and Lumis Cognition`, inv.invited_by_email || "");
 }
 // Says hello to someone who was added quietly: their number goes live, then one text and one email.
+// Finds the person we already have: same email, same mobile, or the same mobile held back until someone says hello.
+export async function sameOne(email: string, phone: string, not = "") {
+  const { data } = await db.from("ob_invites").select("id,name,email,phone,signed_at,terms,notes,profile").eq("archived", false).limit(5000), e = String(email || "").trim().toLowerCase(), n = phone ? normPhone(phone) : "";
+  return (data || []).find((i: any) => i.id !== not && (e && String(i.email || "").trim().toLowerCase() === e || /^\+1\d{10}$/.test(n) && [i.phone, i.profile?.held?.phone].some((x) => x && normPhone(x) === n))) || null;
+}
+const twinLine = (i: any) => `We already have ${i.name}. Look in Contacts.${i.profile?.held ? " Nobody has said hello yet, so tap Say hello there." : ""} Nothing was sent.`;
 async function obHello(inv: any) {
   const held = inv.profile?.held || {}, profile = { ...(inv.profile || {}) }; delete profile.held;
   const phone = inv.phone || held.phone || "";
@@ -1522,7 +1528,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
   }
   if (route === "ob-terms") return json(req, { fields: OB_TERMS });
 
-  if (["ob-invite", "ob-hello", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-reply", "ob-calendly-setup", "ob-suggest", "ob-ai-status", "ob-ai-topup", "ob-team", "ob-confirm", "ob-audit-clear", "ob-log"].includes(route)) {
+  if (["ob-invite", "ob-hello", "ob-list", "ob-detail", "ob-update", "ob-resend", "ob-hook-setup", "ob-delete", "ob-merge", "ob-reply", "ob-calendly-setup", "ob-suggest", "ob-ai-status", "ob-ai-topup", "ob-team", "ob-confirm", "ob-audit-clear", "ob-log"].includes(route)) {
     const me = await obSession(req);
     if (!me) return json(req, { error: "Please sign in again." }, 401);
     if (!await leaderOf(me.email)) return json(req, { error: NOT_OPEN }, 403);
@@ -1536,10 +1542,10 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const emp_type = b.emp_type === "W-2" ? "W-2" : "1099";
       const role = ["Sales rep", "Referral partner"].includes(b.role) ? b.role : "Sales rep";
       const row = { token: token().slice(0, 32), name, first_name: firstName(name), email: em, phone: phone ? normPhone(phone) : "", emp_type, role, invited_by_email: me.email, invited_by_name: me.name, notes: s("notes", 2000), terms: cleanTerms({ ...(b.terms || {}), kept: 0 }) };
+      // 1 record per person. Same email or same number means we already have them, so nothing is saved and nothing goes out.
+      const twin = await sameOne(em, row.phone); if (twin) return json(req, { error: twinLine(twin), dup: twin.id }, 409);
       if (b.ext) {
         // Someone who already has a deal with us. Signed elsewhere (ext.signed is the date) or still to sign. "load" adds them quietly.
-        const { data: dup } = await db.from("ob_invites").select("id,name").ilike("email", em.replace(/([%_\\])/g, "\\$1")).eq("archived", false).limit(1);
-        if (dup && dup.length) return json(req, { error: `${dup[0].name} is already in here.` }, 409);
         const on = String(b.ext.signed || ""), where = String(b.ext.where || "PandaDoc").trim().slice(0, 60);
         if (on && (!/^\d{4}-\d\d-\d\d$/.test(on) || Date.parse(on) > Date.now())) return json(req, { error: "Check the date they signed." }, 400);
         const signed_at = on ? new Date(on + "T20:00:00Z").toISOString() : null;
@@ -1556,11 +1562,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
         await slack(`${me.name} added ${name} to Sales Ops.${on ? " Already signed, so Zara just said hello and sent their dashboard." : " They still need to sign."}`);
         return json(req, { invite: h || x, link: invLink(h || x) });
       }
-      // 1 record per person. Someone waiting for a hello gets this invite on the record they already have, and a deal they already had stays as it is. Anyone further along is already in.
-      const { data: had } = await db.from("ob_invites").select("id,name,profile,signed_at,terms").ilike("email", em.replace(/([%_\\])/g, "\\$1")).eq("archived", false).limit(1), h0 = had?.[0];
-      if (h0 && (!h0.profile?.held || h0.signed_at)) return json(req, { error: `${h0.name} is already in here.${h0.profile?.held ? " Open them and tap Say hello." : ""} Nothing was sent.` }, 409);
-      let prof: any = null; if (h0) { prof = { ...h0.profile }; row.phone ||= normPhone(prof.held.phone || "") || ""; delete prof.held; }
-      const { data: inv, error } = h0 ? await db.from("ob_invites").update({ ...row, ...(h0.terms?.kept ? { terms: h0.terms } : {}), profile: prof, sent_at: new Date().toISOString() }).eq("id", h0.id).select().single() : await db.from("ob_invites").insert(row).select().single();
+      const { data: inv, error } = await db.from("ob_invites").insert(row).select().single();
       if (error || !inv) return json(req, { error: "Could not save the invite." }, 500);
       const ok = await obSendInvite(inv);
       const texted = inv.phone ? await obText(inv, obSms(inv)) : false;
@@ -1636,6 +1638,22 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       }
       const ok = await obText(inv, text, false, 2, me?.email || "");
       return json(req, ok ? { ok: true } : { error: smsWhy(LAST_SMS_ERR) }, ok ? 200 : 502);
+    }
+    if (route === "ob-merge") {
+      // 2 records for 1 person become 1. Everything said, every lead and every note moves to the one that stays. The other is put away, never erased.
+      const b = JSON.parse((await req.text()) || "{}"), one = async (id: any) => (await db.from("ob_invites").select("*").eq("id", String(id || "")).eq("archived", false).maybeSingle()).data as any;
+      if (!["steve", "aneesh"].includes(await leaderOf(me.email))) return json(req, { error: "Only Steve and Aneesh can do that." }, 403);
+      const keep = await one(b.keep), gone = await one(b.gone); if (!keep || !gone || keep.id === gone.id) return json(req, { error: "Pick 2 different people." }, 400);
+      const twin = await sameOne(gone.email, gone.phone || gone.profile?.held?.phone || "", gone.id); if (twin?.id !== keep.id) return json(req, { error: "Those 2 don't share an email or a number. Nothing changed." }, 409);
+      if (gone.signed_at) return json(req, { error: `Keep the one ${firstName(gone.name)} signed. Nothing changed.` }, 409);
+      for (const t of ["ob_events", "ob_leads"]) { const { error } = await db.from(t).update({ invite_id: keep.id }).eq("invite_id", gone.id); if (error) return json(req, { error: "It didn't finish. Try again. Nothing was lost." }, 500); }
+      const { profile: gp } = gone, prof: any = { ...(gp || {}), ...(keep.profile || {}) }; if (!keep.profile?.held) delete prof.held;
+      const { error: e1 } = await db.from("ob_invites").update({ profile: prof, phone: keep.phone || (keep.profile?.held ? "" : gone.phone || gp?.held?.phone || ""), notes: [...new Set([keep.notes, gone.notes].map((x: any) => String(x || "").trim()).filter(Boolean))].join("\n").slice(0, 4000) }).eq("id", keep.id); if (e1) return json(req, { error: "It didn't finish. Try again. Nothing was lost." }, 500);
+      const { data: bios } = await db.from("zara_state").select("k,v").in("k", [`bio:${keep.id}`, `bio:${gone.id}`]), kb = bios?.find((x: any) => x.k === `bio:${keep.id}`), gb = bios?.find((x: any) => x.k === `bio:${gone.id}`); if (gb?.v?.sure && !kb?.v?.sure) await db.from("zara_state").upsert({ k: `bio:${keep.id}`, v: gb.v });
+      const { data: zp } = await db.from("zara_people").select("id,invite_id").in("invite_id", [keep.id, gone.id]), zk = zp?.find((x: any) => x.invite_id === keep.id), zg = zp?.find((x: any) => x.invite_id === gone.id);
+      if (zg && zk) { await db.from("zara_events").update({ person_id: zk.id }).eq("person_id", zg.id); await db.from("zara_people").update({ invite_id: null, email: null }).eq("id", zg.id); } else if (zg) await db.from("zara_people").update({ invite_id: keep.id }).eq("id", zg.id);
+      await db.from("ob_invites").update({ archived: true, profile: { ...(gp || {}), merged: { into: keep.id, by: me.name, at: new Date().toISOString() } } }).eq("id", gone.id);
+      return json(req, { ok: true, said: `${keep.name} is 1 person now.` });
     }
     if (route === "ob-delete") {
       // Delete forever: only invites already canceled, and never a signed agreement.

@@ -372,7 +372,8 @@ document.addEventListener('click', e => {
   else if ('again' in d) { if (!t.classList.contains('sure')) { t.classList.add('sure'); t.textContent = 'Tap again to send'; return; } t.disabled = true; api('ob-resend', { id: i.id }).then(j => say('p' + i.id, j.ok ? j.texted ? 'Email and text sent.' : 'Email sent.' : 'The email didn’t send. Try again.', !j.ok)).catch(x => say('p' + i.id, x.message, true)); }
   else if ('notes' in d) { const v = $('#tn').value; t.disabled = true; api('ob-update', { id: i.id, notes: v }).then(() => { i.notes = v; $('#tn').defaultValue = v; t.textContent = 'Saved'; }).catch(x => { t.textContent = x.message; }).finally(() => { t.disabled = false; }); }
 });
-const addP = ZaraAdd($('#addb'), { esc, api, done: shut => { listAt = 0; lastFeed = ''; load(); if (shut) $('#addd').close(); } }), openAdd = () => { addP.open(); $('#addd').showModal(); };
+const addP = ZaraAdd($('#addb'), { esc, api, done: (shut, id) => { listAt = 0; lastFeed = ''; load(); if (shut) $('#addd').close(); if (id) pick(id); },
+  find: (em, ph) => { const n = x => String(x || '').replace(/\D/g, '').slice(-10), e = String(em || '').toLowerCase(); return D.people.find(p => !p.gone && (inv(p) || /boss|team/.test(p.role)) && (e && String(p.email || '').toLowerCase() === e || ph && [p.phone, inv(p)?.phone, inv(p)?.profile?.held?.phone].some(x => n(x) === ph))) || null; } }), openAdd = () => { addP.open(); $('#addd').showModal(); };
 $('#addx').onclick = () => $('#addd').close();
 $('#addd').addEventListener('click', e => { if (e.target === $('#addd')) $('#addd').close(); });
 /* what waits for a yes, and what isn't turned on */

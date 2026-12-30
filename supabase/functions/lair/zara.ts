@@ -8,7 +8,7 @@
 // Money: every AI call is logged in ob_ai_usage. She earns $0.25 each hour, day and night, and unused money carries
 // forward, up to $2. Work she starts herself stops when it is spent. On top of that sits a hard monthly cap ($25 unless a
 // boss changes it). At the cap every AI call of hers stops, and she tells people she's off until the 1st (see duty()).
-import { aiAsk, places, aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem, cleanTerms, wake, missed, mailMate, herLine, isHers, ownLine, lineKeys, hookUp } from "./onboard.ts";
+import { sameOne, aiAsk, places, aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem, cleanTerms, wake, missed, mailMate, herLine, isHers, ownLine, lineKeys, hookUp } from "./onboard.ts";
 
 type Any = any;
 const J = (t: string) => { try { return JSON.parse(String(t || "").replace(/^[\s\S]*?```(?:json)?\s*([\s\S]*?)```[\s\S]*$/, "$1").replace(/^[^{[]*/, "").replace(/[^}\]]*$/, "")); } catch { return null; } };
@@ -670,7 +670,7 @@ export async function carry(inv: Any): Promise<number> {
 }
 async function carryAll() { const { data } = await db.from("ob_invites").select("id,phone").eq("archived", false).limit(500); let n = 0; for (const i of data || []) n += await carry(i).catch(() => 0); return n; }
 async function startRep(p: Any, terms: Any = null, known: Any = null) {
-  const { data: old } = await db.from("ob_invites").select("*").or(`email.eq.${String(p.email).replace(/[,()"\\]/g, "")}${p.phone ? `,phone.eq.${p.phone}` : ""}`).eq("archived", false).limit(1);
+  const twin = known ? null : await sameOne(p.email || "", p.phone || ""), old = twin ? (await db.from("ob_invites").select("*").eq("id", twin.id)).data : [];
   let inv = known || old?.[0], woke = false; const isNew = !inv;
   // On file but nobody had said hello, or it had no phone: this is their hello.
   if (inv && !inv.signed_at && terms) { inv.terms = cleanTerms({ ...terms, kept: inv.terms?.kept ? 1 : 0 }); await db.from("ob_invites").update({ terms: inv.terms }).eq("id", inv.id); }
