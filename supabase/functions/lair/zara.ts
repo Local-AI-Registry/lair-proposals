@@ -541,8 +541,14 @@ export async function callEvent(type: string, d: Any): Promise<void> {
 }
 const tel1 = (x: string) => { const n = normPhone(String(x || "")); return /^\+1\d{10}$/.test(n || "") ? `(${n!.slice(2, 5)}) ${n!.slice(5, 8)}-${n!.slice(8)}` : "a hidden number"; };
 // She calls someone. Bosses and teammates any time. Anyone else only when a boss says they agreed to a call, in their daytime.
+// A person's id on her page. Someone we invited who never texted her has no record of their own yet, so they get one now.
+async function byId(id: string): Promise<Any> {
+  if (!id.startsWith("i:")) return (await db.from("zara_people").select("*").eq("id", id).maybeSingle()).data;
+  const { data: i } = await db.from("ob_invites").select("id,name,phone,email,profile").eq("id", id.slice(2)).eq("archived", false).maybeSingle(); if (!i || i.profile?.held) return null;
+  const { data: had } = await db.from("zara_people").select("*").eq("invite_id", i.id).limit(1); return had?.[0] || await person({ phone: i.phone, email: i.email, name: i.name }, { role: "rep", status: "started", invite_id: i.id });
+}
 export async function dial(boss: Any, meRow: Any, b: Any): Promise<Any> {
-  const p = b.id ? (await db.from("zara_people").select("*").eq("id", +b.id).maybeSingle()).data : await person({ email: String(meRow.email).toLowerCase() }), to = p?.phone ? normPhone(p.phone) : ""; if (!p || !/^\+1\d{10}$/.test(to || "")) return { error: "I don't have a phone number for them." };
+  const p = b.id ? await byId(String(b.id)) : await person({ email: String(meRow.email).toLowerCase() }), to = p?.phone ? normPhone(p.phone) : ""; if (!p || !/^\+1\d{10}$/.test(to || "")) return { error: "I don't have a phone number for them." };
   const us = /boss|team/.test(p.role), own = p.id === boss.id, n = firstName(p.name) || "there", why = human(String(b.why || ""), 200);
   if (!us) { if (p.opted_out) return { error: `${n} asked us to stop, so I won't call.` }; if (b.ok !== true) return { error: `Did ${n} say a call is OK? AI calls need their yes first.` }; if (!why) return { error: "Tell me what the call is about." }; const h = +new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", hour12: false }) % 24; if (h < 9 || h >= 16) return { error: "I call people between 9am and 4pm our time, so it's never too early or too late where they are." }; }
   if ((await duty()).mode !== "on") return { error: "I'm off right now. Turn me back on first." }; if (await callsToday() >= CALLS_DAY) return { error: "I've made a lot of calls today. Try again tomorrow." };
@@ -2574,7 +2580,7 @@ export async function dash(b: Any, meRow: Any) {
     const p = await person({ email: String(meRow.email).toLowerCase() }), text = String(b.text || "").trim().slice(0, 2000); if (!text || !p) return { error: "Type a message." };
     await log({ kind: "text_in", title: `${p.name} wrote from the dashboard`, body: text, person_id: p.id, data: { app: true } });
     const cmd = await command(p, text), dn = cmd ? null : await duty(), r = cmd || (dn && (dn.mode === "cap" || dn.mode === "gone") ? bossLine(dn) : await bossAI(p, text, "app")); await log({ kind: "text_out", title: `Answered ${firstName(p.name)}`, body: r, person_id: p.id, data: { app: true, by: "ai" } });
-    return { ok: true, reply: r };
+    return { ok: true, reply: r || "On it." };
   }
   if (b.action === "connect") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; const url = await connectUrl(); return url ? { url } : { error: "Google sign-in isn't set up yet." }; }
   if (["decide", "answer", "put", "doc", "share", "auto", "review", "duty", "cap"].includes(b.action) && !boss) return { error: "Only Steve and Aneesh can do that." };

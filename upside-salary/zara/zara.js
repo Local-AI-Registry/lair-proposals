@@ -116,7 +116,7 @@ function convo(p, T0) {
 const evs = p => p.group ? [] : D.feed.filter(e => e.person_id === p.id || p.invite_id && e.data?.inv === p.invite_id).reverse();
 const toEnd = () => { const b = box1(); if (b) b.scrollTop = b.scrollHeight; };
 function talk() {
-  const p = P(sel); $('#talk').hidden = !p; $('#day').hidden = !!p || view !== 'day'; $('#needs').hidden = !!p || view !== 'needs'; $('#files').hidden = !!p || view !== 'files'; $('#room').hidden = !!p || !ROOM.test(view); $('#app').classList.toggle('open', !!p); $('#tell').hidden = !!p || !D.boss || view !== 'day'; if (p) { step(p); detail(p); } else { $('#step').hidden = true; talkP = ''; if ($('#inf').open) $('#inf').close(); } if (!p) return;
+  const p = P(sel); $('#talk').hidden = !p; $('#day').hidden = !!p || view !== 'day'; $('#needs').hidden = !!p || view !== 'needs'; $('#files').hidden = !!p || view !== 'files'; $('#room').hidden = !!p || !ROOM.test(view); $('#app').classList.toggle('open', !!p); if (p) { step(p); detail(p); } else { $('#step').hidden = true; talkP = ''; if ($('#inf').open) $('#inf').close(); } if (!p) return;
   const T0 = timeline(p, evs(p)), n = first(p.name), lastIn = [...T0].reverse().find(x => x.in), can = !$('#step').hidden, [jk] = jump(p);
   const top = `<button type="button" id="bk" aria-label="Back">${I(ic.back)}</button>${p.group ? avs(p) : av(p)}<div><b>${esc(p.name || tel(p.phone))}</b><span>${p.group ? `Group text, ${p.who.length} people and Zara` : lastIn ? `Last reply ${esc(short(lastIn.at))}` : esc(ROLE[p.role] || '')}</span></div>${p.group ? '' : `<button type="button" class="b2 kin" data-info>Details${jk === 'n' ? '' : '<i></i>'}</button>`}${can ? `<button type="button" class="${inn === p.id ? 'b2 on' : 'pill'} kj" data-jump>${inn === p.id ? 'Step out' : 'Jump in'}</button>` : ''}`;
   const el = $('#talk'), html = [top, convo(p, T0)], fresh = talkP !== p.id || !el.children.length;
@@ -573,7 +573,6 @@ function rooms(force) { const el = $('#room'); if (!ROOM.test(view)) { el.datase
 const hrsOf = () => D.hrs || { s: 9, e: 17 }, hr1 = h => `${(h + 11) % 12 + 1} ${h < 12 ? 'AM' : 'PM'}`;
 window.ZaraData = () => D; window.ZaraApi = b => api('ob-zara', b); window.ZaraLoad = () => load(true); window.ZaraHero = () => { if (D) hero(); };
 function hero() {
-  const vc = $('#vcall'); if (vc) vc.hidden = !D.boss || !!(D.duty && D.duty.mode !== 'on');
   let n = D.now || {}, age = Date.now() - Date.parse(n.at || 0), k = POSE[n.doing] && n.doing !== 'off' ? n.doing : 'desk', line = n.doing === 'off' ? '' : n.line; const z = zone(), late = !D.working, idle = idle1();
   if (!line || /^(At my desk|Working late)$/.test(line) || age > HOLDS(n.doing)) { k = 'desk'; line = idle; }
   const offd = D.duty && D.duty.mode !== 'on'; if (offd) { k = 'desk'; line = D.duty.mode === 'gone' ? 'Off the team' : `Off until ${D.duty.back.split(', ').slice(-1)[0]}`; }
@@ -595,7 +594,6 @@ function hero() {
   $('#reach').innerHTML = `<a href="tel:${esc(D.number)}">${I(ic.call)}${esc(tel(D.number))}</a><a href="mailto:${esc(mail)}">${I(ic.mail)}${esc(mail)}</a>`;
 }
 setInterval(() => { const x = $('#lnow'); if (x && D) x.textContent = clock(Date.now()) + ' ' + zone(); }, 1e4);
-const note = m => { $('#say').value = ''; $('#say').placeholder = m; };
 function draw(force) { asCust(); hero(); const k = JSON.stringify([D.feed[0]?.id, D.feed.length, D.chats.map(g => g.msgs.at(-1)?.id), D.people.map(p => [p.id, p.mood?.at, p.name, p.bio?.at, p.talk?.at]), D.goals, D.tasks, D.budget.left, D.board, D.desk, D.know?.got, D.rules, D.book?.got, D.jobs, D.perf, D.want, D.kpi, D.reviewDue, D.duty?.mode, D.now?.line, sel, filt, view, open, msg, D.asks, D.files.map(f => [f.id, f.ver, f.state, f.seen, f.cmts?.length]), D.can, D.agreements, D.papers?.length, D.past.length, who, listAt]); if (k === lastFeed) return; lastFeed = k; people(); views(); if (!sel) { bar(); jobs(); feed(); needs(force); files(force); rooms(force); } talk(); insight(); mark1(); dock(); }
 /* ---------- going back ----------
    Every place you can be (a room, a file, a person, a page of the book) is 1 stop. The browser hears about each stop, so Back,
@@ -638,7 +636,7 @@ function load(force) { return Promise.all([api('ob-zara', {}), list()]).then(([j
   for (const i of Object.values(L)) if (i.archived) D.people.push({ id: 'i:' + i.id, name: i.name, role: 'rep', phone: i.phone, email: i.email, invite_id: i.id, profile: {}, mood: {}, mem: {}, gone: true, stage: 'Canceled', knows: `${i.invited_by_name || 'The team'} invited them. The invite was canceled.` });
   if (me0.get('p')) { const p = D.people.find(p => p.invite_id === me0.get('p')); if (p) { sel = p.id; talkH = []; if (innerWidth < 760) $('#app').dataset.tab = 'day'; } } if (WHO.some(w => w[0] === me0.get('f'))) { who = me0.get('f'); if (innerWidth < 760) $('#app').dataset.tab = 'people'; } if (me0.get('p') || me0.get('f')) { me0 = new URLSearchParams(); }
   const ml = me0.get('mail'); if (ml && D.boss) { me0.delete('mail'); view = 'owner'; open = 0; const M = { ok: 'Her inbox is on. Every email shows up here now.', wrong: 'That was a different account, so nothing was linked. Pick zara@localairegistry.com and check the Gmail box.', cancelled: 'Google didn’t finish, so nothing was linked. Try the button again.', off: 'Google sign-in isn’t set up yet.' }; msg = { k: 'top', t: M[ml] || M.cancelled, bad: ml !== 'ok' }; lastFeed = ''; }
-  $('#app').hidden = false; draw(force); enter(); const nw = me0.get('new'); if (nw) { me0.delete('new'); nw === 'person' ? $('#add').click() : $('#say').focus(); } }).catch(e => { if (S && !D) { gate(); $('#gerr').textContent = e.message; } }); }
+  $('#app').hidden = false; draw(force); enter(); const nw = me0.get('new'); if (nw) { me0.delete('new'); nw === 'person' ? $('#add').click() : actBar?.focus(); } }).catch(e => { if (S && !D) { gate(); $('#gerr').textContent = e.message; } }); }
 // Every open tab used to pull her whole day 4 times a minute. Now it asks if anything changed first, and pulls it all every 10 minutes at most.
 let beat = '', full = 0; const loop = () => { clearInterval(timer); timer = setInterval(() => { if (S && !document.hidden && !busy) api('ob-zara', { action: 'beat' }).then(j => { if (j.v && j.v === beat && Date.now() - full < 6e5) return; beat = j.v || ''; full = Date.now(); return load(); }).catch(() => {}); }, 15000); };
 /* you walk into her office: the door opens once her day has loaded */
@@ -665,8 +663,7 @@ const goHome = () => { view = 'day'; open = 0; msg = {}; lastFeed = ''; pick('')
 const seek = on => { const b = $('.cth'); b.classList.toggle('sk', on); $('#sq').setAttribute('aria-expanded', on); $('#sq').setAttribute('aria-label', on ? 'Close search' : 'Search contacts'); if (on) $('#q').focus(); else if ($('#q').value) { $('#q').value = ''; people(); } };
 $('#sq').onclick = () => seek(!$('.cth').classList.contains('sk')); $('#q').onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); seek(false); $('#sq').focus(); } }; $('#fnow').onclick = () => { who = 'all'; by = ''; people(); };
 $('#q').oninput = people; $('#who').onchange = e => { const v = e.target.value; by = v.startsWith('by:') ? v.slice(3) : ''; who = by ? 'all' : v; e.target.blur(); people(); };
-LumisTop.mount($('#top'), { base: './', spa: 1, api: p => api(p, {}), make: k => { if (k === 'person') $('#add').click(); else { goHome(); setTimeout(() => $('#say')?.focus(), 30); } return true; }, out: () => { S = null; D = null; sel = ''; lastFeed = ''; try { localStorage.removeItem('ob_sess'); } catch (e) {} gate(); } });
-$('#tell').onsubmit = e => { e.preventDefault(); const t = $('#say').value.trim(); if (!t || busy) return; busy = 1; $('#tell').classList.add('busy'); $('#say').value = ''; $('#say').placeholder = 'Zara is reading it'; api('ob-zara', { action: 'tell', text: t }).then(() => { $('#say').placeholder = 'Tell Zara what to do'; return load(); }).catch(x => { $('#say').value = t; $('#say').placeholder = x.message; }).finally(() => { busy = 0; $('#tell').classList.remove('busy'); }); };
+var actBar = null; LumisTop.mount($('#top'), { base: './', spa: 1, api: p => api(p, {}), act: el => { actBar = ZaraAct(el, { esc, api, av, D: () => D, pick, load: () => load(), add: openAdd }); }, out: () => { S = null; D = null; sel = ''; lastFeed = ''; try { localStorage.removeItem('ob_sess'); } catch (e) {} gate(); } });
 ZaraOffice.turn(+me0.get('g') || 0); tab(view); if (S) { load(); loop(); } else gate();
 })();
 

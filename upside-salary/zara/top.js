@@ -1,4 +1,4 @@
-/* The top bar, shared by every Sales Ops page. It works like iCloud: a plus, an app grid and a face.
+/* The top bar, shared by every Sales Ops page. It works like iCloud: an app grid and a face. The middle is the action bar (act.js), on her own page.
    The grid is your agents: they're the apps. The face is the agent you're with, and everything about her is behind it.
    LumisTop.mount(el, {base, api, spa}) draws it once. LumisTop.set({...}) updates it: at, title, boss, badge, status, me. */
 window.LumisTop = (() => {
@@ -8,31 +8,29 @@ const C = { blue: ['#5a97ff', '#1f5be0'], red: ['#ff8a70', '#d63b22'], amber: ['
 const tile = (g, c, n) => `<i class="lt-i" style="--a:${C[c][0]};--b:${C[c][1]}">${svg(G[g])}${n ? `<em class="lt-n">${n}</em>` : ''}</i>`;
 // Agents are the apps: each one runs a whole side of the business. Everything about 1 agent sits behind her face.
 const SET = [['resume', 'Resume', 'cv', 'Who she is, her hours'], ['book', 'Culture book', 'book', 'How she acts, goals, rules'], ['files', 'Cabinet', 'cab', 'Everything she made or signed'], ['keys', 'Keys', 'key', 'What she can open'], ['payroll', 'Payroll', 'pay', 'What she costs']], OWN = ['owner', 'Back office', 'gear', 'Only you and Aneesh'];
-const NEW = [['person', 'Add a person', 'person', 'amber'], ['msg', 'Give Zara a job', 'chat', 'blue', 1]];
 const TITLE = { ...Object.fromEntries([...SET, OWN].map(x => [x[0], x[1]])), day: '', needs: 'Needs you', pipe: 'Pipeline', people: 'Contacts', screen: 'Her screen', todo: 'Her week', goals: 'Goals', diary: 'Rules', review: 'Reviews' };
 let el = null, o = {}, s = { at: 'day', badge: 0 }, open = '', team = null;
 const url = k => k === 'day' ? o.base : k === 'people' ? o.base + '?f=all' : o.base + '?v=' + k;
 const link = (k, h, x = '') => `<a href="${url(k)}" data-go="${k}"${s.at === k ? ' aria-current="page"' : ''}${x}>${h}</a>`;
 const sets = () => s.boss && !s.cust ? [...SET, OWN] : SET;
 const P = {
-  new: () => `<h2>Create new</h2><ul class="lt-r">${NEW.filter(x => !x[4] || s.boss).map(([k, t, g, c]) => `<li>${/^(person|msg)$/.test(k) ? `<a href="${o.base}?new=${k}" data-new="${k}">` : `<a href="${url(k)}" data-go="${k}">`}${tile(g, c)}<span>${t}</span></a></li>`).join('')}</ul>`,
   apps: () => `<h2>Your agents</h2><div class="lt-g lt-ag">${(team?.length ? team : [{ id: 'zara', name: 'Zara Fontaine', job: 'Sales operations' }]).map(a => { const z = a.id === 'zara', h = `<i class="lt-pic"><img src="${z ? o.base + '../zara.jpg' : o.base + 'art/' + esc(a.id) + '.webp'}" alt="">${z && s.badge ? `<em class="lt-n">${s.badge}</em>` : ''}</i><span><b>${esc(a.name.split(' ')[0])}</b><small>${esc(a.lock ? 'Not ready' : a.job)}</small></span>`; return a.lock ? `<div class="lt-no">${h}</div>` : `<a href="${z ? o.base : o.base + '../' + esc(a.id) + '/'}"${z ? ' data-go="day" aria-current="true"' : ''}>${h}</a>`; }).join('')}</div>`,
   me: () => `<div class="lt-h"><img src="${o.base}../zara.jpg" alt=""><b>Zara Fontaine</b><p>${esc(s.status || 'Sales Ops Director')}</p></div><ul class="lt-r">${sets().map(([k, t, g, d]) => `<li>${link(k, `<i class="lt-gl">${svg(G[g])}</i><span><b>${t}</b><small>${d}</small></span>`)}</li>`).join('')}</ul><div class="lt-f"><p>Signed in as<b>${esc(s.me?.name || s.me?.email || 'you')}</b></p><button type="button" data-out>Sign out</button></div>`
 };
 function pop(k) {
   const was = open; open = k === open ? '' : k || ''; el.querySelectorAll('[data-pop]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.pop === open)));
-  const b = el.querySelector('.lt-p'); b.hidden = !open; if (open) { b.innerHTML = P[open](); b.scrollTop = 0; b.setAttribute('aria-label', { new: 'Create new', apps: 'Your agents', me: 'Zara’s settings' }[open]); } else if (was && b.contains(document.activeElement)) el.querySelector(`[data-pop=${was}]`)?.focus();
+  const b = el.querySelector('.lt-p'); b.hidden = !open; if (open) { b.innerHTML = P[open](); b.scrollTop = 0; b.setAttribute('aria-label', { apps: 'Your agents', me: 'Zara’s settings' }[open]); } else if (was && b.contains(document.activeElement)) el.querySelector(`[data-pop=${was}]`)?.focus();
 }
 function mount(at, opt) {
   o = opt; el = document.createElement('header'); el.className = 'lt';
-  el.innerHTML = `<a class="lt-l" href="${o.base}" data-go="day" aria-label="Home"><i>${MARK}</i><b>Lumis</b><span></span></a><button type="button" class="lt-b" data-pop="new" aria-label="Create new" aria-expanded="false">${svg(G.plus)}</button><button type="button" class="lt-b gd" data-pop="apps" aria-label="Your agents" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">${[5, 12, 19].map(y => [3.800, 9.300, 14.700, 20.200].map(x => `<rect x="${x - 1.500}" y="${y - 1.500}" width="3" height="3" rx=".8"/>`).join('')).join('')}</svg><em class="lt-n" hidden></em></button><button type="button" class="lt-b lt-me" data-pop="me" aria-label="Zara’s settings" aria-expanded="false"><img src="${o.base}../zara.jpg" alt=""></button><div class="lt-p" role="dialog" hidden></div>`;
+  el.innerHTML = `<a class="lt-l" href="${o.base}" data-go="day" aria-label="Home"><i>${MARK}</i><b>Lumis</b><span></span></a><div class="lt-a"></div><button type="button" class="lt-b gd" data-pop="apps" aria-label="Your agents" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">${[5, 12, 19].map(y => [3.800, 9.300, 14.700, 20.200].map(x => `<rect x="${x - 1.500}" y="${y - 1.500}" width="3" height="3" rx=".8"/>`).join('')).join('')}</svg><em class="lt-n" hidden></em></button><button type="button" class="lt-b lt-me" data-pop="me" aria-label="Zara’s settings" aria-expanded="false"><img src="${o.base}../zara.jpg" alt=""></button><div class="lt-p" role="dialog" hidden></div>`;
   at.replaceWith(el);
   // On her page a tap changes the view right away. Everywhere else, and with Command held, it's a plain link.
   el.addEventListener('click', e => { const t = e.target.closest('a,button'); if (!t) return; if (t.dataset.pop) return pop(t.dataset.pop); if ('out' in t.dataset) { pop(''); return o.out?.(); }
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return e.stopPropagation(); const n = t.dataset.new; if (n && o.make?.(n)) e.preventDefault(); if (t.dataset.go && o.spa) e.preventDefault(); if (t.closest('.lt-p')) pop(''); });
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return e.stopPropagation(); if (t.dataset.go && o.spa) e.preventDefault(); if (t.closest('.lt-p')) pop(''); });
   document.addEventListener('pointerdown', e => { if (open && !el.querySelector('.lt-p').contains(e.target) && !e.target.closest?.('[data-pop]')) pop(''); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { e.stopPropagation(); const w = open; pop(''); el.querySelector(`[data-pop=${w}]`).focus(); } }, true);
-  set({});
+  o.act?.(el.querySelector('.lt-a')); set({});
 }
 function set(x) {
   Object.assign(s, x); if (!el) return; const t = s.title ?? TITLE[s.at] ?? ''; el.querySelector('.lt-l span').textContent = t;
