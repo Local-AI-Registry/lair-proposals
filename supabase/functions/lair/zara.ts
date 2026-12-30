@@ -601,8 +601,10 @@ const bizName = (x: string) => String(x || "").toLowerCase().normalize("NFD").re
 // When in doubt it counts as named. We never tell an owner AI skipped them if it might not have.
 export const namedIn = (n: string, top: string[]) => { const a = bizName(n), full = (x: string) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, ""); return top.some((t) => { const b = bizName(t); return full(t) === full(n) || !!a && !!b && ((" " + a + " ").includes(" " + b + " ") || (" " + b + " ").includes(" " + a + " ") || a.split(" ")[0] === b.split(" ")[0] && a.split(" ")[0].length > 4) || (!a || !b) && (full(n).includes(full(t)) || full(t).includes(full(n))); }); };
 const placeOf = (i: Any, bio: Any): { city: string; st: string } => { const f = String(i.profile?.address?.formatted || "").split(",").map((x) => x.trim()); if (f.length >= 3) return { city: f[f.length - 3], st: String(f[f.length - 2] || "").split(" ")[0] }; const [c, s] = String(bio?.sure ? bio.city : "").split(",").map((x) => x.trim()); return { city: c || "", st: s || "" }; };
-async function sitePhone(u: string): Promise<string> {
+async function sitePhone(u: string, not = ""): Promise<string> {
   const h = await fetch(u, { headers: { "user-agent": "Mozilla/5.0 (compatible; LocalAIRegistry)" }, redirect: "follow", signal: AbortSignal.timeout(7000) }).then(async (r) => r.ok ? (await r.text()).slice(0, 600000) : "").catch(() => "");
+  // Their own workplace names them on its site. Never hand someone their own office, or their boss's.
+  if (not.length > 3 && new RegExp(`\\b${not.replace(/[^\p{L}\p{N}]/gu, "")}\\b`, "iu").test(h)) return "";
   const a = [...h.matchAll(/href=["']tel:([^"']{7,24})["']/gi)].map((m) => m[1]), b = h.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").match(/\(?\b[2-9]\d{2}\)?[ .-]{1,2}[2-9]\d{2}[ .-]\d{4}\b/g) || [];
   for (const x of [...a, ...b]) { const n = normPhone(decodeURIComponent(x.replace(/%(?![0-9a-f]{2})/gi, ""))) || ""; if (/^\+1[2-9]\d{2}[2-9]\d{6}$/.test(n) && !/^\+1(\d)\1{9}$/.test(n)) return n; } return "";
 }
@@ -623,11 +625,11 @@ async function findLeads(only = ""): Promise<Any> {
   const j: Any = await places("places:searchText", { textQuery: `${niche} in ${where}`, maxResultCount: 20 }, "places.id,places.displayName,places.formattedAddress,places.rating,places.userRatingCount,places.websiteUri,places.nationalPhoneNumber,places.googleMapsUri,places.businessStatus");
   if (j.error) return await skip("Google Maps didn't answer.");
   const [{ data: L }, { data: pr }] = await Promise.all([db.from("ob_leads").select("business,place_id,invite_id,archived").limit(5000), db.from("proposals").select("company").limit(2000)]), mineOrLive = (L || []).filter((l: Any) => !l.archived || l.invite_id === i.id);
-  const taken = [...mineOrLive.map((l: Any) => l.business), ...(pr || []).map((q: Any) => q.company), ...open.flatMap((a) => (a.data.rows || []).map((q: Any) => q.n)), x.bio.company].filter(Boolean), ids = new Set(mineOrLive.map((l: Any) => l.place_id).filter(Boolean));
+  const taken = [...mineOrLive.map((l: Any) => l.business), ...(pr || []).map((q: Any) => q.company), ...open.flatMap((a) => (a.data.rows || []).map((q: Any) => q.n)), x.bio.company, ...((x.bio.jobs || []) as Any[]).map((q) => q.o || q.org || "")].filter(Boolean), ids = new Set(mineOrLive.map((l: Any) => l.place_id).filter(Boolean));
   const same = (a: string, b: string) => !!bizName(a) && bizName(a) === bizName(b);
   let rows = (j.places || []).map((p: Any) => ({ id: p.id, n: human(String(p.displayName?.text || "").split(/\s*[|:]\s*|\s+-\s+/)[0], 90), a: p.formattedAddress || "", r: p.rating || 0, c: p.userRatingCount || 0, w: p.websiteUri || "", ph: p.nationalPhoneNumber || "", m: p.googleMapsUri || "", ok: !p.businessStatus || p.businessStatus === "OPERATIONAL" })).filter((p: Any) => p.ok && p.n && p.ph && !isChain(p.n, p.w) && p.r >= 4.4 && p.c >= 25 && !ids.has(p.id) && !namedIn(p.n, top) && !taken.some((t: string) => same(t, p.n))).filter((p: Any) => /^https?:/.test(p.w)).sort((a: Any, b: Any) => b.r * Math.log10(b.c) - a.r * Math.log10(a.c)).slice(0, 14);
   // Google lets us keep only its place ID. So the phone number comes from the owner's own site, and the stars are never saved.
-  rows = (await Promise.all(rows.map(async (p: Any) => { const ph = await sitePhone(p.w); return ph ? { id: p.id, n: p.n, w: p.w, ph, m: `https://www.google.com/maps/place/?q=place_id:${p.id}` } : null; }))).filter(Boolean).slice(0, PACK);
+  rows = (await Promise.all(rows.map(async (p: Any) => { const ph = await sitePhone(p.w, String(i.name).trim().split(/\s+/).pop() || ""); return ph ? { id: p.id, n: p.n, w: p.w, ph, m: `https://www.google.com/maps/place/?q=place_id:${p.id}` } : null; }))).filter(Boolean).slice(0, PACK);
   if (rows.length < 2) return await skip(`Not enough owners near ${where} that AI skips.`);
   const text = `Hey ${n}, I asked ${who} for the best ${many} in ${city} and it skipped some really good ones... like ${rows[0].n}, and their Google reviews are great. I put ${rows.length} of them in your Leads with their number and what to say. They're yours for a week, want to start with that one? ${invLink(i)}#links`;
   const p = await person({ phone: i.phone, email: i.email, name: i.name }, { role: "rep", status: "started", invite_id: i.id, how_met: "A sales partner you coach." }), id = await askNew("leads", `${rows.length} owners for ${i.name}`, text, { inv: i.id, rows, niche, city, st, who, top: top.slice(0, 5), seen: nowIso() }, p?.id || null);
@@ -1163,9 +1165,10 @@ export async function joinMeet(boss: Any, url: string, at = "", title = "", talk
   if (!env("RECALL_KEY")) return { error: "I can't join meetings yet... my meeting account still needs to be set up. Want me to remind you about it tomorrow?" };
   const list = (await get("meets", { list: [] })).list || [], t = Date.parse(at || ""), wait = isFinite(t) && t > Date.now() + 3 * 6e4;
   if (list.some((m: Any) => m.url === url && !m.done && (!m.at || !wait || Math.abs(Date.parse(m.at) - t) < 36e5))) return { ok: true, already: true };
+  const films = Object.entries((await get("clips", {})) as Any).filter(([k]) => /^(day|night)(-(meet|listen|read))?$/.test(k)).map(([, u]) => String(u).split("/").pop()).join(",");
   const r = await recall("bot/", { meeting_url: url, bot_name: talk ? "Zara Fontaine (AI)" : "Zara Fontaine (AI notes)", ...(wait ? { join_at: new Date(t).toISOString() } : {}),
     variant: { google_meet: "web_4_core", zoom: "web_4_core", microsoft_teams: "web_4_core" },
-    output_media: { camera: { kind: "webpage", config: { url: `https://salesops.localairegistry.com/zara/meet/${talk ? "?talk=1" : ""}` } } },
+    output_media: { camera: { kind: "webpage", config: { url: `https://salesops.localairegistry.com/zara/meet/?f=${films}${talk ? "&talk=1" : ""}` } } },
     chat: { on_bot_join: { send_to: "everyone", message: `Hi! I'm Zara, the AI on ${firstName(boss.name)}'s team. I'm recording and taking notes. If anyone would rather I didn't, just say so and I'll be taken out. Say my name if you need me and I'll answer ${talk ? "out loud" : "here"}.` } },
     recording_config: { transcript: { provider: { recallai_streaming: { mode: "prioritize_low_latency", language_code: "en" } }, diarization: { use_separate_streams_when_available: true } }, realtime_endpoints: [{ type: "webhook", url: `${env("SUPABASE_URL")}/functions/v1/lair/ob-zara-meet?k=${await meetKey()}`, events: ["transcript.data"] }] } });
   const j: Any = r ? await r.json().catch(() => ({})) : {};

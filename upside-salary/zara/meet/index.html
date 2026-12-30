@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light"><title>Zara in a meeting</title>
-<style>/* Her camera in a meeting. Shown at 1280 by 720. She sits, writes, looks up, and says what she is. */
+<style>/* Her camera in a meeting. Shown at 1280 by 720. Her real films: she listens, looks up and talks when she talks, and says what she is. */
 @font-face{font-family:Geist;src:url(../geist.woff2) format("woff2");font-weight:100 900}
-body{margin:0;height:100vh;background:#fdfdfd;overflow:hidden;font:500 30px Geist,Arial,sans-serif;color:#14161b;display:grid;place-items:center}
-.t{position:relative;height:100vh;aspect-ratio:4/3;animation:s 9s ease-in-out infinite alternate;transform-origin:50% 90%}.t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;transition:opacity 1.6s;opacity:0}.t .on{opacity:1}
-@keyframes s{from{transform:scale(1.01) rotate(-.3deg)}to{transform:scale(1.04) rotate(.3deg) translateY(-5px)}}
-p{position:fixed;right:36px;top:32px;margin:0;background:#fff;border-radius:99px;padding:16px 28px 16px 24px;box-shadow:0 8px 30px -8px rgba(22,30,54,.3);display:flex;gap:14px;align-items:center}p::before{content:"";width:16px;height:16px;border-radius:50%;background:#e2553d;animation:b 1.8s infinite}@keyframes b{50%{opacity:.35}}
-</style></head><body><div class="t"><img class="on" src="../art/think.webp" alt="Drawing of Zara taking notes"><img src="../art/email.webp" alt=""></div><p>AI taking notes</p>
-<script>const m=document.querySelectorAll('img');setInterval(()=>m.forEach(x=>x.classList.toggle('on')),14000)
+body{margin:0;height:100vh;background:#fdfdfd;overflow:hidden;font:500 30px Geist,Arial,sans-serif;color:#14161b}
+#t{position:absolute;inset:0;transform:scale(1.55);transform-origin:50% 22%}#t.n{transform-origin:51% 28%}#t video,#t canvas,#t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s linear;filter:grayscale(1) contrast(1.05) brightness(1.06)}#t .on,#t img{opacity:1}.sun{position:absolute;inset:0;mix-blend-mode:multiply;background:#8c8c8c;opacity:0}
+p{position:fixed;left:32px;bottom:30px;margin:0;background:#fff;border-radius:99px;padding:14px 26px 14px 22px;box-shadow:0 8px 30px -8px rgba(22,30,54,.3);display:flex;gap:14px;align-items:center}p::before{content:"";width:16px;height:16px;border-radius:50%;background:#e2553d;animation:b 1.8s infinite}p.go::before{background:#1fae6a;animation-duration:.6s}@keyframes b{50%{opacity:.35}}
+</style></head><body><div id="t"></div><p>AI taking notes</p>
+<script src="../live.js"></script>
+<script>const Q=new URLSearchParams(location.search),p=document.querySelector('p'),K='https://wuizvwjkxszawqvutceu.supabase.co/storage/v1/object/public/kit/',C={};
+/* The server sends the names of her films. */
+for(const f of (Q.get('f')||'').split(',')){const m=/^zara-((?:day|night)(?:-[a-z]+)?)-[0-9a-f]{8}\.mp4$/.exec(f);if(m)C[m[1]]=K+f}
+const L=ZaraLive(document.getElementById('t'),'../',C),on=k=>{L.pose('think','In a meeting',k?'meet':'listen');p.classList.toggle('go',!!k)};document.getElementById('t').classList.toggle('n',ZaraLive.night());on(0);if(Q.get('show')==='talk')on(1);
 /* ?talk=1: she can talk. The meeting's sound arrives as this page's microphone. She only speaks when someone says her name. */
-if(new URLSearchParams(location.search).get('talk')==='1'){const p=document.querySelector('p');p.textContent='AI, listening';const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.45.0/dist/lib.iife.js';e.integrity='sha384-NT3QnUoaYaYDhUzlUem07239vT+Ad76NSJ6KpKcI125vmAW0VNO8+RsanI6U3PvY';e.crossOrigin='anonymous';
-let n=0;const go=()=>ElevenLabsClient.Conversation.startSession({agentId:'agent_2001mb36raccecxss2y8dqby12kn',connectionType:'webrtc',dynamicVariables:{who:'the team',facts:'a team meeting'},onModeChange:x=>{p.textContent=x.mode==='speaking'?'AI, talking':'AI, listening'},onDisconnect:()=>{if(n++<5)setTimeout(go,3000)}}).catch(()=>{p.textContent='AI taking notes';if(n++<5)setTimeout(go,5000)});e.onload=go;document.head.append(e)}</script></body></html>
+if(Q.get('talk')==='1'){p.textContent='AI, listening';const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.45.0/dist/lib.iife.js';e.integrity='sha384-NT3QnUoaYaYDhUzlUem07239vT+Ad76NSJ6KpKcI125vmAW0VNO8+RsanI6U3PvY';e.crossOrigin='anonymous';
+let n=0;const go=()=>ElevenLabsClient.Conversation.startSession({agentId:'agent_2001mb36raccecxss2y8dqby12kn',connectionType:'webrtc',dynamicVariables:{who:'the team',facts:'a team meeting'},onModeChange:x=>{const s=x.mode==='speaking';p.textContent=s?'AI, talking':'AI, listening';on(s)},onDisconnect:()=>{on(0);if(n++<5)setTimeout(go,3000)}}).catch(()=>{p.textContent='AI taking notes';if(n++<5)setTimeout(go,5000)});e.onload=go;document.head.append(e)}</script></body></html>

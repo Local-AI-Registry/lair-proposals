@@ -77,28 +77,43 @@ const drawn = function (box, base = '') {
 /* Filmed version. Every film is 1 unbroken take that starts and ends in the same desk pose, so they flow into each other.
    Films always play to the end: she finishes what she's doing, then picks up the phone or her notes. No cuts, no still drawings.
    After dark the night films play. Around sunset the day films dim. No film, or it can't play? The drawing above. */
-// What she's doing picks the film. "" is her usual desk film: a stretch by day, a yawn at night, so it stays rare.
-const FILM = { text: 'text', email: 'read', research: 'read', hobby: 'read', think: '', off: '' }, RARE = 9e4;
+// What she's doing picks the film. With nothing on, she goes around IDLE like anyone at a desk. "" is the stretch by day and the yawn at night, so it stays rare.
+const FILM = { text: 'text', email: 'write', research: 'browse', hobby: 'browse', crm: 'browse', read: 'read', think: 'read', team: 'write', file: 'write', learn: 'read', idea: 'coffee', call: 'call', meet: 'meet', listen: 'listen' }, IDLE = ['read', 'browse', 'coffee', 'write'], RARE = 15e4;
+// Calls and meetings last. While she's still on one, this part of the film goes around, so she never hangs up and picks up again.
+const HOLD = { 'day-call': [4.5, 11.8], 'night-call': [5, 11.2], 'day-meet': [3.2, 11.8], 'night-meet': [5, 12], 'day-listen': [3, 9.5], 'night-listen': [3, 10.5] };
 // What her hands are doing, second by second, in each film. Her little screen follows this, so the 2 always match.
 const HANDS = { day: [[2.6, 'type'], [11.3, 'away'], [99, 'type']], 'day-text': [[4, 'type'], [10.2, 'phone'], [99, 'type']], 'day-read': [[3, 'type'], [11.2, 'read'], [99, 'type']],
-  night: [[2.8, 'type'], [11.8, 'away'], [99, 'type']], 'night-text': [[3.8, 'type'], [11, 'phone'], [99, 'type']], 'night-read': [[3.6, 'type'], [12, 'read'], [99, 'type']] };
+  night: [[2.8, 'type'], [11.8, 'away'], [99, 'type']], 'night-text': [[3.8, 'type'], [11, 'phone'], [99, 'type']], 'night-read': [[3.6, 'type'], [12, 'read'], [99, 'type']],
+  'day-call': [[2, 'type'], [13.3, 'phone'], [99, 'type']], 'night-call': [[2.4, 'type'], [12.6, 'phone'], [99, 'type']], 'day-meet': [[1.6, 'type'], [12.6, 'read'], [99, 'type']], 'night-meet': [[1.6, 'type'], [12.6, 'read'], [99, 'type']],
+  'day-listen': [[1.6, 'type'], [12.6, 'read'], [99, 'type']], 'night-listen': [[1.6, 'type'], [12.6, 'read'], [99, 'type']], 'day-coffee': [[2, 'type'], [12.8, 'read'], [99, 'type']], 'night-coffee': [[2, 'type'], [13, 'read'], [99, 'type']],
+  'day-browse': [[7, 'type'], [11.6, 'read'], [99, 'type']], 'night-browse': [[7.5, 'type'], [11.8, 'read'], [99, 'type']], 'day-write': [[5, 'type'], [7, 'away'], [99, 'type']], 'night-write': [[5, 'type'], [7, 'away'], [99, 'type']] };
+// Each film comes back a little lighter or darker. This makes them all match, so she never flickers between 2.
+const LIGHT = { 'night-read': .68, 'night-call': .64, 'night-meet': .62, 'night-listen': .65, 'night-coffee': .64, 'night-browse': .79, 'night-write': .64 };
 // The night phone film starts too bright for a moment, so it begins once the lamp has settled.
-const FROM = { 'night-text': 1.6 };
-return function (box, base = '', clips = {}) {
+const FROM = { 'night-text': 1.6, 'night-browse': 2.5 };
+const player = function (box, base = '', clips = {}) {
   if (!clips.day || !clips.night || matchMedia('(prefers-reduced-motion:reduce)').matches) return drawn(box, base);
-  let L = null, last = ['think', ''], V = [], on = null, now = '', dead = false, big = Date.now(); const FADE = .6, tint = document.createElement('i'); tint.className = 'sun'; box.classList.add('film'); box.prepend(tint);
+  let L = null, last = ['think', '', ''], V = [], on = null, now = '', dead = false, big = Date.now(); const FADE = .6, tint = document.createElement('i'); tint.className = 'sun'; box.classList.add('film'); box.prepend(tint);
   const quit = () => { if (dead) return; dead = true; V.forEach(v => v.remove()); tint.remove(); box.classList.remove('film'); L ||= drawn(box, base); L.pose(...last); };
   const tod = () => sun(new Date()) < -5 ? 'night' : 'day';
   // The next film. On a task, that film. At her desk: reading and typing, now and then the stretch or yawn. Her phone comes out only when she texts.
-  const next = () => { const d = tod(), has = k => clips[k ? `${d}-${k}` : d], w = FILM[last[0]]; if (!has('read')) return d;
-    if (w && has(w)) return `${d}-${w}`; if (Date.now() - big > RARE) { big = Date.now(); return d; } return `${d}-read`; };
-  const make = k => { const v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, preload: 'auto', src: clips[k] }); v.k = k; v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true'); v.classList.toggle('n', k.startsWith('night')); v.classList.toggle('dk', k === 'night-read'); v.onerror = () => { if (V.length < 2 || v === on) quit(); else { v.remove(); V = V.filter(x => x !== v); delete clips[k]; } }; tint.before(v); V.push(v); return v; };
-  let busy = false; const roll = v => { busy = true; v.currentTime = FROM[v.k] || 0; v.play().then(() => { const old = on; on = v; now = v.k; tint.before(v); v.classList.add('on'); setTimeout(() => { if (old) { old.remove(); V = V.filter(x => x !== old); } busy = false; }, FADE * 1000 + 150); }).catch(e => { busy = false; if (e.name !== 'AbortError') quit(); }); };
+  const has = k => clips[`${tod()}-${k}`], job = () => { const w = FILM[last[2]]; return w ? `${tod()}-${has(w) ? w : 'read'}` : ''; };
+  let deck = []; const next = () => { const d = tod(), j = job(); if (!has('read')) return d; if (j) return j; if (Date.now() - big > RARE) { big = Date.now(); return d; }
+    if (!deck.length) { deck = IDLE.filter(has).sort(() => Math.random() - .5); if (deck.length > 1 && `${d}-${deck[0]}` === now) deck.push(deck.shift()); } return `${d}-${deck.shift()}`; };
+  const facing = k => /-(meet|listen)$/.test(k);
+  const make = k => { const v = document.createElement('video'); Object.assign(v, { muted: true, playsInline: true, preload: 'auto', src: clips[k] }); v.k = k; v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true'); v.classList.toggle('n', k.startsWith('night')); const lt = LIGHT[k] || (/^day-(call|meet|listen|coffee|browse|write)$/.test(k) ? 1.16 : 0); if (lt) v.style.filter = `grayscale(1) brightness(${lt})${lt > 1 ? ' contrast(1.1)' : ''}`; v.onerror = () => { if (V.length < 2 || v === on) quit(); else { v.remove(); V = V.filter(x => x !== v); delete clips[k]; } }; tint.before(v); V.push(v); return v; };
+  let busy = false; const roll = v => { busy = true; v.currentTime = v.from || FROM[v.k] || 0; v.play().then(() => { const old = on; on = v; now = v.k; tint.before(v); v.classList.add('on'); setTimeout(() => { if (old) { old.remove(); V = V.filter(x => x !== old); } busy = false; }, FADE * 1000 + 150); }).catch(e => { busy = false; if (e.name !== 'AbortError') quit(); }); };
   // The next film loads while this one plays. It fades in on top, so she never dips to white.
   const step = () => { if (dead || document.hidden) return; const h = sun(new Date()); tint.style.opacity = h > -5 ? sm(-9, 0, h) * (1 - sm(4, 13, h)) * .75 : 0; if (busy) return;
-    if (!on) return roll(V[0] || make(next())); const d = on.duration || 99, left = d - on.currentTime; let n = V.find(v => v !== on);
-    if (left < 6 && !n) n = make(next()); if ((left < FADE + .05 || on.ended) && n && n.readyState > 2) roll(n); };
+    if (!on) return roll(V[0] || make(next())); const j = job(), H = HOLD[on.k], stay = !!H && j === on.k, T = on.currentTime, end = stay ? H[1] : on.duration || 99, left = end - T; let n = V.find(v => v !== on);
+    // Something new came up. If her hands are on the keys she turns to it now. From listening to talking, she just starts talking.
+    const turn = j && j !== on.k && facing(j) && facing(on.k), cut = j && j !== on.k && (turn || (HANDS[on.k]?.find(x => T < x[0])?.[1] === 'type'));
+    if (n && (cut ? n.k !== j : stay ? n.k !== on.k || !n.from : n.from)) { n.remove(); V = V.filter(x => x !== n); n = null; }
+    if ((left < 6 || cut) && !n) { n = make(cut ? j : stay ? on.k : next()); if (stay && !cut || turn) n.from = HOLD[n.k]?.[0] || 0; }
+    if ((left < FADE + .05 || on.ended || cut) && n && n.readyState > 2) roll(n); };
   step(); setInterval(step, 100); document.addEventListener('visibilitychange', () => { if (!document.hidden && !dead && on?.paused && !on.ended) on.play().catch(() => {}); });
-  return { seg: () => now, hands: () => dead ? (last[0] === 'text' ? 'phone' : 'type') : on ? HANDS[now]?.find(x => on.currentTime < x[0])?.[1] || 'type' : 'away', pose: (k, say) => { last = [k, say]; if (dead) L.pose(k, say); else box.setAttribute('aria-label', 'Moving drawing of Zara. ' + say); } };
+  return { seg: () => now, hands: () => dead ? (last[0] === 'text' ? 'phone' : 'type') : on ? HANDS[now]?.find(x => on.currentTime < x[0])?.[1] || 'type' : 'away', pose: (k, say, job) => { last = [k, say, job]; if (dead) L.pose(k, say); else box.setAttribute('aria-label', 'Moving drawing of Zara. ' + say); } };
 };
+player.night = () => sun(new Date()) < -5;
+return player;
 })();

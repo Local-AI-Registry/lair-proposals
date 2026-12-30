@@ -14,9 +14,11 @@ window.ZaraDesk = (el, P) => {
   let mx = 200, my = 120; const move = async (p, r, any) => { const t = 280 + Math.hypot(p[0] - mx, p[1] - my) * 2; await wait(1, r, any ? null : undefined); ms.style.transition = `transform ${t}ms cubic-bezier(.3,.05,.2,1)`; [mx, my] = p; ms.style.transform = `translate(${mx}px,${my}px)`; await wait(t + 60, r, any ? null : undefined); };
   const chat = c => c?.was?.length ? c.was.map(m => `<p class="${m.me ? 'me' : ''}">${esc(cut(m.t, 74))}</p>`).join('') : '';
   const bar = t => `<b class="dk-h"><u></u><u></u><u></u><span>${esc(t)}</span></b>`, field = '<div class="dk-f"><span class="in"></span></div>';
-  const phone = () => { const c = S.k === 'text' ? S : S.chat; ph.innerHTML = `<b>${esc(c?.to || 'Messages')}</b><div class="dk-l">${chat(c)}</div>${field}`; };
+  // On a call: who, for how long, and the line moving.
+  const ring = x => `<div class="dk-c"><i>${esc((x.to || 'Z')[0])}</i><b>${esc(cut(x.to, 26))}</b><time data-t0="${+x.t0 || Date.now()}"></time><span>${'<u></u>'.repeat(14)}</span></div>`;
+  const phone = () => { if (S.k === 'call') { ph.innerHTML = ring(S); return; } const c = S.k === 'text' ? S : S.chat; ph.innerHTML = `<b>${esc(c?.to || 'Messages')}</b><div class="dk-l">${chat(c)}</div>${field}`; };
   const paint = () => { const x = S;
-    win.innerHTML = x.k === 'text' ? bar(x.to) + `<div class="dk-l">${chat(x)}</div>` + field : x.k === 'email' ? bar('New email') + `<div class="dk-e"><p>To ${esc(x.to)}</p><p class="sj">${esc(cut(x.sub, 34))}</p><div class="in"></div></div>`
+    win.innerHTML = x.k === 'call' ? bar('Phone') + ring(x) : x.k === 'meet' ? bar('Meeting') + `<div class="dk-z"><div><img src="art/think.webp" alt=""><b>Zara</b></div><div><p>${esc(cut(x.h, 40))}</p><time data-t0="${+x.t0 || Date.now()}"></time><span>${'<u></u>'.repeat(14)}</span></div></div>` : x.k === 'text' ? bar(x.to) + `<div class="dk-l">${chat(x)}</div>` + field : x.k === 'email' ? bar('New email') + `<div class="dk-e"><p>To ${esc(x.to)}</p><p class="sj">${esc(cut(x.sub, 34))}</p><div class="in"></div></div>`
       : x.k === 'search' ? bar('Search') + `<div class="dk-q">${esc(cut(x.q, 40))}</div><div class="dk-r">${x.live ? '<em></em><em></em><em></em>' : `<div>${esc(cut(x.t, 120))}</div>`}</div>`
         : x.k === 'sheet' ? bar(x.h) + `<table class="dk-x"><tr><th>Name</th><th>Works at</th><th>City</th><th>Next</th></tr>${x.rows.map(y => `<tr>${y.map((c, j) => `<td data-c="${esc(cut(c, 22))}">${j ? '' : esc(cut(c, 22))}</td>`).join('')}</tr>`).join('')}</table>` : x.k === 'pic' ? bar(x.h) + `<div class="dk-g"><img src="${esc(x.u)}" alt=""></div>` : x.k === 'note' ? bar(x.app) + `<div class="dk-n"><b>${esc(cut(x.h, 60))}</b><div class="in"></div></div>` : bar(x.h) + `<ul class="dk-t">${x.rows.map(y => `<li><i></i><div><b>${esc(cut(y.t, 34))}</b><small>${esc(cut(y.s, 38))}</small></div></li>`).join('') || '<li class="nn">All caught up</li>'}</ul>`;
     phone(); put(''); };
@@ -31,6 +33,7 @@ window.ZaraDesk = (el, P) => {
       for (let i = 0; ; i++) { const L = [...win.querySelectorAll('.dk-t li:not(.nn)')], n = L[i % (L.length || 1)]; if (n) { await move(at(n, .25 + Math.random() * .5, .5), r, 1); L.forEach(x => x.classList.toggle('on', x === n)); await wait(500 + Math.random() * 900, r, null); } else { if (!i && S.note) { for (let k = 0; k < S.note.length;) { k += 2; put(S.note.slice(0, k)); await wait(38, r, null); } } const g = win.querySelector('.dk-g img'); if (g) g.style.transform = `translateY(${-(i % 4) * 11}%)`; await move([50 + Math.random() * 220, 50 + Math.random() * 120], r, 1); await wait(250 + Math.random() * 700, r, null); } }
     } catch (e) { if (e) console.log('desk', e); }
   }
+  setInterval(() => { if (on()) el.querySelectorAll('[data-t0]').forEach(n => { const s = Math.max(0, Math.floor((Date.now() - n.dataset.t0) / 1000)); n.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }); }, 500);
   setInterval(() => { if (!on()) return; const h = hands(), c = h === 'phone' ? 'ph' : h === 'away' ? 'aw' : ''; if (c !== cls) { st.classList.remove('ph', 'aw'); if (c) st.classList.add(c); cls = c; } }, 120);
   return { set(x) { const k = JSON.stringify([x.id, x.k, x.live, x.just, x.rows, x.was, x.chat]); if (k === key) return; key = k; S = x; go(); } };
 };

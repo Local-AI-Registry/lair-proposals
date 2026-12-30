@@ -22,7 +22,7 @@
     return L.join('\n').slice(0, 5000);
   };
   async function done() {
-    if (!t0) return; const secs = Math.round((Date.now() - t0) / 1000), said = lines.slice(-120); clearInterval(tick); t0 = 0; c = null; lines = [];
+    if (!t0) return; const secs = Math.round((Date.now() - t0) / 1000), said = lines.slice(-120); clearInterval(tick); t0 = 0; c = null; lines = []; window.ZaraOn = null; window.ZaraHero?.();
     if (!said.some(x => x.who === 'you')) return paint('Talk to Zara', 'Call ended.');
     paint('Talk to Zara', 'Writing it down...');
     try { const j = await window.ZaraApi({ action: 'call', secs, lines: said }); paint('Talk to Zara', j.said || 'Saved.'); window.ZaraLoad?.(); } catch (e) { paint('Talk to Zara', 'The call ended, but the notes didn’t save. Type it to her instead.'); }
@@ -35,9 +35,9 @@
       lines = []; c = await window.ElevenLabsClient.Conversation.startSession({
         agentId: AGENT, connectionType: 'webrtc', dynamicVariables: { who: String(D.me?.name || 'there').split(' ')[0], facts: facts(D) },
         onMessage: m => { const t = String(m.message || '').trim(); if (t) lines.push({ who: m.source === 'user' ? 'you' : 'zara', t: t.slice(0, 600) }); },
-        onDisconnect: () => done(), onError: () => { p.textContent = 'The line is bad. Try again in a minute.'; }
+        onModeChange: x => { if (window.ZaraOn) { window.ZaraOn.talk = x.mode === 'speaking'; window.ZaraHero?.(); } }, onDisconnect: () => done(), onError: () => { p.textContent = 'The line is bad. Try again in a minute.'; }
       });
-      t0 = Date.now(); paint('Hang up', '0:00'); tick = setInterval(() => { p.textContent = clock(); if (Date.now() - t0 > MAX) c?.endSession(); }, 1000);
+      t0 = Date.now(); window.ZaraOn = { at: t0, talk: true }; window.ZaraHero?.(); paint('Hang up', '0:00'); tick = setInterval(() => { p.textContent = clock(); if (Date.now() - t0 > MAX) c?.endSession(); }, 1000);
     } catch (e) { c = null; t0 = 0; paint('Talk to Zara', /NotAllowed|Permission/i.test(e?.name + e?.message) ? 'Your mic is blocked. Allow it for this page, then try again.' : 'The call didn’t connect. Try again in a minute.'); }
     busy = false;
   });
