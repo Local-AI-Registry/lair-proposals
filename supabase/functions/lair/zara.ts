@@ -705,7 +705,7 @@ Return JSON only: {${SEE},"reply":"your answer, 1 to 3 short sentences","card":t
   if (o.hobby) await set("hobby", { name: String(o.hobby).slice(0, 60) });
   if (o.lesson) await learn(p, `${text.slice(0, 900)}\n(The rule might be: ${String(o.lesson).slice(0, 180)})`, "", String(o.lesson));
   if (o.know) await knowIt(p, String(o.know));
-  const url = meetLink(text); if (o.meet && url) { const j = await joinMeet(p, url, o.meet.at, o.meet.title); if (j.error) return j.error; }
+  const url = meetLink(text); if (o.meet && url) { const j = await joinMeet(p, url, o.meet.at, o.meet.title, /\b(talk|speak|out loud|say something|present)\b/i.test(text)); if (j.error) return j.error; }
   // "Meet Nathan" works with just a name when he's already on file. A number is only needed for someone new.
   let need1 = ""; if (o.start?.name) {
     const typed = normPhone(String(o.start.phone || "")), real = /^\+1\d{10}$/.test(typed) && text.replace(/\D/g, "").includes(typed.slice(2)) ? typed : "", k = real ? null : await byName(String(o.start.name)), to = real || k?.phone || "";
@@ -1061,18 +1061,18 @@ onRelease({
 export const meetLink = (t: string) => (String(t).match(/https:\/\/(?:meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}|[a-z0-9.-]*zoom\.us\/j\/\d+[^\s<>"]*|teams\.(?:microsoft|live)\.com\/[^\s<>"]+)/i) || [])[0] || "";
 const recall = (path: string, body?: Any) => fetch(`https://${env("RECALL_REGION") || "us-west-2"}.recall.ai/api/v1/${path}`, { method: body ? "POST" : "GET", headers: { authorization: env("RECALL_KEY")!, "content-type": "application/json", accept: "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) }).catch(() => null);
 export async function meetKey() { const m = await get("meetkey", {}); if (m.k) return String(m.k); const k = token().slice(0, 32); await set("meetkey", { k }); return k; }
-export async function joinMeet(boss: Any, url: string, at = "", title = ""): Promise<Any> {
+export async function joinMeet(boss: Any, url: string, at = "", title = "", talk = false): Promise<Any> {
   if (!env("RECALL_KEY")) return { error: "I can't join meetings yet... my meeting account still needs to be set up. Want me to remind you about it tomorrow?" };
   const list = (await get("meets", { list: [] })).list || [], t = Date.parse(at || ""), wait = isFinite(t) && t > Date.now() + 3 * 6e4;
   if (list.some((m: Any) => m.url === url && !m.done && (!m.at || !wait || Math.abs(Date.parse(m.at) - t) < 36e5))) return { ok: true, already: true };
-  const r = await recall("bot/", { meeting_url: url, bot_name: "Zara Fontaine (AI notes)", ...(wait ? { join_at: new Date(t).toISOString() } : {}),
+  const r = await recall("bot/", { meeting_url: url, bot_name: talk ? "Zara Fontaine (AI)" : "Zara Fontaine (AI notes)", ...(wait ? { join_at: new Date(t).toISOString() } : {}),
     variant: { google_meet: "web_4_core", zoom: "web_4_core", microsoft_teams: "web_4_core" },
-    output_media: { camera: { kind: "webpage", config: { url: "https://salesops.localairegistry.com/zara/meet/" } } },
-    chat: { on_bot_join: { send_to: "everyone", message: `Hi! I'm Zara, the AI on ${firstName(boss.name)}'s team. I'm recording and taking notes. If anyone would rather I didn't, just say so and I'll be taken out. Say my name if you need me and I'll answer here.` } },
+    output_media: { camera: { kind: "webpage", config: { url: `https://salesops.localairegistry.com/zara/meet/${talk ? "?talk=1" : ""}` } } },
+    chat: { on_bot_join: { send_to: "everyone", message: `Hi! I'm Zara, the AI on ${firstName(boss.name)}'s team. I'm recording and taking notes. If anyone would rather I didn't, just say so and I'll be taken out. Say my name if you need me and I'll answer ${talk ? "out loud" : "here"}.` } },
     recording_config: { transcript: { provider: { recallai_streaming: { mode: "prioritize_low_latency", language_code: "en" } }, diarization: { use_separate_streams_when_available: true } }, realtime_endpoints: [{ type: "webhook", url: `${env("SUPABASE_URL")}/functions/v1/lair/ob-zara-meet?k=${await meetKey()}`, events: ["transcript.data"] }] } });
   const j: Any = r ? await r.json().catch(() => ({})) : {};
   if (!r?.ok || !j.id) { console.log("recall", r?.status, JSON.stringify(j).slice(0, 300)); await log({ kind: "failed", title: "Couldn't join the meeting", body: `The meeting service said no (${r?.status || "no answer"}).`, person_id: boss.id }); return { error: "Ugh, I couldn't get into that meeting, sorry... can you check the link and send it again?" }; }
-  await set("meets", { list: [...list, { id: j.id, url, title: String(title || "").slice(0, 100), boss: boss.id, at: wait ? new Date(t).toISOString() : "", made: nowIso() }].slice(-40) });
+  await set("meets", { list: [...list, { id: j.id, url, title: String(title || "").slice(0, 100), boss: boss.id, talk, at: wait ? new Date(t).toISOString() : "", made: nowIso() }].slice(-40) });
   await log({ kind: "todo", title: wait ? `Joining a meeting ${when(new Date(t).toISOString())}` : "Joining a meeting now", body: String(title || url), person_id: boss.id });
   return { ok: true };
 }
@@ -1082,11 +1082,12 @@ export async function meetLine(b: Any) {
   const m = ((await get("meets", { list: [] })).list || []).find((x: Any) => x.id === id); if (!m || m.done || !text) return;
   if (!await log({ kind: "meet_line", title: who, body: text, thread: id, ref: `rl:${id}:${d.participant?.id}:${d.words[0]?.start_timestamp?.relative}` })) return;
   const n = await get("now", {}); if (Date.now() - Date.parse(n.at || 0) > 6e4 || n.doing !== "meet") await setNow("meet", "In a meeting, taking notes");
-  if (!/\bzara\b/i.test(text) || /zara fontaine/i.test(who)) return;
+  // When she's there to talk, her voice answers, so the chat stays quiet. Asking her to leave still works.
+  if (!/\bzara\b/i.test(text) || /zara fontaine/i.test(who) || m.talk && !/\b(leave|stop recording|stop listening|head out|get out)\b/i.test(text)) return;
   const last = await get("meetsaid", {}); if (last.id === id && Date.now() - Date.parse(last.at || 0) < 15e3) return; await set("meetsaid", { id, at: nowIso() });
   const { data: L } = await db.from("zara_events").select("title,body").eq("kind", "meet_line").eq("thread", id).order("id", { ascending: false }).limit(50);
   const o = await ask("meet-say", `${await me()}\nYou're in a live meeting as the note taker, answering in the meeting chat. ${QUOTED} Only use what was said in the meeting and general knowledge. Never share anything about other people, deals, money or your team's private business. If they ask you to do something, say you wrote it down and will check it with whoever invited you. If they ask you to leave or stop recording, set leave.\nReturn JSON only: {"say":"1 or 2 short sentences, or empty if they were only talking about you","leave":true or false}`, `The meeting so far:\n${(L || []).reverse().map((x: Any) => `${x.title}: ${x.body}`).join("\n").slice(-9000)}`, 300);
-  if (o?.say) { const t = human(o.say, 500); await recall(`bot/${id}/send_chat_message/`, { to: "everyone", message: t }); await log({ kind: "meet_line", title: "Zara (in chat)", body: t, thread: id }); }
+  if (o?.say && !m.talk) { const t = human(o.say, 500); await recall(`bot/${id}/send_chat_message/`, { to: "everyone", message: t }); await log({ kind: "meet_line", title: "Zara (in chat)", body: t, thread: id }); }
   if (o?.leave) await recall(`bot/${id}/leave_call/`, {});
 }
 async function meetWrap(m: Any) {
@@ -2200,8 +2201,9 @@ async function abilities() {
     { id: "daisy", on: dz.ok === true, name: "Daisy Chain", why: dz.ok ? `She checks it every hour. ${dz.n} of our people are on it.` : dz.err ? `It isn't answering: ${dz.err}. She'll keep trying.` : "She'll check it within the hour." },
     { id: "leads", on: true, name: "Find owners for partners", why: "She finds local owners AI isn't naming. Each list waits for your yes." },
     { id: "browse", on: false, soon: true, name: "Click and change websites", why: "Fill in forms and make edits. Not built yet." },
-    { id: "call", on: false, soon: true, name: "Make and take calls", why: "Not built yet." },
-    { id: "talk", on: false, soon: true, name: "Talk in meetings", why: "Not built yet. Today she listens and types in the chat." },
+    { id: "call", on: true, name: "Talk with you out loud", why: "Tap Talk to Zara under her picture. After you hang up, she gets on it." },
+    { id: "talk", on: !!env("RECALL_KEY") && !badMeet, name: "Talk in meetings", why: "Text her the link and say you want her to talk. She answers when someone says her name." },
+    { id: "phone", on: false, soon: true, name: "Phone calls", why: "Her texting number can't take calls. She needs a phone line for that." },
   ];
 }
 // Anyone with the link can read one shared piece. Drafts never open.
@@ -2444,6 +2446,17 @@ export async function dash(b: Any, meRow: Any) {
   if (b.action === "beat") {
     const [e, o, t, n] = await Promise.all([db.from("zara_events").select("id").order("id", { ascending: false }).limit(1), db.from("ob_events").select("id").not("type", "in", "(tick,depth,click)").order("id", { ascending: false }).limit(1), db.from("zara_tasks").select("id", { count: "exact", head: true }).eq("status", "open"), get("now", {})]);
     return { v: [e.data?.[0]?.id, o.data?.[0]?.id, t.count, n.line, n.doing].join("|") };
+  }
+  // A call on her page just ended. Keep every line, then treat what the boss asked for like a typed message.
+  if (b.action === "call") {
+    if (!boss) return { error: "Only Steve and Aneesh can call Zara." };
+    const p = await person({ email: String(meRow.email).toLowerCase() }), L = (Array.isArray(b.lines) ? b.lines : []).slice(-120).map((x: Any) => ({ who: x?.who === "you" ? "you" : "zara", t: String(x?.t || "").replace(/\s+/g, " ").trim().slice(0, 600) })).filter((x: Any) => x.t), secs = Math.max(0, Math.min(3600, Number(b.secs) || 0)); if (!p || !L.some((x: Any) => x.who === "you")) return { ok: true, said: "Call ended." };
+    const f = firstName(p.name), all = L.map((x: Any) => `${x.who === "you" ? f : "Zara"}: ${x.t}`).join("\n");
+    await log({ kind: "call", title: `Talked with ${f}, ${secs < 90 ? `${secs} seconds` : `${Math.round(secs / 60)} minutes`}`, body: all.slice(0, 8000), person_id: p.id, data: { secs } });
+    const o = await ask("z-call", `You read a phone call between ${f} (the boss) and Zara (who works for him). Return JSON only: {"asks":[up to 4 things ${f} clearly asked Zara to do, each in ${f}'s own words as a short order]}\nOnly things ${f} asked for and didn't take back. Small talk, questions Zara already answered and things Zara offered but ${f} didn't take are not asks. Empty list if none.`, all.slice(-9000), 500, 0.1), asks = (Array.isArray(o?.asks) ? o.asks : []).map((x: Any) => String(x || "").trim().slice(0, 500)).filter(Boolean).slice(0, 4);
+    if (!asks.length) return { ok: true, said: "Saved. Nothing for me to do from that one." };
+    const text = asks.join(". "), r = await bossAI(p, text, "app"); await log({ kind: "text_in", title: `${p.name} asked on a call`, body: text, person_id: p.id, data: { app: true, call: true } }); await log({ kind: "text_out", title: `Answered ${f}`, body: r, person_id: p.id, data: { app: true, by: "ai" } });
+    return { ok: true, said: r };
   }
   if (b.action === "tell") {
     if (!boss) return { error: "Only Steve and Aneesh can give Zara instructions." };

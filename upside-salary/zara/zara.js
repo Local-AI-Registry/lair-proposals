@@ -47,6 +47,7 @@ function feed() {
     if (x.k === 'text') return h + row('text', `${x.es.some(e => e.data?.group) ? 'Group text:' : 'Texting'} ${p?.name || tel(p?.phone) || 'someone new'}`, x.at, phone(p, x.es.slice(-5)), x.pid);
     if (x.k === 'email') return h + row('email', e.title, x.at, email(e), x.pid);
     if (e.kind === 'research' || e.kind === 'hobby') return h + row(e.kind, e.kind === 'hobby' ? 'Lunch break: ' + e.title : e.title, x.at, browser(e), x.pid);
+    if (e.kind === 'call') return h + row('meet', e.title, x.at, `<div class="mt">${esc(e.body).split('\n').map(l => `<p>${l}</p>`).join('')}</div>`, x.pid);
     if (e.kind === 'meet') return h + row('meet', e.title, x.at, notes(e), x.pid);
     if (e.kind === 'team') return h + row('team', e.title, x.at, `<div class="mt"><p class="sent ${e.data?.sent === 'wait' ? 'w' : ''}">${e.data?.sent === 'wait' ? 'Not sent. It’s waiting for a yes.' : e.data?.file ? 'Saved in her cabinet. Nothing was sent.' : 'Just a plan. Nothing was sent or posted.'}</p>${e.body ? `<p style="white-space:pre-line">${esc(e.body)}</p>` : ''}${e.data?.ask ? `<h4>Her question for Steve</h4><p>${esc(e.data.ask)}</p>` : ''}${e.data?.file ? `<button type="button" class="b2" data-file="${e.data.file}">Open the file</button>` : e.data?.sent === 'wait' ? '<button type="button" class="b2" data-go="needs">See the text</button>' : ''}</div>`);
     if (e.kind === 'idea') return h + row('idea', 'Shower thought', x.at, `<div class="idea"><b>${esc(e.title)}</b><p>${esc(e.body)}</p>${went().includes(e.id) ? '<p class="ido">You said do it. She has it.</p>' : `<button type="button" class="go" data-doit="${e.id}">Do it</button>`}</div>`);
@@ -565,7 +566,9 @@ const cust = () => { try { return !!D.boss && sessionStorage.getItem('zcust') ==
 function asCust() { D.cust = cust(); let b = $('#asc'); if (!D.cust) return b?.remove(); if (!b) { b = document.createElement('div'); b.id = 'asc'; b.innerHTML = '<span>You see what a customer sees</span><button type="button" data-cust="0">Switch back</button>'; document.body.append(b); } }
 function rooms(force) { const el = $('#room'); if (!ROOM.test(view)) { el.dataset.v = ''; return; } const html = ZaraOffice[view](D, { esc, I, ic, T, tel, dayOf, short, zone, now: nowH, note: note1 }); if (!force && el.dataset.v === view && (el.H === html || typing(el) || el.querySelector('[data-pf][aria-checked=true]'))) return; el.H = html; el.dataset.v = view; el.innerHTML = html; ZaraOffice.paint(el); mark1(); const bg = $('#dkbig'); if (bg && live) { bigD = ZaraDesk(bg, { esc, hands: () => live.hands() }); bigD.set(scene()); } }
 const hrsOf = () => D.hrs || { s: 9, e: 17 }, hr1 = h => `${(h + 11) % 12 + 1} ${h < 12 ? 'AM' : 'PM'}`;
+window.ZaraData = () => D; window.ZaraApi = b => api('ob-zara', b); window.ZaraLoad = () => load(true);
 function hero() {
+  const vc = $('#vcall'); if (vc) vc.hidden = !D.boss || !!(D.duty && D.duty.mode !== 'on');
   let n = D.now || {}, age = Date.now() - Date.parse(n.at || 0), k = POSE[n.doing] && n.doing !== 'off' ? n.doing : 'desk', line = n.doing === 'off' ? '' : n.line; const z = zone(), late = !D.working, idle = idle1();
   if (!line || /^(At my desk|Working late)$/.test(line) || age > 12 * 6e4) { k = 'desk'; line = idle; }
   const offd = D.duty && D.duty.mode !== 'on'; if (offd) { k = 'desk'; line = D.duty.mode === 'gone' ? 'Off the team' : `Off until ${D.duty.back.split(', ').slice(-1)[0]}`; }

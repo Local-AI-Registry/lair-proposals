@@ -212,3 +212,8 @@ When Zara is missing something, she acts like a person: checks what's on file, t
 - **Daisy Chain link:** `daisySync()` runs once an hour. She signs each request with her own key (`zara_state.daisykey`, never leaves the database) and Daisy Chain (`lair-seat`, `lib/zara.js`) checks it with `ob-zara-key`. Partners only, never bosses or teammates. Home addresses and ages are never sent to us. Our people there are tagged "Sales Ops" and can't get a cold invite.
 - **Leads:** `findLeads()` asks AI for the best businesses near a partner, then finds well-reviewed ones on Google Maps that AI didn't name (`namedIn()`: when in doubt it counts as named). The list is an ask of type `leads`. Nothing is saved or sent before a boss says yes. `chasePacks()`: day 2 a check-in waits for a yes, day 7 the untouched ones go back.
 - Owners she hands over (`how` "Zara found") don't count as leads until the partner works them.
+
+### Talking out loud (Dec 30, 2026)
+- **Talk to Zara** (`zara/call.js`) is a voice call on her page, for Steve and Aneesh. The voice is an ElevenLabs agent. It only knows what the page already shows (`facts()`), and it can't send or change anything. After hang-up, `call` in zara.ts keeps every line and passes real requests to `bossAI`, same as a typed message.
+- **In meetings:** a boss texts the link with "talk" or "speak". Recall opens `/zara/meet/?talk=1`, where a second ElevenLabs agent skips every turn unless someone says her name.
+- Not built: calls to a real phone number. The Blooio line is for texting.
