@@ -8,7 +8,7 @@
 // Money: every AI call is logged in ob_ai_usage. She earns $0.25 each hour, day and night, and unused money carries
 // forward, up to $2. Work she starts herself stops when it is spent. On top of that sits a hard monthly cap ($25 unless a
 // boss changes it). At the cap every AI call of hers stops, and she tells people she's off until the 1st (see duty()).
-import { aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem, cleanTerms, wake, missed, mailMate, herLine, isHers, ownLine, lineKeys, hookUp } from "./onboard.ts";
+import { aiAsk, places, aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem, cleanTerms, wake, missed, mailMate, herLine, isHers, ownLine, lineKeys, hookUp } from "./onboard.ts";
 
 type Any = any;
 const J = (t: string) => { try { return JSON.parse(String(t || "").replace(/^[\s\S]*?```(?:json)?\s*([\s\S]*?)```[\s\S]*$/, "$1").replace(/^[^{[]*/, "").replace(/[^}\]]*$/, "")); } catch { return null; } };
@@ -403,6 +403,8 @@ async function talkNote(p: Any, bio: Any): Promise<Any> {
 export async function readUp(p: Any, given: Any = null, quiet = false): Promise<Any> {
   let bio = given ? cleanBio(given) : null, src: Any[] = [], asked = "";
   if (!bio) {
+    // Our own list first: it's free, and it's already the right person.
+    const dc = await ours(p) ? null : await daisy("find", [{ id: p.id, name: p.name, email: p.email || "", phone: p.phone || "", company: p.company || "" }]).catch(() => null), f1 = dc?.found?.[p.id]; if (f1?.title && !f1.ours) return await readUp(p, { ...f1, sure: true, role: f1.title, sells: "", src: "Daisy Chain" }, quiet);
     if (await noSearch()) return null; if (!quiet) await setNow("research", `Reading up on ${p.name}`);
     const dom = String(p.email || "").split("@")[1] || "", hint = [p.company, dom && !/gmail|yahoo|icloud|outlook|hotmail|aol|live|me\.com|msn/.test(dom) ? dom : "", p.hint, p.email ? `email ${p.email}` : ""].filter(Boolean).join(", ");
     const g = await search("z-lookup", `Search the public web for the work profile of ${p.name}${hint ? ` (${hint})` : ""}. Look for their LinkedIn headline, company page, talks and articles.
@@ -456,6 +458,97 @@ async function groupChats(P: Any[]): Promise<Any[]> {
     const msgs: Any[] = []; for (const m of c.msgs.sort((x: Any, y: Any) => x.at < y.at ? -1 : 1)) if (!msgs.slice(-8).some((x) => x.kind === m.kind && flat(x.body) === flat(m.body) && Math.abs(Date.parse(x.at) - Date.parse(m.at)) < 9e5)) msgs.push(m);
     return { gid: c.gid, who, names: who.map((w: Any) => w.name), inv: who.find((w: Any) => w.inv)?.inv || "", msgs: msgs.slice(-80) };
   });
+}
+
+/* ---------- Daisy Chain ----------
+   Our list of reps, at daisychain.localairegistry.com. She signs each request with a private key that never leaves here, and
+   Daisy Chain checks it with the public half (ob-zara-key). No shared password. She only gets work facts, and only on people she names.
+   Partners only: bosses and teammates are never sent. */
+const DAISY = "https://daisychain.localairegistry.com", b64u = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function daisyKey(): Promise<Any> {
+  const k = await get("daisykey", null); if (k?.d) return k;
+  const p: Any = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]), j: Any = await crypto.subtle.exportKey("jwk", p.privateKey);
+  await db.from("zara_state").upsert({ k: "daisykey", v: { kty: j.kty, crv: j.crv, x: j.x, d: j.d }, at: nowIso() }, { onConflict: "k", ignoreDuplicates: true }); return await get("daisykey", null);
+}
+export async function daisyPub() { return { key: (await daisyKey()).x }; }
+async function ours(p: Any): Promise<boolean> { return /boss|team/.test(p.z?.role || "") || !!p.phone && Object.values(TEAM_PHONES).some((t: Any) => t.phone === normPhone(p.phone)) || !!p.email && await isTeamEmail(String(p.email).toLowerCase()); }
+async function daisy(act: string, people: Any[]): Promise<Any> {
+  const k = await daisyKey(), key = await crypto.subtle.importKey("jwk", { kty: k.kty, crv: k.crv, x: k.x, d: k.d }, "Ed25519", false, ["sign"]), p = JSON.stringify({ aud: "daisychain", at: Date.now(), id: crypto.randomUUID(), act, people });
+  const sig = b64u(new Uint8Array(await crypto.subtle.sign("Ed25519", key, new TextEncoder().encode(p))));
+  const r = await fetch(`${DAISY}/hooks/zara`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ p, sig }), signal: AbortSignal.timeout(25000) }).catch(() => null), j: Any = r ? await r.json().catch(() => ({})) : {};
+  return j.ok ? j : { error: j.error || (r ? `Daisy Chain said ${r.status}` : "Daisy Chain didn't answer") };
+}
+// Once an hour: who of ours is on that list, what it knows about their work, and who it's missing. New people go in when we know their city.
+async function daisySync(force = false): Promise<Any> {
+  const was = await get("daisy", {}); if (!force && Date.now() - Date.parse(was.at || 0) < 36e5) return null;
+  await set("daisy", { ...was, at: nowIso() });
+  const all: Any[] = []; for (const p of await folks()) if (!await ours(p)) all.push(p);
+  const { data: B } = await db.from("zara_state").select("k,v").like("k", "bio:%").limit(1000), have: Any = Object.fromEntries((B || []).map((x: Any) => [x.k.slice(4), x.v]));
+  const { data: S } = await db.from("ob_invites").select("id,signed_at").not("signed_at", "is", null).limit(500), sg = new Set((S || []).map((x: Any) => x.id));
+  const j = await daisy("sync", all.map((p) => { const b = have[p.id]?.sure ? have[p.id] : {}; return { id: p.id, name: p.name, email: p.email || "", phone: p.phone || "", company: b.company || p.company || "", role: b.role || "", city: b.city || "", stage: sg.has(p.inv) ? "signed" : "", stop: !!p.z?.opted_out }; }));
+  if (j.error) { await set("daisy", { ...was, at: nowIso(), ok: false, err: j.error }); return j; }
+  const map: Any = {}; let learned = 0;
+  for (const p of all) {
+    const f = j.found[p.id]; if (!f) continue; map[p.id] = { id: f.id, letter: f.letter?.status || "", no: !!f.dnc, ours: !!f.ours };
+    // They told Daisy Chain not to contact them, and they've never written to us: that counts here too.
+    if (f.dnc && f.by !== "name" && p.z && !p.z.opted_out && !sg.has(p.inv) && !(await theirWords(p)).length) await patch(p.z, { opted_out: true });
+    if (!f.ours && f.title && !have[p.id]?.sure && learned < 5) { learned++; await readUp(p, { ...f, sure: true, role: f.title, sells: "", src: "Daisy Chain" }, true).catch(() => null); }
+  }
+  const fresh = all.filter((p) => map[p.id] && !was.map?.[p.id]).length, v = { at: nowIso(), ok: true, err: "", stats: j.stats, map, n: Object.keys(map).length, of: all.length, need: j.need.length, maybe: j.maybe.length, adding: j.adding };
+  await set("daisy", v); if (fresh) await log({ kind: "research", title: "Checked Daisy Chain", body: `${v.n} of our ${all.length} people are on the list now.${j.adding ? ` Adding ${j.adding} more.` : ""}${learned ? ` Learned about ${learned}.` : ""}`, data: {} });
+  return v;
+}
+
+/* ---------- leads ----------
+   5 owners near a partner that AI doesn't name. The businesses, stars and phone numbers come from Google Maps. Who AI names comes from
+   asking it right then. A boss says yes first, then the owners land in the partner's Leads and 1 text goes out. The partner has a week. */
+const PACK = 5, WEEK1 = 7 * 864e5, NICHES: [RegExp, string][] = [[/\b(eye|optom|ophthal|lasik|vision)/i, "eye doctor"], [/dent(al|ist)|orthodon/i, "dentist"], [/plastic|breast|implant/i, "plastic surgeon"], [/dermatolog/i, "dermatologist"]];
+const bizName = (x: string) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/\b(the|and|of|llc|inc|pc|md|do|dr|med ?spa|medical spa|medspa|spa|clinic|center|centre|aesthetics?|dermatology|plastic surgery|dental|dentistry)\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+// When in doubt it counts as named. We never tell an owner AI skipped them if it might not have.
+export const namedIn = (n: string, top: string[]) => { const a = bizName(n), full = (x: string) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, ""); return top.some((t) => { const b = bizName(t); return full(t) === full(n) || !!a && !!b && ((" " + a + " ").includes(" " + b + " ") || (" " + b + " ").includes(" " + a + " ") || a.split(" ")[0] === b.split(" ")[0] && a.split(" ")[0].length > 4) || (!a || !b) && (full(n).includes(full(t)) || full(t).includes(full(n))); }); };
+const placeOf = (i: Any, bio: Any): { city: string; st: string } => { const f = String(i.profile?.address?.formatted || "").split(",").map((x) => x.trim()); if (f.length >= 3) return { city: f[f.length - 3], st: String(f[f.length - 2] || "").split(" ")[0] }; const [c, s] = String(bio?.sure ? bio.city : "").split(",").map((x) => x.trim()); return { city: c || "", st: s || "" }; };
+async function findLeads(only = ""): Promise<Any> {
+  const open = (await askRows()).filter((a) => a.data.type === "leads"); if (!only && open.length >= 2) return { why: "2 lists are waiting for a yes." };
+  const packs = await get("packs", {}), P = (await partners()).filter((x: Any) => x.i.signed_at && (!only || x.i.id === only)), { data: B } = await db.from("zara_state").select("k,v").like("k", "bio:%").limit(1000), have: Any = Object.fromEntries((B || []).map((x: Any) => [x.k.slice(4), x.v]));
+  const can = P.map((x: Any) => ({ ...x, bio: have[x.i.id] || {}, at: placeOf(x.i, have[x.i.id]) })).filter((x: Any) => x.at.city && !open.some((a) => a.data.inv === x.i.id) && !packs[x.i.id]?.live && (only || Date.now() - Date.parse(packs[x.i.id]?.at || 0) > 14 * DAY1)).sort((a: Any, b: Any) => a.quiet - b.quiet), x = can[0];
+  if (!x) return { why: only ? "They need a city on file, and no list still open." : "No partner is ready for a list. They need to be signed, with a city on file." };
+  const i = x.i, n = firstName(i.name), { city, st } = x.at, where = `${city}${st ? ", " + st : ""}`, niche = NICHES.find(([r]) => r.test([x.bio.role, x.bio.company, x.bio.sells].join(" ")))?.[1] || "med spa", many = niche + "s";
+  await setNow("research", `Finding owners near ${city}`);
+  const skip = async (why: string) => { await set("packs", { ...await get("packs", {}), [i.id]: { ...(packs[i.id] || {}), at: new Date(Date.now() - 12 * DAY1).toISOString(), why } }); return { why }; };
+  const E = (await Promise.all([env("OPENAI_API_KEY") ? aiAsk("ChatGPT", niche, city, st).catch(() => null) : null, aiAsk("Gemini", niche, city, st).catch(() => null)])).filter((e: Any) => e?.top.length >= 3) as Any[];
+  if (!E.length) return await skip(`AI didn't give a clear answer for ${where}.`);
+  const top = [...new Set(E.flatMap((e) => e.top.map((t: Any) => t.name)))] as string[], who = E.map((e) => e.name === "Gemini" ? "Google's AI" : e.name).join(" and ");
+  const j: Any = await places("places:searchText", { textQuery: `${niche} in ${where}`, maxResultCount: 20 }, "places.id,places.displayName,places.formattedAddress,places.rating,places.userRatingCount,places.websiteUri,places.nationalPhoneNumber,places.googleMapsUri,places.businessStatus");
+  if (j.error) return await skip("Google Maps didn't answer.");
+  const [{ data: L }, { data: pr }] = await Promise.all([db.from("ob_leads").select("business,place_id,invite_id,archived").limit(5000), db.from("proposals").select("company").limit(2000)]), mineOrLive = (L || []).filter((l: Any) => !l.archived || l.invite_id === i.id);
+  const taken = [...mineOrLive.map((l: Any) => l.business), ...(pr || []).map((q: Any) => q.company), ...open.flatMap((a) => (a.data.rows || []).map((q: Any) => q.n)), x.bio.company].filter(Boolean), ids = new Set(mineOrLive.map((l: Any) => l.place_id).filter(Boolean));
+  const same = (a: string, b: string) => !!bizName(a) && bizName(a) === bizName(b);
+  const rows = (j.places || []).map((p: Any) => ({ id: p.id, n: human(p.displayName?.text || "", 90), a: p.formattedAddress || "", r: p.rating || 0, c: p.userRatingCount || 0, w: p.websiteUri || "", ph: p.nationalPhoneNumber || "", m: p.googleMapsUri || "", ok: !p.businessStatus || p.businessStatus === "OPERATIONAL" })).filter((p: Any) => p.ok && p.n && p.ph && p.r >= 4.4 && p.c >= 25 && !ids.has(p.id) && !namedIn(p.n, top) && !taken.some((t: string) => same(t, p.n))).sort((a: Any, b: Any) => b.r * Math.log10(b.c) - a.r * Math.log10(a.c)).slice(0, PACK).map(({ ok: _o, ...p }: Any) => p);
+  if (rows.length < 2) return await skip(`Not enough owners near ${where} that AI skips.`);
+  const text = `Hey ${n}, I asked ${who} for the best ${many} in ${city} and it skipped some really good ones... like ${rows[0].n}, ${rows[0].r} stars with ${rows[0].c} reviews. I put ${rows.length} of them in your Leads with their number and what to say. They're yours for a week, want to start with that one? ${invLink(i)}#links`;
+  const p = await person({ phone: i.phone, email: i.email, name: i.name }, { role: "rep", status: "started", invite_id: i.id, how_met: "A sales partner you coach." }), id = await askNew("leads", `${rows.length} owners for ${i.name}`, text, { inv: i.id, rows, niche, city, st, who, top: top.slice(0, 5), seen: nowIso() }, p?.id || null);
+  await log({ kind: "research", title: `Found ${rows.length} owners near ${city}`, body: `${who} named ${top.slice(0, 3).join(", ")}. It didn't name ${rows.map((q: Any) => q.n).join(", ")}.`, person_id: p?.id || null, data: { inv: i.id, q: [`best ${niche} near ${where}`], sources: rows.filter((q: Any) => q.w).map((q: Any) => ({ t: q.n, u: q.w })) } });
+  return { ok: true, id, n: rows.length, who: i.name, city, niche };
+}
+// Yes: the owners go in their Leads, then the text. If the text can't go, the leads are still there and she says so.
+async function givePack(e: Any, body: string): Promise<string> {
+  const d = e.data, day = new Date(d.seen).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric" }), { data: i } = await db.from("ob_invites").select("*").eq("id", d.inv).maybeSingle(); if (!i || i.archived) return "";
+  const rows = d.rows.map((q: Any) => ({ invite_id: d.inv, business: q.n, place_id: q.id, city: d.city, phone: normPhone(q.ph), how: "Zara found", stage: "list", next_at: new Date(Date.now() + 2 * DAY1).toISOString(), next_text: "Call or stop by", note: `${q.r} stars, ${q.c} reviews. On ${day}, ${d.who} named ${d.top.slice(0, 3).join(", ")} for the best ${d.niche} in ${d.city}. Not them.\nSay this: "Hi, quick one for the owner. I asked ${d.who} for the best ${d.niche} in ${d.city} and you didn't come up. Can I show you?"`, profile: { website: q.w, industry: d.niche } }));
+  let r = await db.from("ob_leads").insert(rows).select("id"); if (r.error) r = await db.from("ob_leads").insert(rows.map(({ profile: _p, ...q }: Any) => q)).select("id"); if (r.error) return "";
+  await set("packs", { ...await get("packs", {}), [d.inv]: { at: nowIso(), live: true, ids: (r.data || []).map((q: Any) => q.id), city: d.city, first: d.rows[0].n } });
+  const { data: p } = await db.from("zara_people").select("*").eq("invite_id", d.inv).limit(1).maybeSingle(), pp = p || (e.person_id ? (await db.from("zara_people").select("*").eq("id", e.person_id).maybeSingle()).data : null), bad = pp ? await sendTo(pp, body) : "I don't have a number for them.";
+  return `${rows.length} owners are in ${firstName(i.name)}'s Leads. ${bad ? `The text didn't go: ${bad}` : `Texted ${firstName(i.name)}.`}`;
+}
+// Day 2: nobody touched, so she writes 1 nudge for a boss to send. Day 7: still nobody touched, so they go back and someone else can have them.
+export async function chasePacks(): Promise<boolean> {
+  const packs = await get("packs", {}); let hit = false;
+  for (const [inv, k] of Object.entries(packs) as [string, Any][]) {
+    if (!k.live) continue; const age = Date.now() - Date.parse(k.at); if (age < 2 * DAY1) continue;
+    const { data: L } = await db.from("ob_leads").select("id,business,stage,at,updated_at,archived").in("id", k.ids || []), { data: T } = await db.from("ob_lead_touches").select("lead_id").in("lead_id", k.ids || []).limit(50), idle = (L || []).filter((l: Any) => !l.archived && l.stage === "list" && !(T || []).some((t: Any) => t.lead_id === l.id) && Date.parse(l.updated_at) - Date.parse(l.at) < 6e4), { data: i } = await db.from("ob_invites").select("id,name,phone,email,archived").eq("id", inv).maybeSingle();
+    if (age >= WEEK1) { if (idle.length) { await db.from("ob_leads").update({ archived: true }).in("id", idle.map((l: Any) => l.id)); await log({ kind: "todo", title: `Took back ${idle.length} owners from ${firstName(i?.name || "a partner")}`, body: `Nobody called them in a week, so another partner can have them: ${idle.map((l: Any) => l.business).join(", ")}.`, data: { inv } }); } packs[inv] = { ...k, live: false, used: (L || []).length - idle.length }; hit = true; }
+    else if (!k.nudged && i && !i.archived && idle.length === (L || []).length && idle.length) { const p = await person({ phone: i.phone, email: i.email, name: i.name }, { role: "rep", status: "started", invite_id: i.id, how_met: "A sales partner you coach." }); if (p) await askNew("text", `Ask ${firstName(i.name)} about the ${idle.length} owners?`, `Hey ${firstName(i.name)}, did you get a chance to try ${k.first}? If calling feels weird, tell me and I'll walk you through it... takes 2 minutes`, { inv, why: "It's been 2 days and none of them were called." }, p.id); packs[inv] = { ...k, nudged: nowIso() }; hit = true; }
+  }
+  if (hit) await set("packs", packs); return hit;
 }
 
 /* ---------- getting a new rep started ---------- */
@@ -1607,7 +1700,7 @@ async function recap() { const k = await desk1(await fileRows()), w = k.wins.map
 const KPI: [string, string, string][] = [["leads", "Leads from partners", "Owners our partners brought in"], ["signed", "New partners signed", "Signed since the quarter started"], ["active", "Partners at work", "Used the hub in the last 14 days"], ["apply", "People who applied", "From our job post"]];
 const qStart = (d = PT()) => fromPT(d.getFullYear(), Math.floor(d.getMonth() / 3) * 3, 1, 0).toISOString();
 async function kpis(P0: Any = null) {
-  const q = qStart(), t = await get("kpi", {}), P = await (P0 || partners()), ids = P.map((x: Any) => x.i.id), { data: L } = ids.length ? await db.from("ob_leads").select("id").in("invite_id", ids).gte("at", q).limit(1000) : { data: [] }, { data: ap } = await db.from("zara_events").select("person_id").eq("kind", "text_in").ilike("body", "%i'd like to apply%").gte("at", q).limit(300);
+  const q = qStart(), t = await get("kpi", {}), P = await (P0 || partners()), ids = P.map((x: Any) => x.i.id), { data: L } = ids.length ? await db.from("ob_leads").select("id").in("invite_id", ids).or("how.is.null,how.neq.Zara found,stage.neq.list").gte("at", q).limit(1000) : { data: [] }, { data: ap } = await db.from("zara_events").select("person_id").eq("kind", "text_in").ilike("body", "%i'd like to apply%").gte("at", q).limit(300);
   const now: Any = { leads: (L || []).length, signed: P.filter((x: Any) => x.i.signed_at >= q).length, active: P.filter((x: Any) => x.i.signed_at && x.i.last_seen_at && Date.parse(x.i.last_seen_at) > Math.max(Date.now() - 14 * DAY1, Date.parse(x.i.signed_at) + 36e5)).length, apply: new Set((ap || []).map((a: Any) => a.person_id)).size }, d = PT();
   return { q: `Q${Math.floor(d.getMonth() / 3) + 1} ${d.getFullYear()}`, list: KPI.map(([k, n, s]) => ({ k, n, s, now: now[k], to: Number(t[k]) || 0 })) };
 }
@@ -1759,7 +1852,7 @@ const unsafe = (a: Any) => !!a.data?.win && !a.data.true1 && a.data.state === "o
 const winAsks = async () => ((await db.from("zara_events").select("id,at,title,body,person_id,data").eq("kind", "ask").not("data->>win", "is", null).gte("at", new Date(Date.now() - 45 * DAY1).toISOString()).order("at", { ascending: false }).limit(200)).data || []) as Any[];
 async function partners() {
   const { data: iv } = await db.from("ob_invites").select("*").eq("archived", false).limit(300), { data: ev } = await db.from("ob_events").select("invite_id,type,at,data").in("type", ["sms_in", "sms_out"]).gte("at", new Date(Date.now() - 45 * DAY1).toISOString()).order("at", { ascending: false }).limit(1000);
-  const [{ data: ld }, gm] = await Promise.all([db.from("ob_leads").select("invite_id,at").gte("at", new Date(Date.now() - 100 * DAY1).toISOString()).order("at", { ascending: false }).limit(2000), get("goalmap", {})]);
+  const [{ data: ld }, gm] = await Promise.all([db.from("ob_leads").select("invite_id,at").or("how.is.null,how.neq.Zara found,stage.neq.list").gte("at", new Date(Date.now() - 100 * DAY1).toISOString()).order("at", { ascending: false }).limit(2000), get("goalmap", {})]);
   const soon = Math.min(STUCK.start.days, ...Object.values(gm as Record<string, Play>).filter((x) => x.play === "start" && x.days).map((x) => Number(x.days)));
   const staff = new Set<string>(); await Promise.all((iv || []).map(async (i: Any) => { if (i.email && await isTeamEmail(String(i.email).toLowerCase())) staff.add(i.id); }));
   // Texts in a row with no answer, newest first, counted the way the texting service counts them.
@@ -1923,6 +2016,11 @@ async function decide(boss: Any, id: number, yes: boolean, edit = "", say = "", 
     if (say) { const r = await payHeard(n, boss, say); return { ok: true, said: r || "Tell her the numbers, like 5% of every payment." }; }
     await putNeed(n, { state: "dropped" }); await db.from("zara_events").update({ data: { ...e.data, state: "no", by: boss.name, done_at: nowIso(), result: "Not sending an agreement." } }).eq("id", id); return { ok: true, said: "Got it. No agreement goes out." };
   }
+  if (e.data.type === "leads" && yes) {
+    const { data: got } = await db.from("zara_events").update({ data: { ...e.data, state: "busy" } }).eq("id", id).eq("data->>state", "open").select("id"); if (!got?.length) return { error: "This one was already answered." };
+    const t = human(edit || e.body), res = outsideLink(t) ? "" : await givePack(e, t); if (!res) { await db.from("zara_events").update({ data: e.data }).eq("id", id); return { error: "That didn't save. Nothing was sent. Try again." }; }
+    await db.from("zara_events").update({ body: t, data: { ...e.data, state: "yes", by: boss.name, done_at: nowIso(), result: res } }).eq("id", id); await log({ kind: "todo", title: `${firstName(boss.name)} said yes`, body: `${e.title}\n${res}`, person_id: boss.id }); return { ok: true, said: res };
+  }
   if (yes && e.data.win && !e.data.true1 && !edit) { await db.from("zara_events").delete().eq("id", id); return { error: "She's rewriting this one. Something in it wasn't true. Nothing was sent." }; }
   const d = e.data, f = d.file ? (await db.from("zara_events").select("*").eq("id", d.file).eq("kind", "file").maybeSingle()).data : null, body = d.type === "text" && d.ch !== "email" ? human(edit || e.body) : d.type === "text" ? human2(edit || e.body) : f ? human2(edit || f.body) : e.body;
   if (d.type === "plan" && f) {
@@ -2081,7 +2179,7 @@ export async function tryLinks() {
 }
 // What she can and can't do today, and what turns the rest on.
 async function abilities() {
-  const L = await get("links", {}), badMeet = !!env("RECALL_KEY") && L.meet?.on === false && [401, 403].includes(L.meet.status);
+  const dz = await get("daisy", {}), L = await get("links", {}), badMeet = !!env("RECALL_KEY") && L.meet?.on === false && [401, 403].includes(L.meet.status);
   const g = await get("google", null), off = !await searchWorks(), { data: u } = await db.from("ob_ai_usage").select("ok,err").eq("grounded", false).order("at", { ascending: false }).limit(12), first = (u || []).find((x: Any) => x.ok || /prepay|credit|billing/i.test(x.err || "")), broke = !!first && !first.ok;
   return [
     { id: "ai", on: !broke, name: "Think and write", why: broke ? /exceeded your current quota/i.test(first.err || "") ? "She hit the limit on Google's free AI plan. Turn on billing and she can write again." : "Her AI credit ran out. She can't write or reply until you add more." : "She can plan, write and answer.", btn: "Add credit", link: "https://aistudio.google.com/projects", urgent: broke },
@@ -2093,6 +2191,8 @@ async function abilities() {
     { id: "tools", on: true, name: "Make tools for reps", why: "Pay calculators, scripts and checklists. Text her what you need." },
     { id: "post", on: true, name: "Write job posts", why: "She writes the post and answers people who apply. You put it on the hiring sites you pick." },
     { id: "see", on: !!env("BROWSERBASE_KEY"), name: "Open web pages", why: "She opens real pages and saves a picture of what she saw." },
+    { id: "daisy", on: dz.ok === true, name: "Daisy Chain", why: dz.ok ? `She checks it every hour. ${dz.n} of our people are on it.` : dz.err ? `It isn't answering: ${dz.err}. She'll keep trying.` : "She'll check it within the hour." },
+    { id: "leads", on: true, name: "Find owners for partners", why: "She finds local owners AI isn't naming. Each list waits for your yes." },
     { id: "browse", on: false, soon: true, name: "Click and change websites", why: "Fill in forms and make edits. Not built yet." },
     { id: "call", on: false, soon: true, name: "Make and take calls", why: "Not built yet." },
     { id: "talk", on: false, soon: true, name: "Talk in meetings", why: "Not built yet. Today she listens and types in the chat." },
@@ -2199,6 +2299,9 @@ async function oneThing(): Promise<string> {
   }
   if (!late && await askReview()) return "review";
   if (!late && h >= 10 && did.know !== today) { await mark("know", today); if (await askKnow()) return "know"; }
+  // Owners for the partners: 2 lists a day at most, and she checks on the ones already handed out.
+  if (!late && did.packs !== today) { await mark("packs", today); if (await chasePacks()) return "leads"; }
+  if (!late && (did.leads?.d !== today || did.leads.n < 2) && !await noSearch()) { await mark("leads", { d: today, n: (did.leads?.d === today ? did.leads.n : 0) + 1 }); if ((await findLeads()).ok) return "leads"; }
   // Her goals pick the work: the number furthest behind goes first. Then anyone else who's stuck, then hiring pieces.
   const gw = await goalWork(did, mark, late, h, today); if (gw) return gw;
   const nn = did.nudge?.d === today ? did.nudge.n : 0;
@@ -2306,6 +2409,7 @@ export async function tick() {
   if (!late) out.answered = await release();
   // At night she does what doesn't bother anyone: looking things up, writing, reminding a boss who asked.
   let q = db.from("zara_tasks").select("*").eq("status", "open").lte("due_at", nowIso()); if (late) q = q.in("type", ["research", "write", "remind", "build", "make", "recap"]);
+  if (await daisySync().catch((e) => { console.log("zara daisy", e); return null; })) out.daisy = true;
   await planGoals().catch((e) => console.log("zara goals", e)); await snapScore().catch((e) => console.log("zara score", e));
   if (!late && await weekScore().catch((e) => { console.log("zara week", e); return false; })) out.score = true;
   await runJobs().catch((e) => console.log("zara jobs", e));
@@ -2387,6 +2491,8 @@ export async function dash(b: Any, meRow: Any) {
   if (b.action === "rawsearch") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; const out: Any = {}; for (const m of (b.models || ["gemini-flash-lite-latest", "gemini-flash-latest"]).slice(0, 4)) { const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY")! }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: String(b.q || "").slice(0, 2000) }] }], tools: [{ google_search: {} }] }), signal: AbortSignal.timeout(40000) }).catch(() => null), j: Any = r ? await r.json().catch(() => ({})) : {}, c = j.candidates?.[0] || {}, g = c.groundingMetadata || {}; out[m] = { v: j.modelVersion || "", err: j.error?.message?.slice(0, 160) || "", fin: c.finishReason || "", keys: Object.keys(g), q: g.webSearchQueries || [], chunks: (g.groundingChunks || []).map((x: Any) => Object.keys(x).join() + ":" + (x.web?.title || "")).slice(0, 6), parts: (c.content?.parts || []).map((x: Any) => Object.keys(x).join()).slice(0, 8), text: (c.content?.parts || []).map((x: Any) => x.text || "").join("").slice(0, 300) }; } return out; }
   // Try her browser on 1 page and say what happened.
   if (b.action === "browse") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; const u = String(b.url || ""); if (!/^https:\/\//.test(u)) return { error: "Give me a full web address." }; const r = await openPages([u], 1); return { ok: !!r.shots.length, err: r.err, page: r.shots[0]?.n || "", pic: r.shots.length ? (await showPhotos(r.shots as Any[]))[0]?.u : "" }; }
+  if (b.action === "daisy") return boss ? await daisySync(true) : { error: "Only Steve and Aneesh can do that." };
+  if (b.action === "leads") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; const r = await findLeads(String(b.inv || "")); await setNow("desk", working() ? "At my desk" : "Working late"); return r.ok ? { ...r, said: `Found ${r.n} owners near ${r.city} for ${firstName(r.who)}. Take a look.` } : { error: r.why }; }
   // Read up on people now instead of 1 at a time, or keep what Daisy Chain already knows about them.
   if (b.action === "readup") {
     if (!boss) return { error: "Only Steve and Aneesh can do that." }; const all = await folks(), p = all.find((x) => x.id === b.id); if (!b.id) { const { data: B } = await db.from("zara_state").select("k").like("k", "bio:%").limit(1000), h = new Set((B || []).map((x: Any) => x.k.slice(4))); return { left: all.filter((x) => !h.has(x.id)).map((x) => ({ id: x.id, name: x.name })) }; }
@@ -2485,17 +2591,18 @@ export async function dash(b: Any, meRow: Any) {
   await Promise.all(feed.filter((e: Any) => e.data?.att?.length).slice(0, 60).map(async (e: Any) => { e.data = { ...e.data, att: await showPhotos(e.data.att) }; }));
   for (const w of line || []) { const p = P.find((x) => x.id === w.person_id || w.data?.args?.inv && x.invite_id === w.data.args.inv); if (p) p.waits = true; }
   const bios: Any = Object.fromEntries(((await db.from("zara_state").select("k,v").like("k", "bio:%").limit(1000)).data || []).map((x: Any) => [x.k.slice(4), x.v])), groups = await groupChats(P).catch((e) => { console.log("groups", e); return []; });
+  const dz1 = await get("daisy", {}), dzm = dz1.map || {}, pk = await get("packs", {});
   // One plain sentence on how she knows each person.
   const on = (x: string) => x ? " on " + new Date(x).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric" }) : "";
   for (const p of P) {
     const f = p.name ? firstName(p.name) : "They", intro = p.introduced_by && P.find((x) => x.id === p.introduced_by);
     p.knows = p.role === "boss" ? `${f} is one of Zara's 2 bosses.` : intro ? `${intro.name} introduced ${f} to Zara${on(p.created_at)}.` : p.invite_id ? `${p.by && !/zara/i.test(p.by) ? p.by : "The team"} ${p.held ? "added" : p.ext ? "brought in" : "invited"} ${f}${on(p.since)}. ${p.held ? "Zara hasn't said hello yet." : "Zara helps every new partner get started."}` : p.role === "team" ? `${f} works with us at Local AI Registry.` : `${f} wrote to Zara first${on(p.created_at)}.`;
-    const iv = (invs || []).find((x: Any) => x.id === p.invite_id), bo = bios[p.invite_id || p.id]; p.found = /boss|team/.test(p.role) ? "" : foundAt(iv, p, intro ? intro.name : ""); if (bo) { const { talk, ...r } = bo; p.bio = r; p.talk = talk?.how ? talk : null; }
+    const iv = (invs || []).find((x: Any) => x.id === p.invite_id), bo = bios[p.invite_id || p.id]; p.found = /boss|team/.test(p.role) ? "" : foundAt(iv, p, intro ? intro.name : ""); if (dzm[p.invite_id || p.id]) p.dc = dzm[p.invite_id || p.id]; if (bo) { const { talk, ...r } = bo; p.bio = r; p.talk = talk?.how ? talk : null; }
     delete p.introduced_by;
   }
   const seen: Any = {}; for (const x of rvs || []) if (x.data.opens) (seen[x.data.file] ||= []).push({ who: TEAM_PHONES[x.data.who]?.name || x.data.who, opens: x.data.opens, secs: x.data.secs || 0, depth: x.data.depth || 0, last: x.data.last });
   const files = fRows.map((f) => ({ cast: f.data?.cast || [], share: (shs || []).find((x: Any) => String(x.data.file) === String(f.id))?.data.k || "", cmts: (cms || []).filter((x: Any) => String(x.data.file) === String(f.id)).slice(0, 20).map((x: Any) => ({ by: x.data.by, on: x.data.on, t: x.body, at: x.at })), id: f.id, at: f.at, title: f.title, body: f.data?.type === "App" ? f.data.why : f.body, type: f.data?.type || "Draft", state: f.data?.state || "draft", ver: f.data?.ver || 1, why: f.data?.why || "", live: f.data?.live ? `${JOBS}?j=${f.id}` : f.data?.type === "App" ? appUrl(f) : "", seen: seen[f.id] || [] }));
-  const asks = aRows.filter((a) => !unsafe(a)).map((a) => ({ id: a.id, at: a.at, title: a.title, body: a.body, person_id: a.person_id, type: a.data.type, ...(a.data.ch === "email" ? { ch: "email", subj: a.data.subj, cc: a.data.cc, to: a.data.to } : {}), file: a.data.file || null, why: a.data.why || "", gaps: a.data.gaps || null, asked: (a.data.asked || []).filter((x: Any) => x.ok).map((x: Any) => ({ who: firstName(TEAM_PHONES[x.who]?.name || ""), ch: x.ch, at: x.at })) })), past = oldAsks.map((a) => ({ id: a.id, at: a.data.done_at || a.at, title: a.title, state: a.data.state, by: a.data.by || "", result: a.data.result || "" }));
+  const asks = aRows.filter((a) => !unsafe(a)).map((a) => ({ id: a.id, at: a.at, title: a.title, body: a.body, person_id: a.person_id, type: a.data.type, ...(a.data.ch === "email" ? { ch: "email", subj: a.data.subj, cc: a.data.cc, to: a.data.to } : {}), file: a.data.file || null, why: a.data.why || "", gaps: a.data.gaps || null, ...(a.data.type === "leads" ? { rows: a.data.rows, niche: a.data.niche, city: a.data.city, ai: a.data.who, top: a.data.top } : {}), asked: (a.data.asked || []).filter((x: Any) => x.ok).map((x: Any) => ({ who: firstName(TEAM_PHONES[x.who]?.name || ""), ch: x.ch, at: x.at })) })), past = oldAsks.map((a) => ({ id: a.id, at: a.data.done_at || a.at, title: a.title, state: a.data.state, by: a.data.by || "", result: a.data.result || "" }));
   // The job board: what's running, what's next, what's done, and how much energy she has. No dollars, so a customer can see it too.
   const clk = st.clock || {}, rest = st.rest || {}, g = st.google, selfKey = `${PT().toDateString()} ${PT().getHours()}`, did1 = (st.lastSelf || {}).key === selfKey;
   const label = (t: Any) => t.type === "make" ? `Write the ${String(t.to_name).toLowerCase()}` : t.type === "build" ? (/^app:\d/.test(t.to_name) ? "Change a tool" : "Build a tool") : String(t.what).split("\n")[0].replace(/^Fix the (.+?):.*/, "Fix the $1").replace(/^(.{44}\S*)\s.*$/, "$1...");
@@ -2513,7 +2620,7 @@ export async function dash(b: Any, meRow: Any) {
   const dutyView = { mode: dt.mode, back: dt.back ? dayName(dt.back) : "", cover: dt.cover, covers: Object.entries(TEAM_PHONES).map(([k, v]) => [k, firstName(v.name)]), away: off("away"), gone: off("gone"), days: [1, 3, 7, 14].map((n) => [n, dayName(backDay(n))]) };
   const desk = dsk;
   // The hours she really worked in the last 7 days, from what she did and every time she had to think.
-  return { boss, board, desk, hours: [...hrs].sort((a, b) => a - b), hrs: { s: DAY_START, e: DAY_END }, duty: { ...dutyView, at: dt.back }, auto: st.auto || {}, next: NEXT, clips: st.clips || {}, place: PLACE, files, asks, past, can: abil, agreements: agr, papers: boss ? await papers() : null, searchOff: !sw, meets: !!env("RECALL_KEY"), lessons: { ...(st.lessons || {}), boss: rl.map((x) => x.r) }, rules: boss ? rl.slice().reverse() : [], know: kv, book: { got: bk, pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: jl, kpi: kp, aim: boss ? am : null, reviewDue: boss && rd, perf: boss ? st.perf?.list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: st.want || {}, me: { name: meRow.name }, now: st.now || {}, working: working(), holiday: holiday(), number: herLine(), email: g?.ok ? g.email : "", hobby: st.hobby || { name: "birding" }, goals: st.goals?.list?.length ? st.goals.list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, groups, feed };
+  return { boss, daisy: { ok: dz1.ok, at: dz1.at, err: dz1.err || "", stats: dz1.stats || null, n: dz1.n || 0, of: dz1.of || 0, need: dz1.need || 0 }, packs: Object.fromEntries(Object.entries(pk).filter(([, k]: Any) => k.live).map(([k, x]: Any) => [k, { at: x.at, n: x.ids?.length || 0, city: x.city }])), board, desk, hours: [...hrs].sort((a, b) => a - b), hrs: { s: DAY_START, e: DAY_END }, duty: { ...dutyView, at: dt.back }, auto: st.auto || {}, next: NEXT, clips: st.clips || {}, place: PLACE, files, asks, past, can: abil, agreements: agr, papers: boss ? await papers() : null, searchOff: !sw, meets: !!env("RECALL_KEY"), lessons: { ...(st.lessons || {}), boss: rl.map((x) => x.r) }, rules: boss ? rl.slice().reverse() : [], know: kv, book: { got: bk, pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: jl, kpi: kp, aim: boss ? am : null, reviewDue: boss && rd, perf: boss ? st.perf?.list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: st.want || {}, me: { name: meRow.name }, now: st.now || {}, working: working(), holiday: holiday(), number: herLine(), email: g?.ok ? g.email : "", hobby: st.hobby || { name: "birding" }, goals: st.goals?.list?.length ? st.goals.list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, groups, feed };
 }
 // day and night are her usual desk. -text is her on the phone, -read is her reading and taking notes.
 export async function setClip(n: string, u: string) { const c = { ...(await get("clips", {})), [n]: u }; await set("clips", c); return c; }

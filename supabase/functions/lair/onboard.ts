@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { connectUrl, groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, owes, setNow, textIn, tick, wonderFor } from "./zara.ts";
+import { daisyPub, connectUrl, groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, owes, setNow, textIn, tick, wonderFor } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -91,8 +91,8 @@ export function cleanTerms(t: any): Record<string, string | number> {
 }
 
 // Ask an AI assistant (with live web search) what a patient would ask, and pull out the business names it recommends, in order.
-const PLURAL: Record<string, string> = { "med spa": "med spas", "plastic surgeon": "plastic surgeons", "dermatologist": "dermatologists" };
-async function aiAsk(engine: string, niche: string, city: string, st: string) {
+const PLURAL: Record<string, string> = { "med spa": "med spas", "plastic surgeon": "plastic surgeons", "dermatologist": "dermatologists", "eye doctor": "eye doctors", "dentist": "dentists" };
+export async function aiAsk(engine: string, niche: string, city: string, st: string) {
   const prompt = `What are the best ${PLURAL[niche] || niche + "s"} near ${city}${st ? ", " + st : ""}? Give me your top picks as a numbered list, best first. One business name per line, then a dash and one short reason.`;
   let text = "";
   if (engine === "ChatGPT") {
@@ -637,7 +637,7 @@ async function cliqKols(): Promise<any[] | null> {
   return rows;
 }
 
-async function places(path: string, body: unknown, fields: string) {
+export async function places(path: string, body: unknown, fields: string) {
   if (!env("GOOGLE_MAPS_KEY")) return { error: "maps_off" };
   const r = await fetch("https://places.googleapis.com/v1/" + path, { method: "POST", headers: { "content-type": "application/json", "X-Goog-Api-Key": env("GOOGLE_MAPS_KEY"), "X-Goog-FieldMask": fields }, body: JSON.stringify(body) }).catch(() => null);
   if (!r) return { error: "no_response" };
@@ -2102,6 +2102,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const r: any = await dash(JSON.parse((await req.text()) || "{}"), m);
     return json(req, r, r.error ? 400 : 200);
   }
+  if (route === "ob-zara-key") return json(req, await daisyPub());
   if (route === "ob-zara-clip") {
     // Her moving portrait. Steve or Aneesh swaps the day or night film (mp4, under 12 MB); the page picks it up on its own.
     const m = await obSession(req); if (!m) return json(req, { error: "Please sign in again." }, 401);
@@ -2255,6 +2256,8 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       if (!l) return json(req, { error: "Couldn't find that person." }, 404);
       const code = await ensureCode(inv), link = code ? repLink(code) : bookFor(inv).url;
       const who = firstName(l.contact || l.business), rep = firstName(inv.profile?.preferred || inv.name);
+      // An owner Zara found is a stranger, so the text never sounds like they know each other.
+      if (l.how === "Zara found") return json(req, { text: `Hi, this is ${rep} with Local AI Registry. I asked AI for the best ${l.profile?.industry || "place"} in ${l.city} and ${l.business} didn't come up. We fix that. Worth a quick look? ${link}`, phone: l.phone || "" });
       const fallback = `Hey ${who}! Random question. Have you checked if ChatGPT recommends ${l.contact ? l.business : "your business"} when someone asks for the best one nearby? I just joined a team that gets local businesses named by AI. Guaranteed. Worth a quick look: ${link}`;
       const sys = "You write one short, warm text message from a sales rep to someone they already know who owns or runs a local business. Plain words, like a friend texting. 2 to 3 short sentences, under 320 characters. No em dashes, no emojis, no hashtags, no exclamation-heavy hype. Mention that they just joined Local AI Registry, a team that gets local businesses named when people ask ChatGPT or Google's AI for a recommendation, and that it's guaranteed. Never mention terms, prices or conditions. Never invent facts about the person. End with the link exactly as given. Return JSON {\"text\": string}.";
       const prompt = `Rep's first name: ${rep}\nRecipient: ${l.contact || ""}\nBusiness: ${l.business}\nHow they know each other: ${l.note || "not given"}\nCity: ${l.city || "not given"}\nLink: ${link}`;
