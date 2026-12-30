@@ -457,7 +457,7 @@ function dock() {
   const st = $('#step'), up = small1() && st && st.offsetHeight ? st.offsetHeight + 10 : small1() ? 14 : 18; b.style.bottom = up + 'px'; if ($('#dkx')) $('#dkx').style.bottom = up + b.offsetHeight - 30 + 'px';
 }
 // Her real list: who she's waiting on and what's next. This is what's open when she isn't in the middle of something.
-const list1 = () => [...D.asks.slice(0, 3).map(a => ({ t: a.title, s: 'Waiting on your yes' })), ...(D.desk?.people || []).filter(p => p.st === 'sent').slice(0, 3).map(p => ({ t: p.name, s: `${p.ch === 'email' ? 'Emailed' : 'Texted'} ${T(p.at, { weekday: 'long' })}. Check back ${T(p.next, { weekday: 'long' })}` })), ...(D.board?.next || []).slice(0, 3).map(y => ({ t: y.t, s: `Next, ${short(y.at)}` }))].slice(0, 3);
+const list1 = () => [...(D.desk?.people || []).filter(p => p.st === 'sent').slice(0, 3).map(p => ({ t: p.name, s: `${p.ch === 'email' ? 'Emailed' : 'Texted'} ${T(p.at, { weekday: 'long' })}. Check back ${T(p.next, { weekday: 'long' })}` })), ...(D.board?.next || []).slice(0, 3).map(y => ({ t: y.t, s: `Next, ${short(y.at)}` }))].slice(0, 3);
 const played = new Set; let seen0 = 0;
 // What's on her screen this minute. Something that just went out types itself once. Then it's the app she's in, or her list.
 function scene() {
@@ -470,9 +470,9 @@ function scene() {
   return { id: 'list', k: 'list', h: 'My list', rows: list1(), chat: last, cap: 'Right now', say: 'her list' };
 }
 const mon1 = (x, big) => `<div class="mon${big ? ' big' : ''}"><div class="mob"><b>${APP1[x.k] || 'Notes'}</b><span>${clock(x.live ? Date.now() : x.at)}</span></div><div class="mow"><div class="moi">${onIt(x, big)}</div></div></div>`;
-// What she's waiting on when nothing is open. Never "at my desk", which says nothing.
+// What's on her own plate when nothing is open. Things you owe her live in the middle and the tray, never on her card. Never "at my desk", which says nothing.
 function idle1() {
-  const w = D.desk?.people || [], s = w.find(x => x.st === 'sent'), nx = D.board?.next?.[0]; return D.duty && D.duty.mode !== 'on' ? '' : D.asks.length ? `Waiting on your yes` : nx ? `Next: ${nx.t}` : s ? `Waiting to hear from ${s.n}` : 'All caught up';
+  const w = D.desk?.people || [], s = w.find(x => x.st === 'sent'), nx = D.board?.next?.[0]; return D.duty && D.duty.mode !== 'on' ? '' : nx ? `Next: ${nx.t}` : s ? `Waiting to hear from ${s.n}` : 'All caught up';
 }
 ZaraOffice.screen = () => {
   const S0 = shots1(), L = S0[0]?.live ? S0 : [{ list: 1, now: 1, at: Date.now(), k: 'todo', t: idle1() || 'My list' }, ...S0], x = L[Math.min(scr, L.length - 1)], nx = (D.board?.next || []);
@@ -500,8 +500,8 @@ function hero() {
   let lb = t.querySelector('.lvb'); if (!lb) { t.insertAdjacentHTML('beforeend', '<span class="lvb"></span>'); lb = t.querySelector('.lvb'); } lb.className = 'lvb' + (offd ? ' z' : ''); lb.textContent = offd ? 'Off' : busy ? 'Working now' : 'Live';
   // Her screen, in the corner of the film. It follows her hands. Tap it to see it full size.
   let sb = $('#desk'); if (!sb) { t.insertAdjacentHTML('beforeend', '<button type="button" id="desk"></button>'); sb = $('#desk'); desk = ZaraDesk(sb, { esc, hands: () => live.hands() }); } sb.hidden = !!offd; if (!offd) desk.set(scene()); dock();
-  const hb = D.hobby?.name || 'chess', H = hrsOf();
-  $('#reach').innerHTML = `<div><dt>Home base</dt><dd>${esc(D.place)}</dd></div><div><dt>Phone</dt><dd>${esc(tel(D.number))}</dd></div><div><dt>Loves</dt><dd>${esc(hb[0].toUpperCase() + hb.slice(1))}${/^chess$/i.test(hb) ? '. Wins politely.' : ''}</dd></div><div><dt>Hours</dt><dd>${hr1(H.s)} to ${hr1(H.e)} ${z}<button type="button" id="hrb" aria-label="Change her hours">${I(ic.pen)}</button></dd></div>`;
+  const hb = D.hobby?.name || 'birding', H = hrsOf();
+  $('#reach').innerHTML = `<div><dt>Home base</dt><dd>${esc(D.place)}</dd></div><div><dt>Phone</dt><dd>${esc(tel(D.number))}</dd></div><div><dt>Loves</dt><dd>${esc(hb[0].toUpperCase() + hb.slice(1))}${/^birding$/i.test(hb) ? ', at sunrise' : ''}</dd></div><div><dt>Hours</dt><dd>${hr1(H.s)} to ${hr1(H.e)} ${z}<button type="button" id="hrb" aria-label="Change her hours">${I(ic.pen)}</button></dd></div>`;
 }
 const note = m => { $('#say').value = ''; $('#say').placeholder = m; };
 function draw(force) { asCust(); hero(); const k = JSON.stringify([D.feed[0]?.id, D.feed.length, D.people.map(p => [p.id, p.mood?.at, p.name]), D.goals, D.tasks, D.budget.left, D.board, D.desk, D.know?.got, D.rules, D.book?.got, D.jobs, D.perf, D.want, D.kpi, D.reviewDue, D.duty?.mode, D.now?.line, sel, filt, view, open, msg, D.asks, D.files.map(f => [f.id, f.ver, f.state, f.seen, f.cmts?.length]), D.can, D.agreements, D.past.length, who, listAt]); if (k === lastFeed) return; lastFeed = k; people(); views(); if (!sel) { bar(); jobs(); feed(); needs(force); files(force); rooms(force); } talk(); insight(); mark1(); dock(); }
@@ -522,7 +522,7 @@ function track() {
     if (!here) { at1 = history.state?.n || 0; history.replaceState({ n: at1, x }, '', url1(x)); }
     else if (same) history.replaceState({ n: at1, x }, '', url1(x));
     else { trail[at1] = { ...trail[at1], y: last1 }; at1++; trail.length = at1; history.pushState({ n: at1, x }, '', url1(x)); }
-    here = x; trail[at1] = { name: name1(x), y: 0, x }; if (stale && !Object.values(draft).some(Boolean) && !same) return location.reload();
+    here = x; trail[at1] = { name: name1(x), y: 0, x }; if (stale && !Object.values(draft).some(Boolean) && !same) return reload1();
   }
   const b = backBtn(), p = trail[at1 - 1]; if (b && p && (!(here.v === 'book' && here.g) || cover1()) && b.dataset.back !== p.name) { b.dataset.back = p.name; b.innerHTML = I(ic.back) + esc(p.name); }
 }
@@ -532,7 +532,7 @@ document.addEventListener('click', e => { const b = e.target.closest?.('[data-ba
 addEventListener('popstate', e => { const x = e.state?.x; if (!x || !D) return; at1 = e.state.n; here = x; view = x.v; open = x.o; sel = x.s && P(x.s) ? x.s : ''; msg = {}; tlf = 'all'; talkH = []; lastFeed = ''; ZaraOffice.turn(x.g || 0); $('#app').dataset.tab = x.r ? 'people' : sel ? 'day' : view; draw(true); if (D) views(); const y = trail[at1]?.y || 0; trail[at1] ||= { name: name1(x), y, x }; setTimeout(() => { const b = box1(); if (b) b.scrollTop = y; last1 = y; }, 30); });
 // A tab left open picks up the newest version by itself, the next time you come back to it or move to another page.
 const MINE = document.querySelector('script[src*="zara.js"]')?.src.split('v=')[1], fresh1 = () => fetch(location.pathname, { cache: 'no-store' }).then(r => r.text()).then(h => { const v = h.match(/zara\.js\?v=([\w]+)/)?.[1]; if (v && MINE && v !== MINE) stale = true; }).catch(() => {});
-setInterval(fresh1, 12e4); document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (stale && !Object.values(draft).some(Boolean) && !typing(document.body)) location.reload(); else fresh1(); });
+setInterval(fresh1, 12e4); document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (stale && !Object.values(draft).some(Boolean) && !typing(document.body)) reload1(); else fresh1(); });
 function pick(id) { sel = id; tlf = 'all'; talkH = []; draw(); if (innerWidth < 760) { tab(id ? 'day' : view); scrollTo(0, 0); } }
 const tab = t => { $('#app').dataset.tab = t; if (D) views(); };
 const get = p => fetch(API + p, { headers: { 'x-ob-session': S } }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw Error(j.error || 'That didn’t load. Try again.'); return j; });
@@ -549,9 +549,16 @@ let beat = '', full = 0; const loop = () => { clearInterval(timer); timer = setI
 const G = $('#gate'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let came = 0, t0 = Date.now(); try { came = Date.now() - (+sessionStorage.getItem('zin') || 0) < 12e5; } catch (e) {}
 // Seconds into her door film: hand still down, and hand back down. The door stays open for the whole wave.
 const WAVE = [.7, 5];
-function enter() { if (G.hidden || G.dataset.s === 'open') return; const quick = calm || came; G.dataset.s = 'open'; Door.bar(.95);
-  // The bar fills, the door swings open, you see her at her desk, then the page. No zoom.
-  Door.film.then(() => { Door.bar(1); setTimeout(() => { const v = G.querySelector('video'); if (v?.classList.contains('on')) v.currentTime = quick ? 5 : WAVE[0]; G.classList.add('opd'); setTimeout(() => { G.classList.add('go'); setTimeout(() => { G.querySelector('video')?.pause(); G.hidden = true; G.classList.remove('go', 'opd'); G.dataset.s = ''; try { sessionStorage.setItem('zin', Date.now()); } catch (e) {} }, 420); }, calm ? 100 : quick ? 1100 : (WAVE[1] - WAVE[0]) * 1000); }, calm ? 0 : quick ? 160 : 320); }); }
+// She waves every time you open the page. If you were just here she's a little quicker about it. Only a page that refreshed by itself skips it.
+let own = 0; try { own = +sessionStorage.getItem('zself') || 0; sessionStorage.removeItem('zself'); } catch (e) {}
+const reload1 = () => { try { sessionStorage.setItem('zself', 1); } catch (e) {} location.reload(); };
+// Watches the film itself, not a clock, so a slow start can't cut her off. The cap is for a film that never plays.
+const wave = v => new Promise(done => { const rate = came ? 1.5 : 1, end = () => { clearInterval(iv); clearTimeout(cap); v.playbackRate = 1; done(); }; v.currentTime = WAVE[0]; v.playbackRate = rate; v.play().catch(() => {});
+  const iv = setInterval(() => { if (v.currentTime >= WAVE[1]) end(); }, 60), cap = setTimeout(end, (WAVE[1] - WAVE[0]) * 1000 / rate + 2500); G.addEventListener('click', end, { once: true }); });
+function enter() { if (G.hidden || G.dataset.s === 'open') return; G.dataset.s = 'open'; Door.bar(.95);
+  // The bar fills, the door swings open, she looks up and waves, then the page. No zoom. A tap skips ahead.
+  const shut = () => { G.classList.add('go'); setTimeout(() => { G.querySelector('video')?.pause(); G.hidden = true; G.classList.remove('go', 'opd'); G.dataset.s = ''; try { sessionStorage.setItem('zin', Date.now()); } catch (e) {} }, 420); };
+  Door.film.then(() => { Door.bar(1); setTimeout(() => { const v = G.querySelector('video'), film = v?.classList.contains('on') && !calm && !own; G.classList.add('opd'); film ? wave(v).then(shut) : setTimeout(shut, calm ? 100 : 1100); own = 0; }, calm ? 0 : 320); }); }
 function gate() { $('#app').hidden = true; G.hidden = false; G.dataset.s = 'in'; came = 0; t0 = 0; if ($('#gbtn').children.length) return; const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = () => fetch(API + 'ob-config').then(r => r.json()).then(c => { google.accounts.id.initialize({ client_id: c.google_client_id, ux_mode: 'popup', callback: r => api('ob-auth', { credential: r.credential }).then(j => { S = j.session; try { localStorage.setItem('ob_sess', S); } catch (e) {} load(); loop(); }).catch(e => { $('#gerr').textContent = e.message; }) }); google.accounts.id.renderButton($('#gbtn'), { theme: 'outline', size: 'large', shape: 'pill', width: 280 }); }); document.head.append(s); }
 $('#chips').innerHTML = [['all', 'Everything'], ['texts', 'Texts'], ['email', 'Email'], ['research', 'Research'], ['team', 'Team building'], ['meet', 'Meetings'], ['notes', 'Notes']].map(([k, t]) => `<button type="button" data-f="${k}" class="${k === 'all' ? 'on' : ''}">${t}</button>`).join('');
 $('#chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; filt = b.dataset.f; $('#chips').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw(); };

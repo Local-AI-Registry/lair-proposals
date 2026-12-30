@@ -137,7 +137,7 @@ function costs(D, h) {
 // When she answers people. She keeps working at night either way.
 function hours(D, h) {
   const H = D.hrs || { s: 9, e: 17 }, t = x => `${(x + 11) % 12 + 1} ${x < 12 ? 'AM' : 'PM'}`, op = (a, b, v) => Array.from({ length: b - a + 1 }, (_, i) => a + i).map(x => `<option value="${x}"${x === v ? ' selected' : ''}>${t(x)}</option>`).join('');
-  return `<section id="hrs"><h3 class="h3">Her hours</h3><div class="toff"><p class="sub">She answers partners ${t(H.s)} to ${t(H.e)} Pacific, Monday to Friday. She works on her own list at night too. You and Aneesh can text her anytime.</p>${D.hrs && D.boss ? `<div class="hrs"><label>Starts<select id="hrS">${op(6, 11, H.s)}</select></label><label>Ends<select id="hrE">${op(15, 21, H.e)}</select></label></div><button type="button" class="yes" data-hrsv>Save her hours</button>${h.note('hrs')}` : ''}</div>${D.duty ? timeOff(D, h) : ''}</section>`;
+  return `<section id="hrs"><h3 class="h3">Her hours</h3><div class="toff"><p class="sub">Partners and customers hear back ${t(H.s)} to ${t(H.e)} Pacific, Monday to Friday. Holidays are off. She works on everything else 24/7. You and Aneesh can reach her anytime.</p>${D.hrs && D.boss ? `<div class="hrs"><label>Starts<select id="hrS">${op(6, 11, H.s)}</select></label><label>Ends<select id="hrE">${op(15, 21, H.e)}</select></label></div><button type="button" class="yes" data-hrsv>Save her hours</button>${h.note('hrs')}` : ''}</div>${D.duty ? timeOff(D, h) : ''}</section>`;
 }
 function timeOff(D, h) {
   const d = D.duty, e = h.esc, bub = t => `<div class="sms"><p>${e(t)}</p></div>`, who = d.covers.find(x => x[0] === d.cover)?.[1] || 'Steve', no = D.boss ? '' : ' disabled';

@@ -158,7 +158,7 @@ If a drawing changes, give the file a new name. Browsers keep old pictures.
 **Her resume has 1 source:** `lumis/agents/people.js`. The build copies it with its logos, type and styles into `/zara/cv/`, and `office.js` adds what she did here. Never write a second resume by hand.
 
 **Dec 29, 2026**
-- **The door** (`#gate` in `zara/index.html`, `enter()` in `zara.js`): closed door with a loading bar, then it swings in on her film. Steve likes the door. Never blur it or zoom.
+- **The door** (`#gate` in `zara/index.html`, `enter()` in `zara.js`): closed door with a loading bar, then it swings in on her film. Steve likes the door. Never blur it or zoom. She waves on every open (faster if you were in within 20 minutes). Only a self refresh skips it. The page waits for the film, never a clock.
 - **Her page data** (`dash()` in zara.ts) asks for everything in 1 `Promise.all`. Add new reads to that batch, never as a new `await` line. One by one it took 9 seconds.
 - **The price graph** (`plot()` in `lumis/agents/people.js`) is shared by the Lumis page and the payslip.
 - **Whiteboard** is the goals page. Nothing on it starts blank.
@@ -190,6 +190,8 @@ When Zara is missing something, she acts like a person: checks what's on file, t
 - **3 texts, then they have to write back.** The texting service blocks the next one (a 429 that says "before the recipient replies"). For teammates she emails instead (`mailMate`). Don't retry it.
 - **Her little screen** (`desk.js`, `scene()` and `dock()` in `zara.js`) sits in the bottom right of her film. It shows only what's true right now: a text or email that just went out types itself once, then the app she's in, or her real list. No replays. It follows her hands: `HANDS` in `live.js` says what they do each second of each film (type, phone, read, away). A new film needs its own line there. Her phone film plays only when she's texting.
 - **Home layout:** left is Zara (name, facts, hours) and Contacts. Middle is her work, with her notepad. Right is the people: Partner flow (candidates, signed, sending leads, who's stuck, what they read), mood, needs love. Pick a person and the right side is that person. Partner flow never counts teammates.
+- **Her hobby is birding.** Never change who she is (hobby, name, look) while merging or tidying.
+- **Left card = who she is.** Things waiting on a boss go in the middle and the tray, never there.
 - **Her hours** live on her resume page. `DAY_START` and `DAY_END` load from `zara_state.hours`; never write 9 or 5 by hand in new copy.
 - **Her words match what happened** (`payYes`). A boss's yes to a pay plan never depends on the model filling in `told`. She can't say an agreement went out, or text the person about it, until it did. With no clear yes she reads back the numbers and asks. New steps that send something need the same check.
 - **Nothing she writes is a dead end.** It has a person who gets it or a button that starts it. No filler to look busy: with nothing useful left, `oneThing` stops. Ideas have a Do it button that sends her the idea as a boss ask.
