@@ -439,4 +439,9 @@ Deno.writeTextFileSync("./dash.json", JSON.stringify(dj)); {
   const { data: bi } = await db.from("zara_events").select("body").eq("kind", "text_in").order("id", { ascending: false }).limit(1); ok(/Friday/.test(bi![0].body), "What a boss asks on a call she made gets done", bi);
   ok((await D({ action: "meet", url: "https://evil.example.com/x" })).error, "She only joins real meeting links");
 }
+{
+  const Z: any = await import("../../supabase/functions/lair/zara.ts"), was3 = ai, f = "+15550007711"; let asked = 0; setClock("2027-04-06T18:00:00Z"); ai = (q: string, ...r: any[]) => { if (q.includes('"escalate"')) asked++; return (was3 as any)(q, ...r); };
+  const one = (id: string, text: string) => Z.textIn({ from: f, text, id, gid: "", group: false, parts: [] }); await Promise.all([one("rr1", "I'm Gabby,"), new Promise((y) => setTimeout(y, 15)).then(() => one("rr2", "quick question for you"))]);
+  const { data: pp } = await db.from("zara_people").select("id").eq("phone", f).single(), { data: out } = await db.from("zara_events").select("id,body").eq("kind", "text_out").eq("person_id", pp!.id); ok(out!.length === 1, "2 quick texts get 1 answer", [out, asked]);
+}
 console.log(bad ? `\n${bad} FAILED` : "\nALL PASS"); Deno.exit(bad ? 1 : 0);

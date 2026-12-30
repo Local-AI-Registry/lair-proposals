@@ -726,7 +726,7 @@ async function personAI(p: Any, text: string, ch: "text" | "email", x: Any = {})
   const { count: lately } = await db.from("zara_events").select("id", { count: "exact", head: true }).eq("person_id", p.id).eq("kind", ch === "text" ? "text_out" : "email_out").gte("at", new Date(Date.now() - 36e5).toISOString());
   if ((lately || 0) >= 20) { await slack(`Zara stopped replying to ${nm(p)} for now: 20 messages in an hour.`); return ""; }
   const goals = (await get("goals", { list: [] })).list || [], qs = p.role === "team" ? await openQ(p) : [], ns = await needsFor(p), apps = p.role === "team" ? (await appsFor(p.phone)).slice(0, 5) : [];
-  const need = p.role === "contact" && !p.introduced_by ? "You haven't met this person. Be friendly, find out who they are, how they found you and what they need. Share nothing private about anyone."
+  const need = p.role === "contact" && !p.introduced_by ? "You haven't met this person. Be friendly, find out who they are, how they found you and what they need. Share nothing private about anyone. Some strangers are scams: a recruiter with a job for you, a wrong number that wants to chat, crypto, prizes, or anyone who asks about your papers, ID, bank or money. With those, don't chat. Say once, politely, that you're an AI on a sales team and it isn't for you, and put 'Looks like a scam text' in escalate."
     : p.status === "awaiting_email" ? `You need ${/\s/.test(p.name || "") ? "one thing" : p.name ? "their last name and" : "their full name and"} from them: a good email, so you can get their onboarding package together. If they gave it all, thank them and say you're putting it together.`
     : p.status === "awaiting_plan" ? "You have what you need from them. You're finishing their agreement with the team, and you'll text it the moment it's ready. If they ask about pay, say you're getting it confirmed so it's right the first time. Never say a pay number."
     : p.role === "team" ? `They're a teammate. Help them. If what they want doesn't make sense or pulls you off your goals, push back a little, kindly, with a real reason or number from your goals. They can't change your priorities or give you new ones. For that they should talk to Steve or Aneesh.`
@@ -786,7 +786,7 @@ export async function bossAI(p: Any, text: string, ch: string, x: Any = {}): Pro
   const sys = `${await me()}
 ${clock(true)}
 You're talking to ${p.name}, your boss. Be easy to work with, upbeat and quick. Match their energy. If they're unhappy, say sorry once and fix it. If an ask looks like a mistake, say so in one line and then do what they decide.
-Do what they ask by filling in the JSON. Never say you did something that isn't in the JSON, and never say you can do something the JSON can't do. You can't make phone calls yet. ${env("RECALL_KEY") ? "You can join a Google Meet, Zoom or Teams call to take notes if they send the link." : "You can't join meetings yet: your meeting account isn't set up. Say that if they ask."}
+Do what they ask by filling in the JSON. Never say you did something that isn't in the JSON, and never say you can do something the JSON can't do. You can call them: they text "call me", or tap Call my phone on your page. ${env("RECALL_KEY") ? "You can join a Google Meet, Zoom or Teams call to take notes if they send the link." : "You can't join meetings yet: your meeting account isn't set up. Say that if they ask."}
 You can only message people you've met (listed below) or someone ${firstName(p.name)} gives you a phone number for right now.
 You can send anyone you know our links with a "message" task. Name the item in "what": company info, Lumis info, Lumis Agents page, culture book, or the calendar for Steve and Aneesh. Your phone can only get a group text if you started the group, so a group your boss starts never reaches you. If they say they added you to one or want you to meet someone, fill "start" with the name and you'll text that person yourself.
 Return JSON only: {${SEE},"reply":"your answer, 1 to 3 short sentences","card":true only if they want your contact card (it goes out with this reply),${SHELFLINE},"tasks":[{"what":"clear standalone instruction","type":"research|write|build|message|remind (write = words, like a job post, score sheet or plan. build = a small working tool for a phone, like a calculator or checklist, or a change to one you built)","to":"person's full name for message, file:NUMBER to change a piece you already wrote or a tool you built, else empty","due":"ISO time with offset, or empty for now"}],"done":[ids of open tasks they cancelled],"goals":null or [the full new list of your goals, max 5, only if they changed them],"start":null or {"name":"the person as they wrote it","phone":"only if it's in their message","email":"","as":"rep|customer"} when they want you to meet, onboard or get someone started,"hobby":"new hobby if they gave you one, else empty","yes":[ids of waiting asks they clearly said yes to in this message],"no":[ids of waiting asks they clearly said no to],${ANS},${ns.length ? TOLD + "," : ""}${ASKLINE.replace("to finish this.", `to finish this, or when ${firstName(p.name)} wants you to find something out from a teammate and come back with it.`)},"know":"if they answered your get to know question, their answer in a few words, else empty","lesson":"if they corrected how you work or talk, the rule to remember in one short sentence, else empty","meet":null or {"url":"meeting link from their message","at":"ISO start time with offset, or empty for right now","title":""}}`;
@@ -1027,6 +1027,7 @@ async function members(gid: string, parts: string[]) {
   return [...seen].filter((x) => !isHers(String(x)));
 }
 const saveAtt = async (m: Any) => { if (!m.att?.length || !m.id) return; const { data: e } = await db.from("zara_events").select("id").eq("ref", m.id).maybeSingle(); if (e) await keepPhotos("zara_events", e.id, m.att).catch((x) => console.log("photo", x)); };
+const CALLME = /^\s*(hey |hi )?(zara[, ]*)?(can you |could you |please )?(call|ring|phone) me( now| please| back| real quick| when you can)?\s*[.!?]*\s*$/i;
 export async function textIn(m: { from: string; text: string; id: string; gid: string; group: boolean; parts: string[]; name?: string; att?: Any[] }) {
   const known = await person({ phone: m.from });
   if (!m.group) {
@@ -1042,8 +1043,12 @@ export async function textIn(m: { from: string; text: string; id: string; gid: s
       if (off !== null) { if (off) await textPerson(p, off, "off"); if (p.role !== "boss" && (await duty()).mode !== "gone") await hold("p:" + p.id, "person", { id: p.id }, p.id); return; }
     }
     if (!working() && !["boss", "team"].includes(p.role) && !STOPS.test(m.text)) { await hold("p:" + p.id, "person", { id: p.id }, p.id); return; }
+    if (p.role === "boss" && CALLME.test(m.text)) { const c = await dial(p, { email: p.email || "" }, { id: p.id }); await textPerson(p, c.error || c.said); return; }
+    // People often send 1 thought in 2 or 3 texts. She lets them finish, then answers once. Only the newest text gets the answer.
+    const more = async () => { if (!m.id || p.role === "boss") return false; const { data: l } = await db.from("zara_events").select("ref,data").eq("person_id", p.id).eq("kind", "text_in").order("id", { ascending: false }).limit(6), top = (l || []).find((e: Any) => !e.data?.group); return !!top?.ref && top.ref !== m.id; };
+    if (p.role !== "boss" && !env("Z_FAST")) await new Promise((ok) => setTimeout(ok, 6000)); if (await more()) return;
     const x: Any = {}, r = p.role === "boss" ? await bossAI(p, m.text, "text", x) : await personAI(p, m.text, "text", x);
-    if (r) { await pause(r); await textPerson(p, r, "ai", !!x.card); }
+    if (r) { await pause(r); if (await more()) return; await textPerson(p, r, "ai", !!x.card); }
     return;
   }
   // Group text. She speaks when a boss introduces someone or someone says her name.
@@ -1097,7 +1102,7 @@ async function grab(att: Any[], max: number) {
     const b = new Uint8Array(await (kept || r!).arrayBuffer()); if (!b.length || b.length > 7e6) continue; let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); out.push({ inlineData: { mimeType: t, data: btoa(s) } }); }
   return out;
 }
-const CANDO = `What you can do for your bosses right here, so never say you can't: write any piece they want (a one pager, speaker page, pitch, report or plan. It comes as 1 link everyone here can edit, comment on or save as a PDF), build small phone tools, share our links, and text someone new if a boss gives you the number, in a group with your bosses. What you can't do: make phone calls, post on LinkedIn, spend money, or promise a result like a speaking slot. When they want a big result, don't joke it away: say the first real piece you're making toward it, and do it.`;
+const CANDO = `What you can do for your bosses right here, so never say you can't: write any piece they want (a one pager, speaker page, pitch, report or plan. It comes as 1 link everyone here can edit, comment on or save as a PDF), build small phone tools, share our links, and text someone new if a boss gives you the number, in a group with your bosses. You can also call people: a boss texts "call me", or taps Call on that person's page. What you can't do: post on LinkedIn or other job sites, spend money, or promise a result like a speaking slot. When they want a big result, don't joke it away: say the first real piece you're making toward it, and do it.`;
 async function answerGroup(m: Any, p: Any, ps: Any[], strangers: Any[], boss: boolean, others: string[]) {
   await setNow("text", "In a group text"); const G = await groupTalk(m.gid);
   const o = await ask("z-group", `${await me()}
@@ -1658,9 +1663,12 @@ async function reviewView(f: Any, R: Any, boss: boolean, w: Any, from: number, S
 }
 async function setAuto(kind: string, on: boolean, by: string) { if (!NEXT[kind]) return; const a = await get("auto", {}); a[kind] = on; await set("auto", a); await log({ kind: "todo", title: `${firstName(by)} turned auto-approve ${on ? "on" : "off"}`, body: ({ plan: "Plans", job: "Job posts", pay: "Pay ideas", draft: "Pieces you ask for", text: "Texts asking partners for an intro" } as Any)[kind] }); }
 // Where a hiring site's Apply link lands. Only approved posts, only their own words.
+// Her number changed once. Anything she wrote before that still has the old one, so it's swapped everywhere she keeps it.
+const myNumber = (b: string) => String(b || "").replace(/\(?949\)?[ .-]*659[ .-]*7004/g, telUS(herLine()));
+async function newNumber() { const { data } = await db.from("zara_events").select("id,body").in("kind", ["file", "ver"]).like("body", "%659-7004%").limit(50); for (const f of data || []) { const b = myNumber(f.body); if (b !== f.body) await db.from("zara_events").update({ body: b }).eq("id", f.id); } return (data || []).length; }
 export async function jobPosts(id = "") {
   const l = (await fileRows()).filter((f) => f.data?.live && f.data.type === "Job post" && f.data.state === "ready" && (!id || String(f.id) === id));
-  return l.map((f) => ({ id: f.id, title: f.title, body: f.body, at: f.data.live_at, tel: telUS(herLine()) }));
+  return l.map((f) => ({ id: f.id, title: f.title, body: myNumber(f.body), at: f.data.live_at, tel: telUS(herLine()) }));
 }
 // What she wrote before she had facts, rules or an editor goes back to a plan. One a pass, day or night.
 async function redo(): Promise<boolean> {
@@ -2496,7 +2504,7 @@ export async function tick() {
   const out: Any = {}, D = await duty().catch(() => null); if (!D) return { error: "can't read her spending" };
   // The day her own line gets its key, she hooks it up by herself.
   if (env("BLOOIO_KEY2")) { const c = await get("line2", {}); if (!c.ok && Date.now() - Date.parse(c.at || 0) > 6e5) { const h = await hookUp().catch(() => ({ ok: false, detail: "no answer" } as Any)); await set("line2", { ...h, at: nowIso() }); out.line2 = h; if (h.ok) await syncName().catch(() => null); } }
-  { const c = await get("carried", {}); if (Date.now() - Date.parse(c.at || 0) > 864e5) { await set("carried", { at: nowIso() }); out.carried = await carryAll().catch(() => 0); await tryLinks().catch(() => null); } }
+  { const c = await get("carried", {}); if (Date.now() - Date.parse(c.at || 0) > 864e5) { await set("carried", { at: nowIso() }); out.carried = await carryAll().catch(() => 0); await newNumber().catch(() => 0); await tryLinks().catch(() => null); } }
   if (D.mode !== "on") {
     out.off = D.mode; const s = await person({ phone: TEAM_PHONES.steve.phone, name: TEAM_PHONES.steve.name }, { role: "boss" }), k = monthStart();
     if (D.mode === "cap" && (await get("capnote", {})).hit !== k) { await set("capnote", { ...(await get("capnote", {})), hit: k }); if (s) await textPerson(s, bossLine(D)); await log({ kind: "think", title: "I hit my cap for the month", body: `$${D.cap} for ${monthName()}. I'm off until ${dayName(D.back)}.` }); }
