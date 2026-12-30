@@ -13,27 +13,34 @@ export const herLine = () => { const n = env("OB_SMS_NUMBER") || ""; return env(
 export const lineKey = () => env("BLOOIO_KEY2") || env("BLOOIO_KEY"), lineKeys = () => [...new Set([env("BLOOIO_KEY2"), env("BLOOIO_KEY")].filter(Boolean))] as string[];
 export const ownLine = () => !!(env("BLOOIO_KEY2") || env("BLOOIO_OWN_LINE"));
 export const isHers = (x: string) => !!x && (x === "+18582410008" || x === OLD_LINE || x === normPhone(herLine() || ""));
-// A new number starts from zero with everyone: until they write to it, Blooio won't let it send links or cards. So people she
-// already talks to stay on the old number, where that all works. They hear about the new one once, with her card, inside the next
-// real text. The first time they write to the new one, they move over for good. Anyone new starts on the new one.
-type Way = { keys: string[]; note: boolean; told: () => Promise<void> };
+// Every text goes out from her new number. It used to keep people she knew on the old one until they wrote to the new one, and
+// nobody ever did, so nobody moved (Steve, Dec 30, 2026). A new number starts from zero with everyone: until they write to it,
+// Blooio won't let it send links or cards. So for them the words go now, the link waits, and it goes the second they text back.
+type Way = { keys: string[]; cold?: boolean; just?: boolean };
 async function wayTo(to: string): Promise<Way> {
-  const all = lineKeys(), done = async () => {};
-  if (/^grp_/.test(to)) return { keys: all, note: false, told: done };
-  if (all.length < 2 || normPhone(herLine() || "") !== NEW_LINE || !/^\+1\d{10}$/.test(to)) return { keys: [lineKey()], note: false, told: done };
+  const all = lineKeys();
+  if (/^grp_/.test(to)) return { keys: all };
+  if (all.length < 2 || normPhone(herLine() || "") !== NEW_LINE || !/^\+1\d{10}$/.test(to)) return { keys: [lineKey()] };
   const save = (v: any) => db.from("zara_state").upsert({ k: "line", v, at: new Date().toISOString() });
   const { data: l } = await db.from("zara_state").select("v").eq("k", "line").maybeSingle(); let v: any = l?.v;
   if (v?.n !== 2) {
     const { data: a } = await db.from("ob_invites").select("phone").eq("sms_sent", true).limit(1000), { data: b } = await db.from("zara_people").select("phone").not("last_out_at", "is", null).limit(1000);
     v = { stay: [...new Set([...(a || []), ...(b || [])].map((x: any) => normPhone(x.phone || "")).filter((x: string) => /^\+1\d{10}$/.test(x)))], told: [], n: 2 }; await save(v);
   }
-  if (!v.stay.includes(to)) return { keys: [all[0]], note: false, told: done };
+  if (!v.stay.includes(to)) return { keys: [all[0]] };
   const r = await fetch(`https://api.blooio.com/v2/api/chats/${encodeURIComponent(to)}/messages?direction=inbound&limit=20`, { headers: { authorization: `Bearer ${all[0]}` }, signal: AbortSignal.timeout(8000) }).then((x) => x.ok ? x.json() : null).catch(() => null);
   // Blooio keeps 1 history for all our numbers. Each message says which of ours it came in on.
-  if ((r?.messages || []).some((m: any) => normPhone(String(m.internal_id || "")) === NEW_LINE)) { await save({ ...v, stay: v.stay.filter((x: string) => x !== to) }); return { keys: [all[0]], note: false, told: done }; }
-  return { keys: [all[1]], note: !(v.told || []).includes(to), told: async () => { await save({ ...v, told: [...(v.told || []), to] }); } };
+  if ((r?.messages || []).some((m: any) => normPhone(String(m.internal_id || "")) === NEW_LINE)) { await save({ ...v, stay: v.stay.filter((x: string) => x !== to) }); return { keys: [all[0]], just: true }; }
+  return { keys: [all[0]], cold: true };
 }
-const shown = (n: string) => { const d = n.replace(/^\+1/, ""); return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`; };
+type Cold = { hi?: boolean; links?: string[]; card?: boolean };
+const coldOf = async (to: string): Promise<Cold> => (await db.from("zara_state").select("v").eq("k", "cold:" + to).maybeSingle()).data?.v || {};
+// What waits for them, sent once they've written to the new number. Deleting the row first means it can never go twice.
+async function warm(to: string) {
+  const c = await coldOf(to); if (!c.hi || (await wayTo(to)).cold) return;
+  const { data } = await db.from("zara_state").delete().eq("k", "cold:" + to).select("v"); const h: Cold = data?.[0]?.v || {};
+  if (h.links?.length || h.card) await smsSend(to, h.links?.length ? `Here you go... ${h.links.join("\n")}` : "Here's my card so you can save me.", !!h.card, 3);
+}
 export const token = () => crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
 const clientIp = (req: Request) => (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "").split(",")[0].trim();
 // Test invites ("ZZ Test" name, 555 phone numbers) never reach Slack, email or real phones.
@@ -899,8 +906,14 @@ export async function smsSend(to: string, body: string, card = false, tries = 1)
   if (/\+1555\d{7}/.test(to)) { console.log("dry-run text", to, body.slice(0, 80)); return !/FAILTEST/.test(body); }
   if (env("BLOOIO_KEY")) {
     // A group started on the old line only has the old line in it, so for groups that one is tried second.
-    const way = await wayTo(to).catch(() => ({ keys: [lineKey()], note: false, told: async () => {} } as Way)), keys = way.keys, said = body; let key = keys[0];
-    if (way.note) { body = `${body}\n\nOh and I got my own number... ${shown(NEW_LINE)}. Save my card and text me there from now on!`; card = true; }
+    const way = await wayTo(to).catch(() => ({ keys: [lineKey()] } as Way)), keys = way.keys, said = body; let key = keys[0], wait: Cold | null = null;
+    if (way.cold) {
+      const c = await coldOf(to), links = body.match(/https?:\/\/\S+/g) || [];
+      wait = { hi: true, links: [...new Set([...(c.links || []), ...links])].slice(-5), card: c.card || card }; card = false;
+      if (links.length) body = body.replace(/https?:\/\/\S+/g, "").replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/[\s:,.]+$/, "");
+      const ask = links.length ? `ext me back here and I'll send you the link${links.length > 1 ? "s" : ""}` : "";
+      body = [body, !c.hi ? `It's Zara btw, this is my new number... ${ask ? "t" + ask : "save it and text me here from now on"}!` : ask ? `T${ask}.` : ""].filter(Boolean).join("\n\n");
+    }
     // iMessage (blue bubble) via Blooio; one idempotency key per recipient + text so retries don't double-send.
     const idem = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(to + "|" + body)))).slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
     const vc = card && herLine() ? { attachments: [{ url: "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard?v=" + CARD_V, name: "Zara Fontaine.vcf" }] } : {};
@@ -912,7 +925,11 @@ export async function smsSend(to: string, body: string, card = false, tries = 1)
     // A 429 can also mean "they haven't written back yet". Waiting doesn't help with that one, so it isn't tried again.
     if (r?.status === 429 && !/before the recipient|consecutive|streak/i.test(await r.clone().text().catch(() => ""))) { await new Promise((ok) => setTimeout(ok, env("Z_FAST") ? 5 : 12000)); r = await go({}, "ob-"); }
     if (r && !r.ok && keys[1] && r.status !== 429) { key = keys[1]; r = await go({}, "ob3-"); }
-    if (r && r.ok) { if (way.note) await way.told().catch(() => null); return true; }
+    if (r && r.ok) {
+      if (wait) await db.from("zara_state").upsert({ k: "cold:" + to, v: wait, at: new Date().toISOString() });
+      if (way.just) await warm(to).catch((e) => console.log("warm", e));
+      return true;
+    }
     const err = r ? (await r.text().catch(() => "")).slice(0, 300) : "no response";
     console.log("blooio send failed", r?.status, err);
     LAST_SMS_ERR = `${r?.status || ""} ${err}`.trim();
@@ -1870,6 +1887,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const inGroup = d.is_group === true || !!gid || parts.length > 1;
     const phone = sender;
     if (!phone) return json(req, { ok: true });
+    if (evType === "message.received" && !inGroup) { const job = warm(phone).catch((e) => console.log("warm", e)); (globalThis as any).EdgeRuntime?.waitUntil ? (globalThis as any).EdgeRuntime.waitUntil(job) : await job; }
     // In a group text, file the message under the rep the group was started for (a team member's own rep profile is the wrong place).
     let inv: any = null, gkey = "", from = "";
     if (inGroup) {

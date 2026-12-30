@@ -50,6 +50,9 @@ with sync_playwright() as p:
     for sel in ('#tile', '.zt h2', '#zwh'):
         g = page(dash(), 'zara/'); g.click(sel, position=dict(x=20, y=8)); g.wait_for_timeout(300); ok(g.inner_text('#room h2 >> nth=0') == 'Work habits' and g.locator('#ovs .mo').count() == 1 and g.locator('#hrS').count() == 1 and not g.errs, f'{sel} opens Work habits', g.errs); g.close()
     g = page(dash(), 'zara/?v=resume'); ok(g.locator('#hrS').count() == 0 and g.locator('[data-skadd]').count() == 2, 'The resume takes new skills and has no hours'); g.click('[data-skadd=skill]'); ok(g.is_visible('#skn'), 'Add expertise opens a form'); g.close()
+    # the live screen's styles stay inside the glass. Its short class names once broke the phone in her feed.
+    import re as _r; css = open('/home/claude/lair-proposals/upside-salary/zara/zara.css').read(); js = open('/home/claude/lair-proposals/upside-salary/zara/monitor.js').read(); own = {c for m in _r.findall(r'class="([^"$]+)', js) for c in m.split()} - {'mo', 'cur'}
+    loose = [x for x in _r.findall(r'(?:^|[}\n,])\.([a-z][\w-]*)', css[css.index('/* Over her shoulder */'):css.index('.mx1{')]) if x in own and not x.startswith(('ov', 'mo'))]; ok(not loose, 'Live screen styles never leak', loose)
     # the action bar: 1 place to put her to work, and nothing goes out before the button
     dA = dash(); dA['can'] = [c for c in dA['can'] if c['id'] not in ('phone', 'email')] + [dict(id='phone', name='Phone', why='', on=True)]
     for w in (1440, 390):
