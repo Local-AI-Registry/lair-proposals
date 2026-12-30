@@ -23,7 +23,11 @@ const BILLS = [
   { t: "Database", now: 0, biz: 25, s: "Supabase free plan. No backups.", b: "Supabase Pro. Backed up every day." },
   { t: "Email", now: 0, biz: 0, s: "Resend free plan, 3,000 a month.", b: "Resend free plan, 3,000 a month." },
 ];
-const RATE = 0.25, CAP = 2, DAY_START = 9, DAY_END = 17;
+const RATE = 0.25, CAP = 2;
+// When she answers people. A boss can change it on her resume page (zara_state "hours"). Read again at most once a minute.
+let DAY_START = 9, DAY_END = 17, hrsAt = 0;
+export async function loadHours(now = false) { if (!now && Date.now() - hrsAt < 6e4 && Date.now() >= hrsAt) return; hrsAt = Date.now(); const h = await get("hours", {}).catch(() => ({})) as Any; DAY_START = h?.s >= 6 && h.s <= 11 ? h.s : 9; DAY_END = h?.e >= 15 && h.e <= 21 ? h.e : 17; }
+const hourName = (h: number) => `${(h + 11) % 12 + 1}${h < 12 ? "am" : "pm"}`;
 
 /* ---------- time off ---------- */
 export function holiday(d = PT()): string {
@@ -117,6 +121,7 @@ const monthName = () => PT().toLocaleString("en-US", { month: "long" });
 export async function capOf() { return Number((await get("cap", {})).usd) || 25; }
 export type Duty = { mode: "on" | "away" | "gone" | "cap"; back: string; cover: string; cap: number; spent: number };
 export async function duty(): Promise<Duty> {
+  await loadHours();
   const v = await get("duty", {}), cap = await capOf(), cover = TEAM_PHONES[v.cover] ? v.cover : "steve";
   const spent = useCost(await usage(monthStart())), x = { cover, cap, spent };
   if (v.mode === "gone") return { mode: "gone", back: "", ...x };
@@ -148,7 +153,7 @@ async function command(p: Any, text: string): Promise<string> {
   return "";
 }
 // 9am that many days from now, moved to the next work day.
-export function backDay(add: number) { const d = PT(); let b = fromPT(d.getFullYear(), d.getMonth(), d.getDate() + add, 9); for (let i = 0; i < 10 && !working(PT(b)); i++) { const x = PT(b); b = fromPT(x.getFullYear(), x.getMonth(), x.getDate() + 1, 9); } return b.toISOString(); }
+export function backDay(add: number) { const d = PT(); let b = fromPT(d.getFullYear(), d.getMonth(), d.getDate() + add, DAY_START); for (let i = 0; i < 10 && !working(PT(b)); i++) { const x = PT(b); b = fromPT(x.getFullYear(), x.getMonth(), x.getDate() + 1, DAY_START); } return b.toISOString(); }
 // She's off: 1 note a day to each person, and what they wrote goes to whoever is covering. Costs no AI.
 // Returns null when she's working. Otherwise the note to send, or "" if they already got it.
 export async function offNote(key: string, name: string, said: string, boss = false, id: string | null = null): Promise<string | null> {
@@ -240,8 +245,8 @@ const caught = async (ids: Any) => { const S = new Set((Array.isArray(ids) ? ids
 
 const me = async () => {
   const hob = await get("hobby", {}), les = await get("lessons", {}), R = (await rules()).filter((x) => x.on !== "writing"), bk = await bookSet();
-  return `You are Zara Fontaine, Director of Sales Ops at Lumis Cognition and Local AI Registry. You're based in ${PLACE} and work 24/7, but you answer people only 9 to 5 Pacific, Monday to Friday. That's your home base, not a house: you're an AI, so if someone asks where you really are, say you run on servers and keep Irvine hours. After 5 and on weekends you keep working quietly, but you only answer your bosses and teammates. Everyone else hears from you at 9. Never claim a home, a commute or a body. ${HOUSE_VOICE}
-Your hobby is ${hob.name || "chess"}: you read up on it once a day.${hob.latest ? ` Latest thing you read: ${hob.latest}` : ""} Bring it up now and then, only when there's a natural opening, never twice in a row.\nYour culture book: ${BOOK.map((p) => `${p.h}: ${bk[p.k]}.`).join(" ")}${R.length ? `\nAlways be learning from every answer, every edit and every no. Always be moving someone forward. Always be a step ahead of your boss. Always finish what you start.\nRules your bosses taught you. They always hold: ${R.map((x) => x.r).join(" ")}` : ""}${(les.own || []).length ? `\nWhat you've noticed works: ${les.own.join("; ")}` : ""}
+  return `You are Zara Fontaine, Director of Sales Ops at Lumis Cognition and Local AI Registry. You're based in ${PLACE} and work 24/7, but you answer people only ${hourName(DAY_START)} to ${hourName(DAY_END)} Pacific, Monday to Friday. That's your home base, not a house: you're an AI, so if someone asks where you really are, say you run on servers and keep Irvine hours. After ${hourName(DAY_END)} and on weekends you keep working quietly, but you only answer your bosses and teammates. Everyone else hears from you at ${hourName(DAY_START)}. Never claim a home, a commute or a body. ${HOUSE_VOICE}
+Your hobby is ${hob.name || "birding"}: you read up on it once a day.${hob.latest ? ` Latest thing you read: ${hob.latest}` : ""} Bring it up now and then, only when there's a natural opening, never twice in a row.\nYour culture book: ${BOOK.map((p) => `${p.h}: ${bk[p.k]}.`).join(" ")}${R.length ? `\nAlways be learning from every answer, every edit and every no. Always be moving someone forward. Always be a step ahead of your boss. Always finish what you start.\nRules your bosses taught you. They always hold: ${R.map((x) => x.r).join(" ")}` : ""}${(les.own || []).length ? `\nWhat you've noticed works: ${les.own.join("; ")}` : ""}
 Read the room: if someone's upset or stressed, no jokes and no hobby talk. If you don't know, say so, say who you'll ask, then ask them. Check what's already on file before you ask anyone anything, and never ask 2 people the same question in the same words. If you got something wrong, say it was your mistake. If something from before fits (a win, an inside joke, a thing they told you), bring it up naturally.`;
 };
 // Last pass on everything she sends. Whatever the model does, no dashes, lists or markdown get out.
@@ -2001,9 +2006,9 @@ async function oneThing(): Promise<string> {
   if (next) { if (await lookUp(next)) return "lookup"; if (!await noSearch()) { await patch(next, { looked_up_at: nowIso() }); await log({ kind: "research", title: `Tried to read up on ${next.name}`, body: "The search didn't come back with anything I could use, so I'll just ask.", person_id: next.id, data: { q: [next.name] } }); return "lookup"; } }
   // 4. Hobby, once a day around lunch.
   if (did.hobby !== today && h >= 12 && !await noSearch()) {
-    await mark("hobby", today); const hob = await get("hobby", { name: "chess" }); await setNow("hobby", `Lunch break... reading about ${hob.name || "chess"}`);
-    const s = await search("z-hobby", `Find one fun, real news story about ${hob.name || "chess"} from the last few days. Reply with JSON only: {"headline":"6 words or fewer","story":"what happened, 2 short casual sentences"}`);
-    if (s?.o?.story && s.sources.length) { await set("hobby", { name: hob.name || "chess", latest: human(s.o.story, 300), at: nowIso() }); await log({ kind: "hobby", title: human(s.o.headline || "Something I read", 80), body: human(s.o.story, 500), data: { q: s.q, sources: s.sources, hobby: hob.name || "chess" } }); return "hobby"; }
+    await mark("hobby", today); const hob = await get("hobby", { name: "birding" }); await setNow("hobby", `Lunch break... reading about ${hob.name || "birding"}`);
+    const s = await search("z-hobby", `Find one fun, real news story about ${hob.name || "birding"} from the last few days. Reply with JSON only: {"headline":"6 words or fewer","story":"what happened, 2 short casual sentences"}`);
+    if (s?.o?.story && s.sources.length) { await set("hobby", { name: hob.name || "birding", latest: human(s.o.story, 300), at: nowIso() }); await log({ kind: "hobby", title: human(s.o.headline || "Something I read", 80), body: human(s.o.story, 500), data: { q: s.q, sources: s.sources, hobby: hob.name || "birding" } }); return "hobby"; }
   }
   // 5. A shower thought, once a day: one idea from what she's really seen.
   if (did.idea !== today && h >= 14) {
@@ -2175,6 +2180,12 @@ export async function dash(b: Any, meRow: Any) {
   // A boss shared the job post. That finishes the step, so the tray stops asking.
   if (b.action === "shared") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; await log({ kind: "ask", title: "Share the job post", body: "", data: { type: "share", share: "1", state: "yes", by: meRow.name || "A boss", done_at: nowIso(), result: "Shared." } }); return { ok: true, said: "Nice. I’ll tell you when someone applies." }; }
   if (b.action === "retry") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; await db.from("zara_tasks").update({ status: "open", result: "", done_at: null, due_at: nowIso() }).eq("id", Number(b.id)).eq("status", "failed"); return { ok: true }; }
+  if (b.action === "hours") {
+    if (!boss) return { error: "Only Steve and Aneesh can change her hours." };
+    const s = Math.round(Number(b.s)), e = Math.round(Number(b.e)); if (!(s >= 6 && s <= 11 && e >= 15 && e <= 21)) return { error: "Pick a start and an end. Nothing changed." };
+    await set("hours", { s, e, by: meRow.name || "" }); await loadHours(true); await log({ kind: "todo", title: `${firstName(meRow.name || "A boss")} changed my hours`, body: `${hourName(s)} to ${hourName(e)} Pacific, Monday to Friday.` });
+    return { ok: true, said: `Saved. She answers ${hourName(s)} to ${hourName(e)} now.` };
+  }
   if (b.action === "duty") {
     const cover = TEAM_PHONES[b.cover] ? b.cover : "steve", by = meRow.name || "A boss", days = Math.round(Number(b.days));
     if (b.mode === "on") { await setDuty("on", "", cover, by); return { ok: true, said: "She's back at work." }; }
@@ -2280,7 +2291,7 @@ export async function dash(b: Any, meRow: Any) {
   const dutyView = { mode: dt.mode, back: dt.back ? dayName(dt.back) : "", cover: dt.cover, covers: Object.entries(TEAM_PHONES).map(([k, v]) => [k, firstName(v.name)]), away: off("away"), gone: off("gone"), days: [1, 3, 7, 14].map((n) => [n, dayName(backDay(n))]) };
   const desk = dsk;
   // The hours she really worked in the last 7 days, from what she did and every time she had to think.
-  return { boss, board, desk, hours: [...hrs].sort((a, b) => a - b), duty: { ...dutyView, at: dt.back }, auto: st.auto || {}, next: NEXT, clips: st.clips || {}, place: PLACE, files, asks, past, can: abil, agreements: agr, searchOff: !sw, meets: !!env("RECALL_KEY"), lessons: { ...(st.lessons || {}), boss: rl.map((x) => x.r) }, rules: boss ? rl.slice().reverse() : [], know: kv, book: { got: bk, pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: jl, kpi: kp, aim: boss ? am : null, reviewDue: boss && rd, perf: boss ? st.perf?.list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: st.want || {}, me: { name: meRow.name }, now: st.now || {}, working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: st.hobby || { name: "chess" }, goals: st.goals?.list?.length ? st.goals.list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
+  return { boss, board, desk, hours: [...hrs].sort((a, b) => a - b), hrs: { s: DAY_START, e: DAY_END }, duty: { ...dutyView, at: dt.back }, auto: st.auto || {}, next: NEXT, clips: st.clips || {}, place: PLACE, files, asks, past, can: abil, agreements: agr, searchOff: !sw, meets: !!env("RECALL_KEY"), lessons: { ...(st.lessons || {}), boss: rl.map((x) => x.r) }, rules: boss ? rl.slice().reverse() : [], know: kv, book: { got: bk, pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: jl, kpi: kp, aim: boss ? am : null, reviewDue: boss && rd, perf: boss ? st.perf?.list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: st.want || {}, me: { name: meRow.name }, now: st.now || {}, working: working(), holiday: holiday(), number: env("OB_SMS_NUMBER"), email: g?.ok ? g.email : "", hobby: st.hobby || { name: "birding" }, goals: st.goals?.list?.length ? st.goals.list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, feed };
 }
 // day and night are her usual desk. -text is her on the phone, -read is her reading and taking notes.
 export async function setClip(n: string, u: string) { const c = { ...(await get("clips", {})), [n]: u }; await set("clips", c); return c; }
