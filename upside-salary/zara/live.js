@@ -86,9 +86,9 @@ const HANDS = { day: [[2.6, 'type'], [11.3, 'away'], [99, 'type']], 'day-text': 
   night: [[2.8, 'type'], [11.8, 'away'], [99, 'type']], 'night-text': [[3.8, 'type'], [11, 'phone'], [99, 'type']], 'night-read': [[3.6, 'type'], [12, 'read'], [99, 'type']],
   'day-call': [[2, 'type'], [13.3, 'phone'], [99, 'type']], 'night-call': [[2.4, 'type'], [12.6, 'phone'], [99, 'type']], 'day-meet': [[1.6, 'type'], [12.6, 'read'], [99, 'type']], 'night-meet': [[1.6, 'type'], [12.6, 'read'], [99, 'type']],
   'day-listen': [[1.6, 'type'], [12.6, 'read'], [99, 'type']], 'night-listen': [[1.6, 'type'], [12.6, 'read'], [99, 'type']], 'day-coffee': [[2, 'type'], [12.8, 'read'], [99, 'type']], 'night-coffee': [[2, 'type'], [13, 'read'], [99, 'type']],
-  'day-browse': [[7, 'type'], [11.6, 'read'], [99, 'type']], 'night-browse': [[7.5, 'type'], [11.8, 'read'], [99, 'type']], 'day-write': [[5, 'type'], [7, 'away'], [99, 'type']], 'night-write': [[5, 'type'], [7, 'away'], [99, 'type']] };
+  'day-browse': [[7, 'type'], [11.6, 'read'], [99, 'type']], 'night-browse': [[7.5, 'type'], [11.8, 'read'], [99, 'type']], 'day-write': [[3.8, 'type'], [6.7, 'away'], [99, 'type']], 'night-write': [[3.8, 'type'], [6.8, 'away'], [99, 'type']] };
 // Each film comes back a little lighter or darker. This makes them all match, so she never flickers between 2.
-const LIGHT = { 'night-read': .68, 'night-call': .64, 'night-meet': .62, 'night-listen': .65, 'night-coffee': .64, 'night-browse': .79, 'night-write': .64 };
+const LIGHT = { 'night-read': .68, 'night-call': .64, 'night-meet': .62, 'night-listen': .65, 'night-coffee': .64, 'night-browse': .79, 'night-write': .65 };
 // The night phone film starts too bright for a moment, so it begins once the lamp has settled.
 const FROM = { 'night-text': 1.6, 'night-browse': 2.5 };
 const player = function (box, base = '', clips = {}) {
