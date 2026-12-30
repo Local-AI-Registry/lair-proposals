@@ -900,7 +900,10 @@ async function gAccess(g: Any) {
 }
 const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64 = (s: string) => { try { return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))); } catch { return ""; } };
-const bodyOf = (p: Any): string => p?.mimeType === "text/plain" && p.body?.data ? unb64(p.body.data) : (p?.parts || []).map(bodyOf).find((x: string) => x) || "";
+const partOf = (p: Any, type: string): string => p?.mimeType === type && p.body?.data ? unb64(p.body.data) : (p?.parts || []).map((x: Any) => partOf(x, type)).find((x: string) => x) || "";
+const plainOf = (h: string) => h.replace(/<(style|script|head)[\s\S]*?<\/\1>/gi, "").replace(/<br\s*\/?>|<\/(p|div|tr|li|h\d)>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&#39;|&rsquo;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/[ \t]+/g, " ").replace(/\s*\n\s*\n\s*/g, "\n\n").trim();
+const bodyOf = (p: Any): string => partOf(p, "text/plain") || plainOf(partOf(p, "text/html"));   // some emails only come as a web page
+const filesOf = (p: Any): string[] => [...(p?.filename ? [String(p.filename)] : []), ...(p?.parts || []).flatMap(filesOf)];
 const addrs = (s: string) => [...String(s || "").matchAll(/(?:"?([^",<]*?)"?\s*)<([^\s<>,"]+@[^\s<>,"]+)>|([^\s<>,"]+@[^\s<>,"]+)/g)].map((m) => ({ name: (m[1] || "").trim(), email: (m[2] || m[3]).toLowerCase() }));
 export async function mailCheck() {
   const g = await get("google", null); if (!g?.ok) return 0;
@@ -912,16 +915,20 @@ export async function mailCheck() {
     const msg = await gGet(at, `${base}messages/${m.id}?format=full`).catch(() => null); if (!msg) continue;
     newest = Math.max(newest, Math.floor(Number(msg.internalDate) / 1000));
     const H: Any = {}; for (const h of msg.payload?.headers || []) (H[h.name.toLowerCase()] ||= []).push(h.value);
-    const from = addrs(H.from?.[0])[0]; if (!from || H["auto-submitted"]?.[0]?.startsWith("auto") || H["list-unsubscribe"] || /no-?reply|mailer-daemon|notification/i.test(from.email)) continue;
+    const from = addrs(H.from?.[0])[0]; if (!from) continue;
+    const text = bodyOf(msg.payload).split(/\nOn .{10,200}wrote:|\n-{2,} ?Forwarded|\n_{10,}/)[0].trim().slice(0, 6000), subj = String(H.subject?.[0] || "(no subject)"), files = filesOf(msg.payload).slice(0, 8);
+    // Nobody should have to open her Gmail. Mail from machines never gets an answer, but it still shows on her page.
+    if (H["auto-submitted"]?.[0]?.startsWith("auto") || H["list-unsubscribe"] || /no-?reply|mailer-daemon|notification/i.test(from.email)) { await log({ kind: "mail_auto", title: `${from.name || from.email}: ${subj}`, body: text.slice(0, 1500), thread: msg.threadId, data: { subject: subj, email: from.email, files }, ref: "gm:" + m.id }); continue; }
     // Anyone can type a boss's address in "From". Only Google's own check, for that exact domain, counts.
     const dom = from.email.split("@")[1].replace(/\./g, "\\."), ar = (H["authentication-results"] || []).filter((x: string) => /^\s*mx\.google\.com/i.test(x))[0] || "";
     const proven = new RegExp(`dmarc=pass[^;]*header\\.from=${dom}(\\s|;|$)`, "i").test(ar) || new RegExp(`dkim=pass\\s+header\\.i=@${dom}(\\s|;|$)`, "i").test(ar);
     const boss = !!bossKey("", from.email);
     if (boss && !proven) { await slack("An email claimed to be from one of Zara's bosses but Google couldn't verify it. She ignored it."); await log({ kind: "flag", title: "Ignored an email that wasn't really from my boss", body: String(H.subject?.[0] || ""), ref: "gm:" + m.id }); continue; }
     const p = await person({ email: from.email, name: from.name }, { status: "met", how_met: "They emailed you." }); if (!p) continue;
-    if (!working() && !["boss", "team"].includes(p.role)) { kept = Math.min(kept || Infinity, Math.floor(Number(msg.internalDate) / 1000) - 1); continue; }
-    const text = bodyOf(msg.payload).split(/\nOn .{10,200}wrote:|\n-{2,} ?Forwarded|\n_{10,}/)[0].trim().slice(0, 6000), subj = String(H.subject?.[0] || "(no subject)");
-    if (!await log({ kind: "email_in", title: `${nm(p)} emailed`, body: text, person_id: p.id, thread: msg.threadId, data: { subject: subj, from: nm(p), email: from.email }, ref: "gm:" + m.id })) continue;
+    const row = { kind: "email_in", title: `${nm(p)} emailed`, body: text, person_id: p.id, thread: msg.threadId, data: { subject: subj, from: nm(p), email: from.email, files } as Any, ref: "gm:" + m.id };
+    // After hours it shows right away. She answers when she's back.
+    if (!working() && !["boss", "team"].includes(p.role)) { if (await log({ ...row, data: { ...row.data, wait: true } })) await patch(p, { last_in_at: nowIso() }); kept = Math.min(kept || Infinity, Math.floor(Number(msg.internalDate) / 1000) - 1); continue; }
+    if (!await log(row)) { const { data: was } = await db.from("zara_events").select("id,data").eq("ref", row.ref).maybeSingle(); if (!was?.data?.wait) continue; await db.from("zara_events").update({ data: row.data }).eq("id", was.id); }
     await patch(p, { last_in_at: nowIso(), nudges: 0 }); n++;
     const cal = p.role === "boss" ? invite(msg.payload) : null; if (cal) { const j = await joinMeet(p, cal.url, cal.at, cal.title); if (j.error) await textPerson(p, j.error); continue; }
     const rest = [...addrs(H.to?.[0]), ...addrs(H.cc?.[0])].filter((a) => a.email !== g.email && a.email !== from.email);
@@ -1941,7 +1948,9 @@ async function abilities() {
     { id: "meet", on: !!env("RECALL_KEY") && !badMeet, name: "Join meetings", why: badMeet ? "Recall.ai didn't take her key. Make a new one and save it again." : env("RECALL_KEY") ? "Text her the link and she'll take notes." : "She needs a Recall.ai account key first.", btn: "Get a key", link: "https://www.recall.ai" },
     { id: "tools", on: true, name: "Make tools for reps", why: "Pay calculators, scripts and checklists. Text her what you need." },
     { id: "post", on: true, name: "Post jobs", why: "Approved posts go live on our jobs page, where Google can find them. Free." },
-    { id: "call", on: false, soon: true, name: "Make phone calls", why: "Not built yet." },
+    { id: "browse", on: false, soon: true, name: "Use websites like a person", why: "Open pages, click, fill in forms and make changes. Not built yet. Today she only sees search results." },
+    { id: "call", on: false, soon: true, name: "Make and take calls", why: "Not built yet." },
+    { id: "talk", on: false, soon: true, name: "Talk in meetings", why: "Not built yet. Today she listens and types in the chat." },
   ];
 }
 // Anyone with the link can read one shared piece. Drafts never open.
