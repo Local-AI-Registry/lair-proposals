@@ -90,6 +90,18 @@ export function cleanTerms(t: any): Record<string, string | number> {
   return o;
 }
 
+// The pay a rep sees, and the pay Zara quotes, is the copy saved with their signature, so it always matches what they signed.
+// Before they sign, it's the offer on their invite. A signature saved without terms (very old ones) falls back to the invite.
+export function signedTerms(inv: any, sig: any) {
+  const s = sig?.terms;
+  return cleanTerms(s && typeof s === "object" && Object.keys(s).some((k) => k !== "disclosed") ? s : inv?.terms);
+}
+export async function payTerms(inv: any) {
+  if (!inv?.signed_at) return cleanTerms(inv?.terms);
+  const { data: sig } = await db.from("ob_signatures").select("terms").eq("invite_id", inv.id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
+  return signedTerms(inv, sig);
+}
+
 // Ask an AI assistant (with live web search) what a patient would ask, and pull out the business names it recommends, in order.
 const PLURAL: Record<string, string> = { "med spa": "med spas", "plastic surgeon": "plastic surgeons", "dermatologist": "dermatologists", "eye doctor": "eye doctors", "dentist": "dentists" };
 export async function aiAsk(engine: string, niche: string, city: string, st: string) {
@@ -416,7 +428,7 @@ async function marcusAI(inv: any, inbound: string, ch: "sms" | "app" = "sms", ju
   // If a person on the team replied from the console in the last 30 minutes, stay quiet and let them handle it.
   if (!app && msgs.some((e: any) => e.type === "sms_out" && e.data?.by && !["auto", "ai", "fallback", "coach"].includes(e.data.by) && Date.now() - new Date(e.at).getTime() < 30 * 6e4)) return "";
   const t = (globalThis as any).OBTermsClean ? null : null; void t;
-  const terms = inv.terms || {}, lead = Number(terms.pct_lead ?? 5), meet = lead + Number(terms.pct_meet ?? 0), close = meet + Number(terms.pct_close ?? 0);
+  const terms: any = await payTerms(inv), lead = Number(terms.pct_lead), meet = lead + Number(terms.pct_meet), close = meet + Number(terms.pct_close);
   // "Yes" to a group-text offer: start it right away, no AI needed.
   const lastOut = [...msgs].reverse().find((e: any) => e.type === "sms_out");
   const offer = lastOut && String(lastOut.data?.text || "").match(/group text with (Bridgette|Steve|Aneesh)/i);
@@ -1636,7 +1648,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       const groupMode = !!(lastInEv && lastInEv.data?.group) && url.searchParams.get("to") !== "1on1";
       const texts = smsEv.map((e) => `${e.data?.group ? "[group text] " : "[1:1] "}${e.type === "sms_in" ? (e.data?.from || inv.name) : "Zara"}: ${String(e.data?.text || "").replace(/^\[Group text with [^\]]+\] /, "").slice(0, 600)}`).join("\n");
       const pagesRead = [...new Set((evs || []).filter((e) => e.type === "open").map((e) => e.page))].join(", ") || "nothing yet";
-      const t = cleanTerms(inv.terms);
+      const t = await payTerms(inv);
       const code = inv.signed_at ? await ensureCode(inv) : "";
       const facts = [
         `Person: ${inv.name}. Role: ${inv.role}, ${inv.emp_type}. Title: ${t.title}. Invited by ${inv.invited_by_name || "the team"}.`,
@@ -2511,7 +2523,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     }
     const opened = await obOpened(inv.id);
     const { data: sig } = await db.from("ob_signatures").select("legal_name,signed_at,sig_png,company_signed_at,terms,agreement_version").eq("invite_id", inv.id).order("signed_at", { ascending: false }).limit(1).maybeSingle();
-    return json(req, { google_login: inv.profile?.google_login || "", session: String(t0).startsWith("rs."), team: await isTeamEmail(inv.email), name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, terms: cleanTerms(inv.terms), opened, signed: sig || null, marcus_phone: sig ? herLine() : "", ...(sig ? await obRepData(inv) : {}) });
+    return json(req, { google_login: inv.profile?.google_login || "", session: String(t0).startsWith("rs."), team: await isTeamEmail(inv.email), name: inv.name, first_name: inv.first_name, email: inv.email, role: inv.role, emp_type: inv.emp_type, invited_by: inv.invited_by_name, sent_at: inv.sent_at, terms: signedTerms(inv, sig), opened, signed: sig || null, marcus_phone: sig ? herLine() : "", ...(sig ? await obRepData(inv) : {}) });
   }
 
   // Who is this visit from? Only the partner counts. Someone on our team opening their link, or a robot, never becomes "they read it".
