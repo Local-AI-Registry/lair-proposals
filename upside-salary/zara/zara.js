@@ -533,10 +533,14 @@ function scene() {
   const e = D.feed.find(y => /^(text|email)_out$/.test(y.kind) && y.body && !played.has(y.id) && Date.now() - Date.parse(y.at) < 4 * 6e4), n = fresh2(), done = id => () => { played.add(id); desk.set(scene()); };
   if (e) { const k = KD(e.kind.replace('_out', '')), g = !!e.data?.group, to = nmOf(e.person_id, g); return { id: e.id, just: 1, k, to, was: chat(e.person_id, g, e.at), t: e.body, sub: e.data?.subject || '', chat: last, cap: 'Just now', say: `${k === 'text' ? 'texting' : 'emailing'} ${to}`, done: done(e.id) }; }
   if (n) { const k = KD(n.doing), w = D.people.find(p => p.name && (n.line.includes(p.name) || p.role !== 'boss' && n.line.includes(first(p.name)))); return { id: 'n' + n.line, live: 1, k, to: w?.name || n.line, was: k === 'text' && w ? chat(w.id, false) : [], q: n.line, sub: '', app: APP1[n.doing] || 'Notes', h: n.line, chat: last, cap: 'Live', say: n.line }; }
-  // Between jobs she goes over what's open: her list, who she reads up on next, the last page she had open, her last chat. All real. A new window every 12 seconds.
-  const V = [{ id: 'list', k: 'list', h: 'My list', rows: list1(), say: 'her list' }], todo = D.people.filter(p => !p.bio && !p.gone && !/boss|team/.test(p.role) && /\s/.test(p.name || '')).slice(0, 3), pic = D.feed.find(y => webs(y).length), won = D.people.filter(p => p.talk?.how).slice(0, 12), wp = won[Math.floor(Date.now() / 48e3) % (won.length || 1)];
-  if (pic) V.push(...webs(pic).slice(0, 2).map((a, j) => ({ id: 'w' + pic.id + j, k: 'pic', u: a.u, h: short1(a.w), say: 'a page she read' }))); if (todo.length) V.push({ id: 'todo', k: 'list', h: 'Read up on next', rows: todo.map(p => ({ t: p.name, s: p.stage || 'New' })), say: 'who she reads up on next' });
-  if (wp) V.push({ id: 'k' + wp.id, k: 'note', app: 'Notes', h: `How to talk to ${first(wp.name)}`, note: wp.talk.how, say: `her notes on ${wp.name}` }); if (last?.was.length) V.push({ id: 'chat', k: 'text', to: last.to, was: last.was, say: `her chat with ${last.to}` });
+  // Between jobs she's in her research: the pages she opened, her rep list, her notes on how to talk to people. All real, never an old chat. A new window every 12 seconds.
+  const V = [], P1 = D.people.filter(p => !p.gone && !/boss|team/.test(p.role) && /\s/.test(p.name || '')), todo = P1.filter(p => !p.bio).slice(0, 3), knew = P1.filter(p => p.bio?.sure), turn1 = Math.floor(Date.now() / 12e3), pick1 = l => l[Math.floor(turn1 / 4) % (l.length || 1)];
+  // The pages she really had open, newest first.
+  for (const y of D.feed.filter(y => webs(y).length).slice(0, 4)) for (const a of webs(y).slice(0, 2)) V.push({ id: 'w' + a.w, k: 'pic', u: a.u, h: short1(a.w), say: 'a page she read' });
+  // Her rep list, filled in from what she found: name, company, city, what's next.
+  if (knew.length > 2) { const n0 = Math.floor(turn1 / V.length || 0) * 3 % knew.length, rs = [...knew, ...knew].slice(n0, n0 + 5); V.splice(1, 0, { id: 's' + n0, k: 'sheet', h: 'Rep list', rows: rs.map(p => [p.name, p.bio.company || p.bio.role, (p.bio.city || '').split(',')[0], p.held ? 'Say hello' : p.stage || '']), say: 'her rep list' }); }
+  const wp = pick1(P1.filter(p => p.talk?.how)); if (wp) V.splice(3, 0, { id: 'k' + wp.id, k: 'note', app: 'Notes', h: `How to talk to ${first(wp.name)}`, note: wp.talk.how, say: `her notes on ${wp.name}` });
+  if (todo.length) V.push({ id: 'todo', k: 'list', h: 'Read up on next', rows: todo.map(p => ({ t: p.name, s: p.stage || 'New' })), say: 'who she reads up on next' }); if (!V.length) V.push({ id: 'list', k: 'list', h: 'My list', rows: list1(), say: 'her list' });
   return { ...V[Math.floor(Date.now() / 12e3) % V.length], chat: last, cap: 'Right now' };
 }
 const mon1 = (x, big) => `<div class="mon${big ? ' big' : ''}"><div class="mob"><b>${APP1[x.k] || 'Notes'}</b><span>${clock(x.live ? Date.now() : x.at)}</span></div><div class="mow"><div class="moi">${onIt(x, big)}</div></div></div>`;
@@ -547,7 +551,7 @@ function idle1() {
 ZaraOffice.screen = () => {
   const S0 = shots1(), L = S0[0]?.live ? S0 : [{ list: 1, now: 1, at: Date.now(), k: 'todo', t: idle1() || 'My list' }, ...S0], x = L[Math.min(scr, L.length - 1)], nx = (D.board?.next || []);
   const ago2 = a => { const m = Math.round((Date.now() - Date.parse(a)) / 6e4); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : short(a); };
-  return ZaraOffice.head(esc(x.t || (x.who ? `Texted ${x.who.name}` : 'Texted someone')), x.live || x.now ? 'This is open on her screen right now.' : `This was on her screen ${ago2(x.at)}.`) + (x.e && webs(x.e).length ? `<div class="webx">${browser(x.e)}</div>` : x.list || x.live ? '<div class="mon big"><button type="button" id="dkbig" tabindex="-1"></button></div>' : mon1(x, 1)) +
+  return ZaraOffice.head(x.list ? 'What she’s on now' : esc(x.t || (x.who ? `Texted ${x.who.name}` : 'Texted someone')), x.live || x.now ? 'This is open on her screen right now.' : `This was on her screen ${ago2(x.at)}.`) + (x.e && webs(x.e).length ? `<div class="webx">${browser(x.e)}</div>` : x.list || x.live ? '<div class="mon big"><button type="button" id="dkbig" tabindex="-1"></button></div>' : mon1(x, 1)) +
     `<h3 class="h3">Earlier on her screen</h3><ol class="scl">${L.map((y, j) => `<li><button type="button" data-scr="${j}"${j === scr ? ' aria-current="true"' : ''}><time>${y.live || y.now ? 'Now' : short(y.at)}</time><span><b>${esc(y.t || (y.who ? `Texted ${y.who.name}` : 'Texted someone'))}</b><small>${APP1[y.k] || 'Notes'}</small></span></button></li>`).join('')}</ol>${nx.length ? `<h3 class="h3">Up next</h3><ol class="scl nx3">${nx.map(y => `<li><div><time>${short(y.at)}</time><span><b>${esc(y.t)}</b></span></div></li>`).join('')}</ol>` : ''}`;
 };
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-scr]'); if (b) { scr = +b.dataset.scr; rooms(true); (small1() ? document.scrollingElement : $('#room')).scrollTop = 0; } });
@@ -572,8 +576,9 @@ function hero() {
   // Her card has 1 job: she feels like a real person. Who she is, that she's there, how to reach her. Nothing goes over her face.
   // Her hours and hobby live on her resume.
   const mail = D.email || 'zara@localairegistry.com', st = D.duty?.mode === 'gone' ? 'Not working' : offd ? 'Time off' : 'Live';
-  // Live, the time and the place sit on the film, like a video call. Under it is only how to reach her.
-  let lv = $('#zlv'); if (!lv) { $('.zpic').insertAdjacentHTML('beforeend', '<div id="zlv"></div>'); lv = $('#zlv'); } lv.className = offd ? 'z' : ''; const lh = `<b>${st}</b><span><time id="lnow">${clock(Date.now())} ${z}</time>${esc(D.place.replace('California', 'CA'))}</span>`; if (lv.H !== lh) lv.innerHTML = lv.H = lh;
+  // Only Live sits on the film, in the corner. The time and place are under it, on the right, so nothing is near her face.
+  let lv = $('#zlv'); if (!lv) { $('.zpic').insertAdjacentHTML('beforeend', '<div id="zlv"></div>'); lv = $('#zlv'); } lv.className = offd ? 'z' : ''; const lh = `<b>${st}</b>`; if (lv.H !== lh) lv.innerHTML = lv.H = lh;
+  let wh = $('#zwh'); if (!wh) { $('.zt h2').insertAdjacentHTML('beforebegin', '<div id="zwh"></div>'); wh = $('#zwh'); } const wt = `<time id="lnow">${clock(Date.now())} ${z}</time><span>${esc(D.place.replace('California', 'CA'))}</span>`; if (wh.H !== wt) wh.innerHTML = wh.H = wt;
   $('#reach').innerHTML = `<a href="tel:${esc(D.number)}">${I(ic.call)}${esc(tel(D.number))}</a><a href="mailto:${esc(mail)}">${I(ic.mail)}${esc(mail)}</a>`;
 }
 setInterval(() => { const x = $('#lnow'); if (x && D) x.textContent = clock(Date.now()) + ' ' + zone(); }, 1e4);
@@ -627,10 +632,10 @@ let beat = '', full = 0; const loop = () => { clearInterval(timer); timer = setI
 const G = $('#gate'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let came = 0, t0 = Date.now(); try { came = Date.now() - (+sessionStorage.getItem('zin') || 0) < 12e5; } catch (e) {}
 // Seconds into her door film: hand still down, and hand back down. The door stays open for the whole wave.
 const WAVE = [.7, 5];
-// If you see the door, she waves. Always. A page that refreshes itself for a new version shows no door at all (.own), so there's never a door without a wave.
+// She waves every time the page opens, even when it refreshed itself for a new version. Steve missed her on the nights with many updates.
 let own = 0; try { own = +sessionStorage.getItem('zself') || 0; sessionStorage.removeItem('zself'); } catch (e) {}
 const seen1 = () => document.hidden ? new Promise(y => document.addEventListener('visibilitychange', function f() { if (!document.hidden) { document.removeEventListener('visibilitychange', f); y(); } })) : Promise.resolve();   // she waits until you're looking
-const reload1 = () => { try { sessionStorage.setItem('zself', 1); } catch (e) {} location.reload(); };
+const reload1 = () => location.reload();
 // Watches the film itself, not a clock, so a slow start can't cut her off. The cap is for a film that never plays.
 const wave = v => new Promise(done => { const rate = came ? 1.5 : 1, end = () => { clearInterval(iv); clearTimeout(cap); v.playbackRate = 1; done(); }; v.currentTime = WAVE[0]; v.playbackRate = rate; v.play().catch(() => {});
   const iv = setInterval(() => { if (v.currentTime >= WAVE[1]) end(); }, 60), cap = setTimeout(end, (WAVE[1] - WAVE[0]) * 1000 / rate + 2500); G.addEventListener('click', end, { once: true }); });
