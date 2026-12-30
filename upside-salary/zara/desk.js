@@ -25,7 +25,7 @@ window.ZaraDesk = (el, P) => {
   const put = t => { typed = t; el.querySelectorAll('.in').forEach(n => { n.textContent = t; n.scrollTop = 1e4; }); };
   const write = async (t, r) => { const ok = S.k === 'text' ? ['type', 'phone'] : ['type']; for (let k = 0; k < t.length;) { k += 1 + (Math.random() * 2.4 | 0); put(t.slice(0, k)); await wait(/[.!?,]/.test(t[k - 1]) ? 190 : 34 + Math.random() * 46, r, ok); } await wait(500, r, ok); };
   async function go() {
-    const r = ++run; paint(); cap.textContent = S.cap; cap.classList.toggle('lv', !!S.live || !!S.just); el.setAttribute('aria-label', `Her screen right now: ${S.say}. Tap to see it full size.`); if (still) { if (S.just) put(cut(S.t, 120)); return; }
+    const r = ++run; paint(); cap.textContent = S.cap; cap.classList.toggle('lv', !!S.live || !!S.just); el.setAttribute('aria-label', `Her screen right now: ${S.say}. Tap to look over her shoulder.`); if (still) { if (S.just) put(cut(S.t, 120)); return; }
     try {
       if (S.just) { await write(cut(S.t, 170), r); if (S.k === 'text') { S.was = [...S.was, { me: 1, t: S.t }].slice(-3); paint(); el.querySelectorAll('.dk-l p:last-child').forEach(n => n.classList.add('new')); await wait(2500, r, ['type', 'phone', 'read', 'away']); } else await wait(1500, r); const d = S.done; S.just = 0; d && d(); return; }
       // Filling in her sheet, 1 cell at a time.

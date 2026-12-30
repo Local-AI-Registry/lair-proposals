@@ -2158,7 +2158,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       const name = `${n}-${token().slice(0, 8)}.webp`, { error } = await db.storage.from("kit").upload(name, bytes, { contentType: "image/webp", cacheControl: "31536000" });
       return error ? json(req, { error: "It didn't save. Try again." }, 500) : json(req, { ok: true, url: db.storage.from("kit").getPublicUrl(name).data.publicUrl });
     }
-    if (!/^(day|night)(-(text|read|door|call|meet|listen|browse|coffee|write))?$/.test(n) || bytes.length > 12e6 || new TextDecoder().decode(bytes.slice(4, 8)) !== "ftyp") return json(req, { error: "That isn't an mp4 under 12 MB. Nothing changed." }, 400);
+    if (!/^(day|night)(-(text|read|door|over|call|meet|listen|browse|coffee|write))?$/.test(n) || bytes.length > 12e6 || new TextDecoder().decode(bytes.slice(4, 8)) !== "ftyp") return json(req, { error: "That isn't an mp4 under 12 MB. Nothing changed." }, 400);
     await db.storage.createBucket("kit", { public: true }).catch(() => null);
     const name = `zara-${n}-${token().slice(0, 8)}.mp4`, { error } = await db.storage.from("kit").upload(name, bytes, { contentType: "video/mp4", cacheControl: "31536000" });
     if (error) return json(req, { error: "It didn't save. Try again." }, 500);

@@ -447,4 +447,10 @@ Deno.writeTextFileSync("./dash.json", JSON.stringify(dj)); {
   const one = (id: string, text: string) => Z.textIn({ from: f, text, id, gid: "", group: false, parts: [] }); await Promise.all([one("rr1", "I'm Gabby,"), new Promise((y) => setTimeout(y, 15)).then(() => one("rr2", "quick question for you"))]);
   const { data: pp } = await db.from("zara_people").select("id").eq("phone", f).single(), { data: out } = await db.from("zara_events").select("id,body").eq("kind", "text_out").eq("person_id", pp!.id); ok(out!.length === 1, "2 quick texts get 1 answer", [out, asked]);
 }
+{
+  const Z: any = await import("../../supabase/functions/lair/zara.ts"), M = `@${(await import("../../supabase/functions/lair/onboard.ts")).OB_DOMAINS()[0]}`, D = (b: any, w = "aneesh") => Z.dash(b, { email: w + M, name: "A Boss" });
+  ok((await D({ action: "skill", kind: "skill", t: "Eye doctors", note: "short" })).error, "Expertise needs something to learn"); ok((await D({ action: "skill", kind: "skill", t: "Eye doctors", note: "They care about cataract volume first." }, "zz-staff")).error, "Only bosses teach her");
+  const r = await D({ action: "skill", kind: "skill", t: "Eye doctors", note: "They care about cataract volume first." }), c = await D({ action: "skill", kind: "cert", t: "Sales basics", by: "Acme School", on: "2026-11", note: "" }), d1 = await D({}); ok(r.ok && c.ok && d1.skills.length === 2 && d1.skills[0].on === "November 2026", "What you add is on her resume", [r, c, d1.skills]);
+  prompts.length = 0; const w4 = ai; let seen4 = ""; ai = (q: string, ...x: any[]) => { if (q.includes("cataract volume")) seen4 = q; return (w4 as any)(q, ...x); }; await D({ action: "tell", text: "how are you" }); ok(/trained in these/.test(seen4), "And she reads it before she answers"); await D({ action: "skill", del: d1.skills[1].id }); ok((await D({})).skills.length === 1, "Remove takes it off");
+}
 console.log(bad ? `\n${bad} FAILED` : "\nALL PASS"); Deno.exit(bad ? 1 : 0);

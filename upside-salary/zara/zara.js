@@ -7,7 +7,7 @@ const ic = { chat: 'M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.400-4.600A7.500 7.500
 const POSE = { text: 'text', email: 'email', research: 'research', hobby: 'hobby', think: 'think', read: 'email', desk: 'think', off: 'off', meet: 'think', call: 'text' };
 const KIND = { research: ['search', '', 'research'], hobby: ['cup', 'or', 'research'], think: ['pen', 'pu', 'notes'], read: ['eye', 'pu', 'notes'], crm: ['add', 'gr', 'notes'], met: ['add', 'gr', 'notes'], todo: ['list', 'or', 'notes'], flag: ['flag', 're', 'notes'], idea: ['bulb', 'or', 'notes'], team: ['add', '', 'team'], learn: ['bolt', 'pu', 'notes'], meet: ['cam', 'gr', 'meet'], held: ['chat', 'gy', 'texts'], failed: ['x', 're', 'notes'], text: ['chat', 'gr', 'texts'], email: ['mail', '', 'email'], mail_auto: ['mail', 'gy', 'email'] };
 ic.key = 'M8 16a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM12 11.500h9M17 11.500v4M20.500 11.500v3'; ic.call = 'M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z'; ic.clock = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.500 2'; ic.pin = 'M12 21s7-6.300 7-11.500a7 7 0 1 0-14 0C5 14.700 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z'; ic.file = 'M7 3h7l5 5v13H7zM14 3v5h5'; ic.ok = 'M5 12.500l4.500 4.500L19 7.500';
-let S = null, D = null, sel = '', filt = 'all', busy = 0, lastFeed = '', timer = 0, view = (v => ({ report: 'review', stamp: 'book' })[v] || (/^(needs|files|pipe|screen|resume|keys|payroll|owner|book|diary|review|todo|goals)$/.test(v) ? v : 'day'))(new URLSearchParams(location.search).get('v')), open = +new URLSearchParams(location.search).get('o') || 0, live = null, msg = {}, who = 'all', by = '', me0 = new URLSearchParams(location.search), L = {}, DT = {}, listAt = 0;
+let S = null, D = null, sel = '', filt = 'all', busy = 0, lastFeed = '', timer = 0, view = (v => ({ report: 'review', stamp: 'book', screen: 'work' })[v] || (/^(needs|files|pipe|work|resume|keys|payroll|owner|book|diary|review|todo|goals)$/.test(v) ? v : 'day'))(new URLSearchParams(location.search).get('v')), open = +new URLSearchParams(location.search).get('o') || 0, live = null, msg = {}, who = 'all', by = '', me0 = new URLSearchParams(location.search), L = {}, DT = {}, listAt = 0;
 try { S = localStorage.getItem('ob_sess'); } catch (e) {}
 const api = (p, b) => fetch(API + p, { method: 'POST', headers: { 'content-type': 'application/json', ...(S ? { 'x-ob-session': S } : {}) }, body: JSON.stringify(b || {}) }).then(async r => { const j = await r.json().catch(() => ({})); if (r.status === 401 && S) { S = null; try { localStorage.removeItem('ob_sess'); } catch (e) {} gate(); } if (!r.ok || j.error) throw Error(j.error || 'That didn’t load. Try again.'); return j; });
 const T = (d, o) => new Date(d).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', ...o }), clock = d => T(d, { hour: 'numeric', minute: '2-digit' }), dayOf = d => T(d, { weekday: 'long', month: 'long', day: 'numeric' }), clockz = d => clock(d) + ' PT';
@@ -55,7 +55,7 @@ function feed() {
     if (e.kind === 'mail_auto') return h + row('mail_auto', e.title, x.at, `<p class="sub">Automatic email to her inbox. She doesn’t answer these.</p>${e.body ? `<details class="em"><summary>Read it</summary><p>${link(esc(e.body))}</p></details>` : ''}`);
     return h + row(e.kind, e.title, x.at, `<p class="tx1">${esc(e.body)}${e.data?.why ? '\n' + esc(e.data.why) : ''}</p>`, x.pid); }).join('') || `<p class="empty">${filt === 'email' && !D.email ? 'Her inbox isn’t on yet.' : 'Nothing here yet.'}</p>`;
 }
-let me1 = null, kpT = 0, talkH = [], talkP = ''; const ROOM = /^(pipe|screen|resume|keys|payroll|owner|book|diary|review|todo|goals)$/, SETS = /^(resume|keys|payroll|owner|book|files|diary|review|goals)$/, IN_BOOK = /^(diary|review|goals)$/;
+let me1 = null, kpT = 0, talkH = [], talkP = ''; const ROOM = /^(pipe|work|resume|keys|payroll|owner|book|diary|review|todo|goals)$/, SETS = /^(work|resume|keys|payroll|owner|book|files|diary|review|goals)$/, IN_BOOK = /^(diary|review|goals)$/;
 /* ---------- everything said to 1 person ----------
    Texts and emails live in 2 records: hers, and the partner site's. A person can be in both, because they text her first and join later.
    Nothing may pick 1 record over the other. The list, the timeline, the counts and "last thing said" all read this. */
@@ -484,6 +484,10 @@ document.addEventListener('click', e => {
   else if (d.jcopy) { const f = D.files.find(x => x.type === 'Job post' && x.live); navigator.clipboard.writeText(`${f.title}\n\n${ZDoc.blocks(f.body).map(ZDoc.text).join('\n\n')}\n\nApply here: ${f.live}&s=${d.jcopy}`).then(() => { t.textContent = 'Copied'; }).catch(() => { t.textContent = 'Copy didn’t work'; }); }
   else if (d.asks) { t.disabled = true; act('site', { action: 'tell', text: d.asks }, () => { msg = { k: 'site', t: 'I’m on it. You’ll see it under Needs you.' }; }); }
   else if (d.retry) { t.disabled = true; act('retry', { action: 'retry', id: +d.retry }).then(() => { t.disabled = false; }); }
+  else if (d.skadd) { ZaraOffice.skill(d.skadd); rooms(true); $('#skt')?.focus(); }
+  else if ('skx' in d) { ZaraOffice.skill(''); rooms(true); }
+  else if ('sksv' in d) { const v = i => $('#' + i)?.value.trim() || '', b = { action: 'skill', kind: ZaraOffice.skill(), t: v('skt'), by: v('skb'), on: v('sko'), note: v('skn') }; t.disabled = true; api('ob-zara', b).then(j => { ZaraOffice.skill(''); msg = { k: 'skill', t: j.said }; return load(true); }).catch(x => { t.disabled = false; const o = $('#skr'); o.textContent = x.message; o.className = 'ok bad'; }); }
+  else if (d.skd) { if (!t.classList.contains('sure')) { t.classList.add('sure'); t.textContent = 'Tap again to remove'; return; } t.disabled = true; act('skill', { action: 'skill', del: +d.skd }); }
   else if ('hrsv' in d) { t.disabled = true; act('hrs', { action: 'hours', s: +$('#hrS').value, e: +$('#hrE').value }).then(() => { t.disabled = false; }); }
   else if (d.duty) { t.disabled = true; act('duty', { action: 'duty', mode: d.duty, days: +($('#dys')?.value || 7), cover: $('#dcv')?.value || D.duty.cover }).then(() => { t.disabled = false; }); }
   else if (d.auto) { t.disabled = true; act('stamp', { action: 'auto', kind: d.auto, on: t.getAttribute('aria-checked') !== 'true' }); }
@@ -499,10 +503,10 @@ document.addEventListener('change', e => { if (!/^(dys|dcv)$/.test(e.target.id))
 $('#files').addEventListener('change', e => { const i = e.target; if (!i.dataset.inv || !i.files[0]) return; const r = new FileReader; i.closest('label').firstChild.textContent = 'Saving'; r.onload = () => act('files', { action: 'put', invite_id: i.dataset.inv, name: i.files[0].name, b64: String(r.result).split(',')[1] }); r.readAsDataURL(i.files[0]); });
 addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector('dialog[open]') || typing(document.body)) return; const b = backBtn(); if (b) b.click(); });
 document.addEventListener('click', e => { if (e.target.closest('#desk.flt')) $('#tile').click(); });
-$('#zc').onclick = e => { if (e.target.closest('a,summary,[data-go]') ) return; view = e.target.closest('#tile') ? 'screen' : 'resume'; scr = 0; open = 0; pick(''); if (innerWidth < 760) tab(view); else $('#room').scrollTop = 0; };
+$('#zc').onclick = e => { if (e.target.closest('a,summary,[data-go]') ) return; view = 'work'; open = 0; pick(''); if (innerWidth < 760) tab(view); else $('#room').scrollTop = 0; };
 /* ---------- her screen ----------
    Like she's sharing it on a call: the real text, email, search or page she has open, never a drawing of one. */
-let scr = 0; const APP1 = { text: 'Messages', email: 'Gmail', research: 'Search', hobby: 'Search', team: 'Writing', file: 'Writing', read: 'Notes', think: 'Notes', learn: 'Notes', idea: 'Notes', crm: 'Sales Ops', todo: 'Her week', call: 'Phone', meet: 'Meeting' };
+const APP1 = { text: 'Messages', email: 'Gmail', research: 'Search', hobby: 'Search', team: 'Writing', file: 'Writing', read: 'Notes', think: 'Notes', learn: 'Notes', idea: 'Notes', crm: 'Sales Ops', todo: 'Her week', call: 'Phone', meet: 'Meeting' };
 // How long a line stays true. A call can run 15 minutes.
 const HOLDS = k => (k === 'call' ? 17 : 12) * 6e4;
 const fresh2 = () => { if (window.ZaraOn) return { doing: 'meet', line: 'Talking with you', at: new Date(window.ZaraOn.at).toISOString() }; const n = D.now || {}; if (/^(text|email)$/.test(n.doing) && D.feed.some(e => e.kind === n.doing + '_out' && e.at >= n.at && Date.now() - Date.parse(e.at) > 15e3)) return null; if (/\+1\d{10}/.test(n.line || '')) { const w = D.people.find(p => p.name && p.phone && n.line.includes(p.phone)); n.line = n.line.replace(/\+1(\d{3})(\d{3})(\d{4})/, w ? w.name : '($1) $2-$3'); } return POSE[n.doing] && !/^(off|desk)$/.test(n.doing) && Date.now() - Date.parse(n.at || 0) < HOLDS(n.doing) && n.line && n.line !== 'At my desk' && !(D.duty && D.duty.mode !== 'on') ? n : null; };
@@ -526,14 +530,14 @@ new ResizeObserver(() => dock()).observe($('#step'));
 function dock() {
   const b = $('#desk'), z = $('#zc'), t = $('#tile'); if (!b) return; let x = $('#dkx'), off = false; try { off = sessionStorage.getItem('dkx') === '1'; } catch (e) {}
   const here = getComputedStyle(z).display !== 'none' && !$('#app').hidden; if (here) { if (b.parentNode !== t) { t.append(b); b.classList.remove('flt'); b.style.bottom = ''; } x?.remove(); return; }
-  const go = !$('#app').hidden && !sel && view !== 'screen' && !off && !b.hidden; if (b.parentNode === t) { document.body.append(b); b.classList.add('flt'); } b.classList.toggle('gone', !go);
+  const go = !$('#app').hidden && !sel && view !== 'work' && !off && !b.hidden; if (b.parentNode === t) { document.body.append(b); b.classList.add('flt'); } b.classList.toggle('gone', !go);
   if (go && !x) { document.body.insertAdjacentHTML('beforeend', '<button type="button" id="dkx" aria-label="Hide her screen">' + I(ic.x) + '</button>'); $('#dkx').onclick = () => { try { sessionStorage.setItem('dkx', '1'); } catch (e) {} dock(); }; } if (!go) x?.remove();
   // Never on top of the reply box.
   const st = $('#step'), up = small1() && st && st.offsetHeight ? st.offsetHeight + 10 : small1() ? 14 : 18; b.style.bottom = up + 'px'; if ($('#dkx')) $('#dkx').style.bottom = up + b.offsetHeight - 30 + 'px';
 }
 // Her real list: who she's waiting on and what's next. This is what's open when she isn't in the middle of something.
 const list1 = () => [...(D.desk?.people || []).filter(p => p.st === 'sent').slice(0, 3).map(p => ({ t: p.name, s: `${p.ch === 'email' ? 'Emailed' : 'Texted'} ${T(p.at, { weekday: 'long' })}. Check back ${T(p.next, { weekday: 'long' })}` })), ...(D.board?.next || []).slice(0, 3).map(y => ({ t: y.t, s: `Next, ${short(y.at)}` }))].slice(0, 3);
-const played = new Set; let seen0 = 0; setInterval(() => { if (D && desk && !document.hidden && !$('#desk')?.hidden) { const x = scene(); desk.set(x); if ($('#dkbig') && bigD) bigD.set({ ...x, just: 0 }); } }, 2000); let bigD = null;
+const played = new Set; let seen0 = 0; setInterval(() => { if (D && desk && !document.hidden && !$('#desk')?.hidden) { const x = scene(); desk.set(x); } }, 2000);
 // What's on her screen this minute. Something that just went out types itself once. Then it's the app she's in, or her list.
 function scene() {
   const KD = k => k === 'text' ? 'text' : k === 'email' ? 'email' : /research|hobby/.test(k) ? 'search' : /^(call|meet)$/.test(k) ? k : 'note', chat = (w, g, at = '9') => D.feed.filter(y => /^text_/.test(y.kind) && y.person_id === w && !!y.data?.group === g && y.at < at).slice(0, 3).reverse().map(y => ({ me: y.kind === 'text_out', t: y.body })), nmOf = (w, g) => g ? 'Group text' : P(w)?.name || 'New number';
@@ -559,17 +563,31 @@ function idle1() {
 }
 // A first hello goes out because someone added that person. Say who.
 const why0 = x => { const i = x.e && inv(x.who); return i?.invited_by_name && i.sent_at && !i.profile?.held && Date.parse(x.at) - Date.parse(i.sent_at) < 864e5 && Date.parse(x.at) - Date.parse(i.sent_at) > -9e4 ? ` ${esc(i.invited_by_name)} added ${esc(first(x.who.name))} ${short(i.sent_at)}, so I said hello.` : ''; };
-ZaraOffice.screen = () => {
-  const S0 = shots1(), L = S0[0]?.live ? S0 : [{ list: 1, now: 1, at: Date.now(), k: 'todo', t: idle1() || 'My list' }, ...S0], x = L[Math.min(scr, L.length - 1)], nx = (D.board?.next || []);
-  const ago2 = a => { const m = Math.round((Date.now() - Date.parse(a)) / 6e4); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : short(a); };
-  return ZaraOffice.head(x.list ? 'What she’s on now' : esc(x.t || (x.who ? `Texted ${x.who.name}` : 'Texted someone')), x.live || x.now ? 'This is open on her screen right now.' : `This was on her screen ${ago2(x.at)}.${why0(x)}`) + (x.e && webs(x.e).length ? `<div class="webx">${browser(x.e)}</div>` : x.list || x.live ? '<div class="mon big"><button type="button" id="dkbig" tabindex="-1"></button></div>' : mon1(x, 1)) +
-    `<h3 class="h3">Earlier on her screen</h3><ol class="scl">${L.map((y, j) => `<li><button type="button" data-scr="${j}"${j === scr ? ' aria-current="true"' : ''}><time>${y.live || y.now ? 'Now' : short(y.at)}</time><span><b>${esc(y.t || (y.who ? `Texted ${y.who.name}` : 'Texted someone'))}</b><small>${APP1[y.k] || 'Notes'}</small></span></button></li>`).join('')}</ol>${nx.length ? `<h3 class="h3">Up next</h3><ol class="scl nx3">${nx.map(y => `<li><div><time>${short(y.at)}</time><span><b>${esc(y.t)}</b></span></div></li>`).join('')}</ol>` : ''}`;
+/* ---------- work habits ----------
+   Tap her photo, her screen or her clock and you're standing behind her: her desk, her live screen, then her hours, time off and what fills her day. */
+// What can be on her monitor. All of it is hers: pages she opened, her rep sheet, her notes, her real chats.
+const stuff1 = () => {
+  const x = scene(), n = fresh2(), off = D.duty && D.duty.mode !== 'on', P1 = D.people.filter(p => !p.gone && !/boss|team/.test(p.role) && /\s/.test(p.name || '')), pages = [], had = new Set;
+  for (const y of D.feed) for (const a of webs(y)) if (pages.length < 9 && !had.has(a.w)) { had.add(a.w); pages.push({ u: a.u, h: short1(a.w) }); }
+  const notes = [...P1.filter(p => p.talk?.how).map(p => ({ h: `How to talk to ${first(p.name)}`, t: p.talk.how })), ...(D.board?.next || []).slice(0, 3).map(y => ({ h: 'Next up', t: `${y.t}, ${short(y.at)}` }))].map(z => ({ h: z.h.slice(0, 60), t: String(z.t).slice(0, 240) }));
+  const rows = P1.filter(p => p.bio?.sure).map(p => [p.name, p.bio.company || p.bio.role, (p.bio.city || '').split(',')[0], p.held ? 'Say hello' : p.stage || '']), C = new Map;
+  for (const e of D.feed) { if (!/^text_/.test(e.kind) || !e.body || !e.person_id) continue; const k = e.person_id + (e.data?.group ? 'g' : ''); if (!C.has(k)) { if (C.size > 5) continue; C.set(k, { to: e.data?.group ? 'Group text' : P(e.person_id)?.name || 'New number', was: [] }); } const c = C.get(k); if (c.was.length < 7) c.was.unshift({ me: e.kind === 'text_out', t: e.body.slice(0, 220) }); }
+  return { live: off ? null : x.just || x.live ? x : null, off: off ? D.duty.mode === 'gone' ? 'Off the team' : `Off until ${D.duty.back}` : '', idle: off ? 'She’s off, so her screen is locked.' : `Between jobs, looking back over her work. ${idle1()}.`, pages, notes, rows, chats: [...C.values()] };
 };
-document.addEventListener('click', e => { const b = e.target.closest?.('[data-scr]'); if (b) { scr = +b.dataset.scr; rooms(true); (small1() ? document.scrollingElement : $('#room')).scrollTop = 0; } });
+let mon0 = null; const monOn = el => { const at = el.querySelector('#ovs'); if (!at) { mon0?.stop(); return; } mon0 ||= ZaraMonitor({ esc, clips: () => D.clips, night: () => ZaraLive.night(), clock: () => clock(Date.now()), stuff: stuff1 }); at.append(mon0.el); mon0.start(); };
+// What filled her last 2 weeks, counted from what she did.
+const MIX = [['Texting', /^text_out$/], ['Emailing', /^email_out$/], ['Looking things up', /^(research|hobby)$/], ['Checking on people', /^read$/], ['Building the team', /^(team|crm)$/], ['Planning and learning', /^(think|idea|learn|todo)$/], ['Calls and meetings', /^(call|meet)$/]];
+ZaraOffice.work = (D0, h) => {
+  const did = D.feed.filter(e => !/_in$/.test(e.kind)), M = MIX.map(([t, r]) => [t, did.filter(e => r.test(e.kind)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]), sum = M.reduce((a, x) => a + x[1], 0) || 1, S = shots1().filter(y => !y.live).slice(0, 10), nx = D.board?.next || [];
+  return ZaraOffice.head('Work habits', 'Look over her shoulder. Then set when she works.') + `<div id="ovs"></div>` + ZaraOffice.hours(D, h) +
+    (M.length ? `<h3 class="h3">What fills her day</h3><ul class="mx1">${M.map(([t, n]) => `<li><span>${t}</span><i><u style="width:${Math.max(2, n / M[0][1] * 100)}%"></u></i><b>${Math.round(n / sum * 100) || 'Under 1'}%</b></li>`).join('')}</ul>` : '') + ZaraOffice.timecard(D, h) +
+    (nx.length ? `<h3 class="h3">Up next</h3><ol class="scl nx3">${nx.map(y => `<li><div><time>${short(y.at)}</time><span><b>${esc(y.t)}</b></span></div></li>`).join('')}</ol>` : '') +
+    (S.length ? `<h3 class="h3">Earlier on her screen</h3><div class="scd">${S.map(y => `<details><summary><time>${short(y.at)}</time><span><b>${esc(y.t || (y.who ? `Texted ${y.who.name}` : 'Texted someone'))}</b><small>${APP1[y.k] || 'Notes'}${why0(y) ? '.' + why0(y) : ''}</small></span></summary>${y.e && webs(y.e).length ? `<div class="webx">${browser(y.e)}</div>` : mon1(y, 1)}</details>`).join('')}</div>` : '') + '<div class="row"><button type="button" class="b2" data-go="resume">See her resume</button></div>';
+};
 const nowH = () => ({ h: +T(Date.now(), { hour: 'numeric', hourCycle: 'h23' }), m: +T(Date.now(), { minute: 'numeric' }) });
 const cust = () => { try { return !!D.boss && sessionStorage.getItem('zcust') === '1'; } catch (e) { return false; } };
 function asCust() { D.cust = cust(); let b = $('#asc'); if (!D.cust) return b?.remove(); if (!b) { b = document.createElement('div'); b.id = 'asc'; b.innerHTML = '<span>You see what a customer sees</span><button type="button" data-cust="0">Switch back</button>'; document.body.append(b); } }
-function rooms(force) { const el = $('#room'); if (!ROOM.test(view)) { el.dataset.v = ''; return; } const html = ZaraOffice[view](D, { esc, I, ic, T, tel, dayOf, short, zone, now: nowH, note: note1 }); if (!force && el.dataset.v === view && (el.H === html || typing(el) || el.querySelector('[data-pf][aria-checked=true]'))) return; el.H = html; el.dataset.v = view; el.innerHTML = html; ZaraOffice.paint(el); mark1(); const bg = $('#dkbig'); if (bg && live) { bigD = ZaraDesk(bg, { esc, hands: () => live.hands() }); bigD.set(scene()); } }
+function rooms(force) { const el = $('#room'); if (!ROOM.test(view) || sel) { mon0?.stop(); if (!ROOM.test(view)) el.dataset.v = ''; return; } const html = ZaraOffice[view](D, { esc, I, ic, T, tel, dayOf, short, zone, now: nowH, note: note1 }); if (!force && el.dataset.v === view && (el.H === html || typing(el) || el.querySelector('.scd [open]') || el.querySelector('[data-pf][aria-checked=true]'))) return; el.H = html; el.dataset.v = view; el.innerHTML = html; ZaraOffice.paint(el); mark1(); monOn(el); }
 const hrsOf = () => D.hrs || { s: 9, e: 17 }, hr1 = h => `${(h + 11) % 12 + 1} ${h < 12 ? 'AM' : 'PM'}`;
 window.ZaraData = () => D; window.ZaraApi = b => api('ob-zara', b); window.ZaraLoad = () => load(true); window.ZaraHero = () => { if (D) hero(); };
 function hero() {
@@ -586,7 +604,6 @@ function hero() {
   // Her screen, in the corner of the film. It follows her hands. Tap it to see it full size.
   let sb = $('#desk'); if (!sb) { t.insertAdjacentHTML('beforeend', '<button type="button" id="desk"></button>'); sb = $('#desk'); desk = ZaraDesk(sb, { esc, hands: () => live.hands() }); } sb.hidden = !!offd; if (!offd) desk.set(scene()); dock();
   // Her card has 1 job: she feels like a real person. Who she is, that she's there, how to reach her. Nothing goes over her face.
-  // Her hours and hobby live on her resume.
   const mail = D.email || 'zara@localairegistry.com', st = D.duty?.mode === 'gone' ? 'Not working' : offd ? 'Time off' : 'Live';
   // Only Live sits on the film, in the corner. The time and place are under it, on the right, so nothing is near her face.
   let lv = $('#zlv'); if (!lv) { $('.zpic').insertAdjacentHTML('beforeend', '<div id="zlv"></div>'); lv = $('#zlv'); } lv.className = offd ? 'z' : ''; const lh = `<b>${st}</b>`; if (lv.H !== lh) lv.innerHTML = lv.H = lh;
@@ -598,7 +615,7 @@ function draw(force) { asCust(); hero(); const k = JSON.stringify([D.feed[0]?.id
 /* ---------- going back ----------
    Every place you can be (a room, a file, a person, a page of the book) is 1 stop. The browser hears about each stop, so Back,
    refresh and a copied link all work, and every back button is named after where you really came from. */
-const NAMES = { day: 'Home', pipe: 'Pipeline', screen: 'Her screen', needs: 'Needs you', files: 'Cabinet', resume: 'Resume', keys: 'Keys', payroll: 'Payroll', owner: 'Back office', book: 'Culture book', diary: 'Rules', review: 'Reviews', todo: 'Her week', goals: 'Goals' };
+const NAMES = { day: 'Home', pipe: 'Pipeline', work: 'Work habits', needs: 'Needs you', files: 'Cabinet', resume: 'Resume', keys: 'Keys', payroll: 'Payroll', owner: 'Back office', book: 'Culture book', diary: 'Rules', review: 'Reviews', todo: 'Her week', goals: 'Goals' };
 // What needs you is top right when there's a right side. On smaller screens it's the first thing in the middle.
 const seat = () => { const m = $('#mine'), w = innerWidth > 1180, to = w ? $('aside.right') : $('#day'); if (m.parentElement !== to) to.prepend(m); }; seat(); addEventListener('resize', seat);
 const small1 = () => innerWidth < 760, spot = () => ({ v: view, o: open, s: sel, r: small1() && !sel && $('#app').dataset.tab === 'people' ? 1 : 0, g: view === 'book' ? ZaraOffice.page() : 0 }), key1 = x => x ? [x.v, x.o, x.s, x.r, x.g].join('|') : '';
