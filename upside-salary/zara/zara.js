@@ -425,7 +425,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => { if (!/^(dys|dcv)$/.test(e.target.id)) return; const p = $('.toff .sms p'), dy = $('#dys').selectedOptions[0].textContent, cv = $('#dcv').selectedOptions[0].textContent; p.textContent = `Hey Dana... I'm off until ${dy}. I passed your note to ${cv} so you're covered. Talk soon!`; });
 $('#files').addEventListener('change', e => { const i = e.target; if (!i.dataset.inv || !i.files[0]) return; const r = new FileReader; i.closest('label').firstChild.textContent = 'Saving'; r.onload = () => act('files', { action: 'put', invite_id: i.dataset.inv, name: i.files[0].name, b64: String(r.result).split(',')[1] }); r.readAsDataURL(i.files[0]); });
 addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector('dialog[open]') || typing(document.body)) return; const b = backBtn(); if (b) b.click(); });
-document.addEventListener('click', e => { if (e.target.closest('#desk.fl')) $('#tile').click(); });
+document.addEventListener('click', e => { if (e.target.closest('#desk.flt')) $('#tile').click(); });
 $('#zc').onclick = e => { const h = !!e.target.closest('#hrb'); view = h || !e.target.closest('#tile') ? 'resume' : 'screen'; scr = 0; open = 0; pick(''); if (innerWidth < 760) tab(view); else $('#room').scrollTop = 0; if (h) setTimeout(() => $('#hrs')?.scrollIntoView({ block: 'start' }), 60); };
 /* ---------- her screen ----------
    Like she's sharing it on a call: the real text, email, search or page she has open, never a drawing of one. */
@@ -450,8 +450,8 @@ new ResizeObserver(() => dock()).observe($('#step'));
 // In the corner of her film when her card shows. Anywhere else it floats, and the x puts it away until the next visit.
 function dock() {
   const b = $('#desk'), z = $('#zc'), t = $('#tile'); if (!b) return; let x = $('#dkx'), off = false; try { off = sessionStorage.getItem('dkx') === '1'; } catch (e) {}
-  const here = getComputedStyle(z).display !== 'none' && !$('#app').hidden; if (here) { if (b.parentNode !== t) { t.append(b); b.classList.remove('fl'); b.style.bottom = ''; } x?.remove(); return; }
-  const go = !$('#app').hidden && view !== 'screen' && !off && !b.hidden; if (b.parentNode === t) { document.body.append(b); b.classList.add('fl'); } b.classList.toggle('gone', !go);
+  const here = getComputedStyle(z).display !== 'none' && !$('#app').hidden; if (here) { if (b.parentNode !== t) { t.append(b); b.classList.remove('flt'); b.style.bottom = ''; } x?.remove(); return; }
+  const go = !$('#app').hidden && view !== 'screen' && !off && !b.hidden; if (b.parentNode === t) { document.body.append(b); b.classList.add('flt'); } b.classList.toggle('gone', !go);
   if (go && !x) { document.body.insertAdjacentHTML('beforeend', '<button type="button" id="dkx" aria-label="Hide her screen">' + I(ic.x) + '</button>'); $('#dkx').onclick = () => { try { sessionStorage.setItem('dkx', '1'); } catch (e) {} dock(); }; } if (!go) x?.remove();
   // Never on top of the reply box.
   const st = $('#step'), up = small1() && st && st.offsetHeight ? st.offsetHeight + 10 : small1() ? 14 : 18; b.style.bottom = up + 'px'; if ($('#dkx')) $('#dkx').style.bottom = up + b.offsetHeight - 30 + 'px';
