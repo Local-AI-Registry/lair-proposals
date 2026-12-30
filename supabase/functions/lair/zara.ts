@@ -1907,7 +1907,7 @@ const searchWorks = async () => { const { data } = await db.from("ob_ai_usage").
 async function abilities() {
   const g = await get("google", null), off = !await searchWorks(), { data: u } = await db.from("ob_ai_usage").select("ok,err").order("at", { ascending: false }).limit(12), first = (u || []).find((x: Any) => x.ok || /prepay|credit|billing/i.test(x.err || "")), broke = !!first && !first.ok;
   return [
-    { id: "ai", on: !broke, name: "Think and write", why: broke ? "Her AI credit ran out. She can't write or reply until you add more." : "She can plan, write and answer.", btn: "Add credit", link: "https://aistudio.google.com/projects", urgent: broke },
+    { id: "ai", on: !broke, name: "Think and write", why: broke ? /exceeded your current quota/i.test(first.err || "") ? "She hit the limit on Google's free AI plan. Turn on billing and she can write again." : "Her AI credit ran out. She can't write or reply until you add more." : "She can plan, write and answer.", btn: "Add credit", link: "https://aistudio.google.com/projects", urgent: broke },
     { id: "text", on: !!env("BLOOIO_KEY"), name: "Text people", why: "She texts people she's met. Texts to grow the team wait for your yes." },
     { id: "email", on: !!g?.ok, name: "Send and read email", why: g?.ok ? `She uses ${g.email}.` : "She needs her own Google mailbox. Make one, then sign in as her.", btn: "Turn on her inbox", act: "connect" },
     { id: "web", on: !off, name: "Search the web", why: off ? "Google needs billing turned on for this." : "She can look things up.", btn: "Turn on billing", link: "https://aistudio.google.com/projects" },
