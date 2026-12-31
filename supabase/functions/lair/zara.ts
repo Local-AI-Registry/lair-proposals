@@ -8,7 +8,7 @@
 // Money: every AI call is logged in ob_ai_usage. She earns $0.25 each hour, day and night, and unused money carries
 // forward, up to $2. Work she starts herself stops when it is spent. On top of that sits a hard monthly cap ($25 unless a
 // boss changes it). At the cap every AI call of hers stops, and she tells people she's off until the 1st (see duty()).
-import { zaraMail, oldLinePeople, sayMoved, fromOld, sameOne, aiAsk, places, aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsHeld, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem, cleanTerms, wake, missed, mailMate, mailNote, needsMoney, trip, heal, receipts, herLine, isHers, ownLine, lineKeys, hookUp } from "./onboard.ts";
+import { MONEY_TO, MONEY_CC, zaraMail, oldLinePeople, sayMoved, fromOld, sameOne, aiAsk, places, aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsHeld, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem, cleanTerms, wake, missed, mailMate, mailNote, needsMoney, trip, heal, receipts, herLine, isHers, ownLine, lineKeys, hookUp } from "./onboard.ts";
 
 type Any = any;
 const J = (t: string) => { try { return JSON.parse(String(t || "").replace(/^[\s\S]*?```(?:json)?\s*([\s\S]*?)```[\s\S]*$/, "$1").replace(/^[^{[]*/, "").replace(/[^}\]]*$/, "")); } catch { return null; } };
@@ -2513,11 +2513,13 @@ const BROKE: Record<string, { t: string; why: string; btn: string; link: string 
   meet: { t: "I can't join meetings", why: "The meeting service needs a payment.", btn: "Open billing", link: "https://us-west-2.recall.ai/dashboard" },
   see: { t: "I can't open web pages", why: "The web browser service needs a payment.", btn: "Open billing", link: "https://www.browserbase.com/settings" },
 };
+// Money running low or out: 1 email to Steve with Eric and Aneesh copied, every time (Steve, Dec 31, 2026). The texts still go to both bosses.
 // The first time something stops, both bosses hear about it once. After that it stays under Needs you until it works again.
-async function brokeNote() {
+export async function brokeNote() {
   if (!working()) return; const v = await get("broke", {}); for (const [id, x] of Object.entries(v) as [string, Any][]) { const b = BROKE[id]; if (!b || x.told) continue; await set("broke", { ...await get("broke", {}), [id]: { ...x, told: nowIso() } });
     await log({ kind: "flag", title: b.t, body: b.why }); await slack(`Zara: ${b.t}. ${b.why} ${b.link}`);
-    for (const k of ["steve", "aneesh"]) { const p = await person({ phone: TEAM_PHONES[k].phone }); if (p && id !== "text") await textPerson(p, `Heads up... ${b.t[0].toLowerCase()}${b.t.slice(1)}. ${b.why} The button's under Needs you on my page.`, "auto"); else if (p?.email) await mailNote(p.email, [], b.t, `${b.t}. ${b.why}\n\n${b.link}`); } }
+    for (const k of ["steve", "aneesh"]) { const p = await person({ phone: TEAM_PHONES[k].phone }); if (p && id !== "text") await textPerson(p, `Heads up... ${b.t[0].toLowerCase()}${b.t.slice(1)}. ${b.why} The button's under Needs you on my page.`, "auto"); }
+    await mailNote(MONEY_TO, MONEY_CC, b.t, `${b.t}. ${b.why}\n\n${b.link}`).catch((e: Any) => console.log("money mail", e)); }
 }
 /* ---------- did they get it? ---------- */
 // Someone with a package who never opened it. "Never got it" and "got it, didn't tap" need different fixes, so she says which.

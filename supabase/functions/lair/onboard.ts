@@ -153,6 +153,7 @@ export async function aiAsk(engine: string, niche: string, city: string, st: str
 // Every Gemini call goes through here so we can log tokens, estimate cost and warn Steve before credit runs out.
 // Rates are estimates (USD per 1M tokens); change them with secrets if Google's prices change.
 const AI_IN = () => Number(env("OB_AI_IN_RATE") || 1.5), AI_OUT = () => Number(env("OB_AI_OUT_RATE") || 7.5), AI_GROUND = () => Number(env("OB_AI_GROUND_RATE") || 14) / 1000;
+export const MONEY_TO = "steve@localairegistry.com", MONEY_CC = ["eric@localairegistry.com", "aneesh@localairegistry.com"];   // who hears when any credit runs low
 const AI_ALERT_TO = () => env("OB_AI_ALERT") ? env("OB_AI_ALERT").split(",").map((x) => x.trim()).filter(Boolean) : OB_TEAM();
 // Google's paid prices, checked Dec 28, 2026 (USD per 1M tokens). The OB_AI_*_RATE secrets win when set.
 // Google doubles the bigger Flash model on Jan 1, 2027.
@@ -230,7 +231,7 @@ async function aiAlert(kind: string, detail: string) {
   await slack(`AI credit ${kind === "depleted" ? "RAN OUT" : "is low"}. ${lines.slice(1, 4).join(" ")}`);
   await mailHtml(AI_ALERT_TO(), kind === "depleted" ? "Gemini credit ran out" : "Gemini credit is getting low",
     obMail(kind === "depleted" ? "Gemini credit ran out." : "Gemini credit is getting low.", lines.map((l) => `<p style="margin:0 0 10px">${esc(l)}</p>`).join(""), { href: "https://aistudio.google.com/projects", label: "Top up in AI Studio" }, { eyebrow: "AI credit" }),
-    lines.join("\n\n") + "\n\n" + detail);
+    lines.join("\n\n") + "\n\n" + detail, "", MONEY_CC.filter((x) => !AI_ALERT_TO().includes(x)));
 }
 async function aiForecast() {
   const { data: tops } = await db.from("ob_ai_credit").select("at,usd").order("at", { ascending: true });
