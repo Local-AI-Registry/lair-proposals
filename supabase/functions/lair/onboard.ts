@@ -938,7 +938,7 @@ function smsLinks(body: string) {
     .replace(/([^\s(])(https?:\/\/)/g, "$1 $2");
 }
 // Her iMessage Name & Photo: what people see at the top of the thread. It lives on the Blooio number, apart from the contact card file.
-export const CARD_V = "6";
+export const CARD_V = "7";
 export async function syncName(): Promise<{ ok: boolean; before: string; after: string; why: string }> {
   const num = herLine(), H = { authorization: `Bearer ${lineKey()}`, "content-type": "application/json" }, U = `https://api.blooio.com/v2/api/me/numbers/${encodeURIComponent(num)}/contact-card`;
   if (!num || !env("BLOOIO_KEY")) return { ok: false, before: "", after: "", why: "No texting number." };
@@ -1014,16 +1014,18 @@ export async function smsSend(to: string, body: string, card = false, tries = 1,
 export async function oldLinePeople(): Promise<string[]> { await wayTo("+15550000000").catch(() => null); const { data } = await db.from("zara_state").select("v").eq("k", "line").maybeSingle(); return data?.v?.stay || []; }
 // Her old number can still send her card, because those chats already exist there. So the goodbye goes out from the old number with
 // the new card on it, and the card can be tapped right away (Steve, Dec 31, 2026). If the old number can't, the new one says it in words.
-export async function fromOld(to: string, text: string, card = true): Promise<boolean> {
-  if (/\+1555\d{7}/.test(to)) { console.log("dry-run old line", to); return !/FAILTEST/.test(text); }
-  const k = env("BLOOIO_KEY"); if (!k || lineKeys().length < 2 || !/^\+1\d{10}$/.test(to)) return false;
+export async function fromOld(to: string, text: string, card = true): Promise<"" | "words" | "both"> {
+  if (/\+1555\d{7}/.test(to)) { console.log("dry-run old line", to); return /FAILTEST/.test(text) ? "" : "both"; }
+  const k = env("BLOOIO_KEY"); if (!k || lineKeys().length < 2 || !/^\+1\d{10}$/.test(to)) return "";
   const h = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(to + "|old|" + text)))).slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
-  const r = await fetch(`https://api.blooio.com/v2/api/chats/${encodeURIComponent(to)}/messages`, { method: "POST", headers: { authorization: `Bearer ${k}`, "content-type": "application/json", "idempotency-key": "old-" + h }, body: JSON.stringify({ text, ...(card ? { attachments: [{ url: "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard?v=" + CARD_V, name: "Zara Fontaine.vcf" }] } : {}) }) }).catch(() => null);
-  if (!r?.ok) console.log("old line said no", r?.status, r ? (await r.text().catch(() => "")).slice(0, 300) : ""); return !!r?.ok;
+  const go = async (tag: string, body: any) => { const r = await fetch(`https://api.blooio.com/v2/api/chats/${encodeURIComponent(to)}/messages`, { method: "POST", headers: { authorization: `Bearer ${k}`, "content-type": "application/json", "idempotency-key": tag + h }, body: JSON.stringify(body) }).catch(() => null); if (!r?.ok) console.log("old line said no", tag, r?.status, r ? (await r.text().catch(() => "")).slice(0, 300) : ""); return !!r?.ok; };
+  // Words first, then the card. A card from an unknown number with no words before it looks like a scam (Steve, Dec 31, 2026).
+  if (!await go("old-", { text })) return ""; if (!card) return "words"; await new Promise((y) => setTimeout(y, env("Z_FAST") ? 5 : 4000));
+  return await go("oldc-", { text: "That's my card, so you can save me.", attachments: [{ url: "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard?v=" + CARD_V, name: "Zara Fontaine.vcf" }] }) ? "both" : "words";
 }
 export async function sayMoved(to: string, text: string, plain = ""): Promise<string> {
   const c = await coldOf(to), save = (v: any) => db.from("zara_state").upsert({ k: "cold:" + to, v: { ...c, hi: true, ...v }, at: new Date().toISOString() });
-  if (await fromOld(to, text)) { await save({ card: false }); return "old"; }
+  const o = await fromOld(to, text); if (o) { await save({ card: o !== "both" }); return "old"; }   // if only the words went, the card waits for their first text
   await save({ card: true }); return await smsSend(to, plain || text, false, 1) ? "new" : "";
 }
 const obHookKey = async () => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ob-hook|" + env("BLOOIO_KEY"))))).slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -1584,8 +1586,8 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
       if (pr && pr.ok) {
         const bytes = new Uint8Array(await pr.arrayBuffer());
         let bin = ""; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-        const b64 = btoa(bin), lines = ["PHOTO;ENCODING=b;TYPE=JPEG:" + b64.slice(0, 60)];
-        for (let i = 60; i < b64.length; i += 74) lines.push(" " + b64.slice(i, i + 74));
+        const b64 = btoa(bin), lines = ["PHOTO;ENCODING=b;TYPE=JPEG:" + b64.slice(0, 46)];
+        for (let i = 46; i < b64.length; i += 74) lines.push(" " + b64.slice(i, i + 74));
         v.push(...lines);
       }
     }

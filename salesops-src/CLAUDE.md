@@ -260,3 +260,8 @@ When Zara is missing something, she acts like a person: checks what's on file, t
 - **Outbox:** `outbox()` and `outNow()` in zara.ts. Sending early always shows the exact words first and adds a sorry that fits (`withSorry`). It never skips a needed yes or someone who asked for no texts.
 - **Email signature:** `zaraMail()` in onboard.ts is the only place. 1 phone number, never 2.
 - **Pay chart:** wide on a computer (`plot`), down the page on a phone (`plotTall`).
+- **Look check (Dec 31, 2026):** `tests/zara/look.py` opens every page, pop-up and hire step, full of data and empty, at phone, tablet and computer sizes. It fails on words over words, squeezed columns, cut words, small buttons and touching boxes. Run it before every push. A new page, state or pop-up goes in `PLACES` first.
+- **Class names are shared by the whole page.** Short ones (`.b`, `.key`, `.src`) already mean something. Give new parts their own prefix.
+- **Hire preview (`/hire/`):** the buyer reads it and the agent talks, so every line is "I" and "you". Blue buttons are only his replies. Links and cards are tapped in the chat. Steve's notes stay in Behind the scenes.
+- **What a person costs:** `COST()` and `costBlock()` in people.js. Every number has a public source next to it. Never add one without a source.
+- **Her old number** sends the goodbye with her new card (`fromOld`), because a new number can't send cards until someone writes to it.
