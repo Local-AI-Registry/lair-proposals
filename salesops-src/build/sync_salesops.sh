@@ -20,6 +20,7 @@ shutil.copy(f'{A}/{css}', C + '/style.css'); shutil.copy(f'{A}/{js}', C + '/peop
 for f in ['zara.webp', 'logos.webp']: shutil.copy(f'{A}/art/{f}', f'{C}/art/{f}')
 for f in ['garamond.woff2', 'garamondb.woff2']: shutil.copy(f'{A}/fonts/{f}', f'{C}/fonts/{f}')
 PY
+rm -rf $S/hire; cp -r $U/hire $S/hire   # the preview of a business hiring its own agent
 rm -rf $S/jobs; cp -r $U/jobs $S/jobs
 rm -f $S/team.js; cp $HERE/../src/moved.html $S/index.html   # the old console is retired. Everything lives in /zara/
 cd $S && python3 - <<'PY'
