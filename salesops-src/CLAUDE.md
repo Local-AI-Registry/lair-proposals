@@ -240,3 +240,15 @@ When Zara is missing something, she acts like a person: checks what's on file, t
 - **Open tabs update themselves:** `vers1()` checks every script and style, and reloads after 45 quiet seconds.
 - **Read receipts:** a read is proof. No read proves nothing unless that phone has shared one before.
 - **Pages are plain white, 1 column, 1040px at most.** No big card around a page. Cards are only for things you act on.
+
+### Dec 31, 2026, second round
+- **1 look for every settings page.** The block at the end of `zara.css` ("1 system for every settings page"). Rows are `list1(row1(...))`. White, thin line, 20px corners, no shadows, no colored bars. Never add a new kind of box.
+- **Where things live:** Her job = what she does, when you'll hear from her, goals, week, hours. Resume = what she's learned. Culture book = how she acts, rules, reviews. Cabinet = files. Keys = what she has, what she can do, what you could give her. Payroll = the client's payslip. Back office = cost per client against the cap, and accounts we pay for. Nothing else goes in the Back office.
+- **When she texts a boss first:** 9 AM, 1 PM and 4 PM only (`SLOTS`), the Monday 10 AM score, and Friday's recap. Several new things go in 1 text. Answers and broken services don't wait. `hears()` in `office.js` must say the same.
+- **Close the loop (Steve, permanent).** `closeLoops()`: anyone who was asked hears when someone else settled it.
+- **She says when it will really go.** At night, anything for someone outside the team waits for 9 AM, and her reply says so. An email to our own team goes right away.
+- **Take it back** (`revoke`) turns the mailbox key off at Google, not only here.
+- **Details** has tabs. Each fact lives in 1 tab. The side card must fit with no scroll at 1280 by 680 (there's a test).
+- **Lost connection:** `down1()` says so, how old the page is, and that nothing was lost.
+- **New number text:** action `moved`. Without `go` it only lists people. It needs a boss's yes every time. Her card goes out by itself when they write back.
+

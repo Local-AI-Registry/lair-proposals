@@ -930,7 +930,7 @@ function smsLinks(body: string) {
     .replace(/([^\s(])(https?:\/\/)/g, "$1 $2");
 }
 // Her iMessage Name & Photo: what people see at the top of the thread. It lives on the Blooio number, apart from the contact card file.
-export const CARD_V = "5";
+export const CARD_V = "6";
 export async function syncName(): Promise<{ ok: boolean; before: string; after: string; why: string }> {
   const num = herLine(), H = { authorization: `Bearer ${lineKey()}`, "content-type": "application/json" }, U = `https://api.blooio.com/v2/api/me/numbers/${encodeURIComponent(num)}/contact-card`;
   if (!num || !env("BLOOIO_KEY")) return { ok: false, before: "", after: "", why: "No texting number." };
@@ -994,6 +994,10 @@ export async function smsSend(to: string, body: string, card = false, tries = 1,
   }
   return false;
 }
+// Everyone who only knows her old number and hasn't written to the new one yet.
+export async function oldLinePeople(): Promise<string[]> { await wayTo("+15550000000").catch(() => null); const { data } = await db.from("zara_state").select("v").eq("k", "line").maybeSingle(); return data?.v?.stay || []; }
+// The "this is my new number" text. Her card waits, and goes out by itself the moment they write back (the texting service blocks cards before that).
+export async function sayMoved(to: string, text: string): Promise<boolean> { await db.from("zara_state").upsert({ k: "cold:" + to, v: { ...(await coldOf(to)), hi: true, card: true }, at: new Date().toISOString() }); return await smsSend(to, text, false, 1); }
 const obHookKey = async () => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ob-hook|" + env("BLOOIO_KEY"))))).slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
 export async function hookUp() {
   const r = await fetch("https://api.blooio.com/v4/webhooks", { method: "POST", headers: { authorization: `Bearer ${lineKey()}`, "content-type": "application/json" },
@@ -1544,7 +1548,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
     const parts = (nm || "").split(" ");
     const v: string[] = ["BEGIN:VCARD", "VERSION:3.0", `N:${parts.slice(1).join(" ")};${parts[0] || ""};;;`, `FN:${nm}`, `ORG:${org || "Local AI Registry"}`, "TITLE:Director of Sales Ops",
       `TEL;TYPE=CELL,VOICE:${herLine()}`, "URL:https://localairegistry.com"];
-    const { data: gm } = await db.from("zara_state").select("v").eq("k", "google").maybeSingle(); v.push(`EMAIL;TYPE=WORK:${gm?.v?.email || "zara@localairegistry.com"}`);
+    const { data: gm } = await db.from("zara_state").select("v").eq("k", "google").maybeSingle(); v.push(`EMAIL;TYPE=WORK:${gm?.v?.email || "zara@localairegistry.com"}`, "NOTE:Sales Ops at Local AI Registry. An AI\\, built by Lumis Cognition.");
     // Her portrait goes inside the file, so iPhones show it on the card. Small on purpose: big ones get dropped.
     const photo = "https://salesops.localairegistry.com/zara/zara-vcard.jpg";
     {
