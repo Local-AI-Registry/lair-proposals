@@ -2753,7 +2753,7 @@ export function sorry(d = PT(), mail = false): string {
   if (t >= 20 || t < 5) return `sorry for ${v} so late`; if (t < DAY_START) return `sorry for ${v} so early`; return d.getDay() === 0 || d.getDay() === 6 ? "sorry to bother you on the weekend" : `sorry for ${v} after hours`;
 }
 export function withSorry(text: string, mail = false, d = PT()): string {
-  const y = sorry(d, mail), t = String(text || "").trim(); if (!y || !t || /\bsorry (for|to)\b/i.test(t.slice(0, 160))) return t; const m = t.match(/^((?:[Hh]ey|[Hh]i|[Hh]ello)(?: there)?(?:,? [A-Z][\w'.-]*)?)\s*[,!.\u2026]*\s*/);
+  const y = sorry(d, mail), t = String(text || "").trim(); if (!y || !t || /\bsorry (for|to)\b/i.test(t.slice(0, 160))) return t; const m = t.match(/^((?:[Hh]ey|[Hh]i|[Hh]ello)(?: there)?(?:,? (?:[A-Z][\w'.-]*|\{first\}))?)\s*[,!.\u2026]*\s*/);
   const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1); return m && m[1].length < 40 ? `${m[1]}, ${y}! ${cap(t.slice(m[0].length))}` : `${cap(y)}! ${t}`;
 }
 const MOVED = "Hey {first}, it's Zara from sales ops at Local AI Registry. I got a new number, (858) 415-0652, and this old one is going away. My card is next, so it's easy to save. If you want to make sure it's really me, just ask Steve. Have fun tonight, and happy New Year!", MOVED2 = "Hey {first}, it's Zara from sales ops at Local AI Registry. This is my new number, and my old one is going away. If you want to make sure it's really me, just ask Steve. Text me back when you can and I'll send my card, so it's easy to save. Happy New Year!";
