@@ -81,3 +81,5 @@ Every page, either way, carries the Lumis logo, "© 2026 Lumis Cognition · Shar
 4. Optional secrets: `PDF_LINK_BASE` (where PDF links land; defaults to the page's canonical URL), `PDF_SHOW_NAME=1`, `PDF_BUCKET`.
 
 Limits: stamping takes about 1 to 1.7 s of CPU per copy, close to the edge-function CPU limit. If it times out the reader still gets the browser-print version. Watermarks deter and trace; they can't stop someone determined from re-typing or screenshotting.
+
+> `supabase/` moved to the private repo `lumis-agents/zara/` on Dec 31, 2026.

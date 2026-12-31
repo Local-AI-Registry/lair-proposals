@@ -1,2 +1,4 @@
 lumis/wrapped/tools/out/
-tests/zara/dash.json
+# the backend is private now (lumis-agents/zara). Never bring it back here.
+/supabase/
+/tests/
