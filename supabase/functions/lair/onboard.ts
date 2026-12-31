@@ -879,15 +879,22 @@ export async function wake(inv: any, phone: string, email: string) {
   const ok = got.signed_at ? await obSendDash(got) : await obSendInvite(got);
   await db.from("ob_invites").update({ email_sent: ok }).eq("id", got.id); return { ...got, email_sent: ok };
 }
+// Every email she writes ends the same way: the team signature, same layout as Steve's (Dec 31, 2026). 1 place, so no email can drift.
+const BOOKME = "https://calendly.com/d/dwc3-qxv-5gg/steve-aneesh", HQ = "9891 Irvine Center Dr, Irvine, CA 92618", telOf = (n: string) => { const d = n.replace(/^\+1/, ""); return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`; };
+const FINE = "This message and any attachments are confidential and intended solely for the named recipient. If you received this in error, notify the sender and permanently delete all copies; any review, use, disclosure, copying, or distribution is prohibited. Local AI Registry maintains a verifiable record of business identity and reputation. Nothing in this message constitutes a warranty, endorsement, or legal determination.";
+export function zaraMail(text: string): { html: string; text: string } {
+  const F = "font-family:'Hanken Grotesk',Arial,Helvetica,sans-serif", num = herLine(), call = "+18582410008", lab = (t: string) => `<div style="font-size:10px;font-weight:bold;letter-spacing:0.12em;text-transform:uppercase">${t}</div>`, a = (h: string, t: string) => `<a href="${h}" style="color:#1F4FE0;text-decoration:none">${t}</a>`;
+  const body = String(text).trim().replace(/\n+\s*(?:[-\u2013\u2014]\s*)?(?:(?:thanks|best|talk soon),?\s*\n+)?zara(?: fontaine)?[.!]?\s*$/i, ""), row = (l: string, v: string) => `<div style="padding-top:10px">${lab(l)}<div style="font-size:12px;line-height:1.5;padding-top:2px">${v}</div></div>`;
+  const sig = `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="color:#0B1A2E;border-collapse:collapse;${F}"><tbody><tr><td style="vertical-align:top;padding-right:16px"><img src="https://salesops.localairegistry.com/zara/sig-lair.png" alt="Local AI Registry" width="54" height="54" style="display:block;border:0;outline:none"></td><td style="vertical-align:top;border-left:2px solid #0B1A2E;padding-left:16px"><div style="font-size:16px;font-weight:bold;line-height:1.2">Zara Fontaine</div><div style="font-size:13px;font-weight:bold;color:#1F4FE0;padding-top:3px">Director of Sales Ops</div><div style="border-top:1px solid #E2DFD4;margin-top:11px"></div>${row("Headquarters", `<span style="color:#5B6B7E">${HQ}</span>`)}${num ? row("Text", a("sms:" + num, telOf(num))) : ""}${row("Call", a("tel:" + call, telOf(call)))}<div style="padding-top:14px"><a href="${BOOKME}" style="display:inline-block;background:#1F4FE0;color:#FFFFFF;font-size:11px;font-weight:bold;letter-spacing:0.08em;text-decoration:none;padding:9px 16px;border-radius:3px">REQUEST A MEETING&nbsp; \u2192</a></div></td></tr><tr><td colspan="2" style="padding-top:16px"><div style="border-top:1px solid #E2DFD4;padding-top:11px;max-width:500px"><div style="font-family:'Courier New',Courier,monospace;font-size:10px;font-weight:bold;letter-spacing:0.14em">CONFIDENTIALITY NOTICE</div><div style="font-size:10px;color:#8A93A0;line-height:1.55;padding-top:5px">${FINE} Zara is an AI, built by Lumis Cognition.</div></div></td></tr></tbody></table>`;
+  const link = (x: string) => esc(x).replace(/\n/g, "<br>").replace(/https:\/\/[^\s<]+[^\s<.,!?)]/g, (u) => a(u, u.replace(/^https:\/\//, "")));
+  return { html: `<div style="font:400 16px/1.55 Arial,Helvetica,sans-serif;color:#0B1A2E">${body.split(/\n{2,}/).map((x) => `<p style="margin:0 0 14px">${link(x)}</p>`).join("")}</div><div style="height:10px"></div>${sig}`, text: `${body}\n\n-- \nZara Fontaine\nDirector of Sales Ops, Local AI Registry\n${HQ}\n${num ? `Text ${telOf(num)}\n` : ""}Call ${telOf(call)}\nMeet: ${BOOKME.replace("https://", "")}` };
+}
 // A teammate her phone can't reach gets a short, plain email instead, with her number to text back.
 export async function mailMate(to: string, subj: string, text: string) {
-  if (!to || isTest(to)) return false; const num = herLine(), d = num.replace(/^\+1/, ""), tel = `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
-  return !!await mailHtml([to], subj, `<div style="font:400 17px/1.55 Arial,Helvetica,sans-serif;color:#0B1A2E"><p style="margin:0 0 14px">${esc(text)}</p><p style="margin:0 0 14px">Can you text me back at <a href="sms:${num}">${tel}</a>? My phone won't let me text you until you've texted me once.</p><p style="margin:0">Zara</p></div>`, `${text}\n\nCan you text me back at ${tel}? My phone won't let me text you until you've texted me once.\n\nZara`);
+  if (!to || isTest(to)) return false; const m = zaraMail(`${text}\n\nCan you text me back at ${telOf(herLine())}? My phone won't let me text you until you've texted me once.`); return !!await mailHtml([to], subj, m.html, m.text);
 }
 // A real email a boss asked her to send. The boss is copied, so they can see it went and what it said.
-export async function mailNote(to: string, cc: string[], subj: string, text: string) {
-  return !!to && !!await mailHtml([to], subj, `<div style="font:400 17px/1.55 Arial,Helvetica,sans-serif;color:#0B1A2E">${text.split(/\n{2,}/).map((x) => `<p style="margin:0 0 14px">${esc(x).replace(/\n/g, "<br>")}</p>`).join("")}<p style="margin:0">Zara</p></div>`, `${text}\n\nZara`, "", cc.filter((x) => x && x !== to));
-}
+export async function mailNote(to: string, cc: string[], subj: string, text: string) { const m = zaraMail(text); return !!to && !!await mailHtml([to], subj, m.html, m.text, "", cc.filter((x) => x && x !== to)); }
 // Did a text slip by? A restart or a dropped webhook can lose one, and a person would just check their phone. Every few minutes
 // she asks the texting service what came in, and anything that isn't in her log goes through the same door as a live text.
 export async function missed(dry = false, back = 3 * 36e5): Promise<any> {
@@ -941,8 +948,15 @@ export async function syncName(): Promise<{ ok: boolean; before: string; after: 
   const p = await fetch(U, { method: "PUT", headers: H, body: JSON.stringify({ first_name: "Zara", last_name: "Fontaine", avatar, sharing: { enabled: true, audience: 1, name_format: 0 } }) }).catch(() => null);
   return { ok: !!p?.ok, before, after: await read(), why: p?.ok ? "" : `${p?.status || "no answer"} ${p ? (await p.text().catch(() => "")).slice(0, 240) : ""}` };
 }
+// The card or link had to wait for their reply, so the words can't say it's here. On Dec 31, 2026 she sent "here's my card" with no card.
+export const smsHeld = () => HELD; let HELD = false;
+const HERE = /(?:^|(?<=[.!?\n]\s*))[^.!?\n]*\b(?:here(?:'s| is|’s)|this is|sending(?: you)?|attached(?: is)?)\b[^.!?\n]*\bcard\b[^!?\n]*?(?:[!?\n]|(?<!\.)\.(?!\.)|$)/gi;
+export function heldWords(body: string, links: number, card: boolean): { body: string; ask: string } {
+  const b = card ? body.replace(HERE, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim() : body, what = [links ? `the link${links > 1 ? "s" : ""}` : "", card ? "my card" : ""].filter(Boolean).join(" and ");
+  return { body: b, ask: what ? `ext me back here and I'll send you ${what}` : "" };
+}
 export async function smsSend(to: string, body: string, card = false, tries = 1, plain = false): Promise<boolean> {
-  LAST_SMS_ERR = "";
+  LAST_SMS_ERR = ""; HELD = false;
   body = smsLinks(body);
   if (!to) { LAST_SMS_ERR = "no phone"; return false; }
   if (/\+1555\d{7}/.test(to)) { console.log("dry-run text", to, body.slice(0, 80)); return !/FAILTEST/.test(body); }
@@ -951,9 +965,10 @@ export async function smsSend(to: string, body: string, card = false, tries = 1,
     const way = await wayTo(to).catch(() => ({ keys: [lineKey()] } as Way)), keys = way.keys, said = body; let key = keys[0], wait: Cold | null = null;
     if (way.cold || plain) {
       const c = await coldOf(to), links = body.match(/https?:\/\/\S+/g) || [];
-      wait = { hi: true, ...(way.cold ? {} : { fresh: true }), links: [...new Set([...(c.links || []), ...links])].slice(-5), card: c.card || card }; card = false;
+      wait = { hi: true, ...(way.cold ? {} : { fresh: true }), links: [...new Set([...(c.links || []), ...links])].slice(-5), card: c.card || card }; const held = card; HELD = card || !!links.length; card = false;
+      if (links.length) body = body.replace(/(?:^|(?<=[.!?\n]\s*))[^.!?\n]*\b(?:here|take a look|see it)\b[^.!?\n]*[:.]*\s*https?:\/\/\S+/gi, "").replace(/\bHere you go[.!]*\s*(?=This link|$|\n)/gi, "").replace(/\bThis link is just yours, so keep it to yourself[.!]*/gi, "");
       if (links.length) body = body.replace(/https?:\/\/\S+/g, "").replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/[\s:,.]+$/, "");
-      const ask = links.length ? `ext me back here and I'll send you the link${links.length > 1 ? "s" : ""}` : "";
+      const h1 = heldWords(body, links.length, held), ask = h1.ask; body = h1.body;
       body = [body, !c.hi && way.cold ? `It's Zara btw, this is my new number... ${ask ? "t" + ask : "save it and text me here from now on"}!` : ask ? `T${ask}.` : ""].filter(Boolean).join("\n\n");
     }
     // iMessage (blue bubble) via Blooio; one idempotency key per recipient + text so retries don't double-send.

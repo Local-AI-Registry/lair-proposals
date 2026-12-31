@@ -8,7 +8,7 @@ const C = { blue: ['#5a97ff', '#1f5be0'], red: ['#ff8a70', '#d63b22'], amber: ['
 const tile = (g, c, n) => `<i class="lt-i" style="--a:${C[c][0]};--b:${C[c][1]}">${svg(G[g])}${n ? `<em class="lt-n">${n}</em>` : ''}</i>`;
 // Agents are the apps: each one runs a whole side of the business. Everything about 1 agent sits behind her face.
 const SET = [['work', 'Her job', 'scr', 'What she does, and when'], ['resume', 'Resume', 'cv', 'Her skills and certificates'], ['book', 'Culture book', 'book', 'How she acts, goals, rules'], ['files', 'Cabinet', 'cab', 'Everything she made or signed'], ['keys', 'Keys', 'key', 'What she can open and do'], ['payroll', 'Payroll', 'pay', 'What she costs']], OWN = ['owner', 'Back office', 'gear', 'What clients cost us'];
-const TITLE = { ...Object.fromEntries([...SET, OWN].map(x => [x[0], x[1]])), day: '', needs: 'Needs you', pipe: 'Pipeline', people: 'Contacts', todo: 'Her week', goals: 'Goals', diary: 'Rules', review: 'Reviews' };
+const TITLE = { ...Object.fromEntries([...SET, OWN].map(x => [x[0], x[1]])), day: '', needs: 'Needs you', pipe: 'Pipeline', out: 'Outbox', people: 'Contacts', todo: 'Her week', goals: 'Goals', diary: 'Rules', review: 'Reviews' };
 let el = null, o = {}, s = { at: 'day', badge: 0 }, open = '', team = null;
 const url = k => k === 'day' ? o.base : k === 'people' ? o.base + '?f=all' : o.base + '?v=' + k;
 const link = (k, h, x = '') => `<a href="${url(k)}" data-go="${k}"${s.at === k ? ' aria-current="page"' : ''}${x}>${h}</a>`;
