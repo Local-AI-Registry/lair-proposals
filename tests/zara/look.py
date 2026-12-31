@@ -114,7 +114,7 @@ body = r'''
         import datetime as _d
         T0 = [(_d.datetime(2027, 1, 4 + d, 17) + _d.timedelta(minutes=30 * i)).strftime('%Y-%m-%dT%H:%M:%S.000Z') for d in range(5) for i in range(14)]
         for w, h in SZ:
-            st = {'s': '', 'at': T0[3]}; BK = lambda: dict(k='11111111-1111-4111-8111-111111111111', name='Alexandria Montgomery-Whitfield', at=st['at'], st=st['s'], about='Selling with us')
+            st = {'s': '', 'at': T0[3]}; BK = lambda: dict(k='11111111-1111-4111-8111-111111111111', name='Alexandria Montgomery-Whitfield', at=st['at'], st=st['s'], about='Selling with us', em=True)
             def api(r):
                 q = json.loads(r.request.post_data or '{}'); do = q.get('do', ''); out = dict(tel='(858) 415-0652', num='+18584150652', off=st['s'] == 'phoneoff', times=T0, topics=[['partner', 'Selling with us'], ['biz', 'Getting my business named by AI'], ['other', 'Something else']], booking=BK() if q.get('k') else None)
                 if do == 'hold': st['s'] = 'hold'; out = dict(booking=BK(), code='K7QM2X', tel='(858) 415-0652', num='+18584150652')
@@ -124,7 +124,7 @@ body = r'''
             g = b.new_page(viewport=dict(width=w, height=h)); er = []; g.on('pageerror', lambda e: er.append(str(e)))
             g.route('**/*', lambda r: api(r) if 'ob-zara-book' in r.request.url else (lambda f: r.fulfill(path=f) if os.path.exists(f) else r.fulfill(status=404))((lambda f: f + 'index.html' if f.endswith('/') else f)(SITE + r.request.url[9:].split('?')[0])) if r.request.url.startswith('http://s/') else r.abort())
             def see(n): g.wait_for_timeout(300); r = g.evaluate(CHK); g.screenshot(path=f'/tmp/s/{w}_book_{n}.png', full_page=True); ok(not r and not er, f'{w} book {n} looks right', [r[:6], er[:2]])
-            g.goto('http://s/book/'); g.wait_for_selector('.times button'); see('times'); g.click('[data-t]'); g.click('.yes'); ok('Type your name' in g.inner_text('#m'), f'{w} book asks for a name'); g.fill('[name=name]', 'Pat Lane'); g.click('[data-a=biz]'); see('who'); g.click('.yes'); g.wait_for_selector('.wait'); see('text')
+            g.goto('http://s/book/'); g.wait_for_selector('.times button'); see('times'); g.click('[data-t]'); g.click('.yes'); ok('Type your name' in g.inner_text('#m'), f'{w} book asks for a name'); g.fill('[name=name]', 'Pat Lane'); g.click('.yes'); ok('Check your email' in g.inner_text('#m'), f'{w} book asks for an email'); g.fill('[name=email]', 'pat@example.com'); g.click('[data-a=other]'); g.click('.yes'); ok('Tell Zara what' in g.inner_text('#m') and g.input_value('[name=email]') == 'pat@example.com', f'{w} book asks what something else is'); see('other'); g.click('[data-a=biz]'); see('who'); g.click('.yes'); g.wait_for_selector('.wait'); see('text')
             ok('Code: K7QM2X' in g.inner_text('#m') or 'K7QM2X' in g.get_attribute('.desk0.yes', 'href'), f'{w} book shows the code'); st['s'] = 'on'; g.wait_for_selector('[data-cancel]', timeout=9000); see('booked'); g.click('[data-move]'); g.wait_for_selector('.times button'); g.click('[data-t] >> nth=5'); g.wait_for_selector('[data-cancel]'); g.click('[data-cancel]'); g.wait_for_selector('[data-move]:not(.b2)'); see('off'); st['s'] = 'phoneoff'; g.goto('http://s/book/'); g.wait_for_selector('.yes'); see('phoneoff'); g.close()
 print('ALL PASS' if not bad else f'{bad} FAILED'); sys.exit(1 if bad else 0)
 '''

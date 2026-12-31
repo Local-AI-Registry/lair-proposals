@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { peek, book, bookText, resumePub, callEvent, called, daisyPub, connectUrl, groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, owes, setNow, textIn, tick, wonderFor } from "./zara.ts";
+import { codeIn, peek, book, bookText, resumePub, callEvent, called, daisyPub, connectUrl, groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, owes, setNow, textIn, tick, wonderFor } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -36,12 +36,14 @@ async function wayTo(to: string): Promise<Way> {
 type Cold = { hi?: boolean; fresh?: boolean; links?: string[]; card?: boolean };
 const coldOf = async (to: string): Promise<Cold> => (await db.from("zara_state").select("v").eq("k", "cold:" + to).maybeSingle()).data?.v || {};
 // What waits for them, sent once they've written to the new number. Deleting the row first means it can never go twice.
+// 1 card at a time. On Dec 31, 2026 a waiting card and the one Steve had just asked for both went out in the same minute.
+const cardJust = async (to: string) => !!(await db.from("zara_state").select("k").eq("k", "cardat:" + to).gt("at", new Date(Date.now() - 6e4).toISOString()).maybeSingle()).data;
 async function warm(to: string) {
   const c = await coldOf(to); if (!c.hi || (await wayTo(to)).cold) return;
   const { data } = await db.from("zara_state").delete().eq("k", "cold:" + to).select("v"); const h: Cold = data?.[0]?.v || {};
   // Someone new gets their link and card from the hello that answers their first text, so it isn't sent twice.
   if (h.fresh) { const { data: iv } = await db.from("ob_invites").select("id").eq("phone", to).eq("archived", false).limit(1); if (iv?.[0] && !(await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", iv[0].id).eq("type", "sms_out").eq("data->>card", "true")).count) return; }
-  if (h.links?.length || h.card) await smsSend(to, h.links?.length ? `Here you go... ${h.links.join("\n")}` : "Here's my contact info, so you know it's me.", !!h.card, 3);
+  if (h.links?.length || h.card && !await cardJust(to)) await smsSend(to, h.links?.length ? `Here you go... ${h.links.join("\n")}` : "Here's my contact info, so you know it's me.", !!h.card, 3);
 }
 export const token = () => crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
 const clientIp = (req: Request) => (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "").split(",")[0].trim();
@@ -961,6 +963,7 @@ export async function smsSend(to: string, body: string, card = false, tries = 1,
   body = smsLinks(body);
   if (!to) { LAST_SMS_ERR = "no phone"; return false; }
   if (/\+1555\d{7}/.test(to)) { console.log("dry-run text", to, body.slice(0, 80)); return !/FAILTEST/.test(body); }
+  if (card && await cardJust(to)) card = false;
   if (env("BLOOIO_KEY")) {
     // A group started on the old line only has the old line in it, so for groups that one is tried second.
     const way = await wayTo(to).catch(() => ({ keys: [lineKey()] } as Way)), keys = way.keys, said = body; let key = keys[0], wait: Cold | null = null;
@@ -984,6 +987,7 @@ export async function smsSend(to: string, body: string, card = false, tries = 1,
     if (r?.status === 429 && !/before the recipient|consecutive|streak/i.test(await r.clone().text().catch(() => ""))) { await new Promise((ok) => setTimeout(ok, env("Z_FAST") ? 5 : 12000)); r = await go({}, "ob-"); }
     if (r && !r.ok && keys[1] && r.status !== 429) { key = keys[1]; r = await go({}, "ob3-"); }
     if (r && r.ok) {
+      if (card) await db.from("zara_state").upsert({ k: "cardat:" + to, v: {}, at: new Date().toISOString() });
       if (wait) await db.from("zara_state").upsert({ k: "cold:" + to, v: wait, at: new Date().toISOString() });
       if (way.just) await warm(to).catch((e) => console.log("warm", e));
       await heal("text").catch(() => null); return true;
@@ -1965,6 +1969,8 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const gid = String(d.group_id || d.group?.group_id || (/^grp_/.test(String(d.external_id || d.chat_id || "")) ? (d.external_id || d.chat_id) : "") || "");
     const inGroup = d.is_group === true || !!gid || parts.length > 1;
     const phone = sender;
+    // The phone service texting a code to prove this number is hers. It comes from a short number, so it's read before anything else.
+    if (evType === "message.received" && !inGroup && await codeIn(String(d.text || "")).catch(() => false)) return json(req, { ok: true });
     if (!phone) return json(req, { ok: true });
     if (evType === "message.received" && !inGroup) { const job = warm(phone).catch((e) => console.log("warm", e)); (globalThis as any).EdgeRuntime?.waitUntil ? (globalThis as any).EdgeRuntime.waitUntil(job) : await job; }
     if (evType === "message.received" && !inGroup && await bookText(phone, String(d.text || ""), evId).catch((e) => { console.log("book", e); return false; })) return json(req, { ok: true });
