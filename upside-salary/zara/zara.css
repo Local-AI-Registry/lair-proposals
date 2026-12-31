@@ -455,3 +455,4 @@ button.hero{display:block;width:100%;border:0;text-align:left;cursor:pointer}.he
 .ih button{position:relative}.ih button::after{content:"";position:absolute;inset:-11px 0}.dlg0 .ln{position:relative}.dlg0 .ln::after{content:"";position:absolute;inset:-11px -6px}
 .cap span,.ask .sub,.tray{text-wrap:pretty}
 details>summary{min-height:44px;align-content:center}
+.cap .chk1{margin-right:auto}

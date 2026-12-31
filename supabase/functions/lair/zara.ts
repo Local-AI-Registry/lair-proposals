@@ -563,6 +563,13 @@ export async function dial(boss: Any, meRow: Any, b: Any): Promise<Any> {
   await heal("phone").catch(() => null); await db.from("zara_state").update({ v: { dir: "out", pid: p.id, to, name: p.name, by: boss.id, sid, at: nowIso() } }).eq("k", `call:${cid}`); await setNow("call", `Calling ${n}`);
   return { ok: true, said: own ? `Calling you now from ${tel1(VOICE_LINE)}.` : `Calling ${n} now.` };
 }
+// Is there call credit? The only way to know is to place a call, so she rings her own texting number, which never picks up.
+export async function callCheck(): Promise<Any> {
+  const r = await blooV("calls", { from: VOICE_LINE, to: herLine(), handler: { type: "stream", url: wsUrl, auth_token: await callNote(`chk_${crypto.randomUUID()}`, A_OUT, { who: "me", why: "Checking my phone.", facts: "" }) } }), e = JSON.stringify(r.j).slice(0, 300);
+  if (r.ok) { await heal("phone"); return { ok: true, said: "My phone works again." }; }
+  if (needsMoney(r.status, e)) { await trip("phone", e); return { ok: true, dry: true, said: "Still no credit. It can take a minute after you add it." }; }
+  return { error: `The phone service didn't answer clearly. It said: ${String(r.j?.error?.message || r.j?.message || r.status).slice(0, 140)}` };
+}
 // A call just ended. The note proves it came from the voice link, for a call she took or made.
 export async function called(b: Any): Promise<Any> {
   const n = await readNote(String(b.note || "")); if (!n || n.call !== b.call) return { bad: true };
@@ -2325,7 +2332,7 @@ const BROKE: Record<string, { t: string; why: string; btn: string; link: string 
 };
 // The first time something stops, both bosses hear about it once. After that it stays under Needs you until it works again.
 async function brokeNote() {
-  const v = await get("broke", {}); for (const [id, x] of Object.entries(v) as [string, Any][]) { const b = BROKE[id]; if (!b || x.told) continue; await set("broke", { ...await get("broke", {}), [id]: { ...x, told: nowIso() } });
+  if (!working()) return; const v = await get("broke", {}); for (const [id, x] of Object.entries(v) as [string, Any][]) { const b = BROKE[id]; if (!b || x.told) continue; await set("broke", { ...await get("broke", {}), [id]: { ...x, told: nowIso() } });
     await log({ kind: "flag", title: b.t, body: b.why }); await slack(`Zara: ${b.t}. ${b.why} ${b.link}`);
     for (const k of ["steve", "aneesh"]) { const p = await person({ phone: TEAM_PHONES[k].phone }); if (p && id !== "text") await textPerson(p, `Heads up... ${b.t[0].toLowerCase()}${b.t.slice(1)}. ${b.why} The button's under Needs you on my page.`, "auto"); else if (p?.email) await mailNote(p.email, [], b.t, `${b.t}. ${b.why}\n\n${b.link}`); } }
 }
@@ -2347,7 +2354,7 @@ async function receiptsTick() {
     if (b) await textPerson(b, x.lost ? `Heads up... I don't think ${f} got their package. ${x.line} Can you check their number and email?` : `Heads up... ${f} hasn't opened their package yet. ${x.line}`, "auto"); }
 }
 async function abilities() {
-  const bk = await get("broke", {}); return (await abil0()).map((c) => { const id = c.id === "email" ? "mail" : c.id, b = bk[id] && BROKE[id]; return b ? { ...c, on: false, soon: false, urgent: true, t: b.t, why: b.why, btn: b.btn, link: b.link, act: undefined } : c; });
+  const bk = await get("broke", {}); return (await abil0()).map((c) => { const id = c.id === "email" ? "mail" : c.id, b = bk[id] && BROKE[id]; return b ? { ...c, on: false, soon: false, urgent: true, t: b.t, why: b.why, btn: b.btn, link: b.link, act: undefined, chk: id === "phone" } : c; });
 }
 async function abil0(): Promise<Any[]> {
   const dz = await get("daisy", {}), L = await get("links", {}), badMeet = !!env("RECALL_KEY") && L.meet?.on === false && [401, 403].includes(L.meet.status);
@@ -2696,6 +2703,7 @@ export async function dash(b: Any, meRow: Any) {
   if (b.action === "cleanvisits") return boss ? await cleanVisits() : { error: "Only Steve and Aneesh can do that." };
   // Look only: what the texting service has that her log doesn't. Answers nothing.
   if (b.action === "missed") return boss ? await missed(true, Math.min(72, Number(b.hours) || 3) * 36e5) : { error: "Only Steve and Aneesh can do that." };
+  if (b.action === "callcheck") return boss ? await callCheck() : { error: "Only Steve and Aneesh can do that." };
   if (b.action === "receipts") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; return { ok: true, seen: await receipts(await unopened()) }; }
   if (b.action === "hush") { const S = await get("seen", {}), k = String(b.inv || ""); if (!S[k]) return { error: "That one's already gone." }; S[k].hush = nowIso(); await set("seen", S); return { ok: true, said: "OK. I won't bring it up again." }; }
   if (b.action === "check") return boss ? await tryLinks() : { error: "Only Steve and Aneesh can do that." };
