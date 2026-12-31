@@ -244,3 +244,13 @@
     if (document.body) put(); else addEventListener('DOMContentLoaded', put);
   })();
 })();
+
+/* An open tab shouldn't show an old page for days. When someone comes back after 5 minutes away, and nothing is typed or playing, it picks up the newest one. */
+(() => {
+  let left = 0; const mine = Date.parse(document.lastModified) || 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { left = Date.now(); return; } if (!left || Date.now() - left < 3e5 || !mine) return;
+    const dirty = [...document.querySelectorAll('input,textarea,select')].some(i => i.type === 'checkbox' || i.type === 'radio' ? i.checked !== i.defaultChecked : i.tagName === 'SELECT' ? [...i.options].some(o => o.selected !== o.defaultSelected) && i.selectedIndex > 0 : i.value !== i.defaultValue), live = document.querySelector('dialog[open]') || [...document.querySelectorAll('video,audio')].some(v => !v.paused && !v.muted); if (dirty || live) return;
+    fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(r => { const t = Date.parse(r.headers.get('last-modified') || ''); if (r.ok && t > mine + 6e4) location.reload(); }).catch(() => {});
+  });
+})();

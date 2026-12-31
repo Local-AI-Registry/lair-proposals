@@ -123,7 +123,7 @@ Never edit the built files in the `salesops` repo by hand, or the redirect stubs
 ### Zara's office (names for her pages)
 Every page on /zara/ is a real office thing: Desk (day), In tray (needs), Cabinet (files), Contacts (people), and inside Office: Keys (abilities), Payroll (AI budget and time card), Report card (lessons, notes, counted marks), Resume (about her). `upside-salary/zara/office.js` draws them from the same data. Numbers are always counted, never made up. Under each name goes 1 plain line that says what it is. Buttons stay plain verbs.
 
-- **The office picture** is the same modern room as the film on lumiscognition.com/agents (frames in `salesops-src/ref/`). Steve wants the two to match, hand drawn, black and white, moving. `zara/room.js` paints it (WebGL). `art/room-day.webp` is the room, `room-mask.webp` is red window glass, green buildings, blue keys and palm. Sun, clock and city lights are real for Irvine. If graphics can't run, the still drawing shows.
+- **1 office, everywhere (Steve, Dec 31, permanent for every Lumis agent).** Same desk, same computer, same view, same props in every film, still and drawing. Zara's: wood desk, thin silver laptop, white mug, wood window with trees by day and a moon by night, a lamp that's on at night, grey blazer. No desktop computer, no city, no high-rise. A new film starts from the master frames (Canva `MAHfNHo3MqA` day, `MAHfNE1NwH4` night). Look at a sheet of its frames next to the others before it goes up.
 - **The door** (`#gate` in `zara/index.html`, `enter()` in `zara.js`): an old office door. The glass says the department only. Her framed photo and name plate hang on the wall next to it. It is 1 drawing (`--hall` in `zara.css`) and the door is a crop of it, so a new drawing means new edge numbers. A new agent changes 3 things: the glass, the photo, the plate. It waits for the drawing, then swings in on her film. Never blur it or zoom.
 - **Drawings** made in Canva are saved with `ob-zara-clip?n=art-<name>` (webp), next to her films.
 - **Stamp** is the page for auto-approve switches (`zara_state.auto`: plan, job, draft, pay, text).
@@ -140,7 +140,7 @@ Every page on /zara/ is a real office thing: Desk (day), In tray (needs), Cabine
 - **Writing** goes through `compose()`: real facts in, then up to 2 tough edits, and any number that isn't in the facts gets cut.
 - **Group asks** use `SHELF`: company, Lumis, agents, culture book, joint calendar, resume PDF, bios, plus intros (`connect`) and written pieces (`write`, like a quarter calendar). She only onboards someone when a boss asks for that.
 - **Tools** (`buildTask`) are 1 page web tools at `/zara/app/?k=`, in a locked frame that can't call out. People in the thread can ask for changes, same link.
-- **Resume PDF** is `upside-salary/zara/Zara-Fontaine-Resume.pdf`, printed from her resume on the agents page. Print it again if that resume changes.
+- **Her resume** is a live page, `zara/resume/` (route `ob-zara-resume`, no notes in it). The dashboard shows the same one. Both come from `zara/learn.js`. She sends the link, so it's never out of date. The old PDF address still works: print it again from that page when it changes a lot.
 - **The agents page** (`lumis/agents/film.js`) plays 1 scene per tap of Next (`STOPS`). The chat calls `ob-layla`, which answers only from `LAYLA`. Files load by fingerprint: change `film.js`, save a copy as `film-<hash>.js`, and update `index.html` and `BUILD`.
 
 If a drawing changes, give the file a new name. Browsers keep old pictures.
@@ -230,3 +230,13 @@ When Zara is missing something, she acts like a person: checks what's on file, t
 - **Something paid stopped:** any refused call to a paid service goes through `trip(id)` in `onboard.ts` and clears with `heal(id)`. It shows under Needs you, and both bosses hear once. A new paid service means a new line in `BROKE` in `zara.ts`. Never hard-code an ability as working.
 - **Did they get it:** `receipts()` checks every package nobody opened, every 15 minutes: Resend for the email, Blooio for the text. 12 hours with no open, or a bounce, is a flag. "Read" only shows if their phone shares it, so "not marked read" doesn't mean unread. Never claim more than that.
 - **Phones:** menus are sheets on top of a dimmed page (`.lt-p`, `.lt-sc` in `top.css`). Nothing floats over content under 760px. Run a sweep of every page and menu at 390, 360 and 820 wide before you ship a layout change.
+
+### Her job, her training and money (Dec 31, 2026)
+- **She works at Local AI Registry.** She started at Lumis Cognition (built and first trained there). Every hello, text, email, call, card and sign-off says Local AI Registry only. Lumis comes up only when someone asks where she came from. A test checks this.
+- **The course shop** is the top of her Resume page (`shop()` in `office.js`, list in `zara/learn.js`). Every course is real and public, with a working link, and `n` is our own short notes on it. Read the page before you add 1. She studied it, the company didn't certify her, and the resume says so. Never write "certified by" a company. Templates (`KITS`) hold advice, never claims about results.
+- **How Steve wants bugs handled, every time:** fix what he saw, then the cause, then look for the same kind of bug nearby, and add a test for the whole kind.
+- **Money** (`money1()` in `office.js`, `spendNow` in `zara.ts`): bills in `PLANS` were read off each company's billing page on `BILLS_ON`. Blooio has no billing API, so the credit left is what a boss typed last, less every call since. Plan renewals use credit first.
+- **On the phone** only shows during a real call, with the name of who it is. `nowTrue()` clears it if the call ended and nobody told us.
+- **Open tabs update themselves:** `vers1()` checks every script and style, and reloads after 45 quiet seconds.
+- **Read receipts:** a read is proof. No read proves nothing unless that phone has shared one before.
+- **Pages are plain white, 1 column, 1040px at most.** No big card around a page. Cards are only for things you act on.

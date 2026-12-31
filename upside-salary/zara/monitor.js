@@ -5,7 +5,7 @@
 window.ZaraMonitor = P => {
   const esc = P.esc, still = matchMedia('(prefers-reduced-motion:reduce)').matches, small = innerWidth < 760, W = small ? 680 : 1040, svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   // The 4 corners of the glass in each film, on its own 640 by 366 pixels.
-  const GLASS = { day: [[127, 47], [380, 56], [385, 215], [133, 236]], night: [[126, 64], [395, 72], [400, 230], [131, 243]] };
+  const GLASS = { day: [[153, 142], [322, 131], [341, 249], [172, 278]], night: [[104, 108], [273, 94], [298, 218], [131, 252]] };
   const IC = { msg: 'M20 11.500a7.500 7.500 0 0 1-11 6.600L4 19.500l1.400-4.600A7.500 7.500 0 1 1 20 11.500z', mail: 'M3.500 6h17v12h-17zM4 7l8 6 8-6', web: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3.500 12h17M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', sheet: 'M4 4h16v16H4zM4 9.500h16M4 15h16M10 4v16', note: 'M5 19l1-4L16.500 4.500l3 3L9 18zM13 20h7', call: 'M6 3.500l3 .8 1 4-2 1.500a12 12 0 0 0 5.700 5.700l1.500-2 4 1 .8 3c-.3 1.700-1.700 2.700-3.300 2.500C10.400 19 4.500 13.200 3.500 6.800 3.300 5.200 4.300 3.800 6 3.500z', meet: 'M3.500 7h11v10h-11zM14.500 11l6-3v8l-6-3', max: 'M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5', min: 'M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5' };
   const TINT = { msg: '#2fb457', mail: '#2c6fe8', web: '#1f8fd6', sheet: '#188a52', note: '#e0a31c', call: '#2fb457', meet: '#5b57d9' }, H = Math.round(W * .62);
   // Where each window likes to sit, as parts of the screen: left, top, width, height.

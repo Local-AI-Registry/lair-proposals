@@ -11,6 +11,8 @@ const POSE = {
   email: { e: [267, 137, 311, 135], n: [290, 215], h: [268, 402, 3], m: [106, 374] }, research: { e: [257, 137, 306, 130], n: [285, 215], h: [0, 0, 0], m: [502, 356] },
   hobby: { e: [212, 123, 262, 115], n: [240, 200], h: [548, 262, 4], m: [408, 360] }, off: { e: [-99, -99, -99, -99], n: [300, 900], h: [0, 0, 0], m: [-99, -99] } };
 const VS = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x,1.-a.y);gl_Position=vec4(a*2.-1.,0.,1.);}';
+// Her empty desk when she's off: same office as the films, drawn in the same hand.
+const OFF = 'https://wuizvwjkxszawqvutceu.supabase.co/storage/v1/object/public/kit/art-off-dc913253.webp';
 const FS = `precision highp float;varying vec2 v;uniform sampler2D A,M;uniform float t,D,W,off,bl;uniform vec4 e;uniform vec2 n,mg;uniform vec3 h;
 float H(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float N(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),f.y);}
@@ -59,19 +61,19 @@ const drawn = function (box, base = '') {
     if (ok) { gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(P, 'a'), 2, gl.FLOAT, false, 0, 0); for (const u of ['A', 'M', 't', 'D', 'W', 'off', 'bl', 'e', 'n', 'mg', 'h']) U[u] = gl.getUniformLocation(P, u); gl.uniform1i(U.A, 0); gl.uniform1i(U.M, 1); }
   }
   const img = new Image; img.alt = ''; box.prepend(ok ? cv : img);
-  const load = src => new Promise((y, n) => { const i = new Image; i.onload = () => y(i); i.onerror = n; i.src = src; });
+  const load = src => new Promise((y, n) => { const i = new Image; i.crossOrigin = 'anonymous'; i.onload = () => y(i); i.onerror = n; i.src = src; });
   const up = (i, unit) => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return x; };
   function frame(now, force) {
     if (!force) requestAnimationFrame(frame); if (!ok || !tex[pose] || (!force && (document.hidden || now - last < (still ? 6e4 : 32)))) return; last = now;
     const t = still ? 1 : (now - t0) / 1000, o = POSE[pose], l = day(); let b = (t - blinkAt) / .2; if (b > blinkN) { blinkAt = t + 2.2 + Math.random() * 3.6; blinkN = Math.random() < .2 ? 2 : 1; b = 0; }
-    gl.viewport(0, 0, cv.width, cv.height); gl.uniform1f(U.t, t % 3600); gl.uniform1f(U.D, l.D); gl.uniform1f(U.W, l.W); gl.uniform1f(U.off, pose === 'off' ? 1 : 0); gl.uniform1f(U.bl, still || b < 0 ? 0 : Math.sin(Math.PI * (b % 1))); gl.uniform4fv(U.e, o.e); gl.uniform2fv(U.n, o.n); gl.uniform2fv(U.mg, o.m); gl.uniform3fv(U.h, o.h);
+    gl.viewport(0, 0, cv.width, cv.height); gl.uniform1f(U.t, t % 3600); gl.uniform1f(U.D, pose === 'off' ? 1 : l.D); gl.uniform1f(U.W, l.W); gl.uniform1f(U.off, pose === 'off' ? 1 : 0); gl.uniform1f(U.bl, still || b < 0 ? 0 : Math.sin(Math.PI * (b % 1))); gl.uniform4fv(U.e, o.e); gl.uniform2fv(U.n, o.n); gl.uniform2fv(U.mg, o.m); gl.uniform3fv(U.h, o.h);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[pose][0]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[pose][1]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   requestAnimationFrame(frame);
   return { sun, day, hands: () => pose === 'text' ? 'phone' : 'type', at: d => { at = d; }, draw: t => frame(t, true), pose(k, say) {
     cv.setAttribute('aria-label', 'Drawing of Zara. ' + say); if (k === pose) return; const was = pose;
-    if (!ok) { pose = k; img.src = `${base}art/${k}.webp`; img.style.filter = day().D < .5 && k !== 'off' ? 'brightness(.55) sepia(.2)' : ''; return; }
-    (tex[k] ? Promise.resolve() : Promise.all([load(`${base}art/${k}.webp`), load(`${base}art/${k}-mask.webp`)]).then(([a, m]) => { tex[k] = [up(a, 0), up(m, 1)]; })).then(() => { if (!was) { pose = k; cv.classList.add('on'); return; } cv.classList.remove('on'); setTimeout(() => { pose = k; cv.classList.add('on'); }, 380); }).catch(() => {});
+    if (!ok) { pose = k; img.src = k === 'off' ? OFF : `${base}art/${k}.webp`; img.style.filter = day().D < .5 && k !== 'off' ? 'brightness(.55) sepia(.2)' : ''; return; }
+    (tex[k] ? Promise.resolve() : Promise.all([load(k === 'off' ? OFF : `${base}art/${k}.webp`), load(`${base}art/${k}-mask.webp`)]).then(([a, m]) => { tex[k] = [up(a, 0), up(m, 1)]; })).then(() => { if (!was) { pose = k; cv.classList.add('on'); return; } cv.classList.remove('on'); setTimeout(() => { pose = k; cv.classList.add('on'); }, 380); }).catch(() => {});
     if (was) pose = was; } };
 };
 /* Filmed version. Every film is 1 unbroken take that starts and ends in the same desk pose, so they flow into each other.

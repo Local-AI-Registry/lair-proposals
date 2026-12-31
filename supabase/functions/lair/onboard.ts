@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { callEvent, called, daisyPub, connectUrl, groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, owes, setNow, textIn, tick, wonderFor } from "./zara.ts";
+import { resumePub, callEvent, called, daisyPub, connectUrl, groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, owes, setNow, textIn, tick, wonderFor } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -293,7 +293,7 @@ async function groupAI(inv: any, who: string, target: string) {
   const g = msgs.filter((e: any) => e.data?.group).slice(-12);
   const tm = TEAM_PHONES[who];
   const convo = g.map((e: any) => `${e.type === "sms_out" ? "Zara" : (e.data?.from || inv.name)}: ${String(e.data?.text || "").replace(/^\[Group text with [^\]]+\] /, "")}`).join("\n");
-  const sys = `You are Zara Fontaine, sales support at Local AI Registry and Lumis Cognition, texting inside an iMessage group with ${inv.name}${tm ? " and " + tm.name : ""}. ${ZARA_VOICE} Someone just asked you something by name. Answer them directly in 1 to 2 short sentences, warm and natural, no emojis, no em dashes. If they want to meet or set up a time, offer to find a time and include this booking link exactly: ${inv.code ? repLink(inv.code) : bookFor(inv).url}. Never invent facts, prices or terms. If it is a joke, keep it light and still be useful. Return JSON {"text": string}.`;
+  const sys = `You are Zara Fontaine, sales support at Local AI Registry, texting inside an iMessage group with ${inv.name}${tm ? " and " + tm.name : ""}. ${ZARA_VOICE} Someone just asked you something by name. Answer them directly in 1 to 2 short sentences, warm and natural, no emojis, no em dashes. If they want to meet or set up a time, offer to find a time and include this booking link exactly: ${inv.code ? repLink(inv.code) : bookFor(inv).url}. Never invent facts, prices or terms. If it is a joke, keep it light and still be useful. Return JSON {"text": string}.`;
   const r = await gemini("group", { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: `Group conversation so far:\n${convo}\n\nWrite Zara's reply to the group.` }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 300, temperature: 0.6 } });
   let text = ""; try { text = String(JSON.parse(r.text).text || "").replace(/\u2014/g, ", ").trim(); } catch (_e) { text = ""; }
   if (!text) { await slack(`Zara couldn't answer in the group with ${inv.name}. Someone should reply there.`); return; }
@@ -427,7 +427,7 @@ async function marcusCoach(limit = 10) {
     const mem = await marcusMem(inv.id); if (mem === null) return n;
     n++;
     const act = await marcusActivity(inv), fn = firstName(inv.profile?.preferred || inv.name);
-    const sys = `You are Zara Fontaine, the sales coach and trainer for Local AI Registry and Lumis Cognition reps. ${ZARA_VOICE} Once a day you decide whether to reach out to a rep with ONE short, genuinely useful message. Reasons, best first:
+    const sys = `You are Zara Fontaine, the sales coach and trainer for Local AI Registry reps. ${ZARA_VOICE} Once a day you decide whether to reach out to a rep with ONE short, genuinely useful message. Reasons, best first:
 0. If they haven't been on Sales Ops in 4 or more days, or never since signing, that's today's message: warm, no guilt, one reason to come back (the next lesson, a lead, their number), and their Sales Ops link from the activity on its own line. If they keep not opening links, tell them to save your contact so links open with one tap.
 1. Something timely in their activity: a meeting coming up (give 2 or 3 prep pointers), a proposal being read (nudge to call), a lead gone quiet (suggest the follow-up), a commitment they made that's due, a win to celebrate.
 2. Otherwise, teach one small lesson: the "Teach next" topic from their memory, or another topic they haven't been taught, made concrete for their situation. End with a light question or a tiny task so they reply.
@@ -480,7 +480,7 @@ async function marcusAI(inv: any, inbound: string, ch: "sms" | "app" = "sms", ju
   await setNow("text", `${app ? "Chatting with" : "Texting"} ${firstName(inv.name)}`);
   const known = await briefFor(inv.phone).catch(() => "");
   const mem = await marcusMem(inv.id), actv = inv.signed_at ? await marcusActivity(inv) : "";
-  const sys = `You are Zara Fontaine, dedicated sales support for Local AI Registry and Lumis Cognition sales reps. You text reps over iMessage. ${ZARA_VOICE}
+  const sys = `You are Zara Fontaine, dedicated sales support for Local AI Registry sales reps. You text reps over iMessage. ${ZARA_VOICE}
 Your job: be the best sales coach they've ever had. Answer questions, teach what to say, build confidence, celebrate wins, and keep them moving toward their next intro.
 
 How you text:
@@ -799,24 +799,24 @@ function obMail(title: string, bodyHtml: string, cta?: { href: string; label: st
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet"></head>
 <body style="margin:0;padding:0;background:#F4F1EA"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F1EA"><tr><td align="center" style="padding:32px 12px">
 <table role="presentation" align="center" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;margin:0 auto;background:#ffffff;border-radius:22px;border:1px solid #E4DCCB">
-<tr><td style="padding:6px 6px 0"><img src="https://salesops.localairegistry.com/email-header.png" width="548" alt="Lumis Cognition and Local AI Registry" style="display:block;width:100%;max-width:548px;height:auto;border:0;border-radius:18px 18px 0 0"></td></tr>
+<tr><td style="padding:6px 6px 0"><img src="https://salesops.localairegistry.com/email-header-lair.png" width="548" alt="Local AI Registry" style="display:block;width:100%;max-width:548px;height:auto;border:0;border-radius:18px 18px 0 0"></td></tr>
 <tr><td style="padding:0 32px"><div style="height:1px;background:#EFE9DD;line-height:1px;font-size:1px">&nbsp;</div></td></tr>
 <tr><td align="center" style="padding:34px 32px 6px;text-align:center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 ${opts.eyebrow ? `<tr><td align="center" style="font:700 12px/1 ${E};letter-spacing:2.4px;text-transform:uppercase;color:#1F4FE0;padding-bottom:16px"><span style="color:#FF5A3C;font-size:14px">&#9679;</span>&nbsp; ${esc(opts.eyebrow)}</td></tr>` : ""}
 <tr><td align="center" style="font:400 30px/1.2 ${F};color:#0B1A2E;letter-spacing:-.4px;padding-bottom:18px">${opts.lead ? `<span style="color:#8C94A3">${opts.lead}</span> ` : ""}${title}</td></tr>
 <tr><td align="center" style="font:400 17px/1.6 ${F};color:#46526A">${bodyHtml}</td></tr>${btn}
 ${opts.after ? `<tr><td style="padding:26px 0 0">${opts.after}</td></tr>` : ""}</table></td></tr>
-<tr><td align="center" style="padding:30px 32px 30px;font:400 12px/1.7 ${F};color:#8C94A3;text-align:center">Lumis Cognition and Local AI Registry<br>9891 Irvine Center Drive, Irvine, CA 92618<br>Front desk (213) 928-2348</td></tr>
+<tr><td align="center" style="padding:30px 32px 30px;font:400 12px/1.7 ${F};color:#8C94A3;text-align:center">Local AI Registry<br>9891 Irvine Center Drive, Irvine, CA 92618<br>Front desk (213) 928-2348</td></tr>
 </table></td></tr></table></body></html>`;
 }
 const obLink = (t: string) => `${OB_SITE}?t=${t}`;
 const OB_CONTACT = () => env("OB_SMS_NAME") || "Zara Fontaine, Local AI Registry";
 // Blooio only allows plain text until the person replies, so the first text has no link or card.
 // Blooio allows only plain text until the person replies, so the hello asks a real question. Any reply unlocks the link and card.
-const obSms = (inv: any) => `Hey ${firstName(inv.name)}! It's Zara from Local AI Registry and Lumis... ${inv.invited_by_name && !/zara/i.test(inv.invited_by_name) ? firstName(inv.invited_by_name) + " asked me to get you all set up" : "I'm here to get you all set up"}. I just emailed your onboarding package to ${inv.email}. Want me to text it to you here too, with my contact card so you can save me?`;
+const obSms = (inv: any) => `Hey ${firstName(inv.name)}! It's Zara from Local AI Registry... ${inv.invited_by_name && !/zara/i.test(inv.invited_by_name) ? firstName(inv.invited_by_name) + " asked me to get you all set up" : "I'm here to get you all set up"}. I just emailed your onboarding package to ${inv.email}. Want me to text it to you here too, with my contact card so you can save me?`;
 // Sent automatically once, the first time they reply: the link and the contact card.
 const obLinkSms = (inv: any) => `Here you go!${repLocked(inv) ? "" : " This link is just yours, so keep it to yourself"}\n\n${invLink(inv)}\n\nAnd here's my card so you can save me.`;
-const obHelloSms = (inv: any) => `Hey ${firstName(inv.name)}! It's Zara from Local AI Registry and Lumis... ${inv.invited_by_name && !/zara/i.test(inv.invited_by_name) ? firstName(inv.invited_by_name) + " asked me to say hi and get you your dashboard" : "just saying hi and getting you your dashboard"}. You already signed with us, so there's nothing to fill out. Want me to text you the link?`;
+const obHelloSms = (inv: any) => `Hey ${firstName(inv.name)}! It's Zara from Local AI Registry... ${inv.invited_by_name && !/zara/i.test(inv.invited_by_name) ? firstName(inv.invited_by_name) + " asked me to say hi and get you your dashboard" : "just saying hi and getting you your dashboard"}. You already signed with us, so there's nothing to fill out. Want me to text you the link?`;
 const obHubSms = (inv: any) => inv.profile?.ext ? `Here's your dashboard, ${firstName(inv.name)}\n\n${invLink(inv)}\n\nYour booking link, leads and training are all in there. Your pay stays just like you signed it. Text me anytime!` : `${firstName(inv.name)}!! You're officially in, congrats 🎉 Here's your hub\n\n${invLink(inv)}\n\nFirst thing... jot down 10 owners you already know on the home screen, and I'll write the first text to each one for you. Who's the first one that comes to mind?`;
 // Follow-ups after signing: a hub tour, one tab at a time. Sent by ob-drip during Zara's hours, once each.
 // A step the rep already did is skipped. Links only go out once they've replied (Blooio blocks links before that).
@@ -840,7 +840,7 @@ export async function obSendInvite(inv: any) {
   const html = obMail(`This is the beginning of the rest of your life.`,
     `${by} put together a custom onboarding package just for you. Take it at your own pace. Everything is in one place.`,
     { href: invLink(inv), label: "Open your package" }, { eyebrow: "Your onboarding package", lead: `Welcome, ${f}.`, after: inside });
-  const text = `Welcome, ${firstName(inv.name)}. This is the beginning of the rest of your life.\n\n${inv.invited_by_name || "The team"} put together a custom onboarding package just for you: who we are, how you get paid, how to talk about what we do, and your agreement.\n\n${obLink(inv.token).replace("https://", "")}\n\nLocal AI Registry and Lumis Cognition`;
+  const text = `Welcome, ${firstName(inv.name)}. This is the beginning of the rest of your life.\n\n${inv.invited_by_name || "The team"} put together a custom onboarding package just for you: who we are, how you get paid, how to talk about what we do, and your agreement.\n\n${obLink(inv.token).replace("https://", "")}\n\nLocal AI Registry`;
   return await mailPerson(inv, `${firstName(inv.name)}, your onboarding package is ready`, html, text, inv.invited_by_email || "");
 }
 
@@ -850,7 +850,7 @@ async function obSendDash(inv: any) {
   return await mailPerson(inv, `${f}, your dashboard is ready`, obMail("Your dashboard is ready.",
     `Your booking link, leads and training are all in one place. You already signed with us, so there's nothing to fill out. Your pay stays the same.`,
     { href: invLink(inv), label: "Open your dashboard" }, { eyebrow: "Your dashboard", lead: `Hi, ${esc(f)}.`, after: `<p style="margin:0;font:400 14px/1.6 'Hanken Grotesk',Arial,Helvetica,sans-serif;color:#46526A;text-align:center">Need a hand? Zara Fontaine is your sales support. Text her any time.</p>` }),
-    `Hi, ${f}. Your dashboard is ready.\n\nYour booking link, leads and training are all in one place. You already signed with us, so there's nothing to fill out. Your pay stays the same.\n\n${invLink(inv).replace("https://", "")}\n\nLocal AI Registry and Lumis Cognition`, inv.invited_by_email || "");
+    `Hi, ${f}. Your dashboard is ready.\n\nYour booking link, leads and training are all in one place. You already signed with us, so there's nothing to fill out. Your pay stays the same.\n\n${invLink(inv).replace("https://", "")}\n\nLocal AI Registry`, inv.invited_by_email || "");
 }
 // Says hello to someone who was added quietly: their number goes live, then one text and one email.
 // Finds the person we already have: same email, same mobile, or the same mobile held back until someone says hello.
@@ -1752,7 +1752,7 @@ async function obHandle(route: string, req: Request, url: URL): Promise<Response
         `People: Aneesh Patel (co-founder, CEO of Lumis Cognition), Steve Lee (co-founder, CEO of Local AI Registry), Bridgette DeBrino (VP Marketing and Sales, runs sales training), Eric Sim (COO, payments, Gusto, email and access). Front desk (213) 928-2348.`,
         `Zara Fontaine is their dedicated sales support, available by text 9 to 5 Pacific, Monday to Friday.`,
       ].filter(Boolean).join("\n");
-      const sys = `You draft iMessage replies for Zara Fontaine, dedicated sales support at Local AI Registry and Lumis Cognition, texting a new sales rep or referral partner. ${ZARA_VOICE}
+      const sys = `You draft iMessage replies for Zara Fontaine, dedicated sales support at Local AI Registry, texting a new sales rep or referral partner. ${ZARA_VOICE}
 Write like a warm, sharp, real person texting: short, plain words, no corporate filler, no em dashes, at most one emoji and usually none.
 Answer exactly what they asked using only the facts given. If you don't know something, say you'll check with the team and get back to them. Never invent prices, pay numbers, policies, dates or promises.
 Never mention terms, conditions or fine print. You may say "Guaranteed" about the outcome, nothing more.
@@ -2208,6 +2208,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
     const r: any = await dash(JSON.parse((await req.text()) || "{}"), m);
     return json(req, r, r.error ? 400 : 200);
   }
+  if (route === "ob-zara-resume") return json(req, await resumePub());
   if (route === "ob-zara-key") return json(req, await daisyPub());
   if (route === "ob-zara-called") { const j = await called(JSON.parse((await req.text()).slice(0, 400000) || "{}")); return json(req, j.bad ? { ok: false } : { ok: true }, j.bad ? 403 : 200); }
   if (route === "ob-zara-clip") {
