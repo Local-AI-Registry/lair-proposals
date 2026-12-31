@@ -523,3 +523,4 @@ body:has(#app.set){background:#fff}
 .plot.tall{max-width:420px!important;margin-inline:auto}.plot.tall text{font-size:19px}.plot.tall .ts{font-size:17px}.plot.tall .tgs{font-size:18px}.plot.tall .tb{font-size:23px}.plot.tall .tgp{font-size:36px}.plot.tall .gp text{font-size:18px;font-weight:600}
 .sec1{scroll-margin-top:90px}#sec-out{scroll-margin-top:90px}.sn1 .snb{flex:0 1 180px;height:8px;border-radius:9px;background:#e8eaf0;overflow:hidden}.snb u{display:block;height:100%;border-radius:9px;background:#1f4fe0}.ls1.sn1 .r1s{text-align:right;line-height:1.4}.oxy{margin:0 0 14px}@media(max-width:559px){.ls1.sn1 .snb{order:3;flex:1 0 100%}}
 @media(max-width:759px){#app.set #needs,#app.set #files{padding:28px 16px 60px;box-sizing:border-box}}
+#sec-out{margin-bottom:44px}
