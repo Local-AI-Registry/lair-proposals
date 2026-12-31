@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { book, bookText, resumePub, callEvent, called, daisyPub, connectUrl, groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, owes, setNow, textIn, tick, wonderFor } from "./zara.ts";
+import { peek, book, bookText, resumePub, callEvent, called, daisyPub, connectUrl, groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, owes, setNow, textIn, tick, wonderFor } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -41,7 +41,7 @@ async function warm(to: string) {
   const { data } = await db.from("zara_state").delete().eq("k", "cold:" + to).select("v"); const h: Cold = data?.[0]?.v || {};
   // Someone new gets their link and card from the hello that answers their first text, so it isn't sent twice.
   if (h.fresh) { const { data: iv } = await db.from("ob_invites").select("id").eq("phone", to).eq("archived", false).limit(1); if (iv?.[0] && !(await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", iv[0].id).eq("type", "sms_out").eq("data->>card", "true")).count) return; }
-  if (h.links?.length || h.card) await smsSend(to, h.links?.length ? `Here you go... ${h.links.join("\n")}` : "Here's my card so you can save me.", !!h.card, 3);
+  if (h.links?.length || h.card) await smsSend(to, h.links?.length ? `Here you go... ${h.links.join("\n")}` : "Here's my contact info, so you know it's me.", !!h.card, 3);
 }
 export const token = () => crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
 const clientIp = (req: Request) => (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "").split(",")[0].trim();
@@ -247,7 +247,7 @@ async function aiForecast() {
 
 // Zara's voice, shared by every prompt she speaks in. She took over from Marcus Hale (same number, same history) in December 2026.
 // This is how she sounds everywhere: texts, group texts, the app and email. zara.ts imports it as HOUSE_VOICE.
-export const HOUSE_VOICE = `How you sound: a warm, sharp coworker texting from her phone. Casual and quick. Contractions, sentence fragments, the odd "haha" or "oh nice", and "..." where you'd pause (never a dash of any kind). Say one thing at a time. No lists, bullets, headings or neat little paragraphs. No sales talk, no "I hope this finds you well", no "Absolutely!", no "it's not X, it's Y", no summing up at the end. Match their energy: short with short, chatty with chatty, calm with upset. Ask about them and remember it. Never flirty, never mean.
+export const HOUSE_VOICE = `How you sound: a warm, sharp coworker texting from her phone. Casual and quick. Contractions, sentence fragments, the odd "haha" or "oh nice", and "..." where you'd pause (never a dash of any kind). Say one thing at a time. No lists, bullets, headings or neat little paragraphs. No sales talk, no "I hope this finds you well", no "Absolutely!", no "it's not X, it's Y", no summing up at the end. Match their energy: short with short, chatty with chatty, calm with upset. Ask about them and remember it. Talk like a person, not a form: react to what they just said, ask 1 thing that follows from it, and never fire off a list of questions. Never ask how they want to be talked to. Notice how they write and match it. Never say you know something you can't see, like that they saved your number, read your text or opened a link, unless the facts here say so. Never flirty, never mean.
 What's true about you: you're an AI on the team. Don't bring it up. But if someone really wants to know if you're a person, a bot or AI, tell them yes, you're AI, easily and with a smile, and that Steve and Aneesh see everything. Never say or hint that you're human. Never make up a life for yourself: no school, hometown, family, friends, weekend plans or "I know people who". If someone asks "did you go there too?", say no, you saw it on their page and got curious, and turn it back to them. You can have opinions, a hobby you read about, and work hours.
 Never invent facts, numbers, prices, promises or things they said. Never make up a reason for something that went wrong, like a broken viewer or bad signal. Never say you're sending something unless it goes out with this message.`;
 const ZARA_VOICE = HOUSE_VOICE + " You hype reps up when they win and tell them straight, kindly, when they're off. If a rep asks about Marcus, say Marcus handed their coaching to you, and you have the whole history, so nothing is lost.";
@@ -813,9 +813,9 @@ const obLink = (t: string) => `${OB_SITE}?t=${t}`;
 const OB_CONTACT = () => env("OB_SMS_NAME") || "Zara Fontaine, Local AI Registry";
 // Blooio only allows plain text until the person replies, so the first text has no link or card.
 // Blooio allows only plain text until the person replies, so the hello asks a real question. Any reply unlocks the link and card.
-const obSms = (inv: any) => `Hey ${firstName(inv.name)}! It's Zara from Local AI Registry... ${inv.invited_by_name && !/zara/i.test(inv.invited_by_name) ? firstName(inv.invited_by_name) + " asked me to get you all set up" : "I'm here to get you all set up"}. I just emailed your onboarding package to ${inv.email}. Want me to text it to you here too, with my contact card so you can save me?`;
+const obSms = (inv: any) => `Hey ${firstName(inv.name)}! It's Zara from Local AI Registry... ${inv.invited_by_name && !/zara/i.test(inv.invited_by_name) ? firstName(inv.invited_by_name) + " asked me to get you all set up" : "I'm here to get you all set up"}. I just emailed your onboarding package to ${inv.email}. Want me to text it to you here too, with my contact info?`;
 // Sent automatically once, the first time they reply: the link and the contact card.
-const obLinkSms = (inv: any) => `Here you go!${repLocked(inv) ? "" : " This link is just yours, so keep it to yourself"}\n\n${invLink(inv)}\n\nAnd here's my card so you can save me.`;
+const obLinkSms = (inv: any) => `Here you go!${repLocked(inv) ? "" : " This link is just yours, so keep it to yourself"}\n\n${invLink(inv)}\n\nAnd here's my contact info, so you know it's me.`;
 const obHelloSms = (inv: any) => `Hey ${firstName(inv.name)}! It's Zara from Local AI Registry... ${inv.invited_by_name && !/zara/i.test(inv.invited_by_name) ? firstName(inv.invited_by_name) + " asked me to say hi and get you your dashboard" : "just saying hi and getting you your dashboard"}. You already signed with us, so there's nothing to fill out. Want me to text you the link?`;
 const obHubSms = (inv: any) => inv.profile?.ext ? `Here's your dashboard, ${firstName(inv.name)}\n\n${invLink(inv)}\n\nYour booking link, leads and training are all in there. Your pay stays just like you signed it. Text me anytime!` : `${firstName(inv.name)}!! You're officially in, congrats 🎉 Here's your hub\n\n${invLink(inv)}\n\nFirst thing... jot down 10 owners you already know on the home screen, and I'll write the first text to each one for you. Who's the first one that comes to mind?`;
 // Follow-ups after signing: a hub tour, one tab at a time. Sent by ob-drip during Zara's hours, once each.
@@ -1021,7 +1021,7 @@ export async function fromOld(to: string, text: string, card = true): Promise<""
   const go = async (tag: string, body: any) => { const r = await fetch(`https://api.blooio.com/v2/api/chats/${encodeURIComponent(to)}/messages`, { method: "POST", headers: { authorization: `Bearer ${k}`, "content-type": "application/json", "idempotency-key": tag + h }, body: JSON.stringify(body) }).catch(() => null); if (!r?.ok) console.log("old line said no", tag, r?.status, r ? (await r.text().catch(() => "")).slice(0, 300) : ""); return !!r?.ok; };
   // Words first, then the card. A card from an unknown number with no words before it looks like a scam (Steve, Dec 31, 2026).
   if (!await go("old-", { text })) return ""; if (!card) return "words"; await new Promise((y) => setTimeout(y, env("Z_FAST") ? 5 : 4000));
-  return await go("oldc-", { text: "That's my card, so you can save me.", attachments: [{ url: "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard?v=" + CARD_V, name: "Zara Fontaine.vcf" }] }) ? "both" : "words";
+  return await go("oldc-", { text: "That's my contact info, so you know it's me.", attachments: [{ url: "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard?v=" + CARD_V, name: "Zara Fontaine.vcf" }] }) ? "both" : "words";
 }
 export async function sayMoved(to: string, text: string, plain = ""): Promise<string> {
   const c = await coldOf(to), save = (v: any) => db.from("zara_state").upsert({ k: "cold:" + to, v: { ...c, hi: true, ...v }, at: new Date().toISOString() });
@@ -1067,7 +1067,7 @@ onRelease({
     const said: string[] = []; for (const e of ev || []) { if (e.data?.group || e.data?.ch === "app") continue; if (e.type === "sms_out") break; said.unshift(String(e.data?.text || "")); } if (!said.length) return;
     const { count: card } = await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", inv.id).eq("type", "sms_out").eq("data->>card", "true");
     const all = said.join("\n").trim(), yes = all.length < 40 && !all.includes("?");
-    if (!card) await obText(inv, inv.signed_at ? obHubSms(inv) + "\n\nAnd here's my card so you can save me." : obLinkSms(inv), true, 6);
+    if (!card) await obText(inv, inv.signed_at ? obHubSms(inv) + "\n\nAnd here's my contact info, so you know it's me." : obLinkSms(inv), true, 6);
     if (card || !yes) await marcusAI(inv, all, "sms", !card); else await marcusRemember(inv);
   },
   repgroup: async (a: any) => { const { data: inv } = await db.from("ob_invites").select("*").eq("id", a.inv).maybeSingle(); if (inv) await groupAI(inv, a.gkey, a.target); },
@@ -2026,7 +2026,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
       if (!STOPS.test(said)) { const off = await offNote("r:" + inv.id, inv.name, said); if (off !== null) { if (off) await obText(inv, off, false, 3, "ai"); if ((await duty()).mode !== "gone") await hold("r:" + inv.id, "rep", { inv: inv.id }); return json(req, { ok: true }); } }
       if (!working() && !mate && !STOPS.test(said)) { await hold("r:" + inv.id, "rep", { inv: inv.id }); return json(req, { ok: true }); }
       const job = (async () => {
-        if (!sent) { await new Promise((ok) => setTimeout(ok, env("Z_FAST") ? 0 : 3000)); await obText(inv, inv.signed_at ? obHubSms(inv) + "\n\nAnd here's my card so you can save me." : obLinkSms(inv), true, 6); }
+        if (!sent) { await new Promise((ok) => setTimeout(ok, env("Z_FAST") ? 0 : 3000)); await obText(inv, inv.signed_at ? obHubSms(inv) + "\n\nAnd here's my contact info, so you know it's me." : obLinkSms(inv), true, 6); }
         if (sent || !justYes) await marcusAI(inv, said, "sms", !sent); else await marcusRemember(inv);
       })().catch((e) => console.log("marcus", e));
       // deno-lint-ignore no-explicit-any
@@ -2267,6 +2267,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
   if (route === "ob-zara-app") { const a = await appPage(String(url.searchParams.get("k") || ""), String(url.searchParams.get("v") || "")); return json(req, a || { error: "This page isn't here anymore." }, a ? 200 : 404); }
   if (route === "ob-jobs") return json(req, { jobs: await jobPosts(String(url.searchParams.get("j") || "")) });
   if (route === "ob-layla") { const r = await layla(JSON.parse((await req.text()) || "{}"), clientIp(req)); return json(req, r, r.error ? 400 : 200); }
+  if (route === "ob-zara-peek") { const r = await peek(JSON.parse((await req.text()).slice(0, 2000) || "{}"), clientIp(req)); return json(req, r, r.error ? 400 : 200); }
   if (route === "ob-zara-book") { const r = await book(JSON.parse((await req.text()).slice(0, 4000) || "{}"), clientIp(req)); return json(req, r, r.error ? 400 : 200); }
   if (route === "ob-zara-file") { const f = await sharedFile(String(url.searchParams.get("k") || "")); return json(req, f || { error: "This page isn't here anymore." }, f ? 200 : 404); }
   if (route === "ob-zara-meet") {

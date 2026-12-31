@@ -60,9 +60,11 @@ body = r'''
     PLACES += [('person', F, '?p=i1', None)] + [('person_' + k, F, '?p=i1', tap('[data-info]', f'#inf [data-it={k}]')) for k in ('now', 'read', 'deal', 'note', 'hist')] + [('jump_in', F, '?p=i1', tap('[data-jump]')), ('add', F, '', lambda g: (g.evaluate("document.querySelector('#add').click()"), g.wait_for_timeout(500)))]
     PLACES += [('job_form', F, '?v=work', tap('[data-pj="9"]')), ('goal_edit', F, '?v=work', tap('.stt[data-ge]')), ('target', F, '?v=work', tap('[data-tk]')), ('skill_form', F, '?v=resume', tap('[data-skadd=skill]')), ('cert_form', F, '?v=resume', tap('[data-skadd=cert]')), ('book_page', F, '?v=book&g=1', None), ('book_last', F, '?v=book&g=9', None)]
     PLACES += [('act', F, '', tap('#zaq'))] + [('customer', F, '', 'cust')] + [('new_' + (v or 'home'), E1, '?v=' + v if v else '', None) for v in ('',) + V]
-    HIRE = [(f'hire{i}', None, f'../hire/?step={i}', None) for i in range(1, 13)] + [('hire_ac_' + k, None, '../hire/?step=10', (lambda k: lambda g: ((g.click('[data-ac=privacy]'), g.click('[data-done]'), g.click('#wke [data-ac]')) if k == 'zen' else 0, g.click(f'[data-ac={k}]'), g.wait_for_timeout(200)))(k)) for k in ('privacy', 'mail', 'zen', 'cal', 'call')] + [(f'hire_set{n}', None, '../hire/?step=9', (lambda n: lambda g: [(g.click('[data-ob]'), g.wait_for_timeout(120)) for _ in range(n)])(n)) for n in range(1, 7)] + [('hire_card', None, '../hire/?step=3', lambda g: (g.click('.chs button'), g.wait_for_selector('.vc.tap'), g.click('.vc.tap'), g.wait_for_timeout(400)))]
-    HIRE += [('hire_pw', None, '../hire/?step=10', lambda g: (g.click('[data-ac=mail]'), g.click('[data-pw]'), g.wait_for_selector('[data-pwd]', timeout=15000))), ('hire_stuck', None, '../hire/?step=10', tap('[data-ac=mail]', '[data-stuck]'))]
-    HIRE += [('hire_sign', None, '../hire/?step=6', tap('[data-sig]')), ('hire_draw', None, '../hire/?step=6', tap('[data-sig]', '[data-sgm=draw]')), ('hire_signed', None, '../hire/?step=6', lambda g: (g.evaluate('window.FAST=0'), g.click('[data-sig]'), g.click('[data-adopt]'), g.wait_for_timeout(200)))]
+    U = '../hire/?s='; HS = ('kick', 'home', 'text', 'talk', 'pitch', 'offer', 'pay', 'setup', 'access', 'day', 'month')
+    HIRE = [('hire_' + k, None, U + k, None) for k in HS] + [('hire_map', None, '../hire/', None), ('hire_map2', None, U + 'pay', tap('[data-map]') if 0 else (lambda g: (g.evaluate("document.querySelector('#where').click()"), g.wait_for_timeout(300))))] + [('hire_ac_' + k, None, U + 'access', (lambda k: lambda g: ((g.click('[data-ac=privacy]'), g.click('[data-done]'), g.click('#wke [data-ac]')) if k == 'zen' else 0, g.click(f'[data-ac={k}]'), g.wait_for_timeout(200)))(k)) for k in ('privacy', 'mail', 'zen', 'cal', 'call')]
+    HIRE += [('hire_card', None, U + 'text', lambda g: (g.click('.chs button'), g.wait_for_selector('.vc'), g.click('.vc'), g.wait_for_timeout(400))), ('hire_no', None, U + 'text', lambda g: (g.click('.chs button >> nth=2'), g.wait_for_timeout(400))), ('hire_paid', None, U + 'pay', lambda g: (g.click('[data-paid]'), g.wait_for_selector('.pdd'))), ('hire_cv', None, U + 'pitch', tap('.cv1 .cdt summary')), ('hire_bad', None, U + 'kick', lambda g: (g.click('#kf .yes'), g.wait_for_timeout(200))), ('hire_dlg', None, U + 'text', lambda g: (g.evaluate("document.querySelector('#nt').click()"), g.wait_for_timeout(300)))]
+    HIRE += [('hire_pw', None, U + 'access', lambda g: (g.click('[data-ac=mail]'), g.click('[data-pw]'), g.wait_for_selector('[data-pwd]', timeout=15000))), ('hire_stuck', None, U + 'access', tap('[data-ac=mail]', '[data-stuck]'))]
+    HIRE += [('hire_sign', None, U + 'offer', tap('[data-sig]')), ('hire_draw', None, U + 'offer', tap('[data-sig]', '[data-sgm=draw]')), ('hire_signed', None, U + 'offer', lambda g: (g.evaluate('window.FAST=0'), g.click('[data-sig]'), g.click('[data-adopt]'), g.wait_for_timeout(200)))]
     for w, h in SZ:
         for name, d, u, do in PLACES + HIRE:
             if ONLY and ONLY not in name: continue
@@ -78,25 +80,35 @@ body = r'''
     if not ONLY or ONLY in 'cost':
         for w, h in SZ:
             g = b.new_page(viewport=dict(width=w, height=h)); g.route('**/*', lambda r: (lambda f: r.fulfill(path=f) if os.path.exists(f) else r.fulfill(status=404))((lambda f: f + 'index.html' if f.endswith('/') else f)(SITE + r.request.url[9:].split('?')[0])) if r.request.url.startswith('http://s/') else r.abort())
-            g.goto('http://s/hire/?step=5'); g.wait_for_selector('.cst'); g.click('.cdt summary'); T = lambda: g.inner_text('.cst'); t0 = T(); ok('full-time person costs' in t0 and '$443' not in t0 and g.inner_text('[data-cot] td') == '$0', f'{w} cost opens at 40 hours, $0 overtime', t0[:120])
+            g.goto('http://s/hire/?s=pitch'); g.wait_for_selector('.cst'); g.click('.cst .cdt summary'); T = lambda: g.inner_text('.cst'); t0 = T(); ok('full-time person costs' in t0 and '$443' not in t0 and g.inner_text('[data-cot] td') == '$0', f'{w} cost opens at 40 hours, $0 overtime', t0[:120])
             for hrs in (60, 168):
                 g.locator('.chr input').evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}", hrs); g.wait_for_timeout(250); r = g.evaluate(CHK); g.locator('.cst').screenshot(path=f'/tmp/s/{w}_cost{hrs}.png'); ok(not r, f'{w} cost at {hrs} looks right', r[:6])
             ok('$443,181' in g.inner_text('.cst h3') and g.inner_text('.ct1 td') == '$443,181', f'{w} cost reaches the full number', T()[:120]); g.close()
-    # The whole hire walk for 2 kinds of business. Nothing about a clinic may show up for a plumber (Steve, Dec 31, 2026: "how did you know he has Zenoti?").
+    # The whole hire walk, for samples and for a real website she reads. Nothing is assumed about the business, she never claims to know what she can't see,
+    # and she never sounds like a form (Steve, Dec 31, 2026).
     if not ONLY or ONLY in 'walk':
         import re as _r
+        PEEK = dict(real=dict(site='pawsandsuds.com', ok=True, biz='Paws & Suds', w='salon', cust='customers', busy='with a dog', so='groom dogs', health=False, tool='', found=[['What they do', 'Dog grooming & baths.', 'Their home page']]), miss=dict(site='pawsandsuds.com', ok=False, biz='', w='business', cust='customers', busy='', so='', health=None, tool='', found=[]))
         for w, h in SZ:
-            for kind in ('clinic', 'plumb'):
-                g = b.new_page(viewport=dict(width=w, height=h)); er = []; g.on('pageerror', lambda e: er.append(str(e))); g.add_init_script('window.FAST=1')
-                g.route('**/*', lambda r: (lambda f: r.fulfill(path=f) if os.path.exists(f) else r.fulfill(status=404))((lambda f: f + 'index.html' if f.endswith('/') else f)(SITE + r.request.url[9:].split('?')[0])) if r.request.url.startswith('http://s/') else r.abort())
-                seen = []; txt = lambda n: (g.wait_for_timeout(250), seen.append((n, g.inner_text('#scr'))), (lambda r: ok(not r and not er, f'{w} walk {kind} {n} looks right', [r[:5], er[:2]]))(g.evaluate(CHK)), g.screenshot(path=f'/tmp/s/{w}_walk_{kind}_{n}.png'))
-                g.goto('http://s/hire/'); g.click(f'[data-kind={kind}]'); g.fill('[name=site]', ''); g.click('#kf .yes'); ok('website first' in g.inner_text('#scr'), f'{w} walk {kind}: the website is a must'); g.click(f'[data-kind={kind}]'); txt('kick'); g.click('#kf .yes'); txt('home'); g.click('#scr [data-n]')
-                g.click('.chs button'); g.wait_for_selector('.tap'); txt('text'); g.click('[data-card]'); g.click('[data-save]'); g.wait_for_selector('.chs button'); g.click('.chs button')
-                for i in range(5): g.wait_for_function("document.querySelector('.phh') && document.querySelectorAll('.chs button').length > 1 && location.search.includes('step=4')"); g.wait_for_timeout(120); q = g.locator('.chs button').first; q.click()
-                g.wait_for_selector('.lc.tap'); txt('talk'); g.click('.lc'); g.wait_for_selector('.cst'); txt('pitch'); g.click('.cta [data-n]'); txt('letter'); g.click('[data-sig]'); g.click('[data-adopt]'); g.wait_for_selector('.pay'); txt('pay'); g.click('.pay [data-n]'); g.wait_for_selector('.chs button'); g.click('.chs button'); g.wait_for_selector('.lc.tap'); txt('hired'); g.click('.lc')
-                for i in range(7): txt(f'setup{i + 1}'); g.click('.ob > .yes')
-                txt('access'); [(g.click(f'[data-ac={k}]'), txt('ac_' + k), g.click('[data-done]'), g.wait_for_selector('.wkm'), txt('in_' + k), g.click('.ob > [data-ac], #wke [data-ac]')) for k in g.eval_on_selector_all('[data-ac]', 'l=>l.map(x=>x.dataset.ac)')]; ok('All set' in g.inner_text('#scr'), f'{w} walk {kind}: every key can be done'); g.click('#scr .yes[data-n]'); txt('day'); g.click('#nx'); txt('month')
-                bad1 = [(n, m) for n, t in seen for m in _r.findall(r'(?i)zenoti|hipaa|patient|clinic|practice|doctor.s oath|Morgan|Artistry|undefined', t.replace('A clinic', ''))] if kind == 'plumb' else [(n, m) for n, t in seen for m in _r.findall('undefined|Riverside|Sam Rivers', t)]; ok(not bad1, f'{w} walk {kind}: nothing assumed', bad1[:8]); g.close()
+            for kind in ('clinic', 'plumb', 'law', 'food', 'real', 'miss'):
+              for pick in ((0, 1) if w < 760 else (0,)):
+                nm = f'{w} walk {kind}{pick}'; g = b.new_page(viewport=dict(width=w, height=h)); er = []; g.on('pageerror', lambda e: er.append(str(e))); g.add_init_script('window.FAST=1'); sent = []
+                g.route('**/*', lambda r: (sent.append(r.request.post_data), r.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(PEEK[kind])))[1] if 'ob-zara-peek' in r.request.url else (lambda f: r.fulfill(path=f) if os.path.exists(f) else r.fulfill(status=404))((lambda f: f + 'index.html' if f.endswith('/') else f)(SITE + r.request.url[9:].split('?')[0])) if r.request.url.startswith('http://s/') else r.abort())
+                seen = []; txt = lambda n: (g.wait_for_timeout(200), seen.append((n, g.inner_text('#scr'))), (lambda r: ok(not r and not er, f'{nm} {n} looks right', [r[:5], er[:2]]))(g.evaluate(CHK)), g.screenshot(path=f'/tmp/s/{w}_walk_{kind}{pick}_{n}.png'))
+                g.goto('http://s/hire/'); g.click('[data-mpx]')
+                if kind in PEEK:
+                    g.click('#kf .yes'); ok('Add their website' in g.inner_text('#scr'), f'{nm}: the website is a must'); g.fill('[name=site]', 'https://www.PawsAndSuds.com/about'); g.fill('[name=name]', 'Lee Park'); g.fill('[name=tel]', '555 555 0123'); g.fill('[name=note]', 'hates <b>calls'); g.click('#nx'); g.wait_for_selector('.hw'); ok(sent == ['{"site":"pawsandsuds.com"}'], f'{nm}: only the website leaves the page', sent)
+                else: g.click(f'[data-kind={kind}]')
+                txt('home'); g.click('#scr [data-n]')
+                def chat(k, stop):
+                    for _ in range(30):
+                        g.wait_for_function("document.querySelector('.chs button,.lc.tap') || !location.search.includes('s=%s')" % k)
+                        if stop(): return
+                        n = g.locator('.chs button').count(); g.locator('.chs button').nth(min(pick, n - 1)).click(); g.wait_for_timeout(60)
+                chat('text', lambda: 's=text' not in g.url); chat('talk', lambda: g.locator('.lc.tap').count()); txt('talk'); g.click('.lc'); g.wait_for_selector('.cst'); txt('pitch'); g.click('.cta [data-n]'); txt('letter'); g.click('[data-sig]'); g.click('[data-adopt]'); g.wait_for_selector('.pay'); txt('pay'); g.click('[data-paid]'); g.wait_for_selector('.pdd'); txt('paid'); g.click('.pdd [data-n]'); chat('setup', lambda: g.locator('.lc.tap').count()); txt('setup'); g.click('.lc')
+                txt('access'); [(g.click(f'[data-ac={k}]'), txt('ac_' + k), g.click('[data-done]'), g.wait_for_selector('.wkm'), txt('in_' + k), g.click('#wke [data-ac]')) for k in g.eval_on_selector_all('[data-ac]', 'l=>l.map(x=>x.dataset.ac)')]; ok('All set' in g.inner_text('#scr'), f'{nm}: every key can be done'); g.click('#scr .yes[data-n]'); txt('day'); g.click('#nx'); txt('month')
+                hlth = kind == 'clinic' or kind == 'miss' and not pick; no = r'undefined|\bnull\b|(?i:saving me|saved me|how should I|good size|&amp;|&lt;)' + ('' if hlth else r'|(?i:hipaa|patient|clinic|practice|doctor.s oath)') + ('' if kind == 'clinic' else r'|(?i:zenoti|morgan|artistry)')
+                bad1 = [(n, m) for n, t in seen for m in _r.findall(no, t)]; ok(not bad1, f'{nm}: nothing assumed, no form talk', bad1[:8]); g.close()
     # The public booking page, start to finish, with a pretend backend.
     if not ONLY or ONLY in 'book':
         import datetime as _d
