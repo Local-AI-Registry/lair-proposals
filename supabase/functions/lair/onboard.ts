@@ -846,6 +846,10 @@ export async function mailMate(to: string, subj: string, text: string) {
   if (!to || isTest(to)) return false; const num = herLine(), d = num.replace(/^\+1/, ""), tel = `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
   return !!await mailHtml([to], subj, `<div style="font:400 17px/1.55 Arial,Helvetica,sans-serif;color:#0B1A2E"><p style="margin:0 0 14px">${esc(text)}</p><p style="margin:0 0 14px">Can you text me back at <a href="sms:${num}">${tel}</a>? My phone won't let me text you until you've texted me once.</p><p style="margin:0">Zara</p></div>`, `${text}\n\nCan you text me back at ${tel}? My phone won't let me text you until you've texted me once.\n\nZara`);
 }
+// A real email a boss asked her to send. The boss is copied, so they can see it went and what it said.
+export async function mailNote(to: string, cc: string[], subj: string, text: string) {
+  return !!to && !!await mailHtml([to], subj, `<div style="font:400 17px/1.55 Arial,Helvetica,sans-serif;color:#0B1A2E">${text.split(/\n{2,}/).map((x) => `<p style="margin:0 0 14px">${esc(x).replace(/\n/g, "<br>")}</p>`).join("")}<p style="margin:0">Zara</p></div>`, `${text}\n\nZara`, "", cc.filter((x) => x && x !== to));
+}
 // Did a text slip by? A restart or a dropped webhook can lose one, and a person would just check their phone. Every few minutes
 // she asks the texting service what came in, and anything that isn't in her log goes through the same door as a live text.
 export async function missed(dry = false, back = 3 * 36e5): Promise<any> {

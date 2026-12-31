@@ -226,3 +226,4 @@ When Zara is missing something, she acts like a person: checks what's on file, t
 - **Talk to Zara** (`zara/call.js`) is a voice call on her page, for Steve and Aneesh. The voice is an ElevenLabs agent. It only knows what the page already shows (`facts()`), and it can't send or change anything. After hang-up, `call` in zara.ts keeps every line and passes real requests to `bossAI`, same as a typed message.
 - **In meetings:** a boss texts the link with "talk" or "speak". Recall opens `/zara/meet/?talk=1`, where a second ElevenLabs agent skips every turn unless someone says her name.
 - Not built: calls to a real phone number. The Blooio line is for texting.
+- **Emails a boss asks for:** task type `email` (`mailTask` in `zara.ts`): a real email, boss copied, no numbers that aren't in the facts. `onlyTrue` strips any "sent" from a reply when the work hasn't happened yet. On Dec 30, 2026 she told Steve an email went to Bridgette when she had only filed a document.
