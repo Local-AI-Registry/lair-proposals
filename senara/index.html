@@ -307,11 +307,9 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 #cmp .old{background:#fff;color:#8B8F96;text-align:center}
 #cmp .clip{position:absolute;top:0;right:0;bottom:0;width:50%;overflow:hidden}
 #cmp .new{left:auto;right:0;background:#0B142A;color:#fff}
-#cmp .imp{position:absolute;top:0;right:0;width:37.5em;height:50em;background:url(img/imprint.jpg) 50%/cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%);mask-image:linear-gradient(90deg,transparent,#000 9%)}
-#cmp .lit{position:absolute;top:-10em;right:-20em;width:50em;height:70em;background:radial-gradient(closest-side,rgba(150,200,255,.5),rgba(150,200,255,0));mix-blend-mode:color-dodge;opacity:.55;pointer-events:none;-webkit-animation:lit 11s ease-in-out infinite alternate;animation:lit 11s ease-in-out infinite alternate}
-@-webkit-keyframes lit{from{-webkit-transform:translate(-18em,-14em)}to{-webkit-transform:translate(6em,16em)}}
-@keyframes lit{from{transform:translate(-18em,-14em)}to{transform:translate(6em,16em)}}
-@media(prefers-reduced-motion:reduce){#cmp .lit{-webkit-animation:none;animation:none}}
+#cmp .imp{position:absolute;top:-1em;right:-1em;width:39em;height:52em}
+#cmp .imp i{position:absolute;top:0;left:0;right:0;bottom:0;display:block}
+#cmp .new:before{content:"";position:absolute;top:0;right:0;width:62em;height:100%;background:radial-gradient(50% 60% at 66% 45%,rgba(38,74,150,.75),rgba(38,74,150,0))}
 #cmp .hd{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#F0C368;box-shadow:0 0 20px #F0C368;pointer-events:none}
 #cmp .hd:after{content:"";position:absolute;top:50%;left:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#fff;box-shadow:0 0 0 7px rgba(240,195,104,.4),0 0 30px #F0C368}
 #cmp input{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
@@ -325,7 +323,7 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
    <div class="view">
     <div class="site old" aria-hidden="true"><div style="font-size:2em;letter-spacing:.3em;padding-top:1.6em">MED SPA</div><div style="font-size:1.3em;margin-top:1.2em">Home &nbsp; Services &nbsp; About &nbsp; Book</div><div style="background:#F4F5F6;margin:3em 8em 0;height:18em;padding-top:5em"><div style="font-size:3.4em;line-height:1.1">Reveal your best self</div><div style="font-size:1.5em;margin-top:.8em">Botox. Fillers. Laser.</div></div><div style="display:-webkit-flex;display:flex;margin:2em 7em"><div style="-webkit-flex:1;flex:1;background:#F4F5F6;height:12em;margin:1em"></div><div style="-webkit-flex:1;flex:1;background:#F4F5F6;height:12em;margin:1em"></div><div style="-webkit-flex:1;flex:1;background:#F4F5F6;height:12em;margin:1em"></div></div></div>
     <div class="clip" id="clip"><div class="site new" id="newsite" aria-hidden="true">
-     <div class="imp"></div><div class="lit"></div>
+     <div class="imp"><i class="rel"></i><i class="halo"></i><i class="pop"></i><i class="shine"></i></div>
      <img src="img/logo-white.png" alt="" style="position:absolute;left:28em;top:3em;width:12em">
      <div style="position:absolute;left:28em;top:9.8em;width:40em"><div style="font-weight:600;font-size:5.2em;line-height:1.02;letter-spacing:-.035em">Look good.<br>Feel good.</div><div style="font:italic 600 5.8em/1 Cormorant,Georgia,serif;color:#8FD9F0">Live life well.</div><div style="font-size:1.75em;margin-top:.8em;line-height:1.4;color:#C6D0E4">Chiropractic, med spa, hormones<br>and day spa in Peoria.</div><div style="display:inline-block;margin-top:1.5em;border:.12em solid #D9B061;border-radius:3em;padding:.7em 1.8em;color:#F0D190"><span style="font-size:1.5em">Book a visit</span></div></div>
      <div style="position:absolute;left:28em;width:33em;bottom:2.6em;display:-webkit-flex;display:flex"><div style="-webkit-flex:1;flex:1;height:6.8em;margin-right:1em;border-radius:.8em;background:url(img/therapy.jpg) 50% 30%/cover"></div><div style="-webkit-flex:1;flex:1;height:6.8em;margin-right:1em;border-radius:.8em;background:url(img/laser.jpg) 50% 30%/cover"></div><div style="-webkit-flex:1;flex:1;height:6.8em;border-radius:.8em;background:url(img/consult.jpg) 40% 20%/cover"></div></div>
@@ -388,12 +386,30 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 .steps .s:before{content:"";position:absolute;left:-49px;top:8px;width:14px;height:14px;border-radius:50%;background:#060C1B;border:2px solid #8FD9F0}
 .steps .s b{font-weight:600;color:#8FD9F0;font-size:17px}.steps .s h3{margin:2px 0 8px;font-size:30px}.steps .s p{color:#C0CFE3;margin:0}
 .steps .s.last{padding:0}.steps .s.last:before{border-color:#F0C368;background:#F0C368;box-shadow:0 0 22px #F0C368}
-.tall{position:-webkit-sticky;position:sticky;top:90px;height:640px;border-radius:26px;background:url(img/mermaid.jpg) 4% 0/auto 112%;background-position-y:0!important;box-shadow:0 40px 110px rgba(20,60,200,.4)}
-@media(max-width:860px){.tall{position:relative;top:0;height:auto;padding-bottom:88%;background-size:cover;background-position:50% 0!important;margin-bottom:8px}.steps{padding-left:38px}.steps .s:before{left:-39px}.steps .s h3{font-size:26px}}
+/* the mermaid is pressed into the page itself: transparent relief over the live background */
+#path{overflow:hidden;padding-top:150px}
+#mer{position:absolute;top:40px;left:50%;width:760px;margin-left:-790px;z-index:0;pointer-events:none}
+#mer .in1{position:relative;padding-bottom:133.33%;-webkit-animation:sway 13s ease-in-out infinite alternate;animation:sway 13s ease-in-out infinite alternate;-webkit-transform-origin:60% 40%;transform-origin:60% 40%}
+#mer .in1 i{position:absolute;top:0;left:0;right:0;bottom:0;display:block}
+#mer .glow{background:radial-gradient(30% 24% at 52% 66%,rgba(64,214,206,.34),rgba(64,214,206,0)),radial-gradient(29% 25% at 69% 62%,rgba(150,96,255,.3),rgba(150,96,255,0)),radial-gradient(38% 23% at 58% 26%,rgba(70,130,255,.26),rgba(70,130,255,0))}
+.rel{background:url(img/relief.webp) 0 0/100% 100% no-repeat;opacity:.9}
+/* only the colour shimmers: gold tail edge, scales, starfish */
+.pop{background:url(img/pops.webp) 0 0/100% 100% no-repeat;-webkit-animation:pulse 3.6s ease-in-out infinite alternate;animation:pulse 3.6s ease-in-out infinite alternate}
+.shine{-webkit-mask:url(img/pops.webp) 0 0/100% 100% no-repeat;mask:url(img/pops.webp) 0 0/100% 100% no-repeat;background:linear-gradient(115deg,rgba(255,255,255,0) 40%,rgba(190,255,248,.9) 46%,#fff 50%,rgba(255,226,160,.9) 54%,rgba(255,255,255,0) 60%) 100% 100%/300% 300% no-repeat;-webkit-animation:shine 5s ease-in-out infinite;animation:shine 5s ease-in-out infinite}
+.halo{background:url(img/pops.webp) 0 0/100% 100% no-repeat;-webkit-filter:blur(9px) saturate(1.6);filter:blur(9px) saturate(1.6);-webkit-animation:pulse 2.5s ease-in-out infinite alternate-reverse;animation:pulse 2.5s ease-in-out infinite alternate-reverse}
+@-webkit-keyframes pulse{from{opacity:.5}to{opacity:1}}@keyframes pulse{from{opacity:.5}to{opacity:1}}
+@-webkit-keyframes sway{from{-webkit-transform:rotate(-1.6deg) translateY(10px)}to{-webkit-transform:rotate(1.8deg) translateY(-12px)}}
+@keyframes sway{from{transform:rotate(-1.6deg) translateY(10px)}to{transform:rotate(1.8deg) translateY(-12px)}}
+@-webkit-keyframes shine{0%{background-position:100% 100%}70%,100%{background-position:0 0}}
+@keyframes shine{0%{background-position:100% 100%}70%,100%{background-position:0 0}}
+@media(max-width:1180px){#mer{left:0;margin-left:-150px;width:640px}}
+@media(max-width:860px){#path{padding-top:0;margin-top:-90px}#mer{top:0;left:50%;width:128vw;margin-left:-70vw}#mergap{height:149vw}.steps{padding-left:38px}.steps .s:before{left:-39px}.steps .s h3{font-size:26px}}
+@media(prefers-reduced-motion:reduce){#mer .in1,.pop,.halo{-webkit-animation:none;animation:none}.shine{display:none}}
 </style>
 <section id="path" class="g4" data-depth="760">
+ <div id="mer" role="img" aria-label="A mermaid pressed into the page, swimming up, with a gold edge on her tail"><div class="in1"><i class="glow"></i><i class="rel"></i><i class="halo"></i><i class="pop"></i><i class="shine"></i></div></div>
  <div class="wrap"><div class="row">
-  <div class="col c5 rv"><div class="tall" role="img" aria-label="The gold and teal tail from Senara's mermaid painting"></div></div>
+  <div class="col c5" id="mergap"></div>
   <div class="col c7"><div class="rv"><h2 style="margin-bottom:48px">What the first 90 days <em class="teal">would&nbsp;look&nbsp;like</em></h2></div>
   <div class="steps" id="steps"><div class="rail"><div id="fill"></div></div>
    <div class="s rv"><b>Wednesday, January 6</b><h3>We go through this together.</h3><p>Tell me what you love and what you don't. We can change any of&nbsp;it.</p></div>
@@ -481,7 +497,7 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
   <p>The seven names, seen December 30, 2026: your About page, your homepage title, your robot massage page title, your Google listing, YouTube, HealthHives, and a Humana provider directory that still says Kramer Chiropractic.</p>
   <p>The four ChatGPT questions were run once each with web search on, December 30, 2026.</p>
   <p>2.3% is the average share of AI visitors who become a lead or customer, from Ruler Analytics. LUXURGERY visits are Semrush estimates. The strategy canvas is from Blue Ocean Strategy by W. Chan Kim and Ren&eacute;e Mauborgne.</p>
-  <p>Photos and the mermaid painting are from experiencesenara.com. The pressed mermaid in the website idea is our own concept art, made with an AI image tool.</p>
+  <p>Photos and the mermaid painting are from experiencesenara.com. The pressed mermaid is our own concept art, made with an AI image tool.</p>
   <p>AI is evolving every day, and Local AI Registry's dedicated local AI research team is always figuring out the best approach.</p></div></details>
  <p style="margin-top:36px"><img src="img/lair-white.svg" alt="Local AI Registry" width="1867" height="233" style="width:200px;height:auto"></p>
  </div>
@@ -711,7 +727,7 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
   function fr(ms){w.requestAnimationFrame(fr);if(d.hidden||ms-lt<32)return;lt=ms;var T=ms/1000,sy=(w.pageYOffset||0)*.00012;x.clearRect(0,0,W,H);for(var i=0;i<n;i++){var m=M[i],yy=((m.y-T*m.v-sy*m.r)%1+1)%1,xx=m.x+Math.sin(T*.35+m.f)*.018;x.fillStyle='rgba('+m.c+','+(.2+.35*Math.abs(Math.sin(T*.6+m.f))).toFixed(2)+')';x.beginPath();x.arc(xx*W,yy*(H+20)-10,m.r,0,6.283);x.fill();}}
   w.requestAnimationFrame(fr);})();
  /* photos travel at their own speed */
- var px=[[all('.tall')[0],.16],[$('pbg'),.1]];
+ var px=[[$('pbg'),.1]];
  function para(){if(reduce)return;var vh=w.innerHeight;for(var i=0;i<px.length;i++){var r=px[i][0].getBoundingClientRect();if(r.bottom<-50||r.top>vh+50)continue;var k=(r.top+r.height/2-vh/2)/vh;px[i][0].style.backgroundPositionY=(42-k*px[i][1]*160)+'%';}
   var y=w.pageYOffset||0;if(y<vh){var h=all('#hero .t')[0];h.style.transform='translateY('+(y*.16)+'px)';h.style.opacity=w.innerWidth>860?Math.max(0,1-y/(vh*.8)):1;}}
  w.addEventListener('scroll',function(){w.requestAnimationFrame(para);},false);para();
