@@ -546,6 +546,11 @@ export async function codeIn(text: string): Promise<boolean> {
   const t = text.toLowerCase().replace(/\b(zero|oh|one|two|three|four|five|six|seven|eight|nine)\b/g, (w) => DIG[w]).replace(/(?<=\d)[\s,.-]+(?=\d)/g, ""), m = t.match(/(?<!\d)\d{4,8}(?!\d)/); if (!m) return false;
   const r = await blooV(`caller-ids/${encodeURIComponent(c.num)}/verify`, { code: m[0] }); await set("callerid", r.ok ? { num: c.num, ok: true, at: nowIso() } : { ...c, wrong: (c.wrong || 0) + 1 }); if (r.ok) await log({ kind: "todo", title: "My calls show my texting number now", body: "" }); return r.ok;
 }
+// A code sent by a machine, not a person. The phone service sends the same one twice, so the second copy landed as a new contact who'd get a
+// text at 9 (Steve, Dec 31, 2026). A machine never becomes a contact and never gets an answer. She notes it, without the code.
+export const machine = (t: string) => /\b(verification|security|one[- ]?time|log[- ]?in|sign[- ]?in|confirmation|access|passcode|otp)\b/i.test(t) && /\b(code|passcode|pin|otp)\b/i.test(t) && /(?<!\d)(\d{3}[- ]?\d{3}|\d{4,8})(?!\d)/.test(t) && /(don'?t|do not|never) (share|give)|did(n'?t| not) request|ignore this|expires?|valid for|to verify|(verification|security|login|sign-?in|one-?time|access|confirmation) (code|passcode|pin) (is|:)|is your/i.test(t);
+// When and where a letter was signed, from our clock and the signer's own connection, so a phone can't make it up.
+export async function stamp(ip: string, place: string): Promise<Any> { return { ok: true, at: nowIso(), ip: ip.slice(0, 45), place }; }
 const callsToday = async () => (await db.from("zara_state").select("k", { count: "exact", head: true }).like("k", "call:%").gte("at", new Date(Date.now() - DAY1).toISOString())).count || 0;
 const wsUrl = `${DAISY.replace("https", "wss")}/hooks/voice`;
 // Blooio tells us about every call. It can say the same thing 3 times, so the first one wins.
@@ -1222,6 +1227,8 @@ const CALLME = /^\s*(hey |hi )?(zara[, ]*)?(can you |could you |please )?(call|r
 export async function textIn(m: { from: string; text: string; id: string; gid: string; group: boolean; parts: string[]; name?: string; att?: Any[] }) {
   const known = await person({ phone: m.from });
   if (!m.group) {
+    if (known?.status === "robot") return;
+    if ((!known || known.role === "contact" && !known.name) && machine(m.text)) { await log({ kind: "todo", title: `A sign-in code came in from ${tel1(m.from)}`, body: "", ref: m.id || undefined }); return; }
     const p = known || await person({ phone: m.from, name: m.name }, { status: "met" });
     if (!p || !await log({ kind: "text_in", title: `${nm(p)} texted`, body: m.text, person_id: p.id, ref: m.id || undefined, data: m.att?.length ? { att: m.att } : {} })) return;
     await saveAtt(m);
@@ -3169,7 +3176,7 @@ export async function dash(b: Any, meRow: Any) {
   for (const e of blank) { const i = (invs || []).find((x: Any) => x.id === e.invite_id); if (i?.phone && !isTest(i.name)) await findPhotos(e, i.phone).catch((x) => console.log("photo", x)); }
   if (blank.length) { const { data: again } = await db.from("ob_events").select("id,data").in("id", blank.map((e: Any) => e.id)); for (const a of again || []) { const e = (sms || []).find((x: Any) => x.id === a.id); if (e) e.data = a.data; } }
   const M: Any = {}; for (const m of mems || []) M[m.invite_id] = m.mem || {};
-  const P: Any[] = (people || []).map((p: Any) => ({ ...p, profile: { ...p.profile, sources: undefined } })), byInv: Any = {}; for (const p of P) if (p.invite_id) byInv[p.invite_id] = p;
+  const P: Any[] = (people || []).filter((p: Any) => p.status !== "robot").map((p: Any) => ({ ...p, profile: { ...p.profile, sources: undefined } })), byInv: Any = {}; for (const p of P) if (p.invite_id) byInv[p.invite_id] = p;
   for (const i of invs || []) {
     if (i.archived || isTest(i.name)) continue; let p = byInv[i.id] || P.find((x) => x.phone && [i.phone, i.profile?.held?.phone].some((y: Any) => y && normPhone(String(y)) === x.phone));
     if (!p) { p = { id: "i:" + i.id, name: i.name, role: "rep", status: "started", phone: i.phone, email: i.email, profile: {}, mood: {}, mem: {} }; P.push(p); }

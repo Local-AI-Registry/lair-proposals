@@ -1,5 +1,5 @@
 // Team onboarding routes (/ob-*) for the lair function. Imported by index.ts.
-import { codeIn, peek, book, bookText, resumePub, callEvent, called, daisyPub, connectUrl, groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, owes, setNow, textIn, tick, wonderFor } from "./zara.ts";
+import { codeIn, stamp, peek, book, bookText, resumePub, callEvent, called, daisyPub, connectUrl, groupsOf, catchBreath, hersKind, mayThink, offNote, duty, photosIn, keepPhotos, look, photoTag, SEE, cardToo, setClip, hold, onRelease, STOPS, working, sharedFile, review, jobPosts, layla, appPage, searchIsOff, LATER, laterForRep, meetKey, meetLine, briefFor, connected, cronKey, dash, isBossPhone, owes, setNow, textIn, tick, wonderFor } from "./zara.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 export const env = (k: string) => Deno.env.get(k) || "";
 export const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
@@ -2274,6 +2274,7 @@ Return only JSON: {"replies":["...","...","..."]} with three different options: 
   if (route === "ob-jobs") return json(req, { jobs: await jobPosts(String(url.searchParams.get("j") || "")) });
   if (route === "ob-layla") { const r = await layla(JSON.parse((await req.text()) || "{}"), clientIp(req)); return json(req, r, r.error ? 400 : 200); }
   if (route === "ob-zara-peek") { const r = await peek(JSON.parse((await req.text()).slice(0, 2000) || "{}"), clientIp(req)); return json(req, r, r.error ? 400 : 200); }
+  if (route === "ob-zara-stamp") { const ip = clientIp(req), g = await geo(ip, req).catch(() => ({ city: "", region: "", country: "" })); return json(req, await stamp(ip, [g.city, g.region].filter(Boolean).join(", "))); }
   if (route === "ob-zara-book") { const r = await book(JSON.parse((await req.text()).slice(0, 4000) || "{}"), clientIp(req)); return json(req, r, r.error ? 400 : 200); }
   if (route === "ob-zara-file") { const f = await sharedFile(String(url.searchParams.get("k") || "")); return json(req, f || { error: "This page isn't here anymore." }, f ? 200 : 404); }
   if (route === "ob-zara-meet") {

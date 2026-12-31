@@ -114,7 +114,7 @@ function convo(p, T0) {
     if (x.g === 'text') return top + `<div class="phb kv0"><p class="o no">${x.body.replace(/<\/?p[^>]*>/g, '')}</p><small class="rt bad">${esc(x.title)}</small></div>`;
     if (x.e) return top + evc(['mail', 'bl'], x.e.data?.subject || '(no subject)', `${x.in ? `Email from ${n}` : `Emailed to ${n}`}, ${clockz(x.at)}`, x.h);
     return top + evc(x.icon, x.title, clockz(x.at), x.body); }).join('');
-  return `${h || `<p class="empty">${p.held ? 'Zara hasn’t said hello yet.' : 'Nothing said yet.'}</p>`}${inv(p) && !DT[inv(p).id] ? '<p class="empty">Loading the rest</p>' : ''}${h ? `<p class="kday kz">Times are Pacific.${z?.off ? ` ${esc(n)} is ${Math.abs(z.off)} ${Math.abs(z.off) === 1 ? 'hour' : 'hours'} ${z.off > 0 ? 'ahead' : 'behind'}.` : ''}</p>` : ''}`;
+  return `${h || `<p class="empty">${p.held ? 'Zara hasn’t said hello yet.' : 'Nothing said yet.'}</p>`}${inv(p) && !DT[inv(p).id] ? '<p class="empty">Loading the rest</p>' : ''}${h ? `<p class="kday kz">Times are Pacific.${z?.off ? ` ${p.name ? esc(n) + ' is' : 'They’re'} ${Math.abs(z.off)} ${Math.abs(z.off) === 1 ? 'hour' : 'hours'} ${z.off > 0 ? 'ahead' : 'behind'}.` : ''}</p>` : ''}`;
 }
 const evs = p => p.group ? [] : D.feed.filter(e => e.person_id === p.id || p.invite_id && e.data?.inv === p.invite_id).reverse();
 const toEnd = () => { const b = box1(); if (b) b.scrollTop = b.scrollHeight; };
