@@ -146,8 +146,9 @@ function payroll(D, h) {
   return head('Payroll', 'What she costs, and when she worked.') + `<article class="slip"><header><div><h2>Payslip</h2><p>${h.T(Date.now(), { month: 'long', year: 'numeric' })}</p></div><p class="slc"><b>Local AI Registry</b>Irvine, California</p></header>
   <dl class="slw"><div><dt>Employee</dt><dd>Zara Fontaine</dd></div><div><dt>Job</dt><dd>Director of Sales Ops</dd></div><div><dt>Type</dt><dd>Hourly</dd></div><div><dt>Pay rate</dt><dd>${money(PAY.rate)} an hour</dd></div></dl>
   <table><caption>Pay</caption><tbody>${r('Regular hours', money(rg), `${hrs} hours at ${money(PAY.rate)}. Weekdays, 9 to 5.`)}${r('Overtime', money(og), `${ot} hours at ${money(PAY.rate)}. Nights and weekends, same $${PAY.rate}.`)}</tbody></table>
+  ${window.LumisCV?.costBlock && LumisCV.PEOPLE.some(x => x.id === 'zara') ? LumisCV.costBlock(LumisCV.PEOPLE.find(x => x.id === 'zara')) : ''}
   ${mkt()}
-  <section class="nil"><h3>What a person costs on top</h3><p>Zara’s price for every one is $0.</p>${zero.map(g => `<table><caption>${g[0]}</caption><tbody>${g[1].map(x => Array.isArray(x) ? r(x[0], '$0.00', x[1]) : r(x, '$0.00')).join('')}</tbody></table>`).join('')}</section>
+  <details class="allz"><summary>See everything you don’t pay for</summary><section class="nil">${zero.map(g => `<table><caption>${g[0]}</caption><tbody>${g[1].map(x => Array.isArray(x) ? r(x[0], '$0.00', x[1]) : r(x, '$0.00')).join('')}</tbody></table>`).join('')}</section></details>
   <table class="slt"><tbody>${r('Monthly pay', money(gross))}${r('Your discount', money(-gross))}</tbody></table>
   <div class="cpn"><strong>100% off</strong><div><b>Your discount card</b><span>Covers all of Zara’s pay.</span></div></div>
   <div class="due"><span>You pay this month</span><strong>$0.00</strong></div></article>

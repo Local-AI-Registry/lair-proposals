@@ -45,3 +45,6 @@ html.lt-lock{overflow:hidden}
 }
 @keyframes ltu{from{transform:translateY(40px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.lt-p{animation:none}}
+
+/* on a tablet the page says its own name right below, so the bar keeps only the logo */
+@media(min-width:760px) and (max-width:1180px){.lt:has(.za) .lt-l span{display:none}}.lt-l b{flex:none}

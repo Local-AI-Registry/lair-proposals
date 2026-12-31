@@ -8,7 +8,7 @@
 // Money: every AI call is logged in ob_ai_usage. She earns $0.25 each hour, day and night, and unused money carries
 // forward, up to $2. Work she starts herself stops when it is spent. On top of that sits a hard monthly cap ($25 unless a
 // boss changes it). At the cap every AI call of hers stops, and she tells people she's off until the 1st (see duty()).
-import { zaraMail, oldLinePeople, sayMoved, sameOne, aiAsk, places, aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsHeld, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem, cleanTerms, wake, missed, mailMate, mailNote, needsMoney, trip, heal, receipts, herLine, isHers, ownLine, lineKeys, hookUp } from "./onboard.ts";
+import { zaraMail, oldLinePeople, sayMoved, fromOld, sameOne, aiAsk, places, aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsHeld, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem, cleanTerms, wake, missed, mailMate, mailNote, needsMoney, trip, heal, receipts, herLine, isHers, ownLine, lineKeys, hookUp } from "./onboard.ts";
 
 type Any = any;
 const J = (t: string) => { try { return JSON.parse(String(t || "").replace(/^[\s\S]*?```(?:json)?\s*([\s\S]*?)```[\s\S]*$/, "$1").replace(/^[^{[]*/, "").replace(/[^}\]]*$/, "")); } catch { return null; } };
@@ -2756,14 +2756,14 @@ export function withSorry(text: string, mail = false, d = PT()): string {
   const y = sorry(d, mail), t = String(text || "").trim(); if (!y || !t || /\bsorry (for|to)\b/i.test(t.slice(0, 160))) return t; const m = t.match(/^((?:[Hh]ey|[Hh]i|[Hh]ello)(?: there)?(?:,? [A-Z][\w'.-]*)?)\s*[,!.\u2026]*\s*/);
   const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1); return m && m[1].length < 40 ? `${m[1]}, ${y}! ${cap(t.slice(m[0].length))}` : `${cap(y)}! ${t}`;
 }
-const MOVED = "Hey {first}, it's Zara from Local AI Registry. Happy New Year! This is my new number, so please use this one from now on. Text me back here and I'll send you my contact card.";
+const MOVED = "Hey {first}, it's Zara from Local AI Registry. Happy New Year! I have a new number, (858) 415-0652. Here's my new contact card... save it and text me there from now on.", MOVED2 = "Hey {first}, it's Zara from Local AI Registry. Happy New Year! This is my new number, so please use this one from now on. Text me back here and I'll send you my contact card.";
 async function movedList() {
   const ph = await oldLinePeople(), q = ph.length ? ph : ["x"], [{ data: P }, { data: I }, { data: C }] = await Promise.all([db.from("zara_people").select("*").in("phone", q), db.from("ob_invites").select("id,name,phone,archived").in("phone", q), db.from("zara_state").select("k,v").like("k", "cold:%").limit(1000)]), done = await get("movedsay", {}), hi = new Set((C || []).filter((x: Any) => x.v?.hi).map((x: Any) => x.k.slice(5)));
   return ph.map((x) => { const p: Any = (P || []).find((y: Any) => y.phone === x), i: Any = (I || []).find((y: Any) => y.phone === x && !y.archived), name = p?.name || i?.name || ""; return { phone: x, p, name, skip: p?.opted_out ? "asked for no texts" : !name ? "no name on file" : isTest(name) ? "test" : done[x] || hi.has(x) ? "already told" : "" }; });
 }
 async function sendMoved(text: string): Promise<Any> {
   const go = (await movedList()).filter((x) => !x.skip), done = await get("movedsay", {}), res: Any = { sent: [], failed: [], left: 0 }, t0 = Date.now();
-  for (const x of go) { if (Date.now() - t0 > 50e3) { res.left++; continue; } const t = human(text.replace(/\{first\}/g, firstName(x.name)), 500), ok = await sayMoved(x.phone, t); await log({ kind: ok ? "text_out" : "failed", title: ok ? `Texted ${x.name}` : `Couldn't text ${x.name}`, body: t, person_id: x.p?.id || null, data: { by: "auto", moved: true } }); if (ok) { done[x.phone] = nowIso(); await set("movedsay", done); } res[ok ? "sent" : "failed"].push(x.name); }
+  for (const x of go) { if (Date.now() - t0 > 50e3) { res.left++; continue; } const f1 = (y: string) => human(y.replace(/\{first\}/g, firstName(x.name)), 500), t = f1(text), ok = await sayMoved(x.phone, t, f1(MOVED2)); await log({ kind: ok ? "text_out" : "failed", title: ok ? `Texted ${x.name}` : `Couldn't text ${x.name}`, body: t, person_id: x.p?.id || null, data: { by: "auto", moved: true, card: ok === "old", via: ok } }); if (ok) { done[x.phone] = nowIso(); await set("movedsay", done); } res[ok ? "sent" : "failed"].push(x.name); }
   return res;
 }
 // A boss said yes to a time. Every tick checks. The yes is used up first, so it can't go twice.
@@ -2884,7 +2884,7 @@ export async function dash(b: Any, meRow: Any) {
   if (b.action === "share") if (b.link) { const f = await fileOf(b.id); if (!f || !boss) return { error: "That file isn't here." }; return { ok: true, url: await shareLink(f.id, "link", [TEAM_PHONES.steve.name, TEAM_PHONES.aneesh.name]) }; }
   if (b.action === "card") {
     if (!boss) return { error: "Only Steve and Aneesh can do this." };   // fix the name and face on her texts, then send this boss her new card
-    const r = await syncName(); await set("card", { v: r.ok ? CARD_V : "", ...r, at: nowIso() }); const bp = await person({ email: String(meRow.email).toLowerCase() }), sent = !!bp && await textPerson(bp, "Here's my card... save it and you're all set.", "auto", true);
+    const r = await syncName(); await set("card", { v: r.ok ? CARD_V : "", ...r, at: nowIso() }); const bp = await person({ email: String(meRow.email).toLowerCase() }), hi1 = "Here's my new card... save it, and text me there from now on.", old = !!bp?.phone && b.old === true && await fromOld(bp.phone, hi1), sent = old || !!bp && await textPerson(bp, "Here's my card... save it and you're all set.", "auto", true); if (old) { await log({ kind: "text_out", title: `Texted ${nm(bp)}`, body: hi1, person_id: bp.id, data: { by: "auto", card: true, via: "old" } }); return { ok: true, said: "Sent her card from her old number." }; }
     const held = smsHeld(); return { ok: true, held, said: held ? "Her card is ready. Text her once on the new number and it comes right back." : r.ok ? "Her name and photo are updated." : `Her name didn't update: ${r.why}`, before: r.before, after: r.after, why: r.why, sent };
   }
   if (b.action === "cap") { const n = Math.round(Number(b.usd)); if (!CAPS.includes(n)) return { error: "Pick one of the amounts. Nothing changed." }; await setCap(n, meRow.name || "A boss"); return { ok: true, said: `Saved. She stops at $${n} a month.` }; }

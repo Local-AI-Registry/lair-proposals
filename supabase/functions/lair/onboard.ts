@@ -1012,8 +1012,20 @@ export async function smsSend(to: string, body: string, card = false, tries = 1,
 }
 // Everyone who only knows her old number and hasn't written to the new one yet.
 export async function oldLinePeople(): Promise<string[]> { await wayTo("+15550000000").catch(() => null); const { data } = await db.from("zara_state").select("v").eq("k", "line").maybeSingle(); return data?.v?.stay || []; }
-// The "this is my new number" text. Her card waits, and goes out by itself the moment they write back (the texting service blocks cards before that).
-export async function sayMoved(to: string, text: string): Promise<boolean> { await db.from("zara_state").upsert({ k: "cold:" + to, v: { ...(await coldOf(to)), hi: true, card: true }, at: new Date().toISOString() }); return await smsSend(to, text, false, 1); }
+// Her old number can still send her card, because those chats already exist there. So the goodbye goes out from the old number with
+// the new card on it, and the card can be tapped right away (Steve, Dec 31, 2026). If the old number can't, the new one says it in words.
+export async function fromOld(to: string, text: string, card = true): Promise<boolean> {
+  if (/\+1555\d{7}/.test(to)) { console.log("dry-run old line", to); return !/FAILTEST/.test(text); }
+  const k = env("BLOOIO_KEY"); if (!k || lineKeys().length < 2 || !/^\+1\d{10}$/.test(to)) return false;
+  const h = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(to + "|old|" + text)))).slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
+  const r = await fetch(`https://api.blooio.com/v2/api/chats/${encodeURIComponent(to)}/messages`, { method: "POST", headers: { authorization: `Bearer ${k}`, "content-type": "application/json", "idempotency-key": "old-" + h }, body: JSON.stringify({ text, ...(card ? { attachments: [{ url: "https://wuizvwjkxszawqvutceu.supabase.co/functions/v1/lair/ob-vcard?v=" + CARD_V, name: "Zara Fontaine.vcf" }] } : {}) }) }).catch(() => null);
+  if (!r?.ok) console.log("old line said no", r?.status, r ? (await r.text().catch(() => "")).slice(0, 300) : ""); return !!r?.ok;
+}
+export async function sayMoved(to: string, text: string, plain = ""): Promise<string> {
+  const c = await coldOf(to), save = (v: any) => db.from("zara_state").upsert({ k: "cold:" + to, v: { ...c, hi: true, ...v }, at: new Date().toISOString() });
+  if (await fromOld(to, text)) { await save({ card: false }); return "old"; }
+  await save({ card: true }); return await smsSend(to, plain || text, false, 1) ? "new" : "";
+}
 const obHookKey = async () => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ob-hook|" + env("BLOOIO_KEY"))))).slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
 export async function hookUp() {
   const r = await fetch("https://api.blooio.com/v4/webhooks", { method: "POST", headers: { authorization: `Bearer ${lineKey()}`, "content-type": "application/json" },
