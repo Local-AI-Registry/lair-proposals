@@ -72,6 +72,14 @@ body = r'''
                     elif do: do(g)
                 r = g.evaluate(CHK); g.screenshot(path=f'/tmp/s/{w}_{name}.png', full_page=w < 760); ok(not r and not g.errs, f'{w} {name} looks right', [r[:8], g.errs[:2]]); g.close()
             except Exception as e: ok(False, f'{w} {name} opens', str(e).split('\n')[0][:200]); g.close()
+    # What a person costs opens on a normal 40-hour week with $0 overtime, and the slider adds the rest (Steve, Dec 31, 2026).
+    if not ONLY or ONLY in 'cost':
+        for w, h in SZ:
+            g = b.new_page(viewport=dict(width=w, height=h)); g.route('**/*', lambda r: (lambda f: r.fulfill(path=f) if os.path.exists(f) else r.fulfill(status=404))((lambda f: f + 'index.html' if f.endswith('/') else f)(SITE + r.request.url[9:].split('?')[0])) if r.request.url.startswith('http://s/') else r.abort())
+            g.goto('http://s/hire/?step=3'); g.wait_for_selector('.cst'); T = lambda: g.inner_text('.cst'); t0 = T(); ok('full-time person costs' in t0 and '$443' not in t0 and g.inner_text('[data-cot] td') == '$0', f'{w} cost opens at 40 hours, $0 overtime', t0[:120])
+            for hrs in (60, 168):
+                g.locator('.chr input').evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}", hrs); g.wait_for_timeout(250); r = g.evaluate(CHK); g.locator('.cst').screenshot(path=f'/tmp/s/{w}_cost{hrs}.png'); ok(not r, f'{w} cost at {hrs} looks right', r[:6])
+            ok('$443,181' in g.inner_text('.cst h3') and g.inner_text('.ct1 td') == '$443,181', f'{w} cost reaches the full number', T()[:120]); g.close()
 print('ALL PASS' if not bad else f'{bad} FAILED'); sys.exit(1 if bad else 0)
 '''
 exec(compile(head + body, 'look', 'exec'))
