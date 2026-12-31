@@ -50,6 +50,13 @@ with sync_playwright() as p:
     for sel in ('#tile', '.zt h2', '#zwh'):
         g = page(dash(), 'zara/'); g.click(sel, position=dict(x=20, y=8)); g.wait_for_timeout(300); ok(g.inner_text('#room h2 >> nth=0') == 'Work habits' and g.locator('#ovs .mo').count() == 1 and g.locator('#hrS').count() == 1 and not g.errs, f'{sel} opens Work habits', g.errs); g.close()
     g = page(dash(), 'zara/?v=resume'); ok(g.locator('#hrS').count() == 0 and g.locator('[data-skadd]').count() == 2, 'The resume takes new skills and has no hours'); g.click('[data-skadd=skill]'); ok(g.is_visible('#skn'), 'Add expertise opens a form'); g.close()
+    # phones: menus open on top of everything, nothing floats over buttons, and the 2 new alerts show in the same places
+    d = dash(); d['can'] = [dict(id='phone', name='Phone calls', t='My phone is out of credit', why='Add some.', on=False, urgent=True, btn='Add credit', link='https://x')]; d['unseen'] = [dict(inv='i1', pid=d['people'][0]['id'], name='Pat Lane', line='Text arrived, not marked read. Email arrived.', lost=False, bad=False)]
+    for w, h in ((390, 844), (360, 640), (820, 1180)):
+        g = page(d, 'zara/', w); g.set_viewport_size(dict(width=w, height=h)); t = g.inner_text('#mine'); ok('My phone is out of credit' in t and 'Pat hasn’t opened the link' in t and g.inner_text('.gd .lt-n') == '2', f'{w} credit and unopened links are under Needs you', t)
+        for k in ('apps', 'me'):
+            g.click(f'[data-pop={k}]'); g.wait_for_timeout(400); r = g.evaluate("(()=>{const p=document.querySelector('.lt-p'),b=p.getBoundingClientRect(),hit=(x,y)=>p.contains(document.elementFromPoint(x,y));return{top:hit(b.x+b.width/2,b.y+20),mid:hit(b.x+20,b.y+b.height/2),low:hit(b.x+b.width/2,b.bottom-20),side:b.x>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1&&b.top>=0}})()"); ok(all(r.values()), f'{w} {k} menu is on top, whole', r); g.mouse.click(5, 5) if w < 760 else g.keyboard.press('Escape'); g.wait_for_timeout(100); ok(not g.is_visible('.lt-p'), f'{w} {k} menu closes')
+        g.goto('http://s/zara/?v=needs'); g.wait_for_function("document.querySelector('#gate').hidden"); g.wait_for_timeout(700); ok(g.locator('[data-hush]').count() == 1 and (w > 759 or not g.locator('#desk.flt:visible').count()), f'{w} nothing floats over the buttons on a phone'); ok(g.evaluate('document.documentElement.scrollWidth') <= w, f'{w} fits'); g.close()
     # her wave: the film has to be what you see in the doorway, not something playing under the still
     for w, h in ((1440, 900), (390, 844)):
         g = page(dash(), 'zara/', w); g.set_viewport_size(dict(width=w, height=h))

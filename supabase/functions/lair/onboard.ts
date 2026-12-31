@@ -33,12 +33,14 @@ async function wayTo(to: string): Promise<Way> {
   if ((r?.messages || []).some((m: any) => normPhone(String(m.internal_id || "")) === NEW_LINE)) { await save({ ...v, stay: v.stay.filter((x: string) => x !== to) }); return { keys: [all[0]], just: true }; }
   return { keys: [all[0]], cold: true };
 }
-type Cold = { hi?: boolean; links?: string[]; card?: boolean };
+type Cold = { hi?: boolean; fresh?: boolean; links?: string[]; card?: boolean };
 const coldOf = async (to: string): Promise<Cold> => (await db.from("zara_state").select("v").eq("k", "cold:" + to).maybeSingle()).data?.v || {};
 // What waits for them, sent once they've written to the new number. Deleting the row first means it can never go twice.
 async function warm(to: string) {
   const c = await coldOf(to); if (!c.hi || (await wayTo(to)).cold) return;
   const { data } = await db.from("zara_state").delete().eq("k", "cold:" + to).select("v"); const h: Cold = data?.[0]?.v || {};
+  // Someone new gets their link and card from the hello that answers their first text, so it isn't sent twice.
+  if (h.fresh) { const { data: iv } = await db.from("ob_invites").select("id").eq("phone", to).eq("archived", false).limit(1); if (iv?.[0] && !(await db.from("ob_events").select("id", { count: "exact", head: true }).eq("invite_id", iv[0].id).eq("type", "sms_out").eq("data->>card", "true")).count) return; }
   if (h.links?.length || h.card) await smsSend(to, h.links?.length ? `Here you go... ${h.links.join("\n")}` : "Here's my card so you can save me.", !!h.card, 3);
 }
 export const token = () => crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
@@ -197,6 +199,18 @@ async function geminiOnce(kind: string, body: any, model: string, wait = 0): Pro
   if (!ok && !noSearch && /prepay|prepaid|credit|depleted|payment/i.test(err || "") && !/exceeded your current quota/i.test(err || "")) await aiAlert("depleted", `Gemini stopped working: ${err}`);
   const text = ok ? (j.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join("") : "";
   return { ok, text, j };
+}
+// 1 place for "something she pays for stopped". Any refused call lands here, so Needs you shows it and nobody finds out by trying.
+// It clears by itself the next time that service says yes.
+const MONEY = /\b402\b|insufficient|out of credit|credit|balance|payment|prepa(y|id)|top.?up|billing|quota|over (its|your) plan/i;
+export const needsMoney = (status: number, err: string) => status === 402 || (status >= 400 || !status) && MONEY.test(err) && !/content_restricted|before the recipient|streak/i.test(err);
+export async function trip(id: string, why = "credit") {
+  const { data } = await db.from("zara_state").select("v").eq("k", "broke").maybeSingle(), v: any = data?.v || {}; if (v[id]) return;
+  await db.from("zara_state").upsert({ k: "broke", v: { ...v, [id]: { at: new Date().toISOString(), why: why.slice(0, 200) } }, at: new Date().toISOString() });
+}
+export async function heal(id: string) {
+  const { data } = await db.from("zara_state").select("v").eq("k", "broke").maybeSingle(), v: any = data?.v || {}; if (!v[id]) return;
+  delete v[id]; await db.from("zara_state").upsert({ k: "broke", v, at: new Date().toISOString() });
 }
 async function aiAlert(kind: string, detail: string) {
   // At most one alert of each kind every 12 hours.
@@ -707,6 +721,7 @@ async function mailHtml(to: string | string[], subject: string, html: string, te
   if (isTest(subject) || isTest(String(to))) return true;
   const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env("RESEND_KEY"), "content-type": "application/json" },
     body: JSON.stringify({ from: OB_FROM(), to, subject, html, text, ...(replyTo?.length ? { reply_to: replyTo } : {}), ...(cc.length ? { cc } : {}) }) }).catch(() => null);
+  if (r?.ok) await heal("mail").catch(() => null); else if (r) { const e = await r.clone().text().catch(() => ""); if (needsMoney(r.status, e)) await trip("mail", e).catch(() => null); }
   return !!r && r.ok;
 }
 const deskLinux = (ua: string) => /Linux/.test(ua) && !/Android/.test(ua), robot = (ua: string, tz: string) => /Headless|bot\b|crawl|spider|preview|python|curl/i.test(ua) || (deskLinux(ua) && /^(UTC|Etc\/|)/.test(tz) && !/^[A-Z][a-z]+\/[A-Z]/.test(tz.replace(/^Etc\/.*/, "")));
@@ -747,6 +762,29 @@ export async function mailBack() {
     await new Promise((y) => setTimeout(y, 600));
   }
   return { ok: true, found, missing, seen: all.length, oldest: all.length ? all[all.length - 1].created_at : "", why };
+}
+// Did it arrive? Resend says delivered, bounced or marked as spam for each email. The texting service says delivered, and read if
+// their phone shares that. Checked for everyone who has a package and never opened it. Kept in zara_state "seen", by invite.
+export async function receipts(list: any[]): Promise<Record<string, any>> {
+  const { data: st } = await db.from("zara_state").select("v").eq("k", "seen").maybeSingle(), old: any = st?.v || {}, out: any = {}; if (!list.length) return out;
+  const from = Math.min(...list.map((i) => Date.parse(i.sent_at))) - 36e5, mails: any[] = []; let after = "", sees = false;
+  for (let n = 0; n < 5 && env("RESEND_KEY"); n++) {
+    const r = await fetch(`https://api.resend.com/emails?limit=100${after ? "&after=" + after : ""}`, { headers: { authorization: "Bearer " + env("RESEND_KEY") }, signal: AbortSignal.timeout(12000) }).catch(() => null), j: any = r?.ok ? await r.json().catch(() => null) : null;
+    if (!Array.isArray(j?.data)) break; sees = true; mails.push(...j.data); if (!j.has_more || !j.data.length || Date.parse(j.data.at(-1).created_at) < from) break; after = j.data.at(-1).id; await new Promise((y) => setTimeout(y, 600));
+  }
+  const RANK2 = ["queued", "scheduled", "sent", "delivery_delayed", "delivered", "opened", "clicked"], BAD = ["bounced", "complained", "failed", "suppressed", "canceled"];
+  for (const i of list) {
+    const em = String(i.email || "").toLowerCase(), mine = em ? mails.filter((m) => (Array.isArray(m.to) ? m.to : [m.to]).some((t: any) => String(t).toLowerCase().includes(em)) && Date.parse(m.created_at) >= Date.parse(i.sent_at) - 36e5).map((m) => String(m.last_event || "sent")) : [];
+    const good = mine.filter((x) => !BAD.includes(x)).sort((a, b) => RANK2.indexOf(b) - RANK2.indexOf(a))[0], mail = !em ? "none" : good && RANK2.indexOf(good) >= 4 ? good : mine.find((x) => BAD.includes(x)) || good || (sees && !i.email_sent ? "failed" : old[i.id]?.mail || (i.email_sent ? "sent" : "failed"));
+    const { data: ev } = await db.from("ob_events").select("type,at,data").eq("invite_id", i.id).eq("sid", "sms").order("at", { ascending: true }).limit(200), one = (ev || []).filter((e: any) => !e.data?.group), has = (t: string) => one.some((e: any) => e.type === t);
+    let text = !i.phone ? "none" : has("sms_in") ? "answered" : has("sms_read") ? "read" : has("sms_delivered") ? "delivered" : has("sms_out") ? "sent" : has("sms_fail") ? "failed" : "none";
+    if (["sent", "delivered"].includes(text)) for (const k of lineKeys()) {
+      const m = await fetch(`https://api.blooio.com/v2/api/chats/${encodeURIComponent(normPhone(i.phone))}/messages?direction=outbound&limit=10`, { headers: { authorization: `Bearer ${k}` }, signal: AbortSignal.timeout(8000) }).then((x) => x.ok ? x.json() : null).catch(() => null), S = (m?.messages || []).map((x: any) => x.time_read ? "read" : String(x.status || (x.time_delivered ? "delivered" : "")).toLowerCase());
+      if (S.includes("read")) text = "read"; else if (S.includes("delivered")) text = "delivered"; else if (S.length && S.every((x: string) => x === "failed")) text = "failed"; if (S.length) break;
+    }
+    out[i.id] = { mail, text, link: one.some((e: any) => e.type === "sms_out" && /\/join\//.test(String(e.data?.text || ""))), at: new Date().toISOString(), told: old[i.id]?.told || "", hush: old[i.id]?.hush || "" };
+  }
+  await db.from("zara_state").upsert({ k: "seen", v: out, at: new Date().toISOString() }); return out;
 }
 // Every email to a partner goes on their timeline, sent or not.
 export async function mailPerson(inv: any, subject: string, html: string, text: string, replyTo: string | string[] = "", cc: string[] = []) {
@@ -903,7 +941,7 @@ export async function syncName(): Promise<{ ok: boolean; before: string; after: 
   const p = await fetch(U, { method: "PUT", headers: H, body: JSON.stringify({ first_name: "Zara", last_name: "Fontaine", avatar, sharing: { enabled: true, audience: 1, name_format: 0 } }) }).catch(() => null);
   return { ok: !!p?.ok, before, after: await read(), why: p?.ok ? "" : `${p?.status || "no answer"} ${p ? (await p.text().catch(() => "")).slice(0, 240) : ""}` };
 }
-export async function smsSend(to: string, body: string, card = false, tries = 1): Promise<boolean> {
+export async function smsSend(to: string, body: string, card = false, tries = 1, plain = false): Promise<boolean> {
   LAST_SMS_ERR = "";
   body = smsLinks(body);
   if (!to) { LAST_SMS_ERR = "no phone"; return false; }
@@ -911,12 +949,12 @@ export async function smsSend(to: string, body: string, card = false, tries = 1)
   if (env("BLOOIO_KEY")) {
     // A group started on the old line only has the old line in it, so for groups that one is tried second.
     const way = await wayTo(to).catch(() => ({ keys: [lineKey()] } as Way)), keys = way.keys, said = body; let key = keys[0], wait: Cold | null = null;
-    if (way.cold) {
+    if (way.cold || plain) {
       const c = await coldOf(to), links = body.match(/https?:\/\/\S+/g) || [];
-      wait = { hi: true, links: [...new Set([...(c.links || []), ...links])].slice(-5), card: c.card || card }; card = false;
+      wait = { hi: true, ...(way.cold ? {} : { fresh: true }), links: [...new Set([...(c.links || []), ...links])].slice(-5), card: c.card || card }; card = false;
       if (links.length) body = body.replace(/https?:\/\/\S+/g, "").replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/[\s:,.]+$/, "");
       const ask = links.length ? `ext me back here and I'll send you the link${links.length > 1 ? "s" : ""}` : "";
-      body = [body, !c.hi ? `It's Zara btw, this is my new number... ${ask ? "t" + ask : "save it and text me here from now on"}!` : ask ? `T${ask}.` : ""].filter(Boolean).join("\n\n");
+      body = [body, !c.hi && way.cold ? `It's Zara btw, this is my new number... ${ask ? "t" + ask : "save it and text me here from now on"}!` : ask ? `T${ask}.` : ""].filter(Boolean).join("\n\n");
     }
     // iMessage (blue bubble) via Blooio; one idempotency key per recipient + text so retries don't double-send.
     const idem = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(to + "|" + body)))).slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -932,11 +970,14 @@ export async function smsSend(to: string, body: string, card = false, tries = 1)
     if (r && r.ok) {
       if (wait) await db.from("zara_state").upsert({ k: "cold:" + to, v: wait, at: new Date().toISOString() });
       if (way.just) await warm(to).catch((e) => console.log("warm", e));
-      return true;
+      await heal("text").catch(() => null); return true;
     }
     const err = r ? (await r.text().catch(() => "")).slice(0, 300) : "no response";
     console.log("blooio send failed", r?.status, err);
     LAST_SMS_ERR = `${r?.status || ""} ${err}`.trim();
+    if (needsMoney(r?.status || 0, r ? err : "")) await trip("text", err).catch(() => null);
+    // Someone new who never wrote back can't get a link or card yet. The words go without it, and the link waits for their reply.
+    if (tries <= 1 && !plain && !way.cold && /conversation_content_restricted/.test(err) && (card || /https?:\/\//.test(said))) return await smsSend(to, said, card, 1, true);
     // Right after their first reply Blooio can still treat the chat as new for a few seconds. Wait and try again.
     if (tries > 1 && /conversation_content_restricted/.test(err)) { await new Promise((ok) => setTimeout(ok, 4000)); return await smsSend(to, said, card, tries - 1); }
   }

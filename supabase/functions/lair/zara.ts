@@ -8,7 +8,7 @@
 // Money: every AI call is logged in ob_ai_usage. She earns $0.25 each hour, day and night, and unused money carries
 // forward, up to $2. Work she starts herself stops when it is spent. On top of that sits a hard monthly cap ($25 unless a
 // boss changes it). At the cap every AI call of hers stops, and she tells people she's off until the 1st (see duty()).
-import { sameOne, aiAsk, places, aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem, cleanTerms, wake, missed, mailMate, mailNote, herLine, isHers, ownLine, lineKeys, hookUp } from "./onboard.ts";
+import { sameOne, aiAsk, places, aiCost, CARD_V, db, env, firstName, gemini, HOUSE_VOICE, invLink, isTeamEmail, isTest, cleanVisits, mailBack, mailPerson, marcusActivity, normPhone, OB_DOMAINS, obSendInvite, obStreak, obText, slack, smsSend, smsWhyLast, syncName, TEAM_PHONES, TERMS_REG, token, gApp, gGet, gState, G_REDIRECT, memText, marcusMem, cleanTerms, wake, missed, mailMate, mailNote, needsMoney, trip, heal, receipts, herLine, isHers, ownLine, lineKeys, hookUp } from "./onboard.ts";
 
 type Any = any;
 const J = (t: string) => { try { return JSON.parse(String(t || "").replace(/^[\s\S]*?```(?:json)?\s*([\s\S]*?)```[\s\S]*$/, "$1").replace(/^[^{[]*/, "").replace(/[^}\]]*$/, "")); } catch { return null; } };
@@ -338,7 +338,7 @@ const WALL = /captcha|verify (that )?you('re| are)? (a )?human|unusual traffic|a
 export async function openPages(urls: string[], max = 3, must = ""): Promise<{ shots: Shot[]; err: string }> {
   const key = env("BROWSERBASE_KEY"), out: Shot[] = []; if (!key || !urls.length) return { shots: out, err: "off" };
   const H = { "x-bb-api-key": key, "content-type": "application/json" };
-  const r = await fetch("https://api.browserbase.com/v1/sessions", { method: "POST", headers: H, body: JSON.stringify({ timeout: 90, browserSettings: { viewport: { width: 1280, height: 800 }, solveCaptchas: false, blockAds: true } }) }).catch(() => null), S = r?.ok ? await r.json().catch(() => null) : null;
+  const r = await fetch("https://api.browserbase.com/v1/sessions", { method: "POST", headers: H, body: JSON.stringify({ timeout: 90, browserSettings: { viewport: { width: 1280, height: 800 }, solveCaptchas: false, blockAds: true } }) }).catch(() => null).then(paid("see")), S = r?.ok ? await r.json().catch(() => null) : null;
   if (!S?.connectUrl) return { shots: out, err: `no session ${r?.status || ""}` };
   let ws: WebSocket | null = null, err = "";
   try {
@@ -527,6 +527,7 @@ export async function callEvent(type: string, d: Any): Promise<void> {
     const off = await duty(); if (off?.mode === "gone" || await callsToday() > CALLS_DAY) { await log({ kind: "call", title: `Missed a call from ${tel1(d.from)}`, body: off?.mode === "gone" ? "I was off." : "I'd already taken a lot of calls today.", data: { missed: true } }); return; }
     const h = { handler: { type: "stream", url: wsUrl, auth_token: await callNote(id, A_IN) } }; let r = await blooV(`calls/${encodeURIComponent(id)}/answer`, h);
     for (let i = 0; i < 3 && [0, 502, 503].includes(r.status); i++) { await new Promise((ok) => setTimeout(ok, 1500)); r = await blooV(`calls/${encodeURIComponent(id)}/answer`, h); }
+    if (r.ok) await heal("phone").catch(() => null); else if (needsMoney(r.status, JSON.stringify(r.j).slice(0, 300))) await trip("phone", JSON.stringify(r.j).slice(0, 300)).catch(() => null);
     if (!r.ok && r.status !== 409) await log({ kind: "call", title: `Couldn't pick up a call from ${tel1(d.from)}`, body: `Blooio said ${r.j?.error?.message || r.j?.message || r.status}.`, data: { missed: true } });
     else await setNow("call", "On the phone");
     return;
@@ -558,8 +559,8 @@ export async function dial(boss: Any, meRow: Any, b: Any): Promise<Any> {
   const cid = `out_${crypto.randomUUID()}`, vars = { who: n, why: why ? why[0].toUpperCase() + why.slice(1).replace(/[.!?\s]*$/, "") + (/\?\s*$/.test(why) ? "?" : ".") : (own ? "You asked me to call." : "Steve asked me to call."), facts: facts.replace(/[{}<>]/g, "").slice(0, 1500) };
   await db.from("zara_state").insert({ k: `call:${cid}`, v: { dir: "out", pid: p.id, to, name: p.name, by: boss.id, at: nowIso() }, at: nowIso() });
   const r = await blooV("calls", { from: VOICE_LINE, to, handler: { type: "stream", url: wsUrl, auth_token: await callNote(cid, A_OUT, vars) } }), sid = r.j?.data?.call_id || r.j?.call_id || "";
-  if (!r.ok) { await db.from("zara_state").delete().eq("k", `call:${cid}`); console.log("dial", r.status, JSON.stringify(r.j).slice(0, 300)); return { error: `The call didn't go out. Blooio said: ${String(r.j?.error?.message || r.j?.message || r.status).slice(0, 160)}` }; }
-  await db.from("zara_state").update({ v: { dir: "out", pid: p.id, to, name: p.name, by: boss.id, sid, at: nowIso() } }).eq("k", `call:${cid}`); await setNow("call", `Calling ${n}`);
+  if (!r.ok) { await db.from("zara_state").delete().eq("k", `call:${cid}`); console.log("dial", r.status, JSON.stringify(r.j).slice(0, 300)); const bad = JSON.stringify(r.j).slice(0, 300), dry = needsMoney(r.status, bad); if (dry) await trip("phone", bad); await log({ kind: "call", title: `My call to ${n} didn't go out`, body: dry ? "My phone is out of credit." : "The phone service said no.", person_id: p.id, data: { missed: true } }); if (dry) return { error: "My phone is out of credit, so the call didn't go out. Add credit under Needs you." }; return { error: `The call didn't go out. Blooio said: ${String(r.j?.error?.message || r.j?.message || r.status).slice(0, 160)}` }; }
+  await heal("phone").catch(() => null); await db.from("zara_state").update({ v: { dir: "out", pid: p.id, to, name: p.name, by: boss.id, sid, at: nowIso() } }).eq("k", `call:${cid}`); await setNow("call", `Calling ${n}`);
   return { ok: true, said: own ? `Calling you now from ${tel1(VOICE_LINE)}.` : `Calling ${n} now.` };
 }
 // A call just ended. The note proves it came from the voice link, for a call she took or made.
@@ -1184,7 +1185,8 @@ onRelease({
 // The live transcript comes in line by line. Names in a meeting can be typed by anyone, so nothing said there is an order:
 // to-dos go to the boss who invited her, by text.
 export const meetLink = (t: string) => (String(t).match(/https:\/\/(?:meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}|[a-z0-9.-]*zoom\.us\/j\/\d+[^\s<>"]*|teams\.(?:microsoft|live)\.com\/[^\s<>"]+)/i) || [])[0] || "";
-const recall = (path: string, body?: Any) => fetch(`https://${env("RECALL_REGION") || "us-west-2"}.recall.ai/api/v1/${path}`, { method: body ? "POST" : "GET", headers: { authorization: env("RECALL_KEY")!, "content-type": "application/json", accept: "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) }).catch(() => null);
+const paid = (id: string) => async (r: Response | null) => { if (r?.ok) await heal(id).catch(() => null); else if (r) { const e = await r.clone().text().catch(() => ""); if (needsMoney(r.status, e)) await trip(id, e).catch(() => null); } return r; };
+const recall = (path: string, body?: Any) => fetch(`https://${env("RECALL_REGION") || "us-west-2"}.recall.ai/api/v1/${path}`, { method: body ? "POST" : "GET", headers: { authorization: env("RECALL_KEY")!, "content-type": "application/json", accept: "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) }).catch(() => null).then(body ? paid("meet") : (r) => r);
 export async function meetKey() { const m = await get("meetkey", {}); if (m.k) return String(m.k); const k = token().slice(0, 32); await set("meetkey", { k }); return k; }
 export async function joinMeet(boss: Any, url: string, at = "", title = "", talk = false): Promise<Any> {
   if (!env("RECALL_KEY")) return { error: "I can't join meetings yet... my meeting account still needs to be set up. Want me to remind you about it tomorrow?" };
@@ -1982,7 +1984,7 @@ async function askKnow(): Promise<boolean> {
 // Every partner is stuck somewhere: hasn't opened the package, hasn't signed, or signed and went quiet. She finds the one
 // closest to the money, writes the exact text, gets a yes, sends it, then checks if it worked. All counted from real dates.
 // "lead" is a partner who's active but hasn't brought in an owner lately. "coach" is a weekly check in, only when a boss's goal asks for it.
-const DAY1 = 864e5, STUCK: Record<string, { days: number; goal: string }> = { sign: { days: 1, goal: "sign the agreement" }, start: { days: 3, goal: "come back and start training" }, open: { days: 2, goal: "open their package" }, lead: { days: 0, goal: "name 1 business owner they already know and could introduce" }, coach: { days: 0, goal: "tell you how it's going and what they need" } };
+const DAY1 = 864e5, STUCK: Record<string, { days: number; goal: string }> = { sign: { days: 1, goal: "sign the agreement" }, start: { days: 3, goal: "come back and start training" }, open: { days: 1, goal: "open their package" }, lead: { days: 0, goal: "name 1 business owner they already know and could introduce" }, coach: { days: 0, goal: "tell you how it's going and what they need" } };
 const RANK = ["sign", "start", "open", "lead"], ago1 = (t: string) => Math.max(0, Math.floor((Date.now() - Date.parse(t)) / DAY1)), dys = (n: number) => n === 1 ? "1 day" : `${n} days`;
 const unsafe = (a: Any) => !!a.data?.win && !a.data.true1 && a.data.state === "open";   // never shown, never sent
 const winAsks = async () => ((await db.from("zara_events").select("id,at,title,body,person_id,data").eq("kind", "ask").not("data->>win", "is", null).gte("at", new Date(Date.now() - 45 * DAY1).toISOString()).order("at", { ascending: false }).limit(200)).data || []) as Any[];
@@ -2314,7 +2316,40 @@ export async function tryLinks() {
   await set("links", out); return out;
 }
 // What she can and can't do today, and what turns the rest on.
+const BROKE: Record<string, { t: string; why: string; btn: string; link: string }> = {
+  phone: { t: "My phone is out of credit", why: "I can't make or take calls until you add some.", btn: "Add credit", link: "https://app.blooio.com/dashboard/org_5ClPkJWckhm_4md8wYVv1/billing" },
+  text: { t: "My texts stopped going out", why: "The texting plan needs a payment. Nothing sends until then.", btn: "Open billing", link: "https://app.blooio.com/dashboard/org_5ClPkJWckhm_4md8wYVv1/billing" },
+  mail: { t: "My emails stopped going out", why: "The email plan hit its limit. Nothing sends until then.", btn: "Open billing", link: "https://resend.com/settings/billing" },
+  meet: { t: "I can't join meetings", why: "The meeting service needs a payment.", btn: "Open billing", link: "https://us-west-2.recall.ai/dashboard" },
+  see: { t: "I can't open web pages", why: "The web browser service needs a payment.", btn: "Open billing", link: "https://www.browserbase.com/settings" },
+};
+// The first time something stops, both bosses hear about it once. After that it stays under Needs you until it works again.
+async function brokeNote() {
+  const v = await get("broke", {}); for (const [id, x] of Object.entries(v) as [string, Any][]) { const b = BROKE[id]; if (!b || x.told) continue; await set("broke", { ...await get("broke", {}), [id]: { ...x, told: nowIso() } });
+    await log({ kind: "flag", title: b.t, body: b.why }); await slack(`Zara: ${b.t}. ${b.why} ${b.link}`);
+    for (const k of ["steve", "aneesh"]) { const p = await person({ phone: TEAM_PHONES[k].phone }); if (p && id !== "text") await textPerson(p, `Heads up... ${b.t[0].toLowerCase()}${b.t.slice(1)}. ${b.why} The button's under Needs you on my page.`, "auto"); else if (p?.email) await mailNote(p.email, [], b.t, `${b.t}. ${b.why}\n\n${b.link}`); } }
+}
+/* ---------- did they get it? ---------- */
+// Someone with a package who never opened it. "Never got it" and "got it, didn't tap" need different fixes, so she says which.
+const NOGO = ["bounced", "complained", "failed", "suppressed", "canceled", "none"], UNSEEN_H = 12;
+const mailSay = (x: string) => ({ none: "No email address", bounced: "Email bounced", complained: "Email marked as spam", failed: "Email didn't send", suppressed: "Email blocked, it bounced before", canceled: "Email didn't send", delivery_delayed: "Email is delayed", delivered: "Email arrived", opened: "Email opened", clicked: "Email link tapped" } as Any)[x] || "Email sent, no word yet";
+const textSay = (x: string) => ({ none: "No text sent", failed: "Text didn't send", delivered: "Text arrived, not marked read", read: "Text was read", answered: "They texted back" } as Any)[x] || "Text sent, no word yet";
+const unopened = async () => (await partners()).map((x: Any) => x.i).filter((i: Any) => !i.signed_at && !i.first_open_at && Date.now() - Date.parse(i.sent_at) < 60 * DAY1);
+const seenLine = (r: Any) => `${textSay(r.text)}. ${mailSay(r.mail)}.${!r.link && !NOGO.includes(r.text) ? r.text === "answered" ? "" : " The link is only in the email, because my phone can't text links until they reply." : ""}`;
+function unseen(iv: Any[], S: Any) {
+  return iv.filter((i: Any) => !i.archived && !i.signed_at && !i.first_open_at && S[i.id] && !S[i.id].hush).map((i: Any) => { const r = S[i.id], lost = NOGO.includes(r.mail) && NOGO.includes(r.text), hrs = (Date.now() - Date.parse(i.sent_at)) / 36e5; return { inv: i.id, name: i.name, lost, bad: lost || r.mail === "bounced", hrs: Math.floor(hrs), mail: r.mail, text: r.text, link: r.link, line: seenLine(r), show: lost || r.mail === "bounced" || hrs >= UNSEEN_H }; }).filter((x: Any) => x.show);
+}
+async function receiptsTick() {
+  const c = await get("rcptat", {}); if (Date.now() - Date.parse(c.at || 0) < 14 * 6e4) return; await set("rcptat", { at: nowIso() });
+  const L = await unopened(), S = await receipts(L); if (!working()) return;
+  for (const x of unseen(L, S)) { if (S[x.inv].told) continue; S[x.inv].told = nowIso(); await set("seen", S); const b = await person({ phone: TEAM_PHONES.steve.phone }), f = firstName(x.name);
+    await log({ kind: "flag", title: x.lost ? `${x.name} never got their link` : `${x.name} hasn't opened their link`, body: x.line });
+    if (b) await textPerson(b, x.lost ? `Heads up... I don't think ${f} got their package. ${x.line} Can you check their number and email?` : `Heads up... ${f} hasn't opened their package yet. ${x.line}`, "auto"); }
+}
 async function abilities() {
+  const bk = await get("broke", {}); return (await abil0()).map((c) => { const id = c.id === "email" ? "mail" : c.id, b = bk[id] && BROKE[id]; return b ? { ...c, on: false, soon: false, urgent: true, t: b.t, why: b.why, btn: b.btn, link: b.link, act: undefined } : c; });
+}
+async function abil0(): Promise<Any[]> {
   const dz = await get("daisy", {}), L = await get("links", {}), badMeet = !!env("RECALL_KEY") && L.meet?.on === false && [401, 403].includes(L.meet.status);
   const g = await get("google", null), off = !await searchWorks(), { data: u } = await db.from("ob_ai_usage").select("ok,err").eq("grounded", false).order("at", { ascending: false }).limit(12), first = (u || []).find((x: Any) => x.ok || /prepay|credit|billing/i.test(x.err || "")), broke = !!first && !first.ok;
   return [
@@ -2553,7 +2588,7 @@ export async function tick() {
   }
   if (D.spent >= D.cap * 0.8 && (await get("capnote", {})).warn !== monthStart()) { await set("capnote", { ...(await get("capnote", {})), warn: monthStart() }); const s = await person({ phone: TEAM_PHONES.steve.phone, name: TEAM_PHONES.steve.name }, { role: "boss" }); if (s) await textPerson(s, `Heads up... I've used $${D.spent.toFixed(2)} of my $${D.cap} for ${monthName()}. I stop at $${D.cap}. Text RAISE ${CAPS.find((c) => c > D.cap) || D.cap + 50} if you want more from me.`); }
   // Drafts from before the truth check get thrown out and written again.
-  await sweep().catch((e) => console.log("zara sweep", e)); await recheck().catch((e) => console.log("zara recheck", e));
+  await sweep().catch((e) => console.log("zara sweep", e)); await recheck().catch((e) => console.log("zara recheck", e)); await receiptsTick().catch((e) => console.log("receipts", e)); await brokeNote().catch((e) => console.log("broke", e));
   if (await catchUp().catch((e) => { console.log("zara catch up", e); return false; })) out.caught = true;
   out.mail = await mailCheck().catch((e) => { console.log("zara mail", e); return 0; });
   await meetCheck().catch((e) => console.log("zara meet", e));
@@ -2661,6 +2696,8 @@ export async function dash(b: Any, meRow: Any) {
   if (b.action === "cleanvisits") return boss ? await cleanVisits() : { error: "Only Steve and Aneesh can do that." };
   // Look only: what the texting service has that her log doesn't. Answers nothing.
   if (b.action === "missed") return boss ? await missed(true, Math.min(72, Number(b.hours) || 3) * 36e5) : { error: "Only Steve and Aneesh can do that." };
+  if (b.action === "receipts") { if (!boss) return { error: "Only Steve and Aneesh can do that." }; return { ok: true, seen: await receipts(await unopened()) }; }
+  if (b.action === "hush") { const S = await get("seen", {}), k = String(b.inv || ""); if (!S[k]) return { error: "That one's already gone." }; S[k].hush = nowIso(); await set("seen", S); return { ok: true, said: "OK. I won't bring it up again." }; }
   if (b.action === "check") return boss ? await tryLinks() : { error: "Only Steve and Aneesh can do that." };
   if (b.action === "mailback") return boss ? await mailBack() : { error: "Only Steve and Aneesh can do that." };
   // A boss shared the job post. That finishes the step, so the tray stops asking.
@@ -2749,7 +2786,7 @@ export async function dash(b: Any, meRow: Any) {
     kpis(P0),
     files0.then((f) => aim(P0, f)),
     boss ? reviewDue() : false,
-    db.from("zara_state").select("k,v").in("k", ["google", "clock", "rest", "lastSelf", "auto", "clips", "lessons", "perf", "want", "now", "hobby", "goals", "skills"]).then((r: Any) => Object.fromEntries((r.data || []).map((x: Any) => [x.k, x.v])) as Any),
+    db.from("zara_state").select("k,v").in("k", ["google", "clock", "rest", "lastSelf", "auto", "clips", "lessons", "perf", "want", "now", "hobby", "goals", "skills", "seen"]).then((r: Any) => Object.fromEntries((r.data || []).map((x: Any) => [x.k, x.v])) as Any),
     grab("zara_events", (q) => q.not("kind", "in", "(text_in,email_in,rev,shr,cmt,ver,meet_line,held,need)")),
     grab("ob_ai_usage", (q) => q.like("kind", "z-%")),
   ]) as Any[];
@@ -2798,7 +2835,9 @@ export async function dash(b: Any, meRow: Any) {
   const dutyView = { mode: dt.mode, back: dt.back ? dayName(dt.back) : "", cover: dt.cover, covers: Object.entries(TEAM_PHONES).map(([k, v]) => [k, firstName(v.name)]), away: off("away"), gone: off("gone"), days: [1, 3, 7, 14].map((n) => [n, dayName(backDay(n))]) };
   const desk = dsk;
   // The hours she really worked in the last 7 days, from what she did and every time she had to think.
-  return { boss, skills: (st.skills?.list || []), daisy: { ok: dz1.ok, at: dz1.at, err: dz1.err || "", stats: dz1.stats || null, n: dz1.n || 0, of: dz1.of || 0, need: dz1.need || 0 }, packs: Object.fromEntries(Object.entries(pk).filter(([, k]: Any) => k.live).map(([k, x]: Any) => [k, { at: x.at, n: x.ids?.length || 0, city: x.city }])), board, desk, hours: [...hrs].sort((a, b) => a - b), hrs: { s: DAY_START, e: DAY_END }, duty: { ...dutyView, at: dt.back }, auto: st.auto || {}, next: NEXT, clips: st.clips || {}, place: PLACE, files, asks, past, can: abil, agreements: agr, papers: boss ? await papers() : null, searchOff: !sw, meets: !!env("RECALL_KEY"), lessons: { ...(st.lessons || {}), boss: rl.map((x) => x.r) }, rules: boss ? rl.slice().reverse() : [], know: kv, book: { got: bk, pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: jl, kpi: kp, aim: boss ? am : null, reviewDue: boss && rd, perf: boss ? st.perf?.list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: st.want || {}, me: { name: meRow.name }, now: st.now || {}, working: working(), holiday: holiday(), number: herLine(), email: g?.ok ? g.email : "", hobby: st.hobby || { name: "birding" }, goals: st.goals?.list?.length ? st.goals.list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, groups, feed };
+  const lostL = boss ? unseen((invs || []).filter((i: Any) => !isTest(i.name)), st.seen || {}).map((x: Any) => ({ ...x, pid: byInv[x.inv]?.id || `i:${x.inv}` })) : [];
+  for (const [k, v] of Object.entries(st.seen || {}) as [string, Any][]) if (byInv[k]) byInv[k].got = { line: seenLine(v), at: v.at };
+  return { boss, unseen: lostL, skills: (st.skills?.list || []), daisy: { ok: dz1.ok, at: dz1.at, err: dz1.err || "", stats: dz1.stats || null, n: dz1.n || 0, of: dz1.of || 0, need: dz1.need || 0 }, packs: Object.fromEntries(Object.entries(pk).filter(([, k]: Any) => k.live).map(([k, x]: Any) => [k, { at: x.at, n: x.ids?.length || 0, city: x.city }])), board, desk, hours: [...hrs].sort((a, b) => a - b), hrs: { s: DAY_START, e: DAY_END }, duty: { ...dutyView, at: dt.back }, auto: st.auto || {}, next: NEXT, clips: st.clips || {}, place: PLACE, files, asks, past, can: abil, agreements: agr, papers: boss ? await papers() : null, searchOff: !sw, meets: !!env("RECALL_KEY"), lessons: { ...(st.lessons || {}), boss: rl.map((x) => x.r) }, rules: boss ? rl.slice().reverse() : [], know: kv, book: { got: bk, pages: BOOK.map((p) => ({ k: p.k, h: p.h, slot: p.k, q: p.q, many: !!p.many, pick: p.o.flatMap((o, i) => o[2] ? [i] : []), opts: p.o.map(([t, x]) => ({ t, s: x })) })) }, jobs: jl, kpi: kp, aim: boss ? am : null, reviewDue: boss && rd, perf: boss ? st.perf?.list || [] : [], perfq: PERF.map(([k, t]) => [k, t]), want: st.want || {}, me: { name: meRow.name }, now: st.now || {}, working: working(), holiday: holiday(), number: herLine(), email: g?.ok ? g.email : "", hobby: st.hobby || { name: "birding" }, goals: st.goals?.list?.length ? st.goals.list : [TEAM_JOB], tasks: tasks || [], cost: boss ? cost : null, budget: { left: bud.left, rate: RATE, cap: CAP, day: (tdy || []).filter((u: Any) => /^(z-|marcus|group)/.test(String(u.kind))).reduce((a: number, u: Any) => a + Number(u.cost_usd || 0), 0) }, people: P, groups, feed };
 }
 // day and night are her usual desk. -text is her on the phone, -read is her reading and taking notes.
 export async function setClip(n: string, u: string) { const c = { ...(await get("clips", {})), [n]: u }; await set("clips", c); return c; }
