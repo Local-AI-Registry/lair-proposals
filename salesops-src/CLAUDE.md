@@ -252,3 +252,11 @@ When Zara is missing something, she acts like a person: checks what's on file, t
 - **Lost connection:** `down1()` says so, how old the page is, and that nothing was lost.
 - **New number text:** action `moved`. Without `go` it only lists people. It needs a boss's yes every time. Her card goes out by itself when they write back.
 
+
+## No orphan pages (Steve, Dec 31, 2026)
+- **Every page is in her menu** (`SET` in `top.js`). No page may be reachable only from a button. `tests/zara/page.py` ("no orphan pages") fails if one is.
+- Pipeline is gone. Goals, Her week are sections of **Her job**. Rules and Reviews are sections of **Culture book**. The **Outbox** is the lower half of **Needs you**. Hiring sites sit under the job post in the Cabinet. Old `?v=` links go to the new place (`INTO` in `zara.js`).
+- The deepest level is 1 thing she made (Cabinet): who opened it, how far, how long, on what.
+- **Outbox:** `outbox()` and `outNow()` in zara.ts. Sending early always shows the exact words first and adds a sorry that fits (`withSorry`). It never skips a needed yes or someone who asked for no texts.
+- **Email signature:** `zaraMail()` in onboard.ts is the only place. 1 phone number, never 2.
+- **Pay chart:** wide on a computer (`plot`), down the page on a phone (`plotTall`).

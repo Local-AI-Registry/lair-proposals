@@ -7,8 +7,8 @@ const G = { scr: 'M4 5h16v11H4zM2.500 19.500h19', home: 'M4 11.500L12 4.500l8 7M
 const C = { blue: ['#5a97ff', '#1f5be0'], red: ['#ff8a70', '#d63b22'], amber: ['#ffc45c', '#dd8410'], slate: ['#8a97b5', '#4c5875'], green: ['#4fd08d', '#17864f'], purple: ['#a88bff', '#6a47d6'], teal: ['#46cbd0', '#0f8189'], ink: ['#5a5f6d', '#23262e'] };
 const tile = (g, c, n) => `<i class="lt-i" style="--a:${C[c][0]};--b:${C[c][1]}">${svg(G[g])}${n ? `<em class="lt-n">${n}</em>` : ''}</i>`;
 // Agents are the apps: each one runs a whole side of the business. Everything about 1 agent sits behind her face.
-const SET = [['work', 'Her job', 'scr', 'What she does, and when'], ['resume', 'Resume', 'cv', 'Her skills and certificates'], ['book', 'Culture book', 'book', 'How she acts, goals, rules'], ['files', 'Cabinet', 'cab', 'Everything she made or signed'], ['keys', 'Keys', 'key', 'What she can open and do'], ['payroll', 'Payroll', 'pay', 'What she costs']], OWN = ['owner', 'Back office', 'gear', 'What clients cost us'];
-const TITLE = { ...Object.fromEntries([...SET, OWN].map(x => [x[0], x[1]])), day: '', needs: 'Needs you', pipe: 'Pipeline', out: 'Outbox', people: 'Contacts', todo: 'Her week', goals: 'Goals', diary: 'Rules', review: 'Reviews' };
+const SET = [['needs', 'Needs you', 'tray', 'What waits for you, and what goes out next'], ['work', 'Her job', 'scr', 'What she does, and when'], ['resume', 'Resume', 'cv', 'Her skills and certificates'], ['book', 'Culture book', 'book', 'How she acts, goals, rules'], ['files', 'Cabinet', 'cab', 'Everything she made or signed'], ['keys', 'Keys', 'key', 'What she can open and do'], ['payroll', 'Payroll', 'pay', 'What she costs']], OWN = ['owner', 'Back office', 'gear', 'What clients cost us'];
+const TITLE = { ...Object.fromEntries([...SET, OWN].map(x => [x[0], x[1]])), day: '', people: 'Contacts' };
 let el = null, o = {}, s = { at: 'day', badge: 0 }, open = '', team = null;
 const url = k => k === 'day' ? o.base : k === 'people' ? o.base + '?f=all' : o.base + '?v=' + k;
 const link = (k, h, x = '') => `<a href="${url(k)}" data-go="${k}"${s.at === k ? ' aria-current="page"' : ''}${x}>${h}</a>`;

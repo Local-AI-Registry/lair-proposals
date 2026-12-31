@@ -87,7 +87,7 @@ addEventListener('beforeunload', e => { if (dirty) { save(); e.preventDefault();
 /* how long they really read: only while it's on screen and they've moved in the last minute */
 let sec = 0, dep = 0, act = Date.now(); for (const k of ['scroll', 'touchstart', 'pointerdown', 'keydown']) addEventListener(k, () => { act = Date.now(); }, { passive: true });
 const deep = () => { const a = $('article'); if (a) { const b = a.getBoundingClientRect(); dep = Math.max(dep, Math.min(100, Math.round((innerHeight - 90 - b.top) / b.height * 100))); } };
-const send = () => { if (sec && V) { fetch(API, { method: 'POST', keepalive: true, body: JSON.stringify({ ...(doc ? { doc, who } : { r }), action: 'seen', s: sec, d: dep }) }).catch(() => {}); sec = 0; } };
+const send = () => { if (sec && V) { fetch(API, { method: 'POST', keepalive: true, body: JSON.stringify({ ...(doc ? { doc, who } : { r }), action: 'seen', s: sec, d: dep, on: /iPhone|Android.*Mobile/.test(navigator.userAgent) ? 'phone' : /iPad|Android/.test(navigator.userAgent) ? 'tablet' : 'computer', tz: Intl.DateTimeFormat().resolvedOptions().timeZone }) }).catch(() => {}); sec = 0; } };
 setInterval(() => { if (!V || document.hidden || Date.now() - act > 6e4) return; deep(); if (++sec >= 10) send(); }, 1000); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (dirty) save(); send(); } });
 /* 1 link, many people: ask who it is first. It's the honor system. */
 function pickWho(j) {
