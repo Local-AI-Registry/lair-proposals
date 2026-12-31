@@ -259,9 +259,17 @@ When Zara is missing something, she acts like a person: checks what's on file, t
 - The deepest level is 1 thing she made (Cabinet): who opened it, how far, how long, on what.
 - **Outbox:** `outbox()` and `outNow()` in zara.ts. Sending early always shows the exact words first and adds a sorry that fits (`withSorry`). It never skips a needed yes or someone who asked for no texts.
 - **Email signature:** `zaraMail()` in onboard.ts is the only place. 1 phone number, never 2.
-- **Pay chart:** wide on a computer (`plot`), down the page on a phone (`plotTall`).
+- **Pay chart:** wide on a computer (`plot`), left to right with the whole scale on a phone (`plotTall`).
 - **Look check (Dec 31, 2026):** `tests/zara/look.py` opens every page, pop-up and hire step, full of data and empty, at phone, tablet and computer sizes. It fails on words over words, squeezed columns, cut words, small buttons and touching boxes. Run it before every push. A new page, state or pop-up goes in `PLACES` first.
 - **Class names are shared by the whole page.** Short ones (`.b`, `.key`, `.src`) already mean something. Give new parts their own prefix.
 - **Hire preview (`/hire/`):** the buyer reads it and the agent talks, so every line is "I" and "you". Blue buttons are only his replies. Links and cards are tapped in the chat. Steve's notes stay in Behind the scenes.
 - **What a person costs:** `COST(p, hours)` and `costBlock()` in people.js. It always starts at a normal 40-hour week with $0 overtime. The slider adds overtime, up to 168 hours. Never open on the big number. Every number has a public source next to it. Never add one without a source.
 - **Her old number** sends the goodbye with her new card (`fromOld`), because a new number can't send cards until someone writes to it.
+
+## Booking a call with Zara (Dec 31, 2026)
+- **`/book/`** (`upside-salary/book/`): anyone picks a time, then texts her a code from their phone. That proves the phone is theirs and OKs an AI call. `book()`, `bookText()`, `bookTick()` in zara.ts, route `ob-zara-book`.
+- She keeps her own times in `zara_state` (`book:` and `slot:`). No Calendly. Calendly stays for Steve and Aneesh, because it knows their real calendars.
+- 9 AM to 3:30 PM Pacific on work days, 6 a day, 1 at a time per phone. Bosses see each one in the Outbox and can cancel it. She reminds, calls, and says sorry if it's missed.
+- **Never announce she's an AI in a text** (Steve, Dec 31, 2026). It lives on the contact card, the email signature, the booking page and the offer letter. If someone asks, she says yes. Calls still open with it, because they're recorded.
+- **1 title per agent.** The card, pitch, offer, checkout and pay chart all use the same job title (`ERIKA.job`).
+- **The pitch page** never says she worked somewhere. `TRAIN` is real public guides she studied. `TEAM` is where Steve and Aneesh worked. There is no official HIPAA badge, so the shield never says certified.

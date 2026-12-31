@@ -575,13 +575,13 @@ export async function dial(boss: Any, meRow: Any, b: Any): Promise<Any> {
   if ((await duty()).mode !== "on") return { error: "I'm off right now. Turn me back on first." }; if (await callsToday() >= CALLS_DAY) return { error: "I've made a lot of calls today. Try again tomorrow." };
   let facts = `Their name is ${p.name}.`;
   if (p.role === "boss") { const D = await dash({}, meRow), L = [...(D.kpi?.list || []).map((x: Any) => `${x.n} this quarter: ${x.now}${x.to ? ` of ${x.to}` : ""}.`), D.asks?.length ? `Waiting for a yes from ${n}: ${D.asks.slice(0, 6).map((a: Any) => a.title).join("; ")}.` : "Nothing is waiting for a yes.", D.feed?.length ? `What you did lately: ${D.feed.slice(0, 8).map((e: Any) => e.title).join("; ")}.` : ""]; facts = L.filter(Boolean).join("\n"); }
-  else if (p.notes || p.how_met) facts += ` How you know them: ${human(String(p.how_met || ""), 200)}`;
+  else if (p.notes || p.how_met) facts += ` How you know them: ${human(String(p.how_met || ""), 200)}`; if (b.facts) facts += `\n${b.facts}`;
   const cid = `out_${crypto.randomUUID()}`, vars = { who: n, why: why ? why[0].toUpperCase() + why.slice(1).replace(/[.!?\s]*$/, "") + (/\?\s*$/.test(why) ? "?" : ".") : (own ? "You asked me to call." : "Steve asked me to call."), facts: facts.replace(/[{}<>]/g, "").slice(0, 1500) };
   await db.from("zara_state").insert({ k: `call:${cid}`, v: { dir: "out", pid: p.id, to, name: p.name, by: boss.id, at: nowIso() }, at: nowIso() });
   const r = await blooV("calls", { from: VOICE_LINE, to, handler: { type: "stream", url: wsUrl, auth_token: await callNote(cid, A_OUT, vars) } }), sid = r.j?.data?.call_id || r.j?.call_id || "";
   if (!r.ok) { await db.from("zara_state").delete().eq("k", `call:${cid}`); console.log("dial", r.status, JSON.stringify(r.j).slice(0, 300)); const bad = JSON.stringify(r.j).slice(0, 300), dry = needsMoney(r.status, bad); if (dry) await trip("phone", bad); await log({ kind: "call", title: `My call to ${n} didn't go out`, body: dry ? "My phone is out of credit." : "The phone service said no.", person_id: p.id, data: { missed: true } }); if (dry) return { error: "My phone is out of credit, so the call didn't go out. Add credit under Needs you." }; return { error: `The call didn't go out. Blooio said: ${String(r.j?.error?.message || r.j?.message || r.status).slice(0, 160)}` }; }
   await heal("phone").catch(() => null); await db.from("zara_state").update({ v: { dir: "out", pid: p.id, to, name: p.name, by: boss.id, sid, at: nowIso() } }).eq("k", `call:${cid}`); await setNow("call", `Calling ${n}`);
-  return { ok: true, said: own ? `Calling you now from ${tel1(VOICE_LINE)}.` : `Calling ${n} now.` };
+  return { ok: true, cid, said: own ? `Calling you now from ${tel1(VOICE_LINE)}.` : `Calling ${n} now.` };
 }
 // Is there call credit? The only way to know is to place a call, so she rings her own texting number, which never picks up.
 export async function callCheck(): Promise<Any> {
@@ -622,6 +622,70 @@ async function bossCall(p: Any, L: Any[], secs: number): Promise<string> {
   const o = await ask("z-call", `You read a phone call between ${f} (the boss) and Zara (who works for him). Return JSON only: {"asks":[up to 4 things ${f} clearly asked Zara to do, each in ${f}'s own words as a short order]}\nOnly things ${f} asked for and didn't take back. Small talk, questions Zara already answered and things Zara offered but ${f} didn't take are not asks. Empty list if none.`, all.slice(-9000), 500, 0.1), asks = (Array.isArray(o?.asks) ? o.asks : []).map((x: Any) => String(x || "").trim().slice(0, 500)).filter(Boolean).slice(0, 4);
   if (!asks.length) return "";
   const text = asks.join(". "), r = await bossAI(p, text, "app"); await log({ kind: "text_in", title: `${p.name} asked on a call`, body: text, person_id: p.id, data: { app: true, call: true } }); await log({ kind: "text_out", title: `Answered ${f}`, body: r, person_id: p.id, data: { app: true, by: "ai" } }); return r;
+}
+
+/* ---------- book a call with her ----------
+   Anyone can pick a time at /book/ and she calls them. She keeps her own calendar here, so there's no Calendly in the middle (Steve, Dec 31, 2026).
+   They prove the phone is theirs by texting her a code from it. So nobody can sign someone else up for a call, and the text is their OK for an AI call. */
+const BOOK_DAY = 6, BOOK_URL = "https://salesops.localairegistry.com/book/", BOOKS = /\bcode:?\s*([A-HJ-NP-Z2-9]{6})\b/i;
+export const TOPICS: Record<string, { t: string; why: string; facts: string }> = {
+  partner: { t: "Selling with us", why: "selling with us", facts: "Sales partners introduce business owners they already know. Our team runs the sales call and does all the work. They set their own hours. Don't talk about pay. Say you'll text them the details, or set up a time with Steve and Aneesh." },
+  biz: { t: "Getting my business named by AI", why: "getting your business named by AI", facts: "We help local businesses get named when people ask ChatGPT or Google's AI who to go to. Ask what the business is, what town it's in, and who they want more of. Don't talk about price. The next step is a call with Steve and Aneesh, and you'll text them the link." },
+  other: { t: "Something else", why: "what's on your mind", facts: "Ask what they need. If you can't help, say you'll find the right person on the team and text them." } };
+const inTz = (iso: string, tz: string) => { const o: Any = { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }; try { return new Date(iso).toLocaleString("en-US", { ...o, timeZone: tz || "America/Los_Angeles" }); } catch { return new Date(iso).toLocaleString("en-US", { ...o, timeZone: "America/Los_Angeles" }); } };
+const bookRows = async () => ((await db.from("zara_state").select("k,v").like("k", "book:%").gte("at", new Date(Date.now() - 30 * DAY1).toISOString()).limit(1000)).data || []).map((x: Any) => x.v);
+const saveBook = (v: Any) => set(`book:${v.id}`, v), bookLink = (v: Any) => `${BOOK_URL}?k=${v.id}`, slotKey = (at: string) => `slot:${at}`;
+const holds = (v: Any) => v.st === "on" || v.st === "calling" || v.st === "hold" && Date.now() - Date.parse(v.made) < 20 * 6e4;
+// Half-hour starts on her next 10 work days. The last one is 3:30, because she never places a call after 4 our time.
+async function freeTimes(skip = ""): Promise<string[]> {
+  await loadHours(); const B = (await bookRows()).filter((v: Any) => holds(v) && v.id !== skip), taken = new Set(B.map((v: Any) => v.at)), n: Any = {}, d = PT(), out: string[] = []; for (const v of B) { const k = PT(new Date(v.at)).toDateString(); n[k] = (n[k] || 0) + 1; }
+  for (let i = 0, days = 0; i < 24 && days < 10; i++) { const noon = PT(new Date(fromPT(d.getFullYear(), d.getMonth(), d.getDate() + i, 12))); if (noon.getDay() % 6 === 0 || holiday(noon)) continue; days++; if ((n[noon.toDateString()] || 0) >= BOOK_DAY) continue;
+    for (let h = Math.max(9, DAY_START) * 2; h < Math.min(16, DAY_END) * 2; h++) { const at = new Date(+fromPT(d.getFullYear(), d.getMonth(), d.getDate() + i, h >> 1) + (h % 2) * 18e5).toISOString(); if (Date.parse(at) > Date.now() + 36e5 && !taken.has(at)) out.push(at); } }
+  return out;
+}
+const bookOff = async () => (await duty()).mode !== "on" || !!(await get("broke", {})).phone;
+const bookPub = (v: Any) => ({ k: v.id, name: v.name, at: v.at, st: v.st === "hold" && !holds(v) ? "old" : v.st, about: TOPICS[v.about]?.t || "" });
+const lock = async (at: string, id: string) => !(await db.from("zara_state").insert({ k: slotKey(at), v: { id }, at: nowIso() })).error, unlock = (at: string) => db.from("zara_state").delete().eq("k", slotKey(at));
+export async function book(b: Any, ip: string): Promise<Any> {
+  const id = String(b.k || ""), v = /^[0-9a-f-]{36}$/.test(id) ? await get(`book:${id}`, null) : null, tel = tel1(herLine()), num = herLine();
+  if (id && !v) return { error: "That link is old. Pick a new time.", old: true };
+  if (!b.do) return { tel, num, off: await bookOff(), times: b.poll ? undefined : await freeTimes(id), topics: Object.entries(TOPICS).map(([k, x]) => [k, x.t]), booking: v ? bookPub(v) : null };
+  if (b.do === "cancel") { if (!v || v.st !== "on") return { error: "That call is already off your list." }; await offBook(v, "them"); return { booking: bookPub(v) }; }
+  const at = String(b.at || ""); if (await bookOff()) return { error: "Zara's phone is off right now. Nothing was booked. Text her instead.", off: true };
+  if (!(await freeTimes(id)).includes(at)) return { error: "Someone just took that time. Pick another one.", taken: true };
+  if (b.do === "move") { if (!v || !["on", "off", "missed", "late"].includes(v.st)) return { error: "That link is old. Pick a new time.", old: true }; if (!await lock(at, v.id)) return { error: "Someone just took that time. Pick another one.", taken: true };
+    if (v.st === "on") await unlock(v.at); Object.assign(v, { at, st: "on", rem: false, made: nowIso(), cid: "", tz: String(b.tz || v.tz).slice(0, 60) }); await saveBook(v); const p = await bookWho(v); if (p) { await textPerson(p, `Got it! I'll call you ${inTz(at, v.tz)}.`, "auto"); await log({ kind: "todo", title: `${firstName(v.name)} moved our call to ${when(at)}`, body: "", person_id: p.id }); } return { booking: bookPub(v) }; }
+  if (b.do !== "hold") return { error: "Pick a time first." };
+  const name = human(String(b.name || ""), 60).replace(/[^\p{L}\p{M}' .-]/gu, "").trim(); if (name.length < 2) return { error: "Type your name first." }; if (b.site) return { error: "Pick a time first." };
+  const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("book" + ip)))].slice(0, 8).map((x) => x.toString(16).padStart(2, "0")).join(""), B = await bookRows(); if (B.filter((x: Any) => x.ip === hash && Date.now() - Date.parse(x.made) < 36e5).length >= 5) return { error: `That's a lot of tries. Text Zara at ${tel} and she'll help.` };
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", code = [...crypto.getRandomValues(new Uint8Array(6))].map((x) => A[x % 32]).join(""), nv = { id: crypto.randomUUID(), code, name, about: TOPICS[b.about] ? b.about : "other", at, tz: String(b.tz || "").slice(0, 60), st: "hold", ip: hash, made: nowIso() };
+  await saveBook(nv); return { booking: bookPub(nv), code, tel, num };
+}
+const bookWho = async (v: Any) => v.pid ? (await db.from("zara_people").select("*").eq("id", v.pid).maybeSingle()).data : null;
+async function offBook(v: Any, by: string) { await unlock(v.at); v.st = "off"; await saveBook(v); const p = await bookWho(v), f = firstName(v.name); await log({ kind: "todo", title: by === "them" ? `${f} cancelled our call` : `Took my call with ${f} off the list`, body: when(v.at), person_id: p?.id || null }); if (p) await textPerson(p, by === "them" ? `No problem, our call is off. If you want another time: ${bookLink(v)}` : withSorry(`Hey ${f}, something came up and I can't make our call ${inTz(v.at, v.tz)}. So sorry! Pick a new time here: ${bookLink(v)}`), "auto"); }
+// Their text with the code. True means it was about a booking, so nothing else answers it.
+export async function bookText(from: string, text: string, ref = ""): Promise<boolean> {
+  const code = text.match(BOOKS)?.[1]?.toUpperCase(); if (!code) return false; const B = await bookRows(), v = B.find((x: Any) => x.code === code); if (!v || v.st !== "hold") return !!v && v.phone === from;
+  const p = await person({ phone: from, name: v.name }, { role: "contact", status: "met", how_met: "They booked a call with you." }); if (!p) return false; if (!await log({ kind: "text_in", title: `${p.name || v.name} texted`, body: text, person_id: p.id, ref: ref || undefined })) return true;
+  await patch(p, { last_in_at: nowIso(), nudges: 0, ...(p.name ? {} : { name: v.name }), ...(p.opted_out ? { opted_out: false } : {}) });
+  const again = `Pick another here and we're set: ${BOOK_URL}`; if (!holds(v)) { await textPerson(p, `Hey ${firstName(v.name)}! That time sat too long, so I let it go. ${again}`, "auto"); return true; }
+  // 1 call at a time for each phone. A new time takes the place of the old one.
+  const was = B.find((x: Any) => x.st === "on" && x.phone === from); if (!await lock(v.at, v.id)) { v.st = "off"; await saveBook(v); await textPerson(p, `Oh no, someone grabbed that time first. ${again}`, "auto"); return true; }
+  if (was) { await unlock(was.at); was.st = "off"; await saveBook(was); }
+  Object.assign(v, { st: "on", phone: from, pid: p.id }); await saveBook(v);
+  await textPerson(p, `You're booked, ${firstName(v.name)}! I'll call you ${inTz(v.at, v.tz)}. It'll come from ${tel1(VOICE_LINE)}. Need to change it? ${bookLink(v)}`, "auto");
+  await log({ kind: "todo", title: `${p.name || v.name} booked a call for ${when(v.at)}`, body: `About: ${TOPICS[v.about].t}`, person_id: p.id }); await slack(`${v.name} booked a call with Zara for ${when(v.at)} PT. About: ${TOPICS[v.about].t}.`); return true;
+}
+// Every pass: remind an hour before, call on time, and say sorry if a call was missed on either side.
+export async function bookTick(): Promise<number> {
+  let n = 0; const t = Date.now(); for (const v of await bookRows()) { if (!["on", "calling"].includes(v.st)) continue; const at = Date.parse(v.at), f = firstName(v.name), p = await bookWho(v); if (!p) continue;
+    if (v.st === "calling") { const c = v.cid ? await get(`call:${v.cid}`, {}) : {}; if (c.done && c.secs >= 25) { v.st = "done"; await saveBook(v); await unlock(v.at); } else if (c.done || t - at > 20 * 6e4) { v.st = "missed"; await saveBook(v); await unlock(v.at); await textPerson(p, `Hey ${f}, I just tried you but we didn't connect. No worries! Pick a new time whenever: ${bookLink(v)}`, "auto"); } continue; }
+    if (p.opted_out) { v.st = "off"; await saveBook(v); await unlock(v.at); continue; }
+    const fail = async (why: string) => { v.st = "late"; await saveBook(v); await unlock(v.at); await textPerson(p, `Hey ${f}, I'm so sorry, I couldn't make our call. That's on me. Pick a new time here: ${bookLink(v)}`, "auto"); await log({ kind: "failed", title: `Missed my call with ${f}`, body: why, person_id: p.id }); await slack(`Zara missed a booked call with ${v.name}. ${why}`); };
+    if (t > at + 12 * 6e4) { await fail("I didn't get to it on time."); n++; continue; }
+    if (t >= at - 9e4) { v.st = "calling"; await saveBook(v); const r = await dial({ id: "book" }, { email: p.email || "" }, { id: p.id, ok: true, why: `You booked a call with me about ${TOPICS[v.about].why}`, facts: TOPICS[v.about].facts }); if (r.error) await fail(r.error); else { v.cid = r.cid; await saveBook(v); } n++; continue; }
+    if (!v.rem && at - t <= 36e5 && t - Date.parse(v.made) > 2 * 36e5) { v.rem = true; await saveBook(v); await textPerson(p, `Hey ${f}, looking forward to our call at ${new Date(v.at).toLocaleString("en-US", { timeZone: v.tz || "America/Los_Angeles", hour: "numeric", minute: "2-digit" })}! Need to move it? ${bookLink(v)}`, "auto"); n++; }
+  } return n;
 }
 
 /* ---------- leads ----------
@@ -2698,6 +2762,7 @@ export async function tick() {
   if (env("BLOOIO_KEY2")) { const c = await get("line2", {}); if (!c.ok && Date.now() - Date.parse(c.at || 0) > 6e5) { const h = await hookUp().catch(() => ({ ok: false, detail: "no answer" } as Any)); await set("line2", { ...h, at: nowIso() }); out.line2 = h; if (h.ok) await syncName().catch(() => null); } }
   if ((await get("telfix", {})).to !== herLine()) { await newNumber().catch(() => 0); await set("telfix", { to: herLine() }); }
   { const c = await get("carried", {}); if (Date.now() - Date.parse(c.at || 0) > 864e5) { await set("carried", { at: nowIso() }); out.carried = await carryAll().catch(() => 0); await tryLinks().catch(() => null); } }
+  out.calls = await bookTick().catch((e) => { console.log("zara book", e); return 0; });
   if (D.mode !== "on") {
     out.off = D.mode; const s = await person({ phone: TEAM_PHONES.steve.phone, name: TEAM_PHONES.steve.name }, { role: "boss" }), k = monthStart();
     if (D.mode === "cap" && (await get("capnote", {})).hit !== k) { await set("capnote", { ...(await get("capnote", {})), hit: k }); if (s) await textPerson(s, bossLine(D)); await log({ kind: "think", title: "I hit my cap for the month", body: `$${D.cap} for ${monthName()}. I'm off until ${dayName(D.back)}.` }); }
@@ -2778,6 +2843,7 @@ export async function outbox(): Promise<Any[]> {
   for (const t of T || []) { const p = (P || []).find((x: Any) => String(x.name || "").toLowerCase() === String(t.to_name || "").toLowerCase()) || (P || []).find((x: Any) => firstName(x.name).toLowerCase() === String(t.to_name || "").toLowerCase().split(" ")[0]), later = Date.parse(t.due_at) > Date.now() + 6e4, ours = t.type === "email" && team.has(String(t.to_name || "").toLowerCase().split(" ")[0]); out.push({ id: `t:${t.id}`, g: "clock", ch: t.type === "email" ? "email" : "text", pid: p?.id, who: p?.name || t.to_name || "Someone", what: String(t.what).slice(0, 240), at: later ? t.due_at : ours ? nowIso() : open, why: later ? shut && !ours ? `${shut} It's set for later.` : "It's set for later." : ours || !shut ? "It goes in a few minutes." : shut }); }
   for (const h of H || []) { const p = byId[h.person_id]; if (!p || p.last_in_at && p.last_in_at > h.at || out.some((x) => x.id[0] === "h" && x.pid === p.id)) continue; out.push({ id: `h:${h.id}`, g: "them", ch: "text", pid: p.id, who: p.name, what: h.body, at: "", why: `${firstName(p.name)} hasn't answered her last 3 texts. She waits, so it doesn't feel like nagging.` }); }
   for (const c of C || []) { const p = byPh[c.k.slice(5)], n = (c.v?.links || []).length; if (!p || !n && !c.v?.card) continue; out.push({ id: `c:${p.id}`, g: "them", ch: "text", pid: p.id, who: p.name, what: [n ? `${n > 1 ? n + " links" : "A link"}` : "", c.v.card ? "her contact card" : ""].filter(Boolean).join(" and ").replace(/^h/, "H"), at: "", why: `iPhones block links and cards from a new number. It goes the second ${firstName(p.name)} texts her back.`, stuck: true }); }
+  for (const v of (await bookRows()).filter((x: Any) => x.st === "on")) out.push({ id: `b:${v.id}`, g: "clock", ch: "call", pid: v.pid, who: v.name, what: `Her call about ${TOPICS[v.about].why.replace(/\byour\b/g, "their")}`, at: v.at, why: "They picked this time.", call: true });
   return out;
 }
 // Send early. First she writes it so a boss can read it, then the boss sends those exact words.
@@ -2786,6 +2852,7 @@ async function outNow(b: Any, by: string): Promise<Any> {
   if (k === "m") { const m = await get("movedplan", {}), text = said || m.text || MOVED; if (drop) { await set("movedplan", { off: true, by, at: "" }); return { ok: true, said: "Okay, that one won't go out." }; } if (outsideLink(text) || text.length < 20) return { error: "Write the text first. Nothing was sent." };
     if (b.step === "draft") return { ok: true, text: withSorry(text) }; if (b.step === "plan") { const at = working() ? new Date(Date.now() + 6e4).toISOString() : new Date(Date.parse(nextOpen()) + 36e5).toISOString(); await set("movedplan", { at, text: withSorry(text, false, PT(new Date(at))), by }); return { ok: true, said: `Got it. It goes out ${when(at)}.` }; }
     if (!send) return { error: "Pick 1 first." }; await set("movedplan", { at: nowIso(), done: nowIso(), text, by }); const r = await sendMoved(text); return { ok: true, said: `Sent to ${r.sent.length}.${r.failed.length ? ` Didn't go through: ${r.failed.join(", ")}.` : ""}` }; }
+  if (k === "b") { const v = await get(`book:${id}`, null); if (!v || v.st !== "on") return { error: "That call is already off the list." }; if (!drop) return { error: "Pick 1 first." }; await offBook(v, by); return { ok: true, said: `Okay, it's off. ${firstName(v.name)} got a text to pick a new time.` }; }
   const row = k === "t" ? (await db.from("zara_tasks").select("*").eq("id", id).eq("status", "open").maybeSingle()).data : ["w", "h"].includes(k) ? (await db.from("zara_events").select("*").eq("id", id).maybeSingle()).data : null; if (!row || k === "w" && row.data?.state !== "open" || k === "h" && row.data?.done) return { error: "That one already went out." };
   const close = async (how: string) => k === "t" ? (await db.from("zara_tasks").update({ status: how === "sent" ? "done" : "cancelled", result: how === "sent" ? "A boss sent it early." : "A boss took it off.", done_at: nowIso() }).eq("id", row.id).eq("status", "open").select("id")).data?.length : (await db.from("zara_events").update({ data: { ...row.data, ...(k === "w" ? { state: how === "sent" ? "done" : "dropped" } : {}), done: how, by } }).eq("id", row.id).select("id")).data?.length;
   if (drop) { await close("off"); return { ok: true, said: "Okay, that one won't go out." }; }

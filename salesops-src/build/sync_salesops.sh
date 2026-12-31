@@ -30,6 +30,7 @@ def v(m): f = os.path.join(z, m[1]); return f'"{m[1]}?v={hashlib.md5(open(f, "rb
 open(z + '/index.html', 'w').write(re.sub(r'"([\w./-]+\.(?:js|css))\?v=\w+"', v, h))
 PY
 rm -rf $S/jobs; cp -r $U/jobs $S/jobs
+rm -rf $S/book; cp -r $U/book $S/book; for f in book.js book.css; do v=$(md5sum $S/book/$f | cut -c1-8); sed -i "s/$f?v=[0-9a-z]*/$f?v=$v/" $S/book/index.html; done
 rm -f $S/team.js; cp $HERE/../src/moved.html $S/index.html   # the old console is retired. Everything lives in /zara/
 cd $S && python3 - <<'PY'
 import glob

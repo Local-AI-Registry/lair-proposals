@@ -3,7 +3,7 @@ Steve, Dec 31, 2026: a new box had its words printed on top of each other on his
    SITE=/path/salesops python3 tests/zara/look.py [sizes] [only]      pictures land in /tmp/s
 It fails on: words on top of words, a column squeezed thin with room beside it, anything off the side, cut words, small buttons,
 2 blocks that touch, and code words like undefined. Add every new page, state or pop-up to PLACES. A page that isn't here isn't checked."""
-import sys, os
+import sys, os, json
 from playwright.sync_api import sync_playwright  # noqa
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'page.py')).read(); head = src[:src.index("    for a, j, c in itertools.product")]
 ARG = sys.argv[1:]; SZ = [tuple(map(int, x.split('x'))) for x in (ARG[0] if ARG else '390x844,820x1180,1440x900').split(',')]; ONLY = ARG[1] if len(ARG) > 1 else ''
@@ -61,6 +61,7 @@ body = r'''
     PLACES += [('job_form', F, '?v=work', tap('[data-pj="9"]')), ('goal_edit', F, '?v=work', tap('.stt[data-ge]')), ('target', F, '?v=work', tap('[data-tk]')), ('skill_form', F, '?v=resume', tap('[data-skadd=skill]')), ('cert_form', F, '?v=resume', tap('[data-skadd=cert]')), ('book_page', F, '?v=book&g=1', None), ('book_last', F, '?v=book&g=9', None)]
     PLACES += [('act', F, '', tap('#zaq'))] + [('customer', F, '', 'cust')] + [('new_' + (v or 'home'), E1, '?v=' + v if v else '', None) for v in ('',) + V]
     HIRE = [(f'hire{i}', None, f'../hire/?step={i}', None) for i in range(1, 11)] + [('hire_ac_' + k, None, '../hire/?step=8', (lambda k: lambda g: ((g.click('[data-ac=privacy]'), g.click('[data-done]')) if k == 'zen' else 0, g.click(f'[data-ac={k}]'), g.wait_for_timeout(200)))(k)) for k in ('privacy', 'mail', 'zen', 'cal', 'call')] + [(f'hire_set{n}', None, '../hire/?step=7', (lambda n: lambda g: [(g.click('[data-ob]'), g.wait_for_timeout(120)) for _ in range(n)])(n)) for n in range(1, 7)] + [('hire_card', None, '../hire/?step=1', lambda g: (g.click('.chs button'), g.wait_for_selector('.vc.tap'), g.click('.vc.tap'), g.wait_for_timeout(400)))]
+    HIRE += [('hire_sign', None, '../hire/?step=4', tap('[data-sig]')), ('hire_draw', None, '../hire/?step=4', tap('[data-sig]', '[data-sgm=draw]')), ('hire_signed', None, '../hire/?step=4', lambda g: (g.evaluate('window.FAST=0'), g.click('[data-sig]'), g.click('[data-adopt]'), g.wait_for_timeout(200)))]
     for w, h in SZ:
         for name, d, u, do in PLACES + HIRE:
             if ONLY and ONLY not in name: continue
@@ -76,10 +77,27 @@ body = r'''
     if not ONLY or ONLY in 'cost':
         for w, h in SZ:
             g = b.new_page(viewport=dict(width=w, height=h)); g.route('**/*', lambda r: (lambda f: r.fulfill(path=f) if os.path.exists(f) else r.fulfill(status=404))((lambda f: f + 'index.html' if f.endswith('/') else f)(SITE + r.request.url[9:].split('?')[0])) if r.request.url.startswith('http://s/') else r.abort())
-            g.goto('http://s/hire/?step=3'); g.wait_for_selector('.cst'); T = lambda: g.inner_text('.cst'); t0 = T(); ok('full-time person costs' in t0 and '$443' not in t0 and g.inner_text('[data-cot] td') == '$0', f'{w} cost opens at 40 hours, $0 overtime', t0[:120])
+            g.goto('http://s/hire/?step=3'); g.wait_for_selector('.cst'); g.click('.cdt summary'); T = lambda: g.inner_text('.cst'); t0 = T(); ok('full-time person costs' in t0 and '$443' not in t0 and g.inner_text('[data-cot] td') == '$0', f'{w} cost opens at 40 hours, $0 overtime', t0[:120])
             for hrs in (60, 168):
                 g.locator('.chr input').evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}", hrs); g.wait_for_timeout(250); r = g.evaluate(CHK); g.locator('.cst').screenshot(path=f'/tmp/s/{w}_cost{hrs}.png'); ok(not r, f'{w} cost at {hrs} looks right', r[:6])
             ok('$443,181' in g.inner_text('.cst h3') and g.inner_text('.ct1 td') == '$443,181', f'{w} cost reaches the full number', T()[:120]); g.close()
+    # The public booking page, start to finish, with a pretend backend.
+    if not ONLY or ONLY in 'book':
+        import datetime as _d
+        T0 = [(_d.datetime(2027, 1, 4 + d, 17) + _d.timedelta(minutes=30 * i)).strftime('%Y-%m-%dT%H:%M:%S.000Z') for d in range(5) for i in range(14)]
+        for w, h in SZ:
+            st = {'s': '', 'at': T0[3]}; BK = lambda: dict(k='11111111-1111-4111-8111-111111111111', name='Alexandria Montgomery-Whitfield', at=st['at'], st=st['s'], about='Selling with us')
+            def api(r):
+                q = json.loads(r.request.post_data or '{}'); do = q.get('do', ''); out = dict(tel='(858) 415-0652', num='+18584150652', off=st['s'] == 'phoneoff', times=T0, topics=[['partner', 'Selling with us'], ['biz', 'Getting my business named by AI'], ['other', 'Something else']], booking=BK() if q.get('k') else None)
+                if do == 'hold': st['s'] = 'hold'; out = dict(booking=BK(), code='K7QM2X', tel='(858) 415-0652', num='+18584150652')
+                if do == 'cancel': st['s'] = 'off'; out = dict(booking=BK())
+                if do == 'move': st['s'] = 'on'; st['at'] = q['at']; out = dict(booking=BK())
+                r.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(out))
+            g = b.new_page(viewport=dict(width=w, height=h)); er = []; g.on('pageerror', lambda e: er.append(str(e)))
+            g.route('**/*', lambda r: api(r) if 'ob-zara-book' in r.request.url else (lambda f: r.fulfill(path=f) if os.path.exists(f) else r.fulfill(status=404))((lambda f: f + 'index.html' if f.endswith('/') else f)(SITE + r.request.url[9:].split('?')[0])) if r.request.url.startswith('http://s/') else r.abort())
+            def see(n): g.wait_for_timeout(300); r = g.evaluate(CHK); g.screenshot(path=f'/tmp/s/{w}_book_{n}.png', full_page=True); ok(not r and not er, f'{w} book {n} looks right', [r[:6], er[:2]])
+            g.goto('http://s/book/'); g.wait_for_selector('.times button'); see('times'); g.click('[data-t]'); g.click('.yes'); ok('Type your name' in g.inner_text('#m'), f'{w} book asks for a name'); g.fill('[name=name]', 'Pat Lane'); g.click('[data-a=biz]'); see('who'); g.click('.yes'); g.wait_for_selector('.wait'); see('text')
+            ok('Code: K7QM2X' in g.inner_text('#m') or 'K7QM2X' in g.get_attribute('.desk0.yes', 'href'), f'{w} book shows the code'); st['s'] = 'on'; g.wait_for_selector('[data-cancel]', timeout=9000); see('booked'); g.click('[data-move]'); g.wait_for_selector('.times button'); g.click('[data-t] >> nth=5'); g.wait_for_selector('[data-cancel]'); g.click('[data-cancel]'); g.wait_for_selector('[data-move]:not(.b2)'); see('off'); st['s'] = 'phoneoff'; g.goto('http://s/book/'); g.wait_for_selector('.yes'); see('phoneoff'); g.close()
 print('ALL PASS' if not bad else f'{bad} FAILED'); sys.exit(1 if bad else 0)
 '''
 exec(compile(head + body, 'look', 'exec'))
