@@ -31,10 +31,11 @@ p{margin:0 0 16px;text-wrap:pretty}
 .note{font-size:15px;line-height:1.55;color:#A9BBD3}
 .wrap{max-width:1180px;margin:0 auto;padding:0 28px;position:relative}
 section{position:relative;padding:130px 0}
-.g1{background:radial-gradient(60% 70% at 92% 30%,rgba(23,150,160,0.21),transparent 70%),radial-gradient(50% 60% at 0% 85%,rgba(42,66,214,0.19),transparent 70%)}
-.g2{background:radial-gradient(60% 70% at 4% 25%,rgba(52,70,220,0.26),transparent 70%),radial-gradient(55% 60% at 100% 80%,rgba(110,60,200,0.17),transparent 70%)}
-.g3{background:radial-gradient(60% 65% at 85% 20%,rgba(42,86,230,0.23),transparent 70%),radial-gradient(50% 55% at 5% 90%,rgba(214,160,60,0.11),transparent 70%)}
-.g4{background:radial-gradient(60% 65% at 10% 40%,rgba(20,140,150,0.21),transparent 70%),radial-gradient(50% 60% at 100% 70%,rgba(90,60,210,0.17),transparent 70%)}
+.g1:before{background:radial-gradient(60% 70% at 92% 30%,rgba(23,150,160,0.21),transparent 70%),radial-gradient(50% 60% at 0% 85%,rgba(42,66,214,0.19),transparent 70%)}
+.g2:before{background:radial-gradient(60% 70% at 4% 25%,rgba(52,70,220,0.26),transparent 70%),radial-gradient(55% 60% at 100% 80%,rgba(110,60,200,0.17),transparent 70%)}
+.g3:before{background:radial-gradient(60% 65% at 85% 20%,rgba(42,86,230,0.23),transparent 70%),radial-gradient(50% 55% at 5% 90%,rgba(214,160,60,0.11),transparent 70%)}
+.g4:before{background:radial-gradient(60% 65% at 10% 40%,rgba(20,140,150,0.21),transparent 70%),radial-gradient(50% 60% at 100% 70%,rgba(90,60,210,0.17),transparent 70%)}
+.g1:before,.g2:before,.g3:before,.g4:before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(180deg,transparent,#000 28%,#000 72%,transparent)}
 .glass{background:rgba(18,32,64,.58);border:1px solid rgba(150,190,255,.16);border-radius:22px;box-shadow:0 30px 80px rgba(0,4,16,.45)}
 .row{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -22px}
 .mid{-webkit-align-items:center;align-items:center}
@@ -64,7 +65,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 <body>
 
 <style>
-#aura{position:fixed;top:0;left:0;right:0;bottom:0;z-index:-1;overflow:hidden;background:#060C1B}
+#aura{position:fixed;top:-140px;left:0;right:0;bottom:-140px;z-index:-1;overflow:hidden;background:#060C1B}
 #aura b{position:absolute;width:80vmax;height:80vmax;border-radius:50%;will-change:transform}
 #aura .a1{left:-30vmax;top:-20vmax;background:radial-gradient(circle,rgba(44,70,235,.42),transparent 62%);animation:au1 26s ease-in-out infinite}
 #aura .a2{right:-34vmax;top:10vmax;background:radial-gradient(circle,rgba(16,160,165,.36),transparent 62%);animation:au2 32s ease-in-out infinite}
@@ -305,7 +306,12 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 #cmp .site{position:absolute;top:0;left:0;width:100%;height:100%}
 #cmp .old{background:#fff;color:#8B8F96;text-align:center}
 #cmp .clip{position:absolute;top:0;right:0;bottom:0;width:50%;overflow:hidden}
-#cmp .new{left:auto;right:0;background:#06142E;color:#fff}
+#cmp .new{left:auto;right:0;background:#0B142A;color:#fff}
+#cmp .imp{position:absolute;top:0;right:0;width:37.5em;height:50em;background:url(img/imprint.jpg) 50%/cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%);mask-image:linear-gradient(90deg,transparent,#000 9%)}
+#cmp .lit{position:absolute;top:-10em;right:-20em;width:50em;height:70em;background:radial-gradient(closest-side,rgba(150,200,255,.5),rgba(150,200,255,0));mix-blend-mode:color-dodge;opacity:.55;pointer-events:none;-webkit-animation:lit 11s ease-in-out infinite alternate;animation:lit 11s ease-in-out infinite alternate}
+@-webkit-keyframes lit{from{-webkit-transform:translate(-18em,-14em)}to{-webkit-transform:translate(6em,16em)}}
+@keyframes lit{from{transform:translate(-18em,-14em)}to{transform:translate(6em,16em)}}
+@media(prefers-reduced-motion:reduce){#cmp .lit{-webkit-animation:none;animation:none}}
 #cmp .hd{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#F0C368;box-shadow:0 0 20px #F0C368;pointer-events:none}
 #cmp .hd:after{content:"";position:absolute;top:50%;left:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#fff;box-shadow:0 0 0 7px rgba(240,195,104,.4),0 0 30px #F0C368}
 #cmp input{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
@@ -319,16 +325,16 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
    <div class="view">
     <div class="site old" aria-hidden="true"><div style="font-size:2em;letter-spacing:.3em;padding-top:1.6em">MED SPA</div><div style="font-size:1.3em;margin-top:1.2em">Home &nbsp; Services &nbsp; About &nbsp; Book</div><div style="background:#F4F5F6;margin:3em 8em 0;height:18em;padding-top:5em"><div style="font-size:3.4em;line-height:1.1">Reveal your best self</div><div style="font-size:1.5em;margin-top:.8em">Botox. Fillers. Laser.</div></div><div style="display:-webkit-flex;display:flex;margin:2em 7em"><div style="-webkit-flex:1;flex:1;background:#F4F5F6;height:12em;margin:1em"></div><div style="-webkit-flex:1;flex:1;background:#F4F5F6;height:12em;margin:1em"></div><div style="-webkit-flex:1;flex:1;background:#F4F5F6;height:12em;margin:1em"></div></div></div>
     <div class="clip" id="clip"><div class="site new" id="newsite" aria-hidden="true">
-     <div style="position:absolute;top:0;right:0;width:48%;height:100%;background:url(img/mermaid.jpg) 0% 20%/cover"></div><div style="position:absolute;top:0;right:0;width:48.2%;height:100%;background:linear-gradient(90deg,#06142E,rgba(6,20,46,0) 40%),linear-gradient(0deg,#06142E 4%,rgba(6,20,46,0) 45%)"></div>
+     <div class="imp"></div><div class="lit"></div>
      <img src="img/logo-white.png" alt="" style="position:absolute;left:28em;top:3em;width:12em">
-     <div style="position:absolute;left:28em;top:11.4em;width:40em"><div style="font-weight:600;font-size:5.2em;line-height:1.02;letter-spacing:-.035em">Look good.<br>Feel good.</div><div style="font:italic 600 5.8em/1 Cormorant,Georgia,serif;color:#8FD9F0">Live life well.</div><div style="font-size:1.75em;margin-top:.9em;line-height:1.4">Chiropractic, med spa, hormones<br>and day spa in Peoria.</div></div>
-     <div style="position:absolute;left:28em;right:4em;bottom:2.6em;display:-webkit-flex;display:flex"><div style="-webkit-flex:1;flex:1;height:10em;margin-right:1.2em;border-radius:1em;background:url(img/therapy.jpg) 50% 30%/cover"></div><div style="-webkit-flex:1;flex:1;height:10em;margin-right:1.2em;border-radius:1em;background:url(img/laser.jpg) 50% 30%/cover"></div><div style="-webkit-flex:1;flex:1;height:10em;margin-right:1.2em;border-radius:1em;background:url(img/consult.jpg) 40% 20%/cover"></div><div style="-webkit-flex:1;flex:1;height:10em;border-radius:1em;background:url(img/lounge.jpg) 50%/cover"></div></div>
+     <div style="position:absolute;left:28em;top:9.8em;width:40em"><div style="font-weight:600;font-size:5.2em;line-height:1.02;letter-spacing:-.035em">Look good.<br>Feel good.</div><div style="font:italic 600 5.8em/1 Cormorant,Georgia,serif;color:#8FD9F0">Live life well.</div><div style="font-size:1.75em;margin-top:.8em;line-height:1.4;color:#C6D0E4">Chiropractic, med spa, hormones<br>and day spa in Peoria.</div><div style="display:inline-block;margin-top:1.5em;border:.12em solid #D9B061;border-radius:3em;padding:.7em 1.8em;color:#F0D190"><span style="font-size:1.5em">Book a visit</span></div></div>
+     <div style="position:absolute;left:28em;width:33em;bottom:2.6em;display:-webkit-flex;display:flex"><div style="-webkit-flex:1;flex:1;height:6.8em;margin-right:1em;border-radius:.8em;background:url(img/therapy.jpg) 50% 30%/cover"></div><div style="-webkit-flex:1;flex:1;height:6.8em;margin-right:1em;border-radius:.8em;background:url(img/laser.jpg) 50% 30%/cover"></div><div style="-webkit-flex:1;flex:1;height:6.8em;border-radius:.8em;background:url(img/consult.jpg) 40% 20%/cover"></div></div>
     </div></div>
     <div class="hd" id="hd"></div>
     <input type="range" id="cmpr" min="4" max="96" value="22" aria-label="Slide between a typical med spa website and a Senara concept">
    </div>
   </div>
-  <p class="note" style="margin-top:22px">Drag the gold line to compare. This is just a first idea using your photos and your painting, and you'd approve everything before it goes&nbsp;live.</p>
+  <p class="note" style="margin-top:22px">Drag the gold line to compare. We made a new mermaid for this one, inspired by your painting, so she looks pressed right into the page. It's just a first idea, and you'd approve everything before it goes&nbsp;live.</p>
  </div>
 </section>
 
@@ -382,8 +388,8 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
 .steps .s:before{content:"";position:absolute;left:-49px;top:8px;width:14px;height:14px;border-radius:50%;background:#060C1B;border:2px solid #8FD9F0}
 .steps .s b{font-weight:600;color:#8FD9F0;font-size:17px}.steps .s h3{margin:2px 0 8px;font-size:30px}.steps .s p{color:#C0CFE3;margin:0}
 .steps .s.last{padding:0}.steps .s.last:before{border-color:#F0C368;background:#F0C368;box-shadow:0 0 22px #F0C368}
-.tall{position:-webkit-sticky;position:sticky;top:90px;height:640px;border-radius:26px;background:url(img/mermaid.jpg) 78% 40%/auto 128%;box-shadow:0 40px 110px rgba(20,60,200,.4)}
-@media(max-width:860px){.tall{position:relative;top:0;height:230px;background-size:cover;background-position:60% 34%;margin-bottom:12px}.steps{padding-left:38px}.steps .s:before{left:-39px}.steps .s h3{font-size:26px}}
+.tall{position:-webkit-sticky;position:sticky;top:90px;height:640px;border-radius:26px;background:url(img/mermaid.jpg) 4% 0/auto 112%;background-position-y:0!important;box-shadow:0 40px 110px rgba(20,60,200,.4)}
+@media(max-width:860px){.tall{position:relative;top:0;height:auto;padding-bottom:88%;background-size:cover;background-position:50% 0!important;margin-bottom:8px}.steps{padding-left:38px}.steps .s:before{left:-39px}.steps .s h3{font-size:26px}}
 </style>
 <section id="path" class="g4" data-depth="760">
  <div class="wrap"><div class="row">
@@ -475,7 +481,7 @@ header a.next{color:#fff;font-weight:600;font-size:17px;text-decoration:none;pad
   <p>The seven names, seen December 30, 2026: your About page, your homepage title, your robot massage page title, your Google listing, YouTube, HealthHives, and a Humana provider directory that still says Kramer Chiropractic.</p>
   <p>The four ChatGPT questions were run once each with web search on, December 30, 2026.</p>
   <p>2.3% is the average share of AI visitors who become a lead or customer, from Ruler Analytics. LUXURGERY visits are Semrush estimates. The strategy canvas is from Blue Ocean Strategy by W. Chan Kim and Ren&eacute;e Mauborgne.</p>
-  <p>Photos and the mermaid painting are from experiencesenara.com.</p>
+  <p>Photos and the mermaid painting are from experiencesenara.com. The pressed mermaid in the website idea is our own concept art, made with an AI image tool.</p>
   <p>AI is evolving every day, and Local AI Registry's dedicated local AI research team is always figuring out the best approach.</p></div></details>
  <p style="margin-top:36px"><img src="img/lair-white.svg" alt="Local AI Registry" width="1867" height="233" style="width:200px;height:auto"></p>
  </div>
