@@ -158,13 +158,18 @@ const W=[0,1.9,1.2,1,1,.55,1,.55,1.2,.55,1.5,1,.65,.65,.65,.9],REST=.26,LAST=STO
 const mid=i=>i===LAST?A[i]:i?(A[i]+Z[i])/2:0,on=x=>{let i=0;while(i<LAST&&x>=A[i+1]-.001)i++;return i};
 /* leaves and arrives gently, steady in between */
 const timeAt=x=>{const i=on(x);if(x<=Z[i]||i===LAST)return STOPS[i][0];const k=(x-Z[i])/W[i+1];return mix(STOPS[i][0],STOPS[i+1][0],k*.45+ss(k,0,1)*.55)};
+/* how fast the film may run, in film seconds a second. slow where words appear, quicker where she only walks */
+const PACE=[[0,2.1],[3.3,.72],[4.9,2.5],[7.7,1.1],[9.1,2],[10,.7],[11.2,1.7],[14.5,1.3],[16.3,1.9],[17.9,.9],[19.6,2.2],[22.3,1.5],[24.2,1.5],[26.7,.95],[30.6,1.5]];
+const pace=t=>{let p=PACE[0][1];for(const[a,b]of PACE)if(t>=a-.001)p=b;return p},cap=(x,d)=>{const g=Math.abs(timeAt(x+d*.02)-timeAt(x))/.02;return Math.min(MAX,g>.01?pace(timeAt(x)+d*.02)*(d<0?2.4:1)/g:MAX)};
+/* a scene with words holds a moment, so a long scroll can't race through it */
+const HOLD=[0,1100,900,1000,500,1000,1100,800,1100,800,700,700,800,900,700,0];let came=0;
 const MAX=1.5;let s=0,aim=0,vel=0,rest=1,lastPush=0,heading=1,down=0,stopAt=99;
 const to=(i,quick)=>{if(!ready)show(0);if(i>LAST)return free(),scrollTo({top:$('#candidates').getBoundingClientRect().top+scrollY-10,behavior:calm?'auto':'smooth'});i=Math.max(0,i);const end=mid(i);rest=1;vel=0;if(calm||quick){run=null;s=aim=end;want=timeAt(s);if(quick)cur=want;at=i;face();dirty=1;return}
- const d=Math.abs(end-s);run={from:s,end,t0:performance.now(),ms:(end>s?700:350)+d*(end>s?850:420)}};
+ run={end,fast:run?2.2:1};aim=end};
 const nextStop=()=>{const x=run&&run.end>s?run.end:s;return on(x+.02)+1},prevStop=()=>{const x=run&&run.end<s?run.end:s,i=on(x);return x>Z[i]+.05?i:i-1};
 /* a push moves the film by that much. it never runs more than 1 scene ahead of what you see */
 function push(d,tail){const n=performance.now();if(run){run=null;aim=s}heading=d>0?1:-1;if(tail&&d>0){if(stopAt===99)stopAt=on(s)<LAST?A[on(s)+(s>Z[on(s)]+.02||aim>Z[on(s)]+.02?1:0)]+.1:A[LAST]}else stopAt=99;
- aim=cl(aim+d,Math.max(0,s-1.1),Math.min(A[LAST],s+1.1,stopAt));rest=0;lastPush=n}
+ const h=on(s+.02),g=d<0?99:s<=Z[h]+.001&&n-came<HOLD[h]?Z[h]:h<LAST?Z[h+1]:A[LAST];aim=cl(aim+d,Math.max(0,s-1.1),Math.min(A[LAST],s+1.1,stopAt,Math.max(g,s)));rest=0;lastPush=n}
 nx.addEventListener('click',()=>to(nextStop()));bk.addEventListener('click',()=>to(prevStop()));$('#film').addEventListener('click',()=>to(nextStop()));
 addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||/^(BUTTON|A)$/.test(e.target.tagName)&&(e.key===' '||e.key==='Enter')||scrollY>wh*.5||$('#reader').classList.contains('open'))return;const k=e.key;if(k==='ArrowRight'||k==='Enter'||held&&(k==='ArrowDown'||k==='PageDown'||k===' '&&!e.shiftKey)){e.preventDefault();e.repeat||go(1)}if(k==='ArrowLeft'||held&&(k==='ArrowUp'||k==='PageUp'||k===' '&&e.shiftKey)){e.preventDefault();e.repeat||go(-1)}});
 function go(d){ready?to(d>0?nextStop():prevStop()):show(0)}
@@ -183,11 +188,10 @@ addEventListener('scroll',()=>{if(held&&scrollY>wh*.5)free()},{passive:true});$(
 let prev=0,idle=0;
 function tick(ms){requestAnimationFrame(tick);if(document.hidden)return;const past=scrollY>wh;document.body.classList.toggle('past',scrollY>wh*.6);if(scrollY>40)later();if(past)return;
  {const n=performance.now(),dt=Math.min(.05,(ms-(tick.p||ms-16))/1000);tick.p=ms;
-  if(run){const k=cl((n-run.t0)/run.ms),e=k*k*k*(k*(k*6-15)+10);s=aim=mix(run.from,run.end,e*.7+ss(k,0,1)*.3);if(k>=1){s=aim=run.end;run=null}}
-  else{/* you stopped: finish the scene you were heading into, or ease back if you barely moved */
-   if(!rest&&!down&&n-lastPush>170){rest=1;const i=on(aim);if(i<LAST&&aim>Z[i]){const k=(aim-Z[i])/W[i+1];aim=(heading>0?k>.12:k>.88)?A[i+1]+.1*(i+1<LAST):mid(i)}}
-   if(aim!==s){const soft=rest?4.2:11,v=cl((aim-s)*soft,-MAX*1.5,rest?1.25:MAX);vel+=(v-vel)*(1-Math.exp(-dt*(Math.abs(v)<Math.abs(vel)?30:14)));s+=vel*dt;if(Math.abs(aim-s)<.0015||(aim-s)*vel<0&&Math.abs(aim-s)<.02){s=aim;vel=0}}}
-  if(!calm)want=timeAt(s);const i=on(s+.02);if(i!==at){at=i;face();if(i===LAST)doneAt=n}}
+  {/* you stopped: finish the scene you were heading into, or ease back if you barely moved */
+   if(!run&&!rest&&!down&&n-lastPush>170){rest=1;const i=on(aim);if(i<LAST&&aim>Z[i]){const k=(aim-Z[i])/W[i+1];aim=(heading>0?k>.12:k>.88)?A[i+1]+.1*(i+1<LAST):mid(i)}}
+   if(aim!==s){const soft=rest?4.2:11,m=cap(s,aim>s?1:-1)*(run?run.fast:1),v=cl((aim-s)*soft,-m,m);vel+=(v-vel)*(1-Math.exp(-dt*(Math.abs(v)<Math.abs(vel)?30:14)));s+=vel*dt;if(Math.abs(aim-s)<.0015||(aim-s)*vel<0&&Math.abs(aim-s)<.02){s=aim;vel=0}}else run=null}
+  if(!calm)want=timeAt(s);const i=on(s+.02);if(i!==at){if(i>at)came=n;at=i;face();if(i===LAST)doneAt=n}}
  if(inkAt){ink=cl((performance.now()-inkAt)/1700);if(goal()>.12)ink=Math.max(ink,cl(goal()/.6));if(ink>=1)inkAt=0;idle=0}
  const raw=ms-prev;const g=goal(),dt=Math.min(.05,(ms-prev)/1000||.016);const mv=Math.abs(g-cur)>.0008;if(!mv&&!dirty&&ink>=1)return;prev=idle=ms;
  if(mv)dir=g>cur?1:-1;cur=g;draw(cur,ms/1000);
