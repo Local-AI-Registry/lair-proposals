@@ -67,6 +67,6 @@ for dp, _, fs in os.walk(root):
             h = hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]
             return 'src="%s?v=%s"' % (src, h)
         n = re.sub(r'src="([^"?:]+\.js)\?v=[^"]*"', stamp, s)
-        n = re.sub(r'href="((?:\.\./)*(?:zara/)?(?:zara|doc|top)\.css)\?v=[^"]*"', lambda m: 'href="%s?v=%s"' % (m.group(1), hashlib.sha1(open(os.path.normpath(os.path.join(dp, m.group(1))), 'rb').read()).hexdigest()[:8]) if os.path.exists(os.path.normpath(os.path.join(dp, m.group(1)))) else m.group(0), n)
+        n = re.sub(r'href="((?:\.\./)*(?:zara/)?(?:zara|doc|top|material)\.css)\?v=[^"]*"', lambda m: 'href="%s?v=%s"' % (m.group(1), hashlib.sha1(open(os.path.normpath(os.path.join(dp, m.group(1))), 'rb').read()).hexdigest()[:8]) if os.path.exists(os.path.normpath(os.path.join(dp, m.group(1)))) else m.group(0), n)
         if n != s: open(p, 'w').write(n)
 PY
