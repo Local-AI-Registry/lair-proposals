@@ -142,7 +142,7 @@ function draw(t,now){
  const st=t<26.15?-1:t<27.1?0:t<28.45?1:t<29.7?2:t<30.9?3:t<31.4?-1:4;document.body.classList.toggle('dash-on',t>25.7&&(mob||t<31.5));document.body.classList.toggle('real',!mob&&(t>31.1||t>25.05&&t<26.0));$$('.tl').forEach((e,i)=>e.classList.toggle('on',i===st));$('#dash').dataset.f=st>0&&st<4?st:'';
  if(t>24){autoJump(t>27.75&&t<31.1);const D=$('#dash').style;D.setProperty('--m',t<29.7||t>31?0:1-ss(t,29.8,30.6));D.setProperty('--g',t<28.3||t>29.7?1:ss(t,28.3,28.8))}
  pop('#cta',t>31.85);
- if(!mob){const p=$('#textpop'),q=$('#callpop'),dk=$('#uiDock');p.style.left=q.style.left='clamp(16px,2vw,28px)';p.style.top=cardTop(p.offsetHeight)+'px';q.style.top=cardTop(dk.offsetHeight+66)+dk.offsetHeight+12+'px';p.style.width=q.style.width=Math.min(340,vw*.31)+'px'}
+ if(!mob){const p=$('#textpop'),q=$('#callpop'),dk=$('#uiDock');p.style.left=q.style.left=clampX(vw*.02)+'px';p.style.top=cardTop(p.offsetHeight)+'px';q.style.top=cardTop(dk.offsetHeight+66)+dk.offsetHeight+12+'px';p.style.width=q.style.width=Math.min(340,vw*.31)+'px'}
 }
 /* cards sit under the words, and never off the bottom */
 const cardTop=h=>{const b=low?204:84+$('#book').offsetHeight*.56+22;return Math.max(b,Math.min(Math.max(vh*.50,390),vh-NV-h-16))};
