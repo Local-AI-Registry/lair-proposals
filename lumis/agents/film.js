@@ -152,30 +152,51 @@ const STOPS=[[0,0],[4.88,8],[9.1,5],[11.15,4],[12.7,2.6],[13.6,1.6],[15.4,3.4],[
 let at=0,want=0,run=null;const goal=()=>want;
 const bar=$('#go'),nx=$('#next'),bk=$('#back'),dots=$('#dots');dots.innerHTML=STOPS.slice(1).map(()=>'<i></i>').join('');
 const face=()=>{const e=at===STOPS.length-1;nx.firstChild.textContent=at?e?'See every agent':'Next':'Start her day';bk.hidden=!at;[...dots.children].forEach((d,i)=>d.classList.toggle('on',i<at));dots.setAttribute('aria-label',at?`Scene ${at} of ${STOPS.length-1}`:'');document.body.classList.toggle('last',e)};
-const to=(i,quick)=>{if(!ready)show(0);if(i>=STOPS.length)return free(),scrollTo({top:$('#candidates').getBoundingClientRect().top+scrollY-10,behavior:calm?'auto':'smooth'});i=Math.max(0,i);if(run&&i>at){/* a second tap skips ahead */cur=want=STOPS[at][0];dirty=1}
- const back=i<at,from=want,end=STOPS[i][0];at=i;face();if(calm||quick){run=null;want=end;if(quick)cur=end;dirty=1;return}run={from,end,ms:back?700:STOPS[i][1]*1000,t0:performance.now()}};
-nx.addEventListener('click',()=>to(at+1));bk.addEventListener('click',()=>to(at-1));$('#film').addEventListener('click',()=>to(at+1));
-addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|BUTTON|A/.test(e.target.tagName)||scrollY>wh*.5||$('#reader').classList.contains('open'))return;const k=e.key;if(k==='ArrowRight'||k==='Enter'||held&&(k==='ArrowDown'||k==='PageDown'||k===' '&&!e.shiftKey)){e.preventDefault();e.repeat||go(1)}if(k==='ArrowLeft'||held&&(k==='ArrowUp'||k==='PageUp'||k===' '&&e.shiftKey)){e.preventDefault();e.repeat||go(-1)}});
-/* 1 scroll or swipe = 1 scene. Scroll again while she moves and she hurries up, but nothing gets skipped */
-function go(d){if(!ready)return show(0);if(d<0)return at&&to(at-1);if(run&&run.end>run.from){const n=performance.now(),k=(n-run.t0)/run.ms,left=run.ms*(1-k);if(left>650){const ms=650/(1-k);run.t0=n-k*ms;run.ms=ms}return}if(Math.abs(want-cur)>.35)return;to(at+1)}
-/* a trackpad keeps sending events after you let go. Only a fresh push counts */
-let wl=0,wa=0,ws=0;addEventListener('wheel',e=>{if(!held||e.ctrlKey)return;e.preventDefault();const n=e.timeStamp,d=Math.abs(e.deltaY)*(e.deltaMode===1?30:e.deltaMode===2?400:1),gap=n-wl;wl=n;if(d<3||Math.abs(e.deltaX)>d)return;const fresh=gap>160||d>wa*1.5+6&&n-ws>420||d>=wa*.97&&d>=40&&n-ws>900;wa=gap>160?d:wa*.7+d*.3;if(!fresh||gap>160&&n-ws<120)return;const was=ready;ws=was?n:n+900;go(e.deltaY>0?1:-1)},{passive:false});
-let ty=null,tx=0,tu=0;addEventListener('touchstart',e=>{ty=held&&e.touches.length===1?e.touches[0].clientY:null;tx=e.touches[0].clientX;tu=0},{passive:true});
-addEventListener('touchmove',e=>{if(!held||ty===null||e.touches.length>1)return;const d=ty-e.touches[0].clientY;if(d<0&&!at&&!tu)return;if(e.cancelable)e.preventDefault();if(!tu&&Math.abs(d)>34&&Math.abs(d)>Math.abs(tx-e.touches[0].clientX)){tu=1;go(d>0?1:-1)}},{passive:false});
+/* the film as 1 long strip. each scene takes W of scrolling to reach, then holds still for REST of it.
+   s = where you are on the strip, aim = where your hand has pulled it */
+const W=[0,1.9,1.2,1,1,.55,1,.55,1.2,.55,1.5,1,.65,.65,.65,.9],REST=.26,LAST=STOPS.length-1,A=[0],Z=[REST/2];for(let i=1;i<=LAST;i++){A[i]=Z[i-1]+W[i];Z[i]=A[i]+(i<LAST?REST:0)}
+const mid=i=>i===LAST?A[i]:i?(A[i]+Z[i])/2:0,on=x=>{let i=0;while(i<LAST&&x>=A[i+1]-.001)i++;return i};
+/* leaves and arrives gently, steady in between */
+const timeAt=x=>{const i=on(x);if(x<=Z[i]||i===LAST)return STOPS[i][0];const k=(x-Z[i])/W[i+1];return mix(STOPS[i][0],STOPS[i+1][0],k*.45+ss(k,0,1)*.55)};
+const MAX=1.5;let s=0,aim=0,vel=0,rest=1,lastPush=0,heading=1,down=0,stopAt=99;
+const to=(i,quick)=>{if(!ready)show(0);if(i>LAST)return free(),scrollTo({top:$('#candidates').getBoundingClientRect().top+scrollY-10,behavior:calm?'auto':'smooth'});i=Math.max(0,i);const end=mid(i);rest=1;vel=0;if(calm||quick){run=null;s=aim=end;want=timeAt(s);if(quick)cur=want;at=i;face();dirty=1;return}
+ const d=Math.abs(end-s);run={from:s,end,t0:performance.now(),ms:(end>s?700:350)+d*(end>s?950:420)}};
+const nextStop=()=>{const x=run&&run.end>s?run.end:s;return on(x+.02)+1},prevStop=()=>{const x=run&&run.end<s?run.end:s,i=on(x);return x>Z[i]+.05?i:i-1};
+/* a push moves the film by that much. it never runs more than 1 scene ahead of what you see */
+function push(d,tail){const n=performance.now();if(run){run=null;aim=s}heading=d>0?1:-1;if(tail&&d>0){if(stopAt===99)stopAt=on(s)<LAST?A[on(s)+(s>Z[on(s)]+.02||aim>Z[on(s)]+.02?1:0)]+.1:A[LAST]}else stopAt=99;
+ aim=cl(aim+d,Math.max(0,s-1.1),Math.min(A[LAST],s+1.1,stopAt));rest=0;lastPush=n}
+nx.addEventListener('click',()=>to(nextStop()));bk.addEventListener('click',()=>to(prevStop()));$('#film').addEventListener('click',()=>to(nextStop()));
+addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||/^(BUTTON|A)$/.test(e.target.tagName)&&(e.key===' '||e.key==='Enter')||scrollY>wh*.5||$('#reader').classList.contains('open'))return;const k=e.key;if(k==='ArrowRight'||k==='Enter'||held&&(k==='ArrowDown'||k==='PageDown'||k===' '&&!e.shiftKey)){e.preventDefault();e.repeat||go(1)}if(k==='ArrowLeft'||held&&(k==='ArrowUp'||k==='PageUp'||k===' '&&e.shiftKey)){e.preventDefault();e.repeat||go(-1)}});
+function go(d){ready?to(d>0?nextStop():prevStop()):show(0)}
+const done=()=>s>=A[LAST]-.01;
+/* wl = last event, pk = the strongest push in this flick. the coasting after a flick can finish a scene but not start the one after */
+let wl=0,pk=0,wa=0,mute=0;addEventListener('wheel',e=>{if(!held||e.ctrlKey)return;const n=performance.now(),d=e.deltaY*(e.deltaMode===1?30:e.deltaMode===2?400:1),q=Math.abs(d),gap=n-wl,fresh=gap>130||q>wa*1.6+12;wl=n;if(gap>130||fresh)pk=0;wa=gap>130?q:wa*.6+q*.4;pk=Math.max(pk,q);
+ if(done()&&d>0){if(fresh&&n-doneAt>250){free();return}e.preventDefault();return}
+ e.preventDefault();if(Math.abs(e.deltaX)>q||q<1)return;if(!ready){show(0);mute=n+500;return}if(n<mute)return;push(cl(d,-160,160)/(q>=100&&gap>32&&Math.abs(e.wheelDeltaY||120)%120===0?250:430),pk>24&&q<pk*.4)},{passive:false});
+let ty=null,tx=0,tv=0,tt=0,axis=0,doneAt=0;addEventListener('touchstart',e=>{const p=e.touches[0];if(!held||e.touches.length>1){ty=null;return}ty=p.clientY;tx=p.clientX;tv=axis=0;tt=performance.now();down=1;if(done()&&tt-doneAt>250)axis=3},{passive:true});
+addEventListener('touchmove',e=>{if(!held||ty===null||e.touches.length>1)return;const p=e.touches[0],d=ty-p.clientY;if(!axis){if(Math.abs(d)<6&&Math.abs(tx-p.clientX)<6)return;axis=Math.abs(d)>=Math.abs(tx-p.clientX)?1:2;if(d<0&&s<=.01)axis=2}
+ if(axis===3){if(d>0){free();return}if(d<-4)axis=1;else return}if(axis!==1)return;if(e.cancelable)e.preventDefault();const n=performance.now();if(!ready){show(0);ty=null;return}tv=tv*.6+d/Math.max(8,n-tt)*.4;tt=n;ty=p.clientY;push(d/Math.max(230,wh*.36))},{passive:false});
+/* let go: the film coasts the way you threw it */
+for(const k of['touchend','touchcancel'])addEventListener(k,()=>{down=0;if(held&&axis===1&&Math.abs(tv)>.12&&performance.now()-tt<90)push(cl(tv*.55,-.8,.8),1);ty=null},{passive:true});
 /* anyone who gets to the list another way (a link, the Tab key, find on page) is let through */
 addEventListener('scroll',()=>{if(held&&scrollY>wh*.5)free()},{passive:true});$('#candidates').addEventListener('focusin',()=>held&&free());
 let prev=0,idle=0;
 function tick(ms){requestAnimationFrame(tick);if(document.hidden)return;const past=scrollY>wh;document.body.classList.toggle('past',scrollY>wh*.6);if(scrollY>40)later();if(past)return;
- if(run){const k=cl((performance.now()-run.t0)/run.ms),e=k<.08?k*k/.16:k>.92?1-(1-k)*(1-k)/.16:k;want=mix(run.from,run.end,cl((e-.04*(k>=.08&&k<=.92))*1));if(k>=1){want=run.end;run=null}}
- if(inkAt){ink=cl((performance.now()-inkAt)/3200);if(goal()>.12)ink=Math.max(ink,cl(goal()/.6));if(ink>=1)inkAt=0;idle=0}
+ {const n=performance.now(),dt=Math.min(.05,(ms-(tick.p||ms-16))/1000);tick.p=ms;
+  if(run){const k=cl((n-run.t0)/run.ms),e=k*k*k*(k*(k*6-15)+10);s=aim=mix(run.from,run.end,e*.7+ss(k,0,1)*.3);if(k>=1){s=aim=run.end;run=null}}
+  else{/* you stopped: finish the scene you were heading into, or ease back if you barely moved */
+   if(!rest&&!down&&n-lastPush>170){rest=1;const i=on(aim);if(i<LAST&&aim>Z[i]){const k=(aim-Z[i])/W[i+1];aim=(heading>0?k>.12:k>.88)?A[i+1]+.1*(i+1<LAST):mid(i)}}
+   if(aim!==s){const soft=rest?4.2:11,v=cl((aim-s)*soft,-MAX*1.5,rest?1.25:MAX);vel+=(v-vel)*(1-Math.exp(-dt*(Math.abs(v)<Math.abs(vel)?30:14)));s+=vel*dt;if(Math.abs(aim-s)<.0015||(aim-s)*vel<0&&Math.abs(aim-s)<.02){s=aim;vel=0}}}
+  if(!calm)want=timeAt(s);const i=on(s+.02);if(i!==at){at=i;face();if(i===LAST)doneAt=n}}
+ if(inkAt){ink=cl((performance.now()-inkAt)/1700);if(goal()>.12)ink=Math.max(ink,cl(goal()/.6));if(ink>=1)inkAt=0;idle=0}
  const raw=ms-prev;const g=goal(),dt=Math.min(.05,(ms-prev)/1000||.016);const mv=Math.abs(g-cur)>.0008;if(!mv&&!dirty&&ink>=1)return;prev=idle=ms;
- if(mv)dir=g>cur?1:-1;cur=calm?g:mv?cur+(g-cur)*(1-Math.exp(-dt*(Math.abs(g-cur)>3?9:6.5))):g;draw(cur,ms/1000);
+ if(mv)dir=g>cur?1:-1;cur=g;draw(cur,ms/1000);
  /* if the device struggles, draw a little softer, never choppier */
  if(mv&&raw>4&&raw<200){tick.s=(tick.s||16)*.94+raw*.06;tick.n=(tick.n||0)+1;if(tick.n>50&&tick.s>27&&slow<3){slow++;tick.n=0;tick.s=16;if(slow<3)size(1);dirty=1}}}
-window.FILM={to,held:()=>held,now:()=>at,stops:STOPS,g:t=>t,at:(t,now=1)=>{cur=t;draw(t,now)},show:()=>show(1),ready:t=>{const f=Math.round(look(t));near(f);const b=best(f);return!!b&&b[0]===f&&(b[1].width||b[1].naturalWidth)>500},look};
+window.FILM={to,held:()=>held,now:()=>at,pos:()=>s,done,stops:STOPS,g:t=>t,at:(t,now=1)=>{cur=t;draw(t,now)},show:()=>show(1),ready:t=>{const f=Math.round(look(t));near(f);const b=best(f);return!!b&&b[0]===f&&(b[1].width||b[1].naturalWidth)>500},look};
 size();measure();document.fonts.ready.then(measure);addEventListener('resize',()=>{size();measure()});cur=0;face();
 function show(fast){if(ready)return;ready=1;pop('#i1',0);pop('#i2',0);if(fast)$('#intro').style.display='none';if(!fast&&!calm){ink=0;inkAt=performance.now()}$('#film').style.opacity=1;$('#book').classList.add('in')}
 $('#load').remove();$('#film').style.opacity=0;draw(cur,0);
-if(calm||cur>.1||location.hash)show(1);else{[[250,()=>pop('#i1',1)],[2050,()=>pop('#i1',0)],[2450,()=>pop('#i2',1)],[3950,()=>pop('#i2',0)],[4300,()=>$('#book').classList.add('in')],[6000,()=>show(0)]].forEach(([ms,f])=>setTimeout(()=>ready||f(),ms));}
+if(calm||cur>.1||location.hash)show(1);else{[[150,()=>pop('#i1',1)],[1450,()=>pop('#i1',0)],[1650,()=>pop('#i2',1)],[2850,()=>pop('#i2',0)],[3000,()=>$('#book').classList.add('in')],[3300,()=>show(0)]].forEach(([ms,f])=>setTimeout(()=>ready||f(),ms));}
 if(!window.HOLD)requestAnimationFrame(tick);window.OK=1;
 })().catch(e=>{document.documentElement.classList.remove('hold');window.STORYFREE&&STORYFREE();window.ERR=String(e.stack);const l=$('#load');if(l)l.textContent='The story didn’t load. Refresh to try again.';console.error(e)});
