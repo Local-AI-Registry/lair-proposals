@@ -165,7 +165,7 @@ const pace=t=>{let p=PACE[0][1];for(const[a,b]of PACE)if(t>=a-.001)p=b;return p}
 const HOLD=[0,1100,900,1000,500,1000,1100,800,1100,800,700,700,800,900,700,0];let came=0;
 const MAX=1.5;let s=0,aim=0,vel=0,rest=1,lastPush=0,heading=1,down=0,stopAt=99;
 const to=(i,quick)=>{if(!ready)show(0);if(i>LAST)return free(),scrollTo({top:$('#candidates').getBoundingClientRect().top+scrollY-10,behavior:calm?'auto':'smooth'});i=Math.max(0,i);const end=mid(i);rest=1;vel=0;if(calm||quick){run=null;s=aim=end;want=timeAt(s);if(quick)cur=want;at=i;face();dirty=1;return}
- run={end,fast:run?2.2:1};aim=end};
+ run={end,fast:run&&on(s+.02)!==on(run.end+.02)?2:1};aim=end};
 const nextStop=()=>{const x=run&&run.end>s?run.end:s;return on(x+.02)+1},prevStop=()=>{const x=run&&run.end<s?run.end:s,i=on(x);return x>Z[i]+.05?i:i-1};
 /* a push moves the film by that much. it never runs more than 1 scene ahead of what you see */
 function push(d,tail){const n=performance.now();if(run){run=null;aim=s}heading=d>0?1:-1;if(tail&&d>0){if(stopAt===99)stopAt=on(s)<LAST?A[on(s)+(s>Z[on(s)]+.02||aim>Z[on(s)]+.02?1:0)]+.1:A[LAST]}else stopAt=99;
