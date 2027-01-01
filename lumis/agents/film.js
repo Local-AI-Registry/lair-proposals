@@ -73,6 +73,13 @@ function pin(el,w,h,c,o){const on=o>.01&&!!c;if(el.on!==on){el.on=on;el.style.vi
  const A=b[0]-a[0]+g*b[0],B2=e[0]-a[0]+k*e[0],C=a[0],D2=b[1]-a[1]+g*b[1],E=e[1]-a[1]+k*e[1],F=a[1];el.style.transform=`matrix3d(${A/w},${D2/w},0,${g/w},${B2/h},${E/h},0,${k/h},0,0,1,0,${C},${F},0,1)`}
 const quad=(i,C)=>{const q=R.q[i];return q&&[0,2,4,6].map(k=>[C[1]+q[k]*C[0],C[2]+q[k+1]*C[0]])},lerpQ=(a,b,k)=>a.map((p,i)=>[mix(p[0],b[i][0],k),mix(p[1],b[i][1],k)]),rectQ=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
 /* ---------- words ---------- */
+/* texts and talk arrive 1 by 1, as fast as a person reads the line before. the film only says when to begin */
+let atOnce=0;const readMs=e=>Math.max(800,Math.min(1900,500+e.textContent.trim().split(/\s+/).length*150));
+const talker=(els,first)=>{const T={i:0,tm:0,done:0},step=()=>{T.tm=0;const e=els[T.i++];e&&e.classList.add('on');if(T.i<els.length)T.tm=setTimeout(step,readMs(e));else{T.done=1;dirty=1}};
+ T.run=()=>{if(T.done||T.tm)return;if(atOnce||calm)return T.all();T.tm=setTimeout(step,first)};
+ T.all=()=>{if(T.done)return;clearTimeout(T.tm);T.tm=0;els.forEach(e=>e.classList.add('on'));T.i=els.length;T.done=1;dirty=1};
+ T.reset=()=>{if(!T.i&&!T.tm&&!T.done)return;clearTimeout(T.tm);T.tm=T.i=T.done=0;els.forEach(e=>e.classList.remove('on'))};return T};
+const TEXTS=talker([...chat.children],250),CALL=talker([...$('#trans').children],500);
 const words=$$('.w'),WT=[[1.6,2.4],[5.2,6.6],[11.6,12.4],[14.0,14.8],[16.9,17.8],[21.3,22.0]];
 const CAPS=[[0,2.0,''],[2.0,5.2,'Text her. She texts back.'],[5.2,11.6,'Text, email or call. 1 memory.'],[11.6,14.05,'Only 1 Layla. No copies.'],[14.05,16.6,'She speaks up before you ask.'],[16.6,20.4,'After 5, she learns and builds.'],[20.4,99,'Meet her at the front desk.']];
 let capNow='';const pop=(id,on)=>$(id).classList.toggle('on',!!on);
@@ -125,9 +132,9 @@ function draw(t,now){
   pin($('#uiMail'),mw,mh,rectQ(x-mw*z/2,mix(vh+40,y0,k),mw*z,mh*z),k>0?1:0);$('#uiMail').classList.toggle('in',t>8.0&&t<9.6)}
  {const e=$('#uiDock'),o=ss(t,10.0,10.25)*(1-ss(t,11.3,11.5)),w=mob?Math.min(vw-32,360):330,h=e.offsetHeight;const on=o>.01;if(e.on!==on){e.on=on;e.style.visibility=on?'visible':'hidden'}if(on){e.style.width=w+'px';e.style.opacity=mob?1:o;e.style.transform=mob?`translate(${(vw-w)/2}px,${mix(vh+20,vh-TB-88-h,o)}px)`:`translate(${clampX(vw*.02)}px,${cardTop($('#uiDock').offsetHeight+66)+(1-o)*20}px)`}}
  {const j=Math.min(M.write+3,Math.max(M.wall,i));pin($('#uiDoc'),420,602,quad(j,C),i>=M.wall&&i<=M.write+4?ss(t,11.75,11.95)*(1-ss(t,13.94,14.04)):0);const k=ss(t,12.85,13.05);$('#cert').style.opacity=1-k;$('#uiDoc .rv').style.opacity=k}
- if(t>2.5&&t<6)for(const e of chat.children)e.classList.toggle('on',t>=e.at);chat.style.paddingBottom='8px';
- pop('#textpop',t>4.8&&t<4.96);
- if(t>6.8&&t<11.9){[...$('#trans').children].forEach((e,i)=>e.classList.toggle('on',t>10.2+i*.16))}
+ if(t<2.4){if(TEXTS.i)[...chat.children].forEach(e=>e.classList.remove('on'));TEXTS.reset()}else if(t>4.95){TEXTS.all();[...chat.children].forEach(e=>e.classList.add('on'))}else if(t>3.1)TEXTS.run();chat.style.paddingBottom='8px';
+ pop('#textpop',t>4.8&&t<4.96&&TEXTS.done);
+ if(t<9.9)CALL.reset();else if(t>11.6)CALL.all();else if(t>10.2)CALL.run();
  pop('#callpop',t>10.15&&t<11.35);
  NOTES.forEach((n,i)=>nts[i].classList.toggle('on',t>n[0]&&t<n[1]));
  const N=$('#notes'),on=nts.find(e=>e.classList.contains('on'));if(on)N.h=on.offsetHeight;{const h=N.h||200;if(mob){const z=Math.min(1,(vw-24)/360,Math.max(.8,(vh-TB-320)/h));N.style.transform=`translate(${(vw-360*z)/2}px,${vh-TB-14-h*z}px) scale(${z})`}else{const y=cardTop(low?h*.8:h),z=Math.min(1,vw*.31/360,(vh-NV-y-12)/h);N.style.transform=`translate(${clampX(vw*.02)}px,${y}px) scale(${z})`}}
@@ -159,26 +166,26 @@ const mid=i=>i===LAST?A[i]:i?(A[i]+Z[i])/2:0,on=x=>{let i=0;while(i<LAST&&x>=A[i
 /* leaves and arrives gently, steady in between */
 const timeAt=x=>{const i=on(x);if(x<=Z[i]||i===LAST)return STOPS[i][0];const k=(x-Z[i])/W[i+1];return mix(STOPS[i][0],STOPS[i+1][0],k*.45+ss(k,0,1)*.55)};
 /* how fast the film may run, in film seconds a second. slow where words appear, quicker where she only walks */
-const PACE=[[0,2.1],[3.3,.72],[4.9,2.5],[7.7,1.1],[9.1,2],[10,.7],[11.2,1.7],[14.5,1.3],[16.3,1.9],[17.9,.9],[19.6,2.2],[22.3,1.5],[24.2,1.5],[26.7,.95],[30.6,1.5]];
+const PACE=[[0,1.2],[2.9,1.5],[4.9,1.5],[7.7,1.2],[9.1,1.6],[10,1.2],[11.2,1.3],[14.5,1.1],[16.3,1.4],[17.9,.9],[19.6,1.6],[22.3,1.25],[24.2,1.2],[26.7,.85],[30.6,1.2]];
 const pace=t=>{let p=PACE[0][1];for(const[a,b]of PACE)if(t>=a-.001)p=b;return p},cap=(x,d)=>{const g=Math.abs(timeAt(x+d*.02)-timeAt(x))/.02;return Math.min(MAX,g>.01?pace(timeAt(x)+d*.02)*(d<0?2.4:1)/g:MAX)};
 /* a scene with words holds a moment, so a long scroll can't race through it */
-const HOLD=[0,1100,900,1000,500,1000,1100,800,1100,800,700,700,800,900,700,0];let came=0;
+const HOLD=[0,2200,1600,1900,900,1400,1600,1300,1600,1300,900,1100,1100,1200,1100,0];let came=0;
 const MAX=1.5;let s=0,aim=0,vel=0,rest=1,lastPush=0,heading=1,down=0,stopAt=99;
-const to=(i,quick)=>{if(!ready)show(0);if(i>LAST)return free(),scrollTo({top:$('#candidates').getBoundingClientRect().top+scrollY-10,behavior:calm?'auto':'smooth'});i=Math.max(0,i);const end=mid(i);rest=1;vel=0;if(calm||quick){run=null;s=aim=end;want=timeAt(s);if(quick)cur=want;at=i;face();dirty=1;return}
- run={end,fast:run&&on(s+.02)!==on(run.end+.02)?2:1};aim=end};
-const nextStop=()=>{const x=run&&run.end>s?run.end:s;return on(x+.02)+1},prevStop=()=>{const x=run&&run.end<s?run.end:s,i=on(x);return x>Z[i]+.05?i:i-1};
+const to=(i,quick)=>{if(!ready)show(0);if(i>LAST)return free(),scrollTo({top:$('#candidates').getBoundingClientRect().top+scrollY-10,behavior:calm?'auto':'smooth'});i=Math.max(0,i);atOnce=quick?1:0;const end=mid(i);rest=1;vel=0;if(calm||quick){run=null;s=aim=end;want=timeAt(s);if(quick)cur=want;at=i;face();dirty=1;return}
+ run={end,fast:run&&run.end===end?1.6:1};aim=end};
+const moving=()=>run&&run.end>s&&on(s+.02)<on(run.end+.02),nextStop=()=>moving()?on(run.end+.02):on(s+.02)+1,prevStop=()=>{const x=run&&run.end<s?run.end:s,i=on(x);return x>Z[i]+.05?i:i-1};
 /* a push moves the film by that much. it never runs more than 1 scene ahead of what you see */
 function push(d,tail){const n=performance.now();if(run){run=null;aim=s}heading=d>0?1:-1;if(tail&&d>0){if(stopAt===99)stopAt=on(s)<LAST?A[on(s)+(s>Z[on(s)]+.02||aim>Z[on(s)]+.02?1:0)]+.1:A[LAST]}else stopAt=99;
  const h=on(s+.02),g=d<0?99:s<=Z[h]+.001&&n-came<HOLD[h]?Z[h]:h<LAST?Z[h+1]:A[LAST];aim=cl(aim+d,Math.max(0,s-1.1),Math.min(A[LAST],s+1.1,stopAt,Math.max(g,s)));rest=0;lastPush=n}
-nx.addEventListener('click',()=>to(nextStop()));bk.addEventListener('click',()=>to(prevStop()));$('#film').addEventListener('click',()=>to(nextStop()));
+let tapped=0;const tap=()=>{const n=performance.now();if(n-tapped<450)return;tapped=n;to(nextStop())};nx.addEventListener('click',tap);bk.addEventListener('click',()=>to(prevStop()));$('#film').addEventListener('click',tap);
 addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||/^(BUTTON|A)$/.test(e.target.tagName)&&(e.key===' '||e.key==='Enter')||scrollY>wh*.5||$('#reader').classList.contains('open'))return;const k=e.key;if(k==='ArrowRight'||k==='Enter'||held&&(k==='ArrowDown'||k==='PageDown'||k===' '&&!e.shiftKey)){e.preventDefault();e.repeat||go(1)}if(k==='ArrowLeft'||held&&(k==='ArrowUp'||k==='PageUp'||k===' '&&e.shiftKey)){e.preventDefault();e.repeat||go(-1)}});
 function go(d){ready?to(d>0?nextStop():prevStop()):show(0)}
 const done=()=>s>=A[LAST]-.01;
 /* wl = last event, pk = the strongest push in this flick. the coasting after a flick can finish a scene but not start the one after */
-let wl=0,pk=0,wa=0,mute=0;addEventListener('wheel',e=>{if(!held||e.ctrlKey)return;const n=performance.now(),d=e.deltaY*(e.deltaMode===1?30:e.deltaMode===2?400:1),q=Math.abs(d),gap=n-wl,fresh=gap>130||q>wa*1.6+12;wl=n;if(gap>130||fresh)pk=0;wa=gap>130?q:wa*.6+q*.4;pk=Math.max(pk,q);
+let wl=0,pk=0,wa=0,mute=0;addEventListener('wheel',e=>{if(!held||e.ctrlKey)return;const n=performance.now(),d=e.deltaY*(e.deltaMode===1?30:e.deltaMode===2?400:1),q=Math.abs(d),gap=n-wl,fresh=gap>130||q>wa*1.6+12;wl=n;if(gap>130&&n-came>500)came=0;if(gap>130||fresh)pk=0;wa=gap>130?q:wa*.6+q*.4;pk=Math.max(pk,q);
  if(done()&&d>0){if(fresh&&n-doneAt>250){free();return}e.preventDefault();return}
  e.preventDefault();if(Math.abs(e.deltaX)>q||q<1)return;if(!ready){show(0);mute=n+500;return}if(n<mute)return;push(cl(d,-160,160)/(q>=100&&gap>32&&Math.abs(e.wheelDeltaY||120)%120===0?250:430),pk>24&&q<pk*.4)},{passive:false});
-let ty=null,tx=0,tv=0,tt=0,axis=0,doneAt=0;addEventListener('touchstart',e=>{const p=e.touches[0];if(!held||e.touches.length>1){ty=null;return}ty=p.clientY;tx=p.clientX;tv=axis=0;tt=performance.now();down=1;if(done()&&tt-doneAt>250)axis=3},{passive:true});
+let ty=null,tx=0,tv=0,tt=0,axis=0,doneAt=0;addEventListener('touchstart',e=>{const p=e.touches[0];if(!held||e.touches.length>1){ty=null;return}ty=p.clientY;tx=p.clientX;tv=axis=0;tt=performance.now();down=1;if(tt-came>500)came=0;if(done()&&tt-doneAt>250)axis=3},{passive:true});
 addEventListener('touchmove',e=>{if(!held||ty===null||e.touches.length>1)return;const p=e.touches[0],d=ty-p.clientY;if(!axis){if(Math.abs(d)<6&&Math.abs(tx-p.clientX)<6)return;axis=Math.abs(d)>=Math.abs(tx-p.clientX)?1:2;if(d<0&&s<=.01)axis=2}
  if(axis===3){if(d>0){free();return}if(d<-4)axis=1;else return}if(axis!==1)return;if(e.cancelable)e.preventDefault();const n=performance.now();if(!ready){show(0);ty=null;return}tv=tv*.6+d/Math.max(8,n-tt)*.4;tt=n;ty=p.clientY;push(d/Math.max(230,wh*.36))},{passive:false});
 /* let go: the film coasts the way you threw it */
