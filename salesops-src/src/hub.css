@@ -747,6 +747,8 @@ details.on .sgdone{background:#2F9E6E;border-color:#2F9E6E;box-shadow:inset 0 0 
 .tstat{display:flex;gap:16px;align-items:center;background:var(--blueT);border-radius:16px;padding:16px;margin:6px 0 12px}
 .tstat b{font:800 clamp(30px,6vw,40px)/1 var(--head);color:var(--blue);flex:none}
 .tstat span{font-size:15px;color:var(--ink);line-height:1.4}.tstat em{display:block;font-style:normal;font-size:12.5px;color:var(--mute);margin-top:4px}
+.tshow{background:var(--blueT);border-radius:14px;padding:12px 14px;margin:8px 0 10px;font-size:15px;line-height:1.45;color:var(--ink)}
+.tshow span{display:block;font:700 11.5px/1 var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
 .tsay{border-left:3px solid var(--coral);padding:4px 0 4px 14px;margin:8px 0 4px;font:500 20px/1.35 'Cormorant',Georgia,serif;color:var(--ink)}
 .tsay span{display:block;font:700 11.5px/1 var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--coral);margin-bottom:6px}
 .tflips{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:4px 0 14px}
