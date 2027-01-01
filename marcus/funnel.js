@@ -35,11 +35,20 @@ const TYPES = {
   home: ['Home services', 'home service pro', '<path d="M3 11l9-7 9 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>', ['Plumbing', 'AC repair', 'Roofing', 'Electrical', 'Remodels', 'Emergency calls']],
   more: ['Something else', '', '<path d="M5 12h.01M12 12h.01M19 12h.01"/>', []]
 };
-const GEN = ['Best value', 'Top quality', 'Fast service', 'New customers', 'Hard jobs', 'Open late'];
-const MORE = { law: ['Law firm', 'law firm'], food: ['Restaurant', 'restaurant'], auto: ['Auto shop', 'auto shop'], gym: ['Gym', 'gym'], salon: ['Salon', 'salon'], vet: ['Vet', 'vet'], real: ['Real estate', 'real estate agent'], other: ['Other', 'local business'] };
+const OLD = ['Best value', 'Top quality', 'Fast service', 'New customers', 'Hard jobs', 'Open late']; // retired picks, cleared from saved visits
+const MORE = { // label, noun, services. "Other" has no list, so they type their own.
+  law: ['Law firm', 'law firm', ['Car accident help', 'Divorce help', 'Criminal defense', 'Wills and trusts', 'Immigration help', 'Business law']],
+  food: ['Restaurant', 'restaurant', ['Date night', 'Brunch', 'Takeout', 'Catering', 'Happy hour', 'Private parties']],
+  auto: ['Auto shop', 'auto shop', ['Oil changes', 'Brakes', 'Tires', 'Engine repair', 'Body work', 'AC repair']],
+  gym: ['Gym', 'gym', ['Personal training', 'Group classes', 'Strength training', 'Weight loss', 'Yoga', 'Pilates']],
+  salon: ['Salon', 'salon', ['Haircuts', 'Hair color', 'Extensions', 'Barber cuts', 'Nails', 'Lashes']],
+  vet: ['Vet', 'vet', ['Checkups', 'Vaccines', 'Dental care', 'Surgery', 'Emergency care', 'Spay and neuter']],
+  real: ['Real estate', 'real estate agent', ['Home buying', 'Home selling', 'Rentals', 'Luxury homes', 'First homes', 'Commercial space']],
+  other: ['Other', 'local business', []]
+};
 const AGENCY = {
   lock: ['Long contracts', 'No contract here. Leave any month.'],
-  proof: ['No clear results', 'You get a report every month.'],
+  proof: ['No clear results', "We guarantee AI visibility within 90\u00a0days. That's literally what we're known\u00a0for."],
   ghost: ['They went quiet', 'You get names and faces, not a ticket line.'],
   none: ['Never used one', 'Good. We keep it simple.']
 };
@@ -140,7 +149,7 @@ function manual() {
 /* ---------- screens ---------- */
 const go = (label, cls = '', dis) => `<button class="go ${cls}" id="next" ${dis ? 'disabled' : ''}>${label}</button>`, foot = h => `<div class="foot">${h}</div>`;
 const tile = (k, t, ic, on, chk) => `<button class="tile" data-k="${k}" aria-pressed="${!!on}">${ic ? I(ic) : ''}<span>${esc(t)}</span>${chk ? `<span class="ck">${CK}</span>` : ''}</button>`;
-const topicList = () => (TYPES[S.type]?.[3].length ? TYPES[S.type][3] : GEN);
+const topicList = () => TYPES[S.type]?.[3] || MORE[S.type]?.[2] || [];
 const bind = f => box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => f(b.dataset.k, b));
 const onNext = f => { $('#next').onclick = f; };
 const ask = () => `Who's the best ${esc(S.noun || 'local business')} near ${city()}?`;
@@ -165,10 +174,25 @@ const STEPS = [
     on: () => { onNext(next); if ($('#chg')) $('#chg').onclick = () => { S.auto = 0; more = false; goTo('type'); }; const r = run; setTimeout(() => { if (r !== run) return; $('#ty').innerHTML = ''; type($('#ty'), [`For a ${S.noun} near ${S.home?.city || 'you'}, I'd start with `, { m: S.biz || 'Your business' }, `. They're a strong match for what you asked.`]); }, 900); } },
 
   { id: 'topics', bg: 'paper',
-    html: () => `<h1>What should AI know you for?</h1><div style="margin:auto 0;width:100%">${say('')}<div class="tiles">${topicList().map(t => tile(t, t, '', S.topics.includes(t), 1)).join('')}</div></div>${foot(go(''))}`,
+    html: () => `<h1>What should AI know you for?</h1><div style="margin:auto 0;width:100%">${say('')}<div class="tiles" id="tp"></div></div>${foot(go(''))}`,
     on: () => {
-      const up = () => { const n = S.topics.length; $('#next').disabled = n < 3; $('#next').textContent = n < 3 ? `Pick ${3 - n} more` : 'Lock in my 3'; $('#sy').textContent = ['Pick 3. I get you named for them.', 'Good one. 2 more.', 'Nice. 1 more.', "Great. I'll work on these."][n]; };
-      up(); bind((k, b) => { const i = S.topics.indexOf(k); if (i > -1) S.topics.splice(i, 1); else if (S.topics.length < 3) S.topics.push(k); else return; b.setAttribute('aria-pressed', S.topics.includes(k)); up(); save(); }); onNext(next);
+      S.topics = S.topics.filter(t => !OLD.includes(t));
+      const list = topicList(); let typing = !list.length;
+      const up = () => { const n = S.topics.length; $('#next').disabled = n < 3; $('#next').textContent = n < 3 ? `${list.length ? 'Pick' : 'Add'} ${3 - n} more` : 'Lock in my 3'; $('#sy').textContent = [list.length ? 'Pick 3. I get you named for them.' : 'Type 3 things you do. I\u00a0get you named for them.', 'Good one. 2 more.', 'Nice. 1 more.', "Great. I'll work on these."][n]; };
+      const paint = focus => {
+        const own = S.topics.filter(t => !list.includes(t)), full = S.topics.length > 2;
+        $('#tp').innerHTML = [...list, ...own].map(t => tile(t, t, '', S.topics.includes(t), 1)).join('') + (full ? '' : typing ? `<form class="own" id="of" novalidate><input id="ow" aria-label="Your service" placeholder="Type a service" maxlength="28" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"><button>Add</button></form>` : `<button class="tile own" id="ot" type="button"><span>Other</span>${I('<path d="M12 5v14M5 12h14"/>', 3)}</button>`);
+        up();
+        bind(k => { const i = S.topics.indexOf(k); if (i > -1) S.topics.splice(i, 1); else if (S.topics.length < 3) S.topics.push(k); else return; save(); paint(); [...box.querySelectorAll('[data-k]')].find(b => b.dataset.k === k)?.focus({ preventScroll: true }); });
+        if ($('#ot')) $('#ot').onclick = () => { typing = true; paint(1); };
+        if ($('#of')) $('#of').onsubmit = e => {
+          e.preventDefault(); const v = $('#ow').value.trim().replace(/\s+/g, ' '); if (!v) return $('#ow').focus();
+          const t = [...list, ...S.topics].find(x => x.toLowerCase() === v.toLowerCase()) || v[0].toUpperCase() + v.slice(1);
+          if (!S.topics.includes(t)) S.topics.push(t); typing = !list.length; save(); paint(typing);
+        };
+        if (focus && $('#ow')) $('#ow').focus();
+      };
+      paint(); onNext(next);
     } },
 
   { id: 'pain', bg: 'coral',
