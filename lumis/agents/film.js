@@ -120,11 +120,11 @@ function draw(t,now){
    if(ink<1)cx.drawImage(pencil(ink),0,0);
    if(t>22.06){cx.globalCompositeOperation='destination-out';cx.globalAlpha=ss(t,22.1,22.28);cx.fillRect(0,0,cv.width,cv.height);cx.globalAlpha=1}}}
  /* real screens on the drawn ones */
- {const q=quad(Math.min(M.walk1-1,Math.max(M.phone,i)),C),e=$('#uiPhone');pin(e,330,790,q,i>=M.phone&&i<M.walk1&&t>2.96?1:0)}
+ {const q=quad(Math.min(M.walk1+7,Math.max(M.phone-9,i)),C),e=$('#uiPhone');pin(e,330,790,q,i>=M.phone-9&&i<=M.walk1+7&&t>2.3&&t<6?ss(i,M.phone-9,M.phone-2)*(1-ss(i,M.walk1+2,M.walk1+7)):0)}
  {const k=ss(t,7.75,8.3)*(1-ss(t,9.15,9.6)),mw=mob?390:620,mh=$('#uiMail').offsetHeight||600,z=mob?Math.min(1.25,(vw-24)/mw,(vh-TB-226)/mh):Math.min(1.1,(vh-HT-44)/mh,vw*.54/mw),x=mob?vw/2:vw*.67,y0=mob?208:HT+(vh-HT-mh*z)/2;
   pin($('#uiMail'),mw,mh,rectQ(x-mw*z/2,mix(vh+40,y0,k),mw*z,mh*z),k>0?1:0);$('#uiMail').classList.toggle('in',t>8.0&&t<9.6)}
  {const e=$('#uiDock'),o=ss(t,10.0,10.25)*(1-ss(t,11.3,11.5)),w=mob?Math.min(vw-32,360):330,h=e.offsetHeight;const on=o>.01;if(e.on!==on){e.on=on;e.style.visibility=on?'visible':'hidden'}if(on){e.style.width=w+'px';e.style.opacity=mob?1:o;e.style.transform=mob?`translate(${(vw-w)/2}px,${mix(vh+20,vh-TB-88-h,o)}px)`:`translate(${clampX(vw*.02)}px,${cardTop($('#uiDock').offsetHeight+66)+(1-o)*20}px)`}}
- {const j=Math.min(M.write-1,Math.max(M.wall,i));pin($('#uiDoc'),420,602,quad(j,C),i>=M.wall&&i<M.write?ss(t,11.75,11.95)*(1-ss(t,13.8,13.94)):0);const k=ss(t,12.85,13.05);$('#cert').style.opacity=1-k;$('#uiDoc .rv').style.opacity=k}
+ {const j=Math.min(M.write+3,Math.max(M.wall,i));pin($('#uiDoc'),420,602,quad(j,C),i>=M.wall&&i<=M.write+4?ss(t,11.75,11.95)*(1-ss(t,13.94,14.04)):0);const k=ss(t,12.85,13.05);$('#cert').style.opacity=1-k;$('#uiDoc .rv').style.opacity=k}
  if(t>2.5&&t<6)for(const e of chat.children)e.classList.toggle('on',t>=e.at);chat.style.paddingBottom='8px';
  pop('#textpop',t>4.8&&t<4.96);
  if(t>6.8&&t<11.9){[...$('#trans').children].forEach((e,i)=>e.classList.toggle('on',t>10.2+i*.16))}
@@ -160,7 +160,7 @@ const mid=i=>i===LAST?A[i]:i?(A[i]+Z[i])/2:0,on=x=>{let i=0;while(i<LAST&&x>=A[i
 const timeAt=x=>{const i=on(x);if(x<=Z[i]||i===LAST)return STOPS[i][0];const k=(x-Z[i])/W[i+1];return mix(STOPS[i][0],STOPS[i+1][0],k*.45+ss(k,0,1)*.55)};
 const MAX=1.5;let s=0,aim=0,vel=0,rest=1,lastPush=0,heading=1,down=0,stopAt=99;
 const to=(i,quick)=>{if(!ready)show(0);if(i>LAST)return free(),scrollTo({top:$('#candidates').getBoundingClientRect().top+scrollY-10,behavior:calm?'auto':'smooth'});i=Math.max(0,i);const end=mid(i);rest=1;vel=0;if(calm||quick){run=null;s=aim=end;want=timeAt(s);if(quick)cur=want;at=i;face();dirty=1;return}
- const d=Math.abs(end-s);run={from:s,end,t0:performance.now(),ms:(end>s?700:350)+d*(end>s?950:420)}};
+ const d=Math.abs(end-s);run={from:s,end,t0:performance.now(),ms:(end>s?700:350)+d*(end>s?850:420)}};
 const nextStop=()=>{const x=run&&run.end>s?run.end:s;return on(x+.02)+1},prevStop=()=>{const x=run&&run.end<s?run.end:s,i=on(x);return x>Z[i]+.05?i:i-1};
 /* a push moves the film by that much. it never runs more than 1 scene ahead of what you see */
 function push(d,tail){const n=performance.now();if(run){run=null;aim=s}heading=d>0?1:-1;if(tail&&d>0){if(stopAt===99)stopAt=on(s)<LAST?A[on(s)+(s>Z[on(s)]+.02||aim>Z[on(s)]+.02?1:0)]+.1:A[LAST]}else stopAt=99;
