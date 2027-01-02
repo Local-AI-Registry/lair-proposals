@@ -16,7 +16,7 @@ This folder is the source for **salesops.localairegistry.com**: the rep hub (`/j
 | Hub behavior (Today card, warm list, points, leads, wins, leaderboard) | `upside-salary/rep.js` |
 | Training courses and quizzes | `upside-salary/training.js` |
 | Pay calculators | `upside-salary/pay.js` |
-| Team console (people, texting, invite flow, comp presets) | layout `salesops-src/src/team_body.html`, styles `salesops-src/src/team.css`, behavior `upside-salary/team/team.js` |
+| Front page: Sales Ops for people (Today, People, 1 page per person) | `upside-salary/home/` (plain HTML, CSS and JS). Tested by `zara/tests/salesops/home.py` in lumis-agents |
 | Sales Training 101 handbook | `salesops-src/src/pb_body.html`, `salesops-src/src/pb.css` |
 | Company, compensation and agreement pages | `salesops-src/src/co_top.html`, `co_bot.html`, `agr_top.html`, `frag1.html`, `frag2.html`, `body2.html`, `template.html` |
 | Shared page plumbing (tracking, sign-in by link) | `upside-salary/ob.js`, `upside-salary/terms.js`, `upside-salary/sign.js` |

@@ -31,7 +31,14 @@ open(z + '/index.html', 'w').write(re.sub(r'"([\w./-]+\.(?:js|css))\?v=\w+"', v,
 PY
 rm -rf $S/jobs; cp -r $U/jobs $S/jobs
 rm -rf $S/book; cp -r $U/book $S/book; for f in book.js book.css; do v=$(md5sum $S/book/$f | cut -c1-8); sed -i "s/$f?v=[0-9a-z]*/$f?v=$v/" $S/book/index.html; done
-rm -f $S/team.js; cp $HERE/../src/moved.html $S/index.html   # the old console is retired. Everything lives in /zara/
+rm -f $S/team.js; python3 - "$U/home" "$S" <<'PY'
+# The front page: Sales Ops for people. Zara's office is a separate place at /zara/.
+import hashlib, re, sys
+U, S = sys.argv[1:]; h = open(U + '/index.html').read(); j = open(S + '/join/index.html').read(); logo = re.search(r'<svg class="lairlk".*?</svg>', j, re.S).group(0)
+for f in ('home.js', 'home.css'): open(f'{S}/{f}', 'w').write(open(f'{U}/{f}').read())
+v = lambda m: f'"{m[1]}?v={hashlib.md5(open(S + "/" + m[1], "rb").read()).hexdigest()[:8]}"'
+open(S + '/index.html', 'w').write(re.sub(r'"([\w./-]+\.(?:js|css))\?v=\w+"', v, h.replace('{{LOGO}}', logo)))
+PY
 cd $S && python3 - <<'PY'
 import glob
 for f in glob.glob('join/**/*.html',recursive=True)+glob.glob('corporate/*.html'):
