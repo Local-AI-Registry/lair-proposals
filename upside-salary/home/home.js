@@ -41,9 +41,9 @@ function people() {
 }
 const inv = () => D.invites.find(i => i.id === sel), note = k => msg?.k === k ? `<p class="ok${msg.bad ? ' bad' : ''}" role="${msg.bad ? 'alert' : 'status'}">${esc(msg.t)}</p>` : '';
 function talk() {
-  const E = (P?.events || []).filter(e => /^(sms_(in|out|fail)|call_log)$/.test(e.type)); if (!E.length) return '<p class="nil">No texts yet.</p>'; let d0 = '';
+  const E = (P?.events || []).filter(e => /^(sms_(in|out|fail)|call_log|mail_(out|sys|fail))$/.test(e.type)); if (!E.length) return '<p class="nil">No messages yet.</p>'; let d0 = '';
   return E.slice(-60).map(e => { const d = T(e.at, { weekday: 'long', month: 'short', day: 'numeric' }), hd = d === d0 ? '' : `<p class="day">${d}</p>`, tm = T(e.at, { hour: 'numeric', minute: '2-digit' }); d0 = d;
-    if (e.type === 'call_log') return `${hd}<p class="log"><b>${esc(e.data?.how)}</b> ${esc(e.data?.note || '')} <small>${esc(first(e.data?.by))}, ${tm}</small></p>`; const me = e.type !== 'sms_in';
+    if (e.type === 'call_log') return `${hd}<p class="log"><b>${esc(e.data?.how)}</b> ${esc(e.data?.note || '')} <small>${esc(first(e.data?.by))}, ${tm}</small></p>`; if (/^mail/.test(e.type)) return `${hd}<details class="log"><summary>${e.type === 'mail_fail' ? 'This email didn’t send' : `${e.type === 'mail_sys' ? 'Sales Ops' : 'Zara'} emailed`}: <b>${esc(e.data?.subject || '')}</b> <small>${tm}</small></summary><p>${esc(e.data?.text || '')}</p></details>`; const me = e.type !== 'sms_in';
     return `${hd}<div class="bb ${me ? 'me' : ''}${e.type === 'sms_fail' ? ' no' : ''}"><p>${esc(e.data?.text || 'Contact card')}</p><small>${e.data?.group ? 'Group text, ' : ''}${me ? /@/.test(e.data?.by || '') ? esc(e.data.by.split('@')[0].replace(/^./, c => c.toUpperCase())) + ', ' : 'Zara, ' : ''}${tm}${e.type === 'sms_fail' ? '. Didn’t send' : ''}</small></div>`; }).join('');
 }
 function person() {

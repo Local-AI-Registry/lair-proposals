@@ -95,7 +95,7 @@ function timeline(p, es) {
   for (const c of out) if (c.es) c.h = phone(p, c.es);
   // Emails: what our system sent, plus her own mailbox once it's on.
   const mail = ev.filter(e => /^mail_/.test(e.type)); for (const e of said(p).filter(e => /^email_/.test(e.kind))) out.push({ g: 'mail', at: e.at, h: email(e), e, in: e.kind === 'email_in' });
-  for (const e of mail) if (e.type !== 'mail_out') add('mail', e.at, ['x', 're'], 'The email didn’t send', `<details class="em"><summary>${esc(e.data?.subject)}</summary><p>${link(esc(e.data?.text))}</p></details>`);
+  for (const e of mail) if (e.type !== 'mail_out') add('mail', e.at, e.type === 'mail_sys' ? ['mail', 'gr'] : ['x', 're'], e.type === 'mail_sys' ? `Sales Ops emailed ${first(i?.name || p.name)}` : 'The email didn’t send', `<details class="em"><summary>${esc(e.data?.subject)}</summary><p>${link(esc(e.data?.text))}</p></details>`);
   // The first email went out before copies were kept. Show the wording and say so, never just a line that it happened.
   if (d && i?.email_sent && !mail.some(e => /(package|dashboard) is ready$/.test(e.data?.subject || ''))) { const m = firstMail(i); const e = { kind: 'email_out', at: i.sent_at, person_id: p.id, body: m[1], data: { subject: m[0], to: [i.email], old: 1 } }; out.push({ g: 'mail', at: i.sent_at, h: email(e), e }); }
   for (const e of ev.filter(e => e.type === 'call_log')) add('call', e.at, ['call', 'gr'], `${first(e.data?.by || 'Someone')} called. ${({ Talked: 'They talked', 'Left a voicemail': 'Left a voicemail', 'No answer': 'No answer' })[e.data?.how] || ''}`, tx(esc(e.data?.note)));

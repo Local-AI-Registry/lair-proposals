@@ -37,6 +37,7 @@ import hashlib, re, sys
 U, S = sys.argv[1:]; h = open(U + '/index.html').read(); j = open(S + '/join/index.html').read(); logo = re.search(r'<svg class="lairlk".*?</svg>', j, re.S).group(0)
 for f in ('home.js', 'home.css'): open(f'{S}/{f}', 'w').write(open(f'{U}/{f}').read())
 v = lambda m: f'"{m[1]}?v={hashlib.md5(open(S + "/" + m[1], "rb").read()).hexdigest()[:8]}"'
+import os; os.makedirs(S + '/quiet', exist_ok=True); open(S + '/quiet/index.html', 'w').write(open(U + '/../quiet/index.html').read().replace('{{LOGO}}', logo).replace('home.css?v=1', 'home.css?v=' + hashlib.md5(open(S + '/home.css', 'rb').read()).hexdigest()[:8]))
 open(S + '/index.html', 'w').write(re.sub(r'"([\w./-]+\.(?:js|css))\?v=\w+"', v, h.replace('{{LOGO}}', logo)))
 PY
 cd $S && python3 - <<'PY'
