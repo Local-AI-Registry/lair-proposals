@@ -45,3 +45,5 @@
 .phc{gap:8px}.phc .lt-o{margin:-6px 0 -6px -8px}
 @media(max-width:759px){.bko{grid-template-columns:minmax(0,1fr);gap:40px}.bkc{width:min(270px,76vw);margin:0 auto}#app.set #room .cbk.bkx{padding:26px 20px;margin:16px 0 40px!important}#app.set .slip{padding:0 20px 40px}.pstub{margin:0 -20px 22px;padding:16px 20px 14px}#app.set .ls1{padding-inline:16px}#app.set .plnr{padding:6px 16px}#app.set .plnr .now{margin:6px -6px;padding:14px 12px}#app.set .cin.drw{padding:0 16px 8px}.cdr>summary{padding:14px 16px}}
 @media(prefers-reduced-motion:reduce){.bkx{animation:none!important}#views .lt-o,.bkf,.crs,.nb1,.yes,.b2{transition:none!important}}
+/* cards keep their whole edge: the page scrolls, and nothing beside it is cut off */
+@media(min-width:760px){#app.set #needs,#app.set #files,#app.set #room{padding-inline:6px;margin-inline:-6px}}
