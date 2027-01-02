@@ -49,3 +49,6 @@ html.lt-lock{overflow:hidden}
 
 /* on a tablet the page says its own name right below, so the bar keeps only the logo */
 @media(min-width:760px) and (max-width:1180px){.lt:has(.za) .lt-l span{display:none}}.lt-l b{flex:none}
+
+/* 1 sheet of 3D objects, 4 across and 4 down. Ob3('bell', 48) in top.js draws 1. */
+.lt-o{flex:none;display:inline-block;width:var(--s,48px);height:var(--s,48px);background:url(https://wuizvwjkxszawqvutceu.supabase.co/storage/v1/object/public/kit/art-objects-55b9f67d.webp) calc(var(--x)*100%/3) calc(var(--y)*100%/3)/400% 400% no-repeat}.lt-r .lt-o{margin:-2px 0}
