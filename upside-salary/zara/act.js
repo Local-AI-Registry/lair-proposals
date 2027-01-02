@@ -45,7 +45,7 @@ window.ZaraAct = (box, P) => {
     if (P.D()?.boss && s.length > 2) R[W.length > 3 && !hits.length && !F1.length ? 'unshift' : 'push']({ free: q.trim(), t: `Have Zara do this: “${q.trim()}”` }); return R;
   }
   // Most of these work from a phone too, so say so where people look for them. Email shows up here once she has her mailbox.
-  const tip = () => { const D = P.D(), n = String(D?.number || '').replace(/\D/g, '').slice(-10); return !D?.boss || n.length < 10 ? '' : `<p class="za-t"><b>Pro tip:</b> you can <a href="sms:+1${n}">text her</a>${can('email') && D.email ? ` or <a href="mailto:${esc(D.email)}">email her</a>` : ''} most of these too.</p>`; };
+  const tip = () => { const D = P.D(), n = String(D?.number || '').replace(/\D/g, '').slice(-10); return !D?.boss || n.length < 10 ? '' : `<p class="za-t"><b>Pro tip:</b> you can <a href="sms:+1${n}">text her</a>${can('email') && D.email ? ` or <a href="mailto:${esc(D.email)}">email her</a>` : ''} most of these. Say it like you’d say it to a person.</p>`; };
   // Before you type: the people you'd most likely want, 1 tap away.
   const faces = () => { const L = folks().filter(p => p.role !== 'boss').map(p => ({ p, t: Math.max(Date.parse(p.last_in_at) || 0, Date.parse(p.last_out_at) || 0, Date.parse(p.rc?.at) || 0) })).sort((a, b) => b.t - a.t).slice(0, 8).map(x => x.p); return L.length ? `<div class="za-i" aria-label="People">${L.map(p => `<button type="button" data-open="${esc(p.id)}">${P.av(p)}<span>${esc(one(p))}</span></button>`).join('')}<button type="button" data-go="people"><i class="av">${svg(IC.all)}</i><span>Everyone</span></button></div>` : ''; };
   const show = on => { pop.hidden = !on; if (on) inp.placeholder = 'Type a name or a job'; else turn(); inp.setAttribute('aria-expanded', String(on)); box.classList.toggle('open', on); };
@@ -53,7 +53,7 @@ window.ZaraAct = (box, P) => {
   function draw() {
     if (!cur) {
       const R = rows(); hit = Math.max(0, Math.min(hit, R.length - 1));
-      pop.innerHTML = R.length ? `<ul role="listbox" aria-label="Things Zara can do">${R.map((r, i) => `<li role="option" id="za${i}" data-i="${i}" aria-selected="${i === hit}">${r.see ? P.av(r.see) : `<i>${svg(IC[r.free ? 'go' : r.a.k === 'talk' ? 'mic' : r.a.k])}</i>`}<span><b>${esc(r.t || r.a.t)}</b><small>${esc(r.see ? what(r.see) : r.free ? 'She answers right here' : r.p ? 'Say what it’s about next' : r.a.d)}</small></span></li>`).join('')}</ul>` : `<p class="za-n">Nobody by that name. Check the spelling, or add them with “onboard”.</p>`; if (!q.trim()) { pop.insertAdjacentHTML('afterbegin', faces()); pop.insertAdjacentHTML('beforeend', tip()); }
+      pop.innerHTML = R.length ? `<ul role="listbox" aria-label="Things Zara can do">${R.map((r, i) => `<li role="option" id="za${i}" data-i="${i}" aria-selected="${i === hit}">${r.see ? P.av(r.see) : `<i>${svg(IC[r.free ? 'go' : r.a.k === 'talk' ? 'mic' : r.a.k])}</i>`}<span><b>${esc(r.t || r.a.t)}</b><small>${esc(r.see ? what(r.see) : r.free ? 'She answers right here' : r.p ? 'Say what it’s about next' : r.a.d)}</small></span></li>`).join('')}</ul>` : `<p class="za-n">Nobody by that name. Check the spelling, or add them with “onboard”.</p>`; if (!q.trim()) { pop.insertAdjacentHTML('afterbegin', faces() + tip()); }
       inp.setAttribute('aria-activedescendant', R.length ? 'za' + hit : ''); return;
     }
     const a = cur, need = a.who && !v.p, L = need ? near(pq, a.who) : [], ck = !need && a.ck?.(v);
