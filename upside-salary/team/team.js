@@ -117,7 +117,6 @@
   // The same bar as Zara's page. Her face there switches agents, so this page only shows for people who can't open one yet.
   if (window.LumisTop) LumisTop.mount($('top'), { base: 'zara/', api: function (p) { return api(p, { method: 'POST', body: '{}' }); }, make: function (k) { if (k !== 'person') return false; openInv(true); return true; }, out: function () { $('signout').click(); } });
   // Zara's card on the front page: the same living picture as her own page.
-  var ZL = null, POSES = { text: 'text', email: 'email', research: 'research', hobby: 'hobby', read: 'email', off: 'off' };
   var LOCK = '<span class="lk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V7.500a3.500 3.500 0 0 1 7 0V11"/></svg>Locked</span>';
   function names(a) { return a.length === 1 ? 'Only ' + a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function agents() {
@@ -129,11 +128,7 @@
       $('aglist').innerHTML = z.map(function (a) { return '<a class="agc" href="' + esc(a.id) + '/"><span class="agp" id="agpic"></span><span class="agt"><img class="agf" src="' + esc(a.id) + '.jpg" alt="' + esc(a.name) + '" width="96" height="96"><b>' + esc(a.name) + '</b><span>' + esc(a.job) + '</span><span>' + esc(a.does) + '</span><span id="agline"></span><em id="agneed" hidden></em></span><span class="cta agb">Go to ' + esc(first(a.name)) + '</span></a>'; }).join('') +
         '<div class="agrid">' + k.map(function (a) { return '<div class="agx"><div class="pic"><img src="zara/art/' + esc(a.id) + '.webp" alt="">' + LOCK + '</div><b>' + esc(a.name) + '</b><p class="job">' + esc(a.job) + '</p><p>' + esc(a.does) + '</p><p class="see">' + esc(names(a.who)) + ' can open this.</p></div>'; }).join('') +
         '<div class="agx add"><div class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' + LOCK + '</div><b>Add new</b><p>Your next agent goes here.</p></div></div>';
-    })).then(function () { return api('ob-zara', post); }).then(function (d) {
-      var n = d.now || {}, old = Date.now() - Date.parse(n.at || 0) > 72e4, line = !n.line || old || n.doing === 'off' || n.line === 'At my desk' ? (d.working ? 'At my desk' : 'Working late') : n.line, w = (d.asks || []).length + (d.can || []).filter(function (c) { return !c.on && c.urgent; }).length;
-      $('agline').textContent = line; $('agneed').hidden = !w; $('agneed').textContent = w + (w === 1 ? ' thing needs you' : ' things need you');
-      if (window.ZaraLive) { ZL = ZL || window.ZaraLive($('agpic'), 'zara/', d.clips); ZL.pose(POSES[n.doing] && n.doing !== 'off' ? POSES[n.doing] : 'think', line); }
-    }).catch(function (e) { if ($('agline')) $('agline').textContent = e.message; else $('aglist').innerHTML = '<p class="cs">' + esc(e.message) + '</p>'; });
+    })).catch(function (e) { if ($('agline')) $('agline').textContent = e.message; else $('aglist').innerHTML = '<p class="cs">' + esc(e.message) + '</p>'; });
   }
   document.querySelectorAll('.kpi').forEach(function (b) { b.onclick = function () { location.href = 'zara/?f=' + ({ unopened: 'un', opened: 'read', signed: 'sign' }[b.getAttribute('data-f')] || 'all'); }; });
 

@@ -108,7 +108,7 @@
   function ev(type, d, ms) { if (!t || pv) return; buf.push({ t: type, p: page, d: d || {}, ms: ms || 0 }); if (buf.length > 40) flush(); }
   function flush(beacon) {
     if (!t || pv || !buf.length) return;
-    var me9 = ''; try { me9 = localStorage.getItem('ob_sess') || ''; } catch (e) {}   // signed in to the team console? Then this is us looking, not them
+    var me9 = ''; try { me9 = localStorage.getItem('ob_sess') || localStorage.getItem('zara_badge') || ''; } catch (e) {}   // signed in to the team console? Then this is us looking, not them
     var body = JSON.stringify({ t: t, sid: sid, s: me9, page: page, events: buf.splice(0, buf.length) });
     try {
       if (beacon && navigator.sendBeacon) navigator.sendBeacon(API + 'ob-ev', new Blob([body], { type: 'text/plain' }));
