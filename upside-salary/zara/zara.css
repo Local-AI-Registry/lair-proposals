@@ -639,3 +639,10 @@ body:has(#app.set){background:#fff}
 
 /* which of her numbers this part was on */
 .phb .lnm{align-self:center;margin:14px 0 8px;padding:5px 13px;border-radius:99px;background:#eef0f5;color:#4d5362;font-size:14px;line-height:1.35;text-align:center}
+
+/* her new brain, beside the old jobs */
+.brc{border:1px solid var(--ln);border-radius:20px;padding:18px;margin:14px 0 0;background:#fff;color:var(--ink);max-width:760px}.brc time{font-size:15px;color:var(--mut)}#app.set .own .brc .see{margin:4px 0 0;font-size:17px;line-height:1.45;color:var(--ink);text-wrap:pretty}
+.brc .cla{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#fdf3e4}.brc .cla b{font-size:15px}.brc .cla ul{margin:4px 0 0;padding-left:18px;font-size:15px;line-height:1.45}
+.br2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:18px}.br2 h4{margin:0 0 8px;font-size:15px;font-weight:600;color:var(--mut)}.br2 ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}.br2 li{overflow-wrap:anywhere}.br2 li b{font-size:16px;font-weight:600}.br2 li p,.br2 .nil0{margin:2px 0 4px!important;font-size:16px;line-height:1.45;color:var(--ink)}.br2 small{display:block;font-size:15px;line-height:1.4;color:var(--mut)}.br2 .no p{opacity:.55}.br2 .st{color:#a3341c}
+@media(max-width:559px){.br2{grid-template-columns:minmax(0,1fr)}.br2 section+section{border-top:1px solid var(--ln);padding-top:16px}}
+.brc .br2 section{margin:0;padding-bottom:0}.brc p,.brc small,.brc li{text-wrap:pretty}.br2 .st{text-wrap:balance}
