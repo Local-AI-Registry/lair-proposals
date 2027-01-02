@@ -129,7 +129,7 @@ function owner(D, h) {
   ${D.cost?.bills ? costs(D, h) : ''}
   ${window.ZaraBrain?.box() || ''}
   <h3 class="h3">Accounts we pay for</h3>${list1(ACCT.map(([t, s, u, k]) => row1(ic1('pay'), t, `${s}.${k && C[k] && !C[k].on ? ' It’s not working right now.' : ''}`, `<a class="b2" href="${u}" target="_blank" rel="noopener">Open billing</a>`)))}
-  <h3 class="h3">Hiring an agent</h3><p class="sub">Walk through it as Morgan, from her first text to payday.</p><div class="row"><a class="b2" href="../hire/">Open the preview</a></div>
+  <h3 class="h3">Hiring an agent</h3><p class="sub">Walk through it, from her first text to payday.</p><div class="row"><a class="b2" href="https://onboarding.lumisagents.com/demo/" target="_blank" rel="noopener">Open the preview</a></div>
   <h3 class="h3">See what a client sees</h3><p class="sub">Hides this page until you switch back.</p><div class="row"><button type="button" class="b2" data-cust="1">View as a client</button></div></div>`;
 }
 /* The payslip is what a customer sees. The note under it is ours: aside.int never goes in a customer's copy. */

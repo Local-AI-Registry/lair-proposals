@@ -20,8 +20,8 @@ shutil.copy(f'{A}/{css}', C + '/style.css'); shutil.copy(f'{A}/{js}', C + '/peop
 for f in ['zara.webp', 'logos.webp']: shutil.copy(f'{A}/art/{f}', f'{C}/art/{f}')
 for f in ['garamond.woff2', 'garamondb.woff2']: shutil.copy(f'{A}/fonts/{f}', f'{C}/fonts/{f}')
 PY
-rm -rf $S/hire; cp -r $U/hire $S/hire   # the preview of a business hiring its own agent
-for f in hire.js hire.css; do v=$(md5sum $S/hire/$f | cut -c1-8); sed -i "s/$f?v=[0-9a-z]*/$f?v=$v/" $S/hire/index.html; done; v=$(md5sum $S/zara/cv/people.js | cut -c1-8); sed -i "s/people.js?v=[0-9a-z]*/people.js?v=$v/" $S/hire/index.html $S/zara/index.html   # a new file name each change, so nobody sees an old copy
+rm -rf $S/hire; cp -r $U/hire $S/hire   # only sends old links on. The walk-through lives with Lumis now, at onboarding.lumisagents.com/demo/
+v=$(md5sum $S/zara/cv/people.js | cut -c1-8); sed -i "s/people.js?v=[0-9a-z]*/people.js?v=$v/" $S/zara/index.html   # a new file name each change, so nobody sees an old copy
 python3 - "$S/zara" <<'PY'
 # Every file her page loads gets a version made from what's inside it, so nobody is ever left on an old copy.
 import hashlib, os, re, sys
