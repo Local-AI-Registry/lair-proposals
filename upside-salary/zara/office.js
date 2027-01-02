@@ -124,7 +124,7 @@ const ACCT = [['Blooio', 'Her phone number, texts and calls', 'https://app.blooi
 function owner(D, h) {
   if (!D.boss || D.cust) return '<p class="empty">Only Steve and Aneesh can open this.</p>';
   const c = D.cost, C = Object.fromEntries(D.can.map(x => [x.id, x])), pct = c ? Math.min(100, c.ai / c.cap * 100) : 0;
-  return `<div class="own"><p class="otg">Only you and Aneesh</p>${head('Back office', 'What each client costs us, and the accounts we pay for.')}${h.note('top')}
+  return `<div class="own"><p class="otg">Only you and Aneesh</p>${head('Lumis admin', 'What each client costs us, and the accounts we pay for.')}${h.note('top')}
   <h3 class="h3">Clients</h3>${c ? `<div class="cl1"><div><b>Local AI Registry</b><span>Zara Fontaine</span></div><i><u style="width:${Math.max(1, pct)}%"></u></i><strong>${c.ai < .01 ? 'Under 1¢' : usd(c.ai)}<small>of ${usd(c.cap)} cap</small></strong></div>` : ''}
   ${D.cost?.bills ? costs(D, h) : ''}
   ${window.ZaraBrain?.box() || ''}
@@ -160,7 +160,7 @@ function payroll(D, h) {
 /* 7 days, 24 hours each, weekends too. A dark square is an hour she really worked. */
 function timecard(D, h) {
   const H = new Set(D.hours || []), now = Math.floor(Date.now() / 36e5), days = [], hr = x => +h.T(x * 36e5, { hour: 'numeric', hourCycle: 'h23' });
-  for (let x = now - 24 * 7; x <= now + 24; x++) { const k = h.dayOf(x * 36e5); let d = days.find(y => y.k === k); if (!d) days.push(d = { k, wd: h.T(x * 36e5, { weekday: 'short' }), c: Array(24).fill('nx') }); d.c[hr(x)] = x > now ? 'nx' : H.has(x) ? 'on' : ''; }
+  for (let x = now - 24 * 7; x <= now + 24; x++) { const k = h.dayOf(x * 36e5); let d = days.find(y => y.k === k); if (!d) days.push(d = { k, wd: h.T(x * 36e5, { weekday: 'short' }), c: Array(24).fill('hr0') }); d.c[hr(x)] = x > now ? 'hr0' : H.has(x) ? 'on' : ''; }
   const t = h.dayOf(Date.now()), L = days.slice(0, days.findIndex(d => d.k === t) + 1).slice(-7).reverse(), all = L.reduce((a, d) => a + d.c.filter(c => c === 'on').length, 0), off = L.reduce((a, d) => a + d.c.filter((c, i) => c === 'on' && (i < 9 || i > 16 || /Sat|Sun/.test(d.wd))).length, 0);
   return `<h3 class="h3">Time card</h3><div class="tc24"><p class="tcn"><b>${all}</b> hours worked in 7 days<small>${off} of them on nights and weekends</small></p><div class="t24 hd"><span></span><div><i>12 AM</i><i>6 AM</i><i>12 PM</i><i>6 PM</i></div><b></b></div>${L.map((d, n) => { const c = d.c.filter(x => x === 'on').length; return `<div class="t24"><span>${n ? d.wd : 'Today'}</span><div role="img" aria-label="${c} hours worked">${d.c.map((x, i) => `<i class="${x}${i > 8 && i < 17 && !/Sat|Sun/.test(d.wd) ? ' dy9' : ''}"></i>`).join('')}</div><b>${c}</b></div>`; }).join('')}<p class="tck"><i class="on dy9"></i>9 to 5<i class="on"></i>Nights and weekends</p></div><p class="sub" style="margin-top:12px">A filled square means she did real work in that hour, PST.</p>`;
 }

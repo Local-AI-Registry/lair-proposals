@@ -404,7 +404,7 @@ const lostT = x => x.lost ? `${first(x.name)} never got the link` : x.bad ? `${f
 const say = (k, t, bad) => { msg = { k, t, bad }; lastFeed = ''; draw(); };
 function views() {
   // Settings pages get 1 row of tabs, like iCloud. Everything else is 1 tap away in the app grid, so it has no tabs at all.
-  const set = !sel && SETS.test(view), offd = D.duty && D.duty.mode !== 'on', V = $('#views'), at = small1() && !sel && $('#app').dataset.tab === 'people' ? 'people' : view; $('#app').classList.toggle('set', set); V.hidden = !set;
+  const set = !sel && SETS.test(view), offd = D.duty && D.duty.mode !== 'on', V = $('#views'), at = small1() && !sel && $('#app').dataset.tab === 'people' ? 'people' : view; $('#app').classList.toggle('set', set); $('#app').classList.toggle('adm', set && view === 'owner'); document.documentElement.classList.toggle('adm', set && view === 'owner'); V.hidden = !set;
   actBar?.fresh(); LumisTop.set({ at, title: sel ? P(sel)?.name : undefined, boss: D.boss, cust: D.cust, badge: wait() + (D.boss && D.reviewDue ? 1 : 0), me: me1 || D.me, status: $('#live').textContent, tone: offd ? 'off' : D.working ? '' : 'late' });
   if (set) { const h = LumisTop.sets().map(([k, t]) => `<button type="button" data-go="${k}"${view === k ? ' class="on" aria-current="page"' : ''}>${Ob3(LumisTop.obj[k], 46)}${t}</button>`).join(''); if (V.H !== h) { V.innerHTML = V.H = h; const b = V.querySelector('.on'); if (b) V.scrollLeft = b.offsetLeft - 24; } }
 }
@@ -676,7 +676,7 @@ function draw(force) { setTimeout(jump1, 0); asCust(); hero(); const k = JSON.st
     return api('ob-zara', { action: 'out', id: x.id, step, text, subject }).then(async j => { if (step === 'draft') { oxo = { id: x.id, text: say1(j.text), subject: say1(j.subject) }; return oxs1(); } oxo = null; msg = { k: 'out', t: j.said }; await load(true); oxs1(); }).catch(e => { oxo = { ...v, text, subject, busy: '', bad: e.message }; oxs1(); }); };
   document.addEventListener('click', e => { const b = e.target.closest('[data-ox]'); if (!b) return; const k = b.dataset.ox, x = outL().find(y => y.id === b.closest('[data-oid]').dataset.oid); if (!x) return;
     if (k === 'shut') { oxo = null; return oxs1(); } if (k === 'open') { oxo = { id: x.id, text: '', subject: '' }; msg = {}; return x.group || x.call ? oxs1() : oxc('draft', x); } oxc(k, x); });
-const NAMES = { day: 'Home', work: 'Her job', needs: 'Needs you', files: 'Cabinet', resume: 'Resume', keys: 'Keys', payroll: 'Payroll', owner: 'Back office', book: 'Culture book' };
+const NAMES = { day: 'Home', work: 'Her job', needs: 'Needs you', files: 'Cabinet', resume: 'Resume', keys: 'Keys', payroll: 'Payroll', owner: 'Lumis admin', book: 'Culture book' };
 // What needs you is top right when there's a right side. On smaller screens it's the first thing in the middle.
 const seat = () => { const m = $('#mine'), w = innerWidth > 1180, to = w ? $('aside.right') : $('#day'); if (m.parentElement !== to) to.prepend(m); }; seat(); addEventListener('resize', seat);
 const backAt = p => { const x = outFor(p.id), d = x?.at && new Date(x.at); return !d || d.toDateString() === new Date().toDateString() ? 'at 9 AM' : `${T(d, { weekday: 'long' })} at 9 AM`; };
